@@ -35,7 +35,7 @@ export function AffectationVersionStatusBadge(props: { sessionId: string }) {
 
 type Writer = { id: string; name: string } | null;
 
-/** when the members' version was published and by whom, and who reopened the affectations since */
+/** when the membres' version was published and by whom, and who reopened the affectations since */
 function AffectationHistory(props: { sessionId: string }) {
   const dateAndTime = useDateAndTime();
   const { user } = useUser();

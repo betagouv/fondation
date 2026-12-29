@@ -73,7 +73,7 @@ describe('ReporterSelect', () => {
     renderWithIntl(
       <ReporterSelect
         available={REPORTERS}
-        nonAffectableReason={(memberId) => (memberId === 'a' ? 'DEPORTE' : undefined)}
+        nonAffectableReason={(membreId) => (membreId === 'a' ? 'DEPORTE' : undefined)}
         onChange={vi.fn()}
         value={[]}
       />,
@@ -89,12 +89,12 @@ describe('ReporterSelect', () => {
     );
   });
 
-  it('greys out a member who excluded the proposed magistrat', async () => {
+  it('greys out a membre who excluded the proposed magistrat', async () => {
     const user = userEvent.setup();
     renderWithIntl(
       <ReporterSelect
         available={REPORTERS}
-        nonAffectableReason={(memberId) => (memberId === 'a' ? 'EXCLUDED_MAGISTRAT' : undefined)}
+        nonAffectableReason={(membreId) => (membreId === 'a' ? 'EXCLUDED_MAGISTRAT' : undefined)}
         onChange={vi.fn()}
         value={[]}
       />,

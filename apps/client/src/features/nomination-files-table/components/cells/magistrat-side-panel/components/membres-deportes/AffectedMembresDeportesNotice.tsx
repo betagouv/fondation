@@ -1,11 +1,11 @@
 import { FormattedMessage } from 'react-intl';
 
-import { MemberPropositionsList } from './MemberPropositionsList';
-import type { MemberPropositions } from './reporters-deportes';
+import { MembrePropositionsList } from './MembrePropositionsList';
+import type { MembrePropositions } from './reporters-deportes';
 
 /** the membres déportés on selected propositions, which they cannot be affected to */
-export function AffectedMembresDeportesNotice(props: { members: readonly MemberPropositions[] }) {
-  const count = props.members.length;
+export function AffectedMembresDeportesNotice(props: { membres: readonly MembrePropositions[] }) {
+  const count = props.membres.length;
 
   return (
     <>
@@ -15,7 +15,7 @@ export function AffectedMembresDeportesNotice(props: { members: readonly MemberP
           values={{ count }}
         />
       </p>
-      <MemberPropositionsList members={props.members} />
+      <MembrePropositionsList membres={props.membres} />
       <p>
         <FormattedMessage
           defaultMessage="{count, plural, one {Retirez d'abord son déport.} other {Retirez d'abord leur déport.}}"

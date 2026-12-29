@@ -14,7 +14,7 @@ import { authKeys } from '@queries/auth.queries';
 import { SgComment } from './SgComment';
 
 const SG = { firstName: 'Anne', id: 'sg-1', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
-const MEMBER = { id: 'm-1', firstName: 'Jean', lastName: 'Petit', role: 'MEMBRE_COMMUN' };
+const MEMBRE = { id: 'm-1', firstName: 'Jean', lastName: 'Petit', role: 'MEMBRE_COMMUN' };
 
 function renderComment(options: {
   initialComment?: string | null;
@@ -60,16 +60,16 @@ describe('SgComment visibility', () => {
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
   });
 
-  it('shows a read-only comment to a member when one exists', () => {
-    renderComment({ user: MEMBER, initialComment: 'Avis du SG' });
+  it('shows a read-only comment to a membre when one exists', () => {
+    renderComment({ user: MEMBRE, initialComment: 'Avis du SG' });
 
     expect(screen.getByText('Avis du SG')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
   });
 
-  it('renders nothing for a member when there is no comment', () => {
-    renderComment({ user: MEMBER, initialComment: null });
+  it('renders nothing for a membre when there is no comment', () => {
+    renderComment({ user: MEMBRE, initialComment: null });
 
     expect(screen.queryByText('Complément SG')).not.toBeInTheDocument();
   });

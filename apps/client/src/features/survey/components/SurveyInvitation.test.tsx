@@ -10,7 +10,7 @@ const waitForConfirmation = vi.fn();
 vi.mock('@/shared/context/confirm-modal', () => ({ useConfirmModal: () => ({ waitForConfirmation }) }));
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'user-1' } }) }));
 const survey = vi.hoisted(() => ({
-  current: { last: null, questionnaire: 'MEMBER', status: 'NOT_ANSWERED' },
+  current: { last: null, questionnaire: 'MEMBRE', status: 'NOT_ANSWERED' },
 }));
 vi.mock('@queries/survey.queries', () => ({ useSurveyQuery: () => ({ data: survey.current }) }));
 
@@ -31,7 +31,7 @@ describe('SurveyInvitation', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     localStorage.clear();
     waitForConfirmation.mockReset().mockResolvedValue({ isConfirmed: false });
-    survey.current = { last: null, questionnaire: 'MEMBER', status: 'NOT_ANSWERED' };
+    survey.current = { last: null, questionnaire: 'MEMBRE', status: 'NOT_ANSWERED' };
   });
 
   afterEach(() => vi.useRealTimers());

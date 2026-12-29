@@ -12,7 +12,7 @@ import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ExcludedJuridictionIcon } from '@/features/nomination-files-table/components/ExcludedJuridictionIcon';
 import { ExcludedJuridictionNotice } from '@/features/nomination-files-table/components/ExcludedJuridictionNotice';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
-import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-juridictions';
+import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/membre-excluded-juridictions';
 import { useReporterWarnings } from '@/features/nomination-files-table/context/reporter-warnings';
 import { useExcludedJuridictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJuridictionTitles';
 import { DetailsLink } from '@/shared/components/details-link';
@@ -21,7 +21,7 @@ import { PriorityBadgeList } from '@/shared/components/priority-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import type { DropdownHandle } from '@/shared/ui/dropdown';
 import { type FromFilesListState, getGdsReportPath } from '@/utils/route-path.utils';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 import { useMyReportQuery } from '@queries/reports.queries';
@@ -79,11 +79,11 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
     nominationFile,
     affectation.availableRapporteurs.map(({ userId }) => userId),
   );
-  const warningByMemberId = useReporterWarnings(nominationFile, useExcludedJuridictionTitles(conflicts));
+  const warningByMembreId = useReporterWarnings(nominationFile, useExcludedJuridictionTitles(conflicts));
   const displayedReporterIds = isEditing
     ? affectation.reporterIds
     : nominationFile.reporters.map(({ id }) => id);
-  const selectedConflicts = conflicts.filter(({ memberId }) => displayedReporterIds.includes(memberId));
+  const selectedConflicts = conflicts.filter(({ membreId }) => displayedReporterIds.includes(membreId));
 
   const isReporter = !!user && nominationFile.reporters.some((reporter) => reporter.id === user.id);
   const { data: myReport } = useMyReportQuery({
@@ -162,8 +162,8 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
         <div className="flex flex-col gap-1">
           <ReporterSelect
             available={affectation.availableRapporteurs}
-            excludedTitleByRapporteurId={warningByMemberId}
-            nonAffectableReason={(memberId) => nonAffectableReasonOn(nominationFile, memberId)}
+            excludedTitleByRapporteurId={warningByMembreId}
+            nonAffectableReason={(membreId) => nonAffectableReasonOn(nominationFile, membreId)}
             onChange={affectation.setReporterIds}
             ref={reporterSelectRef}
             value={affectation.reporterIds}
@@ -176,7 +176,7 @@ export function Header(props: { nominationFile: SessionNominationFile; sessionId
           <ReporterStatus
             currentUserId={user?.id}
             nominationFile={nominationFile}
-            warningByMemberId={warningByMemberId}
+            warningByMembreId={warningByMembreId}
           />
           {myReport && (
             <Button
@@ -211,8 +211,8 @@ function MembresDeportesStatus(props: { membresDeportes: SessionNominationFile['
         defaultMessage="{count, plural, one {Membre déporté} other {Membres déportés}} :"
         values={{ count: props.membresDeportes.length }}
       />
-      {props.membresDeportes.map((member) => (
-        <MemberTag key={member.id} member={member} />
+      {props.membresDeportes.map((membre) => (
+        <MembreTag key={membre.id} membre={membre} />
       ))}
     </div>
   );
@@ -226,14 +226,14 @@ function UnsavedWarning() {
   );
 }
 
-type Member = { firstName: string; id: string; lastName: string };
+type Membre = { firstName: string; id: string; lastName: string };
 
 function ReporterStatus(props: {
   currentUserId: string | undefined;
   nominationFile: SessionNominationFile;
-  warningByMemberId: ReadonlyMap<string, string>;
+  warningByMembreId: ReadonlyMap<string, string>;
 }) {
-  const { currentUserId, nominationFile, warningByMemberId } = props;
+  const { currentUserId, nominationFile, warningByMembreId } = props;
   const { reporters } = nominationFile;
 
   if (reporters.length === 0)
@@ -253,7 +253,7 @@ function ReporterStatus(props: {
           values={{ count: reporters.length }}
         />
         {reporters.map((reporter) => (
-          <MemberTag excludedTitle={warningByMemberId.get(reporter.id)} key={reporter.id} member={reporter} />
+          <MembreTag excludedTitle={warningByMembreId.get(reporter.id)} key={reporter.id} membre={reporter} />
         ))}
       </div>
     );
@@ -268,13 +268,13 @@ function ReporterStatus(props: {
       </span>
       {coReporters.length > 0 && <FormattedMessage defaultMessage="avec" />}
       {coReporters.map((reporter) => (
-        <MemberTag excludedTitle={warningByMemberId.get(reporter.id)} key={reporter.id} member={reporter} />
+        <MembreTag excludedTitle={warningByMembreId.get(reporter.id)} key={reporter.id} membre={reporter} />
       ))}
     </div>
   );
 }
 
-function MemberTag(props: { excludedTitle?: string; member: Member }) {
+function MembreTag(props: { excludedTitle?: string; membre: Membre }) {
   return (
     <Tag
       as="span"
@@ -284,7 +284,7 @@ function MemberTag(props: { excludedTitle?: string; member: Member }) {
       )}
     >
       {props.excludedTitle && <ExcludedJuridictionIcon title={props.excludedTitle} />}
-      {memberFullName(props.member)}
+      {membreFullName(props.membre)}
     </Tag>
   );
 }

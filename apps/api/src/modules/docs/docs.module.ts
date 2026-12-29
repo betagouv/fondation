@@ -1,6 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 
-import { MembersModule } from '../members';
+import { MembresModule } from '../membres';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 import { SimpleAuthModule } from '../simple-auth';
 
@@ -57,7 +57,7 @@ import { ListSecretairesDeSeanceQuery } from './shared/infrastructure/queries/li
 import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalidate-docs.use-case';
 
 @Module({
-  imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembersModule],
+  imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembresModule],
   controllers: [
     DocsController,
     OrdresDuJourController,

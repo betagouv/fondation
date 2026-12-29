@@ -7,11 +7,11 @@ import { DateOnly, DateOnlyJson } from '../../../utils/date-only';
 import { isDefined } from '../../../utils/is-defined';
 import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
-import { MembersService } from '../../members';
+import { MembresService } from '../../membres';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import { ActedNominationFilesFinder } from '../shared/infrastructure/finders/acted-nomination-files.finder';
 import { DocsNominationFilesFinder } from '../shared/infrastructure/finders/docs-nomination-files.finder';
-import { namedMembersOf } from '../shared/infrastructure/named-members';
+import { namedMembresOf } from '../shared/infrastructure/named-membres';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
   ordreDuJourContentOf,
@@ -58,7 +58,7 @@ export class OrdresDuJourService {
     private readonly clock: Clock,
     private readonly db: Db,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -72,7 +72,7 @@ export class OrdresDuJourService {
     sessionId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<CreatedOrdreDuJourDto> {
-    const presidentDeSeance = await this.members.internalGetMember({
+    const presidentDeSeance = await this.membres.internalGetMembre({
       id: command.presidentDeSeanceId,
     });
 
@@ -101,7 +101,7 @@ export class OrdresDuJourService {
         name: f.magistrat.name,
         number: f.number,
         outcome: f.outcome,
-        reporters: namedMembersOf(f.reporters),
+        reporters: namedMembresOf(f.reporters),
         targetedGrade: f.targetPosition.grade,
         targetedPosition: f.targetPosition.label,
       })),

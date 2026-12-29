@@ -117,7 +117,7 @@ describe('PositionCommentSection', () => {
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Commentaire' })).toHaveValue(''));
   });
 
-  it('warns the secretariat that the members read the comment', async () => {
+  it('warns the secretariat that the membres read the comment', async () => {
     vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(found(null));
     renderSection();
 
@@ -125,7 +125,7 @@ describe('PositionCommentSection', () => {
     expect(screen.getByText(/^Ce commentaire est visible par les membres/)).toBeInTheDocument();
   });
 
-  it('shows the comment to a member without letting them change it', async () => {
+  it('shows the comment to a membre without letting them change it', async () => {
     vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue(found('Souhaite partir'));
     renderSection(undefined, ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
 

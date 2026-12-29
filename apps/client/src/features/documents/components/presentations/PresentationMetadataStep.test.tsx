@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PresentationMetadataStep } from './PresentationMetadataStep';
 
-vi.mock('@/features/documents/components/AbsentMemberSelector', () => ({ AbsentMemberSelector: () => null }));
+vi.mock('@/features/documents/components/AbsentMembreSelector', () => ({ AbsentMembreSelector: () => null }));
 vi.mock('@/features/documents/components/JusticeContactSelector', () => ({
   JusticeContactSelector: () => null,
 }));
@@ -16,10 +16,10 @@ vi.mock('@/features/documents/components/PresidentDeSeanceSelector', () => ({
 vi.mock('@/features/documents/context/presentation-plan.context', () => ({
   usePresentationPlan: () => ({
     isDisabled: false,
-    recordedMemberIds: [],
+    recordedMembreIds: [],
     setMetadata: vi.fn(),
     state: {
-      absentMemberIds: [],
+      absentMembreIds: [],
       date: null,
       formation: 'SIEGE',
       hasRenunciation: false,

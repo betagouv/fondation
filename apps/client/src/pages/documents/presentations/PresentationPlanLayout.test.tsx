@@ -71,14 +71,14 @@ describe('PresentationPlanLayout', () => {
   it('starts the page from the loaded notice', async () => {
     mocks.planMetadata.mockResolvedValue({
       data: {
-        absentMemberIds: [],
+        absentMembreIds: [],
         date: { day: 12, month: 3, year: 2026 },
         formation: 'SIEGE',
         hasRenunciation: true,
         justiceDepartmentContactId: 'contact-1',
         ordresDuJour: [{ comment: null, id: 'ordreDuJour-1' }],
         presidentDeSeanceId: 'presidentDeSeance-1',
-        recordedMemberIds: [],
+        recordedMembreIds: [],
         secretaireDeSeanceId: 'secretaireDeSeance-1',
         time: { hours: 9, minutes: 30 },
       },

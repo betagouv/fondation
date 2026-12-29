@@ -5,20 +5,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { getGdsReportPath } from '@/utils/route-path.utils';
-import type { ListedMemberSessionReportsDto } from '@api/types';
+import type { ListedMembreSessionReportsDto } from '@api/types';
 
 import { ReportNavigation } from './ReportNavigation';
 
-let items: ListedMemberSessionReportsDto['items'];
+let items: ListedMembreSessionReportsDto['items'];
 
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'user-1' } }) }));
-vi.mock('@queries/members.queries', () => ({
-  useListMemberSessionReports: () => ({ data: { items } }),
+vi.mock('@queries/membres.queries', () => ({
+  useListMembreSessionReports: () => ({ data: { items } }),
 }));
 
 function makeReport(
-  overrides: Partial<ListedMemberSessionReportsDto['items'][number]>,
-): ListedMemberSessionReportsDto['items'][number] {
+  overrides: Partial<ListedMembreSessionReportsDto['items'][number]>,
+): ListedMembreSessionReportsDto['items'][number] {
   return {
     name: 'KOFFI Aminata',
     nominationFileId: 'dossier-1',
@@ -94,14 +94,14 @@ describe('ReportNavigation', () => {
     expect(screen.getByRole('link', { name: 'Suivant : PEREIRA Lucas' })).toBeInTheDocument();
   });
 
-  it('shows nothing when the member has this single report', () => {
+  it('shows nothing when the membre has this single report', () => {
     items = [items[0]];
     const { container } = renderNavigation('report-1');
 
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('shows nothing when the member has no report in this session', () => {
+  it('shows nothing when the membre has no report in this session', () => {
     items = [];
     const { container } = renderNavigation('report-1');
 

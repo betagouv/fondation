@@ -118,7 +118,7 @@ export class FoundPositionVacancyDto extends createZodDto(
     reasons: z.array(vacancyReasonSchema.extend({ detailRequired: z.boolean() })),
     startDateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     status: positionStatusSchema,
-    /** null while the status comes from LOLFI or for a member since the status already gives the reason and the date */
+    /** null while the status comes from LOLFI or for a membre since the status already gives the reason and the date */
     vacancy: z
       .object({
         attachments: z.array(

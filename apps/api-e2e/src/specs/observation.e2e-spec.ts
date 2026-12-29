@@ -228,11 +228,11 @@ test.describe('Observation', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [member['@user']!],
+      reporters: [membre['@user']!],
     });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data: created } = await agent.observations.createObservation({
@@ -270,11 +270,11 @@ test.describe('Observation', () => {
     agent,
     expect,
     logIn,
-    member,
+    membre,
     sessions,
   }) => {
     const otherReporter = await logIn('MEMBRE_COMMUN');
-    const session = await sessions.createOne(SESSION, { reporters: [member['@user']!, otherReporter['@user']!] });
+    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!, otherReporter['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -283,37 +283,37 @@ test.describe('Observation', () => {
     });
     const observationPath = { ...path, observationId: data.id };
 
-    const written = await member.observations.writeMemberComment({
+    const written = await membre.observations.writeMembreComment({
       body: { comment: '<p>À rapprocher du dossier de 2024<img src="x" onerror="alert(1)"></p>' },
       path: observationPath,
     });
     expect(written.response?.status).toBe(204);
-    const attached = await member.observations.attachMemberCommentScreenshots({
+    const attached = await membre.observations.attachMembreCommentScreenshots({
       body: { files: [makeFile({ name: 'capture.png', type: 'image/png' })] },
       path: observationPath,
     });
     expect(attached.response?.status).toBe(200);
 
-    const read = await member.observations.getObservationDetails({ path: observationPath });
+    const read = await membre.observations.getObservationDetails({ path: observationPath });
     // the screenshots land on the comment already written, without wiping it nor its sanitizing
-    expect(read.data!.memberComment).toEqual({
+    expect(read.data!.membreComment).toEqual({
       comment: '<p>À rapprocher du dossier de 2024<img></p>',
       screenshots: [expect.objectContaining({ name: 'capture.png', url: expect.any(String) })],
       visibility: 'VISIBLE',
     });
 
     const readByOther = await otherReporter.observations.getObservationDetails({ path: observationPath });
-    expect(readByOther.data!.memberComment).toBeNull();
+    expect(readByOther.data!.membreComment).toBeNull();
   });
 
   test('should keep the comment of a reporter private from the admin impersonating them', async ({
     agent,
     expect,
     impersonate,
-    member,
+    membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [member['@user']!] });
+    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -321,24 +321,24 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
     const observationPath = { ...path, observationId: data.id };
-    await member.observations.writeMemberComment({
+    await membre.observations.writeMembreComment({
       body: { comment: '<p>À rapprocher du dossier de 2024</p>' },
       path: observationPath,
       throwOnError: true,
     });
 
-    const impersonator = await impersonate(member['@user']!);
+    const impersonator = await impersonate(membre['@user']!);
 
     const read = await impersonator.observations.getObservationDetails({ path: observationPath, throwOnError: true });
-    expect(read.data).toMatchObject({ canComment: false, memberComment: { visibility: 'PRIVATE' } });
+    expect(read.data).toMatchObject({ canComment: false, membreComment: { visibility: 'PRIVATE' } });
     const file = await impersonator.sessions.detailNominationFile({ path, throwOnError: true });
     expect(file.data.observations.map(({ hasUserComment }) => hasUserComment)).toEqual([false]);
-    const refused = await impersonator.observations.writeMemberComment({
+    const refused = await impersonator.observations.writeMembreComment({
       body: { comment: '' },
       path: observationPath,
     });
     expect(refused.response?.status).toBe(403);
-    const refusedScreenshots = await impersonator.observations.attachMemberCommentScreenshots({
+    const refusedScreenshots = await impersonator.observations.attachMembreCommentScreenshots({
       body: { files: [makeFile({ name: 'capture.png', type: 'image/png' })] },
       path: observationPath,
     });
@@ -349,11 +349,11 @@ test.describe('Observation', () => {
     agent,
     expect,
     logIn,
-    member,
+    membre,
     sessions,
   }) => {
     const notReporter = await logIn('MEMBRE_COMMUN');
-    const session = await sessions.createOne(SESSION, { reporters: [member['@user']!] });
+    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -363,7 +363,7 @@ test.describe('Observation', () => {
     const observationPath = { ...path, observationId: data.id };
 
     const capabilities = await Promise.all(
-      [agent, member, notReporter].map(async (user) => {
+      [agent, membre, notReporter].map(async (user) => {
         const read = await user.observations.getObservationDetails({ path: observationPath, throwOnError: true });
         return { canComment: read.data.canComment, canEdit: read.data.canEdit };
       }),
@@ -376,13 +376,13 @@ test.describe('Observation', () => {
     ]);
   });
 
-  test('should show a suite and its comment to the secretariat and the members', async ({
+  test('should show a suite and its comment to the secretariat and the membres', async ({
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [member['@user']!] });
+    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -397,7 +397,7 @@ test.describe('Observation', () => {
     });
 
     const followUps = await Promise.all(
-      [agent, member].map(async (user) => {
+      [agent, membre].map(async (user) => {
         const read = await user.observations.getObservationDetails({ path: observationPath, throwOnError: true });
         return { followUp: read.data.followUp, followUpComment: read.data.followUpComment };
       }),
@@ -430,10 +430,10 @@ test.describe('Observation', () => {
   test('should set aside the screenshots an observation comment no longer embeds', async ({
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
-    const session = await sessions.createOne(SESSION, { reporters: [member['@user']!] });
+    const session = await sessions.createOne(SESSION, { reporters: [membre['@user']!] });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     const { data } = await agent.observations.createObservation({
       body: { form: observationForm({ dateReception: '2026-05-02', magistratId: session.files[1]!.magistratId }) },
@@ -441,7 +441,7 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
     const observationPath = { ...path, observationId: data.id };
-    const attached = await member.observations.attachMemberCommentScreenshots({
+    const attached = await membre.observations.attachMembreCommentScreenshots({
       body: { files: [makeFile({ name: 'a.png', type: 'image/png' }), makeFile({ name: 'b.png', type: 'image/png' })] },
       path: observationPath,
       throwOnError: true,
@@ -449,32 +449,32 @@ test.describe('Observation', () => {
     const [kept, removed] = attached.data.items;
 
     const comment = `<p>Avis</p><img data-file-id="${kept!.id}" src="${kept!.url}">`;
-    await member.observations.writeMemberComment({ body: { comment }, path: observationPath, throwOnError: true });
-    const read = await member.observations.getObservationDetails({ path: observationPath, throwOnError: true });
-    assert.ok(read.data.memberComment?.visibility === 'VISIBLE');
-    expect(read.data.memberComment.screenshots.map(({ id }) => id)).toEqual([kept!.id]);
+    await membre.observations.writeMembreComment({ body: { comment }, path: observationPath, throwOnError: true });
+    const read = await membre.observations.getObservationDetails({ path: observationPath, throwOnError: true });
+    assert.ok(read.data.membreComment?.visibility === 'VISIBLE');
+    expect(read.data.membreComment.screenshots.map(({ id }) => id)).toEqual([kept!.id]);
 
     const restored = `${comment}<img data-file-id="${removed!.id}" src="${removed!.url}">`;
-    await member.observations.writeMemberComment({
+    await membre.observations.writeMembreComment({
       body: { comment: restored },
       path: observationPath,
       throwOnError: true,
     });
-    const reread = await member.observations.getObservationDetails({ path: observationPath, throwOnError: true });
-    assert.ok(reread.data.memberComment?.visibility === 'VISIBLE');
-    expect(reread.data.memberComment.screenshots.map(({ id }) => id).sort()).toEqual([kept!.id, removed!.id].sort());
+    const reread = await membre.observations.getObservationDetails({ path: observationPath, throwOnError: true });
+    assert.ok(reread.data.membreComment?.visibility === 'VISIBLE');
+    expect(reread.data.membreComment.screenshots.map(({ id }) => id).sort()).toEqual([kept!.id, removed!.id].sort());
   });
 
   test('should not let a reporter comment an observation of another nomination file', async ({
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const session = await sessions.createOne(SESSION);
     const [reported, other] = session.files;
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: reported!.id, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId: reported!.id, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });
@@ -488,7 +488,7 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
 
-    const written = await member.observations.writeMemberComment({
+    const written = await membre.observations.writeMembreComment({
       body: { comment: '<p>Hors de mon dossier</p>' },
       path: { nominationFileId: reported!.id, observationId: data.id, sessionId: session.id },
     });
@@ -519,7 +519,7 @@ test.describe('Observation', () => {
     expect(elsewhere.response?.status).toBe(404);
   });
 
-  test('should not serve the observations of a session to a member of another formation', async ({
+  test('should not serve the observations of a session to a membre of another formation', async ({
     agent,
     expect,
     logIn,
@@ -1244,7 +1244,7 @@ test.describe('Observation', () => {
     ]);
   });
 
-  test('should show a member the suite given to the observations of the proposed magistrat in the other formation', async ({
+  test('should show a membre the suite given to the observations of the proposed magistrat in the other formation', async ({
     agent,
     expect,
     logIn,
@@ -1274,8 +1274,8 @@ test.describe('Observation', () => {
       { comment: 'Comportement à signaler', followUp: 'ALERT' },
     );
 
-    const parquetMember = await logIn('MEMBRE_DU_PARQUET');
-    const { data } = await parquetMember.observations.findPriorFollowUps({
+    const parquetMembre = await logIn('MEMBRE_DU_PARQUET');
+    const { data } = await parquetMembre.observations.findPriorFollowUps({
       path: { nominationFileId: june!.files[1]!.id, sessionId: june!.id },
       throwOnError: true,
     });

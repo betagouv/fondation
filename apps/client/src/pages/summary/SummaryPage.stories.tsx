@@ -22,7 +22,7 @@ const SUMMARY = makeSummary({
   priorities: ['ETOILE'],
   summary: {
     attachments: SUMMARY_ATTACHMENTS,
-    readers: [{ firstName: 'Jean', id: STORY_USERS.member.id, lastName: 'Petit' }],
+    readers: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
   },
 });
 

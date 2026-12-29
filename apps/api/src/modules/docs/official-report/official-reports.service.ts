@@ -7,7 +7,7 @@ import { DateOnly, DateOnlyJson } from '../../../utils/date-only';
 import { isDefined } from '../../../utils/is-defined';
 import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
-import { MembersService } from '../../members';
+import { MembresService } from '../../membres';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import { SimpleAuthService } from '../../simple-auth';
 import { DocNominationFileOutcomeEnum } from '../shared/domain/doc-nomination-file-outcome';
@@ -16,11 +16,11 @@ import {
   OrdreDuJourFinder,
   FoundOrdresDuJourDto,
 } from '../shared/infrastructure/finders/ordre-du-jour.finder';
-import { namedMembersOf } from '../shared/infrastructure/named-members';
+import { namedMembresOf } from '../shared/infrastructure/named-membres';
 
 import { OfficialReport } from './domain/official-report';
-import { OfficialReportMember } from './domain/official-report-member';
-import { OfficialReportMembersList } from './domain/official-report-member-list';
+import { OfficialReportMembre } from './domain/official-report-membre';
+import { OfficialReportMembresList } from './domain/official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from './domain/official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from './domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from './domain/official-report-session-meeting';
@@ -64,7 +64,7 @@ export class OfficialReportsService {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly auth: SimpleAuthService,
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -85,7 +85,7 @@ export class OfficialReportsService {
 
   @Transactional()
   async createOfficialReport(command: {
-    absentMemberIds: readonly string[];
+    absentMembreIds: readonly string[];
     authorId: string;
     hasRenunciation: boolean;
     justiceDepartmentContactId: string;
@@ -112,8 +112,8 @@ export class OfficialReportsService {
     });
     if (!ordreDuJour) throw new NotFoundException();
 
-    const presidentDeSeance = await this.members.internalGetMember({ id: command.presidentDeSeanceId });
-    const members = await this.members.internalFindMembersByFormation({ formation: session.formation });
+    const presidentDeSeance = await this.membres.internalGetMembre({ id: command.presidentDeSeanceId });
+    const membres = await this.membres.internalFindMembresByFormation({ formation: session.formation });
 
     const report = OfficialReport.create({
       authorId: command.authorId,
@@ -121,12 +121,12 @@ export class OfficialReportsService {
         hasRenunciation: command.hasRenunciation,
         justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
 
-        members: OfficialReportMembersList.from(
-          members.map((member) =>
-            OfficialReportMember.from({
-              ...member, // oxlint-disable-line typescript/no-misused-spread
+        membres: OfficialReportMembresList.from(
+          membres.map((membre) =>
+            OfficialReportMembre.from({
+              ...membre, // oxlint-disable-line typescript/no-misused-spread
               expectedFormation: ordreDuJour.formation,
-              isAbsent: command.absentMemberIds.includes(member.id),
+              isAbsent: command.absentMembreIds.includes(membre.id),
             }),
           ),
         ),
@@ -160,7 +160,7 @@ export class OfficialReportsService {
   // TODO: refactor
   @Transactional()
   async updateOfficialReport(command: {
-    absentMemberIds: readonly string[];
+    absentMembreIds: readonly string[];
     authorId: string;
     hasRenunciation: boolean;
     id: string;
@@ -179,10 +179,10 @@ export class OfficialReportsService {
       impersonationId: undefined,
       userId: command.secretaireDeSeanceId,
     });
-    const presidentDeSeance = await this.members.internalGetMember({ id: command.presidentDeSeanceId });
-    const members = await this.members.internalFindMembersByFormation({
+    const presidentDeSeance = await this.membres.internalGetMembre({ id: command.presidentDeSeanceId });
+    const membres = await this.membres.internalFindMembresByFormation({
       formation: report.formation,
-      includeIds: report.recordedMemberIds,
+      includeIds: report.recordedMembreIds,
     });
 
     const {
@@ -206,22 +206,22 @@ export class OfficialReportsService {
           file.outcome !== null
             ? [
                 {
-                  membresDeportes: namedMembersOf(file.membresDeportes),
+                  membresDeportes: namedMembresOf(file.membresDeportes),
                   nominationFileId: file.id,
                   outcome: file.outcome,
-                  reporters: namedMembersOf(file.reporters),
+                  reporters: namedMembresOf(file.reporters),
                 },
               ]
             : [],
         ),
         hasRenunciation: command.hasRenunciation,
         justiceDepartmentContactId: BigInt(command.justiceDepartmentContactId),
-        members: OfficialReportMembersList.from(
-          members.map((member) =>
-            OfficialReportMember.from({
-              ...member, // oxlint-disable-line typescript/no-misused-spread
+        membres: OfficialReportMembresList.from(
+          membres.map((membre) =>
+            OfficialReportMembre.from({
+              ...membre, // oxlint-disable-line typescript/no-misused-spread
               expectedFormation: report.formation,
-              isAbsent: command.absentMemberIds.includes(member.id),
+              isAbsent: command.absentMembreIds.includes(membre.id),
             }),
           ),
         ),

@@ -79,7 +79,7 @@ function PositionStatusCounts() {
       aria-label={formatMessage({ defaultMessage: 'Postes par statut' })}
       className="m-0 flex list-none flex-wrap gap-x-3 gap-y-2 rounded-full bg-(--background-alt-grey) px-4 py-1.5 text-sm"
     >
-      {/* the API goes from occupied to vacant: the vacant ones are what the member looks for */}
+      {/* the API goes from occupied to vacant: the vacant ones are what the membre looks for */}
       {totals.toReversed().map((status) => (
         <li className="p-0" key={status.id}>
           <TotalBadge severity={POSITION_STATUS_SEVERITIES[status.id]} value={status.count}>

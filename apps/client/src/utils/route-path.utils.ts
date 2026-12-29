@@ -21,7 +21,7 @@ export const ROUTE_PATHS = {
   },
   HELP: '/aide',
   LOGIN: '/login',
-  MEMBER: {
+  MEMBRE: {
     MAGISTRAT_DETAILS: '/magistrats/:magistratId',
     MAGISTRAT_SEARCH: '/magistrats',
   },
@@ -99,8 +99,8 @@ export const ROUTE_PATHS = {
     },
     MAGISTRAT_DETAILS: '/secretariat-general/magistrats/:magistratId',
     MAGISTRAT_SEARCH: '/secretariat-general/magistrats',
-    MANAGE_MEMBERS: '/secretariat-general/membres',
-    MANAGE_SINGLE_MEMBER: '/secretariat-general/membres/:userId',
+    MANAGE_MEMBRES: '/secretariat-general/membres',
+    MANAGE_SINGLE_MEMBRE: '/secretariat-general/membres/:userId',
   },
   SUMMARY: '/session/:sessionId/dossier/:fileId/synthese',
   SURVEY: '/avis',
@@ -138,7 +138,7 @@ export const ROUTE_PATHS = {
   },
 } as const;
 
-/** the spaces a GDS session is read from: the secretariat's and the members' */
+/** the spaces a GDS session is read from: the secretariat's and the membres' */
 export const SESSION_SPACES = {
   SG: { archivedSessions: ROUTE_PATHS.SG.GDS.ARCHIVED_SESSIONS, session: ROUTE_PATHS.SG.GDS.SESSION_ID },
   TRANSPARENCES: {
@@ -148,8 +148,8 @@ export const SESSION_SPACES = {
 } as const;
 export type SessionSpace = keyof typeof SESSION_SPACES;
 
-/** the home of the members on its CSM tab */
-export const MEMBER_CSM_HOME_PATH = `${ROUTE_PATHS.TRANSPARENCES.DASHBOARD}?pouvoir=csm`;
+/** the home of the membres on its CSM tab */
+export const MEMBRE_CSM_HOME_PATH = `${ROUTE_PATHS.TRANSPARENCES.DASHBOARD}?pouvoir=csm`;
 
 /** the veille des postes is read from both spaces too */
 export type VeilleDesPostesPaths = typeof ROUTE_PATHS.SG.CSM | typeof ROUTE_PATHS.TRANSPARENCES.CSM;
@@ -208,13 +208,13 @@ export const getObservationDetailsPath = (props: {
   });
 };
 
-// TODO: remove once the old member URL has faded from bookmarks and shared links
-export const redirectToMemberMagistratDetails = ({ params }: { params: { magistratId?: string } }) =>
+// TODO: remove once the old membre URL has faded from bookmarks and shared links
+export const redirectToMembreMagistratDetails = ({ params }: { params: { magistratId?: string } }) =>
   redirect(getMagistratDetailsPath({ context: 'membre', magistratId: params.magistratId ?? '' }));
 
 export const getMagistratDetailsPath = (props: { context: 'sg' | 'membre'; magistratId: string }) => {
   if (props.context === 'membre') {
-    return generatePath(ROUTE_PATHS.MEMBER.MAGISTRAT_DETAILS, { magistratId: props.magistratId });
+    return generatePath(ROUTE_PATHS.MEMBRE.MAGISTRAT_DETAILS, { magistratId: props.magistratId });
   }
 
   return generatePath(ROUTE_PATHS.SG.MAGISTRAT_DETAILS, { magistratId: props.magistratId });
@@ -238,10 +238,10 @@ export const redirectToGdsPath = ({ request }: { request: Request }) => {
 };
 
 /**
- * the members' pages lived under the GDS before both pouvoirs de proposition shared them
+ * the membres' pages lived under the GDS before both pouvoirs de proposition shared them
  * TODO: remove once these URLs have faded from bookmarks
  */
-export const LEGACY_GDS_MEMBERS_PATH = '/secretariat-general/gds/membres/*';
+export const LEGACY_GDS_MEMBRES_PATH = '/secretariat-general/gds/membres/*';
 
 export const redirectFromGdsPath = ({ request }: { request: Request }) => {
   const { pathname, search } = new URL(request.url);

@@ -24,8 +24,8 @@ export type DocInvalidation =
       payload: { nominationFileId: string; ordreDuJourId: string };
     }
   | {
-      /** how a member is printed changed: their name, or their titre de déport */
-      type: 'MemberRenamed';
+      /** how a membre is printed changed: their name, or their titre de déport */
+      type: 'MembreRenamed';
       payload: { change: 'NAME' | 'TITRE_DE_DEPORT'; userId: string };
     }
   | {

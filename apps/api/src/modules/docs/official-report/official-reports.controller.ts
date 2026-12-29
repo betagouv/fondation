@@ -77,7 +77,7 @@ export class OfficialReportsController {
     @Body() body: CreateOfficialReportDto,
   ): Promise<CreatedOfficialReportDto> {
     return this.officialReports.createOfficialReport({
-      absentMemberIds: body.absentMemberIds,
+      absentMembreIds: body.absentMembreIds,
       authorId: authUser.id,
       hasRenunciation: body.hasRenunciation,
       justiceDepartmentContactId: body.justiceDepartmentContactId,
@@ -147,7 +147,7 @@ export class OfficialReportsController {
     @Body() body: UpdateOfficialReportDto,
   ): Promise<void> {
     await this.officialReports.updateOfficialReport({
-      absentMemberIds: body.absentMemberIds,
+      absentMembreIds: body.absentMembreIds,
       authorId: authUser.id,
       hasRenunciation: body.hasRenunciation,
       id: officialReportId,

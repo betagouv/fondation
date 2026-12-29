@@ -1,4 +1,4 @@
-import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/member-excluded-juridictions';
+import { excludedJuridictionConflictsOf } from '@/features/nomination-files-table/context/membre-excluded-juridictions';
 import { useReporterWarnings } from '@/features/nomination-files-table/context/reporter-warnings';
 import { useExcludedJuridictionTitles } from '@/features/nomination-files-table/hooks/useExcludedJuridictionTitles';
 import { ReporterTagList } from '@/shared/components/reporter-tag';

@@ -238,7 +238,7 @@ model Magistrat {
   candidacies                 Candidate[]
   nominations                 Nomination[]
   detectedInNominationFiles   DossierDeNomination[]
-  excludingMembers            ExcludedMagistrat[]
+  excludingMembres            ExcludedMagistrat[]
   attachedEmails              AttachedMagistratEmail[]
   phoneNumbers                MagistratPhoneNumber[]
   positionComments            PositionComment[]

@@ -53,14 +53,14 @@ describe('SummaryAlerts', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps these reminders from members, who neither schedule auditions nor affect reporters', () => {
+  it('keeps these reminders from membres, who neither schedule auditions nor affect reporters', () => {
     mocks.isSg = false;
     renderAlerts({ auditionRequired: true, reportersMissing: true });
 
     expect(screen.queryByText(/à prévoir|rapporteurs sont attendus/)).not.toBeInTheDocument();
   });
 
-  it('tells a member an audition will be scheduled', () => {
+  it('tells a membre an audition will be scheduled', () => {
     mocks.isSg = false;
     renderAlerts({ auditionRequired: true });
 

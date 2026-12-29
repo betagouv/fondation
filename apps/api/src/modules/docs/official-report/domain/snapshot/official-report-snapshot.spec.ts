@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../../../utils/date-only';
-import { OfficialReportMember } from '../official-report-member';
-import { OfficialReportMembersList } from '../official-report-member-list';
+import { OfficialReportMembre } from '../official-report-membre';
+import { OfficialReportMembresList } from '../official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../official-report-session-meeting';
@@ -34,12 +34,12 @@ describe('OfficialReportSnapshot', () => {
 
   it('should tell an absence change', () => {
     const { snapshot, update } = makeSnapshot();
-    const [first, ...others] = update.members.toSortedArray();
+    const [first, ...others] = update.membres.toSortedArray();
 
     const { changed } = snapshot.update({
       ...update,
-      members: OfficialReportMembersList.from([
-        OfficialReportMember.from(helpers.makeMember({ id: first!.id, isAbsent: true })),
+      membres: OfficialReportMembresList.from([
+        OfficialReportMembre.from(helpers.makeMembre({ id: first!.id, isAbsent: true })),
         ...others,
       ]),
     });
@@ -125,22 +125,22 @@ describe('OfficialReportSnapshot', () => {
     expect(diff.files).toEqual([]);
   });
 
-  it('should detect the members difference', () => {
+  it('should detect the membres difference', () => {
     const { snapshot, update } = makeSnapshot({
-      members: OfficialReportMembersList.from(
-        [0, 1].map((id) => OfficialReportMember.from(helpers.makeMember({ id: `member-${id}` }))),
+      membres: OfficialReportMembresList.from(
+        [0, 1].map((id) => OfficialReportMembre.from(helpers.makeMembre({ id: `membre-${id}` }))),
       ),
     });
 
-    const updateMembers = OfficialReportMembersList.from(
-      [1000, 1001].map((id) => OfficialReportMember.from(helpers.makeMember({ id: `member-${id}` }))),
+    const updateMembres = OfficialReportMembresList.from(
+      [1000, 1001].map((id) => OfficialReportMembre.from(helpers.makeMembre({ id: `membre-${id}` }))),
     );
     const { diff, next } = snapshot.update({
       ...update,
-      members: updateMembers,
+      membres: updateMembres,
     });
 
-    expect(next.members.equals(updateMembers)).toBe(true);
+    expect(next.membres.equals(updateMembres)).toBe(true);
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
@@ -449,7 +449,7 @@ describe('OfficialReportSnapshot', () => {
     });
 
     it('follows the déport of the files it holds only', () => {
-      const FORGET = { id: 'member-forget', name: 'M. Paul FORGET' };
+      const FORGET = { id: 'membre-forget', name: 'M. Paul FORGET' };
       const { snapshot } = makeSnapshot();
 
       const diff = snapshot.invalidate({
@@ -492,7 +492,7 @@ function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}) {
     files: [file],
     hasRenunciation: snapshot.meta.hasRenunciation,
     justiceDepartmentContactId: snapshot.meta.justiceDepartmentContactId,
-    members: snapshot.meta.members,
+    membres: snapshot.meta.membres,
     ordreDuJour: snapshot.meta.ordreDuJour,
     presidentDeSeance: snapshot.meta.presidentDeSeance,
     secretaireDeSeance: snapshot.meta.secretaireDeSeance,

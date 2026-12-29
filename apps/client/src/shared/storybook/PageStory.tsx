@@ -12,7 +12,7 @@ import { STORY_USERS, type StoryView } from './story-users';
 import { StoryQueryClient } from './StoryQueryClient';
 
 // the providers of PageLayout, without its header and footer. The page is matched against `location`
-// rather than the story router, so that one story can switch between the SG and member routes
+// rather than the story router, so that one story can switch between the SG and membre routes
 export function PageStory(props: {
   children: ReactNode;
   location: string;

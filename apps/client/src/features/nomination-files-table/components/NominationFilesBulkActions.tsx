@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useNominationFilesTable } from '../context/files-table.context';
-import { excludedJuridictionConflictsOf } from '../context/member-excluded-juridictions';
+import { excludedJuridictionConflictsOf } from '../context/membre-excluded-juridictions';
 import { useExcludedJuridictionTitles } from '../hooks/useExcludedJuridictionTitles';
 import { useObservationsModal } from '@/features/observations/context/ObservationsModalContext';
 import { OutcomeBadge } from '@/shared/components/outcome-badge';
@@ -13,7 +13,7 @@ import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown } from '@/shared/ui/dropdown';
 import { useToasts } from '@/shared/ui/toast';
 import type { UpdatedMembresDeportesDto } from '@api/types';
-import { useMemberListQuery } from '@queries/members.queries';
+import { useMembreListQuery } from '@queries/membres.queries';
 import {
   useAffectNominationFilesReportersMutation,
   useDefineNominationFilesOutcomeMutation,
@@ -26,11 +26,11 @@ import {
   PrioritySelect,
   ReporterSelect,
 } from './cells/magistrat-side-panel/components/header/AffectationFields';
-import { AffectedExcludingMembersNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedExcludingMembersNotice';
+import { AffectedExcludingMembresNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedExcludingMembresNotice';
 import { AffectedMembresDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedMembresDeportesNotice';
 import { MembreDeporteSelect } from './cells/magistrat-side-panel/components/membres-deportes/MembreDeporteSelect';
 import {
-  blockedMembers,
+  blockedMembres,
   isNonAffectableOn,
   isNonDeportableOn,
   nonAffectableReasonOn,
@@ -112,19 +112,19 @@ export function NominationFilesBulkActions(props: {
   const updateMembresDeportes = useUpdateNominationFilesMembresDeportesMutation({ sessionId });
   const updatePriorities = useUpdateNominationFilesPrioritiesMutation();
 
-  const { data: members } = useMemberListQuery({
+  const { data: membres } = useMembreListQuery({
     formations: ['COMMUN', formation],
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
   const availableReporters = useMemo(
     () =>
-      (members?.items ?? []).map((member) => ({
-        firstName: member.firstName,
-        lastName: member.lastName,
-        userId: member.id,
+      (membres?.items ?? []).map((membre) => ({
+        firstName: membre.firstName,
+        lastName: membre.lastName,
+        userId: membre.id,
       })),
-    [members],
+    [membres],
   );
 
   const conflicts = props.selectedFiles.flatMap((file) =>
@@ -198,21 +198,21 @@ export function NominationFilesBulkActions(props: {
         })
         .filter(({ formerReporterIds, reporterIds }) => isChanged(formerReporterIds, reporterIds));
       const blockedBy = (reason: NonAffectableReason) =>
-        blockedMembers(
+        blockedMembres(
           props.selectedFiles,
           change.added,
-          members?.items ?? [],
-          (file, memberId) => nonAffectableReasonOn(file, memberId) === reason,
+          membres?.items ?? [],
+          (file, membreId) => nonAffectableReasonOn(file, membreId) === reason,
         );
       const membresDeportes = blockedBy('DEPORTE');
-      const excludingMembers = blockedBy('EXCLUDED_MAGISTRAT');
-      if (membresDeportes.length > 0 || excludingMembers.length > 0) {
+      const excludingMembres = blockedBy('EXCLUDED_MAGISTRAT');
+      if (membresDeportes.length > 0 || excludingMembres.length > 0) {
         const hasOtherPropositions = changedAffectations.length > 0;
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
-              {membresDeportes.length > 0 && <AffectedMembresDeportesNotice members={membresDeportes} />}
-              {excludingMembers.length > 0 && <AffectedExcludingMembersNotice members={excludingMembers} />}
+              {membresDeportes.length > 0 && <AffectedMembresDeportesNotice membres={membresDeportes} />}
+              {excludingMembres.length > 0 && <AffectedExcludingMembresNotice membres={excludingMembres} />}
               {hasOtherPropositions && (
                 <p>
                   <FormattedMessage defaultMessage="L'affectation sera enregistrée sur les autres propositions." />
@@ -252,7 +252,7 @@ export function NominationFilesBulkActions(props: {
       affectReporters,
       formatMessage,
       hasSelection,
-      members,
+      membres,
       onFailure,
       props.selectedFiles,
       reporterIds,
@@ -303,20 +303,20 @@ export function NominationFilesBulkActions(props: {
       const change = diff(membreDeporteIds, next);
       const items = props.selectedFiles.map((file) => ({
         before: deporteIdsOf(file),
-        memberIds: applyChange(deporteIdsOf(file), {
+        membreIds: applyChange(deporteIdsOf(file), {
           added: change.added.filter((id) => !isNonDeportableOn(file, id)),
           removed: change.removed,
         }),
         nominationFileId: file.id,
       }));
-      const reporters = blockedMembers(
+      const reporters = blockedMembres(
         props.selectedFiles,
         change.added,
-        members?.items ?? [],
+        membres?.items ?? [],
         isNonDeportableOn,
       );
       if (reporters.length > 0) {
-        const hasOtherPropositions = items.some(({ before, memberIds }) => isChanged(before, memberIds));
+        const hasOtherPropositions = items.some(({ before, membreIds }) => isChanged(before, membreIds));
         const { isConfirmed } = await waitForConfirmation({
           content: (
             <>
@@ -344,14 +344,14 @@ export function NominationFilesBulkActions(props: {
       setMembreDeporteIds(next);
 
       updateMembresDeportes.mutate(
-        { items: items.map(({ memberIds, nominationFileId }) => ({ memberIds, nominationFileId })) },
+        { items: items.map(({ membreIds, nominationFileId }) => ({ membreIds, nominationFileId })) },
         { onError: onFailure },
       );
     },
     [
       formatMessage,
       hasSelection,
-      members,
+      membres,
       onFailure,
       props.selectedFiles,
       updateMembresDeportes,

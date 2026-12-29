@@ -17,7 +17,7 @@ import {
   toScheduledDate,
   type PlainTimeOnly,
 } from '@/utils/time-only.util';
-import { useUpdateNominationFileAuditionDateMutation } from '@queries/members.queries';
+import { useUpdateNominationFileAuditionDateMutation } from '@queries/membres.queries';
 import { useScheduleObservantAuditionMutation } from '@queries/observations.queries';
 
 export const AUDITION_DATE_INPUT_ID = 'magistrat-audition-date-input';

@@ -1,7 +1,7 @@
 import { DateOnly } from '../../../../utils/date-only';
 
 import {
-  EmptyPresentationPlanMemberList,
+  EmptyPresentationPlanMembreList,
   JusticePresentationPlan,
   JusticePresentationPlanOrdreDuJourRemoved,
   JusticePresentationPlanAlreadyValidated,
@@ -31,9 +31,9 @@ describe('JusticePresentationPlan', () => {
       date: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
       hasRenunciation: false,
       justiceContactId: 'contact-1',
-      members: [
+      membres: [
         { id: presidentDeSeance.id, isAbsent: false },
-        { id: 'member-1', isAbsent: false },
+        { id: 'membre-1', isAbsent: false },
       ],
       ordresDuJour: [
         {
@@ -57,16 +57,16 @@ describe('JusticePresentationPlan', () => {
       time: { hours: 9, minutes: 30, seconds: 0 },
     } satisfies CreateJusticePresentationPlanCommand;
 
-    it('should refuse a notice where no member other than the président de séance is present', () => {
+    it('should refuse a notice where no membre other than the président de séance is present', () => {
       expect(() =>
         JusticePresentationPlan.create({
           ...command,
-          members: [
+          membres: [
             { id: presidentDeSeance.id, isAbsent: false },
-            { id: 'member-1', isAbsent: true },
+            { id: 'membre-1', isAbsent: true },
           ],
         }),
-      ).toThrow(EmptyPresentationPlanMemberList);
+      ).toThrow(EmptyPresentationPlanMembreList);
     });
 
     it('should refuse a président de séance who holds no presidence', () => {
@@ -134,10 +134,10 @@ describe('JusticePresentationPlan', () => {
       date: new DateOnly(2026, 2, 10),
       hasRenunciation: true,
       justiceContactId: '12',
-      members: [
+      membres: [
         { id: 'presidentDeSeance-1', isAbsent: false },
-        { id: 'member-1', isAbsent: false },
-        { id: 'member-2', isAbsent: true },
+        { id: 'membre-1', isAbsent: false },
+        { id: 'membre-2', isAbsent: true },
       ],
       ordresDuJour: [
         {
@@ -164,9 +164,9 @@ describe('JusticePresentationPlan', () => {
       [
         'an absence',
         {
-          members: [
-            { id: 'member-1', isAbsent: false },
-            { id: 'member-2', isAbsent: false },
+          membres: [
+            { id: 'membre-1', isAbsent: false },
+            { id: 'membre-2', isAbsent: false },
           ],
         },
       ],
@@ -184,14 +184,14 @@ describe('JusticePresentationPlan', () => {
       expect(plan.messages.map((m) => m.constructor)).toEqual([JusticePresentationPlanUpdated]);
     });
 
-    it('should keep a recorded member who is no longer offered, with the recorded absence', () => {
+    it('should keep a recorded membre who is no longer offered, with the recorded absence', () => {
       const plan = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1'] });
 
       plan.update({
         ...command,
-        members: [
+        membres: [
           { id: 'presidentDeSeance-1', isAbsent: false },
-          { id: 'member-1', isAbsent: false },
+          { id: 'membre-1', isAbsent: false },
         ],
       });
 
@@ -207,11 +207,11 @@ describe('JusticePresentationPlan', () => {
     });
   });
 
-  it('should name the président de séance and the members it recorded, for them to stay offered', () => {
-    expect(aDraft({ ordreDuJourIds: ['ordreDuJour-1'] }).recordedMemberIds).toEqual([
+  it('should name the président de séance and the membres it recorded, for them to stay offered', () => {
+    expect(aDraft({ ordreDuJourIds: ['ordreDuJour-1'] }).recordedMembreIds).toEqual([
       'presidentDeSeance-1',
-      'member-1',
-      'member-2',
+      'membre-1',
+      'membre-2',
     ]);
   });
 
@@ -228,9 +228,9 @@ const STORED_SETTINGS = JusticePresentationPlanSettings.from({
   date: new DateOnly(2026, 2, 10),
   hasRenunciation: true,
   justiceContactId: '12',
-  members: [
-    { id: 'member-1', isAbsent: false },
-    { id: 'member-2', isAbsent: true },
+  membres: [
+    { id: 'membre-1', isAbsent: false },
+    { id: 'membre-2', isAbsent: true },
   ],
   ordresDuJour: [{ comment: 'hors délai', id: 'ordreDuJour-1' }],
   presidentDeSeanceId: 'presidentDeSeance-1',

@@ -23,7 +23,7 @@ import { Db } from '../../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../../framework/pagination';
 import { Sortable } from '../../../../framework/sorting';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
-import { type ExcludingMember, MembersService } from '../../../../members';
+import { type ExcludingMembre, MembresService } from '../../../../membres';
 import { ObservationFollowUp } from '../../../../observation/domain/observation-follow-up';
 import { ObservationService } from '../../../../observation/observation.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
@@ -61,11 +61,11 @@ import {
   type FileReporters,
   NON_AFFECTABLE_REASONS,
   NON_DEPORTABLE_REASONS,
-  nonAffectableMembers,
-  nonDeportableMembers,
+  nonAffectableMembres,
+  nonDeportableMembres,
   REPORTER_WARNING_REASONS,
   reporterWarnings,
-} from '../../domain/member-deport';
+} from '../../domain/membre-deport';
 import {
   NOMINATION_SESSION_FILE_STATUSES,
   transparenceFileStatus,
@@ -73,7 +73,7 @@ import {
 import { ListNominationFilesQueryDto, MembreDeporteSchema } from '../dtos/nomination-file.dto';
 import { AffectationVersionFinder, OptionalAffectationVersion } from '../finders/affectation-version.finder';
 import { AuditionsSeenFinder } from '../finders/auditions-seen.finder';
-import { MagistratExcludedMembersFinder } from '../finders/magistrat-excluded-members.finder';
+import { MagistratExcludedMembresFinder } from '../finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from '../finders/membres-deportes.finder';
 import { NominationFileCommentChangesFinder } from '../finders/nomination-file-comment-changes.finder';
 import { NominationFileJuridictionsFinder } from '../finders/nomination-file-juridictions.finder';
@@ -87,9 +87,9 @@ export class ListNominationFilesQuery {
     private readonly db: Db,
     private readonly versionFinder: AffectationVersionFinder,
     private readonly juridictionsFinder: NominationFileJuridictionsFinder,
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     private readonly membresDeportesFinder: MembresDeportesFinder,
-    private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
+    private readonly magistratExcludedMembresFinder: MagistratExcludedMembresFinder,
 
     @Inject(forwardRef(() => DocsService))
     private readonly docs: DocsService,
@@ -255,9 +255,9 @@ export class ListNominationFilesQuery {
       nominationFileIds: [...nominationFileIds],
     });
     const membresDeportes = await this.membresDeportesFinder.find({ nominationFileIds });
-    // a personal tie stays with the secretariat: this route is open to the members too
-    const magistratExcludedMembers = isSecretariat(query.user.role)
-      ? await this.magistratExcludedMembersFinder.findIds({ nominationFileIds })
+    // a personal tie stays with the secretariat: this route is open to the membres too
+    const magistratExcludedMembres = isSecretariat(query.user.role)
+      ? await this.magistratExcludedMembresFinder.findIds({ nominationFileIds })
       : new Map<string, ReadonlySet<string>>();
     const commentChanges = await this.commentChanges.findLast({ nominationFileIds: [...nominationFileIds] });
     const reporters = isSecretariat(query.user.role)
@@ -265,8 +265,8 @@ export class ListNominationFilesQuery {
           nominationFileIds: [...nominationFileIds],
         })
       : new Map<string, FileReporters>();
-    const excludingMembers = isSecretariat(query.user.role)
-      ? await this.members.internalFindExcludingMembers({
+    const excludingMembres = isSecretariat(query.user.role)
+      ? await this.membres.internalFindExcludingMembres({
           formations: ['COMMUN', query.session.formation],
           juridictionIds: [
             ...new Set(
@@ -276,7 +276,7 @@ export class ListNominationFilesQuery {
             ),
           ],
         })
-      : new Map<string, ExcludingMember[]>();
+      : new Map<string, ExcludingMembre[]>();
 
     const isArchived = !!query.session.archivedAt;
 
@@ -293,7 +293,7 @@ export class ListNominationFilesQuery {
     return files.map((x): NominationFileAffectationItem => {
       const affectability = {
         assignedIds: reporters.get(x.id)?.latestIds ?? new Set<string>(),
-        magistratExcludedIds: magistratExcludedMembers.get(x.id) ?? new Set<string>(),
+        magistratExcludedIds: magistratExcludedMembres.get(x.id) ?? new Set<string>(),
       };
       const auditionedPosition = {
         detectedJuridictionId: x.detectedJuridictionId ?? null,
@@ -348,30 +348,30 @@ export class ListNominationFilesQuery {
           },
           version: 2,
         },
-        excludedJuridictionConflicts: excludedJuridictionConflicts(x.juridictions, excludingMembers),
+        excludedJuridictionConflicts: excludedJuridictionConflicts(x.juridictions, excludingMembres),
         expectedReportersCount: expectedReportersCount(auditionedPosition),
         hasAttachment: x.hasAttachment,
         id: x.id,
         isArchived,
         juridictionSheetRequired: nominationFilesPolicies.juridictionSheetRequired(x, query.user),
         memo: ListNominationFilesQuery.memoOf(
-          nominationFilesPolicies.memberMemoVisibility(
+          nominationFilesPolicies.membreMemoVisibility(
             { reporterIds: x.reporters.map(({ user }) => user.id) },
             query.user,
           ),
-          x.memberMemo,
+          x.membreMemo,
         ),
         missingEvaluation: x.missingEvaluation,
         missingEvaluationComment: x.missingEvaluationComment,
-        nonAffectableMembers: nonAffectableMembers({
+        nonAffectableMembres: nonAffectableMembres({
           ...affectability,
           deporteIds: new Set(membresDeportes.get(x.id)?.map(({ id }) => id)),
           magistratExcludedIds: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
             ? affectability.magistratExcludedIds
             : new Set(),
         }),
-        nonDeportableMembers: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
-          ? nonDeportableMembers(reporters.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
+        nonDeportableMembres: nominationFilesPolicies.canUpdateNominationFile(x, query.user)
+          ? nonDeportableMembres(reporters.get(x.id) ?? { latestIds: new Set(), publishedIds: new Set() })
           : [],
         observations: (observations.get(x.id) ?? []).map((obs) => ({
           audition: observantAuditions.get(obs.magistrat.id) ?? null,
@@ -531,7 +531,7 @@ const RawListedNominationFiles = z.array(
     hasJuridictionSheet: z.boolean(),
     queryRank: z.number().nullable(),
 
-    memberMemo: z.string().nullable(),
+    membreMemo: z.string().nullable(),
 
     reporters: z
       .array(
@@ -583,18 +583,18 @@ const NominationFileAffectationItemSchema = z.object({
     .array(
       z.object({
         juridiction: JuridictionSchema,
-        member: z.object({ id: z.string(), firstName: z.string(), lastName: z.string() }),
+        membre: z.object({ id: z.string(), firstName: z.string(), lastName: z.string() }),
       }),
     )
     .meta({
       description:
-        'the members of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat',
+        'the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat',
     }),
   expectedReportersCount: z.number().nullable(),
   missingEvaluation: z.boolean(),
   missingEvaluationComment: z.string().nullable(),
-  nonAffectableMembers: z.array(z.object({ id: z.string(), reason: z.enum(NON_AFFECTABLE_REASONS) })),
-  nonDeportableMembers: z
+  nonAffectableMembres: z.array(z.object({ id: z.string(), reason: z.enum(NON_AFFECTABLE_REASONS) })),
+  nonDeportableMembres: z
     .array(z.object({ id: z.string(), reason: z.enum(NON_DEPORTABLE_REASONS) }))
     .meta({ description: 'empty when the user cannot update the membres déportés on this file' }),
   reporterWarnings: z.array(z.object({ id: z.string(), reason: z.enum(REPORTER_WARNING_REASONS) })).meta({

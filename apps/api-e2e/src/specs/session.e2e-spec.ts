@@ -68,8 +68,8 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
 };
 
 test.describe('Session E2E', () => {
-  test.describe('Given existing members', () => {
-    // These members are matched by the LODAM file auto-affectation logic (firstName + lastName)
+  test.describe('Given existing membres', () => {
+    // These membres are matched by the LODAM file auto-affectation logic (firstName + lastName)
     test.beforeEach(async ({ registerUser }) => {
       await registerUser({
         email: `charles.andoche+${randomUUID()}@example.com`,
@@ -153,8 +153,8 @@ test.describe('Session E2E', () => {
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
-        nonAffectableMembers: [],
-        nonDeportableMembers: [{ id: expect.any(String), reason: 'REPORTER' }],
+        nonAffectableMembres: [],
+        nonDeportableMembres: [{ id: expect.any(String), reason: 'REPORTER' }],
         observations: [],
         priorities: [],
         membresDeportes: [],
@@ -213,8 +213,8 @@ test.describe('Session E2E', () => {
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
-        nonAffectableMembers: [],
-        nonDeportableMembers: [
+        nonAffectableMembres: [],
+        nonDeportableMembres: [
           { id: expect.any(String), reason: 'REPORTER' },
           { id: expect.any(String), reason: 'REPORTER' },
         ],
@@ -621,7 +621,7 @@ test.describe('Session E2E', () => {
       expect(cleared.dsjPresentationDate).toBeNull();
     });
 
-    test('should keep from the members the dates only the Secrétariat général sees', async ({
+    test('should keep from the membres the dates only the Secrétariat général sees', async ({
       agent,
       logIn,
       sessions,
@@ -647,8 +647,8 @@ test.describe('Session E2E', () => {
       expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
       expect(managed.positionStartDate).toEqual({ day: 1, month: 9, year: 2027 });
 
-      const member = await logIn('MEMBRE_COMMUN');
-      const { data: read } = await member.sessions.detailsNominationSession({ path, throwOnError: true });
+      const membre = await logIn('MEMBRE_COMMUN');
+      const { data: read } = await membre.sessions.detailsNominationSession({ path, throwOnError: true });
 
       expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
       expect(read.dsjPresentationDate).toBeNull();
@@ -691,7 +691,7 @@ test.describe('Session E2E', () => {
       expect(foreign.response?.status).toBe(404);
     });
 
-    test('should not detail a session to a member of another formation', async ({ agent, logIn, sessions, expect }) => {
+    test('should not detail a session to a membre of another formation', async ({ agent, logIn, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const { data } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
 
@@ -706,7 +706,7 @@ test.describe('Session E2E', () => {
       expect(allowed.response?.status).toBe(200);
     });
 
-    test('should not serve the files of a session to a member of another formation', async ({
+    test('should not serve the files of a session to a membre of another formation', async ({
       agent,
       logIn,
       sessions,
@@ -730,7 +730,7 @@ test.describe('Session E2E', () => {
       expect(forbidden.response?.status).toBe(404);
     });
 
-    test('should not serve the reads of a session to a member of another formation', async ({
+    test('should not serve the reads of a session to a membre of another formation', async ({
       agent,
       logIn,
       sessions,
@@ -773,10 +773,10 @@ test.describe('Session E2E', () => {
       expect(hidden.map(({ response }) => response?.status)).toEqual([404, 404, 404, 404, 404, 404]);
     });
 
-    test('should not list to the members an archived session never published to them', async ({
+    test('should not list to the membres an archived session never published to them', async ({
       agent,
       expect,
-      member,
+      membre,
       sessions,
       sql,
     }) => {
@@ -788,8 +788,8 @@ test.describe('Session E2E', () => {
         query: { search: session.name },
       });
       expect(listedToSecretariat.data!.items.map(({ id }) => id)).toContain(session.id);
-      const listedToMember = await member.archivedSessions.listArchivedSessions({ query: { search: session.name } });
-      expect(listedToMember.data!.items.map(({ id }) => id)).not.toContain(session.id);
+      const listedToMembre = await membre.archivedSessions.listArchivedSessions({ query: { search: session.name } });
+      expect(listedToMembre.data!.items.map(({ id }) => id)).not.toContain(session.id);
     });
 
     test('should write then read back the session comment and who wrote it last', async ({
@@ -849,7 +849,7 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should date the comment of the secretariat without its author for a member', async ({
+    test('should date the comment of the secretariat without its author for a membre', async ({
       agent,
       logIn,
       sessions,
@@ -862,9 +862,9 @@ test.describe('Session E2E', () => {
         path,
         throwOnError: true,
       });
-      const member = await logIn('MEMBRE_COMMUN');
+      const membre = await logIn('MEMBRE_COMMUN');
 
-      const { data } = await member.sessions.detailNominationFile({ path, throwOnError: true });
+      const { data } = await membre.sessions.detailNominationFile({ path, throwOnError: true });
       expect(data.commentLastChange).toEqual({ at: expect.any(String), by: null });
     });
 
@@ -920,7 +920,7 @@ test.describe('Session E2E', () => {
       expect(await missingEvaluationOf(nominationFileId)).toBe(false);
     });
 
-    test('should list a membre déporté to the members until the secretariat withdraws them', async ({
+    test('should list a membre déporté to the membres until the secretariat withdraws them', async ({
       agent,
       logIn,
       sessions,
@@ -928,21 +928,21 @@ test.describe('Session E2E', () => {
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const member = await logIn('MEMBRE_COMMUN');
-      const memberId = member['@user']!.id;
+      const membre = await logIn('MEMBRE_COMMUN');
+      const membreId = membre['@user']!.id;
 
-      const deporte = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
-      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([memberId]);
-      const file = await member.sessions.detailNominationFile({ path });
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([membreId]);
+      const file = await membre.sessions.detailNominationFile({ path });
       expect(file.data?.membresDeportes).toEqual(deporte.data?.membresDeportes);
 
-      const withdrawn = await agent.sessions.updateMembresDeportes({ body: { memberIds: [] }, path });
+      const withdrawn = await agent.sessions.updateMembresDeportes({ body: { membreIds: [] }, path });
       expect(withdrawn.data?.membresDeportes).toEqual([]);
     });
 
     test('should record the déports of several nomination files at once', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
@@ -952,8 +952,8 @@ test.describe('Session E2E', () => {
         candidates: [trevoux!, { ...trevoux!, firstName: 'CAMILLE', lastName: 'BERNARD' }],
       });
       const [keptFileId, withdrawnFileId] = session.files.map(({ id }) => id);
-      const memberId = member['@user']!.id;
-      const updateDeports = (items: { memberIds: string[]; nominationFileId: string }[]) =>
+      const membreId = membre['@user']!.id;
+      const updateDeports = (items: { membreIds: string[]; nominationFileId: string }[]) =>
         agent.sessions.updateNominationFilesMembresDeportes({ body: { items }, path: { sessionId: session.id } });
       const deporteIdsByFile = async () => {
         const { data } = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
@@ -961,24 +961,24 @@ test.describe('Session E2E', () => {
       };
 
       const deporte = await updateDeports([
-        { memberIds: [memberId], nominationFileId: keptFileId! },
-        { memberIds: [memberId], nominationFileId: withdrawnFileId! },
+        { membreIds: [membreId], nominationFileId: keptFileId! },
+        { membreIds: [membreId], nominationFileId: withdrawnFileId! },
       ]);
       expect(deporte.response?.status).toBe(204);
       expect(await deporteIdsByFile()).toEqual(
         new Map([
-          [keptFileId, [memberId]],
-          [withdrawnFileId, [memberId]],
+          [keptFileId, [membreId]],
+          [withdrawnFileId, [membreId]],
         ]),
       );
 
       await updateDeports([
-        { memberIds: [memberId], nominationFileId: keptFileId! },
-        { memberIds: [], nominationFileId: withdrawnFileId! },
+        { membreIds: [membreId], nominationFileId: keptFileId! },
+        { membreIds: [], nominationFileId: withdrawnFileId! },
       ]);
       expect(await deporteIdsByFile()).toEqual(
         new Map([
-          [keptFileId, [memberId]],
+          [keptFileId, [membreId]],
           [withdrawnFileId, []],
         ]),
       );
@@ -986,18 +986,18 @@ test.describe('Session E2E', () => {
 
     test('should record the déport once when it is sent twice at the same time', async ({
       agent,
-      member,
+      membre,
       sessions,
       sql,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const membreId = membre['@user']!.id;
 
       const responses = await Promise.all([
-        agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path }),
-        agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path }),
       ]);
       expect(responses.map(({ response }) => response?.status)).toEqual([200, 200]);
 
@@ -1007,41 +1007,41 @@ test.describe('Session E2E', () => {
       expect(changes).toEqual([{ action: 'ADDED' }]);
     });
 
-    test('should serve a reporter of the unpublished affectation as a member who cannot take a déport', async ({
+    test('should serve a reporter of the unpublished affectation as a membre who cannot take a déport', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const membreId = membre['@user']!.id;
       await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
 
       const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonDeportableMembers).toEqual([{ id: memberId, reason: 'REPORTER' }]);
+      expect(file.data.nonDeportableMembres).toEqual([{ id: membreId, reason: 'REPORTER' }]);
     });
 
     test('should refuse the déport of a reporter of the unpublished affectation', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const membreId = membre['@user']!.id;
       await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
 
-      const refused = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
       expect(refused.response?.status).toBe(400);
       expect(refused.error).toMatchObject({
         validationErrors: [
@@ -1052,39 +1052,39 @@ test.describe('Session E2E', () => {
 
     test('should refuse the déport of a published reporter removed from a version not published yet', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const membreId = membre['@user']!.id;
       const affect = (reporterIds: string[]) =>
         agent.sessions.affectReporters({
           body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
           path: { sessionId: session.id },
           throwOnError: true,
         });
-      await affect([memberId]);
+      await affect([membreId]);
       await agent.sessions.publishNominationSessionAffectationsVersion({
         path: { sessionId: session.id },
         throwOnError: true,
       });
       await affect([]);
 
-      const refused = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
       expect(refused.response?.status).toBe(400);
     });
 
     test('should record the déport of a published reporter once a version without them is published', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const membreId = membre['@user']!.id;
       const affectAndPublish = async (reporterIds: string[]) => {
         await agent.sessions.affectReporters({
           body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
@@ -1096,36 +1096,36 @@ test.describe('Session E2E', () => {
           throwOnError: true,
         });
       };
-      await affectAndPublish([memberId]);
+      await affectAndPublish([membreId]);
       await affectAndPublish([]);
 
-      const deporte = await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path });
-      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([memberId]);
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([membreId]);
     });
 
-    test('should serve a membre déporté as a member who cannot be affected', async ({
+    test('should serve a membre déporté as a membre who cannot be affected', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      const membreId = membre['@user']!.id;
+      await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path, throwOnError: true });
 
       const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonAffectableMembers).toEqual([{ id: memberId, reason: 'DEPORTE' }]);
+      expect(file.data.nonAffectableMembres).toEqual([{ id: membreId, reason: 'DEPORTE' }]);
     });
 
-    test('should refuse to affect a membre déporté', async ({ agent, member, sessions, expect }) => {
+    test('should refuse to affect a membre déporté', async ({ agent, membre, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.updateMembresDeportes({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      const membreId = membre['@user']!.id;
+      await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path, throwOnError: true });
 
       const refused = await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [membreId] }] },
         path: { sessionId: session.id },
       });
       expect(refused.response?.status).toBe(400);
@@ -1332,19 +1332,19 @@ test.describe('Session E2E', () => {
     });
   });
 
-  test.describe('Given a member affected to a nomination file', () => {
+  test.describe('Given a membre affected to a nomination file', () => {
     let nominationFileId: string;
     let sessionId: string;
 
-    test.beforeEach(async ({ member, sessions }) => {
-      const session = await sessions.createOne(TREVOUX_SESSION, { reporters: [member['@user']!] });
+    test.beforeEach(async ({ membre, sessions }) => {
+      const session = await sessions.createOne(TREVOUX_SESSION, { reporters: [membre['@user']!] });
       nominationFileId = session.files[0]!.id;
       sessionId = session.id;
     });
 
-    test('should no longer schedule an audition once the outcome is final', async ({ agent, member, expect }) => {
+    test('should no longer schedule an audition once the outcome is final', async ({ agent, membre, expect }) => {
       const openFile = await api.sessions.detailNominationFile({
-        client: member['@client'],
+        client: membre['@client'],
         path: { nominationFileId, sessionId },
       });
       expect(openFile.response?.status).toBe(200);
@@ -1357,28 +1357,28 @@ test.describe('Session E2E', () => {
       expect(outcomeRes.response?.status).toBe(204);
 
       const closedFile = await api.sessions.detailNominationFile({
-        client: member['@client'],
+        client: membre['@client'],
         path: { nominationFileId, sessionId },
       });
       expect(closedFile.response?.status).toBe(200);
       expect(closedFile.data).toMatchObject({ canScheduleAudition: false });
     });
 
-    test('should show the member an audition once the secretariat publishes it', async ({ agent, member, expect }) => {
+    test('should show the membre an audition once the secretariat publishes it', async ({ agent, membre, expect }) => {
       await agent.sessions.updateNominationFileAuditionDate({
         body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
         path: { nominationFileId, sessionId },
         throwOnError: true,
       });
       const beforePublication = await api.sessions.detailNominationFile({
-        client: member['@client'],
+        client: membre['@client'],
         path: { nominationFileId, sessionId },
         throwOnError: true,
       });
 
       await agent.sessions.publishSessionAuditions({ path: { sessionId }, throwOnError: true });
       const afterPublication = await api.sessions.detailNominationFile({
-        client: member['@client'],
+        client: membre['@client'],
         path: { nominationFileId, sessionId },
         throwOnError: true,
       });

@@ -46,7 +46,7 @@ export class DetailsPresentationPlanMetadataQuery {
         isManuallyEdited: true,
         isPresented: true,
         justiceDepartmentContactId: true,
-        members: { select: { isAbsent: true, memberId: true } },
+        membres: { select: { isAbsent: true, membreId: true } },
         ordresDuJour: {
           select: {
             comment: true,
@@ -125,8 +125,8 @@ export class DetailsPresentationPlanMetadataQuery {
         id: ordreDuJourId,
       })),
       justiceDepartmentContactId: plan.justiceDepartmentContactId?.toString() ?? null,
-      absentMemberIds: plan.members.filter((m) => m.isAbsent).map((m) => m.memberId),
-      recordedMemberIds: plan.members.map(({ memberId }) => memberId),
+      absentMembreIds: plan.membres.filter((m) => m.isAbsent).map((m) => m.membreId),
+      recordedMembreIds: plan.membres.map(({ membreId }) => membreId),
       removedOrdresDuJour: plan.removedOrdresDuJour.flatMap(
         ({ ordreDuJour, ordreDuJourId, remover, removedAt, takenBy }) => {
           const content = ordreDuJourContentOf(ordreDuJour.versions);
@@ -182,8 +182,8 @@ export class DetailedPresentationPlanMetadataDto extends createZodDto(
     secretaireDeSeanceId: z.string().nullable(),
     justiceDepartmentContactId: z.string().nullable(),
     hasRenunciation: z.boolean(),
-    absentMemberIds: z.array(z.string()),
-    recordedMemberIds: z.array(z.string()),
+    absentMembreIds: z.array(z.string()),
+    recordedMembreIds: z.array(z.string()),
     removedOrdresDuJour: z.array(
       z.object({
         ordreDuJour: z.object({

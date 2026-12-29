@@ -70,7 +70,7 @@ describe('ArchivedSessions', () => {
     );
   });
 
-  it('should open a session in the member space, without a formation filter for a single formation', () => {
+  it('should open a session in the membre space, without a formation filter for a single formation', () => {
     renderArchivedSessions({ space: 'TRANSPARENCES', withFormationFilter: false });
 
     expect(screen.queryByRole('button', { name: /Formation/ })).toBeNull();
@@ -81,7 +81,7 @@ describe('ArchivedSessions', () => {
     );
   });
 
-  it('should lead a member back to their home from the breadcrumb', () => {
+  it('should lead a membre back to their home from the breadcrumb', () => {
     renderArchivedSessions({ space: 'TRANSPARENCES', withFormationFilter: false });
 
     const breadcrumb = screen.getByRole('navigation', { name: "Fil d'Ariane des sessions archivées" });

@@ -118,7 +118,7 @@ export class ObservationFileRenamed {
   ) {}
 }
 
-export class ObservationMemberCommentWritten {
+export class ObservationMembreCommentWritten {
   constructor(
     readonly observationId: string,
     readonly userId: string,
@@ -126,7 +126,7 @@ export class ObservationMemberCommentWritten {
   ) {}
 }
 
-export class ObservationMemberCommentScreenshotsAttached {
+export class ObservationMembreCommentScreenshotsAttached {
   constructor(
     readonly observationId: string,
     readonly userId: string,
@@ -152,8 +152,8 @@ type ObservationEvent =
   | ObservationUpdated
   | ObservationFilesDetached
   | ObservationFileRenamed
-  | ObservationMemberCommentWritten
-  | ObservationMemberCommentScreenshotsAttached
+  | ObservationMembreCommentWritten
+  | ObservationMembreCommentScreenshotsAttached
   | ObservationFollowedUp
   | ObservationFileLinked
   | ObservationBlockEmptied
@@ -329,7 +329,7 @@ export class Observation {
   }
 
   /** a former reporter's comment stays readable, never to the admin impersonating them */
-  static memberCommentVisibility(
+  static membreCommentVisibility(
     reader: Commenter,
     comment: { exists: boolean },
   ): PersonalContentVisibility | null {
@@ -343,7 +343,7 @@ export class Observation {
     return reader.reporterIds.includes(reader.userId);
   }
 
-  attachMemberCommentScreenshots(command: Commenter & { files: readonly { id: string }[] }): void {
+  attachMembreCommentScreenshots(command: Commenter & { files: readonly { id: string }[] }): void {
     if (!Observation.canComment(command)) {
       throw new UserNotAllowedToAttachScreenshotsError();
     }
@@ -351,16 +351,16 @@ export class Observation {
     if (command.files.length === 0) return;
 
     this.#messages.push(
-      new ObservationMemberCommentScreenshotsAttached(this.id, command.userId, command.files),
+      new ObservationMembreCommentScreenshotsAttached(this.id, command.userId, command.files),
     );
   }
 
-  writeMemberComment(command: Commenter & { comment: string }): void {
+  writeMembreComment(command: Commenter & { comment: string }): void {
     if (!Observation.canComment(command)) {
       throw new UserNotAllowedToWriteCommentError();
     }
 
-    this.#messages.push(new ObservationMemberCommentWritten(this.id, command.userId, command.comment));
+    this.#messages.push(new ObservationMembreCommentWritten(this.id, command.userId, command.comment));
   }
 
   followUpWith(command: { followUp: string | null; comment: string | null; userId: string | null }): void {

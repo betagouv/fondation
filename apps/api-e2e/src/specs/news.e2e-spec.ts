@@ -5,11 +5,11 @@ import { test } from '../fixtures.ts';
 
 // the files of assets/news, published by the global setup
 test.describe('News E2E', () => {
-  test('should let a member read the news of its space, those of a day of Paris in one edition', async ({
+  test('should let a membre read the news of its space, those of a day of Paris in one edition', async ({
     expect,
-    member,
+    membre,
   }) => {
-    const editions = await member.news.listNewsEditions({ throwOnError: true });
+    const editions = await membre.news.listNewsEditions({ throwOnError: true });
 
     expect(editions.data.items).toEqual([
       {
@@ -72,8 +72,8 @@ test.describe('News E2E', () => {
     ]);
   });
 
-  test('should let a member download the screenshot of a news of its space', async ({ expect, member }) => {
-    const screenshot = await member.news.findNewsScreenshot({
+  test('should let a membre download the screenshot of a news of its space', async ({ expect, membre }) => {
+    const screenshot = await membre.news.findNewsScreenshot({
       parseAs: 'arrayBuffer',
       path: { newsId: 'FON-1000001' },
       throwOnError: true,
@@ -85,50 +85,50 @@ test.describe('News E2E', () => {
     );
   });
 
-  test('should tell a member whose account predates the news that some are left to read', async ({
+  test('should tell a membre whose account predates the news that some are left to read', async ({
     expect,
-    member,
+    membre,
     sql,
   }) => {
     await sql`
-      update identity_and_access_context.users set created_at = '2026-01-01' where id = ${member['@user']!.id}
+      update identity_and_access_context.users set created_at = '2026-01-01' where id = ${membre['@user']!.id}
     `;
 
-    const { data } = await member.auth.introspectSession({ throwOnError: true });
+    const { data } = await membre.auth.introspectSession({ throwOnError: true });
 
     expect(data.hasUnreadNews).toBe(true);
   });
 
-  test('should remember that a member read the news of its space up to the latest publication', async ({
+  test('should remember that a membre read the news of its space up to the latest publication', async ({
     expect,
-    member,
+    membre,
     sql,
   }) => {
-    const userId = member['@user']!.id;
+    const userId = membre['@user']!.id;
     await sql`update identity_and_access_context.users set created_at = '2026-01-01' where id = ${userId}`;
 
-    await member.news.readNews({ throwOnError: true });
+    await membre.news.readNews({ throwOnError: true });
 
-    const { data } = await member.auth.introspectSession({ throwOnError: true });
+    const { data } = await membre.auth.introspectSession({ throwOnError: true });
     expect(data.hasUnreadNews).toBe(false);
     expect(
       await sql`select read_at::text as "readAt" from nominations_context.news_readings where user_id = ${userId}`,
     ).toEqual([{ readAt: '2026-03-02 16:00:00' }]);
   });
 
-  test('should leave the news of a member unread when an admin opens them in its place', async ({
+  test('should leave the news of a membre unread when an admin opens them in its place', async ({
     expect,
     impersonate,
-    member,
+    membre,
     sql,
   }) => {
-    const userId = member['@user']!.id;
+    const userId = membre['@user']!.id;
     await sql`update identity_and_access_context.users set created_at = '2026-01-01' where id = ${userId}`;
-    const impersonator = await impersonate(member['@user']!);
+    const impersonator = await impersonate(membre['@user']!);
 
     await impersonator.news.readNews({ throwOnError: true });
 
-    const { data } = await member.auth.introspectSession({ throwOnError: true });
+    const { data } = await membre.auth.introspectSession({ throwOnError: true });
     expect(data.hasUnreadNews).toBe(true);
   });
 });

@@ -70,13 +70,13 @@ function mountReport(failingQuery?: () => MockInstance) {
   vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({
     data: { id: 'session-1', name: 'Transparence' },
   } as never);
-  vi.spyOn($api.members, 'listMemberSessionReports').mockResolvedValue({ data: { items: [] } } as never);
+  vi.spyOn($api.membres, 'listMembreSessionReports').mockResolvedValue({ data: { items: [] } } as never);
   failingQuery?.().mockRejectedValue(failureWith(500));
 
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
   });
-  client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+  client.setQueryData(authKeys.introspectSession(), { id: 'membre-1', role: 'MEMBRE_DU_SIEGE' });
   const router = createMemoryRouter(
     [
       {

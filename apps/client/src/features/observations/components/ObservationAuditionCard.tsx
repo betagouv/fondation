@@ -5,7 +5,7 @@ import { AuditionDateForm } from '@/features/nomination-files-table/components/c
 import { DetailsCard } from '@/shared/ui/details';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
-// members read the date in the banner on top of the page: the card is the place where the SG schedules it
+// membres read the date in the banner on top of the page: the card is the place where the SG schedules it
 export function ObservationAuditionCard(props: {
   nominationFileId: string;
   observation: GetObservationDetailsResponseDto;

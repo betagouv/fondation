@@ -12,14 +12,14 @@ import type {
 
 import { AdminUserDetailPage } from './AdminUserDetailPage';
 
-const ACCOUNTS = ['secretariat', 'member'] as const;
+const ACCOUNTS = ['secretariat', 'membre'] as const;
 type Account = (typeof ACCOUNTS)[number];
 const STATUSES = ['ACTIVE', 'DEACTIVATED'] as const satisfies readonly DetailedAdminUserDto['status'][];
 type Status = (typeof STATUSES)[number];
 const AUTHOR = { id: 'admin-1', name: 'Claire MARTIN' };
 
 const USERS = {
-  member: {
+  membre: {
     email: 'helene.garnier@csm.justice.fr',
     firstName: 'Hélène',
     gender: 'FEMALE',
@@ -27,7 +27,7 @@ const USERS = {
     isAdmin: false,
     isTechnical: false,
     lastName: 'Garnier',
-    role: { group: 'MEMBER', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
+    role: { group: 'MEMBRE', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
     titre: 'Mme la conseillère',
     titreDeDeport: 'la Première présidente',
   },
@@ -72,7 +72,7 @@ const ROLE_GROUPS: ListedAdminUserRolesDto['items'] = [
     ],
   },
   {
-    id: 'MEMBER',
+    id: 'MEMBRE',
     label: 'Membre',
     roles: [
       { id: 'MEMBRE_COMMUN', label: 'Membre commun' },

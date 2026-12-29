@@ -36,7 +36,7 @@ import type {
   ListedFollowedUpObservationSessionYearsDto,
   ListedFollowedUpObservationsDto,
 } from './infrastructure/dtos/followed-up-observation.dto';
-import { AttachedMemberCommentScreenshotsDto } from './infrastructure/dtos/observation-member-comment.dto';
+import { AttachedMembreCommentScreenshotsDto } from './infrastructure/dtos/observation-membre-comment.dto';
 import type {
   CountedSessionObservationsDto,
   ListedObservedNominationFilesDto,
@@ -388,14 +388,14 @@ export class ObservationService {
     return this.getObservationDetailsQuery.handle(query);
   }
 
-  async attachMemberCommentScreenshots(command: {
+  async attachMembreCommentScreenshots(command: {
     files: readonly StoredFile[];
     impersonation: Impersonation | undefined;
     nominationFileId: string;
     observationId: string;
     sessionId: string;
     userId: string;
-  }): Promise<AttachedMemberCommentScreenshotsDto> {
+  }): Promise<AttachedMembreCommentScreenshotsDto> {
     await this.db.withTransaction(async () => {
       const reporters = await this.transparences.internalFindPublishedReporters({
         nominationFileIds: [command.nominationFileId],
@@ -405,7 +405,7 @@ export class ObservationService {
       const observation = await this.observationRepository.findById(command);
 
       try {
-        observation.attachMemberCommentScreenshots({
+        observation.attachMembreCommentScreenshots({
           files: command.files.map((f) => ({ id: f.id })),
           impersonation: command.impersonation,
           reporterIds,
@@ -440,7 +440,7 @@ export class ObservationService {
   }
 
   @Transactional()
-  async writeMemberComment(command: {
+  async writeMembreComment(command: {
     comment: string;
     impersonation: Impersonation | undefined;
     nominationFileId: string;
@@ -456,7 +456,7 @@ export class ObservationService {
     const observation = await this.observationRepository.findById(command);
 
     try {
-      observation.writeMemberComment({
+      observation.writeMembreComment({
         comment: command.comment,
         impersonation: command.impersonation,
         reporterIds,

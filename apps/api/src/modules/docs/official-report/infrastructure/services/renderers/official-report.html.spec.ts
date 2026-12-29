@@ -2,8 +2,8 @@ import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../../../utils/date-only';
 import { makeId } from '../../../../../../utils/id';
-import { OfficialReportMember } from '../../../domain/official-report-member';
-import { OfficialReportMembersList } from '../../../domain/official-report-member-list';
+import { OfficialReportMembre } from '../../../domain/official-report-membre';
+import { OfficialReportMembresList } from '../../../domain/official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from '../../../domain/official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from '../../../domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../../../domain/official-report-session-meeting';
@@ -89,8 +89,8 @@ describe('officialReportTemplate', () => {
 
     hasRenouncement: true,
     justiceDepartmentContact: 'MME Marie CURIE, représentante de la DSJ',
-    members: OfficialReportMembersList.from([
-      OfficialReportMember.from({
+    membres: OfficialReportMembresList.from([
+      OfficialReportMembre.from({
         expectedFormation: 'SIEGE',
         firstName: 'marguerite',
         fonctionAuCsm: null,
@@ -102,7 +102,7 @@ describe('officialReportTemplate', () => {
         sort: 1,
         titre: 'conservatrice du musée du Jeu de Paume',
       }),
-      OfficialReportMember.from({
+      OfficialReportMembre.from({
         expectedFormation: 'SIEGE',
         firstName: 'sophie',
         fonctionAuCsm: null,
@@ -216,7 +216,7 @@ describe('officialReportTemplate', () => {
     );
   });
 
-  it('should include non president members in end-time', () => {
+  it('should include non president membres in end-time', () => {
     const c = baseContext.presidentDeSeance;
     const presidentDeSeance = new OfficialReportPresidentDeSeance(
       c.id,

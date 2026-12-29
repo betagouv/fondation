@@ -1,19 +1,19 @@
 import type { AdminUserRoleEnum } from '../../shared/admin-user-role.enum';
 
-export const ADMIN_USER_ROLE_GROUPS = ['PRESIDENCY', 'MEMBER', 'SECRETARIAT'] as const;
+export const ADMIN_USER_ROLE_GROUPS = ['PRESIDENCY', 'MEMBRE', 'SECRETARIAT'] as const;
 export type AdminUserRoleGroup = (typeof ADMIN_USER_ROLE_GROUPS)[number];
 
 export const adminUserRoleGroupLabel = {
-  MEMBER: 'Membre',
+  MEMBRE: 'Membre',
   PRESIDENCY: 'Présidents / Suppléants',
   SECRETARIAT: 'Secrétariat général',
 } as const satisfies Record<AdminUserRoleGroup, string>;
 
 const GROUP_OF_ROLE = {
   AGENT_DU_POLE_NOMINATION: 'SECRETARIAT',
-  MEMBRE_COMMUN: 'MEMBER',
-  MEMBRE_PARQUET: 'MEMBER',
-  MEMBRE_SIEGE: 'MEMBER',
+  MEMBRE_COMMUN: 'MEMBRE',
+  MEMBRE_PARQUET: 'MEMBRE',
+  MEMBRE_SIEGE: 'MEMBRE',
   PRESIDENT_PARQUET: 'PRESIDENCY',
   PRESIDENT_SIEGE: 'PRESIDENCY',
   PRESIDENT_SUPPLEANT_PARQUET: 'PRESIDENCY',

@@ -1,10 +1,10 @@
 import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl';
 
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
-import { MemberTagSelect } from '@/shared/components/member-tag-select';
-import { memberFullName } from '@/utils/user.utils';
+import { MembreTagSelect } from '@/shared/components/membre-tag-select';
+import { membreFullName } from '@/utils/user.utils';
 import type { UpdatedMembresDeportesDto } from '@api/types';
-import { useMemberListQuery } from '@queries/members.queries';
+import { useMembreListQuery } from '@queries/membres.queries';
 import {
   useUpdateMembresDeportesMutation,
   type SessionNominationFile,
@@ -12,7 +12,7 @@ import {
 
 const NON_DEPORTABLE_LABELS = {
   REPORTER: defineMessage({ defaultMessage: '{name} (rapporteur)' }),
-} satisfies Record<SessionNominationFile['nonDeportableMembers'][number]['reason'], MessageDescriptor>;
+} satisfies Record<SessionNominationFile['nonDeportableMembres'][number]['reason'], MessageDescriptor>;
 
 export function MembresDeportes(props: {
   membresDeportes: UpdatedMembresDeportesDto['membresDeportes'];
@@ -27,20 +27,20 @@ export function MembresDeportes(props: {
     variables,
   } = useUpdateMembresDeportesMutation(nominationFile.id);
   const { formatMessage } = useIntl();
-  const { data } = useMemberListQuery({
+  const { data } = useMembreListQuery({
     formations: ['COMMUN', formation],
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
-  const selectedIds = isPending ? variables.memberIds : membresDeportes.map(({ id }) => id);
-  // a member deactivated since stays among the membres déportés, absent from the member list
-  const members = new Map([...membresDeportes, ...(data?.items ?? [])].map((member) => [member.id, member]));
-  const reasons = new Map(nominationFile.nonDeportableMembers.map(({ id, reason }) => [id, reason]));
-  const updateDeports = (memberIds: string[]) => mutate({ memberIds, sessionId });
+  const selectedIds = isPending ? variables.membreIds : membresDeportes.map(({ id }) => id);
+  // a membre deactivated since stays among the membres déportés, absent from the membre list
+  const membres = new Map([...membresDeportes, ...(data?.items ?? [])].map((membre) => [membre.id, membre]));
+  const reasons = new Map(nominationFile.nonDeportableMembres.map(({ id, reason }) => [id, reason]));
+  const updateDeports = (membreIds: string[]) => mutate({ membreIds, sessionId });
 
   return (
     <div className="fr-mb-2v">
-      <MemberTagSelect
+      <MembreTagSelect
         disabled={!nominationFile.canUpdate}
         hint={
           nominationFile.canUpdate && (
@@ -53,23 +53,23 @@ export function MembresDeportes(props: {
         options={(data?.items ?? [])
           .filter(({ id }) => !selectedIds.includes(id))
           .sort((a, b) => a.lastName.localeCompare(b.lastName))
-          .map((member) => {
-            const reason = reasons.get(member.id);
-            const name = memberFullName(member);
+          .map((membre) => {
+            const reason = reasons.get(membre.id);
+            const name = membreFullName(membre);
             return {
               disabled: !!reason,
-              id: member.id,
+              id: membre.id,
               label: reason ? formatMessage(NON_DEPORTABLE_LABELS[reason], { name }) : name,
             };
           })}
         placeholder={<FormattedMessage defaultMessage="Sélectionner" />}
-        removeTitle={(member) =>
-          formatMessage({ defaultMessage: 'Retirer le déport de {member}' }, { member })
+        removeTitle={(membre) =>
+          formatMessage({ defaultMessage: 'Retirer le déport de {membre}' }, { membre })
         }
-        // in protocol order, the one the official report prints, once saved: a member being added shows last until then
+        // in protocol order, the one the official report prints, once saved: a membre being added shows last until then
         selected={selectedIds.flatMap((id) => {
-          const member = members.get(id);
-          return member ? [{ id, label: memberFullName(member) }] : [];
+          const membre = membres.get(id);
+          return membre ? [{ id, label: membreFullName(membre) }] : [];
         })}
       />
       {saveFailed && (

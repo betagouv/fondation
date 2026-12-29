@@ -123,7 +123,7 @@ describe('MagistratNominationFilesSection', () => {
     ).toHaveAttribute('href', '/secretariat-general/gds/session/session-1?dossier=dossier-1');
   });
 
-  it('opens the proposition in the side panel of its session for a member', () => {
+  it('opens the proposition in the side panel of its session for a membre', () => {
     query = { ...query, data: { pages: [{ items: [makeNominationFile()] }] } };
     renderSection('membre');
 

@@ -101,7 +101,7 @@ describe('OrdreDuJourSnapshot', () => {
     expect(snapshot.isPresidentDeSeanceRenamed(BERGER)).toBe(false);
   });
 
-  it('should not take a member of the same name for a président de séance whose account was deleted', () => {
+  it('should not take a membre of the same name for a président de séance whose account was deleted', () => {
     const snapshot = makeSnapshot([], { ...BERGER, id: null });
 
     expect(snapshot.isPresidentDeSeanceRenamed({ ...BERGER, lastName: 'BERGER-GALL' })).toBe(false);

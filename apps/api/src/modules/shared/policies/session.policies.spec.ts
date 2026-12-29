@@ -7,11 +7,11 @@ describe('canReadSession', () => {
     expect(canReadSession(session, { role })).toBe(true);
   });
 
-  it('lets a member read a session of their formation', () => {
+  it('lets a membre read a session of their formation', () => {
     expect(canReadSession(session, { role: 'MEMBRE_DU_SIEGE' })).toBe(true);
   });
 
-  it('hides a session of the other formation from a member', () => {
+  it('hides a session of the other formation from a membre', () => {
     expect(canReadSession(session, { role: 'MEMBRE_DU_PARQUET' })).toBe(false);
   });
 });

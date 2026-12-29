@@ -1,45 +1,45 @@
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
-export type MemberPropositions = {
+export type MembrePropositions = {
   files: readonly SessionNominationFile[];
-  member: SessionNominationFile['reporters'][number];
+  membre: SessionNominationFile['reporters'][number];
 };
 
 export function propositionLabel({ content }: SessionNominationFile): string {
   return content.posteCible ? `${content.nomMagistrat} (${content.posteCible})` : content.nomMagistrat;
 }
 
-export function isNonDeportableOn(file: SessionNominationFile, memberId: string): boolean {
-  return file.nonDeportableMembers.some(({ id }) => id === memberId);
+export function isNonDeportableOn(file: SessionNominationFile, membreId: string): boolean {
+  return file.nonDeportableMembres.some(({ id }) => id === membreId);
 }
 
-export type NonAffectableReason = SessionNominationFile['nonAffectableMembers'][number]['reason'];
+export type NonAffectableReason = SessionNominationFile['nonAffectableMembres'][number]['reason'];
 
 export function nonAffectableReasonOn(
   file: SessionNominationFile,
-  memberId: string,
+  membreId: string,
 ): NonAffectableReason | undefined {
-  return file.nonAffectableMembers.find(({ id }) => id === memberId)?.reason;
+  return file.nonAffectableMembres.find(({ id }) => id === membreId)?.reason;
 }
 
-export function isNonAffectableOn(file: SessionNominationFile, memberId: string): boolean {
-  return !!nonAffectableReasonOn(file, memberId);
+export function isNonAffectableOn(file: SessionNominationFile, membreId: string): boolean {
+  return !!nonAffectableReasonOn(file, membreId);
 }
 
 /**
- * the added members the API refuses, with the files concerned, by isNonDeportableOn or isNonAffectableOn;
+ * the added membres the API refuses, with the files concerned, by isNonDeportableOn or isNonAffectableOn;
  * a non-deportable reporter may be a published one, missing from the file reporters
  */
-export function blockedMembers(
+export function blockedMembres(
   files: readonly SessionNominationFile[],
-  addedMemberIds: readonly string[],
-  members: readonly MemberPropositions['member'][],
-  isBlockedOn: (file: SessionNominationFile, memberId: string) => boolean,
-): MemberPropositions[] {
-  return addedMemberIds.flatMap((memberId) => {
-    const blocked = files.filter((file) => isBlockedOn(file, memberId));
-    const member = members.find(({ id }) => id === memberId);
+  addedMembreIds: readonly string[],
+  membres: readonly MembrePropositions['membre'][],
+  isBlockedOn: (file: SessionNominationFile, membreId: string) => boolean,
+): MembrePropositions[] {
+  return addedMembreIds.flatMap((membreId) => {
+    const blocked = files.filter((file) => isBlockedOn(file, membreId));
+    const membre = membres.find(({ id }) => id === membreId);
 
-    return member && blocked.length > 0 ? [{ files: blocked, member }] : [];
+    return membre && blocked.length > 0 ? [{ files: blocked, membre }] : [];
   });
 }

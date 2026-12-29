@@ -68,7 +68,7 @@ export async function makeDocsFixture({
     throwOnError: true,
   });
 
-  let presentMember: Promise<unknown> | undefined;
+  let presentMembre: Promise<unknown> | undefined;
 
   async function session(stage: SessionStage = {}): Promise<CreatedSession> {
     const created = await sessions.createOne(SESSION, stage);
@@ -114,7 +114,7 @@ export async function makeDocsFixture({
   ): Promise<{ id: string }> {
     const { data } = await agent.docs.createOfficialReport({
       body: {
-        absentMemberIds: [],
+        absentMembreIds: [],
         hasRenunciation: true,
         justiceDepartmentContactId: justiceContact.id,
         ordreDuJourId,
@@ -144,13 +144,13 @@ export async function makeDocsFixture({
       status?: DocStatus | 'PRESENTED';
     } = {},
   ): Promise<{ id: string }> {
-    // the notice refuses a formation whose only present member presides it
-    presentMember ??= registerUser('MEMBRE_DU_PARQUET');
-    await presentMember;
+    // the notice refuses a formation whose only present membre presides it
+    presentMembre ??= registerUser('MEMBRE_DU_PARQUET');
+    await presentMembre;
 
     const { data } = await agent.docs.createJusticePresentationPlan({
       body: {
-        absentMembers: [],
+        absentMembres: [],
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: justiceContact.id,

@@ -17,7 +17,7 @@ import { GradeEnum } from '../../../../shared/grade.enum';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { buildMemberName, buildPosition, buildMembreDeporteName } from '../helpers/magistrat.helper';
+import { buildMembreName, buildPosition, buildMembreDeporteName } from '../helpers/magistrat.helper';
 
 @Injectable()
 export class InternalFindDocsNominationFilesQuery {
@@ -150,7 +150,7 @@ const SqlNominationFilesSchema = z
 
     const reporters = item.reporters.map((u) => ({
       firstName: u.firstName,
-      fullTitledName: buildMemberName({
+      fullTitledName: buildMembreName({
         firstName: u.firstName,
         gender: u.gender,
         lastName: u.lastName,

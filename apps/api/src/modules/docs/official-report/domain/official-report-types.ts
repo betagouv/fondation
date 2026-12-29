@@ -1,8 +1,8 @@
 import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
-import { NamedMember } from '../../shared/domain/named-member';
+import { NamedMembre } from '../../shared/domain/named-membre';
 
-import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportMembresList } from './official-report-membre-list';
 import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
 import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from './official-report-secretaire-de-seance';
@@ -19,14 +19,14 @@ export type UpdateOfficialReportCommand = {
   authorId: string;
   officialReport: {
     files: readonly {
-      membresDeportes: readonly NamedMember[];
+      membresDeportes: readonly NamedMembre[];
       nominationFileId: string;
       outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      reporters: readonly NamedMember[];
+      reporters: readonly NamedMembre[];
     }[];
     hasRenunciation: boolean;
     justiceDepartmentContactId: bigint;
-    members: OfficialReportMembersList;
+    membres: OfficialReportMembresList;
     ordreDuJour: OfficialReportOrdreDuJour;
     presidentDeSeance: OfficialReportPresidentDeSeance;
     secretaireDeSeance: OfficialReportSecretaireDeSeance;
@@ -50,8 +50,8 @@ export type InvalidateOfficialReportCommand = { id: string } & (
       payload: {
         files: readonly {
           nominationFileId: string;
-          membresDeportes: readonly NamedMember[];
-          reporters: readonly NamedMember[];
+          membresDeportes: readonly NamedMembre[];
+          reporters: readonly NamedMembre[];
           outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
         }[];
       };
@@ -59,18 +59,18 @@ export type InvalidateOfficialReportCommand = { id: string } & (
   | {
       type: 'NominationFilesReportersUpdated';
       payload: {
-        files: readonly { nominationFileId: string; reporters: readonly NamedMember[] }[];
+        files: readonly { nominationFileId: string; reporters: readonly NamedMembre[] }[];
       };
     }
   | {
-      /** how a member is printed changed: their name, or their titre de déport */
-      type: 'MemberRenamed';
+      /** how a membre is printed changed: their name, or their titre de déport */
+      type: 'MembreRenamed';
       payload: {
         change: 'NAME' | 'TITRE_DE_DEPORT';
         files: readonly {
-          membresDeportes: readonly NamedMember[];
+          membresDeportes: readonly NamedMembre[];
           nominationFileId: string;
-          reporters: readonly NamedMember[];
+          reporters: readonly NamedMembre[];
         }[];
         userId: string;
       };
@@ -78,7 +78,7 @@ export type InvalidateOfficialReportCommand = { id: string } & (
   | {
       type: 'NominationFilesDeportsUpdated';
       payload: {
-        files: readonly { membresDeportes: readonly NamedMember[]; nominationFileId: string }[];
+        files: readonly { membresDeportes: readonly NamedMembre[]; nominationFileId: string }[];
       };
     }
   | {
@@ -99,7 +99,7 @@ export type OfficialReportSnapshotDiff = {
          * block written by hand will print once given back to the template follow, leaving its flag as it is */
         action: 'outdate' | 'rename' | 'update';
         nominationFileId: string;
-        reporters: readonly NamedMember[] | undefined;
+        reporters: readonly NamedMembre[] | undefined;
         outcome: DocNominationFileOutcomeEnum | undefined;
         outcomeComment: string | null | undefined;
       }
@@ -108,7 +108,7 @@ export type OfficialReportSnapshotDiff = {
          * `generate`: a removal with nothing left to hide gives the slot back to the sentence,
          * `keep`: the slot stays empty, only the names it would bring back follow */
         action: 'updateDeports';
-        membresDeportes: readonly NamedMember[];
+        membresDeportes: readonly NamedMembre[];
         nominationFileId: string;
       } & (
         | { note: 'follow' | 'generate' | 'keep' }

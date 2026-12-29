@@ -37,10 +37,10 @@ const SG_USER = {
   role: 'SECRETARIAT_GENERAL',
 };
 
-const MEMBER_USER = {
+const MEMBRE_USER = {
   displayedRole: { label: 'Membre commun' },
   firstName: 'Nadia',
-  id: 'member-1',
+  id: 'membre-1',
   lastName: 'Lemoine',
   role: 'MEMBRE_COMMUN',
 };
@@ -64,7 +64,7 @@ function renderHeader(pathname: string, user: object = SG_USER) {
 }
 
 /** the user the introspection answers with once reading the news invalidated it */
-function stubNewsApi(introspectedUser: typeof MEMBER_USER & { hasUnreadNews: boolean }) {
+function stubNewsApi(introspectedUser: typeof MEMBRE_USER & { hasUnreadNews: boolean }) {
   vi.spyOn($api.news, 'listNewsEditions').mockResolvedValue({
     data: { currentPageIndex: 1, items: [], totalCount: 0 },
   } as never);
@@ -149,7 +149,7 @@ describe('AppHeader', () => {
   });
 
   it.each([
-    [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER],
     [ROUTE_PATHS.SG.DASHBOARD, SG_USER],
   ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {
     stubNewsApi({ ...user, hasUnreadNews: false });
@@ -167,8 +167,8 @@ describe('AppHeader', () => {
   });
 
   it('folds the mobile menu as it opens the news panel', async () => {
-    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = await screen.findByRole('dialog', { name: 'Menu' });
 
@@ -179,8 +179,8 @@ describe('AppHeader', () => {
   });
 
   it('gives the focus back to the Menu button as the news panel opened from the mobile menu closes', async () => {
-    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = await screen.findByRole('dialog', { name: 'Menu' });
     await userEvent.click(within(menu).getByRole('button', { name: 'Nouveautés' }));
@@ -196,13 +196,13 @@ describe('AppHeader', () => {
     [true, 'Nouveautés non lues'],
     [false, 'Nouveautés'],
   ])('names the news button after hasUnreadNews %s', (hasUnreadNews, name) => {
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBRE_USER, hasUnreadNews });
 
     expect(screen.getAllByRole('button', { name })).toHaveLength(2);
   });
 
   it.each([
-    ['Nadia LEMOINE', 'Membre commun', ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    ['Nadia LEMOINE', 'Membre commun', ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER],
     ['Sophie BERNARD', 'Secrétaire générale adjointe', ROUTE_PATHS.SG.DASHBOARD, SG_USER],
     ['Sophie BERNARD', 'Administrateur', ROUTE_PATHS.SG.DASHBOARD, { ...SG_USER, isAdmin: true }],
   ])(
@@ -219,8 +219,8 @@ describe('AppHeader', () => {
   );
 
   it('reads the news on opening and turns the badge off once the session says so', async () => {
-    const { introspectSession, readNews } = stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
+    const { introspectSession, readNews } = stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBRE_USER, hasUnreadNews: true });
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Nouveautés non lues' })[0]!);
 

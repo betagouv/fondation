@@ -6,7 +6,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Modal } from '@/shared/ui/modal';
 import { requiresElision } from '@/utils/string.utils';
-import { useUpdateNominationFileMissingEvaluationCommentMutation } from '@queries/members.queries';
+import { useUpdateNominationFileMissingEvaluationCommentMutation } from '@queries/membres.queries';
 
 const MISSING_EVALUATION_COMMENT_MAX_LENGTH = 150;
 

@@ -18,7 +18,7 @@ import { UserStatus } from '../../../shared/user-status.enum';
 
 import type { PublishableAuditions } from './audition-publication';
 import { AutoAffectations } from './auto-affectation';
-import { type FileReporters, nonDeportableMembers, refusedReporters } from './member-deport';
+import { type FileReporters, nonDeportableMembres, refusedReporters } from './membre-deport';
 import { NominationFileSnapshot } from './nomination-file-snapshot';
 import {
   LodamTransparenceFile,
@@ -214,7 +214,7 @@ export class SessionTransparenceAuditionUnScheduled {
   ) {}
 }
 
-export class SessionTransparenceFileMemberMemoWritten {
+export class SessionTransparenceFileMembreMemoWritten {
   constructor(
     readonly userId: string,
     readonly sessionId: string,
@@ -227,9 +227,9 @@ export class SessionTransparenceFileMembresDeportesUpdated {
   constructor(
     readonly sessionId: string,
     readonly changes: readonly {
-      addedMemberIds: readonly string[];
+      addedMembreIds: readonly string[];
       nominationFileId: string;
-      removedMemberIds: readonly string[];
+      removedMembreIds: readonly string[];
     }[],
     readonly authorId: string,
   ) {}
@@ -287,7 +287,7 @@ type NominationSessionEvent =
   | SessionTransparenceAuditionsPublished
   | SessionTransparenceAuditionUnScheduled
   | SessionTransparenceCommentWritten
-  | SessionTransparenceFileMemberMemoWritten
+  | SessionTransparenceFileMembreMemoWritten
   | SessionTransparenceFileMembresDeportesUpdated
   | SessionTransparenceFileMissingEvaluationUpdated
   | SessionTransparenceFileMissingEvaluationCommentUpdated
@@ -316,13 +316,13 @@ type SessionTransparenceAffectationVersion = {
   version: number;
 };
 
-export class NonFormationMemberDefinedAsReporter extends Error {
+export class NonFormationMembreDefinedAsReporter extends Error {
   constructor() {
     super(`Impossible d'affecter un membre d'une formation incompatible avec cette session`);
   }
 }
 
-export class NonFormationMemberDeporte extends Error {
+export class NonFormationMembreDeporte extends Error {
   constructor() {
     super(`Seul un membre actif de la formation du dossier peut se déporter`);
   }
@@ -342,19 +342,19 @@ export class MembreDeporteAffected extends Error {
   }
 }
 
-export class MagistratExcludedMemberAffected extends Error {
+export class MagistratExcludedMembreAffected extends Error {
   constructor() {
     super(`Un membre ne peut pas être affecté à un dossier dont le magistrat proposé est exclu pour lui`);
   }
 }
 
-/** a member deactivated since keeps their place on a file, without being offered for other ones */
-function isFormationMemberOrKept(
-  memberId: string,
-  formationMemberIds: ReadonlySet<string>,
-  fileMemberIds: ReadonlySet<string> | undefined,
+/** a membre deactivated since keeps their place on a file, without being offered for other ones */
+function isFormationMembreOrKept(
+  membreId: string,
+  formationMembreIds: ReadonlySet<string>,
+  fileMembreIds: ReadonlySet<string> | undefined,
 ): boolean {
-  return formationMemberIds.has(memberId) || !!fileMemberIds?.has(memberId);
+  return formationMembreIds.has(membreId) || !!fileMembreIds?.has(membreId);
 }
 
 export class SessionTransparenceAffectationHasUnassignableReporters extends Error {
@@ -423,7 +423,7 @@ export class PositionAuditionCannotBeDismissed extends Error {
   }
 }
 
-export class MemberMemoNotAllowed extends Error {
+export class MembreMemoNotAllowed extends Error {
   constructor(readonly nominationFileId: string) {
     super();
   }
@@ -505,14 +505,14 @@ export class SessionTransparence {
     return session;
   }
 
-  static createLodamNominationTreeAndAffectMembers(
+  static createLodamNominationTreeAndAffectMembres(
     command: CreateLodamSessionTransparenceCommand,
   ): SessionTransparence {
     const session = this.create({ ...command, lolfiSessionId: null });
     session.validate({ userId: command.userId });
 
-    const memberPerFullName = new Map(
-      command.formationMembers.map((member) => [member.fullName.toLowerCase(), member] as const),
+    const membrePerFullName = new Map(
+      command.formationMembres.map((membre) => [membre.fullName.toLowerCase(), membre] as const),
     );
     const nominationFileEntities: LodamTransparenceFileEntity[] = [];
     const unassignableReporters: {
@@ -531,11 +531,11 @@ export class SessionTransparence {
       const fileDeactivatedReporters: string[] = [];
 
       for (const reporter of file.reporters) {
-        const member = memberPerFullName.get(reporter.toLowerCase());
+        const membre = membrePerFullName.get(reporter.toLowerCase());
 
-        if (!member) fileUnknownReporters.push(reporter);
-        else if (member.status === 'DEACTIVATED') fileDeactivatedReporters.push(reporter);
-        else reporterIds.push(member.id);
+        if (!membre) fileUnknownReporters.push(reporter);
+        else if (membre.status === 'DEACTIVATED') fileDeactivatedReporters.push(reporter);
+        else reporterIds.push(membre.id);
       }
 
       if (fileUnknownReporters.length || fileDeactivatedReporters.length) {
@@ -579,10 +579,10 @@ export class SessionTransparence {
       session.affectNominationFileReporters({
         affectations,
         authorId: null,
-        formationMemberIds: new Set(command.formationMembers.map(({ id }) => id)),
+        formationMembreIds: new Set(command.formationMembres.map(({ id }) => id)),
         // the magistrat is identified when the files are inserted: an imported reporter who excluded
         // them stays in place with a warning, like one who excludes them afterwards
-        magistratExcludedMemberIdsByFile: new Map(),
+        magistratExcludedMembreIdsByFile: new Map(),
         // nobody can be déporté on a session that does not exist yet
         membreDeporteIdsByFile: new Map(),
       });
@@ -610,8 +610,8 @@ export class SessionTransparence {
     }[];
     assignedReporterIds?: ReadonlyMap<string, ReadonlySet<string>>;
     authorId: string | null;
-    formationMemberIds: Set<string>;
-    magistratExcludedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    formationMembreIds: Set<string>;
+    magistratExcludedMembreIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
     membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
   }) {
     this.assertsCanUpdateFiles(...command.affectations.map(({ nominationFileId }) => nominationFileId));
@@ -630,18 +630,18 @@ export class SessionTransparence {
       );
     }
 
-    const allReportersAreFormationMembers = command.affectations.every(({ nominationFileId, reporterIds }) =>
+    const allReportersAreFormationMembres = command.affectations.every(({ nominationFileId, reporterIds }) =>
       reporterIds.every((reporterId) =>
-        isFormationMemberOrKept(
+        isFormationMembreOrKept(
           reporterId,
-          command.formationMemberIds,
+          command.formationMembreIds,
           command.assignedReporterIds?.get(nominationFileId),
         ),
       ),
     );
 
-    if (!allReportersAreFormationMembers) {
-      throw new NonFormationMemberDefinedAsReporter();
+    if (!allReportersAreFormationMembres) {
+      throw new NonFormationMembreDefinedAsReporter();
     }
 
     this.#messages.push(
@@ -660,14 +660,14 @@ export class SessionTransparence {
   autoAffectNominationFileReporters(command: {
     authorId: string;
     autoAffectations: AutoAffectations;
-    formationMemberIds: Set<string>;
+    formationMembreIds: Set<string>;
   }) {
     const affectations = command.autoAffectations.distribute();
     this.affectNominationFileReporters({
       affectations,
       authorId: command.authorId,
-      formationMemberIds: command.formationMemberIds,
-      magistratExcludedMemberIdsByFile: command.autoAffectations.magistratExcludedMemberIdsByFile,
+      formationMembreIds: command.formationMembreIds,
+      magistratExcludedMembreIdsByFile: command.autoAffectations.magistratExcludedMembreIdsByFile,
       membreDeporteIdsByFile: command.autoAffectations.membreDeporteIdsByFile,
     });
   }
@@ -820,7 +820,7 @@ export class SessionTransparence {
     );
   }
 
-  writeNominationFileMemberMemo(command: {
+  writeNominationFileMembreMemo(command: {
     memo: string;
     nominationFileId: string;
     reporterIds: readonly string[];
@@ -828,13 +828,13 @@ export class SessionTransparence {
   }) {
     if (
       !this.files.has(command.nominationFileId) ||
-      policies.memberMemoVisibility(command, command.user) !== 'VISIBLE'
+      policies.membreMemoVisibility(command, command.user) !== 'VISIBLE'
     ) {
-      throw new MemberMemoNotAllowed(command.nominationFileId);
+      throw new MembreMemoNotAllowed(command.nominationFileId);
     }
 
     this.#messages.push(
-      new SessionTransparenceFileMemberMemoWritten(
+      new SessionTransparenceFileMembreMemoWritten(
         command.user.id,
         this.id,
         command.nominationFileId,
@@ -875,45 +875,45 @@ export class SessionTransparence {
 
   updateMembresDeportes(command: {
     authorId: string;
-    deports: readonly { memberIds: readonly string[]; nominationFileId: string }[];
-    formationMemberIds: ReadonlySet<string>;
+    deports: readonly { membreIds: readonly string[]; nominationFileId: string }[];
+    formationMembreIds: ReadonlySet<string>;
     membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
     reportersByFile: ReadonlyMap<string, FileReporters>;
   }) {
     this.assertsCanUpdateFiles(...command.deports.map(({ nominationFileId }) => nominationFileId));
 
-    const deports = command.deports.map(({ memberIds, nominationFileId }) => ({
-      memberIds: [...new Set(memberIds)],
+    const deports = command.deports.map(({ membreIds, nominationFileId }) => ({
+      membreIds: [...new Set(membreIds)],
       nominationFileId,
     }));
-    const allDeportesAreFormationMembers = deports.every(({ memberIds, nominationFileId }) =>
-      memberIds.every((id) =>
-        isFormationMemberOrKept(
+    const allDeportesAreFormationMembres = deports.every(({ membreIds, nominationFileId }) =>
+      membreIds.every((id) =>
+        isFormationMembreOrKept(
           id,
-          command.formationMemberIds,
+          command.formationMembreIds,
           command.membreDeporteIdsByFile.get(nominationFileId),
         ),
       ),
     );
-    if (!allDeportesAreFormationMembers) throw new NonFormationMemberDeporte();
+    if (!allDeportesAreFormationMembres) throw new NonFormationMembreDeporte();
 
     const changes = deports
-      .map(({ memberIds, nominationFileId }) => {
-        const formerMemberIds = command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set<string>();
+      .map(({ membreIds, nominationFileId }) => {
+        const formerMembreIds = command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set<string>();
         return {
-          addedMemberIds: memberIds.filter((id) => !formerMemberIds.has(id)),
+          addedMembreIds: membreIds.filter((id) => !formerMembreIds.has(id)),
           nominationFileId,
-          removedMemberIds: [...formerMemberIds.difference(new Set(memberIds))],
+          removedMembreIds: [...formerMembreIds.difference(new Set(membreIds))],
         };
       })
       .filter(
-        ({ addedMemberIds, removedMemberIds }) => addedMemberIds.length > 0 || removedMemberIds.length > 0,
+        ({ addedMembreIds, removedMembreIds }) => addedMembreIds.length > 0 || removedMembreIds.length > 0,
       );
-    const addsAReporter = changes.some(({ addedMemberIds, nominationFileId }) => {
+    const addsAReporter = changes.some(({ addedMembreIds, nominationFileId }) => {
       const reporters = command.reportersByFile.get(nominationFileId);
       if (!reporters) return false;
-      const nonDeportableIds = new Set(nonDeportableMembers(reporters).map(({ id }) => id));
-      return addedMemberIds.some((id) => nonDeportableIds.has(id));
+      const nonDeportableIds = new Set(nonDeportableMembres(reporters).map(({ id }) => id));
+      return addedMembreIds.some((id) => nonDeportableIds.has(id));
     });
     if (addsAReporter) throw new ReporterDeporte();
     if (changes.length === 0) return;
@@ -994,19 +994,19 @@ export class SessionTransparence {
   private assertsNoRefusedReporter(command: {
     affectations: readonly { nominationFileId: string; reporterIds: readonly string[] }[];
     assignedReporterIds?: ReadonlyMap<string, ReadonlySet<string>>;
-    magistratExcludedMemberIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    magistratExcludedMembreIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
     membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
   }): void {
     const refused = command.affectations.flatMap(({ nominationFileId, reporterIds }) =>
       refusedReporters({
         assignedIds: command.assignedReporterIds?.get(nominationFileId) ?? new Set(),
         deporteIds: command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set(),
-        magistratExcludedIds: command.magistratExcludedMemberIdsByFile.get(nominationFileId) ?? new Set(),
+        magistratExcludedIds: command.magistratExcludedMembreIdsByFile.get(nominationFileId) ?? new Set(),
         reporterIds,
       }),
     );
     if (refused.some(({ reason }) => reason === 'DEPORTE')) throw new MembreDeporteAffected();
-    if (refused.length > 0) throw new MagistratExcludedMemberAffected();
+    if (refused.length > 0) throw new MagistratExcludedMembreAffected();
   }
 
   private assertsCanUpdateFiles(...nominationFileIds: readonly string[]): void {
@@ -1035,7 +1035,7 @@ export type CreateLodamSessionTransparenceCommand = {
   dueDate: DateOnly | null;
   files: readonly LodamTransparenceFile[];
   formation: FormationEnum;
-  formationMembers: readonly { id: string; fullName: string; status: UserStatus }[];
+  formationMembres: readonly { id: string; fullName: string; status: UserStatus }[];
   name: string;
   observationClosingDate: DateOnly;
   positionStartDate: DateOnly | null;

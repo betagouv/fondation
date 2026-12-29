@@ -73,42 +73,42 @@ test.describe('Simple Auth E2E', () => {
     expect,
     registerUser,
   }) => {
-    const member = await registerUser('MEMBRE_COMMUN');
+    const membre = await registerUser('MEMBRE_COMMUN');
     const anonymous = makeStepsFixtures({ baseUrl });
     const login = (browser: typeof anonymous, password: string) =>
       browser.auth.login({
-        body: { email: member.email, password },
+        body: { email: membre.email, password },
         headers: { 'x-forwarded-for': '198.51.100.8' },
       });
-    const { response } = await login(anonymous, member.password);
+    const { response } = await login(anonymous, membre.password);
     const knownBrowser = makeStepsFixtures({ baseUrl, cookies: [cookieHeader(response!)] });
 
     for (let failure = 0; failure < 10; failure++) {
       await login(anonymous, 'wrong password');
     }
 
-    expect((await login(knownBrowser, member.password)).response?.status).toBe(204);
-    expect((await login(anonymous, member.password)).response?.status).toBe(401);
+    expect((await login(knownBrowser, membre.password)).response?.status).toBe(204);
+    expect((await login(anonymous, membre.password)).response?.status).toBe(401);
   });
 
   test.describe('Given a logged-in user', () => {
-    test('should have an introspectable session', async ({ expect, member }) => {
-      const introspectRes = await member.auth.introspectSession();
+    test('should have an introspectable session', async ({ expect, membre }) => {
+      const introspectRes = await membre.auth.introspectSession();
       expect(introspectRes.response?.status).toBe(200);
     });
 
-    test('should tell the deployed version', async ({ expect, member }) => {
-      const introspectRes = await member.auth.introspectSession();
+    test('should tell the deployed version', async ({ expect, membre }) => {
+      const introspectRes = await membre.auth.introspectSession();
       expect(introspectRes.response?.headers.get('X-App-Version')).toBe('e2e');
     });
 
-    test('should forbid any cache to keep the session', async ({ expect, member }) => {
-      const introspectRes = await member.auth.introspectSession();
+    test('should forbid any cache to keep the session', async ({ expect, membre }) => {
+      const introspectRes = await membre.auth.introspectSession();
       expect(introspectRes.response?.headers.get('Cache-Control')).toBe('no-store');
     });
 
-    test('should logout', async ({ expect, member }) => {
-      const logoutRes = await member.auth.logout();
+    test('should logout', async ({ expect, membre }) => {
+      const logoutRes = await membre.auth.logout();
       expect(logoutRes.response?.status).toBe(204);
 
       const [setCookie] = logoutRes.response!.headers.getSetCookie();

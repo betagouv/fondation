@@ -93,7 +93,7 @@ function PresentationPreviewPageStory(props: {
 }) {
   const metadata: DetailedPresentationPlanMetadataDto = {
     ...LIFECYCLES[props.lifecycle],
-    absentMemberIds: [],
+    absentMembreIds: [],
     date: { day: 23, month: 9, year: 2026 },
     formation: 'SIEGE',
     hasRenunciation: false,
@@ -103,7 +103,7 @@ function PresentationPreviewPageStory(props: {
     ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     outdated: props.outdated,
     presidentDeSeanceId: null,
-    recordedMemberIds: [],
+    recordedMembreIds: [],
     removedOrdresDuJour:
       props.ordreDuJourRemoved && props.lifecycle === 'draft' ? [REMOVED_ORDRE_DU_JOUR] : [],
     secretaireDeSeanceId: null,

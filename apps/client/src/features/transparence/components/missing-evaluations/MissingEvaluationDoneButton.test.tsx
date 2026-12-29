@@ -8,7 +8,7 @@ import { MissingEvaluationDoneButton } from './MissingEvaluationDoneButton';
 const mutate = vi.fn();
 const waitForConfirmation = vi.fn();
 
-vi.mock('@queries/members.queries', () => ({
+vi.mock('@queries/membres.queries', () => ({
   useUpdateNominationFileMissingEvaluationMutation: () => ({ mutate, isPending: false }),
 }));
 

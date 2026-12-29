@@ -53,7 +53,7 @@ describe('useEditedPosition', () => {
   it.each([
     ['reads the neighbours ahead for the secretariat', ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, true],
     [
-      'reads no neighbour ahead for a member who has no way to them',
+      'reads no neighbour ahead for a membre who has no way to them',
       ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES,
       false,
     ],

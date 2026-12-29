@@ -7,8 +7,8 @@ import { makeId } from '../../../../utils/id';
 import { GenderEnum } from '../../../shared/gender.enum';
 import { PRESIDENCES, SECRETAIRE_GENERAL_FONCTIONS } from '../../../shared/user-fonction-au-csm.enum';
 
-import { OfficialReportMember } from './official-report-member';
-import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportMembre } from './official-report-membre';
+import { OfficialReportMembresList } from './official-report-membre-list';
 import { OfficialReportOrdreDuJour } from './official-report-ordre-du-jour';
 import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from './official-report-secretaire-de-seance';
@@ -16,7 +16,7 @@ import { OfficialReportSessionMeeting } from './official-report-session-meeting'
 import type { PlainOfficialReportSnapshot } from './snapshot/official-report-snapshot';
 import { OfficialReportSnapshotFile } from './snapshot/official-report-snapshot-file';
 
-export const JOHN_DOE = { id: 'member-doe', name: 'M. John DOE' };
+export const JOHN_DOE = { id: 'membre-doe', name: 'M. John DOE' };
 
 export function makeSecretaireDeSeance(
   props: Partial<Parameters<(typeof OfficialReportSecretaireDeSeance)['from']>[0]> = {},
@@ -34,9 +34,9 @@ export function makeSecretaireDeSeance(
   } satisfies Parameters<(typeof OfficialReportSecretaireDeSeance)['from']>[0];
 }
 
-export function makeMember(
-  props: Partial<Parameters<(typeof OfficialReportMember)['from']>[0]> = {},
-): Parameters<(typeof OfficialReportMember)['from']>[0] {
+export function makeMembre(
+  props: Partial<Parameters<(typeof OfficialReportMembre)['from']>[0]> = {},
+): Parameters<(typeof OfficialReportMembre)['from']>[0] {
   return {
     expectedFormation: 'PARQUET',
     firstName: faker.person.firstName(),
@@ -50,7 +50,7 @@ export function makeMember(
     titre: null,
 
     ...props,
-  } satisfies Parameters<(typeof OfficialReportMember)['from']>[0];
+  } satisfies Parameters<(typeof OfficialReportMembre)['from']>[0];
 }
 
 export function makePresidentDeSeance(
@@ -90,8 +90,8 @@ export function makeSnapshot(props: Partial<PlainOfficialReportSnapshot> = {}): 
     justiceDepartmentContactId: 1000n,
     manuallyEditedPart: { conclusion: false, intro: false },
 
-    members: OfficialReportMembersList.from(
-      [0, 1, 2].map((id) => OfficialReportMember.from(makeMember({ id: `member-${id}` }))),
+    membres: OfficialReportMembresList.from(
+      [0, 1, 2].map((id) => OfficialReportMembre.from(makeMembre({ id: `membre-${id}` }))),
     ),
     ordreDuJour: OfficialReportOrdreDuJour.from({
       ignoreOfficialReportId: makeId('OfficialReportId', 'or-1'),

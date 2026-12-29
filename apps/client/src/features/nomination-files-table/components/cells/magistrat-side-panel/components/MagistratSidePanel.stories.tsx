@@ -30,7 +30,7 @@ import type {
   ListedNominationFileAttachmentDto,
   ListedObservationsAttachmentsDto,
   ListObservationsResponseDto,
-  PaginatedMemberListItemDto,
+  PaginatedMembreListItemDto,
   UpdatedMembresDeportesDto,
   UpdateMembresDeportesDto,
   SearchMagistratsResponseDto,
@@ -45,7 +45,7 @@ import { MagistratSidePanel } from './MagistratSidePanel';
 const SESSION_ID = 'session-1';
 
 const PATHS = {
-  member: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS,
+  membre: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS,
   sg: ROUTE_PATHS.SG.GDS.SESSION_ID,
 } satisfies Record<StoryView, string>;
 
@@ -82,10 +82,10 @@ const REPORTERS = [
   { firstName: 'Antoine', id: 'user-3', lastName: 'Roche' },
 ];
 
-const { member } = STORY_USERS;
-const READER = { firstName: member.firstName, id: member.id, lastName: member.lastName };
+const { membre } = STORY_USERS;
+const READER = { firstName: membre.firstName, id: membre.id, lastName: membre.lastName };
 
-const MEMBERS: PaginatedMemberListItemDto['items'] = [
+const MEMBRES: PaginatedMembreListItemDto['items'] = [
   { ...READER, excludedJuridictions: [], formation: { id: 'SIEGE', label: 'Siège' }, status: 'ACTIVE' },
   ...REPORTERS.map((reporter) => ({
     ...reporter,
@@ -216,7 +216,7 @@ const PERSONAL_CONTENT = {
     memo: { visibility: 'PRIVATE' },
     summary: { canRead: false, visibility: 'PRIVATE' },
   },
-  member: {
+  membre: {
     memo: { value: null, visibility: 'VISIBLE' },
     summary: { canRead: true, visibility: 'VISIBLE' },
   },
@@ -245,7 +245,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
   return makeSessionNominationFile({
     auditionDate: args.audition === 'scheduled' ? { day: 17, month: 11, year: 2026 } : null,
     auditionRequired: isAuditionedPosition,
-    // the members are not told who wanted the audition
+    // the membres are not told who wanted the audition
     auditionRequirement: isSg && isAuditionedPosition ? 'POSITION' : null,
     auditionTime: args.audition === 'scheduled' ? { hours: 14, minutes: 30, seconds: 0 } : null,
     canScheduleAudition:
@@ -288,8 +288,8 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
     membresDeportes: args.hasMembresDeportes ? [READER] : [],
     memo: personalContent.memo,
     missingEvaluation: args.missingEvaluation,
-    nonAffectableMembers: args.hasMembresDeportes ? [{ id: READER.id, reason: 'DEPORTE' }] : [],
-    nonDeportableMembers: canUpdate ? REPORTERS.map(({ id }) => ({ id, reason: 'REPORTER' })) : [],
+    nonAffectableMembres: args.hasMembresDeportes ? [{ id: READER.id, reason: 'DEPORTE' }] : [],
+    nonDeportableMembres: canUpdate ? REPORTERS.map(({ id }) => ({ id, reason: 'REPORTER' })) : [],
     observations: args.hasObservations
       ? OBSERVATIONS.map(({ description, followUp, id, magistrat }) => ({
           audition: null,
@@ -335,19 +335,19 @@ const magistratOf = (id: string) => [MARTIN, BENALI].find((magistrat) => magistr
 const noContent = () => new HttpResponse(null, { status: 204 });
 
 const handlers = [
-  http.get('*/api/members/v1', () =>
-    HttpResponse.json<PaginatedMemberListItemDto>({
+  http.get('*/api/membres/v1', () =>
+    HttpResponse.json<PaginatedMembreListItemDto>({
       currentPageIndex: 1,
-      items: MEMBERS,
-      totalCount: MEMBERS.length,
+      items: MEMBRES,
+      totalCount: MEMBRES.length,
     }),
   ),
   http.post('*/api/sessions/v2/:sessionId/files/reporters', noContent),
   http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/membres-deportes', async ({ request }) => {
-    const { memberIds } = (await request.json()) as UpdateMembresDeportesDto;
+    const { membreIds } = (await request.json()) as UpdateMembresDeportesDto;
 
     return HttpResponse.json<UpdatedMembresDeportesDto>({
-      membresDeportes: MEMBERS.filter(({ id }) => memberIds.includes(id)).map(
+      membresDeportes: MEMBRES.filter(({ id }) => membreIds.includes(id)).map(
         ({ firstName, id, lastName }) => ({
           firstName,
           id,
@@ -360,7 +360,7 @@ const handlers = [
 
   http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary/readers', () =>
     HttpResponse.json<ListedSummaryReadersDto>({
-      items: MEMBERS.map(({ firstName, id, lastName }) => ({
+      items: MEMBRES.map(({ firstName, id, lastName }) => ({
         displayedRole: { id: 'MEMBRE_SIEGE' as const, label: 'Membre du siège' },
         firstName,
         id,
@@ -524,7 +524,7 @@ function SeededSidePanel(props: { nominationFile: SessionNominationFile }) {
 }
 
 function MagistratSidePanelStory(controls: SidePanelArgs) {
-  const args: SidePanelArgs = controls.isImpersonated ? { ...controls, view: 'member' } : controls;
+  const args: SidePanelArgs = controls.isImpersonated ? { ...controls, view: 'membre' } : controls;
   const nominationFile = makeNominationFile(args);
   const isArchived = nominationFile.isArchived;
 
@@ -594,13 +594,13 @@ const meta = {
     hasAttachments: { control: 'boolean' },
     hasMembresDeportes: {
       control: 'boolean',
-      description: 'edited by the SG beside the outcome, listed to a member under the reporters',
+      description: 'edited by the SG beside the outcome, listed to a membre under the reporters',
     },
     hasObservations: { control: 'boolean' },
     isImpersonated: {
       control: 'boolean',
       description:
-        'an admin acting as the member, in the member view: the notes and the shared summary stay private',
+        'an admin acting as the membre, in the membre view: the notes and the shared summary stay private',
     },
     lockedReason: {
       control: 'inline-radio',
@@ -611,7 +611,7 @@ const meta = {
     missingEvaluation: { control: 'boolean' },
     outcome: {
       control: 'inline-radio',
-      description: 'a final outcome closes the audition scheduling, members never see the comment',
+      description: 'a final outcome closes the audition scheduling, membres never see the comment',
       options: OUTCOMES,
     },
     priorFollowUpComment: {
@@ -625,7 +625,7 @@ const meta = {
     },
     summary: {
       control: 'inline-radio',
-      description: 'written by the SG and shared with the member, unavailable when its loading fails',
+      description: 'written by the SG and shared with the membre, unavailable when its loading fails',
       options: SUMMARIES,
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },

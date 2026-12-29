@@ -1,8 +1,8 @@
 import { assertNever } from '../../../../../utils/assert-never';
 import { DateOnly } from '../../../../../utils/date-only';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { type CurrentNames, NamedMember, namesOf } from '../../../shared/domain/named-member';
-import { OfficialReportMembersList } from '../official-report-member-list';
+import { type CurrentNames, NamedMembre, namesOf } from '../../../shared/domain/named-membre';
+import { OfficialReportMembresList } from '../official-report-membre-list';
 import { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
 import { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
@@ -110,7 +110,7 @@ export class OfficialReportSnapshot {
         );
 
       // a renaming only renames: who reports or is déporté today waits for the update that tells it
-      case 'MemberRenamed':
+      case 'MembreRenamed':
         return this.invalidateFiles(
           command.payload.files.flatMap(
             (file) =>
@@ -132,7 +132,7 @@ export class OfficialReportSnapshot {
     }
   }
 
-  /** the files whose members bear another name today, told as a renaming tells them */
+  /** the files whose membres bear another name today, told as a renaming tells them */
   diffNames(names: CurrentNames): OfficialReportSnapshotDiff {
     return this.invalidateFiles(
       [...this.filesSnapshot.files].flatMap(([nominationFileId, file]) =>
@@ -183,10 +183,10 @@ class OfficialReportSnapshotFilesCollection {
   constructor(readonly files: ReadonlyMap<string, OfficialReportSnapshotFile>) {}
 
   diffFile(next: {
-    membresDeportes?: readonly NamedMember[];
+    membresDeportes?: readonly NamedMembre[];
     nominationFileId: string;
     outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-    reporters?: readonly NamedMember[];
+    reporters?: readonly NamedMembre[];
   }): OfficialReportSnapshotDiff['files'] {
     const file = this.files.get(next.nominationFileId);
     if (!file) return [{ action: 'create', nominationFileId: next.nominationFileId }];
@@ -205,10 +205,10 @@ class OfficialReportSnapshotFilesCollection {
 
   diff(next: {
     files: readonly {
-      membresDeportes?: readonly NamedMember[];
+      membresDeportes?: readonly NamedMembre[];
       nominationFileId: string;
       outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      reporters?: readonly NamedMember[];
+      reporters?: readonly NamedMembre[];
     }[];
   }): OfficialReportSnapshotDiff['files'] {
     return this.deletedFiles(next.files).concat(next.files.flatMap((file) => this.diffFile(file)));
@@ -224,7 +224,7 @@ export type PlainOfficialReportSnapshot = {
   hasRenunciation: boolean;
   justiceDepartmentContactId: bigint | null;
   manuallyEditedPart: PlainOfficialReportSnapshotManuallyEditedParts;
-  members: OfficialReportMembersList;
+  membres: OfficialReportMembresList;
   ordreDuJour: OfficialReportOrdreDuJour;
   presidentDeSeance: OfficialReportPresidentDeSeance;
   printedDates?: OfficialReportPrintedDates | null;

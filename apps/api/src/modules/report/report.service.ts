@@ -11,7 +11,7 @@ import { ReportStateEnum, type ReportStateCounts } from '../shared/report-state.
 import type { RoleEnum } from '../shared/role.enum';
 
 import { AttachedScreenshotsDto } from './infrastructure/dtos/report.dto';
-import { MemberReportStatesFinder } from './infrastructure/finders/member-report-states.finder';
+import { MembreReportStatesFinder } from './infrastructure/finders/membre-report-states.finder';
 import { ReportOwnersFinder } from './infrastructure/finders/report-owners.finder';
 import { type DetailedReportDto, DetailReportQuery } from './infrastructure/queries/detail-report.query';
 import {
@@ -19,13 +19,13 @@ import {
   GetReportAttachmentUrlQuery,
 } from './infrastructure/queries/get-report-attachment-url.query';
 import {
-  type ListedMemberSessionReportsDto,
-  ListMemberSessionReportsQuery,
-} from './infrastructure/queries/list-member-session-reports.query';
+  type ListedMembreSessionReportsDto,
+  ListMembreSessionReportsQuery,
+} from './infrastructure/queries/list-membre-session-reports.query';
 import {
-  type FoundNominationFileMembersReportDto,
-  SearchNominationFileMembersReportQuery,
-} from './infrastructure/queries/search-nomination-file-members-report.query';
+  type FoundNominationFileMembresReportDto,
+  SearchNominationFileMembresReportQuery,
+} from './infrastructure/queries/search-nomination-file-membres-report.query';
 import { ReportRepository } from './infrastructure/report.repository';
 import { SessionReportsRepository } from './infrastructure/session-reports.repository';
 
@@ -36,10 +36,10 @@ export class ReportService {
     private readonly sessionReportsRepository: SessionReportsRepository,
     private readonly getReportAttachmentUrlQuery: GetReportAttachmentUrlQuery,
     private readonly detailReportQuery: DetailReportQuery,
-    private readonly listMemberSessionReportsQuery: ListMemberSessionReportsQuery,
-    private readonly memberReportStatesFinder: MemberReportStatesFinder,
+    private readonly listMembreSessionReportsQuery: ListMembreSessionReportsQuery,
+    private readonly membreReportStatesFinder: MembreReportStatesFinder,
     private readonly reportOwnersFinder: ReportOwnersFinder,
-    private readonly searchNominationFileMembersReportQuery: SearchNominationFileMembersReportQuery,
+    private readonly searchNominationFileMembresReportQuery: SearchNominationFileMembresReportQuery,
     private readonly files: Files,
   ) {}
 
@@ -146,26 +146,26 @@ export class ReportService {
     return this.reportOwnersFinder.find(query);
   }
 
-  internalCountMemberReportStates(query: {
+  internalCountMembreReportStates(query: {
     reporterId: string;
     sessionIds: readonly string[];
   }): Promise<Map<string, ReportStateCounts>> {
-    return this.memberReportStatesFinder.find(query);
+    return this.membreReportStatesFinder.find(query);
   }
 
-  listMemberSessionReports(query: {
+  listMembreSessionReports(query: {
     sessionId: string;
     user: { id: string; role: RoleEnum };
-  }): Promise<ListedMemberSessionReportsDto> {
-    return this.listMemberSessionReportsQuery.handle(query);
+  }): Promise<ListedMembreSessionReportsDto> {
+    return this.listMembreSessionReportsQuery.handle(query);
   }
 
-  searchNominationFileMembersReport(query: {
+  searchNominationFileMembresReport(query: {
     nominationFileId: string;
     sessionId: string;
     userId: string;
-  }): Promise<FoundNominationFileMembersReportDto> {
-    return this.searchNominationFileMembersReportQuery.handle(query);
+  }): Promise<FoundNominationFileMembresReportDto> {
+    return this.searchNominationFileMembresReportQuery.handle(query);
   }
 
   @Transactional()

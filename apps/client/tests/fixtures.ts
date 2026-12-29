@@ -9,7 +9,7 @@ import type { RegisteredUser, UserRole } from './fixtures/auth.fixture';
 import { SessionFixture } from './fixtures/session.fixture';
 import { TestAnonymousApp } from './pages/test-anonymous-app';
 import { TestApp } from './pages/test-app';
-import { TestMemberApp } from './pages/test-member-app';
+import { TestMembreApp } from './pages/test-membre-app';
 import { readAccount, type Account, type AccountName } from './utils/accounts';
 
 export { expect } from '@playwright/test';
@@ -24,14 +24,14 @@ type Fixtures = {
 
   /** an administrator, whoever the test opens the browser as */
   http: ApiHttpClient;
-  parquetMemberApp: TestMemberApp;
+  parquetMembreApp: TestMembreApp;
 
   registerUser: <Role extends UserRole = 'MEMBRE_COMMUN'>(
     dto?: Partial<RegisterUserDto>,
   ) => Promise<RegisteredUser<Role>>;
 
   sessions: SessionFixture;
-  siegeMemberApp: TestMemberApp;
+  siegeMembreApp: TestMembreApp;
 };
 
 async function openAs(
@@ -64,8 +64,8 @@ export const test = base.extend<Fixtures>({
     await use(await ApiHttpClient.open(playwright, storageState));
   },
 
-  parquetMemberApp: async ({ browser }, use) => {
-    await openAs(browser, 'parquetMember', (page, user) => use(new TestMemberApp(page, user)));
+  parquetMembreApp: async ({ browser }, use) => {
+    await openAs(browser, 'parquetMembre', (page, user) => use(new TestMembreApp(page, user)));
   },
 
   registerUser: async ({ http }, use) =>
@@ -81,7 +81,7 @@ export const test = base.extend<Fixtures>({
     await use(new SessionFixture(http.http));
   },
 
-  siegeMemberApp: async ({ browser }, use) => {
-    await openAs(browser, 'siegeMember', (page, user) => use(new TestMemberApp(page, user)));
+  siegeMembreApp: async ({ browser }, use) => {
+    await openAs(browser, 'siegeMembre', (page, user) => use(new TestMembreApp(page, user)));
   },
 });

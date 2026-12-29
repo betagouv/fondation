@@ -68,7 +68,7 @@ describe('Outcome', () => {
     expect(screen.getByText('Membres déportés')).toBeVisible();
   });
 
-  it('shows a member the outcome alone, the membres déportés being listed under the reporters', () => {
+  it('shows a membre the outcome alone, the membres déportés being listed under the reporters', () => {
     mocks.isSg.mockReturnValue(false);
     renderOutcome(false);
 
@@ -76,7 +76,7 @@ describe('Outcome', () => {
     expect(screen.queryByText('Membres déportés')).not.toBeInTheDocument();
   });
 
-  it('shows the comment in the member space without letting change it, even to an admin the API lets update the file', () => {
+  it('shows the comment in the membre space without letting change it, even to an admin the API lets update the file', () => {
     mocks.isSg.mockReturnValue(false);
     renderOutcome(true);
 

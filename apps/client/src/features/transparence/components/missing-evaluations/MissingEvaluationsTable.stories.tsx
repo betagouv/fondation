@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembers } from '@/shared/storybook/session-files.fixtures';
+import { sessionFiles, sessionMembres } from '@/shared/storybook/session-files.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -20,7 +20,7 @@ const sessions: Record<string, SessionDataset> = {
       missingEvaluation: index % 2 === 0,
       missingEvaluationComment: index === 0 ? 'Relance envoyée à la cour d’appel le 2 juin' : null,
     })),
-    members: sessionMembers,
+    membres: sessionMembres,
   },
 };
 

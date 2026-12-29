@@ -15,7 +15,7 @@ import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
 import { applications } from './generated/api/sdk.ts';
 import { CreateAppelACandidaturesDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
-import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
+import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMembre } from './steps.ts';
 import { makeFile } from './utils/files.ts';
 import { attachmentForm } from './utils/nomination-file-attachment.ts';
 import * as seed from './utils/seed.ts';
@@ -72,7 +72,7 @@ export const test = base
   .extend('impersonate', ({ baseUrl }) => makeImpersonationFixture(baseUrl))
   .extend('admin', ({ logIn }): Promise<TestStepsAdmin> => logIn('ADMIN'))
   .extend('teamMember', ({ logIn }): Promise<TestStepsAdmin> => logIn('TEAM_MEMBER'))
-  .extend('member', async ({ logIn }): Promise<TestStepsMember> => logIn('MEMBRE_COMMUN'))
+  .extend('membre', async ({ logIn }): Promise<TestStepsMembre> => logIn('MEMBRE_COMMUN'))
   .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('SECRETARIAT_GENERAL'))
 
   .extend('registerUser', ({ baseUrl }) => {

@@ -3,17 +3,17 @@ import { Id } from '../../../../utils/id';
 import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import {
   type CurrentNames,
-  NamedMember,
+  NamedMembre,
   namedToday,
-  sameMembers,
+  sameMembres,
   sameNames,
-} from '../../shared/domain/named-member';
+} from '../../shared/domain/named-membre';
 
 export type OrdreDuJourSnapshotFile = {
   id: bigint;
   isManuallyEdited: boolean;
   nominationFileId: string;
-  reporters: readonly NamedMember[];
+  reporters: readonly NamedMembre[];
 };
 
 export type OrdreDuJourPresidentDeSeanceName = { firstName: string; id: string; lastName: string };
@@ -122,15 +122,15 @@ export class OrdreDuJourSnapshot {
     });
   }
 
-  /** the files whose reporters changed, telling a member who joined or left apart from one only named anew */
+  /** the files whose reporters changed, telling a membre who joined or left apart from one only named anew */
   diffReporters(next: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMember[] }[];
+    nominationFiles: readonly { id: string; reporters: readonly NamedMembre[] }[];
   }): OrdreDuJourFilesReportersDiff {
     const updated = next.nominationFiles.flatMap(({ id, reporters }) => {
       const knownFile = this.nominationFiles.get(id);
       if (!knownFile) return [];
 
-      const whoChanged = !sameMembers(knownFile.reporters, reporters);
+      const whoChanged = !sameMembres(knownFile.reporters, reporters);
       if (!whoChanged && sameNames(knownFile.reporters, reporters)) return [];
 
       return [{ isManuallyEdited: knownFile.isManuallyEdited, nominationFileId: id, reporters, whoChanged }];
@@ -164,8 +164,8 @@ export type OrdreDuJourFilesReportersDiff =
       updated: readonly {
         isManuallyEdited: boolean;
         nominationFileId: string;
-        reporters: readonly NamedMember[];
-        /** a member joined or left the file's reporters, rather than only being named anew */
+        reporters: readonly NamedMembre[];
+        /** a membre joined or left the file's reporters, rather than only being named anew */
         whoChanged: boolean;
       }[];
     };

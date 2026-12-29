@@ -6,7 +6,7 @@ describe('excludedJuridictionConflicts', () => {
   const honorine = { firstName: 'honorine', id: 'honorine', lastName: 'dupont' };
   const gaston = { firstName: 'gaston', id: 'gaston', lastName: 'martin' };
 
-  it('reports each member who excluded the current or the targeted juridiction', () => {
+  it('reports each membre who excluded the current or the targeted juridiction', () => {
     const conflicts = excludedJuridictionConflicts(
       { current: rennes, targeted: lyon },
       new Map([
@@ -16,8 +16,8 @@ describe('excludedJuridictionConflicts', () => {
     );
 
     expect(conflicts).toEqual([
-      { juridiction: rennes, member: honorine },
-      { juridiction: lyon, member: gaston },
+      { juridiction: rennes, membre: honorine },
+      { juridiction: lyon, membre: gaston },
     ]);
   });
 
@@ -27,7 +27,7 @@ describe('excludedJuridictionConflicts', () => {
       new Map([[rennes.id, [honorine]]]),
     );
 
-    expect(conflicts).toEqual([{ juridiction: rennes, member: honorine }]);
+    expect(conflicts).toEqual([{ juridiction: rennes, membre: honorine }]);
   });
 
   it('reports nothing for a file without juridictions', () => {

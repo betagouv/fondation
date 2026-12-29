@@ -13,7 +13,7 @@ import {
   useCountUnaffectedFilesQuery,
 } from '@queries/nomination-sessions.queries';
 
-import { MemberExclusionSelector } from './MemberExclusionSelector';
+import { MembreExclusionSelector } from './MembreExclusionSelector';
 
 export function NominationFilesAutoAffectationButton() {
   const toasts = useToasts();
@@ -21,7 +21,7 @@ export function NominationFilesAutoAffectationButton() {
   const { formatMessage } = useIntl();
   const { canManage, formation, sessionId } = useNominationFilesTable();
   const { mutate: autoAffectation, isPending: isAutoAffecting } = useAutoAffectationMutation();
-  const excludedMemberIdsRef = useRef<string[]>([]);
+  const excludedMembreIdsRef = useRef<string[]>([]);
 
   const { data, isFetching } = useCountUnaffectedFilesQuery({ enabled: canManage, sessionId });
 
@@ -32,7 +32,7 @@ export function NominationFilesAutoAffectationButton() {
       return;
     }
 
-    excludedMemberIdsRef.current = [];
+    excludedMembreIdsRef.current = [];
 
     const { isConfirmed } = await confirmation.waitForConfirmation({
       title: formatMessage({ defaultMessage: 'Affectation automatique' }),
@@ -59,7 +59,7 @@ export function NominationFilesAutoAffectationButton() {
               }
               values={{
                 link: (x) => (
-                  <Link onClick={confirmation.cancel} to={ROUTE_PATHS.SG.MANAGE_MEMBERS}>
+                  <Link onClick={confirmation.cancel} to={ROUTE_PATHS.SG.MANAGE_MEMBRES}>
                     {x}
                   </Link>
                 ),
@@ -74,7 +74,7 @@ export function NominationFilesAutoAffectationButton() {
               }
             />
           </p>
-          <MemberExclusionSelector excludedMemberIdsRef={excludedMemberIdsRef} formation={formation} />
+          <MembreExclusionSelector excludedMembreIdsRef={excludedMembreIdsRef} formation={formation} />
         </>
       ),
     });
@@ -83,7 +83,7 @@ export function NominationFilesAutoAffectationButton() {
 
     autoAffectation(
       {
-        excludedMemberIds: excludedMemberIdsRef.current.length ? excludedMemberIdsRef.current : undefined,
+        excludedMembreIds: excludedMembreIdsRef.current.length ? excludedMembreIdsRef.current : undefined,
         sessionId,
       },
       {

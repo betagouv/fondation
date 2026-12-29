@@ -45,7 +45,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
   const { formatMessage } = useIntl();
   const { waitForConfirmation } = useConfirmModal();
   const [state, setState] = useState<PresentationPlanContextType['state']>({
-    absentMemberIds: [],
+    absentMembreIds: [],
     date: null,
     formation: null,
     hasRenunciation: true,
@@ -63,7 +63,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
     setState((s) => ({
       ...s,
 
-      absentMemberIds: s.absentMemberIds.length != 0 ? [...s.absentMemberIds] : [...metadata.absentMemberIds],
+      absentMembreIds: s.absentMembreIds.length != 0 ? [...s.absentMembreIds] : [...metadata.absentMembreIds],
       date: s.date ?? metadata.date,
       formation: s.formation ?? metadata.formation,
       hasRenunciation: !metadata.hasRenunciation ? metadata.hasRenunciation : s.hasRenunciation,
@@ -90,7 +90,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
     (options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }) => {
       setState((s) => ({
         ...s,
-        absentMemberIds: [],
+        absentMembreIds: [],
         date: null,
         formation: options.formation,
         hasRenunciation: true,
@@ -108,7 +108,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
 
   const setMetadata = useCallback(
     (options: {
-      absentMemberIds: readonly string[];
+      absentMembreIds: readonly string[];
       date: { day: number; month: number; year: number };
       hasRenunciation: boolean;
       justiceContactId: string;
@@ -120,7 +120,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
         ...s,
         ...options,
         step: 'ORDRE_DU_JOUR_COMMENTS',
-        absentMemberIds: [...options.absentMemberIds],
+        absentMembreIds: [...options.absentMembreIds],
       }));
 
       /** the meeting informations are enough to hold a notice, so its draft exists from this step on */
@@ -128,7 +128,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
 
       create(
         {
-          absentMembers: [...options.absentMemberIds],
+          absentMembres: [...options.absentMembreIds],
           date: options.date,
           hasRenunciation: options.hasRenunciation,
           justiceContactId: options.justiceContactId,
@@ -164,8 +164,8 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       if (!hasSomethingToLose || !metadata || metadata.outdated) return false;
 
       const sameAbsences =
-        state.absentMemberIds.length === metadata.absentMemberIds.length &&
-        state.absentMemberIds.every((id) => metadata.absentMemberIds.includes(id));
+        state.absentMembreIds.length === metadata.absentMembreIds.length &&
+        state.absentMembreIds.every((id) => metadata.absentMembreIds.includes(id));
       const sameOrdresDuJour =
         metadata.ordresDuJour.length === Object.keys(options.ordresDuJour).length &&
         metadata.ordresDuJour.every(({ comment, id }) => (options.ordresDuJour[id] ?? '').trim() === comment);
@@ -236,7 +236,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
       }
 
       const payload = {
-        absentMembers: [...state.absentMemberIds],
+        absentMembres: [...state.absentMembreIds],
         date: state.date,
         hasRenunciation: state.hasRenunciation,
         justiceContactId: state.justiceContactId,
@@ -282,12 +282,12 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
     ],
   );
 
-  const recordedMemberIds = useMemo(
+  const recordedMembreIds = useMemo(
     () =>
       metadata
         ? [
             ...(metadata.presidentDeSeanceId ? [metadata.presidentDeSeanceId] : []),
-            ...metadata.recordedMemberIds,
+            ...metadata.recordedMembreIds,
           ]
         : [],
     [metadata],
@@ -305,7 +305,7 @@ export function PresentationPlanProvider(props: PropsWithChildren) {
         isFetching: isFetchingMeta,
         isUnchanged,
         planId,
-        recordedMemberIds,
+        recordedMembreIds,
         setMetadata,
         state,
       }}

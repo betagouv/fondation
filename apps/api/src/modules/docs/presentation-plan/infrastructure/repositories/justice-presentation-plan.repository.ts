@@ -51,7 +51,7 @@ export class JusticePresentationPlanRepository {
         id: true,
         isPresented: true,
         justiceDepartmentContactId: true,
-        members: { select: { isAbsent: true, memberId: true } },
+        membres: { select: { isAbsent: true, membreId: true } },
         nominationFiles: {
           select: {
             name: true,
@@ -93,7 +93,7 @@ export class JusticePresentationPlanRepository {
         date: DateOnly.fromUtcDate(found.date),
         hasRenunciation: found.hasRenunciation,
         justiceContactId: String(found.justiceDepartmentContactId),
-        members: found.members.map(({ isAbsent, memberId }) => ({ id: memberId, isAbsent })),
+        membres: found.membres.map(({ isAbsent, membreId }) => ({ id: membreId, isAbsent })),
         ordresDuJour: found.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
           comment: comment || null,
           id: ordreDuJourId,
@@ -229,7 +229,7 @@ export class JusticePresentationPlanRepository {
       select: { pdf: { select: { id: true, path: true } } } satisfies Prisma.JusticePresentationPlanSelect,
     });
 
-    await this.db.tx.justicePresentationPlanMember.deleteMany({ where: { planId: message.id } });
+    await this.db.tx.justicePresentationPlanMembre.deleteMany({ where: { planId: message.id } });
     await this.db.tx.justicePresentationPlanNominationFile.deleteMany({ where: { planId: message.id } });
 
     await this.db.tx.justicePresentationPlan.upsert({
@@ -237,8 +237,8 @@ export class JusticePresentationPlanRepository {
 
       create: {
         ...data,
-        members: {
-          createMany: { data: message.state.members.map((m) => ({ memberId: m.id, isAbsent: m.isAbsent })) },
+        membres: {
+          createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
         },
         html: null,
         pdfId: null,
@@ -263,8 +263,8 @@ export class JusticePresentationPlanRepository {
         pdfId: null,
         updatedAt: this.clock.now(),
         updatedBy: message.authorId,
-        members: {
-          createMany: { data: message.state.members.map((m) => ({ memberId: m.id, isAbsent: m.isAbsent })) },
+        membres: {
+          createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
         },
         nominationFiles: { createMany: { data: nominationFilesCreateMany } },
         ordresDuJour: {

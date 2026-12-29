@@ -66,7 +66,7 @@ const FIRST_PAGE: ListedNewsEditionsDto = {
             {
               help: true,
               id: 'FON-950',
-              route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+              route: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
               screenshot: { alt: 'La recherche d’un magistrat par son nom', url: 'https://api.test/FON-950' },
               text: 'Vous pouvez **rechercher un magistrat** depuis le header.',
             },
@@ -217,7 +217,7 @@ describe('NewsSidePanel', () => {
     );
 
     expect(latest.getAllByRole('link', { name: 'Voir' }).map((link) => link.getAttribute('href'))).toEqual([
-      ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+      ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
     ]);
     expect(
       latest.getAllByRole('link', { name: "Centre d'aide" }).map((link) => link.getAttribute('href')),

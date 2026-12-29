@@ -84,7 +84,7 @@ export class OrdreDuJourIsNotCompatibleWithPresentationPlan extends Error {}
 export class EmptyOrdreDuJourList extends Error {}
 export class JusticePresentationPlanEndTimeShouldBeBeforeStartTime extends Error {}
 export class PresentationPlanOrdreDuJourAlreadyReported extends Error {}
-export class EmptyPresentationPlanMemberList extends Error {}
+export class EmptyPresentationPlanMembreList extends Error {}
 export class JusticePresentationPlanNotValidated extends Error {}
 export class JusticePresentationPlanAlreadyPresented extends Error {}
 export class JusticePresentationPlanNotPresented extends Error {}
@@ -93,11 +93,11 @@ export class JusticePresentationPlanChangedWhileValidated extends Error {}
 
 export class JusticePresentationPlan {
   readonly #messages: JusticePresentationPlanMessage[] = [];
-  get recordedMemberIds(): string[] {
+  get recordedMembreIds(): string[] {
     if (!this.settings) return [];
 
-    const { presidentDeSeanceId, members } = this.settings;
-    return [...(presidentDeSeanceId ? [presidentDeSeanceId] : []), ...members.map(({ id }) => id)];
+    const { presidentDeSeanceId, membres } = this.settings;
+    return [...(presidentDeSeanceId ? [presidentDeSeanceId] : []), ...membres.map(({ id }) => id)];
   }
 
   get messages(): readonly JusticePresentationPlanMessage[] {
@@ -159,7 +159,7 @@ export class JusticePresentationPlan {
     const settings = assertIsDefined(this.settings, 'unknown presentation plan settings');
     const state = this.buildState({
       ...command,
-      members: keepingRecorded(command.members, settings.members),
+      membres: keepingRecorded(command.membres, settings.membres),
     });
     // saving is how an outdated notice catches up with its ordres du jour, so it is written again even unchanged
     if (!this.outdated && settings.equals(JusticePresentationPlanSettings.from(this.settingsOf(state)))) {
@@ -174,7 +174,7 @@ export class JusticePresentationPlan {
       date: state.date,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId,
-      members: state.members,
+      membres: state.membres,
       ordresDuJour: state.ordresDuJour.map(({ comment, id }) => ({ comment, id })),
       presidentDeSeanceId: state.presidentDeSeance.id,
       secretaireDeSeanceId: state.secretaireDeSeance.id,
@@ -237,14 +237,14 @@ export class JusticePresentationPlan {
   private buildState(
     props: CreateJusticePresentationPlanCommand | UpdateJusticePresentationPlanCommand,
   ): JusticePresentationPlanState {
-    const { ordresDuJour, presidentDeSeance, members, secretaireDeSeance, ...state } = props;
+    const { ordresDuJour, presidentDeSeance, membres, secretaireDeSeance, ...state } = props;
     this.assertsPresidentDeSeance(presidentDeSeance);
     this.assertsSecretaireDeSeance(secretaireDeSeance);
     this.assertsOrdresDuJour(ordresDuJour);
-    const membersList = this.assertsMemberList(members, presidentDeSeance);
+    const membresList = this.assertsMembreList(membres, presidentDeSeance);
 
     return {
-      members: membersList,
+      membres: membresList,
       ordresDuJour: ordresDuJour.map((ordreDuJour) => ({
         ...ordreDuJour,
         comment: ordreDuJour.comment?.trim() || null,
@@ -295,16 +295,16 @@ export class JusticePresentationPlan {
     }
   }
 
-  private assertsMemberList(
-    members: readonly { id: string; isAbsent: boolean }[],
+  private assertsMembreList(
+    membres: readonly { id: string; isAbsent: boolean }[],
     presidentDeSeance: { id: string },
   ): { id: string; isAbsent: boolean }[] {
-    const allMembers = members.filter((m) => m.id !== presidentDeSeance.id);
+    const allMembres = membres.filter((m) => m.id !== presidentDeSeance.id);
 
-    const presentMembers = allMembers.filter((m) => !m.isAbsent);
-    if (presentMembers.length < 1) throw new EmptyPresentationPlanMemberList();
+    const presentMembres = allMembres.filter((m) => !m.isAbsent);
+    if (presentMembres.length < 1) throw new EmptyPresentationPlanMembreList();
 
-    return allMembers;
+    return allMembres;
   }
 
   private static extractFormation(ordresDuJour: readonly { formation: FormationEnum }[]): FormationEnum {
@@ -338,7 +338,7 @@ export type JusticePresentationPlanState = {
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  members: readonly { id: string; isAbsent: boolean }[];
+  membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
@@ -354,7 +354,7 @@ export type CreateJusticePresentationPlanCommand = {
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  members: readonly { id: string; isAbsent: boolean }[];
+  membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
@@ -372,7 +372,7 @@ export type UpdateJusticePresentationPlanCommand = {
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  members: readonly { id: string; isAbsent: boolean }[];
+  membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly {
     id: string;
     formation: FormationEnum;
@@ -385,7 +385,7 @@ export type UpdateJusticePresentationPlanCommand = {
   time: TimeOnly;
 };
 
-/** a member recorded for the meeting stays once no longer offered (deactivated since, or moved to another formation) */
+/** a membre recorded for the meeting stays once no longer offered (deactivated since, or moved to another formation) */
 function keepingRecorded(
   offered: readonly { id: string; isAbsent: boolean }[],
   recorded: readonly { id: string; isAbsent: boolean }[],

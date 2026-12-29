@@ -13,7 +13,7 @@ export type NominationFileObservation = {
   dateReception: Date;
   description: string;
   followUp: ObservationFollowUpEnum | null;
-  /** whether the member asking wrote a comment on it */
+  /** whether the membre asking wrote a comment on it */
   hasUserComment: boolean;
   id: string;
   magistrat: Observant;
@@ -37,19 +37,19 @@ export class NominationFileObservationsFinder {
         followUp: true,
         id: true,
         magistrat: { select: { firstName: true, id: true, lastName: true, marriedName: true } },
-        memberComments: { select: { comment: true }, where: { userId: query.userId } },
+        membreComments: { select: { comment: true }, where: { userId: query.userId } },
         nominationFileId: true,
       } satisfies Prisma.ObservationSelect,
       where: { nominationFileId: { in: [...query.nominationFileIds] } },
     });
 
     const byNominationFileId = new Map<string, NominationFileObservation[]>();
-    for (const { magistrat, memberComments, nominationFileId, ...observation } of observations) {
+    for (const { magistrat, membreComments, nominationFileId, ...observation } of observations) {
       const list = byNominationFileId.get(nominationFileId) ?? [];
       list.push({
         ...observation,
         // a comment emptied in the editor still holds its html tags
-        hasUserComment: memberComments.some(({ comment }) => !!load(comment).text().trim()),
+        hasUserComment: membreComments.some(({ comment }) => !!load(comment).text().trim()),
         magistrat: { id: magistrat.id, name: magistratFullName(magistrat) },
       });
       byNominationFileId.set(nominationFileId, list);

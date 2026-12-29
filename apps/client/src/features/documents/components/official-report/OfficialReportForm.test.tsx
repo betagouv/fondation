@@ -20,7 +20,7 @@ vi.mock('@queries/ordre-du-jour.queries', () => ({
   useListOrdresDuJourForNewOfficialReportQuery: () => mocks.ordresDuJour,
   useListSecretairesDeSeanceQuery: () => ({ data: { items: [] }, isFetching: false }),
 }));
-vi.mock('@/features/documents/components/AbsentMemberSelector', () => ({ AbsentMemberSelector: () => null }));
+vi.mock('@/features/documents/components/AbsentMembreSelector', () => ({ AbsentMembreSelector: () => null }));
 vi.mock('@/features/documents/components/PresidentDeSeanceSelector', () => ({
   PresidentDeSeanceSelector: () => null,
 }));
@@ -59,7 +59,7 @@ function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourD
 const EXISTING_REPORT: OfficialReportContextType['report'] = {
   hasRenunciation: true,
   justiceContactId: '12',
-  memberIds: [],
+  membreIds: [],
   ordreDuJourId: 'ordreDuJour-1',
   presidentDeSeanceId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   secretaireDeSeanceId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
@@ -88,7 +88,7 @@ function OfficialReportFormTree(
             changedSinceValidation: props.changedSinceValidation ?? [],
             isSubmitting: false,
             officialReportId: props.officialReportId ?? null,
-            recordedMemberIds: [],
+            recordedMembreIds: [],
             report: props.report ?? null,
             session: { formation: 'PARQUET', id: 'session-1' },
             submit: vi.fn(),
@@ -109,7 +109,7 @@ describe('OfficialReportForm', () => {
 
     mocks.ordresDuJour = {
       data: ordreDuJourList({
-        absentMembers: [],
+        absentMembres: [],
         date: { day: 13, month: 3, year: 2026 },
         endTime: { hours: 12, minutes: 15, seconds: 0 },
         hasRenunciation: true,

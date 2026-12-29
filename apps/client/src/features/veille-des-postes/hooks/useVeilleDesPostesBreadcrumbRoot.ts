@@ -1,11 +1,11 @@
 import { useIntl } from 'react-intl';
 
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
-import { MEMBER_CSM_HOME_PATH } from '@/utils/route-path.utils';
+import { MEMBRE_CSM_HOME_PATH } from '@/utils/route-path.utils';
 
 import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
 
-/** the root of a member stops at their home: they came from its CSM tab */
+/** the root of a membre stops at their home: they came from its CSM tab */
 export function useVeilleDesPostesBreadcrumbRoot(): { label: string; to: string }[] {
   const { formatMessage } = useIntl();
   const { canEdit } = useVeilleDesPostesSpace();
@@ -13,5 +13,5 @@ export function useVeilleDesPostesBreadcrumbRoot(): { label: string; to: string 
 
   return canEdit
     ? root
-    : [...root, { label: formatMessage({ defaultMessage: 'CSM' }), to: MEMBER_CSM_HOME_PATH }];
+    : [...root, { label: formatMessage({ defaultMessage: 'CSM' }), to: MEMBRE_CSM_HOME_PATH }];
 }

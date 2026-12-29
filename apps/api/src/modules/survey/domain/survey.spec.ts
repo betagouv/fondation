@@ -1,6 +1,6 @@
 import { Survey, SurveyAnswered, type SurveyAnswers, type Respondent } from './survey';
 
-const MEMBER: Respondent = {
+const MEMBRE: Respondent = {
   id: 'user-1',
   isAdmin: false,
   isImpersonated: false,
@@ -22,9 +22,9 @@ const COMMON_ANSWERS = {
   easeRating: 4,
   satisfactionRating: 8,
 };
-const MEMBER_ANSWERS: SurveyAnswers = {
+const MEMBRE_ANSWERS: SurveyAnswers = {
   ...COMMON_ANSWERS,
-  member: {
+  membre: {
     debateContribution: 'FROM_1_TO_5',
     manualWorkShare: 'FROM_10_TO_25',
     reviewThoroughness: 'YES',
@@ -33,7 +33,7 @@ const MEMBER_ANSWERS: SurveyAnswers = {
 };
 const SECRETARIAT_ANSWERS: SurveyAnswers = {
   ...COMMON_ANSWERS,
-  member: null,
+  membre: null,
   secretariat: {
     manualWorkShare: 'LESS_THAN_10',
     otherToolPurpose: null,
@@ -44,19 +44,19 @@ const SECRETARIAT_ANSWERS: SurveyAnswers = {
 describe('Survey', () => {
   it.each([
     { questionnaire: 'SECRETARIAT', role: 'SECRETARIAT_GENERAL' },
-    { questionnaire: 'MEMBER', role: 'MEMBRE_COMMUN' },
-    { questionnaire: 'MEMBER', role: 'MEMBRE_DU_PARQUET' },
-    { questionnaire: 'MEMBER', role: 'MEMBRE_DU_SIEGE' },
+    { questionnaire: 'MEMBRE', role: 'MEMBRE_COMMUN' },
+    { questionnaire: 'MEMBRE', role: 'MEMBRE_DU_PARQUET' },
+    { questionnaire: 'MEMBRE', role: 'MEMBRE_DU_SIEGE' },
   ] as const)('gives the $role the questionnaire $questionnaire', ({ questionnaire, role }) => {
     expect(Survey.questionnaireOf(role)).toBe(questionnaire);
   });
 
-  it('records the answers of a member', () => {
-    const memberSurvey = new Survey();
+  it('records the answers of a membre', () => {
+    const membreSurvey = new Survey();
 
-    memberSurvey.answer({ answers: MEMBER_ANSWERS, environment: PRODUCTION, respondent: MEMBER });
+    membreSurvey.answer({ answers: MEMBRE_ANSWERS, environment: PRODUCTION, respondent: MEMBRE });
 
-    expect(memberSurvey.messages).toEqual([new SurveyAnswered('user-1', MEMBER_ANSWERS)]);
+    expect(membreSurvey.messages).toEqual([new SurveyAnswered('user-1', MEMBRE_ANSWERS)]);
   });
 
   it('records the answers of the secretariat', () => {
@@ -75,31 +75,31 @@ describe('Survey', () => {
     { answers: SECRETARIAT_ANSWERS, case: 'the questionnaire of another role' },
     {
       answers: {
-        ...MEMBER_ANSWERS,
+        ...MEMBRE_ANSWERS,
         secretariat: SECRETARIAT_ANSWERS.secretariat,
       },
       case: 'both questionnaires',
     },
     {
-      answers: { ...MEMBER_ANSWERS, member: null },
+      answers: { ...MEMBRE_ANSWERS, membre: null },
       case: 'only the common questions',
     },
   ])('refuses $case', ({ answers }) => {
-    expect(() => new Survey().answer({ answers, environment: PRODUCTION, respondent: MEMBER })).toThrow(
+    expect(() => new Survey().answer({ answers, environment: PRODUCTION, respondent: MEMBRE })).toThrow(
       expect.objectContaining({ reason: 'WRONG_QUESTIONNAIRE' }),
     );
   });
 
   it.each([
     {
-      access: { mode: 'ANSWER', questionnaire: 'MEMBER' },
-      case: 'a member of the parquet',
-      respondent: { ...MEMBER, role: 'MEMBRE_DU_PARQUET' },
+      access: { mode: 'ANSWER', questionnaire: 'MEMBRE' },
+      case: 'a membre of the parquet',
+      respondent: { ...MEMBRE, role: 'MEMBRE_DU_PARQUET' },
     },
     {
-      access: { mode: 'PREVIEW', questionnaire: 'MEMBER' },
-      case: 'an admin impersonating a member',
-      respondent: { ...MEMBER, isImpersonated: true },
+      access: { mode: 'PREVIEW', questionnaire: 'MEMBRE' },
+      case: 'an admin impersonating a membre',
+      respondent: { ...MEMBRE, isImpersonated: true },
     },
     {
       access: { mode: 'PREVIEW', questionnaire: 'SECRETARIAT' },
@@ -115,7 +115,7 @@ describe('Survey', () => {
   });
 
   it.each([
-    { answers: MEMBER_ANSWERS, case: 'the questionnaire of the members' },
+    { answers: MEMBRE_ANSWERS, case: 'the questionnaire of the membres' },
     { answers: SECRETARIAT_ANSWERS, case: 'the questionnaire of the secretariat' },
   ])('records an admin outside production answering $case', ({ answers }) => {
     const adminSurvey = new Survey();
@@ -126,7 +126,7 @@ describe('Survey', () => {
   });
 
   it('refuses an admin outside production answering both questionnaires', () => {
-    const answers = { ...MEMBER_ANSWERS, secretariat: SECRETARIAT_ANSWERS.secretariat };
+    const answers = { ...MEMBRE_ANSWERS, secretariat: SECRETARIAT_ANSWERS.secretariat };
 
     expect(() => new Survey().answer({ answers, environment: TEST, respondent: ADMIN })).toThrow(
       expect.objectContaining({ reason: 'WRONG_QUESTIONNAIRE' }),

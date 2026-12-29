@@ -15,14 +15,14 @@ const CAMILLE = { firstName: 'Camille', id: 'camille', lastName: 'Commun' };
 const PAUL = { firstName: 'Paul', id: 'paul', lastName: 'Parquet' };
 
 function renderCell(
-  excludingMembers: (typeof CAMILLE)[],
+  excludingMembres: (typeof CAMILLE)[],
   magistratExcludingReporterIds: readonly string[] = [],
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(authKeys.introspectSession(), { ...PAUL, role: 'MEMBRE_DU_SIEGE' });
 
   const dossier = makeSessionNominationFile({
-    excludedJuridictionConflicts: excludingMembers.map((member) => ({ juridiction: LYON, member })),
+    excludedJuridictionConflicts: excludingMembres.map((membre) => ({ juridiction: LYON, membre })),
     reporterWarnings: magistratExcludingReporterIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     reporters: [CAMILLE, PAUL],
   });

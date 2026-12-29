@@ -245,8 +245,8 @@ et un même test peut en combiner plusieurs.
 | ------------------ | --------------------------------------------------- |
 | `app`              | Secrétariat général, sans le droit d'administrateur |
 | `adminApp`         | Secrétariat général, avec le droit d'administrateur |
-| `siegeMemberApp`   | Membre du siège                                     |
-| `parquetMemberApp` | Membre du parquet                                   |
+| `siegeMembreApp`   | Membre du siège                                     |
+| `parquetMembreApp` | Membre du parquet                                   |
 | `anonymousApp`     | Personne, pour tester la connexion                  |
 
 Ajouter un parcours revient à écrire un fichier dans [apps/client/tests/e2e](./apps/client/tests/e2e).
@@ -256,7 +256,7 @@ L'application s'ouvre sur une page vierge, d'où le `goto` avant toute action.
 import { expect, test } from '../fixtures';
 import { functions, juridictions } from '../utils/seed';
 
-test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMemberApp }) => {
+test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMembreApp }) => {
   const session = await sessions.createOne(
     {
       candidates: [
@@ -268,13 +268,13 @@ test('un membre du siège ouvre la session où il est affecté', async ({ sessio
         },
       ],
     },
-    { reporters: [siegeMemberApp.member] },
+    { reporters: [siegeMembreApp.membre] },
   );
 
-  await siegeMemberApp.pages.home.goto();
-  await siegeMemberApp.pages.home.affectedSessionLink(session.name).click();
+  await siegeMembreApp.pages.home.goto();
+  await siegeMembreApp.pages.home.affectedSessionLink(session.name).click();
 
-  await expect(siegeMemberApp.page.getByRole('row', { name: 'DUPOND ANTOINE' })).toBeVisible();
+  await expect(siegeMembreApp.page.getByRole('row', { name: 'DUPOND ANTOINE' })).toBeVisible();
 });
 ```
 

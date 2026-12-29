@@ -11,7 +11,7 @@ import { SummarySection } from './SummarySection';
 describe('SummarySection', () => {
   it('shows the admin impersonating a reader that the summary is private', () => {
     const client = new QueryClient();
-    client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_COMMUN' });
+    client.setQueryData(authKeys.introspectSession(), { id: 'membre-1', role: 'MEMBRE_COMMUN' });
 
     render(
       <IntlProvider defaultLocale="fr" locale="fr">

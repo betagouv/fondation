@@ -125,7 +125,7 @@ export function ArchivedSessionsTable(props: {
   const [sort] = tableState.sorting;
   const sorting = sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : DEFAULT_SORTING;
 
-  // a formation shared in the URL would otherwise filter the table of a member who cannot remove it
+  // a formation shared in the URL would otherwise filter the table of a membre who cannot remove it
   const formations = props.withFormationFilter
     ? tableState.columnFilters.find(({ id }) => id === 'formation')?.value
     : undefined;

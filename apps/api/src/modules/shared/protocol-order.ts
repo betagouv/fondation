@@ -2,7 +2,7 @@ import { unaccent } from '../../utils/unaccent';
 
 type ProtocolRanked = { firstName: string; id: string; lastName: string; sort: number };
 
-/** the order in which the official report lists the members */
+/** the order in which the official report lists the membres */
 export function byProtocolOrder(a: ProtocolRanked, b: ProtocolRanked): number {
   return (
     a.sort - b.sort ||

@@ -126,7 +126,7 @@ const searchHandler = http.get('*/api/magistrats/v1', ({ request }) => {
 });
 
 const PATHS = {
-  member: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+  membre: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
   sg: ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
 } satisfies Record<StoryView, string>;
 

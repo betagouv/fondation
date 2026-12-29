@@ -164,7 +164,7 @@ describe('Observations', () => {
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument();
   });
 
-  it('hides the add button from a member', () => {
+  it('hides the add button from a membre', () => {
     isSg.mockReturnValue(false);
     renderObservations({ observants: ['Tribunal de Lyon'] });
 
@@ -183,7 +183,7 @@ describe('Observations', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('renders nothing for a member when there is neither observer nor observation', () => {
+  it('renders nothing for a membre when there is neither observer nor observation', () => {
     isSg.mockReturnValue(false);
     renderObservations();
 

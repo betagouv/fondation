@@ -1,11 +1,11 @@
 type Juridiction = { id: string; label: string | null };
-type Member = { id: string; firstName: string; lastName: string };
+type Membre = { id: string; firstName: string; lastName: string };
 
-export type ExcludedJuridictionConflict = { juridiction: Juridiction; member: Member };
+export type ExcludedJuridictionConflict = { juridiction: Juridiction; membre: Membre };
 
 export function excludedJuridictionConflicts(
   juridictions: { current: Juridiction | null; targeted: Juridiction | null },
-  excludingMembers: ReadonlyMap<string, readonly Member[]>,
+  excludingMembres: ReadonlyMap<string, readonly Membre[]>,
 ): ExcludedJuridictionConflict[] {
   const distinct = new Map(
     [juridictions.current, juridictions.targeted]
@@ -14,6 +14,6 @@ export function excludedJuridictionConflicts(
   );
 
   return [...distinct.values()].flatMap((juridiction) =>
-    (excludingMembers.get(juridiction.id) ?? []).map((member) => ({ juridiction, member })),
+    (excludingMembres.get(juridiction.id) ?? []).map((membre) => ({ juridiction, membre })),
   );
 }

@@ -54,7 +54,7 @@ describe('NominationFileTargetPositionCell', () => {
     expect(screen.getByText(/Procureur de la République TJ GRASSE/)).toBeInTheDocument();
   });
 
-  it('shows the plain position in the member space, even to an admin the API asks for the sheet', () => {
+  it('shows the plain position in the membre space, even to an admin the API asks for the sheet', () => {
     isSg.mockReturnValue(false);
     renderCell({ ...POSITION, juridictionSheetRequired: true });
 

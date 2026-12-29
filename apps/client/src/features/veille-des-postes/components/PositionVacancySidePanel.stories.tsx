@@ -22,7 +22,7 @@ const EDITED: EditedPosition = {
   },
 };
 
-/** "Autre motif" with its detail and an attachment that a member does not read */
+/** "Autre motif" with its detail and an attachment that a membre does not read */
 const DECLARED: EditedPosition = {
   ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
   commented: { juridictionId: 'CA  DOUAI' },
@@ -123,7 +123,7 @@ export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
 
-export const Member: StoryObj<typeof meta> = {
+export const Membre: StoryObj<typeof meta> = {
   args: { position: 'DECLARED' },
   beforeEach: ({ args, msw }) => {
     if (args.answer === 'FOUND') msw.use(...positionVacancyHandlers(ROWS, { asSecretariat: false }));

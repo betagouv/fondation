@@ -1,6 +1,6 @@
 import { GradeEnum } from '../../../shared/grade.enum';
 import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
-import { NamedMember } from '../../shared/domain/named-member';
+import { NamedMembre } from '../../shared/domain/named-membre';
 
 export type OrdreDuJourNominationFile = {
   currentPosition: string | null;
@@ -9,7 +9,7 @@ export type OrdreDuJourNominationFile = {
   name: string;
   number: number;
   outcome: { comment: string | null; value: DocNominationFileOutcomeEnum } | null;
-  reporters: readonly NamedMember[];
+  reporters: readonly NamedMembre[];
   targetedGrade: GradeEnum;
   targetedPosition: string | null;
 };

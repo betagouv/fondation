@@ -1,6 +1,6 @@
 import { useIntl } from 'react-intl';
 
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 /**
@@ -19,8 +19,8 @@ export function useReporterWarnings(
     if (!reporter) continue;
 
     const title = formatMessage(
-      { defaultMessage: 'Magistrat proposé exclu pour {memberName}' },
-      { memberName: memberFullName(reporter) },
+      { defaultMessage: 'Magistrat proposé exclu pour {membreName}' },
+      { membreName: membreFullName(reporter) },
     );
     const juridictions = warnings.get(id);
     warnings.set(id, juridictions ? `${juridictions}. ${title}` : title);

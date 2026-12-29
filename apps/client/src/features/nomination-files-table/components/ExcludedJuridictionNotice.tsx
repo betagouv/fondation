@@ -1,4 +1,4 @@
-import type { ExcludedJuridictionConflict } from '../context/member-excluded-juridictions';
+import type { ExcludedJuridictionConflict } from '../context/membre-excluded-juridictions';
 
 import { ExcludedJuridictionIcon } from './ExcludedJuridictionIcon';
 import { ExcludedJuridictionLines } from './ExcludedJuridictionLines';

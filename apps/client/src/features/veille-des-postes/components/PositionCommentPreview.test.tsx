@@ -24,7 +24,7 @@ function renderPreview(page: string, isCut: boolean) {
 }
 
 describe('PositionCommentPreview', () => {
-  it('opens a cut comment to a member', () => {
+  it('opens a cut comment to a membre', () => {
     const onOpen = renderPreview(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }));
@@ -33,7 +33,7 @@ describe('PositionCommentPreview', () => {
   });
 
   it.each([
-    ['a member reads whole in the bubble', ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, false],
+    ['a membre reads whole in the bubble', ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, false],
     ['the secretariat opens with its pencil', ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, true],
   ])('adds no link to a comment %s', (_, page, isCut) => {
     renderPreview(page, isCut);

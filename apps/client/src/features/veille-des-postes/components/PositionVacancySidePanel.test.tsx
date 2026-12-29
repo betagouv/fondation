@@ -34,7 +34,7 @@ const EDITED: EditedPosition = {
 const WRITER = { id: 'agent', name: 'Sophie BERNARD' };
 
 function renderPanel(page: string) {
-  // as the API serves a member. The row carries no date so only the answer of the API can show it
+  // as the API serves a membre. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
   vi.spyOn($api.veilleDesPostes, 'findPositionComment').mockResolvedValue({
@@ -114,7 +114,7 @@ describe('PositionVacancySidePanel', () => {
     expect(await screen.findByRole('heading', { name: 'Commentaire' })).toBeInTheDocument();
   });
 
-  it('shows a member the reason and the date of a vacancy without any way to change them', async () => {
+  it('shows a membre the reason and the date of a vacancy without any way to change them', async () => {
     renderPanel(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
 
     expect(await screen.findByText('Depuis le 05/01/2026')).toBeInTheDocument();

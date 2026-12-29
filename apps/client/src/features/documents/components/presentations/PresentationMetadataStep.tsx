@@ -10,7 +10,7 @@ import { FormattedMessage } from 'react-intl';
 import { useNavigate } from 'react-router';
 import z from 'zod';
 
-import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
+import { AbsentMembreSelector } from '@/features/documents/components/AbsentMembreSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
 import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { usePresentationPlan } from '@/features/documents/context/presentation-plan.context';
@@ -18,7 +18,7 @@ import { RequiredLabel } from '@/shared/ui/required-label';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
 import { dateOnlyToIso } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import {
   useDetailsOrdreDuJourMetadataQuery,
   useListSecretairesDeSeanceQuery,
@@ -28,14 +28,14 @@ const MetadataSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide'),
   hasRenunciation: z.boolean(),
   justiceContactId: z.string().min(1, 'Veuillez sélectionner un contact DSJ'),
-  memberIds: z.array(z.string()),
+  membreIds: z.array(z.string()),
   presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
   secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
   time: z.string().regex(/^\d{2}:\d{2}$/, 'Format HH:MM requis'),
 });
 
 export function PresentationMetadataStep(props: { className?: string }) {
-  const { isDisabled, recordedMemberIds, setMetadata, state } = usePresentationPlan();
+  const { isDisabled, recordedMembreIds, setMetadata, state } = usePresentationPlan();
   const navigate = useNavigate();
 
   const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
@@ -64,7 +64,7 @@ export function PresentationMetadataStep(props: { className?: string }) {
       date: defaultDate,
       hasRenunciation: state.hasRenunciation,
       justiceContactId: state.justiceContactId ?? '',
-      memberIds: state.absentMemberIds,
+      membreIds: state.absentMembreIds,
       presidentDeSeanceId: state.presidentDeSeanceId ?? '',
       secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
       time: defaultTime,
@@ -116,7 +116,7 @@ export function PresentationMetadataStep(props: { className?: string }) {
     const [hours, minutes] = values.time.split(':').map(Number) as [number, number];
 
     setMetadata({
-      absentMemberIds: values.memberIds,
+      absentMembreIds: values.membreIds,
       date: { year, month, day },
       hasRenunciation: values.hasRenunciation,
       justiceContactId: values.justiceContactId,
@@ -159,7 +159,7 @@ export function PresentationMetadataStep(props: { className?: string }) {
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
         formation={state.formation ?? undefined}
-        includeIds={recordedMemberIds}
+        includeIds={recordedMembreIds}
         name="presidentDeSeanceId"
       />
 
@@ -182,19 +182,19 @@ export function PresentationMetadataStep(props: { className?: string }) {
             </option>
             {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
-                {memberFullName(s)}
+                {membreFullName(s)}
               </option>
             ))}
           </Select>
         )}
       />
 
-      <AbsentMemberSelector
+      <AbsentMembreSelector
         formation={state.formation}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
-        includeIds={recordedMemberIds}
-        name="memberIds"
+        includeIds={recordedMembreIds}
+        name="membreIds"
       />
 
       <JusticeContactSelector

@@ -2,7 +2,7 @@ import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 /**
- * the secretariat edits the veille from its space, the members only read it from theirs. The detail of a candidature
+ * the secretariat edits the veille from its space, the membres only read it from theirs. The detail of a candidature
  * holds personal data the API refuses them
  */
 export function useVeilleDesPostesSpace() {

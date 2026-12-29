@@ -25,23 +25,23 @@ export class MembresDeportesFinder {
       where: { nominationFileId: { in: [...query.nominationFileIds] } },
     });
 
-    const members = new Map<string, MembreDeporte[]>();
+    const membres = new Map<string, MembreDeporte[]>();
     for (const { nominationFileId, user } of deports.sort((a, b) => byProtocolOrder(a.user, b.user))) {
-      const member = { firstName: user.firstName, id: user.id, lastName: user.lastName };
-      const fileMembers = members.get(nominationFileId);
-      if (fileMembers) fileMembers.push(member);
-      else members.set(nominationFileId, [member]);
+      const membre = { firstName: user.firstName, id: user.id, lastName: user.lastName };
+      const fileMembres = membres.get(nominationFileId);
+      if (fileMembres) fileMembres.push(membre);
+      else membres.set(nominationFileId, [membre]);
     }
-    return members;
+    return membres;
   }
 
   /** the membre déporté ids of each file, for the rules that only compare them */
   async findIds(query: {
     nominationFileIds: ReadonlySet<string>;
   }): Promise<Map<string, ReadonlySet<string>>> {
-    const members = await this.find(query);
+    const membres = await this.find(query);
     return new Map(
-      members
+      membres
         .entries()
         .map(([nominationFileId, list]) => [nominationFileId, new Set(list.map(({ id }) => id))]),
     );

@@ -9,7 +9,7 @@ import { Db } from '../../../../framework/database';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { USER_FONCTIONS_AU_CSM } from '../../../../shared/user-fonction-au-csm.enum';
-import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
+import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
 import type { OrdreDuJourRenderContext } from '../services/renderers/ordre-du-jour.renderer';
 
 import { OrdreDuJourVersionFinder } from './ordre-du-jour-version.finder';
@@ -85,7 +85,7 @@ export class OrdreDuJourRenderContextFinder {
         name: f.name,
         nominationFileId: f.nominationFileId,
         number: f.number,
-        reporters: parseNamedMembers(f.reporters).map(({ name }) => name),
+        reporters: parseNamedMembres(f.reporters).map(({ name }) => name),
         targetedGrade: f.targetedGrade,
         targetedPosition: f.targetedPosition,
       })),

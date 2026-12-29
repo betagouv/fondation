@@ -11,7 +11,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 import {
   OrdreDuJourIsNotCompatibleWithPresentationPlan,
   EmptyOrdreDuJourList,
-  EmptyPresentationPlanMemberList,
+  EmptyPresentationPlanMembreList,
   JusticePresentationPlanAlreadyPresented,
   JusticePresentationPlanAlreadyValidated,
   JusticePresentationPlanChangedWhileValidated,
@@ -47,7 +47,7 @@ export class PresentationPlansFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof EmptyPresentationPlanMemberList) {
+          if (err instanceof EmptyPresentationPlanMembreList) {
             return new BadRequestException({
               validationError: `Au moins un membre autre que le président doit être présent`,
             });

@@ -10,7 +10,7 @@ import { AdminActionLogPage } from './AdminActionLogPage';
 type ListedActionLog = ListedActionLogsDto['items'][number];
 
 const SECRETARIAT_GENERAL = { id: '00000000-0000-4000-8000-000000000001', label: 'Simon SECRÉTARIAT' };
-const MEMBER = { id: '00000000-0000-4000-8000-000000000002', label: 'Sabine SIÈGE' };
+const MEMBRE = { id: '00000000-0000-4000-8000-000000000002', label: 'Sabine SIÈGE' };
 const ADMIN = { id: '00000000-0000-4000-8000-000000000003', label: 'Alice ADMIN' };
 const SESSION = { id: '00000000-0000-4000-8000-000000000010', label: 'T 12/03/2026 (Transparence de mars)' };
 const DELETED_SESSION = {
@@ -56,7 +56,7 @@ const LINES: ListedActionLog[] = [
     '2026-11-29T16:05:00.000Z',
     { id: 'NOMINATION_FILE_OUTCOME_DEFINED', label: "Renseignement ou modification d'une issue" },
     { label: SESSION.label, page: { sessionId: SESSION.id, type: 'SESSION' } },
-    { impersonator: ADMIN, person: MEMBER },
+    { impersonator: ADMIN, person: MEMBRE },
   ),
   lineOf(
     'line-4',
@@ -101,7 +101,7 @@ const FILTERS: ListedActionLogFiltersDto = {
     { id: 'LAST_3_MONTHS', label: '3 derniers mois' },
     { id: 'LAST_YEAR', label: '1 an' },
   ],
-  persons: [ADMIN, MEMBER, SECRETARIAT_GENERAL],
+  persons: [ADMIN, MEMBRE, SECRETARIAT_GENERAL],
   retention: 'un an',
   sessions: [SESSION, { id: DELETED_SESSION.id, label: `${DELETED_SESSION.label} (supprimée)` }],
 };

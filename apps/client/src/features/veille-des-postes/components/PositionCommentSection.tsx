@@ -14,7 +14,7 @@ import {
 import { RetryableLoadFailure } from './RetryableLoadFailure';
 
 /**
- * the comment of a watched position: saved with "Valider" like the comment of the secretariat. A member reads it
+ * the comment of a watched position: saved with "Valider" like the comment of the secretariat. A membre reads it
  * and sees nothing without one
  */
 export function PositionCommentSection(props: {

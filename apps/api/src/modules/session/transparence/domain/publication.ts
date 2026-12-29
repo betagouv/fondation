@@ -5,7 +5,7 @@ export interface Publishable<T> {
   waitsForAFirstPublication(): boolean;
 }
 
-// the members only miss something once what the secretariat works on differs from what they read
+// the membres only miss something once what the secretariat works on differs from what they read
 export function publicationStatusOf<T extends Publishable<T>>(versions: {
   current: T;
   published: T | null;

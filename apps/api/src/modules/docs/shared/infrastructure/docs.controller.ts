@@ -8,8 +8,8 @@ import { DocsService } from '../../docs.service';
 import {
   CreatedJusticeContactDto,
   CreateJusticeContactDto,
-  FindDocsMembersQueryDto,
-  FoundDocsMembersDto,
+  FindDocsMembresQueryDto,
+  FoundDocsMembresDto,
   SearchJusticeContactsQueryDto,
 } from './docs.dto';
 import { FoundOrdreDuJourNominationFiles } from './finders/docs-nomination-files.finder';
@@ -56,11 +56,11 @@ export class DocsController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/members')
+  @Get('/membres')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ status: HttpStatus.OK, type: FoundDocsMembersDto })
-  findDocsMembers(@Query() query: FindDocsMembersQueryDto): Promise<FoundDocsMembersDto> {
-    return this.docs.findDocsMembers(query);
+  @ZodResponse({ status: HttpStatus.OK, type: FoundDocsMembresDto })
+  findDocsMembres(@Query() query: FindDocsMembresQueryDto): Promise<FoundDocsMembresDto> {
+    return this.docs.findDocsMembres(query);
   }
 
   @HasRole('SECRETARIAT_GENERAL')

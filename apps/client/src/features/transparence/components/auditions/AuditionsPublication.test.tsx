@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 describe('Auditions publication', () => {
-  it('publishes the auditions to the members a first time', async () => {
+  it('publishes the auditions to the membres a first time', async () => {
     const publish = vi
       .spyOn($api.sessions, 'publishSessionAuditions')
       .mockResolvedValue({} as PublishResponse);
@@ -70,7 +70,7 @@ describe('Auditions publication', () => {
     expect(screen.getByRole('button', { name: 'Publier aux membres' })).toBeInTheDocument();
   });
 
-  it('offers nothing to publish once the members see the current auditions', async () => {
+  it('offers nothing to publish once the membres see the current auditions', async () => {
     renderStatus({
       lastPublished: { at: '2026-10-08T09:30:00.000Z', by: { id: 'user-1', name: 'Rachel Bernard' } },
       status: 'PUBLISHED',
@@ -80,7 +80,7 @@ describe('Auditions publication', () => {
     expect(screen.queryByRole('button', { name: 'Publier aux membres' })).not.toBeInTheDocument();
   });
 
-  it('shows nothing while no audition date waits for the members', async () => {
+  it('shows nothing while no audition date waits for the membres', async () => {
     const client = renderStatus({ lastPublished: null, status: 'NOTHING_TO_PUBLISH' });
 
     await waitFor(() => expect(client.getQueryCache().getAll()[0]?.state.status).toBe('success'));

@@ -17,7 +17,7 @@ export class PublishableAuditions implements Publishable<PublishableAuditions> {
     return new PublishableAuditions(props.nominationFiles, props.observants);
   }
 
-  // the members see an audition request right away: only the dates wait for a publication
+  // the membres see an audition request right away: only the dates wait for a publication
   equals(other: PublishableAuditions): boolean {
     return (
       sameEntries(scheduled(this.nominationFiles), scheduled(other.nominationFiles), auditionScheduleKey) &&

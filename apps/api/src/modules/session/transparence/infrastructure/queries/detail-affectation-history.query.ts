@@ -11,7 +11,7 @@ import { AffectationVersionFinder } from '../finders/affectation-version.finder'
 
 const PERSON_SELECT = { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect;
 
-/** the version the members read, and the one the secretariat works on until it publishes it */
+/** the version the membres read, and the one the secretariat works on until it publishes it */
 @Injectable()
 export class DetailAffectationHistoryQuery {
   constructor(
@@ -47,7 +47,7 @@ export class DetailAffectationHistoryQuery {
       draftVersionId: pending?.id ?? null,
       publishedVersionId: published?.id ?? null,
     });
-    // a draft back to the published reporters is no change: the members already read it
+    // a draft back to the published reporters is no change: the membres already read it
     const isPending = status === 'NEVER_PUBLISHED' || status === 'UNPUBLISHED_CHANGES';
 
     return {

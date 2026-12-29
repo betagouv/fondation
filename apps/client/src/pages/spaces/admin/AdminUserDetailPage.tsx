@@ -22,7 +22,7 @@ import { generatePassword } from '@/utils/password.utils';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
 import { tabImpersonation } from '@/utils/tab-impersonation';
-import { memberFullName, whoWrote } from '@/utils/user.utils';
+import { membreFullName, whoWrote } from '@/utils/user.utils';
 import type { DetailedAdminUserDto } from '@api/types';
 import {
   type AdminUserRoleEnum,
@@ -262,7 +262,7 @@ function PasswordField(props: { user: DetailedAdminUserDto }) {
           onSuccess: async () => {
             changeEdition(false);
 
-            const fullName = memberFullName(props.user);
+            const fullName = membreFullName(props.user);
             const { isConfirmed } = await confirmation.waitForConfirmation({
               content: (
                 <p>
@@ -588,7 +588,7 @@ function AccessCard(props: { user: DetailedAdminUserDto }) {
             defaultMessage="<bold>{fullName}</bold> ne pourra plus se connecter à Fondation et sa session en cours sera fermée. Son nom reste sur les dossiers, rapports et documents existants. Le compte pourra être réactivé à tout moment."
             values={{
               bold: (chunks) => <strong>{chunks}</strong>,
-              fullName: memberFullName(props.user),
+              fullName: membreFullName(props.user),
             }}
           />
         </p>
@@ -763,7 +763,7 @@ function AdminLoadedUserDetail(props: { user: DetailedAdminUserDto }) {
       header={
         <AdminUserDetailHeader
           action={user.canImpersonate ? <ImpersonateButton userId={user.id} /> : undefined}
-          name={memberFullName(user)}
+          name={membreFullName(user)}
         />
       }
       identity={

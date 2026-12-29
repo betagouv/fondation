@@ -11,7 +11,7 @@ import {
   DocsNominationFilesFinder,
   type FoundDocsNominationFiles,
 } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
-import { namedMembersOf } from '../../../shared/infrastructure/named-members';
+import { namedMembresOf } from '../../../shared/infrastructure/named-membres';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
   ordreDuJourContentOf,
@@ -53,8 +53,8 @@ export class InvalidateOfficialReportUseCase {
       case 'NominationFilesDeportsUpdated':
         return this.invalidate(await this.mapNominationFilesDeportsUpdated({ invalidation }));
 
-      case 'MemberRenamed':
-        return this.invalidate(await this.mapMemberRenamed({ invalidation }));
+      case 'MembreRenamed':
+        return this.invalidate(await this.mapMembreRenamed({ invalidation }));
 
       // the report speaks of the validated version, so a draft edited on it changes nothing until it is
       // validated: its propositions are sent here, its date as an OrdreDuJourDateUpdated by OrdresDuJourService
@@ -160,22 +160,22 @@ export class InvalidateOfficialReportUseCase {
         files: items
           .filter(({ id }) => nominationFileIds.has(id))
           .map((file) => ({
-            membresDeportes: namedMembersOf(file.membresDeportes),
+            membresDeportes: namedMembresOf(file.membresDeportes),
             nominationFileId: file.id,
           })),
       },
     }));
   }
 
-  /** a row whose name the migration could not tie to a member keeps a null id: a rename does not reach it */
-  private async mapMemberRenamed(query: {
-    invalidation: Extract<DocInvalidation, { type: 'MemberRenamed' }>;
+  /** a row whose name the migration could not tie to a membre keeps a null id: a rename does not reach it */
+  private async mapMembreRenamed(query: {
+    invalidation: Extract<DocInvalidation, { type: 'MembreRenamed' }>;
   }): Promise<InvalidateOfficialReportCommand[]> {
     const { change, userId } = query.invalidation.payload;
-    const member = [{ id: userId }];
+    const membre = [{ id: userId }];
     const reportFiles = await this.db.tx.officialReportNominationFile.findMany({
       where: {
-        OR: [{ membresDeportes: { array_contains: member } }, { reporters: { array_contains: member } }],
+        OR: [{ membresDeportes: { array_contains: membre } }, { reporters: { array_contains: membre } }],
       },
       select: {
         nominationFileId: true,
@@ -207,7 +207,7 @@ export class InvalidateOfficialReportUseCase {
       for (const item of items) files.set(item.id, item);
     }
 
-    // a draft naming the member as its président de séance, its secrétaire de séance or present is printed again under their
+    // a draft naming the membre as its président de séance, its secrétaire de séance or present is printed again under their
     // new name, propositions aside; the titre de déport is printed in the propositions only
     const drafts =
       change === 'NAME'
@@ -218,7 +218,7 @@ export class InvalidateOfficialReportUseCase {
               OR: [
                 { presidentDeSeanceId: userId },
                 { secretaireDeSeanceId: userId },
-                { members: { some: { isAbsent: false, memberId: userId } } },
+                { membres: { some: { isAbsent: false, membreId: userId } } },
               ],
               status: 'DRAFT',
             },
@@ -230,7 +230,7 @@ export class InvalidateOfficialReportUseCase {
       ...drafts.map(({ officialReportId }) => officialReportId),
     ]);
     return [...officialReportIds].map((officialReportId) => ({
-      type: 'MemberRenamed',
+      type: 'MembreRenamed',
       id: officialReportId,
       payload: {
         change,
@@ -241,9 +241,9 @@ export class InvalidateOfficialReportUseCase {
 
           return [
             {
-              membresDeportes: namedMembersOf(file.membresDeportes),
+              membresDeportes: namedMembresOf(file.membresDeportes),
               nominationFileId,
-              reporters: namedMembersOf(file.reporters),
+              reporters: namedMembresOf(file.reporters),
             },
           ];
         }),
@@ -343,8 +343,8 @@ export class InvalidateOfficialReportUseCase {
             .map((file) => ({
               outcome: file.outcome,
               nominationFileId: file.id,
-              membresDeportes: namedMembersOf(file.membresDeportes),
-              reporters: namedMembersOf(file.reporters),
+              membresDeportes: namedMembresOf(file.membresDeportes),
+              reporters: namedMembresOf(file.reporters),
             })),
         },
       },
@@ -440,7 +440,7 @@ export class InvalidateOfficialReportUseCase {
         payload: {
           files: items.map((file) => ({
             nominationFileId: file.id,
-            reporters: namedMembersOf(file.reporters),
+            reporters: namedMembresOf(file.reporters),
           })),
         },
       });

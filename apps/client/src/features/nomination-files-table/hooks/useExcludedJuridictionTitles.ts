@@ -1,9 +1,9 @@
 import { useIntl } from 'react-intl';
 
 import {
-  juridictionsByMember,
+  juridictionsByMembre,
   type ExcludedJuridictionConflict,
-} from '../context/member-excluded-juridictions';
+} from '../context/membre-excluded-juridictions';
 
 export function useExcludedJuridictionTitles(
   conflicts: readonly ExcludedJuridictionConflict[],
@@ -11,15 +11,15 @@ export function useExcludedJuridictionTitles(
   const { formatList, formatMessage } = useIntl();
   const titles = new Map<string, string>();
 
-  for (const [memberId, { juridictions, memberName }] of juridictionsByMember(conflicts)) {
+  for (const [membreId, { juridictions, membreName }] of juridictionsByMembre(conflicts)) {
     titles.set(
-      memberId,
+      membreId,
       formatMessage(
         {
           defaultMessage:
-            '{count, plural, one {Juridiction exclue} other {Juridictions exclues}} pour {memberName} : {juridictions}',
+            '{count, plural, one {Juridiction exclue} other {Juridictions exclues}} pour {membreName} : {juridictions}',
         },
-        { count: juridictions.length, juridictions: formatList(juridictions), memberName },
+        { count: juridictions.length, juridictions: formatList(juridictions), membreName },
       ),
     );
   }

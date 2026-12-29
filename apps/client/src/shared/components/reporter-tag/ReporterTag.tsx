@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { useIntl } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
-import { memberFullName, toInitials } from '@/utils/user.utils';
+import { membreFullName, toInitials } from '@/utils/user.utils';
 
 const currentUserStyle = {
   backgroundColor: colors.options.brownCafeCreme._925_125.default,
@@ -37,7 +37,7 @@ export function ReporterTag(props: {
 
   const label =
     props.excludedTitle ??
-    (props.isCurrentUser ? formatMessage({ defaultMessage: 'Vous' }) : memberFullName(props.reporter));
+    (props.isCurrentUser ? formatMessage({ defaultMessage: 'Vous' }) : membreFullName(props.reporter));
 
   return props.enableTooltip === false ? tag : <Tooltip label={label}>{tag}</Tooltip>;
 }

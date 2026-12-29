@@ -6,7 +6,7 @@ import type { CommentPreview } from '@queries/veille-des-postes.queries';
 
 import { POSITION_VACANCY_SIDE_PANEL_ID } from './PositionVacancySidePanel';
 
-/** a cut comment reads whole in the side panel: the secretariat opens it with the pencil of the status and a member with this link */
+/** a cut comment reads whole in the side panel: the secretariat opens it with the pencil of the status and a membre with this link */
 export function PositionCommentPreview(props: {
   className?: string;
   commentPreview: CommentPreview | null;

@@ -12,8 +12,8 @@ import type {
   ReviewThoroughness,
 } from '../../domain/survey';
 
-type MemberAnswers = SurveyAnswers & {
-  member: NonNullable<SurveyAnswers['member']>;
+type MembreAnswers = SurveyAnswers & {
+  membre: NonNullable<SurveyAnswers['membre']>;
 };
 type SecretariatAnswers = SurveyAnswers & {
   secretariat: NonNullable<SurveyAnswers['secretariat']>;
@@ -69,24 +69,24 @@ const COMMENT_QUESTION: Question<SurveyAnswers> = {
   width: 40,
 };
 
-const MEMBER_QUESTIONS: Question<MemberAnswers>[] = [
+const MEMBRE_QUESTIONS: Question<MembreAnswers>[] = [
   ...RATING_QUESTIONS,
   {
     label: 'Temps de manipulation',
     type: 'text',
-    valueOf: (answers) => MANUAL_WORK_SHARE_LABELS[answers.member.manualWorkShare],
+    valueOf: (answers) => MANUAL_WORK_SHARE_LABELS[answers.membre.manualWorkShare],
     width: 14,
   },
   {
     label: 'Contribution au débat',
     type: 'text',
-    valueOf: (answers) => DEBATE_CONTRIBUTION_LABELS[answers.member.debateContribution],
+    valueOf: (answers) => DEBATE_CONTRIBUTION_LABELS[answers.membre.debateContribution],
     width: 17,
   },
   {
     label: 'Préparation des rapports',
     type: 'longText',
-    valueOf: (answers) => REVIEW_THOROUGHNESS_LABELS[answers.member.reviewThoroughness],
+    valueOf: (answers) => REVIEW_THOROUGHNESS_LABELS[answers.membre.reviewThoroughness],
     width: 24,
   },
   COMMENT_QUESTION,
@@ -184,7 +184,7 @@ export class ListSurveysAsExcelQuery {
         answeredAt: true,
         comment: true,
         easeRating: true,
-        member: { select: { debateContribution: true, manualWorkShare: true, reviewThoroughness: true } },
+        membre: { select: { debateContribution: true, manualWorkShare: true, reviewThoroughness: true } },
         satisfactionRating: true,
         secretariat: { select: { manualWorkShare: true, otherToolPurpose: true, otherToolUsage: true } },
         userId: true,
@@ -208,9 +208,9 @@ export class ListSurveysAsExcelQuery {
       sheets: [
         sheetOf({
           name: 'Membres',
-          questions: MEMBER_QUESTIONS,
+          questions: MEMBRE_QUESTIONS,
           submissions: submissions.filter(
-            (submission): submission is Submission<MemberAnswers> => !!submission.answers.member,
+            (submission): submission is Submission<MembreAnswers> => !!submission.answers.membre,
           ),
         }),
         sheetOf({

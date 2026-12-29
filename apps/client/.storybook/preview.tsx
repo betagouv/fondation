@@ -74,7 +74,7 @@ export default definePreview({
             [
               'SessionHeader',
               'SgSessionFilesTable',
-              'MemberSessionFilesTable',
+              'MembreSessionFilesTable',
               'SessionAuditionsTable',
               'MissingEvaluationsTable',
               'SessionDocumentsTable',

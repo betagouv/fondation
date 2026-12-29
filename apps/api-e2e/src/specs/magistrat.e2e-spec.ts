@@ -83,7 +83,7 @@ test.describe('Magistrat E2E', () => {
 
   test('should search magistrats by the beginning of their name, sorted by last name', async ({
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(97 + crypto.randomInt(26))).join('');
@@ -105,7 +105,7 @@ test.describe('Magistrat E2E', () => {
     });
 
     const { data } = await api.magistrats.searchMagistrats({
-      client: member['@client'],
+      client: membre['@client'],
       query: { search: lastName.slice(0, 8) },
       throwOnError: true,
     });
@@ -130,7 +130,7 @@ test.describe('Magistrat E2E', () => {
 
   test('should search a magistrat by a beginning of name that is also a French stop word', async ({
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const lastName = `LE${Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('')}`;
@@ -146,7 +146,7 @@ test.describe('Magistrat E2E', () => {
     });
 
     const { data } = await api.magistrats.searchMagistrats({
-      client: member['@client'],
+      client: membre['@client'],
       query: { search: 'le' },
       throwOnError: true,
     });
@@ -156,7 +156,7 @@ test.describe('Magistrat E2E', () => {
 
   test('should search a magistrat by the beginning of their first name and of their last name together', async ({
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
@@ -175,7 +175,7 @@ test.describe('Magistrat E2E', () => {
     });
 
     const { data } = await api.magistrats.searchMagistrats({
-      client: member['@client'],
+      client: membre['@client'],
       query: { search: `jea ${lastName.slice(0, 8)}` },
       throwOnError: true,
     });
@@ -185,7 +185,7 @@ test.describe('Magistrat E2E', () => {
 
   test('should search a magistrat by a name typed with an apostrophe and punctuation', async ({
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const name = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
@@ -201,7 +201,7 @@ test.describe('Magistrat E2E', () => {
     });
 
     const { data } = await api.magistrats.searchMagistrats({
-      client: member['@client'],
+      client: membre['@client'],
       query: { search: `d'${name.slice(0, 8)} !` },
       throwOnError: true,
     });
@@ -211,7 +211,7 @@ test.describe('Magistrat E2E', () => {
 
   test('should search a magistrat by the beginning of their married name, with their used name', async ({
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const marriedName = Array.from({ length: 12 }, () => String.fromCharCode(97 + crypto.randomInt(26))).join('');
@@ -236,7 +236,7 @@ test.describe('Magistrat E2E', () => {
     });
 
     const { data } = await api.magistrats.searchMagistrats({
-      client: member['@client'],
+      client: membre['@client'],
       query: { search: marriedName.slice(0, 8) },
       throwOnError: true,
     });
@@ -377,7 +377,7 @@ test.describe('Magistrat E2E', () => {
     expect(data.items.map(({ content }) => content.nomMagistrat)).toEqual(['MOREAU Bob', 'ZOLA Alice']);
   });
 
-  test('should list the nomination files of a magistrat', async ({ agent, expect, member, valrose }) => {
+  test('should list the nomination files of a magistrat', async ({ agent, expect, membre, valrose }) => {
     await agent.sessions.updateNominationFileAuditionDate({
       body: {
         auditionDate: { day: 15, month: 9, year: 2026 },
@@ -403,15 +403,15 @@ test.describe('Magistrat E2E', () => {
       targetedGrade: 'G3',
     });
 
-    const memberNominationFiles = await api.magistrats.listMagistratNominationFiles({
-      client: member['@client'],
+    const membreNominationFiles = await api.magistrats.listMagistratNominationFiles({
+      client: membre['@client'],
       path: { magistratId: valrose.magistratId },
     });
-    expect(memberNominationFiles.response?.status).toBe(200);
-    expect(memberNominationFiles.data!.items[0]).toMatchObject({ id: valrose.nominationFile.id });
+    expect(membreNominationFiles.response?.status).toBe(200);
+    expect(membreNominationFiles.data!.items[0]).toMatchObject({ id: valrose.nominationFile.id });
   });
 
-  test('should list a nomination file of the other formation to a member without opening its session', async ({
+  test('should list a nomination file of the other formation to a membre without opening its session', async ({
     agent,
     expect,
     logIn,
@@ -466,12 +466,12 @@ test.describe('Magistrat E2E', () => {
   test('should give each nomination file of a magistrat its published reporters', async ({
     agent,
     expect,
-    member,
+    membre,
     valrose,
   }) => {
     await agent.sessions.affectReporters({
       body: {
-        items: [{ nominationFileId: valrose.nominationFile.id, reporterIds: [member['@user']!.id] }],
+        items: [{ nominationFileId: valrose.nominationFile.id, reporterIds: [membre['@user']!.id] }],
       },
       path: { sessionId: valrose.session.id },
       throwOnError: true,
@@ -488,7 +488,7 @@ test.describe('Magistrat E2E', () => {
     const published = await agent.magistrats.listMagistratNominationFiles({
       path: { magistratId: valrose.magistratId },
     });
-    expect(published.data!.items[0]!.reporters).toEqual([expect.objectContaining({ id: member['@user']!.id })]);
+    expect(published.data!.items[0]!.reporters).toEqual([expect.objectContaining({ id: membre['@user']!.id })]);
   });
 
   test('should list the attachments of the observations of a session', async ({ agent, expect, valrose }) => {

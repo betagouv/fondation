@@ -22,11 +22,11 @@ const noContent = () => new HttpResponse(null, { status: 204 });
 const FILE_URL = 'about:blank';
 
 const STORY_USER: DetailedUserResponseDto = {
-  canListDeactivatedMembers: false,
+  canListDeactivatedMembres: false,
   canManageApiClients: false,
   canManageMagistratEmails: false,
   canManageTechnicalAccounts: false,
-  displayedRole: { group: 'MEMBER', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
+  displayedRole: { group: 'MEMBRE', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
   email: 'nadia.lemoine@justice.fr',
   firstName: 'Nadia',
   fonctionAuCsm: null,
@@ -104,7 +104,7 @@ export const sidePanelHandlers = [
   http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/missing-evaluation', noContent),
   http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/outcome', noContent),
   http.put(
-    '*/api/members/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/memo',
+    '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/memo',
     noContent,
   ),
 
@@ -191,7 +191,7 @@ const NEWS_EDITIONS: ListedNewsEditionsDto = {
             {
               help: true,
               id: 'FON-950',
-              route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+              route: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
               screenshot: {
                 alt: 'La recherche d’un magistrat, ouverte depuis le header',
                 url: NEWS_SCREENSHOT_URL,

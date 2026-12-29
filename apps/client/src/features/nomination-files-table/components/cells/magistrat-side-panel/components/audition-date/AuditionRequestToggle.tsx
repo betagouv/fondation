@@ -4,7 +4,7 @@ import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { toScheduledDate } from '@/utils/time-only.util';
-import { useUpdateNominationFileAuditionRequestMutation } from '@queries/members.queries';
+import { useUpdateNominationFileAuditionRequestMutation } from '@queries/membres.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 export function AuditionRequestToggle(props: { nominationFile: SessionNominationFile; sessionId: string }) {

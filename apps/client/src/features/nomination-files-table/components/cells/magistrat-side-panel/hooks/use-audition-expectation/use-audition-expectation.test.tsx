@@ -12,7 +12,7 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 import { useAuditionExpectation } from './use-audition-expectation.hook';
 
 const SG_ROUTE = '/secretariat-general/gds/session/session-1';
-const MEMBER_ROUTE = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
+const MEMBRE_ROUTE = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
 
 const SCHEDULED = { day: 15, month: 6, year: 2029 };
 const AUDITIONED = {
@@ -63,9 +63,9 @@ describe('useAuditionExpectation', () => {
     });
   });
 
-  it('tells a member an audition will be scheduled, without asking them to schedule it', () => {
+  it('tells a membre an audition will be scheduled, without asking them to schedule it', () => {
     expect(
-      renderExpectation({ ...AUDITIONED, reporters: REPORTERS.slice(0, 1) }, { route: MEMBER_ROUTE }),
+      renderExpectation({ ...AUDITIONED, reporters: REPORTERS.slice(0, 1) }, { route: MEMBRE_ROUTE }),
     ).toEqual({
       auditionAnnounced: true,
       auditionMissing: true,

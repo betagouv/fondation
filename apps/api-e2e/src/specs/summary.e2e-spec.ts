@@ -178,7 +178,7 @@ test.describe('Summary E2E', () => {
     agent,
     expect,
     logIn,
-    member,
+    membre,
     sessions,
   }) => {
     const session = await sessions.createOne({
@@ -200,18 +200,18 @@ test.describe('Summary E2E', () => {
 
     const otherAgent = await logIn('SECRETARIAT_GENERAL');
     const readers = await otherAgent.summaries.updateSummaryReadersList({
-      body: { readerIds: [agent['@user']!.id, member['@user']!.id] },
+      body: { readerIds: [agent['@user']!.id, membre['@user']!.id] },
       path,
     });
     expect(readers.response?.status).toBe(204);
 
-    const read = await member.summaries.detailSummary({ path });
+    const read = await membre.summaries.detailSummary({ path });
     expect(read.data!.summary.author?.id).toBe(agent['@user']!.id);
     // the author reads the summary already, the list only names the others
-    expect(read.data!.summary.readers.map(({ id }) => id)).toEqual([member['@user']!.id]);
+    expect(read.data!.summary.readers.map(({ id }) => id)).toEqual([membre['@user']!.id]);
 
     const fileId = read.data!.summary.attachments[0]!.id;
-    const url = await member.summaries.generateAttachmentPublicUrl({ path: { ...path, fileId } });
+    const url = await membre.summaries.generateAttachmentPublicUrl({ path: { ...path, fileId } });
     expect(url.response?.status).toBe(200);
 
     const stranger = await logIn('MEMBRE_COMMUN');
@@ -225,7 +225,7 @@ test.describe('Summary E2E', () => {
     agent,
     expect,
     impersonate,
-    member,
+    membre,
     sessions,
   }) => {
     const session = await sessions.createOne({
@@ -243,12 +243,12 @@ test.describe('Summary E2E', () => {
     await agent.summaries.createSummary({ path, throwOnError: true });
     await agent.summaries.writeSummary({ body: { content: '<p>Synthèse</p>' }, path, throwOnError: true });
     await agent.summaries.updateSummaryReadersList({
-      body: { readerIds: [member['@user']!.id] },
+      body: { readerIds: [membre['@user']!.id] },
       path,
       throwOnError: true,
     });
 
-    const impersonator = await impersonate(member['@user']!);
+    const impersonator = await impersonate(membre['@user']!);
 
     const file = await impersonator.sessions.detailNominationFile({ path, throwOnError: true });
     expect(file.data.summary).toEqual({
@@ -261,7 +261,7 @@ test.describe('Summary E2E', () => {
     expect(read.response?.status).toBe(404);
   });
 
-  test('should offer as readers the members of the formation and the secretariat but no technical account, the president and the secrétaire général first', async ({
+  test('should offer as readers the membres of the formation and the secretariat but no technical account, the president and the secrétaire général first', async ({
     admin,
     agent,
     expect,

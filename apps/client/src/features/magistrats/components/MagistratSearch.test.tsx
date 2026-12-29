@@ -84,7 +84,7 @@ describe('MagistratSearch', () => {
     expect(within(breadcrumb).getByText('Rechercher un magistrat')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('leads a member back to their home from the breadcrumb', () => {
+  it('leads a membre back to their home from the breadcrumb', () => {
     renderSearch({ path: '/magistrats' });
 
     const breadcrumb = screen.getByRole('navigation', {
@@ -152,7 +152,7 @@ describe('MagistratSearch', () => {
     );
   });
 
-  it('opens the details page of a found magistrat in the space of a member', async () => {
+  it('opens the details page of a found magistrat in the space of a membre', async () => {
     searchMagistrats.mockResolvedValue(
       found([
         {

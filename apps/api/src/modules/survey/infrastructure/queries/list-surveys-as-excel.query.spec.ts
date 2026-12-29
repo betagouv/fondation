@@ -7,15 +7,15 @@ import { Spreadsheet } from '../../../framework/files';
 
 import { ListSurveysAsExcelQuery } from './list-surveys-as-excel.query';
 
-const MEMBER = {
+const MEMBRE = {
   debateContribution: 'NEVER',
   manualWorkShare: 'FROM_25_TO_40',
   reviewThoroughness: 'PARTIALLY',
 } as const;
 
-type MemberSurvey = ReturnType<typeof memberSurvey>;
+type MembreSurvey = ReturnType<typeof membreSurvey>;
 
-function memberSurvey(props: {
+function membreSurvey(props: {
   answeredAt: string;
   easeRating?: number;
   satisfactionRating: number;
@@ -25,14 +25,14 @@ function memberSurvey(props: {
     answeredAt: new Date(props.answeredAt),
     comment: null,
     easeRating: props.easeRating ?? 3,
-    member: MEMBER,
+    membre: MEMBRE,
     satisfactionRating: props.satisfactionRating,
     secretariat: null,
     userId: props.userId,
   };
 }
 
-async function exportOf(surveys: MemberSurvey[]) {
+async function exportOf(surveys: MembreSurvey[]) {
   const db = { tx: { survey: { findMany: async () => surveys } } } as unknown as Db;
   const clock = { now: () => new Date('2026-10-07T12:00:00Z') } as Clock;
   const config = { isTestEnvironment: false } as ApiConfig;
@@ -53,11 +53,11 @@ async function exportOf(surveys: MemberSurvey[]) {
 describe('ListSurveysAsExcelQuery', () => {
   it("follows each respondent's answers from one submission to the next, dated in Paris", async () => {
     const {
-      sheets: [members],
+      sheets: [membres],
     } = await exportOf([
-      memberSurvey({ answeredAt: '2026-06-01T10:00:00Z', satisfactionRating: 4, userId: 'alice' }),
-      memberSurvey({ answeredAt: '2026-07-01T10:00:00Z', satisfactionRating: 5, userId: 'bob' }),
-      memberSurvey({
+      membreSurvey({ answeredAt: '2026-06-01T10:00:00Z', satisfactionRating: 4, userId: 'alice' }),
+      membreSurvey({ answeredAt: '2026-07-01T10:00:00Z', satisfactionRating: 5, userId: 'bob' }),
+      membreSurvey({
         answeredAt: '2026-10-01T22:30:00Z',
         easeRating: 4,
         satisfactionRating: 7,
@@ -65,7 +65,7 @@ describe('ListSurveysAsExcelQuery', () => {
       }),
     ]);
 
-    expect(members!.data.map((row) => [row[0], row[1], row[2], row[3], row[4], row[9]])).toEqual([
+    expect(membres!.data.map((row) => [row[0], row[1], row[2], row[3], row[4], row[9]])).toEqual([
       [
         'Répondant',
         'Envoi n°',
@@ -82,7 +82,7 @@ describe('ListSurveysAsExcelQuery', () => {
 
   it('writes a titled tab per questionnaire, saying so when nobody answered it', async () => {
     const { disposition, sheets, titles } = await exportOf([
-      memberSurvey({ answeredAt: '2026-06-01T10:00:00Z', satisfactionRating: 4, userId: 'alice' }),
+      membreSurvey({ answeredAt: '2026-06-01T10:00:00Z', satisfactionRating: 4, userId: 'alice' }),
     ]);
 
     expect(disposition).toContain('"avis-utilisateurs-2026-10-07.xlsx"');

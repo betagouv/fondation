@@ -2,7 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 
 import { Db } from '../framework/database';
-import { MembersService } from '../members';
+import { MembresService } from '../membres';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../shared/formation.enum';
 import { isPresidence } from '../shared/user-fonction-au-csm.enum';
@@ -11,7 +11,7 @@ import { OfficialReportsService } from './official-report/official-reports.servi
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
 import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
-import { FoundDocsMembersDto } from './shared/infrastructure/docs.dto';
+import { FoundDocsMembresDto } from './shared/infrastructure/docs.dto';
 import {
   DocsNominationFilesFinder,
   FoundOrdreDuJourNominationFiles,
@@ -61,7 +61,7 @@ export class DocsService {
     private readonly listSecretairesDeSeanceQuery: ListSecretairesDeSeanceQuery,
     private readonly db: Db,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -93,11 +93,11 @@ export class DocsService {
     return { id: String(result.id), name: result.name };
   }
 
-  async findDocsMembers(query: {
+  async findDocsMembres(query: {
     formation: FormationEnum;
     includeIds?: readonly string[];
-  }): Promise<FoundDocsMembersDto> {
-    const items = await this.members.internalFindMembersByFormation(query);
+  }): Promise<FoundDocsMembresDto> {
+    const items = await this.membres.internalFindMembresByFormation(query);
     return {
       items: items.map(({ fonctionAuCsm, role: _r, ...m }) => ({
         ...m,
@@ -122,15 +122,15 @@ export class DocsService {
   }
 
   /**
-   * a draft official report or ordre du jour prints the member's new name, or titre de déport, at once; a validated one
+   * a draft official report or ordre du jour prints the membre's new name, or titre de déport, at once; a validated one
    * keeps the one it was sent with. The presentation plan still keeps the name it was given.
    */
   @Transactional(Propagation.Mandatory)
-  internalFollowRenamedMember(command: {
+  internalFollowRenamedMembre(command: {
     change: 'NAME' | 'TITRE_DE_DEPORT';
     userId: string;
   }): Promise<void> {
-    return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MemberRenamed' }]);
+    return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MembreRenamed' }]);
   }
 
   internalFindReportedNominationFiles(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {

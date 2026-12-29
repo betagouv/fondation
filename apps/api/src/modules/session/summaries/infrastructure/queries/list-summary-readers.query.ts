@@ -9,7 +9,7 @@ import {
   LabeledAdminUserRoleSchema,
 } from '../../../../administration/infrastructure/dto/administration.dto';
 import { Db } from '../../../../framework/database';
-import { formationToMemberRole } from '../../../../shared/formation-to-member-role';
+import { formationToMembreRole } from '../../../../shared/formation-to-membre-role';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import {
@@ -18,7 +18,7 @@ import {
 } from '../../../../shared/mappers/role-enum.mapper';
 import { Summary } from '../../domain/summary';
 
-/** a few dozen people at most, the members of one formation and the secretariat: the list comes whole */
+/** a few dozen people at most, the membres of one formation and the secretariat: the list comes whole */
 @Injectable()
 export class ListSummaryReadersQuery {
   constructor(private readonly db: Db) {}
@@ -61,7 +61,7 @@ export class ListSummaryReadersQuery {
             deactivatedAt: null,
             isTechnical: false,
             role: {
-              in: [...formationToMemberRole(formation), 'SECRETARIAT_GENERAL' as const].map(
+              in: [...formationToMembreRole(formation), 'SECRETARIAT_GENERAL' as const].map(
                 roleEnumToPrismaRoleEnum,
               ),
             },

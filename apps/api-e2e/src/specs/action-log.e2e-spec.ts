@@ -43,27 +43,27 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('finds what an administrator did in the place of a member, under either of them', async ({
+  test('finds what an administrator did in the place of a membre, under either of them', async ({
     admin,
     expect,
-    member,
+    membre,
     sessions,
     sql,
   }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '24/04/2026', name: 'Journal' });
-    const memberId = member['@user']!.id;
+    const membreId = membre['@user']!.id;
     const administratorId = admin['@user']!.id;
-    // an administrator logged in as a member can change nothing the log keeps: the line is written as the interceptor
+    // an administrator logged in as a membre can change nothing the log keeps: the line is written as the interceptor
     // would, ten months ago
     const at = new Date(Date.now() - 300 * 24 * 60 * 60 * 1000);
     await sql`
       insert into identity_and_access_context.action_logs
         (action, "at", impersonator_id, session_id, target_id, target_type, user_id)
-      values ('SESSION_VALIDATED', ${at}, ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${memberId})
+      values ('SESSION_VALIDATED', ${at}, ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${membreId})
     `;
 
-    const byMember = await admin.actionLogs.listActionLogs({
-      query: { period: 'LAST_YEAR', personIds: [memberId], sessionIds: [session.id] },
+    const byMembre = await admin.actionLogs.listActionLogs({
+      query: { period: 'LAST_YEAR', personIds: [membreId], sessionIds: [session.id] },
       throwOnError: true,
     });
     const byAdministrator = await admin.actionLogs.listActionLogs({
@@ -72,30 +72,30 @@ test.describe('Action log E2E', () => {
     });
     const filters = await admin.actionLogs.listActionLogFilters({ throwOnError: true });
 
-    expect(byMember.data.items).toEqual([
+    expect(byMembre.data.items).toEqual([
       expect.objectContaining({
         impersonator: expect.objectContaining({ id: administratorId }),
-        person: expect.objectContaining({ id: memberId }),
+        person: expect.objectContaining({ id: membreId }),
       }),
     ]);
-    expect(byAdministrator.data.items).toEqual(byMember.data.items);
-    expect(filters.data.persons.map(({ id }) => id)).toEqual(expect.arrayContaining([memberId, administratorId]));
+    expect(byAdministrator.data.items).toEqual(byMembre.data.items);
+    expect(filters.data.persons.map(({ id }) => id)).toEqual(expect.arrayContaining([membreId, administratorId]));
     expect(new Date(filters.data.oldestAt!).getTime()).toBeLessThanOrEqual(at.getTime());
-    expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMember.data.items[0]!.target.label });
+    expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMembre.data.items[0]!.target.label });
   });
 
   test('tells the nomination file an account of the secretariat affected, by the action and its kind', async ({
     admin,
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '25/04/2026', name: 'Journal' });
     const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id }, throwOnError: true });
     const nominationFileId = files.data.items[0]!.id;
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });
@@ -205,11 +205,11 @@ test.describe('Action log E2E', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [member['@user']!],
+      reporters: [membre['@user']!],
     });
     const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
     // the editor sends one request per block changed, one after the other
@@ -329,20 +329,20 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('tells the login of a member and the logout they clicked, on their account', async ({
+  test('tells the login of a membre and the logout they clicked, on their account', async ({
     admin,
     expect,
-    member,
+    membre,
   }) => {
-    const memberId = member['@user']!.id;
-    await member.auth.logout({ throwOnError: true });
+    const membreId = membre['@user']!.id;
+    await membre.auth.logout({ throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { kinds: ['CONNECTION'], personIds: [memberId] },
+      query: { kinds: ['CONNECTION'], personIds: [membreId] },
       throwOnError: true,
     });
 
-    const target = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    const target = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: membreId } };
     expect(data.items).toEqual([
       expect.objectContaining({ action: { id: 'LOGGED_OUT', label: 'Déconnexion' }, impersonator: null, target }),
       expect.objectContaining({ action: { id: 'LOGGED_IN', label: 'Connexion' }, impersonator: null, target }),
@@ -350,13 +350,13 @@ test.describe('Action log E2E', () => {
   });
 
   test('tells what an administrator did on the accounts', async ({ admin, expect, registerUser }) => {
-    const member = await registerUser('MEMBRE_COMMUN');
-    const onMember = { path: { userId: member.id }, throwOnError: true } as const;
-    await admin.administration.updateRole({ ...onMember, body: { role: 'MEMBRE_SIEGE' } });
-    await admin.administration.updateEmail({ ...onMember, body: { email: `moved+${crypto.randomUUID()}@example.fr` } });
-    await admin.administration.updatePassword({ ...onMember, body: { password: strongPassword() } });
-    await admin.administration.deactivate(onMember);
-    await admin.administration.reactivate(onMember);
+    const membre = await registerUser('MEMBRE_COMMUN');
+    const onMembre = { path: { userId: membre.id }, throwOnError: true } as const;
+    await admin.administration.updateRole({ ...onMembre, body: { role: 'MEMBRE_SIEGE' } });
+    await admin.administration.updateEmail({ ...onMembre, body: { email: `moved+${crypto.randomUUID()}@example.fr` } });
+    await admin.administration.updatePassword({ ...onMembre, body: { password: strongPassword() } });
+    await admin.administration.deactivate(onMembre);
+    await admin.administration.reactivate(onMembre);
     // the admin right is given within the secretariat only
     const secretariatAccount = await registerUser('SECRETARIAT_GENERAL');
     const onSecretariatAccount = { path: { userId: secretariatAccount.id }, throwOnError: true } as const;
@@ -383,11 +383,11 @@ test.describe('Action log E2E', () => {
       onAccount('ACCOUNT_CREATED', created.id),
       onAccount('ADMIN_RIGHT_REVOKED', secretariatAccount.id),
       onAccount('ADMIN_RIGHT_GRANTED', secretariatAccount.id),
-      onAccount('ACCOUNT_REACTIVATED', member.id),
-      onAccount('ACCOUNT_DEACTIVATED', member.id),
-      onAccount('PASSWORD_CHANGED', member.id),
-      onAccount('EMAIL_CHANGED', member.id),
-      onAccount('ROLE_CHANGED', member.id),
+      onAccount('ACCOUNT_REACTIVATED', membre.id),
+      onAccount('ACCOUNT_DEACTIVATED', membre.id),
+      onAccount('PASSWORD_CHANGED', membre.id),
+      onAccount('EMAIL_CHANGED', membre.id),
+      onAccount('ROLE_CHANGED', membre.id),
     ]);
   });
 
@@ -408,10 +408,10 @@ test.describe('Action log E2E', () => {
     expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretariatAccount['@user']!.id)]);
   });
 
-  test('tells an administrator who logged in as a member, and who stopped', async ({ admin, expect, member }) => {
+  test('tells an administrator who logged in as a membre, and who stopped', async ({ admin, expect, membre }) => {
     const administratorId = admin['@user']!.id;
-    const memberId = member['@user']!.id;
-    const { data: impersonation } = await admin.auth.impersonate({ path: { userId: memberId }, throwOnError: true });
+    const membreId = membre['@user']!.id;
+    const { data: impersonation } = await admin.auth.impersonate({ path: { userId: membreId }, throwOnError: true });
     await admin.auth.logout({ headers: { 'X-Impersonation-Id': impersonation.id }, throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
@@ -419,42 +419,42 @@ test.describe('Action log E2E', () => {
       throwOnError: true,
     });
 
-    // the end is the administrator's own action, not one made in the place of the member
-    const onMember = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    // the end is the administrator's own action, not one made in the place of the membre
+    const onMembre = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: membreId } };
     expect(data.items.filter(({ action }) => action.id !== 'LOGGED_IN')).toEqual([
       expect.objectContaining({
         action: expect.objectContaining({ id: 'IMPERSONATION_ENDED' }),
         impersonator: null,
         person: expect.objectContaining({ id: administratorId }),
-        target: onMember,
+        target: onMembre,
       }),
       expect.objectContaining({
         action: expect.objectContaining({ id: 'IMPERSONATION_STARTED' }),
         impersonator: null,
         person: expect.objectContaining({ id: administratorId }),
-        target: onMember,
+        target: onMembre,
       }),
     ]);
   });
 
-  test('keeps one line a day of the report a member keeps working on, and one for each status', async ({
+  test('keeps one line a day of the report a membre keeps working on, and one for each status', async ({
     admin,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
-    const memberId = member['@user']!.id;
+    const membreId = membre['@user']!.id;
     const session = await sessions.createOne(
       { candidates: [CANDIDATE], createdAt: '26/04/2026', name: 'Journal' },
-      { reporters: [member['@user']!] },
+      { reporters: [membre['@user']!] },
     );
-    const reports = await member.members.listMemberSessionReports({
-      path: { sessionId: session.id, userId: memberId },
+    const reports = await membre.membres.listMembreSessionReports({
+      path: { sessionId: session.id, userId: membreId },
       throwOnError: true,
     });
     const path = { reportId: reports.data.items[0]!.report.id };
     // an attachment is part of the report, like its text
-    await member.reports.attachFiles({
+    await membre.reports.attachFiles({
       body: { files: [makeFile({ name: `evaluation_${crypto.randomUUID()}.png`, type: 'image/png' })] },
       path,
       query: { usage: 'ATTACHMENT' },
@@ -462,11 +462,11 @@ test.describe('Action log E2E', () => {
     });
     const lines = () =>
       admin.actionLogs.listActionLogs({
-        query: { personIds: [memberId], sessionIds: [session.id] },
+        query: { personIds: [membreId], sessionIds: [session.id] },
         throwOnError: true,
       });
     const first = await lines();
-    await member.reports.updateReport({
+    await membre.reports.updateReport({
       body: { comment: '<p>Avis</p>', status: 'IN_PROGRESS' },
       path,
       throwOnError: true,

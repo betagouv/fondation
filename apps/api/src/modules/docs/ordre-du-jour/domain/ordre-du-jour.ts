@@ -6,7 +6,7 @@ import { UserFonctionAuCsmEnum } from '../../../shared/user-fonction-au-csm.enum
 import { type DocSystemUpdateCause } from '../../shared/domain/doc-system-update-cause';
 import { canDiscardDraft, canValidateDocument } from '../../shared/domain/document.policies';
 import { type DraftChanges } from '../../shared/domain/draft-changes-by';
-import { type CurrentNames, type NamedMember, NO_CURRENT_NAMES } from '../../shared/domain/named-member';
+import { type CurrentNames, type NamedMembre, NO_CURRENT_NAMES } from '../../shared/domain/named-membre';
 
 import { OrdreDuJourNominationFile } from './ordre-du-jour-nomination-file';
 import {
@@ -106,7 +106,7 @@ export class OrdreDuJourFilesReportersUpdated {
       /** the block written by hand keeps its text but no longer names who reports */
       isOutdated: boolean;
       nominationFileId: string;
-      reporters: readonly NamedMember[];
+      reporters: readonly NamedMembre[];
     }[],
     /** the stored document reads differently and is rendered again */
     readonly changesDocument: boolean,
@@ -326,7 +326,7 @@ export class OrdreDuJour {
    * new name tells the reader only when a block shows it, so a draft changed out of sight stays theirs.
    */
   updateFilesReporters(command: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMember[] }[];
+    nominationFiles: readonly { id: string; reporters: readonly NamedMembre[] }[];
   }): void {
     const diff = assertIsDefined(this.snapshot).diffReporters(command);
     if (!diff.hasAny) return;
@@ -349,7 +349,7 @@ export class OrdreDuJour {
     this.pushPresidentDeSeanceRenamed(presidentDeSeance);
   }
 
-  /** a draft opened on the validated ordre du jour names its members as they are today, a change nobody made */
+  /** a draft opened on the validated ordre du jour names its membres as they are today, a change nobody made */
   private followCurrentNames(): void {
     const diff = this.snapshot?.diffNames(this.currentNames);
     if (diff?.hasAny) this.pushReportersUpdated(diff);

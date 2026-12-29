@@ -37,7 +37,7 @@ session, observation et magistrat.
 ## Conséquences
 
 - Les modules qui s'appellent mutuellement le font par `forwardRef`. FON-606 en retire une partie
-  et Members comme Magistrat ne dépendent plus d'aucun autre module :
+  et Membres comme Magistrat ne dépendent plus d'aucun autre module :
   - les routes membres sur les sessions et les rapports sont servies par les modules session et
     report, sous le même chemin ;
   - les dossiers et les observations d'un magistrat sont servis par un module dédié,

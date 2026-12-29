@@ -21,7 +21,7 @@ export type SeenAudition = {
   auditionTime: TimeOnly | null;
 };
 
-// the members see at once an audition planned or dismissed, its date only once published
+// the membres see at once an audition planned or dismissed, its date only once published
 @Injectable()
 export class AuditionsSeenFinder {
   constructor(
@@ -86,7 +86,7 @@ export class AuditionsSeenFinder {
           {
             auditionDate: audition?.date ?? null,
             auditionRequired: requirement !== null,
-            // the members are not told who wanted the audition
+            // the membres are not told who wanted the audition
             auditionRequirement: publications ? null : requirement,
             auditionTime: audition?.time ?? null,
           },

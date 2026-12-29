@@ -5,7 +5,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { PermanentBanner } from '@/shared/components/banners';
 import { tabImpersonation } from '@/utils/tab-impersonation';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import { useLogout, useUser } from '@queries/auth.queries';
 
 const text = colors.options.purpleGlycine.main494.default;
@@ -18,7 +18,7 @@ export function ImpersonationBanner() {
   const { isPending, mutate } = useLogout();
   // the tab's storage is no React state: dismissing the banner must render again
   const [, render] = useReducer((count: number) => count + 1, 0);
-  const impersonatedName = user?.isImpersonated ? memberFullName(user) : null;
+  const impersonatedName = user?.isImpersonated ? membreFullName(user) : null;
   const endedFor = tabImpersonation.endedFor;
 
   useEffect(() => {

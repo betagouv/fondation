@@ -19,7 +19,7 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import { LogAction, reportOfRoute, when } from '../action-log';
 import { FILE_EXTENSIONS, UseMultipartBody, type Multipart } from '../framework/files';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
-import { MEMBER_ROLES, type RoleEnum } from '../shared/role.enum';
+import { MEMBRE_ROLES, type RoleEnum } from '../shared/role.enum';
 import { AuthedUser, HasRole } from '../simple-auth';
 
 import {
@@ -40,7 +40,7 @@ export class ReportController {
   constructor(private readonly reports: ReportService) {}
 
   @Post('/:reportId/files')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
@@ -65,7 +65,7 @@ export class ReportController {
   }
 
   @Delete('/:reportId/files/:fileId')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('REPORT_UPDATED', reportOfRoute)
   async detachAttachment(
@@ -82,7 +82,7 @@ export class ReportController {
   }
 
   @Post('/:reportId/screenshots')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @UseMultipartBody({
     schema: AttachScreenshotsDto,
     destination: ({ id, mimetype, request }) =>
@@ -104,7 +104,7 @@ export class ReportController {
   }
 
   @Get('/:reportId/files/:fileId/url')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @ZodResponse({ type: GeneratedReportAttachmentUrlDto, status: HttpStatus.OK })
   getAttachmentUrl(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
@@ -125,10 +125,10 @@ export class ReportController {
   }
 
   @Patch('/:reportId')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  // saved while the member types, its text gives one line a day; its status, one line each time
+  // saved while the membre types, its text gives one line a day; its status, one line each time
   @LogAction('REPORT_UPDATED', when((body) => (body as UpdateReportDto).comment !== undefined, reportOfRoute))
   @LogAction(
     'REPORT_STATUS_DEFINED',
@@ -148,7 +148,7 @@ export class ReportController {
   }
 
   @Put('/:reportId/rules/:ruleId')
-  @HasRole(...MEMBER_ROLES)
+  @HasRole(...MEMBRE_ROLES)
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @LogAction('REPORT_UPDATED', reportOfRoute)

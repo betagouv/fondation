@@ -15,9 +15,9 @@ import { makeSessionNominationFile } from '@/test-utils/factories/session-nomina
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import { getGdsReportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundNominationFileMembersReportDto, FoundPriorFollowUpsDto } from '@api/types';
+import type { FoundNominationFileMembresReportDto, FoundPriorFollowUpsDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
-import { memberKeys, type ListMembersOptions } from '@queries/members.queries';
+import { membreKeys, type ListMembresOptions } from '@queries/membres.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 import { observationKeys } from '@queries/observations.queries';
 import { reportKeys } from '@queries/reports.queries';
@@ -35,7 +35,7 @@ const RENNES = { id: 'CA  RENNES', label: "Cour d'appel de Rennes" };
 function renderHeader(options: {
   canManage?: boolean;
   isSg?: boolean;
-  myReport?: FoundNominationFileMembersReportDto['report'];
+  myReport?: FoundNominationFileMembresReportDto['report'];
   nominationFile: SessionNominationFile;
   /** `fetched` leaves the follow-ups to the API, mocked by the test */
   priorFollowUps?: FoundPriorFollowUpsDto['followUps'] | 'fetched';
@@ -43,18 +43,18 @@ function renderHeader(options: {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
-  const memberListOptions: ListMembersOptions = {
+  const membreListOptions: ListMembresOptions = {
     formations: ['COMMUN', FormationEnum.SIEGE],
     pagination: { pageIndex: 0, pageSize: 100 },
   };
   client.setQueryData(authKeys.introspectSession(), { ...CURRENT_USER, gender: 'FEMALE' });
-  const members = {
+  const membres = {
     items: [
       { ...CURRENT_USER, excludedJuridictions: [], status: 'ACTIVE' },
       { ...OTHER_REPORTER, excludedJuridictions: [], status: 'ACTIVE' },
     ],
   };
-  client.setQueryData(memberKeys.listMembers(memberListOptions), members);
+  client.setQueryData(membreKeys.listMembres(membreListOptions), membres);
   client.setQueryData(
     reportKeys.myReport({ nominationFileId: options.nominationFile.id }),
     options.myReport ?? null,
@@ -136,7 +136,7 @@ describe('Header reporter status', () => {
     );
   });
 
-  it('lists the membres déportés to a member, under the reporters', () => {
+  it('lists the membres déportés to a membre, under the reporters', () => {
     renderHeader({
       isSg: false,
       nominationFile: makeSessionNominationFile({
@@ -169,7 +169,7 @@ describe('Header reporter status', () => {
   it('flags a reporter excluded from the juridiction of the file', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
-        excludedJuridictionConflicts: [{ juridiction: LYON, member: OTHER_REPORTER }],
+        excludedJuridictionConflicts: [{ juridiction: LYON, membre: OTHER_REPORTER }],
         reporters: [OTHER_REPORTER],
       }),
     });
@@ -183,8 +183,8 @@ describe('Header reporter status', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
         excludedJuridictionConflicts: [
-          { juridiction: LYON, member: OTHER_REPORTER },
-          { juridiction: RENNES, member: OTHER_REPORTER },
+          { juridiction: LYON, membre: OTHER_REPORTER },
+          { juridiction: RENNES, membre: OTHER_REPORTER },
         ],
         reporters: [OTHER_REPORTER],
       }),
@@ -210,7 +210,7 @@ describe('Header edition', () => {
     expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument();
   });
 
-  it('hides the edit button for a member (table not editable)', () => {
+  it('hides the edit button for a membre (table not editable)', () => {
     renderHeader({
       canManage: false,
       nominationFile: makeSessionNominationFile({ content: { lockedReason: null } }),
@@ -311,13 +311,13 @@ describe('Header edition', () => {
     expect(await screen.findByRole('button', { name: 'Modifier' })).toBeInTheDocument();
   });
 
-  it('keeps the members the API refuses to affect out of the reporters', async () => {
+  it('keeps the membres the API refuses to affect out of the reporters', async () => {
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
       nominationFile: makeSessionNominationFile({
         content: { lockedReason: null },
-        nonAffectableMembers: [{ id: OTHER_REPORTER.id, reason: 'DEPORTE' }],
+        nonAffectableMembres: [{ id: OTHER_REPORTER.id, reason: 'DEPORTE' }],
         reporters: [],
       }),
     });

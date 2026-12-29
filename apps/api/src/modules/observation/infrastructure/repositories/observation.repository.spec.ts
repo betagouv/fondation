@@ -21,7 +21,7 @@ const CREATION = {
   sessionId: 'session-1',
 };
 
-// another member created the same observation between the read and the write
+// another membre created the same observation between the read and the write
 const UNIQUE_VIOLATION = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
   clientVersion: 'test',
   code: 'P2002',
