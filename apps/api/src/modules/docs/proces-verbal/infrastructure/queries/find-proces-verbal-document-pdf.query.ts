@@ -82,6 +82,7 @@ export class FindProcesVerbalDocumentPdfQuery {
     });
     // the version belongs in the path: a shared one would have the validation delete the object it
     // has just written, since it renders the draft before dropping the version it replaces
+    // `official-reports` is the former name of the procès-verbal: the PDFs already stored are in that folder
     const path = `sessions/${ordreDuJour.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
 
     const [pdfFileId] = await this.files.create([{ buffer, name, path, mimeType: FILE_MIME_TYPES.pdf }]);
