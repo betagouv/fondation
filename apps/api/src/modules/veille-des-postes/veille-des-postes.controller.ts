@@ -24,7 +24,7 @@ import {
   ListedVivierDto,
   ListVivierDto,
   ListVivierOfCourDeCassationDto,
-} from '../calls-for-applications/infrastructure/queries/list-vivier.query';
+} from '../appels-a-candidatures/infrastructure/queries/list-vivier.query';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,

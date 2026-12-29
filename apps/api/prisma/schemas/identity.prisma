@@ -53,7 +53,7 @@ model User {
   authImpersonations                           AuthImpersonation[]
   authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
   authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
-  authorOfCallForApplicationsChanges           CallForApplicationsChange[]
+  authorOfAppelACandidaturesChanges            AppelACandidaturesChange[]
   authorOfCourDeCassationProfiledPosts         CourDeCassationProfiledPost[]               @relation("cour_de_cassation_profiled_post_author")
   authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")

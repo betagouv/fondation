@@ -183,7 +183,7 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('keeps the tab merged into the header of the table while the calls for applications are not in production', async () => {
+  it('keeps the tab merged into the header of the table while the appels à candidatures are not in production', async () => {
     vi.stubEnv('VITE_DEPLOY_ENV', 'production');
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');

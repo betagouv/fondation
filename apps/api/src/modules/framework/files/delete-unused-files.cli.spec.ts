@@ -63,12 +63,12 @@ describe('DeleteUnusedFilesCommand', () => {
     );
   });
 
-  it('keeps a file attached to a call for applications', async () => {
+  it('keeps a file attached to an appel à candidatures', async () => {
     await command.run([], {});
 
     expect(tx.file.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ attachedToCallsForApplications: { none: {} } }),
+        where: expect.objectContaining({ attachedToAppelsACandidatures: { none: {} } }),
       }),
     );
   });

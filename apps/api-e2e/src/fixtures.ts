@@ -14,7 +14,7 @@ import { makeDocsFixture } from './fixtures/docs.fixture.ts';
 import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
 import { applications } from './generated/api/sdk.ts';
-import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
+import { CreateAppelACandidaturesDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
 import { makeFile } from './utils/files.ts';
 import { attachmentForm } from './utils/nomination-file-attachment.ts';
@@ -46,7 +46,7 @@ export function sendAttachment(options: {
   });
 }
 
-type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
+type TargetPost = NonNullable<CreateAppelACandidaturesDto['targetPositions']>[number];
 
 /** the profiled posts outlive their test and a precision typed again names an existing post: each test types its own */
 export function uniquePrecision(precision: string): string {
@@ -93,7 +93,7 @@ export const test = base
   .extend('apiClients', ({ baseUrl, sql }) => makeApiClientFixture({ baseUrl, sql }))
   .extend('lolfi', ({ admin, baseUrl }) => makeLolfiFixture({ admin, baseUrl }))
   /**
-   * magistrats LOLFI knows, who can apply to a call, in the order of their names. One archive for all: each import
+   * magistrats LOLFI knows, who can apply to an appel, in the order of their names. One archive for all: each import
    * resyncs every session the run created, a few in a row slow the test down
    */
   .extend(
@@ -163,21 +163,21 @@ export const test = base
   .extend('docs', ({ admin, agent, registerUser, sessions }) =>
     makeDocsFixture({ admin, agent, registerUser, sessions }),
   )
-  .extend('createCall', ({ agent }) => async (body: CreateCallForApplicationsDto) => {
-    const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
+  .extend('createAppel', ({ agent }) => async (body: CreateAppelACandidaturesDto) => {
+    const { data } = await agent.appelsACandidatures.createAppelACandidatures({ body, throwOnError: true });
     return data.id;
   })
   /**
-   * the posts of a call of the Cour de cassation by their label as its form sends them back: an update keeps a post by
+   * the posts of an appel of the Cour de cassation by their label as its form sends them back: an update keeps a post by
    * the id its applications name
    */
-  .extend('postsOf', ({ agent }) => async (callId: string) => {
-    const { data } = await agent.callsForApplications.findCallForApplications({
-      path: { callId },
+  .extend('postsOf', ({ agent }) => async (appelId: string) => {
+    const { data } = await agent.appelsACandidatures.findAppelACandidatures({
+      path: { appelId },
       throwOnError: true,
     });
     return new Map(
-      data.call.targetPositions.map(({ chamber, label, position, ...line }) => [
+      data.appel.targetPositions.map(({ chamber, label, position, ...line }) => [
         label,
         {
           adaptsGuidelines: line.adaptsGuidelines,
@@ -192,30 +192,30 @@ export const test = base
     );
   })
   /** published straight in the base without the signed version that the action "Publier" requires */
-  .extend('publishedCall', ({ createCall, sql }) => async (body: CreateCallForApplicationsDto) => {
-    const id = await createCall(body);
-    await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+  .extend('publishedAppel', ({ createAppel, sql }) => async (body: CreateAppelACandidaturesDto) => {
+    const id = await createAppel(body);
+    await sql`UPDATE nominations_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
   /** published with the version its signatory signed: only an administrator replaces it after */
   .extend(
-    'signedCall',
-    ({ agent, createCall }) =>
-      async (body: CreateCallForApplicationsDto & { deadline: string; publishedOn: string }) => {
-        const id = await createCall(body);
-        const path = { callId: id };
-        await agent.callsForApplications.generateCallForApplicationsDocument({
+    'signedAppel',
+    ({ agent, createAppel }) =>
+      async (body: CreateAppelACandidaturesDto & { deadline: string; publishedOn: string }) => {
+        const id = await createAppel(body);
+        const path = { appelId: id };
+        await agent.appelsACandidatures.generateAppelACandidaturesDocument({
           body: { date: body.publishedOn, deadline: body.deadline, publishedOn: body.publishedOn },
           path,
           throwOnError: true,
         });
         const signed = makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' });
-        await agent.callsForApplications.addCallForApplicationsAttachments({
+        await agent.appelsACandidatures.addAppelACandidaturesAttachments({
           body: { files: [signed], form: attachmentForm({ type: 'SIGNED_DOCUMENT' }) },
           path,
           throwOnError: true,
         });
-        await agent.callsForApplications.publishCallForApplications({
+        await agent.appelsACandidatures.publishAppelACandidatures({
           body: { deadline: body.deadline, publishedOn: body.publishedOn },
           path,
           throwOnError: true,

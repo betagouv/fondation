@@ -90,14 +90,14 @@ export const reportOfRoute: ActionTargets = (request) => [
   { reportId: pathParam(request, 'reportId'), type: 'REPORT' },
 ];
 
-/** The call for applications the path names */
-export const callOfRoute: ActionTargets = (request) => [
-  { callId: pathParam(request, 'callId'), type: 'CALL_FOR_APPLICATIONS' },
+/** The appel à candidatures the path names */
+export const appelOfRoute: ActionTargets = (request) => [
+  { appelId: pathParam(request, 'appelId'), type: 'APPEL_A_CANDIDATURES' },
 ];
 
-/** The call for applications the route created */
-export const createdCall: ActionTargets = (_request, responseBody) => [
-  { callId: createdId(responseBody), type: 'CALL_FOR_APPLICATIONS' },
+/** The appel à candidatures the route created */
+export const createdAppel: ActionTargets = (_request, responseBody) => [
+  { appelId: createdId(responseBody), type: 'APPEL_A_CANDIDATURES' },
 ];
 
 /** The account the path names */

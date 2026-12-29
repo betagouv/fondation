@@ -11,7 +11,7 @@ type ChamberCount = {
 };
 
 /**
- * counts the applications in progress for the position of the current tab whatever their call. The chamber presidents have
+ * counts the applications in progress for the position of the current tab whatever their appel. The chamber presidents have
  * one vivier per chamber and each profiled post keeps its own apart from the vivier of the position
  */
 export function CourDeCassationViviersBanner(props: {

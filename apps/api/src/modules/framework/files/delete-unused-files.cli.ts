@@ -41,6 +41,8 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
       this.db.tx.file.findMany({
         select: { createdAt: true, id: true, path: true } satisfies Prisma.FileSelect,
         where: {
+          appelACandidaturesDocumentPdf: { is: null },
+          attachedToAppelsACandidatures: { none: {} },
           attachedToApplications: {
             none: {
               OR: [
@@ -49,7 +51,6 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
               ],
             },
           },
-          attachedToCallsForApplications: { none: {} },
           attachedToNominationFiles: { none: {} },
           attachedToObservationMemberComments: { none: embedding },
           attachedToObservations: { none: {} },
@@ -58,7 +59,6 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           attachedToSessions: { none: {} },
           attachedToSummaries: { none: {} },
           bucket: this.config.s3.bucket,
-          callForApplicationsDocumentPdf: { is: null },
           // an upload stays unattached for a moment before its attachment is written
           createdAt: { lt: new Date(this.clock.now().getTime() - time.DAYS) },
           includedInHelpPagesContent: { none: embedding },

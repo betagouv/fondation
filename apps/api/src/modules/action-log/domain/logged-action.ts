@@ -37,20 +37,20 @@ export const LOGGED_ACTIONS = [
   'IMPERSONATION_ENDED',
   'REPORT_UPDATED',
   'REPORT_STATUS_DEFINED',
-  'CALL_FOR_APPLICATIONS_CREATED',
-  'CALL_FOR_APPLICATIONS_UPDATED',
-  'CALL_FOR_APPLICATIONS_DELETED',
-  'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED',
-  'CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED',
-  'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED',
-  'CALL_FOR_APPLICATIONS_DOCUMENT_DELETED',
-  'CALL_FOR_APPLICATIONS_PUBLISHED',
+  'APPEL_A_CANDIDATURES_CREATED',
+  'APPEL_A_CANDIDATURES_UPDATED',
+  'APPEL_A_CANDIDATURES_DELETED',
+  'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED',
+  'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED',
+  'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_CREATED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED',
+  'APPEL_A_CANDIDATURES_DOCUMENT_DELETED',
+  'APPEL_A_CANDIDATURES_PUBLISHED',
 ] as const;
 export type LoggedAction = (typeof LOGGED_ACTIONS)[number];
 
@@ -80,51 +80,51 @@ const DEFINITIONS = {
   AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
   AUDITION_ADDED: { kind: 'ADDITION', label: "Ajout d'une audition" },
   AUDITION_DATE_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification de la date d'une audition" },
-  CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED: {
+  APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED: {
     kind: 'ADDITION',
     label: 'Ajout de pièces jointes à un appel à candidatures',
   },
-  CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED: {
+  APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED: {
     kind: 'DELETION',
     label: "Retrait d'une pièce jointe d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED: {
+  APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED: {
     kind: 'UPDATE',
     label: "Renommage d'une pièce jointe d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_CREATED: { kind: 'ADDITION', label: "Création d'un appel à candidatures" },
-  CALL_FOR_APPLICATIONS_DELETED: { kind: 'DELETION', label: "Suppression d'un appel à candidatures" },
-  CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED: {
+  APPEL_A_CANDIDATURES_CREATED: { kind: 'ADDITION', label: "Création d'un appel à candidatures" },
+  APPEL_A_CANDIDATURES_DELETED: { kind: 'DELETION', label: "Suppression d'un appel à candidatures" },
+  APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED: {
     continuous: true,
     kind: 'UPDATE',
     label: "Dernière modification du contenu du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_CREATED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_CREATED: {
     kind: 'ADDITION',
     label: "Génération initiale du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_DELETED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_DELETED: {
     kind: 'DELETION',
     label: "Suppression du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED: {
     kind: 'UPDATE',
     label: "Modification des métadonnées du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED: {
     kind: 'DELETION',
     label: "Retrait de la version signée du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_SIGNED: {
     kind: 'VALIDATION',
     label: "Ajout de la version signée du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED: {
+  APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED: {
     kind: 'VALIDATION',
     label: "Validation du document d'un appel à candidatures",
   },
-  CALL_FOR_APPLICATIONS_PUBLISHED: { kind: 'VALIDATION', label: "Publication d'un appel à candidatures" },
-  CALL_FOR_APPLICATIONS_UPDATED: { kind: 'UPDATE', label: "Modification d'un appel à candidatures" },
+  APPEL_A_CANDIDATURES_PUBLISHED: { kind: 'VALIDATION', label: "Publication d'un appel à candidatures" },
+  APPEL_A_CANDIDATURES_UPDATED: { kind: 'UPDATE', label: "Modification d'un appel à candidatures" },
   DOCUMENT_CONTENT_UPDATED: {
     continuous: true,
     kind: 'UPDATE',

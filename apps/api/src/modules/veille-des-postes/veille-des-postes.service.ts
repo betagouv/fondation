@@ -2,10 +2,10 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
-import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
-import type { CourDeCassationVivierPost } from '../calls-for-applications/domain/vivier';
-import type { VivierPost, VivierQuery } from '../calls-for-applications/infrastructure/finders/vivier.finder';
-import type { ListedVivierDto } from '../calls-for-applications/infrastructure/queries/list-vivier.query';
+import { AppelsACandidaturesService } from '../appels-a-candidatures/appels-a-candidatures.service';
+import type { CourDeCassationVivierPost } from '../appels-a-candidatures/domain/vivier';
+import type { VivierPost, VivierQuery } from '../appels-a-candidatures/infrastructure/finders/vivier.finder';
+import type { ListedVivierDto } from '../appels-a-candidatures/infrastructure/queries/list-vivier.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
 import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
@@ -59,7 +59,7 @@ type CourDeCassationPost = CourDeCassationVivierPost & { profiledPostId: string 
 @Injectable()
 export class VeilleDesPostesService {
   constructor(
-    private readonly callsForApplications: CallsForApplicationsService,
+    private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly comments: PositionCommentRepository,
     private readonly findPositionCommentQuery: FindPositionCommentQuery,
     private readonly findPositionVacancyQuery: FindPositionVacancyQuery,
@@ -108,14 +108,14 @@ export class VeilleDesPostesService {
   listVivierOfJuridiction(
     query: VivierQuery & { juridictionId: string; pagination: Pagination },
   ): Promise<ListedVivierDto> {
-    return this.callsForApplications.internalListVivier({
+    return this.appelsACandidatures.internalListVivier({
       ...query,
       post: { juridictionId: query.juridictionId },
     });
   }
 
   listVivierOfJuridictionAsExcel(query: VivierQuery & { juridictionId: string }): Promise<StreamableFile> {
-    return this.callsForApplications.internalListVivierAsExcel({
+    return this.appelsACandidatures.internalListVivierAsExcel({
       ...query,
       post: { juridictionId: query.juridictionId },
     });
@@ -124,14 +124,14 @@ export class VeilleDesPostesService {
   listVivierOfCourDeCassation(
     query: VivierQuery & CourDeCassationPost & { pagination: Pagination },
   ): Promise<ListedVivierDto> {
-    return this.callsForApplications.internalListVivier({
+    return this.appelsACandidatures.internalListVivier({
       ...query,
       post: courDeCassationVivierPostOf(query),
     });
   }
 
   listVivierOfCourDeCassationAsExcel(query: VivierQuery & CourDeCassationPost): Promise<StreamableFile> {
-    return this.callsForApplications.internalListVivierAsExcel({
+    return this.appelsACandidatures.internalListVivierAsExcel({
       ...query,
       post: courDeCassationVivierPostOf(query),
     });

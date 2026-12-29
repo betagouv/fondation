@@ -131,7 +131,7 @@ describe('AppHeader', () => {
   it.each([
     ['staging', 1],
     ['production', 0],
-  ])('shows the calls for applications in %s: %i tab', (deployEnv, count) => {
+  ])('shows the appels à candidatures in %s: %i tab', (deployEnv, count) => {
     vi.stubEnv('VITE_DEPLOY_ENV', deployEnv);
     renderHeader(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES);
 

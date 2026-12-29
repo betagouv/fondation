@@ -55,6 +55,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Pool`                                                                         | Vivier                                                                                  |
 | `CourtOfCassation`, `CourtOfAppeal`, `JudicialCourt`                           | Cour de cassation, cour d'appel, tribunal judiciaire                                    |
 | `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
+| `CallForApplications`, `callId`                                                | Appel à candidatures                                                                    |
 
 Les autres termes métier traduits suivront (`Report`, `Summary`…).
 

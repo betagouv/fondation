@@ -13,7 +13,7 @@ type Trace = { at: string; by: Writer };
 type Presentation = { by: Writer; date: PlainDateOnly; endTime: PlainTimeOnly | null };
 
 export function DocumentValidatedBanner(props: {
-  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
+  kind: 'appelACandidatures' | 'notice' | 'officialReport' | 'ordreDuJour';
   presentation?: Presentation | null;
   validation: Trace | null;
 }) {
@@ -42,7 +42,7 @@ export function DocumentValidatedBanner(props: {
               values={{ ...dateAndTime(validation.at), ...authorship(sameWriter ? null : validation.by) }}
             />
           )}
-          {validation && kind === 'callForApplications' && (
+          {validation && kind === 'appelACandidatures' && (
             <>
               <br />
               <FormattedMessage defaultMessage="Vous pouvez l'imprimer et le transmettre au président de formation ou à son suppléant pour signature" />
