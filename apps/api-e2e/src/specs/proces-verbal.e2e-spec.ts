@@ -139,7 +139,7 @@ test.describe('Procès-verbal', () => {
     const validated = await agent.docs.validateProcesVerbal({ path: { procesVerbalId: procesVerbal.id } });
     expect(validated.response?.status).toBe(204);
 
-    // the files stay open to another ordre du jour until a notice presents them
+    // the files stay open to another ordre du jour until a notice restituée holds them
     expect(await ruleAcrossEndpoints()).toEqual({
       isArchivable: true,
       lockedReasons: ['REPORTED', 'REPORTED'],
@@ -158,7 +158,7 @@ test.describe('Procès-verbal', () => {
     expect(attached.response?.status).toBe(409);
 
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
-    await docs.notice([ordreDuJour], { status: 'PRESENTED' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
 
     expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_REPORTED');
 
@@ -241,10 +241,10 @@ test.describe('Procès-verbal', () => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const noticeDate = { day: 11, month: 2, year: 2026 };
-    await docs.notice([ordreDuJour], { date: noticeDate, status: 'PRESENTED' });
+    await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUEE' });
 
     const listed = await agent.docs.listOrdresDuJourForNewProcesVerbal({ path: { sessionId: session.id } });
-    expect(listed.data!.items.find(({ id }) => id === ordreDuJour.id)?.presentationPlan).toEqual(
+    expect(listed.data!.items.find(({ id }) => id === ordreDuJour.id)?.noticeDeRestitution).toEqual(
       expect.objectContaining({
         date: noticeDate,
         endTime: { hours: 11, minutes: 0, seconds: 0 },

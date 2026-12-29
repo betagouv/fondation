@@ -7,8 +7,8 @@ import { TransparenceService } from '../session/transparence/infrastructure/tran
 import { FormationEnum } from '../shared/formation.enum';
 import { isPresidence } from '../shared/user-fonction-au-csm.enum';
 
+import { NoticesDeRestitutionService } from './notice-de-restitution/notices-de-restitution.service';
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
-import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
 import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
 import { FoundDocsMembresDto } from './shared/infrastructure/docs.dto';
@@ -47,7 +47,7 @@ export class DocsService {
     @Inject(forwardRef(() => OrdresDuJourService))
     readonly ordresDuJour: OrdresDuJourService,
     readonly procesVerbaux: ProcesVerbauxService,
-    readonly presentationPlans: PresentationPlansService,
+    readonly noticesDeRestitution: NoticesDeRestitutionService,
 
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
     private readonly loggedDocumentsFinder: LoggedDocumentsFinder,
@@ -123,7 +123,7 @@ export class DocsService {
 
   /**
    * a draft procès-verbal or ordre du jour prints the membre's new name, or titre de déport, at once; a validated one
-   * keeps the one it was sent with. The presentation plan still keeps the name it was given.
+   * keeps the one it was sent with. The notice de restitution still keeps the name it was given.
    */
   @Transactional(Propagation.Mandatory)
   internalFollowRenamedMembre(command: {
@@ -147,8 +147,8 @@ export class DocsService {
 
   /** @internal the label of each document found, by its id */
   internalFindDocumentLabels(query: {
+    noticeDeRestitutionIds: readonly string[];
     ordreDuJourIds: readonly string[];
-    presentationPlanIds: readonly string[];
     procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.labels(query);

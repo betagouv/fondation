@@ -71,7 +71,7 @@ export class IsSessionReadyForDocGenerationQuery {
       sessionId: query.sessionId,
     });
 
-    // acted: a final outcome carried by a presented notice, whatever the procès-verbal says
+    // acted: a final outcome carried by a notice restituée, whatever the procès-verbal says
     const sessionFileIds = new Set(
       (
         await this.transparences.internalFindSessionNominationFileOutcomes({ sessionId: query.sessionId })

@@ -130,7 +130,7 @@ describe('ActionTarget', () => {
     });
 
     it('tells a deleted notice, which has no session', () => {
-      expect(describeTarget({ documentId: 'plan-1', type: 'PRESENTATION_PLAN' }, {})).toEqual({
+      expect(describeTarget({ documentId: 'notice-1', type: 'NOTICE_DE_RESTITUTION' }, {})).toEqual({
         label: 'Notice de restitution supprimée',
         page: null,
       });

@@ -27,7 +27,7 @@ import type {
 } from '@api/types';
 
 import { observationKeys } from './observations.queries';
-import { ordreDuJourKeys, procesVerbalKeys, presentationPlanKeys } from './ordre-du-jour.queries';
+import { ordreDuJourKeys, procesVerbalKeys, noticeDeRestitutionKeys } from './ordre-du-jour.queries';
 
 type NonNullableKey<Parts extends unknown[], Rest extends unknown[] = []> = Parts extends never[]
   ? Rest
@@ -635,7 +635,7 @@ export function useWriteSessionCommentMutation(input: { sessionId: string }) {
     onSettled: () =>
       Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: sessionKeys.detailSessionComment(input) }),
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.all() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.all() }),
       ]),
   });
 }

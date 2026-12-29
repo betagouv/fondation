@@ -94,8 +94,8 @@ export class ListActionLogsQuery {
       ),
     });
     const documents = await this.docs.internalFindDocumentLabels({
+      noticeDeRestitutionIds: idsOf(['NOTICE_DE_RESTITUTION']),
       ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
-      presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
       procesVerbalIds: idsOf(['PROCES_VERBAL']),
     });
     const observants = await this.observations.internalFindObservantNames({
@@ -161,6 +161,8 @@ function targetOf(line: {
       return { appelId: line.targetId, type: 'APPEL_A_CANDIDATURES' };
     case 'NOMINATION_FILE':
       return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
+    case 'NOTICE_DE_RESTITUTION':
+      return { documentId: line.targetId, type: 'NOTICE_DE_RESTITUTION' };
     case 'OBSERVATION':
       return {
         nominationFileId: nominationFileId(),
@@ -168,8 +170,6 @@ function targetOf(line: {
         sessionId: sessionId(),
         type: 'OBSERVATION',
       };
-    case 'PRESENTATION_PLAN':
-      return { documentId: line.targetId, type: 'PRESENTATION_PLAN' };
     case 'REPORT':
       return {
         nominationFileId: nominationFileId(),

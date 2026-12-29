@@ -22,7 +22,7 @@ describe('DocumentValidatedBanner', () => {
     render(
       <DocumentValidatedBanner
         kind="notice"
-        presentation={{
+        restitution={{
           by: { id: 'me', name: 'Lucas Bernard' },
           date: { day: 15, month: 3, year: 2028 },
           endTime: { hours: 10, minutes: 15, seconds: 0 },
@@ -35,11 +35,11 @@ describe('DocumentValidatedBanner', () => {
     expect(screen.getByText(/Restituée le/)).toHaveTextContent('Restituée le 15/03/2028 à 10h15 par vous');
   });
 
-  it('names only once who validated then presented the notice', () => {
+  it('names only once who validated the notice then marked it as restituée', () => {
     render(
       <DocumentValidatedBanner
         kind="notice"
-        presentation={{
+        restitution={{
           by: { id: 'remi', name: 'Rémi Durand' },
           date: { day: 15, month: 3, year: 2028 },
           endTime: { hours: 10, minutes: 15, seconds: 0 },

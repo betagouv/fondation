@@ -67,18 +67,18 @@ export function documentOfRoute(type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL', param: 
   return (request) => [{ documentId: pathParam(request, param), type }];
 }
 
-export const presentationPlanOfRoute: ActionTargets = (request) => [
-  { documentId: pathParam(request, 'planId'), type: 'PRESENTATION_PLAN' },
+export const noticeDeRestitutionOfRoute: ActionTargets = (request) => [
+  { documentId: pathParam(request, 'noticeDeRestitutionId'), type: 'NOTICE_DE_RESTITUTION' },
 ];
 
 /** The document the route created, in the session its path names when it has one */
 export function createdDocument(
-  type: 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN' | 'PROCES_VERBAL',
+  type: 'NOTICE_DE_RESTITUTION' | 'ORDRE_DU_JOUR' | 'PROCES_VERBAL',
 ): ActionTargets {
   return (request, responseBody) => {
     const documentId = createdId(responseBody);
     return [
-      type === 'PRESENTATION_PLAN'
+      type === 'NOTICE_DE_RESTITUTION'
         ? { documentId, type }
         : { documentId, sessionId: pathParam(request, 'sessionId'), type },
     ];

@@ -163,15 +163,18 @@ export class OrdreDuJourFinder {
     );
   }
 
-  findAwaitingPresentationPlan(query: {
+  findAwaitingNoticeDeRestitution(query: {
     ids?: Set<string>;
-    ignorePlanId?: string;
+    ignoreNoticeDeRestitutionId?: string;
   }): Promise<FoundOrdresDuJourDto> {
     return this.find(
       {
         id: { in: query.ids ? Array.from(query.ids) : undefined },
-        justicePresentationPlans: {
-          none: { plan: { pdfId: { not: null } }, planId: { not: query.ignorePlanId } },
+        noticesDeRestitution: {
+          none: {
+            noticeDeRestitution: { pdfId: { not: null } },
+            noticeDeRestitutionId: { not: query.ignoreNoticeDeRestitutionId },
+          },
         },
       },
       query.ids,
@@ -190,9 +193,9 @@ export class OrdreDuJourFinder {
       select: {
         formation: true,
         id: true,
-        justicePresentationPlans: {
+        noticesDeRestitution: {
           select: {
-            plan: {
+            noticeDeRestitution: {
               select: {
                 date: true,
                 endTime: true,
@@ -232,15 +235,15 @@ export class OrdreDuJourFinder {
     });
 
     const items = found
-      .flatMap(({ versions, justicePresentationPlans, ...ordreDuJour }) => {
+      .flatMap(({ versions, noticesDeRestitution, ...ordreDuJour }) => {
         const published = ordreDuJourContentOf(versions);
         if (!published) return [];
 
-        const [draftPlans, [validatedPlan]] = partition(
-          justicePresentationPlans.map(({ plan }) => plan),
+        const [draftNoticesDeRestitution, [validatedNoticeDeRestitution]] = partition(
+          noticesDeRestitution.map(({ noticeDeRestitution }) => noticeDeRestitution),
           ({ pdfId }) => pdfId === null,
         );
-        return [{ ...ordreDuJour, draftPlans, published, validatedPlan }];
+        return [{ ...ordreDuJour, draftNoticesDeRestitution, published, validatedNoticeDeRestitution }];
       })
       .sort((a, b) => a.published.date.getTime() - b.published.date.getTime());
 
@@ -283,25 +286,30 @@ export class OrdreDuJourFinder {
         validatedAt: item.published.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(item.published.validator),
         procesVerbalId: item.procesVerbalId,
-        draftPresentationPlans: item.draftPlans.map((plan) => ({
-          id: plan.id,
-          date: DateOnly.fromUtcDate(plan.date).toJson(),
-          startTime: dateToTimeOnly(plan.time),
+        draftNoticesDeRestitution: item.draftNoticesDeRestitution.map((noticeDeRestitution) => ({
+          id: noticeDeRestitution.id,
+          date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
+          startTime: dateToTimeOnly(noticeDeRestitution.time),
           presidentDeSeance: {
-            firstName: plan.presidentDeSeanceFirstName,
-            lastName: plan.presidentDeSeanceLastName,
+            firstName: noticeDeRestitution.presidentDeSeanceFirstName,
+            lastName: noticeDeRestitution.presidentDeSeanceLastName,
           },
         })),
-        presentationPlan: item.validatedPlan
+        noticeDeRestitution: item.validatedNoticeDeRestitution
           ? {
-              id: item.validatedPlan.id,
-              date: DateOnly.fromUtcDate(item.validatedPlan.date).toJson(),
-              startTime: dateToTimeOnly(item.validatedPlan.time),
-              endTime: item.validatedPlan.endTime ? dateToTimeOnly(item.validatedPlan.endTime) : null,
-              secretaireDeSeanceId: item.validatedPlan.secretaireDeSeanceId,
-              justiceContactId: item.validatedPlan.justiceDepartmentContactId?.toString() ?? null,
-              absentMembres: item.validatedPlan.membres.flatMap((m) => (m.isAbsent ? [m.membreId] : [])),
-              hasRenunciation: item.validatedPlan.hasRenunciation,
+              id: item.validatedNoticeDeRestitution.id,
+              date: DateOnly.fromUtcDate(item.validatedNoticeDeRestitution.date).toJson(),
+              startTime: dateToTimeOnly(item.validatedNoticeDeRestitution.time),
+              endTime: item.validatedNoticeDeRestitution.endTime
+                ? dateToTimeOnly(item.validatedNoticeDeRestitution.endTime)
+                : null,
+              secretaireDeSeanceId: item.validatedNoticeDeRestitution.secretaireDeSeanceId,
+              justiceContactId:
+                item.validatedNoticeDeRestitution.justiceDepartmentContactId?.toString() ?? null,
+              absentMembres: item.validatedNoticeDeRestitution.membres.flatMap((m) =>
+                m.isAbsent ? [m.membreId] : [],
+              ),
+              hasRenunciation: item.validatedNoticeDeRestitution.hasRenunciation,
             }
           : null,
       })),
@@ -335,7 +343,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
           /** the default comment of its session in a notice */
           comment: z.string().nullable(),
         }),
-        draftPresentationPlans: z.array(
+        draftNoticesDeRestitution: z.array(
           z.object({
             id: z.string(),
             date: dateOnlyJsonSchema,
@@ -344,7 +352,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
           }),
         ),
         /** the validated notice, the only one that holds the ordre du jour for good */
-        presentationPlan: z
+        noticeDeRestitution: z
           .object({
             id: z.string(),
             date: dateOnlyJsonSchema,

@@ -54,6 +54,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Magistrat
 - Membre
 - Membre déporté
+- Notice de restitution
 - Ordre du jour
 - Procès-verbal
 - Proposition

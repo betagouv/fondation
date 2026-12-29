@@ -211,7 +211,7 @@ describe('AdminActionLogPage', () => {
     },
     {
       href: '/secretariat-general/gds/restitutions/document-1/validation',
-      page: { documentId: 'document-1', type: 'PRESENTATION_PLAN' as const },
+      page: { documentId: 'document-1', type: 'NOTICE_DE_RESTITUTION' as const },
     },
     {
       href: '/admin/utilisateurs/user-1',

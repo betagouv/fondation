@@ -52,7 +52,7 @@ export function magistratTitledFullName(magistrat: MagistratNames & { civility: 
   return withCivility(magistrat.civility, fullName);
 }
 
-/** the name printed in session documents (ordre du jour, procès-verbal, presentation plan), first name first */
+/** the name printed in session documents (ordre du jour, procès-verbal, notice de restitution), first name first */
 export function magistratDocumentName(magistrat: MagistratNames & { civility: string }): string {
   const name = writeFullName(magistrat, ({ firstName, lastName }) => `${firstName}\u00A0${lastName}`);
   return withCivility(magistrat.civility, name);

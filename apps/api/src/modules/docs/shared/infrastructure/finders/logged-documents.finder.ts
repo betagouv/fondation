@@ -42,11 +42,11 @@ export class LoggedDocumentsFinder {
   /** The label of each document found, by its id */
   @Transactional()
   async labels(query: {
+    noticeDeRestitutionIds: readonly string[];
     ordreDuJourIds: readonly string[];
-    presentationPlanIds: readonly string[];
     procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
-    assertPgParams([...query.ordreDuJourIds, ...query.procesVerbalIds, ...query.presentationPlanIds]);
+    assertPgParams([...query.ordreDuJourIds, ...query.procesVerbalIds, ...query.noticeDeRestitutionIds]);
 
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       select: {
@@ -62,9 +62,9 @@ export class LoggedDocumentsFinder {
       } satisfies Prisma.ProcesVerbalSelect,
       where: { id: { in: [...query.procesVerbalIds] } },
     });
-    const plans = await this.db.tx.justicePresentationPlan.findMany({
-      select: { date: true, id: true } satisfies Prisma.JusticePresentationPlanSelect,
-      where: { id: { in: [...query.presentationPlanIds] } },
+    const noticesDeRestitution = await this.db.tx.noticeDeRestitution.findMany({
+      select: { date: true, id: true } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: { in: [...query.noticeDeRestitutionIds] } },
     });
 
     const ofSessionDocument =
@@ -77,9 +77,9 @@ export class LoggedDocumentsFinder {
     return new Map([
       ...ordresDuJour.flatMap(ofSessionDocument('ORDRE_DU_JOUR')),
       ...procesVerbaux.flatMap(ofSessionDocument('PROCES_VERBAL')),
-      ...plans.map(
+      ...noticesDeRestitution.map(
         ({ date, id }) =>
-          [id, documentLabel({ date: DateOnly.fromUtcDate(date), type: 'PRESENTATION_PLAN' })] as const,
+          [id, documentLabel({ date: DateOnly.fromUtcDate(date), type: 'NOTICE_DE_RESTITUTION' })] as const,
       ),
     ]);
   }

@@ -10,13 +10,13 @@ import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import {
-  presentationPlanStatusOf,
-  presentationPlanStatusSchema,
-} from '../../../presentation-plan/infrastructure/presentation-plan-status';
+  noticeDeRestitutionStatusOf,
+  noticeDeRestitutionStatusSchema,
+} from '../../../notice-de-restitution/infrastructure/notice-de-restitution-status';
 import { printedPresidentDeSeanceName } from '../../../proces-verbal/infrastructure/recorded-signatories';
 import { docFileName } from '../../domain/doc-file-name';
 import { DOC_SYSTEM_UPDATE_CAUSES } from '../../domain/doc-system-update-cause';
-import { presentationTraceOf, presentationTraceSchema } from '../document-trace';
+import { restitutionTraceOf, restitutionTraceSchema } from '../document-trace';
 import { draftChangesBy, draftChangesBySchema, draftLastChange } from '../draft-changes-by';
 import { OrdreDuJourFinder, procesVerbalReadinessSchema } from '../finders/ordre-du-jour.finder';
 
@@ -49,19 +49,19 @@ export class FindSessionDocsQuery {
         author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
         id: true,
-        justicePresentationPlans: {
+        noticesDeRestitution: {
           select: {
-            plan: {
+            noticeDeRestitution: {
               select: {
                 _count: { select: { ordresDuJour: true } },
                 date: true,
                 endTime: true,
+                hasRestitution: true,
                 id: true,
-                isPresented: true,
                 pdfId: true,
-                presenter: { select: { firstName: true, id: true, lastName: true } },
                 presidentDeSeanceFirstName: true,
                 presidentDeSeanceLastName: true,
+                restitutionAuthor: { select: { firstName: true, id: true, lastName: true } },
                 time: true,
               },
             },
@@ -111,7 +111,7 @@ export class FindSessionDocsQuery {
           // the upstream changes land in the draft, and the reader has to be told even though the
           // validated version they are shown knows nothing of them
           outdated: versions.some((version) => version.outdated),
-          presentation: published ? presentationOf(ordreDuJour.justicePresentationPlans) : null,
+          restitution: published ? restitutionOf(ordreDuJour.noticesDeRestitution) : null,
           status: published ? ('VALIDATED' as const) : ('DRAFT' as const),
           validator: published?.validator ?? null,
         },
@@ -183,19 +183,19 @@ export class FindSessionDocsQuery {
         meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
         procesVerbalId: file.procesVerbalId,
         procesVerbalReadiness: procesVerbalReadiness.get(file.id) ?? null,
-        presentationPlans: file.justicePresentationPlans.map(({ plan }) => ({
-          id: plan.id,
-          date: DateOnly.fromUtcDate(plan.date).toJson(),
-          time: dateToTimeOnly(plan.time),
+        noticesDeRestitution: file.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
+          id: noticeDeRestitution.id,
+          date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
+          time: dateToTimeOnly(noticeDeRestitution.time),
           presidentDeSeance: {
-            firstName: plan.presidentDeSeanceFirstName,
-            lastName: plan.presidentDeSeanceLastName,
+            firstName: noticeDeRestitution.presidentDeSeanceFirstName,
+            lastName: noticeDeRestitution.presidentDeSeanceLastName,
           },
-          status: presentationPlanStatusOf(plan),
-          isPresented: plan.isPresented,
-          otherOrdresDuJourCount: plan._count.ordresDuJour - 1,
+          status: noticeDeRestitutionStatusOf(noticeDeRestitution),
+          hasRestitution: noticeDeRestitution.hasRestitution,
+          otherOrdresDuJourCount: noticeDeRestitution._count.ordresDuJour - 1,
         })),
-        presentation: file.presentation,
+        restitution: file.restitution,
         outdated: file.outdated,
         status: file.status,
         draftChangesBy: file.draftChangesBy,
@@ -273,22 +273,28 @@ export class FindSessionDocsQuery {
 }
 
 /** the validated notice, as for the procès-verbal, the only one that holds the ordre du jour for good */
-function presentationOf(
-  plans: readonly {
-    plan: {
+function restitutionOf(
+  noticesDeRestitution: readonly {
+    noticeDeRestitution: {
       date: Date;
       endTime: Date | null;
+      hasRestitution: boolean;
       id: string;
-      isPresented: boolean;
       pdfId: string | null;
-      presenter: { firstName: string; id: string; lastName: string } | null;
+      restitutionAuthor: { firstName: string; id: string; lastName: string } | null;
     };
   }[],
 ) {
-  const validated = plans.find(({ plan }) => plan.pdfId !== null)?.plan;
-  if (!validated?.isPresented) return { status: 'TO_PRESENT' as const };
+  const validated = noticesDeRestitution.find(
+    ({ noticeDeRestitution }) => noticeDeRestitution.pdfId !== null,
+  )?.noticeDeRestitution;
+  if (!validated?.hasRestitution) return { status: 'TO_RESTITUER' as const };
 
-  return { ...presentationTraceOf(validated), planId: validated.id, status: 'PRESENTED' as const };
+  return {
+    ...restitutionTraceOf(validated),
+    noticeDeRestitutionId: validated.id,
+    status: 'RESTITUE' as const,
+  };
 }
 
 export class FoundSessionDocsDto extends createZodDto(
@@ -303,22 +309,25 @@ export class FoundSessionDocsDto extends createZodDto(
           procesVerbalId: z.string().nullable(),
           /** null once the ordre du jour has its procès-verbal */
           procesVerbalReadiness: procesVerbalReadinessSchema.nullable(),
-          presentationPlans: z.array(
+          noticesDeRestitution: z.array(
             z.object({
               id: z.string(),
               date: dateOnlyJsonSchema,
               time: timeOnlySchema,
               presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
-              status: presentationPlanStatusSchema,
-              isPresented: z.boolean(),
+              status: noticeDeRestitutionStatusSchema,
+              hasRestitution: z.boolean(),
               otherOrdresDuJourCount: z.number(),
             }),
           ),
           /** null while the ordre du jour has never been validated */
-          presentation: z
+          restitution: z
             .discriminatedUnion('status', [
-              z.object({ status: z.enum(['TO_PRESENT']) }),
-              presentationTraceSchema.extend({ planId: z.string(), status: z.enum(['PRESENTED']) }),
+              z.object({ status: z.enum(['TO_RESTITUER']) }),
+              restitutionTraceSchema.extend({
+                noticeDeRestitutionId: z.string(),
+                status: z.enum(['RESTITUE']),
+              }),
             ])
             .nullable(),
           outdated: z.boolean(),

@@ -1514,7 +1514,7 @@ export type FoundSessionDocsDto = {
             filesWithoutRapporteur: number;
             filesWithUnpublishedRapporteur: number;
         } | null;
-        presentationPlans: Array<{
+        noticesDeRestitution: Array<{
             id: string;
             date: {
                 year: number;
@@ -1531,11 +1531,11 @@ export type FoundSessionDocsDto = {
                 lastName: string;
             };
             status: 'DRAFT' | 'VALIDATED';
-            isPresented: boolean;
+            hasRestitution: boolean;
             otherOrdresDuJourCount: number;
         }>;
-        presentation: {
-            status: 'TO_PRESENT';
+        restitution: {
+            status: 'TO_RESTITUER';
         } | {
             by: {
                 id: string;
@@ -1551,8 +1551,8 @@ export type FoundSessionDocsDto = {
                 minutes: number;
                 seconds: number;
             } | null;
-            planId: string;
-            status: 'PRESENTED';
+            noticeDeRestitutionId: string;
+            status: 'RESTITUE';
         } | null;
         outdated: boolean;
         status: 'DRAFT' | 'VALIDATED';
@@ -1842,7 +1842,7 @@ export type FoundOrdresDuJourDto = {
             };
             comment: string | null;
         };
-        draftPresentationPlans: Array<{
+        draftNoticesDeRestitution: Array<{
             id: string;
             date: {
                 year: number;
@@ -1859,7 +1859,7 @@ export type FoundOrdresDuJourDto = {
                 lastName: string;
             };
         }>;
-        presentationPlan: {
+        noticeDeRestitution: {
             id: string;
             date: {
                 year: number;
@@ -2060,7 +2060,7 @@ export type EditedProcesVerbalFileNoteDto = {
     outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
 };
 
-export type ListedPresentedPlansDto = {
+export type ListedNoticesDeRestitutionRestitueesDto = {
     items: Array<{
         id: string;
         time: {
@@ -2090,7 +2090,7 @@ export type ListedPresentedPlansDto = {
             id: string;
             name: string;
         } | null;
-        presentedBy: {
+        restitutionBy: {
             id: string;
             name: string;
         } | null;
@@ -2110,7 +2110,7 @@ export type ListedPresentedPlansDto = {
     };
 };
 
-export type DetailedPresentationPlanMetadataDto = {
+export type DetailedNoticeDeRestitutionMetadataDto = {
     id: string;
     time: {
         hours: number;
@@ -2124,7 +2124,7 @@ export type DetailedPresentationPlanMetadataDto = {
     };
     outdated: boolean;
     status: 'DRAFT' | 'VALIDATED';
-    isPresented: boolean;
+    hasRestitution: boolean;
     canEdit: boolean;
     canValidate: boolean;
     draft: {
@@ -2148,7 +2148,7 @@ export type DetailedPresentationPlanMetadataDto = {
             name: string;
         } | null;
     } | null;
-    presentation: {
+    restitution: {
         by: {
             id: string;
             name: string;
@@ -2214,7 +2214,7 @@ export type DetailedPresentationPlanMetadataDto = {
     }>;
 };
 
-export type CreateOrUpdateJusticePresentationPlanDto = {
+export type CreateOrUpdateNoticeDeRestitutionDto = {
     date: {
         year: number;
         month: number;
@@ -2236,16 +2236,16 @@ export type CreateOrUpdateJusticePresentationPlanDto = {
     }>;
 };
 
-export type CreatedJusticePresentationPlanDto = {
+export type CreatedNoticeDeRestitutionDto = {
     id: string;
 };
 
-export type DetailedPresentationPlanPdfDocumentDto = {
+export type DetailedNoticeDeRestitutionPdfDocumentDto = {
     id: string;
     url: string;
 };
 
-export type ListedNonPresentedPlansDto = {
+export type ListedNoticesDeRestitutionToRestituerDto = {
     items: Array<{
         id: string;
         time: {
@@ -2261,7 +2261,7 @@ export type ListedNonPresentedPlansDto = {
         outdated: boolean;
         hasRemovedOrdresDuJour: boolean;
         status: 'DRAFT' | 'VALIDATED';
-        canPresent: boolean;
+        canRestituer: boolean;
         createdAt: string;
         createdBy: {
             id: string;
@@ -2280,7 +2280,7 @@ export type ListedNonPresentedPlansDto = {
     }>;
 };
 
-export type PresentPlanDto = {
+export type RestituerNoticeDeRestitutionDto = {
     endTime: {
         hours: number;
         minutes?: number;
@@ -4585,7 +4585,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
         target: {
@@ -4606,7 +4606,7 @@ export type ListedActionLogsDto = {
                 sessionId: string;
                 documentId: string;
             } | {
-                type: 'PRESENTATION_PLAN';
+                type: 'NOTICE_DE_RESTITUTION';
                 documentId: string;
             } | {
                 type: 'USER';
@@ -4629,7 +4629,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -6925,212 +6925,212 @@ export type ResetProcesVerbalFileNoteResponses = {
 
 export type ResetProcesVerbalFileNoteResponse = ResetProcesVerbalFileNoteResponses[keyof ResetProcesVerbalFileNoteResponses];
 
-export type ListPresentationPlanOrdresDuJourData = {
+export type ListNoticeDeRestitutionOrdresDuJourData = {
     body?: never;
     path?: never;
     query?: {
         ignore?: string;
     };
-    url: '/api/docs/v1/presentation-plans/ordres-du-jour';
+    url: '/api/docs/v1/notices-de-restitution/ordres-du-jour';
 };
 
-export type ListPresentationPlanOrdresDuJourResponses = {
+export type ListNoticeDeRestitutionOrdresDuJourResponses = {
     200: FoundOrdresDuJourDto;
 };
 
-export type ListPresentationPlanOrdresDuJourResponse = ListPresentationPlanOrdresDuJourResponses[keyof ListPresentationPlanOrdresDuJourResponses];
+export type ListNoticeDeRestitutionOrdresDuJourResponse = ListNoticeDeRestitutionOrdresDuJourResponses[keyof ListNoticeDeRestitutionOrdresDuJourResponses];
 
-export type GeneratePresentationPlanHtmlData = {
+export type GenerateNoticeDeRestitutionHtmlData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}.html';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}.html';
 };
 
-export type GeneratePresentationPlanHtmlResponses = {
+export type GenerateNoticeDeRestitutionHtmlResponses = {
     default: unknown;
 };
 
-export type ValidatePresentationPlanData = {
+export type ValidateNoticeDeRestitutionData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/validation';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/validation';
 };
 
-export type ValidatePresentationPlanResponses = {
+export type ValidateNoticeDeRestitutionResponses = {
     204: void;
 };
 
-export type ValidatePresentationPlanResponse = ValidatePresentationPlanResponses[keyof ValidatePresentationPlanResponses];
+export type ValidateNoticeDeRestitutionResponse = ValidateNoticeDeRestitutionResponses[keyof ValidateNoticeDeRestitutionResponses];
 
-export type ListPresentedPlansData = {
+export type ListNoticesDeRestitutionRestitueesData = {
     body?: never;
     path?: never;
     query?: {
         page?: number;
         limit?: number;
     };
-    url: '/api/docs/v1/presentation-plans/presented';
+    url: '/api/docs/v1/notices-de-restitution/restituees';
 };
 
-export type ListPresentedPlansResponses = {
-    200: ListedPresentedPlansDto;
+export type ListNoticesDeRestitutionRestitueesResponses = {
+    200: ListedNoticesDeRestitutionRestitueesDto;
 };
 
-export type ListPresentedPlansResponse = ListPresentedPlansResponses[keyof ListPresentedPlansResponses];
+export type ListNoticesDeRestitutionRestitueesResponse = ListNoticesDeRestitutionRestitueesResponses[keyof ListNoticesDeRestitutionRestitueesResponses];
 
-export type DeleteJusticePresentationPlanData = {
+export type DeleteNoticeDeRestitutionData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}';
 };
 
-export type DeleteJusticePresentationPlanResponses = {
+export type DeleteNoticeDeRestitutionResponses = {
     204: void;
 };
 
-export type DeleteJusticePresentationPlanResponse = DeleteJusticePresentationPlanResponses[keyof DeleteJusticePresentationPlanResponses];
+export type DeleteNoticeDeRestitutionResponse = DeleteNoticeDeRestitutionResponses[keyof DeleteNoticeDeRestitutionResponses];
 
-export type DetailsPresentationPlanMetadataData = {
+export type DetailsNoticeDeRestitutionMetadataData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}';
 };
 
-export type DetailsPresentationPlanMetadataResponses = {
-    200: DetailedPresentationPlanMetadataDto;
+export type DetailsNoticeDeRestitutionMetadataResponses = {
+    200: DetailedNoticeDeRestitutionMetadataDto;
 };
 
-export type DetailsPresentationPlanMetadataResponse = DetailsPresentationPlanMetadataResponses[keyof DetailsPresentationPlanMetadataResponses];
+export type DetailsNoticeDeRestitutionMetadataResponse = DetailsNoticeDeRestitutionMetadataResponses[keyof DetailsNoticeDeRestitutionMetadataResponses];
 
-export type UpdateJusticePresentationPlanData = {
-    body: CreateOrUpdateJusticePresentationPlanDto;
+export type UpdateNoticeDeRestitutionData = {
+    body: CreateOrUpdateNoticeDeRestitutionDto;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}';
 };
 
-export type UpdateJusticePresentationPlanResponses = {
+export type UpdateNoticeDeRestitutionResponses = {
     204: void;
 };
 
-export type UpdateJusticePresentationPlanResponse = UpdateJusticePresentationPlanResponses[keyof UpdateJusticePresentationPlanResponses];
+export type UpdateNoticeDeRestitutionResponse = UpdateNoticeDeRestitutionResponses[keyof UpdateNoticeDeRestitutionResponses];
 
-export type ListNonPresentedPlansData = {
+export type ListNoticesDeRestitutionToRestituerData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/docs/v1/presentation-plans';
+    url: '/api/docs/v1/notices-de-restitution';
 };
 
-export type ListNonPresentedPlansResponses = {
-    200: ListedNonPresentedPlansDto;
+export type ListNoticesDeRestitutionToRestituerResponses = {
+    200: ListedNoticesDeRestitutionToRestituerDto;
 };
 
-export type ListNonPresentedPlansResponse = ListNonPresentedPlansResponses[keyof ListNonPresentedPlansResponses];
+export type ListNoticesDeRestitutionToRestituerResponse = ListNoticesDeRestitutionToRestituerResponses[keyof ListNoticesDeRestitutionToRestituerResponses];
 
-export type CreateJusticePresentationPlanData = {
-    body: CreateOrUpdateJusticePresentationPlanDto;
+export type CreateNoticeDeRestitutionData = {
+    body: CreateOrUpdateNoticeDeRestitutionDto;
     path?: never;
     query?: never;
-    url: '/api/docs/v1/presentation-plans';
+    url: '/api/docs/v1/notices-de-restitution';
 };
 
-export type CreateJusticePresentationPlanResponses = {
-    201: CreatedJusticePresentationPlanDto;
+export type CreateNoticeDeRestitutionResponses = {
+    201: CreatedNoticeDeRestitutionDto;
 };
 
-export type CreateJusticePresentationPlanResponse = CreateJusticePresentationPlanResponses[keyof CreateJusticePresentationPlanResponses];
+export type CreateNoticeDeRestitutionResponse = CreateNoticeDeRestitutionResponses[keyof CreateNoticeDeRestitutionResponses];
 
-export type DetailsJusticePresentationPlanPdfDocumentData = {
+export type DetailsNoticeDeRestitutionPdfDocumentData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/url';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/url';
 };
 
-export type DetailsJusticePresentationPlanPdfDocumentResponses = {
-    200: DetailedPresentationPlanPdfDocumentDto;
+export type DetailsNoticeDeRestitutionPdfDocumentResponses = {
+    200: DetailedNoticeDeRestitutionPdfDocumentDto;
 };
 
-export type DetailsJusticePresentationPlanPdfDocumentResponse = DetailsJusticePresentationPlanPdfDocumentResponses[keyof DetailsJusticePresentationPlanPdfDocumentResponses];
+export type DetailsNoticeDeRestitutionPdfDocumentResponse = DetailsNoticeDeRestitutionPdfDocumentResponses[keyof DetailsNoticeDeRestitutionPdfDocumentResponses];
 
-export type UpdatePresentationPlanHtmlData = {
+export type UpdateNoticeDeRestitutionHtmlData = {
     body?: {
         html?: Blob | File;
     };
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/html';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/html';
 };
 
-export type UpdatePresentationPlanHtmlResponses = {
+export type UpdateNoticeDeRestitutionHtmlResponses = {
     204: void;
 };
 
-export type UpdatePresentationPlanHtmlResponse = UpdatePresentationPlanHtmlResponses[keyof UpdatePresentationPlanHtmlResponses];
+export type UpdateNoticeDeRestitutionHtmlResponse = UpdateNoticeDeRestitutionHtmlResponses[keyof UpdateNoticeDeRestitutionHtmlResponses];
 
-export type ResetPresentationPlanDocumentData = {
+export type ResetNoticeDeRestitutionDocumentData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/document';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/document';
 };
 
-export type ResetPresentationPlanDocumentResponses = {
+export type ResetNoticeDeRestitutionDocumentResponses = {
     204: void;
 };
 
-export type ResetPresentationPlanDocumentResponse = ResetPresentationPlanDocumentResponses[keyof ResetPresentationPlanDocumentResponses];
+export type ResetNoticeDeRestitutionDocumentResponse = ResetNoticeDeRestitutionDocumentResponses[keyof ResetNoticeDeRestitutionDocumentResponses];
 
-export type UnPresentPlanData = {
+export type CancelRestitutionData = {
     body?: never;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/presentation';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/restitution';
 };
 
-export type UnPresentPlanResponses = {
+export type CancelRestitutionResponses = {
     204: void;
 };
 
-export type UnPresentPlanResponse = UnPresentPlanResponses[keyof UnPresentPlanResponses];
+export type CancelRestitutionResponse = CancelRestitutionResponses[keyof CancelRestitutionResponses];
 
-export type PresentPlanData = {
-    body: PresentPlanDto;
+export type RestituerNoticeDeRestitutionData = {
+    body: RestituerNoticeDeRestitutionDto;
     path: {
-        planId: string;
+        noticeDeRestitutionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/presentation-plans/{planId}/presentation';
+    url: '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/restitution';
 };
 
-export type PresentPlanResponses = {
+export type RestituerNoticeDeRestitutionResponses = {
     204: void;
 };
 
-export type PresentPlanResponse = PresentPlanResponses[keyof PresentPlanResponses];
+export type RestituerNoticeDeRestitutionResponse = RestituerNoticeDeRestitutionResponses[keyof RestituerNoticeDeRestitutionResponses];
 
 export type SearchMagistratsData = {
     body?: never;
@@ -9181,7 +9181,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PRESENTATION_PLAN_PRESENTED' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'REPORT_UPDATED' | 'REPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

@@ -10,7 +10,7 @@ export function docFileName(file: {
   formation: 'SIEGE' | 'PARQUET' | FormationEnum | null;
   presidentDeSeance: { firstName: string; lastName: string };
   sessionName: string | null;
-  type: 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN' | 'PROCES_VERBAL';
+  type: 'NOTICE_DE_RESTITUTION' | 'ORDRE_DU_JOUR' | 'PROCES_VERBAL';
   typeDeSaisine: TypeDeSaisineEnum;
 }): string {
   const docType = file.type === 'ORDRE_DU_JOUR' ? 'ODJ' : file.type === 'PROCES_VERBAL' ? 'PV' : 'NDR';

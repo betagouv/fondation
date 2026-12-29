@@ -85,9 +85,9 @@ afterEach(() => {
 
 describe('AppHeader', () => {
   it.each([
-    ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW,
-    generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_UPDATE, { planId: 'plan-1' }),
-    generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_EDIT, { planId: 'plan-1' }),
+    ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_NEW,
+    generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_UPDATE, { noticeDeRestitutionId: 'notice-1' }),
+    generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_EDIT, { noticeDeRestitutionId: 'notice-1' }),
   ])('highlights Restitutions on the notice page %s', (pathname) => {
     renderHeader(pathname);
 

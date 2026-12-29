@@ -24,7 +24,7 @@ model File {
   includedInHelpPagesContent          HelpPageScreenshot[]
   includedInSummariesContent          SummaryScreenshot[]
   ingestionJobFile                    IngestionJobFile[]
-  justicePresentationPdf              JusticePresentationPlan[]            @relation("justice_presentation_pdf")
+  noticeDeRestitutionPdf              NoticeDeRestitution[]                @relation("notice_de_restitution_pdf")
   ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")
   procesVerbalPdf                     ProcesVerbalVersion[]                @relation("proces_verbal_pdf_file")
 

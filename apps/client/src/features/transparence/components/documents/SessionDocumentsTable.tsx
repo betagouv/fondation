@@ -12,7 +12,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link, useLocation } from 'react-router';
 
 import { useSystemUpdateCauses } from '@/features/documents/hooks/useSystemUpdateCauses';
-import { PresentationMoment } from '@/shared/components/presentation-moment';
+import { RestitutionMoment } from '@/shared/components/restitution-moment';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { DataTable } from '@/shared/ui/data-table';
 import { compareDateOnly, formatLongDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
@@ -123,10 +123,10 @@ function DocumentStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function OrdreDuJourPresentationStatus(props: { doc: SessionDocument }) {
+function OrdreDuJourRestitutionStatus(props: { doc: SessionDocument }) {
   const { doc } = props;
-  // a presented ordre du jour shows only its "Restitué le" trace underneath
-  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'TO_PRESENT') return null;
+  // an ordre du jour restitué shows only its "Restitué le" trace underneath
+  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'TO_RESTITUER') return null;
 
   return (
     <StatusBadge severity="new">
@@ -135,13 +135,13 @@ function OrdreDuJourPresentationStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
+function OrdreDuJourRestitutionTrace(props: { doc: SessionDocument }) {
   const authorship = useAuthorship();
   const { returnPath } = useContext(SessionDocumentsTableContext);
   const { doc } = props;
-  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'PRESENTED') return null;
+  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'RESTITUE') return null;
 
-  const { by, date, endTime, planId } = doc.presentation;
+  const { by, date, endTime, noticeDeRestitutionId } = doc.restitution;
 
   return (
     // a link inside a line of text reads smaller than the text around it at the same size
@@ -149,12 +149,12 @@ function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
       <FormattedMessage
         defaultMessage="Restitué dans <notice>la notice</notice> du {moment}{who, select, self { par vous} someone { par {author}} other {}}"
         values={{
-          ...authorship(<PresentationMoment date={date} endTime={endTime} />, by),
+          ...authorship(<RestitutionMoment date={date} endTime={endTime} />, by),
           notice: (chunks) => (
             <Link
               className="text-(--text-action-high-blue-france)"
               state={{ returnPath }}
-              to={generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId })}
+              to={generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW, { noticeDeRestitutionId })}
             >
               {chunks}
             </Link>
@@ -193,7 +193,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0">{renderName?.(doc) ?? doc.name}</div>
           <DocumentStatus doc={doc} />
-          <OrdreDuJourPresentationStatus doc={doc} />
+          <OrdreDuJourRestitutionStatus doc={doc} />
           <OutdatedDocument state={states?.get(doc.id)} />
         </div>
         {/* the file name carries no time, so two documents of the same day are told apart here */}
@@ -211,7 +211,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
             />
           </Trace>
         )}
-        <OrdreDuJourPresentationTrace doc={doc} />
+        <OrdreDuJourRestitutionTrace doc={doc} />
         {doc.draftUpdate && (
           <Trace>
             {doc.draftUpdate.origin === 'SYSTEM' ? (

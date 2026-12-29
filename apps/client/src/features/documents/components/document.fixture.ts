@@ -8,10 +8,10 @@ import appelACandidaturesCss from './__fixtures__/appel-a-candidatures.css?raw';
 import appelACandidaturesMain from './__fixtures__/appel-a-candidatures.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
+import noticeDeRestitutionCss from './__fixtures__/notice-de-restitution.css?raw';
+import noticeDeRestitutionMain from './__fixtures__/notice-de-restitution.main.html?raw';
 import ordreDuJourCss from './__fixtures__/ordre-du-jour.css?raw';
 import ordreDuJourMain from './__fixtures__/ordre-du-jour.main.html?raw';
-import presentationNoticeCss from './__fixtures__/presentation-notice.css?raw';
-import presentationNoticeMain from './__fixtures__/presentation-notice.main.html?raw';
 import procesVerbalCss from './__fixtures__/proces-verbal.css?raw';
 import procesVerbalMain from './__fixtures__/proces-verbal.main.html?raw';
 
@@ -53,6 +53,6 @@ export function procesVerbalDocument(): string {
   return document({ css: procesVerbalCss, main: procesVerbalMain });
 }
 
-export function presentationNoticeDocument(): string {
-  return document({ css: presentationNoticeCss, main: presentationNoticeMain });
+export function noticeDeRestitutionDocument(): string {
+  return document({ css: noticeDeRestitutionCss, main: noticeDeRestitutionMain });
 }

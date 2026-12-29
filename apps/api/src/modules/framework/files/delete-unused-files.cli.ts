@@ -64,7 +64,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           includedInHelpPagesContent: { none: embedding },
           includedInSummariesContent: { none: embedding },
           ingestionJobFile: { none: {} },
-          justicePresentationPdf: { none: {} },
+          noticeDeRestitutionPdf: { none: {} },
           ordreDuJourPdf: { none: {} },
           procesVerbalPdf: { none: {} },
         },

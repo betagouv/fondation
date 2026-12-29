@@ -7,8 +7,8 @@ export type ReportTarget = { type: 'REPORT'; reportId: string };
 export type ActionTarget =
   | { type: 'APPEL_A_CANDIDATURES'; appelId: string }
   | { type: 'NOMINATION_FILE'; nominationFileId: string; sessionId: string }
+  | { type: 'NOTICE_DE_RESTITUTION'; documentId: string }
   | { type: 'OBSERVATION'; nominationFileId: string; observationId: string; sessionId: string }
-  | { type: 'PRESENTATION_PLAN'; documentId: string }
   | (ReportTarget & { nominationFileId: string; sessionId: string })
   | { type: 'SESSION'; sessionId: string }
   | { type: 'USER'; userId: string }
@@ -37,7 +37,7 @@ export function targetIdOf(target: ActionTarget): string {
       return target.userId;
     case 'ORDRE_DU_JOUR':
     case 'PROCES_VERBAL':
-    case 'PRESENTATION_PLAN':
+    case 'NOTICE_DE_RESTITUTION':
       return target.documentId;
     case 'NOMINATION_FILE':
       return target.nominationFileId;
@@ -89,8 +89,8 @@ export type FoundOwners = {
 };
 
 const GONE_DOCUMENTS = {
+  NOTICE_DE_RESTITUTION: 'Notice de restitution supprimée',
   ORDRE_DU_JOUR: 'Ordre du jour supprimé',
-  PRESENTATION_PLAN: 'Notice de restitution supprimée',
   PROCES_VERBAL: 'Procès-verbal supprimé',
 } as const;
 
@@ -132,10 +132,10 @@ export function describeTarget(
         page: document && session.page ? target : null,
       };
     }
-    case 'PRESENTATION_PLAN':
+    case 'NOTICE_DE_RESTITUTION':
       return document
         ? { label: document, page: target }
-        : { label: GONE_DOCUMENTS.PRESENTATION_PLAN, page: null };
+        : { label: GONE_DOCUMENTS.NOTICE_DE_RESTITUTION, page: null };
   }
 }
 

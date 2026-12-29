@@ -3,7 +3,7 @@ import type { LolfiArchiveContent } from 'lolfi';
 import type {
   CreateProcesVerbalDto,
   CreateOrUpdateOrdreDuJourDto,
-  CreateOrUpdateJusticePresentationPlanDto,
+  CreateOrUpdateNoticeDeRestitutionDto,
 } from '../generated/api/types.ts';
 import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
@@ -137,15 +137,15 @@ export async function makeDocsFixture({
     {
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateJusticePresentationPlanDto, 'ordresDuJour'>> & {
-      status?: DocStatus | 'PRESENTED';
+    }: Partial<Omit<CreateOrUpdateNoticeDeRestitutionDto, 'ordresDuJour'>> & {
+      status?: DocStatus | 'RESTITUEE';
     } = {},
   ): Promise<{ id: string }> {
     // the notice refuses a formation whose only present membre presides it
     presentMembre ??= registerUser('MEMBRE_DU_PARQUET');
     await presentMembre;
 
-    const { data } = await agent.docs.createJusticePresentationPlan({
+    const { data } = await agent.docs.createNoticeDeRestitution({
       body: {
         absentMembres: [],
         date: MEETING_DATE,
@@ -159,15 +159,15 @@ export async function makeDocsFixture({
       },
       throwOnError: true,
     });
-    const path = { planId: data.id };
+    const path = { noticeDeRestitutionId: data.id };
 
     if (status !== 'DRAFT') {
       // the notice holds no text until it is read, and the pdf has none without it
-      await agent.docs.generatePresentationPlanHtml({ path, throwOnError: true });
-      await agent.docs.validatePresentationPlan({ path, throwOnError: true });
+      await agent.docs.generateNoticeDeRestitutionHtml({ path, throwOnError: true });
+      await agent.docs.validateNoticeDeRestitution({ path, throwOnError: true });
     }
-    if (status === 'PRESENTED') {
-      await agent.docs.presentPlan({
+    if (status === 'RESTITUEE') {
+      await agent.docs.restituerNoticeDeRestitution({
         body: { endTime: { hours: 11, minutes: 0, seconds: 0 } },
         path,
         throwOnError: true,

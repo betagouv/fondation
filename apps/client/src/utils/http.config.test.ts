@@ -108,11 +108,11 @@ describe('LONG_RUNNING_ROUTES', () => {
   it.each([
     ['/api/docs/v1/ordres-du-jour/abc.pdf', true],
     ['https://api.dev/api/docs/v1/sessions/s1/proces-verbaux/o1', true],
-    ['/api/docs/v1/presentation-plans/p1/url', true],
+    ['/api/docs/v1/notices-de-restitution/p1/url', true],
     ['/api/docs/v1/sessions/s1/ordres-du-jour/a1/blocks', false],
     ['/api/docs/v1/sessions/s1/new-proces-verbaux/ordres-du-jour', false],
     ['/api/docs/v1/ordres-du-jour/a1', false],
-    ['/api/docs/v1/presentation-plans/p1/html', false],
+    ['/api/docs/v1/notices-de-restitution/p1/html', false],
     ['/api/sessions/v2/s1/files.xlsx', true],
     ['/api/sessions/v2/s1/files/missing-evaluations.xlsx', true],
     ['/api/sessions/v2/s1/files', false],

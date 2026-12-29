@@ -592,49 +592,52 @@ test.describe('OrdreDuJour', () => {
     });
   });
 
-  test('should tell a validated ordre du jour presented once the notice holding it is', async ({
+  test('should tell a validated ordre du jour restitué once the notice holding it is', async ({
     agent,
     docs,
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    const { id: planId } = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
+    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
-    const beforePresentation = await listedOrdreDuJour(agent, ordreDuJour);
-    expect(beforePresentation?.presentation).toEqual({ status: 'TO_PRESENT' });
+    const beforeRestitution = await listedOrdreDuJour(agent, ordreDuJour);
+    expect(beforeRestitution?.restitution).toEqual({ status: 'TO_RESTITUER' });
 
-    await agent.docs.presentPlan({ body: { endTime: { hours: 10, minutes: 15, seconds: 0 } }, path: { planId } });
+    await agent.docs.restituerNoticeDeRestitution({
+      body: { endTime: { hours: 10, minutes: 15, seconds: 0 } },
+      path: { noticeDeRestitutionId },
+    });
 
-    expect((await listedOrdreDuJour(agent, ordreDuJour))?.presentation).toEqual({
-      // the agent who validated the ordre du jour is the one presenting its notice
-      by: beforePresentation?.validatedBy,
+    expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({
+      // the agent who validated the ordre du jour is the one who marks its notice as restituée
+      by: beforeRestitution?.validatedBy,
       date: MEETING_DATE,
       endTime: { hours: 10, minutes: 15, seconds: 0 },
-      planId,
-      status: 'PRESENTED',
+      noticeDeRestitutionId,
+      status: 'RESTITUE',
     });
   });
 
-  test('should bring an ordre du jour back to present once its notice presentation is cancelled', async ({
+  test('should bring an ordre du jour back to the ones to restituer once the restitution of its notice is cancelled', async ({
     agent,
     docs,
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    const { id: planId } = await docs.notice([ordreDuJour], { status: 'PRESENTED' });
+    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
 
-    await agent.docs.unPresentPlan({ path: { planId } });
+    await agent.docs.cancelRestitution({ path: { noticeDeRestitutionId } });
 
-    expect((await listedOrdreDuJour(agent, ordreDuJour))?.presentation).toEqual({ status: 'TO_PRESENT' });
+    expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({ status: 'TO_RESTITUER' });
   });
 
-  test('should keep the presentation of a validated ordre du jour once a draft is opened on it', async ({
+  test('should keep the restitution of a validated ordre du jour once a draft is opened on it', async ({
     agent,
     docs,
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    await docs.notice([ordreDuJour], { status: 'PRESENTED' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {
@@ -647,7 +650,7 @@ test.describe('OrdreDuJour', () => {
 
     expect(await listedOrdreDuJour(agent, ordreDuJour)).toMatchObject({
       draftChangesBy: 'PERSON',
-      presentation: { date: MEETING_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 }, status: 'PRESENTED' },
+      restitution: { date: MEETING_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 }, status: 'RESTITUE' },
     });
   });
 

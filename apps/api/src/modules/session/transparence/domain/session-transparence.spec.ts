@@ -87,7 +87,7 @@ describe('SessionTransparence', () => {
     ]);
   });
 
-  it('should throw when trying to affect on files already presented', () => {
+  it('should throw when trying to affect on files already restitués', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -394,7 +394,7 @@ describe('SessionTransparence', () => {
     ]);
   });
 
-  it('should throw when defining a priority on a file already presented', () => {
+  it('should throw when defining a priority on a file already restitué', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -724,7 +724,7 @@ describe('SessionTransparence', () => {
     ).toThrow(new UnknownNominationFiles([1]));
   });
 
-  it('should throw when updating observers on files already presented', () => {
+  it('should throw when updating observers on files already restitués', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -1265,7 +1265,7 @@ describe('SessionTransparence', () => {
     ]);
   });
 
-  it('should throw when adding an attachment on a file already presented', () => {
+  it('should throw when adding an attachment on a file already restitué', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -1290,7 +1290,7 @@ describe('SessionTransparence', () => {
     ).toThrow(CantUpdateNominationFiles);
   });
 
-  it('should throw when removing an attachment on a file already presented', () => {
+  it('should throw when removing an attachment on a file already restitué', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -1314,7 +1314,7 @@ describe('SessionTransparence', () => {
     ).toThrow(CantUpdateNominationFiles);
   });
 
-  it('should throw when renaming an attachment on a file already presented', () => {
+  it('should throw when renaming an attachment on a file already restitué', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',

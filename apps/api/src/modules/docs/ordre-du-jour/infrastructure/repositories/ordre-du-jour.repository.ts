@@ -298,8 +298,11 @@ export class OrdreDuJourRepository {
   private async persistOrdreDuJourDeleted(message: OrdreDuJourDeleted) {
     const found = await this.db.tx.ordreDuJour.findUnique({
       select: {
-        justicePresentationPlans: {
-          select: { plan: { select: { pdf: { select: { id: true, path: true } } } }, planId: true },
+        noticesDeRestitution: {
+          select: {
+            noticeDeRestitution: { select: { pdf: { select: { id: true, path: true } } } },
+            noticeDeRestitutionId: true,
+          },
         },
         procesVerbal: {
           select: {
@@ -321,16 +324,20 @@ export class OrdreDuJourRepository {
 
     if (found.procesVerbalId) await this.db.tx.procesVerbal.delete({ where: { id: found.procesVerbalId } });
     // every notice the ordre du jour belongs to goes with it, the other ordres du jour it held included
-    const planIds = found.justicePresentationPlans.map(({ planId }) => planId);
-    await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({ where: { planId: { in: planIds } } });
-    await this.db.tx.justicePresentationPlan.deleteMany({ where: { id: { in: planIds } } });
+    const noticeDeRestitutionIds = found.noticesDeRestitution.map(
+      ({ noticeDeRestitutionId }) => noticeDeRestitutionId,
+    );
+    await this.db.tx.noticeDeRestitutionToOrdreDuJour.deleteMany({
+      where: { noticeDeRestitutionId: { in: noticeDeRestitutionIds } },
+    });
+    await this.db.tx.noticeDeRestitution.deleteMany({ where: { id: { in: noticeDeRestitutionIds } } });
 
     await this.db.tx.ordreDuJour.delete({ where: { id: message.ordreDuJourId } });
 
     const pdfs = [
       ...found.versions,
       ...(found.procesVerbal?.versions ?? []),
-      ...found.justicePresentationPlans.map(({ plan }) => plan),
+      ...found.noticesDeRestitution.map(({ noticeDeRestitution }) => noticeDeRestitution),
     ].flatMap(({ pdf }) => (pdf ? [pdf] : []));
 
     if (pdfs.length > 0) this.files.delete(pdfs);
