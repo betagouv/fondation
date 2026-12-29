@@ -132,7 +132,7 @@ src/pages/
 ├─ documents/
 │  ├─ ordre-du-jour/
 │  ├─ proces-verbal/
-│  └─ presentations/
+│  └─ notices-de-restitution/
 ├─ error/
 ├─ feedback/
 ├─ help/
@@ -151,11 +151,11 @@ src/pages/
 affaire du **routeur**, pas de la feature.
 
 `pages/documents/` regroupe les pages des documents produits par le SG autour d'une session
-(`ordre-du-jour`, `proces-verbal`, `presentations`). Ici, l'imbrication est légitime : `pages/`
+(`ordre-du-jour`, `proces-verbal`, `notices-de-restitution`). Ici, l'imbrication est légitime : `pages/`
 **reflète l'arbre du routeur** qui est hiérarchique (`.../session/:id/docs/...`).
 
 > [!NOTE]
-> Côté `features/`, `ordre-du-jour`, `proces-verbal` et `presentations` vivent dans
+> Côté `features/`, `ordre-du-jour`, `proces-verbal` et `notices-de-restitution` vivent dans
 > `features/documents/components/`, à côté de leurs briques communes (les sélecteurs de
 > membres).
 

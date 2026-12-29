@@ -240,14 +240,14 @@ test.describe('Action log E2E', () => {
   });
 
   // a notice gathers ordres du jour of several sessions: its lines have none
-  test('tells a notice the secretariat presented', async ({ admin, agent, docs, expect }) => {
+  test('tells a notice the secretariat marked as restituée', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
     const notice = await docs.notice([await docs.ordreDuJour(session, { status: 'VALIDATED' })], {
-      status: 'PRESENTED',
+      status: 'RESTITUEE',
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { actions: ['PRESENTATION_PLAN_PRESENTED'], personIds: [agent['@user']!.id] },
+      query: { actions: ['NOTICE_DE_RESTITUTION_RESTITUEE'], personIds: [agent['@user']!.id] },
       throwOnError: true,
     });
 
@@ -255,7 +255,7 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: 'Notice de restitution du 10/02/2026',
-          page: { documentId: notice.id, type: 'PRESENTATION_PLAN' },
+          page: { documentId: notice.id, type: 'NOTICE_DE_RESTITUTION' },
         },
       }),
     );

@@ -130,9 +130,9 @@ L'accueil propose les deux pouvoirs de proposition et le logo y ramène. Le menu
 | `/secretariat-general/gds/restitutions/a-restituer`                                                             | Restitutions, onglet À restituer                                             | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/restitutions/restituees`                                                              | Restitutions, onglet Restituées                                              | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/restitutions/nouvelle-notice`                                                         | Nouvelle notice de restitution                                               | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/restitutions/:planId`                                                                 | Notice de restitution : saisie                                               | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/restitutions/:planId/validation`                                                      | Notice : aperçu et validation                                                | —      | ✓                   | ✓              |
-| `/secretariat-general/gds/restitutions/:planId/validation/edition`                                              | Notice : retouche du document                                                | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/restitutions/:noticeDeRestitutionId`                                                  | Notice de restitution : saisie                                               | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation`                                       | Notice : aperçu et validation                                                | —      | ✓                   | ✓              |
+| `/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation/edition`                               | Notice : retouche du document                                                | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/suivi-des-observations`                                                               | Suivi des observations : les onglets Siège et Parquet                        | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/suivi-des-observations/siege`                                                         | Suivi des observations : celles qui ont une suite (onglet Siège)             | —      | ✓                   | ✓              |
 | `/secretariat-general/gds/suivi-des-observations/parquet`                                                       | Suivi des observations : celles qui ont une suite (onglet Parquet)           | —      | ✓                   | ✓              |
@@ -475,22 +475,22 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et dat
 
 ### Notices de restitution
 
-| Action                                | Endpoint                                                  | Membre | Secrétariat général | Administrateur | Journal                                                  |
-| ------------------------------------- | --------------------------------------------------------- | ------ | ------------------- | -------------- | -------------------------------------------------------- |
-| Lister les notices à restituer        | `GET /docs/v1/presentation-plans`                         | —      | ✓                   | ✓              | —                                                        |
-| Lister les notices restituées         | `GET /docs/v1/presentation-plans/presented`               | —      | ✓                   | ✓              | —                                                        |
-| Lister les ordres du jour à restituer | `GET /docs/v1/presentation-plans/ordres-du-jour`          | —      | ✓                   | ✓              | —                                                        |
-| Créer une notice                      | `POST /docs/v1/presentation-plans`                        | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
-| Voir une notice                       | `GET /docs/v1/presentation-plans/:planId`                 | —      | ✓                   | ✓              | —                                                        |
-| Modifier une notice                   | `PUT /docs/v1/presentation-plans/:planId`                 | —      | ✓                   | ✓              | Modification des métadonnées d'un document de séance     |
-| Retoucher le document                 | `PATCH /docs/v1/presentation-plans/:planId/html`          | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
-| Rétablir le document                  | `DELETE /docs/v1/presentation-plans/:planId/document`     | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
-| Valider                               | `POST /docs/v1/presentation-plans/:planId/validation`     | —      | ✓                   | ✓              | Validation d'un document de séance                       |
-| Marquer comme restituée               | `PUT /docs/v1/presentation-plans/:planId/presentation`    | —      | ✓                   | ✓              | Restitution d'une notice                                 |
-| Annuler la restitution                | `DELETE /docs/v1/presentation-plans/:planId/presentation` | —      | ✓                   | ✓              | —                                                        |
-| Générer le HTML                       | `GET /docs/v1/presentation-plans/:planId.html`            | —      | ✓                   | ✓              | —                                                        |
-| Télécharger le PDF                    | `GET /docs/v1/presentation-plans/:planId/url`             | —      | ✓                   | ✓              | —                                                        |
-| Supprimer                             | `DELETE /docs/v1/presentation-plans/:planId`              | —      | ✓                   | ✓              | Suppression d'un document de séance                      |
+| Action                                | Endpoint                                                                    | Membre | Secrétariat général | Administrateur | Journal                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------- | ------ | ------------------- | -------------- | -------------------------------------------------------- |
+| Lister les notices à restituer        | `GET /docs/v1/notices-de-restitution`                                       | —      | ✓                   | ✓              | —                                                        |
+| Lister les notices restituées         | `GET /docs/v1/notices-de-restitution/restituees`                            | —      | ✓                   | ✓              | —                                                        |
+| Lister les ordres du jour à restituer | `GET /docs/v1/notices-de-restitution/ordres-du-jour`                        | —      | ✓                   | ✓              | —                                                        |
+| Créer une notice                      | `POST /docs/v1/notices-de-restitution`                                      | —      | ✓                   | ✓              | Génération initiale d'un document de séance              |
+| Voir une notice                       | `GET /docs/v1/notices-de-restitution/:noticeDeRestitutionId`                | —      | ✓                   | ✓              | —                                                        |
+| Modifier une notice                   | `PUT /docs/v1/notices-de-restitution/:noticeDeRestitutionId`                | —      | ✓                   | ✓              | Modification des métadonnées d'un document de séance     |
+| Retoucher le document                 | `PATCH /docs/v1/notices-de-restitution/:noticeDeRestitutionId/html`         | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
+| Rétablir le document                  | `DELETE /docs/v1/notices-de-restitution/:noticeDeRestitutionId/document`    | —      | ✓                   | ✓              | Dernière modification du contenu d'un document de séance |
+| Valider                               | `POST /docs/v1/notices-de-restitution/:noticeDeRestitutionId/validation`    | —      | ✓                   | ✓              | Validation d'un document de séance                       |
+| Marquer comme restituée               | `PUT /docs/v1/notices-de-restitution/:noticeDeRestitutionId/restitution`    | —      | ✓                   | ✓              | Restitution d'une notice                                 |
+| Annuler la restitution                | `DELETE /docs/v1/notices-de-restitution/:noticeDeRestitutionId/restitution` | —      | ✓                   | ✓              | —                                                        |
+| Générer le HTML                       | `GET /docs/v1/notices-de-restitution/:noticeDeRestitutionId.html`           | —      | ✓                   | ✓              | —                                                        |
+| Télécharger le PDF                    | `GET /docs/v1/notices-de-restitution/:noticeDeRestitutionId/url`            | —      | ✓                   | ✓              | —                                                        |
+| Supprimer                             | `DELETE /docs/v1/notices-de-restitution/:noticeDeRestitutionId`             | —      | ✓                   | ✓              | Suppression d'un document de séance                      |
 
 ### Centre d'aide
 

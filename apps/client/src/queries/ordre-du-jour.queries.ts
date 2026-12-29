@@ -152,7 +152,7 @@ export const useOrdreDuJourHtmlQuery = (query: { id: string | undefined }) =>
   });
 
 const htmlMutationKeys = {
-  presentationPlanHtml: ['docs', 'updatePresentationPlanHtml'] as const,
+  noticeDeRestitutionHtml: ['docs', 'updateNoticeDeRestitutionHtml'] as const,
 };
 
 export function useValidateOrdreDuJourMutation(mutation: { ordreDuJourId: string; sessionId: string }) {
@@ -172,7 +172,7 @@ export function useValidateOrdreDuJourMutation(mutation: { ordreDuJourId: string
         queryKey: ordreDuJourKeys.documentBlocks(mutation.ordreDuJourId),
       });
       await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
-      await queryClient.invalidateQueries({ queryKey: presentationPlanKeys.all() });
+      await queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.all() });
     },
   });
 }
@@ -542,33 +542,33 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
   });
 }
 
-export const presentationPlanKeys = {
-  all: () => ['justicePresentationPlan'] as const,
-  nonPresented: () => ['justicePresentationPlan', 'nonPresented'] as const,
-  planHtml: (query: { id: string | undefined | null }) =>
-    ['justicePresentationPlan', 'html', query.id ?? undefined] as const,
-  planMetadata: (query: { id: string | undefined | null }) =>
-    ['justicePresentationPlan', 'metadata', query.id ?? undefined] as const,
-  planOrdresDuJour: (query: { ignore: string | null | undefined }) =>
-    ['justicePresentationPlan', 'ordresDuJour', query.ignore || undefined] as const,
-  presented: (query: { pageIndex?: number; pageSize?: number } = {}) =>
-    ['justicePresentationPlan', 'presented', query.pageIndex, query.pageSize] as const,
+export const noticeDeRestitutionKeys = {
+  all: () => ['noticeDeRestitution'] as const,
+  html: (query: { id: string | undefined | null }) =>
+    ['noticeDeRestitution', 'html', query.id ?? undefined] as const,
+  metadata: (query: { id: string | undefined | null }) =>
+    ['noticeDeRestitution', 'metadata', query.id ?? undefined] as const,
+  ordresDuJour: (query: { ignore: string | null | undefined }) =>
+    ['noticeDeRestitution', 'ordresDuJour', query.ignore || undefined] as const,
+  restituees: (query: { pageIndex?: number; pageSize?: number } = {}) =>
+    ['noticeDeRestitution', 'restituees', query.pageIndex, query.pageSize] as const,
+  toRestituer: () => ['noticeDeRestitution', 'toRestituer'] as const,
 };
 
-export const useListPresentationPlansOrdresDuJourQuery = (
-  options: { ignorePlanId?: string | undefined | null } = {},
+export const useListNoticesDeRestitutionOrdresDuJourQuery = (
+  options: { ignoreNoticeDeRestitutionId?: string | undefined | null } = {},
 ) =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listPresentationPlanOrdresDuJour({
-        query: { ignore: options.ignorePlanId ?? undefined },
+      const { data = null } = await $api.docs.listNoticeDeRestitutionOrdresDuJour({
+        query: { ignore: options.ignoreNoticeDeRestitutionId ?? undefined },
       });
       return data;
     },
-    queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: options.ignorePlanId }),
+    queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: options.ignoreNoticeDeRestitutionId }),
   });
 
-export function useCreateJusticePresentationPlanMutation() {
+export function useCreateNoticeDeRestitutionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: {
@@ -581,21 +581,21 @@ export function useCreateJusticePresentationPlanMutation() {
       secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
-      $api.docs.createJusticePresentationPlan({
+      $api.docs.createNoticeDeRestitution({
         body: body,
       }),
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
         queryClient.invalidateQueries({
-          queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+          queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
         queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
 
-export function useUpdateJusticePresentationPlanMutation() {
+export function useUpdateNoticeDeRestitutionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: {
@@ -609,155 +609,172 @@ export function useUpdateJusticePresentationPlanMutation() {
       secretaireDeSeanceId: string;
       time: { hours: number; minutes: number };
     }) =>
-      $api.docs.updateJusticePresentationPlan({
+      $api.docs.updateNoticeDeRestitution({
         body,
-        path: { planId: body.id },
+        path: { noticeDeRestitutionId: body.id },
       }),
     onSettled: (_data, _error, { id }) =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() }),
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planMetadata({ id }) }),
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planHtml({ id }) }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.metadata({ id }) }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.html({ id }) }),
         queryClient.invalidateQueries({
-          queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+          queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
         queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
 
-export const useJusticePresentationPlanMetadataQuery = (options: {
-  presentationPlanId: string | undefined | null;
+export const useNoticeDeRestitutionMetadataQuery = (options: {
+  noticeDeRestitutionId: string | undefined | null;
 }) =>
   useQuery({
-    enabled: !!options.presentationPlanId,
+    enabled: !!options.noticeDeRestitutionId,
     queryFn: async () => {
-      if (!options.presentationPlanId) return null;
-      const { data = null } = await $api.docs.detailsPresentationPlanMetadata({
-        path: { planId: options.presentationPlanId },
+      if (!options.noticeDeRestitutionId) return null;
+      const { data = null } = await $api.docs.detailsNoticeDeRestitutionMetadata({
+        path: { noticeDeRestitutionId: options.noticeDeRestitutionId },
       });
 
       return data;
     },
-    queryKey: presentationPlanKeys.planMetadata({ id: options.presentationPlanId }),
+    queryKey: noticeDeRestitutionKeys.metadata({ id: options.noticeDeRestitutionId }),
   });
 
-export const useJusticePresentationPlanHtmlQuery = (options: {
-  presentationPlanId: string | undefined | null;
+export const useNoticeDeRestitutionHtmlQuery = (options: {
+  noticeDeRestitutionId: string | undefined | null;
 }) =>
   useQuery({
-    enabled: !!options.presentationPlanId,
+    enabled: !!options.noticeDeRestitutionId,
     queryFn: async () => {
-      if (!options.presentationPlanId) return null;
+      if (!options.noticeDeRestitutionId) return null;
 
-      const { data = null } = await $api.docs.generatePresentationPlanHtml({
-        path: { planId: options.presentationPlanId },
+      const { data = null } = await $api.docs.generateNoticeDeRestitutionHtml({
+        path: { noticeDeRestitutionId: options.noticeDeRestitutionId },
       });
 
       return data as string | null;
     },
-    queryKey: presentationPlanKeys.planHtml({ id: options.presentationPlanId }),
+    queryKey: noticeDeRestitutionKeys.html({ id: options.noticeDeRestitutionId }),
   });
 
-export function useUpdatePresentationPlanHtmlMutation(planId: string) {
+export function useUpdateNoticeDeRestitutionHtmlMutation(noticeDeRestitutionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ html }: { html: string }) =>
-      $api.docs.updatePresentationPlanHtml({
+      $api.docs.updateNoticeDeRestitutionHtml({
         body: { html: new Blob([html], { type: 'text/html' }) },
-        path: { planId },
+        path: { noticeDeRestitutionId },
       }),
-    mutationKey: htmlMutationKeys.presentationPlanHtml,
+    mutationKey: htmlMutationKeys.noticeDeRestitutionHtml,
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() });
+      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() });
       queryClient.invalidateQueries({
-        queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+        queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
       });
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planHtml({ id: planId }) });
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planMetadata({ id: planId }) });
+      queryClient.invalidateQueries({
+        queryKey: noticeDeRestitutionKeys.html({ id: noticeDeRestitutionId }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: noticeDeRestitutionKeys.metadata({ id: noticeDeRestitutionId }),
+      });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
 
-export function useValidatePresentationPlanMutation(mutation: { planId: string }) {
+export function useValidateNoticeDeRestitutionMutation(mutation: { noticeDeRestitutionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
-      withValidationError(() => $api.docs.validatePresentationPlan({ path: { planId: mutation.planId } })),
+      withValidationError(() =>
+        $api.docs.validateNoticeDeRestitution({
+          path: { noticeDeRestitutionId: mutation.noticeDeRestitutionId },
+        }),
+      ),
 
     // validating takes the notice's ordres du jour away from the other drafts, and a refused one has changed meanwhile
     onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: presentationPlanKeys.all() });
+      await queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.all() });
       await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
 
-export function useResetPresentationPlanDocumentMutation(planId: string) {
+export function useResetNoticeDeRestitutionDocumentMutation(noticeDeRestitutionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => $api.docs.resetPresentationPlanDocument({ path: { planId } }),
+    mutationFn: () => $api.docs.resetNoticeDeRestitutionDocument({ path: { noticeDeRestitutionId } }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() });
+      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() });
       queryClient.invalidateQueries({
-        queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+        queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
       });
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planHtml({ id: planId }) });
-      queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planMetadata({ id: planId }) });
+      queryClient.invalidateQueries({
+        queryKey: noticeDeRestitutionKeys.html({ id: noticeDeRestitutionId }),
+      });
+      queryClient.invalidateQueries({
+        queryKey: noticeDeRestitutionKeys.metadata({ id: noticeDeRestitutionId }),
+      });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
 
-export function useDeleteJusticePresentationPlanMutation() {
+export function useDeleteNoticeDeRestitutionMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (mutation: { presentationPlanId: string }) =>
-      $api.docs.deleteJusticePresentationPlan({ path: { planId: mutation.presentationPlanId } }),
+    mutationFn: (mutation: { noticeDeRestitutionId: string }) =>
+      $api.docs.deleteNoticeDeRestitution({
+        path: { noticeDeRestitutionId: mutation.noticeDeRestitutionId },
+      }),
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
         queryClient.invalidateQueries({
-          queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+          queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
         queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
 
-export type PresentedPlansResult = {
-  failure: { error: unknown; planId: string } | null;
-  presentedIds: string[];
+export type RestitutionsResult = {
+  failure: { error: unknown; noticeDeRestitutionId: string } | null;
+  restitueeIds: string[];
 };
 
-export function usePresentPlansMutation() {
+export function useRestituerNoticesDeRestitutionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (mutation: {
       endTime: { hours: number; minutes: number };
-      planIds: readonly string[];
-    }): Promise<PresentedPlansResult> => {
-      const presentedIds: string[] = [];
+      noticeDeRestitutionIds: readonly string[];
+    }): Promise<RestitutionsResult> => {
+      const restitueeIds: string[] = [];
 
-      for (const planId of mutation.planIds) {
+      for (const noticeDeRestitutionId of mutation.noticeDeRestitutionIds) {
         try {
-          await $api.docs.presentPlan({ body: { endTime: mutation.endTime }, path: { planId } });
-          presentedIds.push(planId);
+          await $api.docs.restituerNoticeDeRestitution({
+            body: { endTime: mutation.endTime },
+            path: { noticeDeRestitutionId },
+          });
+          restitueeIds.push(noticeDeRestitutionId);
         } catch (error: unknown) {
-          return { failure: { error, planId }, presentedIds };
+          return { failure: { error, noticeDeRestitutionId }, restitueeIds };
         }
       }
 
-      return { failure: null, presentedIds };
+      return { failure: null, restitueeIds };
     },
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.presented() }),
-        queryClient.invalidateQueries({ queryKey: presentationPlanKeys.nonPresented() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.restituees() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
         queryClient.invalidateQueries({
-          queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
+          queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
         // the mutation knows the notices, not the sessions of their ordres du jour
         queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.allSessionDocs() }),
@@ -766,33 +783,35 @@ export function usePresentPlansMutation() {
   });
 }
 
-export const useListNonPresentedPlansQuery = () =>
+export const useListNoticesDeRestitutionToRestituerQuery = () =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listNonPresentedPlans();
+      const { data = null } = await $api.docs.listNoticesDeRestitutionToRestituer();
       return data;
     },
-    queryKey: presentationPlanKeys.nonPresented(),
+    queryKey: noticeDeRestitutionKeys.toRestituer(),
   });
 
-export const useListPresentedPlansQuery = (query: Partial<{ pageIndex: number; pageSize: number }> = {}) =>
+export const useListNoticesDeRestitutionRestitueesQuery = (
+  query: Partial<{ pageIndex: number; pageSize: number }> = {},
+) =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listPresentedPlans({
+      const { data = null } = await $api.docs.listNoticesDeRestitutionRestituees({
         query: { limit: query.pageSize, page: (query.pageIndex ?? 0) + 1 },
       });
 
       return data;
     },
-    queryKey: presentationPlanKeys.presented(query),
+    queryKey: noticeDeRestitutionKeys.restituees(query),
   });
 
-export function useOpenJusticePresentationPlanPdfDocumentMutation() {
+export function useOpenNoticeDeRestitutionPdfDocumentMutation() {
   const tab = useTab();
   return useMutation({
-    mutationFn: async (mutation: { planId: string }) => {
-      const { data } = await $api.docs.detailsJusticePresentationPlanPdfDocument({
-        path: { planId: mutation.planId },
+    mutationFn: async (mutation: { noticeDeRestitutionId: string }) => {
+      const { data } = await $api.docs.detailsNoticeDeRestitutionPdfDocument({
+        path: { noticeDeRestitutionId: mutation.noticeDeRestitutionId },
       });
 
       if (!data) return;

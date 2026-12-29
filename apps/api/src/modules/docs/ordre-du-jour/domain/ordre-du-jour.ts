@@ -308,10 +308,10 @@ export class OrdreDuJour {
     const outsideSession = diff.added.filter((id) => !command.sessionNominationFileIds.has(id));
     if (outsideSession.length > 0) throw new OrdreDuJourFilesOutsideSession(outsideSession);
 
-    const alreadyPresented = diff.added.filter((nominationFileId) =>
+    const alreadyRestitues = diff.added.filter((nominationFileId) =>
       command.actedNominationFileIds.has(nominationFileId),
     );
-    if (alreadyPresented.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyPresented);
+    if (alreadyRestitues.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyRestitues);
 
     this.openDraft();
     this.#messages.push(
@@ -442,10 +442,10 @@ export class OrdreDuJour {
 
     if (props.nominationFiles.length === 0) throw new EmptyOrdreDuJour();
 
-    const alreadyPresented = props.nominationFiles.flatMap(({ id }) =>
+    const alreadyRestitues = props.nominationFiles.flatMap(({ id }) =>
       props.actedNominationFileIds.has(id) ? [id] : [],
     );
-    if (alreadyPresented.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyPresented);
+    if (alreadyRestitues.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyRestitues);
 
     const ordreDuJour = OrdreDuJour.from({
       id: makeId('OrdreDuJourId'),

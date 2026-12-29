@@ -10,7 +10,7 @@ import type { FoundOrdresDuJourDto } from '@api/types';
 
 import { ProcesVerbalForm } from './ProcesVerbalForm';
 
-type PresentationPlan = FoundOrdresDuJourDto['items'][number]['presentationPlan'];
+type NoticeDeRestitution = FoundOrdresDuJourDto['items'][number]['noticeDeRestitution'];
 
 const mocks = vi.hoisted(() => ({
   ordresDuJour: { data: undefined as FoundOrdresDuJourDto | undefined, isFetchedAfterMount: false },
@@ -28,17 +28,17 @@ vi.mock('@/features/documents/components/JusticeContactSelector', () => ({
   JusticeContactSelector: () => null,
 }));
 
-function ordreDuJourList(presentationPlan: PresentationPlan): FoundOrdresDuJourDto {
+function ordreDuJourList(noticeDeRestitution: NoticeDeRestitution): FoundOrdresDuJourDto {
   return {
     items: [
       {
         createdAt: '2026-03-01T09:00:00.000Z',
         createdBy: null,
         date: { day: 1, month: 3, year: 2026 },
-        draftPresentationPlans: [],
+        draftNoticesDeRestitution: [],
         formation: 'PARQUET',
         id: 'ordreDuJour-1',
-        presentationPlan,
+        noticeDeRestitution,
         presidentDeSeance: { firstName: 'Anne', id: 'presidentDeSeance-1', lastName: 'Martin' },
         procesVerbalId: null,
         session: {
@@ -113,7 +113,7 @@ describe('ProcesVerbalForm', () => {
         date: { day: 13, month: 3, year: 2026 },
         endTime: { hours: 12, minutes: 15, seconds: 0 },
         hasRenunciation: true,
-        id: 'plan-1',
+        id: 'notice-1',
         justiceContactId: 'contact-1',
         secretaireDeSeanceId: 'secretaireDeSeance-1',
         startTime: { hours: 10, minutes: 30, seconds: 0 },

@@ -9,7 +9,7 @@ import { TransparenceService } from '../../../../session/transparence/infrastruc
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { FINAL_DOC_NOMINATION_FILE_OUTCOMES } from '../../domain/doc-nomination-file-outcome';
 
-/** the business closes a proposition with its presented notice, not with the procès-verbal, see ReportedNominationFilesFinder */
+/** the business closes a proposition with its notice restituée, not with the procès-verbal, see ReportedNominationFilesFinder */
 @Injectable()
 export class ActedNominationFilesFinder {
   constructor(
@@ -22,25 +22,25 @@ export class ActedNominationFilesFinder {
   async find(query: { fileIds: Set<string> }): Promise<Set<string>> {
     assertPgParams(query.fileIds);
 
-    const files = await this.db.tx.justicePresentationPlanNominationFile.findMany({
+    const files = await this.db.tx.noticeDeRestitutionNominationFile.findMany({
       where: {
         nominationFileId: { in: [...query.fileIds] },
+        noticeDeRestitution: { hasRestitution: true },
         outcome: { in: [...FINAL_DOC_NOMINATION_FILE_OUTCOMES] },
-        plan: { isPresented: true },
       },
-      select: { nominationFileId: true } satisfies Prisma.JusticePresentationPlanNominationFileSelect,
+      select: { nominationFileId: true } satisfies Prisma.NoticeDeRestitutionNominationFileSelect,
       distinct: ['nominationFileId'],
     });
 
-    const presentedIds = new Set(
+    const restitueeIds = new Set(
       files.flatMap(({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : [])),
     );
-    if (presentedIds.size === 0) return presentedIds;
+    if (restitueeIds.size === 0) return restitueeIds;
 
-    // a file presented once may since have been given a non final outcome again
+    // a file restitué once may since have been given a non final outcome again
     const outcomes = await this.sessions.internalFindNominationFileOutcomes({
-      nominationFileIds: presentedIds,
+      nominationFileIds: restitueeIds,
     });
-    return new Set([...presentedIds].filter((id) => NominationFileOutcome.isFinal(outcomes.get(id) ?? null)));
+    return new Set([...restitueeIds].filter((id) => NominationFileOutcome.isFinal(outcomes.get(id) ?? null)));
   }
 }

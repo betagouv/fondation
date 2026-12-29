@@ -36,25 +36,25 @@ function deletionConsequences(query: {
     });
   }
 
-  for (const plan of doc.presentationPlans) {
+  for (const noticeDeRestitution of doc.noticesDeRestitution) {
     consequences.push({
-      key: `presentation-plan-${plan.id}`,
+      key: `notice-de-restitution-${noticeDeRestitution.id}`,
       message: (
         <FormattedMessage
-          defaultMessage="La notice {name}, {status, select, PRESENTED {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
+          defaultMessage="La notice {name}, {status, select, RESTITUEE {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
           values={{
             name: (
               <FormattedMessage
                 defaultMessage="NDR {date}, {time, time, short} - {initials}"
                 values={{
-                  date: formatDateOnly(plan.date),
-                  initials: toInitials(plan.presidentDeSeance),
-                  time: timeOnlyToDate(plan.time),
+                  date: formatDateOnly(noticeDeRestitution.date),
+                  initials: toInitials(noticeDeRestitution.presidentDeSeance),
+                  time: timeOnlyToDate(noticeDeRestitution.time),
                 }}
               />
             ),
-            others: plan.otherOrdresDuJourCount,
-            status: plan.isPresented ? 'PRESENTED' : plan.status,
+            others: noticeDeRestitution.otherOrdresDuJourCount,
+            status: noticeDeRestitution.hasRestitution ? 'RESTITUEE' : noticeDeRestitution.status,
           }}
         />
       ),

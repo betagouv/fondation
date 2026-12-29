@@ -64,6 +64,15 @@ export const ROUTE_PATHS = {
       FOLLOWED_UP_OBSERVATIONS_PARQUET: '/secretariat-general/gds/suivi-des-observations/parquet',
       FOLLOWED_UP_OBSERVATIONS_SIEGE: '/secretariat-general/gds/suivi-des-observations/siege',
       MANAGE_SESSION: '/secretariat-general/gds/sessions',
+      NOTICES_DE_RESTITUTION_EDIT:
+        '/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation/edition',
+      NOTICES_DE_RESTITUTION_NEW: '/secretariat-general/gds/restitutions/nouvelle-notice',
+      NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
+      NOTICES_DE_RESTITUTION_PAST: '/secretariat-general/gds/restitutions/restituees',
+      NOTICES_DE_RESTITUTION_PREVIEW:
+        '/secretariat-general/gds/restitutions/:noticeDeRestitutionId/validation',
+      NOTICES_DE_RESTITUTION_READY: '/secretariat-general/gds/restitutions/a-restituer',
+      NOTICES_DE_RESTITUTION_UPDATE: '/secretariat-general/gds/restitutions/:noticeDeRestitutionId',
       OBSERVATION_DETAILS:
         '/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId',
       ORDRE_DU_JOUR_EDIT:
@@ -75,13 +84,6 @@ export const ROUTE_PATHS = {
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
       ORDRE_DU_JOUR_UPDATE_METADATA:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
-      PRESENTATIONS_EDIT: '/secretariat-general/gds/restitutions/:planId/validation/edition',
-      PRESENTATIONS_NEW: '/secretariat-general/gds/restitutions/nouvelle-notice',
-      PRESENTATIONS_ORDRES_DU_JOUR: '/secretariat-general/gds/restitutions/ordres-du-jour',
-      PRESENTATIONS_PAST: '/secretariat-general/gds/restitutions/restituees',
-      PRESENTATIONS_PREVIEW: '/secretariat-general/gds/restitutions/:planId/validation',
-      PRESENTATIONS_READY: '/secretariat-general/gds/restitutions/a-restituer',
-      PRESENTATIONS_UPDATE: '/secretariat-general/gds/restitutions/:planId',
       PROCES_VERBAL_EDIT:
         '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId/validation/edition',
       PROCES_VERBAL_NEW: '/secretariat-general/gds/session/:sessionId/docs/pv',

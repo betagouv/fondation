@@ -99,22 +99,22 @@ model DossierDeNomination {
   detectedTargetedFunctionId String? @map("detected_targeted_function_id")
   detectedTargetedPositionId Int?    @map("detected_targeted_position_id")
 
-  reports                    Report[]
-  rapporteurIds              NominationFileToRapporteur[]
-  session                    Session                                 @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  commentAccess              CommentAccess[]                         @ignore
-  commentVersions            NominationFileCommentVersion[]
-  observations               Observation[]
-  auditionVersions           NominationFileAuditionVersion[]
-  publishedAuditions         PublishedNominationFileAudition[]
-  membreMemos                MembreMemo[]
-  membresDeportes            MembreDeporte[]
-  membreDeporteChanges       MembreDeporteChange[]
-  summary                    Summary?
-  attachments                NominationFileAttachment[]
-  ordreDuJourInclusions      OrdreDuJourNominationFile[]
-  presentationPlanInclusions JusticePresentationPlanNominationFile[]
-  procesVerbalInclusions     ProcesVerbalNominationFile[]
+  reports                       Report[]
+  rapporteurIds                 NominationFileToRapporteur[]
+  session                       Session                             @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  commentAccess                 CommentAccess[]                     @ignore
+  commentVersions               NominationFileCommentVersion[]
+  observations                  Observation[]
+  auditionVersions              NominationFileAuditionVersion[]
+  publishedAuditions            PublishedNominationFileAudition[]
+  membreMemos                   MembreMemo[]
+  membresDeportes               MembreDeporte[]
+  membreDeporteChanges          MembreDeporteChange[]
+  summary                       Summary?
+  attachments                   NominationFileAttachment[]
+  ordreDuJourInclusions         OrdreDuJourNominationFile[]
+  noticeDeRestitutionInclusions NoticeDeRestitutionNominationFile[]
+  procesVerbalInclusions        ProcesVerbalNominationFile[]
 
   detectedMagistrat        Magistrat?   @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   detectedJuridiction      Juridiction? @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)

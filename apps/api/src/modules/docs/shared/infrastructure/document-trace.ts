@@ -68,21 +68,21 @@ export function traceOf(
 }
 
 /** a restitution is dated by its notice and its ending time rather than by the click, which may come later */
-export const presentationTraceSchema = z.object({
+export const restitutionTraceSchema = z.object({
   by: writerSchema,
   date: dateOnlyJsonSchema,
-  /** null on the notices presented without an ending time */
+  /** null on the notices restituées without an ending time */
   endTime: timeOnlySchema.nullable(),
 });
 
-export function presentationTraceOf(plan: {
+export function restitutionTraceOf(noticeDeRestitution: {
   date: Date;
   endTime: Date | null;
-  presenter: Person;
-}): z.infer<typeof presentationTraceSchema> {
+  restitutionAuthor: Person;
+}): z.infer<typeof restitutionTraceSchema> {
   return {
-    by: writerOf(plan.presenter),
-    date: DateOnly.fromUtcDate(plan.date).toJson(),
-    endTime: plan.endTime ? dateToTimeOnly(plan.endTime) : null,
+    by: writerOf(noticeDeRestitution.restitutionAuthor),
+    date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
+    endTime: noticeDeRestitution.endTime ? dateToTimeOnly(noticeDeRestitution.endTime) : null,
   };
 }

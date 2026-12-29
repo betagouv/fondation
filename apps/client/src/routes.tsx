@@ -586,78 +586,82 @@ export const routes: RouteObject[] = [
                 children: [
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabOrdresDuJour').then(
-                        ({ PresentationsTabOrdresDuJour }) => ({ Component: PresentationsTabOrdresDuJour }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabOrdresDuJour').then(
+                        ({ NoticesDeRestitutionTabOrdresDuJour }) => ({
+                          Component: NoticesDeRestitutionTabOrdresDuJour,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR,
                   },
                   {
-                    loader: () => redirect(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST),
+                    loader: () => redirect(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST),
                     path: '/secretariat-general/restitutions/passees',
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabPast').then(
-                        ({ PresentationsTabPast }) => ({ Component: PresentationsTabPast }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabPast').then(
+                        ({ NoticesDeRestitutionTabPast }) => ({ Component: NoticesDeRestitutionTabPast }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabReady').then(
-                        ({ PresentationsTabReady }) => ({ Component: PresentationsTabReady }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabReady').then(
+                        ({ NoticesDeRestitutionTabReady }) => ({ Component: NoticesDeRestitutionTabReady }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationsTabsPage').then(
-                    ({ PresentationsTabsPage }) => ({
-                      Component: PresentationsTabsPage,
+                  import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabsPage').then(
+                    ({ NoticesDeRestitutionTabsPage }) => ({
+                      Component: NoticesDeRestitutionTabsPage,
                     }),
                   ),
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationUpsertPage').then(
-                    ({ PresentationUpsertPage }) => ({ Component: PresentationUpsertPage }),
+                  import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionUpsertPage').then(
+                    ({ NoticeDeRestitutionUpsertPage }) => ({ Component: NoticeDeRestitutionUpsertPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW,
+                path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_NEW,
               },
               {
                 children: [
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationUpsertPage').then(
-                        ({ PresentationUpsertPage }) => ({ Component: PresentationUpsertPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionUpsertPage').then(
+                        ({ NoticeDeRestitutionUpsertPage }) => ({ Component: NoticeDeRestitutionUpsertPage }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_UPDATE,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_UPDATE,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsPreviewPage').then(
-                        ({ PresentationPreviewPage }) => ({ Component: PresentationPreviewPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionPreviewPage').then(
+                        ({ NoticeDeRestitutionPreviewPage }) => ({
+                          Component: NoticeDeRestitutionPreviewPage,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationEditPage').then(
-                        ({ PresentationEditPage }) => ({ Component: PresentationEditPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionEditPage').then(
+                        ({ NoticeDeRestitutionEditPage }) => ({ Component: NoticeDeRestitutionEditPage }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_EDIT,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_EDIT,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationPlanLayout').then(
-                    ({ PresentationPlanLayout }) => ({ Component: PresentationPlanLayout }),
+                  import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionLayout').then(
+                    ({ NoticeDeRestitutionLayout }) => ({ Component: NoticeDeRestitutionLayout }),
                   ),
               },
             ],
             lazy: () =>
-              import('@/pages/documents/presentations/PresentationsLayout').then(
-                ({ PresentationsLayout }) => ({
-                  Component: PresentationsLayout,
+              import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionLayout').then(
+                ({ NoticesDeRestitutionLayout }) => ({
+                  Component: NoticesDeRestitutionLayout,
                 }),
               ),
           },

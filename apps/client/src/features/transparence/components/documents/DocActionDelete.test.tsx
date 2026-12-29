@@ -33,11 +33,11 @@ const ORDRE_DU_JOUR: SessionDocument = {
   id: 'ordreDuJour-1',
   meetingDate: { day: 12, month: 3, year: 2028 },
   name: 'Ordre du jour du 12 mars 2028',
+  noticesDeRestitution: [],
   outdated: false,
-  presentation: { status: 'TO_PRESENT' },
-  presentationPlans: [],
   procesVerbalId: null,
   procesVerbalReadiness: { status: 'READY' },
+  restitution: { status: 'TO_RESTITUER' },
   status: 'VALIDATED',
   type: 'ordreDuJour',
   validatedAt: '2028-03-10T11:00:00.000Z',
@@ -59,15 +59,15 @@ const PROCES_VERBAL: ProcesVerbalDocument = {
   validatedBy: null,
 };
 
-type PresentationPlan = Extract<SessionDocument, { type: 'ordreDuJour' }>['presentationPlans'][number];
+type NoticeDeRestitution = Extract<SessionDocument, { type: 'ordreDuJour' }>['noticesDeRestitution'][number];
 
-function aPresentationPlan(
-  props: Pick<PresentationPlan, 'status'> & Partial<PresentationPlan>,
-): PresentationPlan {
+function aNoticeDeRestitution(
+  props: Pick<NoticeDeRestitution, 'status'> & Partial<NoticeDeRestitution>,
+): NoticeDeRestitution {
   return {
     date: { day: 30, month: 9, year: 2026 },
-    id: 'plan-1',
-    isPresented: false,
+    hasRestitution: false,
+    id: 'notice-1',
     otherOrdresDuJourCount: 0,
     presidentDeSeance: { firstName: 'Paul', lastName: 'Pasteur' },
     time: { hours: 8, minutes: 46, seconds: 0 },
@@ -155,7 +155,7 @@ describe('DocActionDelete', () => {
   it('should name the notice that goes away with the ordre du jour', async () => {
     await clickDelete({
       ...ORDRE_DU_JOUR,
-      presentationPlans: [aPresentationPlan({ isPresented: true, status: 'VALIDATED' })],
+      noticesDeRestitution: [aNoticeDeRestitution({ hasRestitution: true, status: 'VALIDATED' })],
     });
     await confirmationContent();
 
@@ -167,7 +167,7 @@ describe('DocActionDelete', () => {
   it('should say the other ordres du jour of the notice can go in another one', async () => {
     await clickDelete({
       ...ORDRE_DU_JOUR,
-      presentationPlans: [aPresentationPlan({ otherOrdresDuJourCount: 2, status: 'DRAFT' })],
+      noticesDeRestitution: [aNoticeDeRestitution({ otherOrdresDuJourCount: 2, status: 'DRAFT' })],
     });
     await confirmationContent();
 

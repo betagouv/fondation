@@ -38,12 +38,12 @@ function anOrdreDuJour(
     draftChangesBy: null,
     draftUpdate: null,
     name: fileName('ODJ', props.meetingDate),
+    noticesDeRestitution: [],
     outdated: false,
-    presentation: props.status === 'DRAFT' ? null : { status: 'TO_PRESENT' },
-    presentationPlans: [],
-    // an ordre du jour never validated has nothing to present yet
+    // an ordre du jour never validated has nothing to restituer yet
     procesVerbalId,
     procesVerbalReadiness: procesVerbalId ? null : { status: 'READY' },
+    restitution: props.status === 'DRAFT' ? null : { status: 'TO_RESTITUER' },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: '2026-08-21T14:30:00.000Z',
@@ -78,13 +78,13 @@ const DRAFT = {
   validatedBy: null,
 } satisfies Partial<SessionDocument>;
 
-const PRESENTED = {
-  presentation: {
+const RESTITUE = {
+  restitution: {
     by: LUCAS,
     date: { day: 24, month: 9, year: 2026 },
     endTime: { hours: 11, minutes: 30, seconds: 0 },
-    planId: 'plan-24-09',
-    status: 'PRESENTED',
+    noticeDeRestitutionId: 'notice-24-09',
+    status: 'RESTITUE',
   },
 } satisfies Partial<OrdreDuJourDocument>;
 
@@ -106,7 +106,7 @@ const DOCS: SessionDocument[] = [
     procesVerbalReadiness: { status: 'NEVER_PUBLISHED' },
   }),
   anOrdreDuJour({
-    ...PRESENTED,
+    ...RESTITUE,
     id: 'ordre-du-jour-pp',
     meetingDate: { day: 23, month: 9, year: 2026 },
     procesVerbalId: 'pv-23-09',
@@ -150,7 +150,7 @@ function aMeeting(index: number): SessionDocument[] {
     case 0:
       return [anOrdreDuJour(ordreDuJour)];
     case 1:
-      return [anOrdreDuJour({ ...reported, ...PRESENTED }), aProcesVerbal(procesVerbal)];
+      return [anOrdreDuJour({ ...reported, ...RESTITUE }), aProcesVerbal(procesVerbal)];
     case 2:
       return [
         anOrdreDuJour({ ...reported, ...CHANGES_IN_PROGRESS }),

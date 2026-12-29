@@ -5,6 +5,18 @@ import { TransparenceModule } from '../session/transparence/transparence.module'
 import { SimpleAuthModule } from '../simple-auth';
 
 import { DocsService } from './docs.service';
+import { DetailsNoticeDeRestitutionMetadataQuery } from './notice-de-restitution/infrastructure/queries/details-notice-de-restitution-metadata.query';
+import { DetailsNoticeDeRestitutionPdfDocumentQuery } from './notice-de-restitution/infrastructure/queries/details-notice-de-restitution-pdf-document.query';
+import { FindNoticeDeRestitutionDocumentPdfQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document-pdf.query';
+import { FindNoticeDeRestitutionDocumentQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document.query';
+import { ListNoticesDeRestitutionRestitueesQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-restituees.query';
+import { ListNoticesDeRestitutionToRestituerQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-to-restituer.query';
+import { NoticeDeRestitutionRepository } from './notice-de-restitution/infrastructure/repositories/notice-de-restitution.repository';
+import { NoticeDeRestitutionRenderer } from './notice-de-restitution/infrastructure/services/renderers/notice-de-restitution.renderer';
+import { InvalidateNoticeDeRestitutionUseCase } from './notice-de-restitution/infrastructure/use-cases/invalidate-notice-de-restitution.use-case';
+import { ValidateNoticeDeRestitutionUseCase } from './notice-de-restitution/infrastructure/use-cases/validate-notice-de-restitution.use-case';
+import { NoticesDeRestitutionController } from './notice-de-restitution/notices-de-restitution.controller';
+import { NoticesDeRestitutionService } from './notice-de-restitution/notices-de-restitution.service';
 import { OrdreDuJourRenderContextFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-render-context.finder';
 import { OrdreDuJourVersionFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-version.finder';
 import { DetailsOrdreDuJourDocumentBlocksQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-document-blocks.query';
@@ -18,18 +30,6 @@ import { OrdreDuJourRenderer } from './ordre-du-jour/infrastructure/services/ren
 import { InvalidateOrdresDuJourUseCase } from './ordre-du-jour/infrastructure/use-cases/invalidate-ordre-du-jour.use-case';
 import { OrdresDuJourController } from './ordre-du-jour/ordres-du-jour.controller';
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
-import { DetailsPresentationPlanMetadataQuery } from './presentation-plan/infrastructure/queries/details-presentation-plan-metadata.query';
-import { DetailsPresentationPlanPdfDocumentQuery } from './presentation-plan/infrastructure/queries/details-presentation-plan-pdf-document.query';
-import { FindPresentationPlanDocumentPdfQuery } from './presentation-plan/infrastructure/queries/find-presentation-plan-document-pdf.query';
-import { FindPresentationPlanDocumentQuery } from './presentation-plan/infrastructure/queries/find-presentation-plan-document.query';
-import { ListNonPresentedPlansQuery } from './presentation-plan/infrastructure/queries/list-non-presented-plans.query';
-import { ListPresentedPlansQuery } from './presentation-plan/infrastructure/queries/list-presented-plans.query';
-import { JusticePresentationPlanRepository } from './presentation-plan/infrastructure/repositories/justice-presentation-plan.repository';
-import { PresentationPlanRenderer } from './presentation-plan/infrastructure/services/renderers/presentation-plan.renderer';
-import { InvalidatePresentationPlanUseCase } from './presentation-plan/infrastructure/use-cases/invalidate-presentation-plan.use-case';
-import { ValidatePresentationPlanUseCase } from './presentation-plan/infrastructure/use-cases/validate-presentation-plan.use-case';
-import { PresentationPlansController } from './presentation-plan/presentation-plans.controller';
-import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
 import { ProcesVerbalRenderContextFinder } from './proces-verbal/infrastructure/finders/proces-verbal-render-context.finder';
 import { ProcesVerbalVersionFinder } from './proces-verbal/infrastructure/finders/proces-verbal-version.finder';
 import { DetailsProcesVerbalDocumentQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-document.query';
@@ -58,7 +58,12 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
 
 @Module({
   imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembresModule],
-  controllers: [DocsController, OrdresDuJourController, ProcesVerbauxController, PresentationPlansController],
+  controllers: [
+    DocsController,
+    OrdresDuJourController,
+    ProcesVerbauxController,
+    NoticesDeRestitutionController,
+  ],
   providers: [
     OrdreDuJourFinder,
     OrdreDuJourRenderContextFinder,
@@ -72,8 +77,8 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     DetailsProcesVerbalDocumentQuery,
     DetailsProcesVerbalFileNoteQuery,
     DetailsProcesVerbalQuery,
-    DetailsPresentationPlanMetadataQuery,
-    DetailsPresentationPlanPdfDocumentQuery,
+    DetailsNoticeDeRestitutionMetadataQuery,
+    DetailsNoticeDeRestitutionPdfDocumentQuery,
     DetailsSessionOrdreDuJourQuery,
     DetailsSessionProcesVerbalQuery,
     DocsNominationFilesFinder,
@@ -83,19 +88,19 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     FindJusticeContactsQuery,
     FindProcesVerbalDocumentPdfQuery,
     FindProcesVerbalDocumentQuery,
-    FindPresentationPlanDocumentPdfQuery,
-    FindPresentationPlanDocumentQuery,
+    FindNoticeDeRestitutionDocumentPdfQuery,
+    FindNoticeDeRestitutionDocumentQuery,
     FindSessionDocsQuery,
     InvalidateProcesVerbalUseCase,
-    InvalidatePresentationPlanUseCase,
-    ValidatePresentationPlanUseCase,
+    InvalidateNoticeDeRestitutionUseCase,
+    ValidateNoticeDeRestitutionUseCase,
     ProcesVerbalVersionFinder,
     InvalidateOrdresDuJourUseCase,
     InvalidateDocsUseCase,
     IsSessionReadyForDocGenerationQuery,
-    JusticePresentationPlanRepository,
-    ListNonPresentedPlansQuery,
-    ListPresentedPlansQuery,
+    NoticeDeRestitutionRepository,
+    ListNoticesDeRestitutionToRestituerQuery,
+    ListNoticesDeRestitutionRestitueesQuery,
     ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,
@@ -103,8 +108,8 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     ProcesVerbalRenderer,
     ProcesVerbalRepository,
     ProcesVerbauxService,
-    PresentationPlanRenderer,
-    PresentationPlansService,
+    NoticeDeRestitutionRenderer,
+    NoticesDeRestitutionService,
     ReportedNominationFilesFinder,
     ActedNominationFilesFinder,
   ],

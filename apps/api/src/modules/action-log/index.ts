@@ -9,10 +9,10 @@ export {
   documentOfRoute,
   impersonatedAccount,
   LogAction,
+  noticeDeRestitutionOfRoute,
   observationOfRoute,
   ownAccount,
   pathParam,
-  presentationPlanOfRoute,
   reportOfRoute,
   when,
 } from './log-action.decorator';

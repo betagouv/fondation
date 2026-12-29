@@ -168,9 +168,13 @@ export function ProcesVerbalForm() {
         );
         if (!ordreDuJour) return;
 
-        const plan = ordreDuJour.presentationPlan;
-        const startTime = plan?.startTime ? formTimeOnlyCodec.encode(plan.startTime) : '';
-        const endTime = plan?.endTime ? formTimeOnlyCodec.encode(plan.endTime) : '';
+        const noticeDeRestitution = ordreDuJour.noticeDeRestitution;
+        const startTime = noticeDeRestitution?.startTime
+          ? formTimeOnlyCodec.encode(noticeDeRestitution.startTime)
+          : '';
+        const endTime = noticeDeRestitution?.endTime
+          ? formTimeOnlyCodec.encode(noticeDeRestitution.endTime)
+          : '';
 
         // only the fields the ordre du jour fills: validating the others flags them before the user gets to them
         setValues(
@@ -178,11 +182,19 @@ export function ProcesVerbalForm() {
             ...(ordreDuJour.presidentDeSeance.id
               ? { presidentDeSeanceId: ordreDuJour.presidentDeSeance.id }
               : {}),
-            ...(plan && !plan.hasRenunciation ? { hasRenunciation: false } : {}),
-            ...(plan?.justiceContactId ? { justiceContactId: plan.justiceContactId } : {}),
-            ...(plan?.absentMembres ? { membreIds: [...plan.absentMembres] } : {}),
-            ...(plan?.secretaireDeSeanceId ? { secretaireDeSeanceId: plan.secretaireDeSeanceId } : {}),
-            sessionMeetingDate: dateOnlyToIso(plan?.date ?? ordreDuJour.sessionMeetingDate),
+            ...(noticeDeRestitution && !noticeDeRestitution.hasRenunciation
+              ? { hasRenunciation: false }
+              : {}),
+            ...(noticeDeRestitution?.justiceContactId
+              ? { justiceContactId: noticeDeRestitution.justiceContactId }
+              : {}),
+            ...(noticeDeRestitution?.absentMembres
+              ? { membreIds: [...noticeDeRestitution.absentMembres] }
+              : {}),
+            ...(noticeDeRestitution?.secretaireDeSeanceId
+              ? { secretaireDeSeanceId: noticeDeRestitution.secretaireDeSeanceId }
+              : {}),
+            sessionMeetingDate: dateOnlyToIso(noticeDeRestitution?.date ?? ordreDuJour.sessionMeetingDate),
             ...(endTime ? { sessionMeetingEndingTime: endTime } : {}),
             ...(startTime ? { sessionMeetingStartingTime: startTime } : {}),
           },

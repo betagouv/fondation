@@ -81,8 +81,10 @@ function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
         procesVerbalId: page.documentId,
         sessionId: page.sessionId,
       });
-    case 'PRESENTATION_PLAN':
-      return generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId: page.documentId });
+    case 'NOTICE_DE_RESTITUTION':
+      return generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW, {
+        noticeDeRestitutionId: page.documentId,
+      });
     case 'SESSION':
       return generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId });
     case 'USER':
