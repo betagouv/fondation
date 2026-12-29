@@ -11,7 +11,7 @@ model Juridiction {
   ville_jur       String?
   ville           String?
 
-  applications              Application[]
+  candidatures              Candidature[]
   comments                  JuridictionComment[]
   targetedByAppels          AppelACandidaturesTargetJuridiction[]
   changedInAppels           AppelACandidaturesChangedJuridiction[]
@@ -229,7 +229,7 @@ model Magistrat {
 
   status PrismaMagistratStatusEnum @default(ACTIVE)
 
-  applications                Application[]
+  candidatures                Candidature[]
   observations                Observation[]
   observantAuditions          ObservantAudition[]
   observantAuditionVersions   ObservantAuditionVersion[]

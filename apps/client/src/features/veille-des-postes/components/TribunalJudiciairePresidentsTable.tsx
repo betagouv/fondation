@@ -39,7 +39,7 @@ import {
 } from '@queries/veille-des-postes.queries';
 
 import { CenteredRessortLabel } from './CenteredRessortLabel';
-import { JuridictionApplicationsLink } from './JuridictionApplicationsLink';
+import { JuridictionCandidaturesLink } from './JuridictionCandidaturesLink';
 import { MagistratLink } from './MagistratLink';
 import { PositionCommentPreview } from './PositionCommentPreview';
 import { PositionStatusCell } from './PositionStatusCell';
@@ -55,7 +55,7 @@ const SORTABLE_COLUMNS = new Set<string>([
 
 const NO_RESSORTS: RessortCount[] = [];
 
-const COLUMNS_BESIDE_SIDE_PANEL = { applications: false, installationDate: false, status: false };
+const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false, status: false };
 
 const h = createColumnHelper<TribunalJudiciairePresident>();
 
@@ -207,10 +207,10 @@ function useTribunalJudiciairePresidentsColumns(props: {
         size: 200,
         sortDescFirst: false,
       }),
-      h.accessor('applicationCount', {
+      h.accessor('candidatureCount', {
         cell: ({ getValue, row }) => (
-          <JuridictionApplicationsLink
-            applicationCount={getValue()}
+          <JuridictionCandidaturesLink
+            candidatureCount={getValue()}
             juridiction={row.original.juridiction}
             onClick={onRowLinkClick}
             rowId={rowIdOf(row.original)}
@@ -219,7 +219,7 @@ function useTribunalJudiciairePresidentsColumns(props: {
         ),
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Candidatures' }),
-        id: 'applications',
+        id: 'candidatures',
         size: 160,
       }),
     ];

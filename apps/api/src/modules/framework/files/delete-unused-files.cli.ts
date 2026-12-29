@@ -8,7 +8,7 @@ import { Clock } from '../clock';
 import { API_CONFIG_TOKEN, type ApiConfig } from '../config';
 import { Db } from '../database';
 
-import { purgeUncitedAttachmentsBefore } from './application-attachments';
+import { purgeUncitedAttachmentsBefore } from './candidature-attachments';
 import { purgeDetachedBefore } from './embedded-screenshots';
 import { Files } from './files';
 
@@ -43,10 +43,10 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
         where: {
           appelACandidaturesDocumentPdf: { is: null },
           attachedToAppelsACandidatures: { none: {} },
-          attachedToApplications: {
+          attachedToCandidatures: {
             none: {
               OR: [
-                { applications: { some: {} } },
+                { candidatures: { some: {} } },
                 { receivedAt: { gt: purgeUncitedAttachmentsBefore(this.clock) } },
               ],
             },

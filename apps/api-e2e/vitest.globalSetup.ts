@@ -30,7 +30,7 @@ async function truncate() {
       "data_administration_context"."magistrat",
       "nominations_context"."session",
       -- the users, the juridictions and the magistrats above take with them the journal, the targets and the
-      -- applications of the appels, not the appels
+      -- candidatures of the appels, not the appels
       "nominations_context"."appel_a_candidatures",
       "nominations_context"."appel_a_candidatures_recipient",
       "nominations_context"."news_publications",

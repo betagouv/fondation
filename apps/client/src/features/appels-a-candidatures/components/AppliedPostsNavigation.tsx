@@ -3,9 +3,9 @@ import { useIntl } from 'react-intl';
 
 import type { AppelACandidaturesPostGroup } from '@queries/appels-a-candidatures.queries';
 
-import { ActiveApplicationCountBadge } from './ApplicationBadges';
+import { ActiveCandidatureCountBadge } from './CandidatureBadges';
 
-/** a post whose applications were all withdrawn or closed stays listed */
+/** a post whose candidatures were all withdrawn or closed stays listed */
 export function AppliedPostsNavigation(props: {
   className?: string;
   groups: AppelACandidaturesPostGroup[];
@@ -15,7 +15,7 @@ export function AppliedPostsNavigation(props: {
   const { formatMessage } = useIntl();
   const isGrouped = props.groups.length > 1;
   const appliedGroups = props.groups
-    .map((group) => ({ ...group, posts: group.posts.filter((post) => post.hasApplications) }))
+    .map((group) => ({ ...group, posts: group.posts.filter((post) => post.hasCandidatures) }))
     .filter(({ posts }) => posts.length > 0);
   if (appliedGroups.length === 0) return null;
 
@@ -43,7 +43,7 @@ export function AppliedPostsNavigation(props: {
                   type="button"
                 >
                   <span>{isGrouped ? post.shortLabel : post.label}</span>
-                  <ActiveApplicationCountBadge count={post.activeApplicationCount} />
+                  <ActiveCandidatureCountBadge count={post.activeCandidatureCount} />
                 </button>
               </li>
             ))}

@@ -6,12 +6,12 @@ import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import type { CourDeCassationChamber, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
 type ChamberCount = {
-  applicationCount: number;
+  candidatureCount: number;
   chamber: NonNullable<CourDeCassationVivier['chamber']>;
 };
 
 /**
- * counts the applications in progress for the position of the current tab whatever their appel. The chamber presidents have
+ * counts the candidatures in progress for the position of the current tab whatever their appel. The chamber presidents have
  * one vivier per chamber and each profiled post keeps its own apart from the vivier of the position
  */
 export function CourDeCassationViviersBanner(props: {
@@ -20,12 +20,12 @@ export function CourDeCassationViviersBanner(props: {
   viviers: CourDeCassationVivier[];
 }) {
   const own = props.viviers.filter(({ profiledPost }) => !profiledPost);
-  const applicationCount = own.reduce((total, vivier) => total + vivier.applicationCount, 0);
-  const chambers = own.flatMap(({ applicationCount, chamber }) =>
-    chamber && applicationCount > 0 ? [{ applicationCount, chamber }] : [],
+  const candidatureCount = own.reduce((total, vivier) => total + vivier.candidatureCount, 0);
+  const chambers = own.flatMap(({ candidatureCount, chamber }) =>
+    chamber && candidatureCount > 0 ? [{ candidatureCount, chamber }] : [],
   );
-  const profiledPosts = props.viviers.flatMap(({ applicationCount, profiledPost }) =>
-    profiledPost ? [{ applicationCount, profiledPost }] : [],
+  const profiledPosts = props.viviers.flatMap(({ candidatureCount, profiledPost }) =>
+    profiledPost ? [{ candidatureCount, profiledPost }] : [],
   );
 
   const besideProfiledPosts = profiledPosts.length > 0;
@@ -39,9 +39,9 @@ export function CourDeCassationViviersBanner(props: {
       />
     ) : (
       <VivierCount
-        count={applicationCount}
+        count={candidatureCount}
         key="position"
-        to={applicationCount > 0 ? props.vivierPathOf(null) : null}
+        to={candidatureCount > 0 ? props.vivierPathOf(null) : null}
       >
         {besideProfiledPosts ? (
           <FormattedMessage defaultMessage="pour les postes non profilés" />
@@ -52,9 +52,9 @@ export function CourDeCassationViviersBanner(props: {
     );
   const counts = [
     positionCount,
-    ...profiledPosts.map(({ applicationCount, profiledPost }) => (
+    ...profiledPosts.map(({ candidatureCount, profiledPost }) => (
       <VivierCount
-        count={applicationCount}
+        count={candidatureCount}
         key={profiledPost.id}
         to={props.profiledPostVivierPathOf(profiledPost.id)}
       >
@@ -94,7 +94,7 @@ function ChambersCount(props: {
     const chamber = lowerFirst(first.chamber.label);
 
     return (
-      <VivierCount count={first.applicationCount} to={props.vivierPathOf(first.chamber.id)}>
+      <VivierCount count={first.candidatureCount} to={props.vivierPathOf(first.chamber.id)}>
         {props.besideProfiledPosts ? (
           <FormattedMessage
             defaultMessage="pour les postes non profilés de la {chamber}"
@@ -111,13 +111,13 @@ function ChambersCount(props: {
     chambers: (
       <FormattedList
         type="conjunction"
-        value={props.chambers.map(({ applicationCount, chamber }) => (
+        value={props.chambers.map(({ candidatureCount, chamber }) => (
           <VivierLink key={chamber.id} to={props.vivierPathOf(chamber.id)}>
             <FormattedMessage
               defaultMessage="{count}<sr>{count, plural, one { candidature} other { candidatures}}</sr> pour la {chamber}"
               values={{
                 chamber: lowerFirst(chamber.label),
-                count: applicationCount,
+                count: candidatureCount,
                 sr: (chunks) => <span className="fr-sr-only">{chunks}</span>,
               }}
             />
@@ -125,7 +125,7 @@ function ChambersCount(props: {
         ))}
       />
     ),
-    count: props.chambers.reduce((total, { applicationCount }) => total + applicationCount, 0),
+    count: props.chambers.reduce((total, { candidatureCount }) => total + candidatureCount, 0),
   };
 
   return props.besideProfiledPosts ? (

@@ -51,12 +51,12 @@ vi.stubGlobal('ResizeObserver', NoopObserver);
 
 const FOUND: FoundAppelACandidaturesDto = {
   appel: {
-    activeApplicationCount: 0,
+    activeCandidatureCount: 0,
     canChange: true,
     canChangeType: true,
     canDelete: true,
     canGenerateDocument: false,
-    canListApplications: false,
+    canListCandidatures: false,
     canPublish: false,
     changeNeedsConfirmation: false,
     comment: null,
@@ -82,7 +82,7 @@ const FOUND: FoundAppelACandidaturesDto = {
     typeChangeRefusal: null,
     typeInSentence: 'spécifique',
   },
-  applicationCount: 0,
+  candidatureCount: 0,
   heading: 'Appel à candidatures spécifique',
   period: { id: 'PAST', label: 'Passé' },
   signatories: [],
@@ -650,7 +650,7 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(deadline).toHaveTextContent('En cours');
   });
 
-  it('says an appel that cannot list applications has none without asking for its posts', async () => {
+  it('says an appel that cannot list candidatures has none without asking for its posts', async () => {
     found();
     const listPosts = vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts');
     renderPage();
@@ -668,11 +668,11 @@ describe('AppelACandidaturesDetailsPage', () => {
     { active: 1, title: 'Candidatures reçues (1 active sur 3)', total: 3 },
     { active: 0, title: 'Candidatures reçues (0 active sur 3)', total: 3 },
     { active: 0, title: 'Candidatures reçues (0)', total: 0 },
-  ])('titles the card of the applications "$title"', async ({ active, title, total }) => {
+  ])('titles the card of the candidatures "$title"', async ({ active, title, total }) => {
     found({
       ...FOUND,
-      appel: { ...FOUND.appel, activeApplicationCount: active, canListApplications: true },
-      applicationCount: total,
+      appel: { ...FOUND.appel, activeCandidatureCount: active, canListCandidatures: true },
+      candidatureCount: total,
     });
     vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts').mockResolvedValue({
       data: { groups: [] },
@@ -682,8 +682,8 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
   });
 
-  it('asks for the posts of an appel that lists its applications', async () => {
-    found({ ...FOUND, appel: { ...FOUND.appel, canListApplications: true } });
+  it('asks for the posts of an appel that lists its candidatures', async () => {
+    found({ ...FOUND, appel: { ...FOUND.appel, canListCandidatures: true } });
     const listPosts = vi
       .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts')
       .mockResolvedValue({ data: { groups: [] } } as never);

@@ -63,9 +63,9 @@ export class ListAppelACandidaturesPostsQuery {
             })
           ).filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now))
         : [];
-    // read one by one rather than grouped: whether the nomination of its magistrat closed an application is a rule of
+    // read one by one rather than grouped: whether the nomination of its magistrat closed a candidature is a rule of
     // the domain, not of SQL
-    const applications = await this.db.tx.application.findMany({
+    const candidatures = await this.db.tx.candidature.findMany({
       select: {
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
@@ -76,12 +76,12 @@ export class ListAppelACandidaturesPostsQuery {
         status: true,
         submittedAt: true,
         targetPositionId: true,
-      } satisfies Prisma.ApplicationSelect,
+      } satisfies Prisma.CandidatureSelect,
       where: { appelId: query.appelId },
     });
     const appliedJuridictions = await this.db.tx.juridiction.findMany({
       select: JURIDICTION_SELECT satisfies Prisma.JuridictionSelect,
-      where: { codejur: { in: applications.flatMap(({ juridictionId }) => juridictionId ?? []) } },
+      where: { codejur: { in: candidatures.flatMap(({ juridictionId }) => juridictionId ?? []) } },
     });
 
     return {
@@ -96,7 +96,7 @@ export class ListAppelACandidaturesPostsQuery {
           type: appel.type,
         },
         openJuridictions,
-        appliedPostsOf(applications, appliedJuridictions, DateOnly.fromInstantInParis(now)),
+        appliedPostsOf(candidatures, appliedJuridictions, DateOnly.fromInstantInParis(now)),
       ),
     };
   }
@@ -114,10 +114,10 @@ export class ListedAppelACandidaturesPostsDto extends createZodDto(
           posts: z
             .array(
               z.object({
-                /** without the withdrawn and closed applications */
-                activeApplicationCount: z.number().int(),
-                /** withdrawn and closed applications included */
-                hasApplications: z.boolean(),
+                /** without the withdrawn and closed candidatures */
+                activeCandidatureCount: z.number().int(),
+                /** withdrawn and closed candidatures included */
+                hasCandidatures: z.boolean(),
                 /** the code of a juridiction or the id of a post of the Cour de cassation */
                 id: z.string(),
                 /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
@@ -128,8 +128,8 @@ export class ListedAppelACandidaturesPostsDto extends createZodDto(
             )
             .meta({
               description:
-                'The posts with an active application come first. ' +
-                'A post the appel no longer targets stays listed when it received applications.',
+                'The posts with an active candidature come first. ' +
+                'A post the appel no longer targets stays listed when it received candidatures.',
             }),
         }),
       )

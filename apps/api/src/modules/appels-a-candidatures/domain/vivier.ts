@@ -5,55 +5,55 @@ import {
   type CourDeCassationPosition,
 } from '../../shared/cour-de-cassation-position.enum';
 
-import type { ApplicationStatus } from './application';
+import type { CandidatureStatus } from './candidature';
 import {
   COUR_DE_CASSATION_CHAMBERS,
   type CourDeCassationChamber,
   courDeCassationChamberOf,
 } from './cour-de-cassation-chamber';
-import { stateOf } from './listed-application';
+import { stateOf } from './listed-candidature';
 import { headsChamber, postTitleOf, targetPositionLabelOf } from './target-position';
 
 type VivierItem = {
   /** the nomination_date of its magistrat in the last LOLFI extraction */
   magistratNominatedOn: DateOnly | null;
   positionProfiled: boolean | null;
-  status: ApplicationStatus;
+  status: CandidatureStatus;
   submittedAt: Date;
 };
 
 /**
- * the vivier of a post: its applications still in the running whatever their appel. A withdrawn application leaves it and
+ * the vivier of a post: its candidatures still in the running whatever their appel. A withdrawn candidature leaves it and
  * so does one closed by the nomination of its magistrat. The CSM keeps a profiled post apart from the other posts of its
- * position: its applications stay out of the vivier of the position
+ * position: its candidatures stay out of the vivier of the position
  *
  * @param on the day the vivier is read, today in Paris
  */
-export function vivierAmong<Application extends VivierItem>(
-  applications: readonly Application[],
+export function vivierAmong<Candidature extends VivierItem>(
+  candidatures: readonly Candidature[],
   on: DateOnly,
-): Application[] {
-  return applications.filter(
-    (application) => !application.positionProfiled && isInTheRunning(application, on),
+): Candidature[] {
+  return candidatures.filter(
+    (candidature) => !candidature.positionProfiled && isInTheRunning(candidature, on),
   );
 }
 
-/** the vivier of each profiled post by its id: an application follows the post of its line from one appel to the next */
-export function viviersOfProfiledPosts<Application extends VivierItem & { profiledPostId: string | null }>(
-  applications: readonly Application[],
+/** the vivier of each profiled post by its id: a candidature follows the post of its line from one appel to the next */
+export function viviersOfProfiledPosts<Candidature extends VivierItem & { profiledPostId: string | null }>(
+  candidatures: readonly Candidature[],
   on: DateOnly,
-): Map<string, Application[]> {
+): Map<string, Candidature[]> {
   return Map.groupBy(
-    applications.filter(
-      (application): application is Application & { profiledPostId: string } =>
-        application.profiledPostId !== null && isInTheRunning(application, on),
+    candidatures.filter(
+      (candidature): candidature is Candidature & { profiledPostId: string } =>
+        candidature.profiledPostId !== null && isInTheRunning(candidature, on),
     ),
     ({ profiledPostId }) => profiledPostId,
   );
 }
 
-function isInTheRunning(application: VivierItem, on: DateOnly): boolean {
-  return stateOf(application, application.magistratNominatedOn, on) === 'ACTIVE';
+function isInTheRunning(candidature: VivierItem, on: DateOnly): boolean {
+  return stateOf(candidature, candidature.magistratNominatedOn, on) === 'ACTIVE';
 }
 
 export type CourDeCassationVivierPost = {
@@ -88,34 +88,34 @@ export function profiledPositionVivierLabelOf(position: CourDeCassationPosition)
 export type ProfiledPost = { id: string; position: CourDeCassationPosition; precision: string };
 
 export type CourDeCassationVivier = {
-  applicationCount: number;
+  candidatureCount: number;
   chamber: { id: CourDeCassationChamber; label: string } | null;
   profiledPost: { id: string; precision: string } | null;
 };
 
 /**
- * each position with its viviers: those of its chambers or its own then those of its profiled posts with applications
+ * each position with its viviers: those of its chambers or its own then those of its profiled posts with candidatures
  *
- * @param posts the post of each application: one that several applications target comes back as many times
+ * @param posts the post of each candidature: one that several candidatures target comes back as many times
  */
 export function courDeCassationViviersOf(
   posts: readonly CourDeCassationVivierPost[],
-  profiledViviers: readonly { applicationCount: number; post: ProfiledPost }[],
+  profiledViviers: readonly { candidatureCount: number; post: ProfiledPost }[],
 ): Map<CourDeCassationPosition, CourDeCassationVivier[]> {
   return new Map(
     COUR_DE_CASSATION_POSITIONS.map((position) => [
       position,
       [
         ...(headsChamber(position) ? COUR_DE_CASSATION_CHAMBERS : [null]).map((chamber) => ({
-          applicationCount: posts.filter((post) => post.position === position && post.chamber === chamber)
+          candidatureCount: posts.filter((post) => post.position === position && post.chamber === chamber)
             .length,
           chamber: chamber && courDeCassationChamberOf(chamber),
           profiledPost: null,
         })),
         ...profiledViviers
-          .filter(({ applicationCount, post }) => applicationCount > 0 && post.position === position)
-          .map(({ applicationCount, post }) => ({
-            applicationCount,
+          .filter(({ candidatureCount, post }) => candidatureCount > 0 && post.position === position)
+          .map(({ candidatureCount, post }) => ({
+            candidatureCount,
             chamber: null,
             profiledPost: { id: post.id, precision: post.precision },
           })),

@@ -5,18 +5,18 @@ import { generatePath } from 'react-router';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
-  FoundApplicationDto,
+  FoundCandidatureDto,
   FoundAppelACandidaturesDto,
   FoundAppelACandidaturesFormDto,
-  ListedApplicationsDto,
+  ListedCandidaturesDto,
   ListedAppelACandidaturesAttachmentsDto,
   ListedAppelACandidaturesPostsDto,
 } from '@api/types';
 import type {
-  ApplicationStatus,
+  CandidatureStatus,
   AppelACandidaturesPost,
   AppelACandidaturesPostGroup,
-  ListedApplicationStatus,
+  ListedCandidatureStatus,
 } from '@queries/appels-a-candidatures.queries';
 
 import { AppelACandidaturesDetailsPage } from './AppelACandidaturesDetailsPage';
@@ -613,39 +613,39 @@ const ATTACHMENTS: ListedAppelACandidaturesAttachmentsDto['items'] = [
 ];
 
 const AUCH_POST = {
-  hasApplications: true,
+  hasCandidatures: true,
   id: 'TJ  AUCH',
   label: "Président - Tribunal judiciaire d'Auch",
   shortLabel: "Tribunal judiciaire d'Auch",
 };
 const CAHORS_POST = {
-  hasApplications: false,
+  hasCandidatures: false,
   id: 'TJ  CAHORS',
   label: 'Président - Tribunal judiciaire de Cahors',
   shortLabel: 'Tribunal judiciaire de Cahors',
 };
 const AGEN_POST = {
-  hasApplications: true,
+  hasCandidatures: true,
   id: 'CA  AGEN',
   label: "Premier président - Cour d'appel d'Agen",
   shortLabel: "Cour d'appel d'Agen",
 };
 
 const COUNSELLOR_POST = {
-  hasApplications: true,
+  hasCandidatures: true,
   id: 'post-3',
   label: 'Conseiller',
   shortLabel: 'Conseiller',
 };
 const PROFILED_COUNSELLOR_POST = {
-  hasApplications: true,
+  hasCandidatures: true,
   id: 'post-4',
   label: 'Conseiller (profilé) - chargé de mission à la première présidence',
   shortLabel: 'Conseiller (profilé) - chargé de mission à la première présidence',
 };
 
 type PostGroup = Omit<AppelACandidaturesPostGroup, 'posts'> & {
-  posts: Omit<AppelACandidaturesPost, 'activeApplicationCount'>[];
+  posts: Omit<AppelACandidaturesPost, 'activeCandidatureCount'>[];
 };
 
 // fixed groups: the story does not redo the grouping of the API
@@ -658,9 +658,9 @@ const POST_GROUPS = {
   SINGLE_POST: [{ id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST] }],
 } satisfies Record<string, PostGroup[]>;
 
-const VERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
+const VERIFIED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
-  id: 'application-1',
+  id: 'candidature-1',
   magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
@@ -668,9 +668,9 @@ const VERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
   submittedOn: { day: 3, month: 12, year: 2026 },
   withdrawnOn: null,
 };
-const UNVERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
+const UNVERIFIED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
-  id: 'application-2',
+  id: 'candidature-2',
   magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
   magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
   modifiedOn: { day: 4, month: 12, year: 2026 },
@@ -678,9 +678,9 @@ const UNVERIFIED_APPLICATION: ListedApplicationsDto['items'][number] = {
   submittedOn: { day: 2, month: 12, year: 2026 },
   withdrawnOn: null,
 };
-const WITHDRAWN_APPLICATION: ListedApplicationsDto['items'][number] = {
+const WITHDRAWN_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
-  id: 'application-3',
+  id: 'candidature-3',
   magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
@@ -688,9 +688,9 @@ const WITHDRAWN_APPLICATION: ListedApplicationsDto['items'][number] = {
   submittedOn: { day: 1, month: 12, year: 2026 },
   withdrawnOn: { day: 3, month: 12, year: 2026 },
 };
-const CLOSED_APPLICATION: ListedApplicationsDto['items'][number] = {
+const CLOSED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: { day: 5, month: 12, year: 2026 },
-  id: 'application-4',
+  id: 'candidature-4',
   magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
@@ -699,36 +699,36 @@ const CLOSED_APPLICATION: ListedApplicationsDto['items'][number] = {
   withdrawnOn: null,
 };
 
-const APPLICATIONS = {
+const CANDIDATURES = {
   ACTIVE: {
-    ACTIVE: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
-    ALL: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
+    ACTIVE: [VERIFIED_CANDIDATURE, UNVERIFIED_CANDIDATURE],
+    ALL: [VERIFIED_CANDIDATURE, UNVERIFIED_CANDIDATURE],
     CLOSED: [],
     INACTIVE: [],
   },
   ENDED: {
     ACTIVE: [],
-    ALL: [WITHDRAWN_APPLICATION, CLOSED_APPLICATION],
-    CLOSED: [CLOSED_APPLICATION],
-    INACTIVE: [WITHDRAWN_APPLICATION],
+    ALL: [WITHDRAWN_CANDIDATURE, CLOSED_CANDIDATURE],
+    CLOSED: [CLOSED_CANDIDATURE],
+    INACTIVE: [WITHDRAWN_CANDIDATURE],
   },
   NONE: { ACTIVE: [], ALL: [], CLOSED: [], INACTIVE: [] },
   SEVERAL: {
-    ACTIVE: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION],
-    ALL: [VERIFIED_APPLICATION, UNVERIFIED_APPLICATION, WITHDRAWN_APPLICATION, CLOSED_APPLICATION],
-    CLOSED: [CLOSED_APPLICATION],
-    INACTIVE: [WITHDRAWN_APPLICATION],
+    ACTIVE: [VERIFIED_CANDIDATURE, UNVERIFIED_CANDIDATURE],
+    ALL: [VERIFIED_CANDIDATURE, UNVERIFIED_CANDIDATURE, WITHDRAWN_CANDIDATURE, CLOSED_CANDIDATURE],
+    CLOSED: [CLOSED_CANDIDATURE],
+    INACTIVE: [WITHDRAWN_CANDIDATURE],
   },
-} satisfies Record<string, Record<ListedApplicationStatus, ListedApplicationsDto['items']>>;
+} satisfies Record<string, Record<ListedCandidatureStatus, ListedCandidaturesDto['items']>>;
 
-const APPEL: FoundApplicationDto['appel'] = {
+const APPEL: FoundCandidatureDto['appel'] = {
   deadline: { day: 15, month: 1, year: 2027 },
   id: 'appel-1',
   label: 'Appel à candidatures général',
   publishedOn: { day: 1, month: 12, year: 2026 },
 };
 
-const FOUND_APPLICATIONS = {
+const FOUND_CANDIDATURES = {
   COMPLETE: {
     magistrat: {
       currentPosition: {
@@ -805,16 +805,16 @@ const FOUND_APPLICATIONS = {
     appel: APPEL,
     targetPosition: null,
   },
-} satisfies Record<string, FoundApplicationDto>;
+} satisfies Record<string, FoundCandidatureDto>;
 
 type StoryArgs = {
-  application: keyof typeof FOUND_APPLICATIONS | 'NOT_FOUND';
-  applications: keyof typeof APPLICATIONS;
   attachments: boolean;
   canChange: boolean;
   canChangeType: boolean;
   canDelete: boolean;
-  canListApplications: boolean;
+  candidature: keyof typeof FOUND_CANDIDATURES | 'NOT_FOUND';
+  candidatures: keyof typeof CANDIDATURES;
+  canListCandidatures: boolean;
   canRemoveSignedDocument: boolean;
   changeNeedsConfirmation: boolean;
   comment: boolean;
@@ -848,13 +848,13 @@ function AppelACandidaturesDetailsPageStory(props: StoryArgs) {
 
 const meta = {
   args: {
-    application: 'COMPLETE',
-    applications: 'SEVERAL',
     attachments: true,
     canChange: true,
     canChangeType: true,
     canDelete: true,
-    canListApplications: true,
+    candidature: 'COMPLETE',
+    candidatures: 'SEVERAL',
+    canListCandidatures: true,
     canRemoveSignedDocument: true,
     changeNeedsConfirmation: false,
     comment: true,
@@ -872,18 +872,6 @@ const meta = {
     updated: true,
   },
   argTypes: {
-    application: {
-      control: 'inline-radio',
-      description:
-        'La candidature ouverte par "Voir la candidature". COMPLETE : tout est rempli. NOTHING_DECLARED : le magistrat n\'a rien déclaré et l\'a retirée. CLOSED : close par une nomination. NOT_FOUND : elle est introuvable.',
-      options: ['COMPLETE', 'NOTHING_DECLARED', 'CLOSED', 'NOT_FOUND'],
-    },
-    applications: {
-      control: 'inline-radio',
-      description:
-        'Les candidatures reçues par poste. NONE : aucune. ACTIVE : deux actives. ENDED : une retirée et une close. SEVERAL : les quatre.',
-      options: ['NONE', 'ACTIVE', 'ENDED', 'SEVERAL'],
-    },
     attachments: {
       control: 'boolean',
       description: "L'appel a une annexe. La version signée par le président dépend du document.",
@@ -898,7 +886,19 @@ const meta = {
       control: 'boolean',
       description: "L'utilisateur peut supprimer l'appel : jamais une fois qu'il a reçu une candidature.",
     },
-    canListApplications: {
+    candidature: {
+      control: 'inline-radio',
+      description:
+        'La candidature ouverte par "Voir la candidature". COMPLETE : tout est rempli. NOTHING_DECLARED : le magistrat n\'a rien déclaré et l\'a retirée. CLOSED : close par une nomination. NOT_FOUND : elle est introuvable.',
+      options: ['COMPLETE', 'NOTHING_DECLARED', 'CLOSED', 'NOT_FOUND'],
+    },
+    candidatures: {
+      control: 'inline-radio',
+      description:
+        'Les candidatures reçues par poste. NONE : aucune. ACTIVE : deux actives. ENDED : une retirée et une close. SEVERAL : les quatre.',
+      options: ['NONE', 'ACTIVE', 'ENDED', 'SEVERAL'],
+    },
+    canListCandidatures: {
       control: 'boolean',
       description:
         "Les candidatures reçues s'affichent. Sinon l'appel n'est pas publié et n'en a jamais reçu : le bloc le dit.",
@@ -962,17 +962,17 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     const appelGroups =
       POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
-    // every post that received applications lists the same ones
-    const applications = APPLICATIONS[args.applications];
+    // every post that received candidatures lists the same ones
+    const candidatures = CANDIDATURES[args.candidatures];
     const groups = appelGroups.map((group) => ({
       ...group,
       posts: group.posts.map((post) => ({
         ...post,
-        activeApplicationCount: post.hasApplications ? applications.ACTIVE.length : 0,
-        hasApplications: post.hasApplications && applications.ALL.length > 0,
+        activeCandidatureCount: post.hasCandidatures ? candidatures.ACTIVE.length : 0,
+        hasCandidatures: post.hasCandidatures && candidatures.ALL.length > 0,
       })),
     }));
-    const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasApplications);
+    const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasCandidatures);
     const target = TARGETS[args.juridictionsCount === 50 ? 'SPECIFIC' : args.type];
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
@@ -995,12 +995,12 @@ const meta = {
         args.found
           ? HttpResponse.json<FoundAppelACandidaturesDto>({
               appel: {
-                activeApplicationCount: appliedPosts.length * applications.ACTIVE.length,
+                activeCandidatureCount: appliedPosts.length * candidatures.ACTIVE.length,
                 canChange: args.canChange,
                 canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
                 canGenerateDocument: args.document === 'TO_GENERATE',
-                canListApplications: args.canListApplications,
+                canListCandidatures: args.canListCandidatures,
                 canPublish: args.document === 'SIGNED' && args.period === 'ONGOING',
                 changeNeedsConfirmation: args.changeNeedsConfirmation,
                 comment: args.comment ? 'Postes vacants au 1er septembre' : null,
@@ -1082,7 +1082,7 @@ const meta = {
                     }
                   : {}),
               },
-              applicationCount: appliedPosts.length * applications.ALL.length,
+              candidatureCount: appliedPosts.length * candidatures.ALL.length,
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
               signatories: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATORIES : [],
@@ -1170,25 +1170,25 @@ const meta = {
           }),
       ),
       http.get('*/api/calls-for-applications/v1/:appelId/applications', ({ request }) => {
-        const status = new URL(request.url).searchParams.get('status') as ApplicationStatus | null;
-        const items = applications[status ?? 'ALL'];
-        return HttpResponse.json<ListedApplicationsDto>({
+        const status = new URL(request.url).searchParams.get('status') as CandidatureStatus | null;
+        const items = candidatures[status ?? 'ALL'];
+        return HttpResponse.json<ListedCandidaturesDto>({
           currentPageIndex: 1,
           items,
           statuses: (['ACTIVE', 'INACTIVE', 'CLOSED'] as const).map((id) => ({
-            count: applications[id].length,
+            count: candidatures[id].length,
             id,
           })),
           totalCount: items.length,
         });
       }),
-      http.get('*/api/calls-for-applications/v1/:appelId/applications/:applicationId', () =>
-        args.application === 'NOT_FOUND'
+      http.get('*/api/calls-for-applications/v1/:appelId/applications/:candidatureId', () =>
+        args.candidature === 'NOT_FOUND'
           ? new HttpResponse(null, { status: 404 })
-          : HttpResponse.json<FoundApplicationDto>(FOUND_APPLICATIONS[args.application]),
+          : HttpResponse.json<FoundCandidatureDto>(FOUND_CANDIDATURES[args.candidature]),
       ),
       http.get(
-        '*/api/calls-for-applications/v1/:appelId/applications/:applicationId/attachment',
+        '*/api/calls-for-applications/v1/:appelId/applications/:candidatureId/attachment',
         () => new HttpResponse('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } }),
       ),
     );

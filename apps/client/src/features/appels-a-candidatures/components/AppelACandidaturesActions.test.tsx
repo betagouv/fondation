@@ -14,12 +14,12 @@ import type { AppelACandidatures } from '@queries/appels-a-candidatures.queries'
 import { AppelACandidaturesActions } from './AppelACandidaturesActions';
 
 const APPEL: AppelACandidatures = {
-  activeApplicationCount: 0,
+  activeCandidatureCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
-  canListApplications: false,
+  canListCandidatures: false,
   canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,

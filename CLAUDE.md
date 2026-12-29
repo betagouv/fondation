@@ -45,7 +45,9 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 
 ## Vocabulaire métier
 
+- Appel à candidatures
 - Candidat
+- Candidature
 - Dossier
 - Garde des Sceaux
 - Juridiction

@@ -58,7 +58,7 @@ export const targetPostSchema = z.object({
   adaptsGuidelines: z.boolean(),
   /** the chamber a chamber president heads (null for another position) */
   chamber: courDeCassationChamberSchema.nullable(),
-  /** what the applications to this post name */
+  /** what the candidatures to this post name */
   id: z.uuid(),
   /** "Président de la chambre sociale", "Conseiller (profilé)" */
   label: z.string(),
@@ -87,16 +87,16 @@ export const appelACandidaturesDocumentStatusSchema = z.object({
   label: z.string(),
 });
 export const appelACandidaturesSchema = z.object({
-  activeApplicationCount: z.number().int(),
+  activeCandidatureCount: z.number().int(),
   /** whether the user may update the appel */
   canChange: z.boolean(),
-  /** whether the form of an update lets the type change: never once the appel is published or received an application */
+  /** whether the form of an update lets the type change: never once the appel is published or received a candidature */
   canChangeType: z.boolean(),
-  /** whether the user may delete the appel: never once it received an application and only by an administrator once it is published or its document validated */
+  /** whether the user may delete the appel: never once it received a candidature and only by an administrator once it is published or its document validated */
   canDelete: z.boolean(),
   canGenerateDocument: z.boolean(),
-  /** false on an unpublished appel that never received an application: the block of applications explains why it is empty */
-  canListApplications: z.boolean(),
+  /** false on an unpublished appel that never received a candidature: the block of candidatures explains why it is empty */
+  canListCandidatures: z.boolean(),
   /** once the president signed its document */
   canPublish: z.boolean(),
   changeNeedsConfirmation: z.boolean(),

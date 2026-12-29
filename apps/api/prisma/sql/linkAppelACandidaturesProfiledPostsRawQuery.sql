@@ -2,7 +2,7 @@
 -- @param $2:targetPositionIds
 -- @param $3:profiledPostIds
 
--- a line left out of the arrays names no post. The applications of a line follow it
+-- a line left out of the arrays names no post. The candidatures of a line follow it
 WITH linked AS (
   UPDATE nominations_context.appel_a_candidatures_target_position AS tp
   SET profiled_post_id = named.profiled_post_id
@@ -15,10 +15,10 @@ WITH linked AS (
   RETURNING tp.id, tp.profiled_post_id
 )
 
-UPDATE nominations_context.application AS a
+UPDATE nominations_context.candidature AS c
 SET profiled_post_id = linked.profiled_post_id
 FROM linked
 WHERE
-  a.appel_id = $1::UUID
-  AND a.target_position_id = linked.id
-  AND a.profiled_post_id IS DISTINCT FROM linked.profiled_post_id;
+  c.appel_id = $1::UUID
+  AND c.target_position_id = linked.id
+  AND c.profiled_post_id IS DISTINCT FROM linked.profiled_post_id;

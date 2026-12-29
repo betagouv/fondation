@@ -4,7 +4,7 @@ import { generatePath } from 'react-router';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { FoundApplicationDto, ListedVivierDto } from '@api/types';
+import type { FoundCandidatureDto, ListedVivierDto } from '@api/types';
 
 import {
   CourDAppelVivierPage,
@@ -15,7 +15,7 @@ import {
 
 type VivierItem = ListedVivierDto['items'][number];
 
-const APPELS: FoundApplicationDto['appel'][] = [
+const APPELS: FoundCandidatureDto['appel'][] = [
   {
     deadline: { day: 15, month: 1, year: 2027 },
     id: 'appel-2',
@@ -59,7 +59,7 @@ const SRI_PROFILED_POST_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 const SRI_PRECISION =
   "chargé de mission à la première présidence, chef du service des relations internationales (SRI), en charge des réseaux judiciaires européens, des coopérations avec les cours suprêmes étrangères et de l'accueil des délégations officielles";
 
-const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPosition']> = {
+const TARGET_POSITIONS: Record<StoryArgs['post'], FoundCandidatureDto['targetPosition']> = {
   COUNSELLOR: { label: 'Conseiller' },
   COUR_D_APPEL: null,
   PROFILED_COUNSELLOR: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
@@ -67,10 +67,10 @@ const TARGET_POSITIONS: Record<StoryArgs['post'], FoundApplicationDto['targetPos
 };
 
 /** a magistrat answering both appels applies twice */
-function vivierOf(applicationCount: number): VivierItem[] {
-  return Array.from({ length: applicationCount }, (_, index) => ({
+function vivierOf(candidatureCount: number): VivierItem[] {
+  return Array.from({ length: candidatureCount }, (_, index) => ({
     appel: APPELS[index % 2]!,
-    id: `application-${index}`,
+    id: `candidature-${index}`,
     magistrat: {
       // now and then a magistrat whose grade and position LOLFI does not give
       currentPosition:
@@ -92,13 +92,13 @@ function vivierOf(applicationCount: number): VivierItem[] {
 }
 
 type StoryArgs = {
-  applicationCount: 0 | 3 | 45;
+  candidatureCount: 0 | 3 | 45;
   found: boolean;
   post: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
 /** what the API answers for vivierOf: the fourth of each seven unverified */
-const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['applicationCount'], number>;
+const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['candidatureCount'], number>;
 
 function VivierPageStory(props: StoryArgs) {
   // a control changed loads the vivier again rather than keeping the one already loaded
@@ -157,9 +157,9 @@ function VivierPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: { applicationCount: 3, found: true, post: 'COUR_D_APPEL' },
+  args: { candidatureCount: 3, found: true, post: 'COUR_D_APPEL' },
   argTypes: {
-    applicationCount: {
+    candidatureCount: {
       control: 'inline-radio',
       description:
         'Les candidatures en cours pour le poste, tous appels confondus. Un magistrat qui répond aux deux appels a deux lignes. Au-delà de 20 la suite se charge au défilement.',
@@ -177,21 +177,21 @@ const meta = {
     },
   },
   beforeEach: ({ args, msw }) => {
-    const vivier = vivierOf(args.applicationCount);
+    const vivier = vivierOf(args.candidatureCount);
     msw.use(
       http.get('*/api/veille-des-postes/v1/*/candidatures', ({ request }) => {
         if (!args.found) return new HttpResponse(null, { status: 404 });
         const query = new URL(request.url).searchParams;
         const page = Number(query.get('page') ?? 1);
         const limit = Number(query.get('limit') ?? 20);
-        const unverified = UNVERIFIED_COUNTS[args.applicationCount];
+        const unverified = UNVERIFIED_COUNTS[args.candidatureCount];
         return HttpResponse.json<ListedVivierDto>({
-          applicationCount: args.applicationCount,
+          candidatureCount: args.candidatureCount,
           currentPageIndex: page,
           items: vivier.slice((page - 1) * limit, page * limit),
           magistratStatuses: [
             {
-              count: args.applicationCount - unverified,
+              count: args.candidatureCount - unverified,
               magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
             },
             { count: unverified, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
@@ -216,22 +216,22 @@ const meta = {
         '*/api/veille-des-postes/v1/*/candidatures.xlsx',
         () => new HttpResponse(null, { status: 500 }),
       ),
-      http.get('*/api/calls-for-applications/v1/:appelId/applications/:applicationId', ({ params }) => {
-        const application = vivier.find(({ id }) => id === params.applicationId)!;
-        const declared = application.id === 'application-0';
-        return HttpResponse.json<FoundApplicationDto>({
-          appel: application.appel,
+      http.get('*/api/calls-for-applications/v1/:appelId/applications/:candidatureId', ({ params }) => {
+        const candidature = vivier.find(({ id }) => id === params.candidatureId)!;
+        const declared = candidature.id === 'candidature-0';
+        return HttpResponse.json<FoundCandidatureDto>({
+          appel: candidature.appel,
           attachment: { name: 'Curriculum vitae.pdf' },
           closedOn: null,
           comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },
           magistrat: {
-            currentPosition: application.magistrat.currentPosition,
-            grade: application.magistrat.grade,
-            name: application.magistrat.name,
+            currentPosition: candidature.magistrat.currentPosition,
+            grade: candidature.magistrat.grade,
+            name: candidature.magistrat.name,
           },
-          magistratStatus: application.magistratStatus,
-          modifiedOn: application.modifiedOn,
+          magistratStatus: candidature.magistratStatus,
+          modifiedOn: candidature.modifiedOn,
           priorProfession: declared
             ? {
                 endedOn: { day: 31, month: 8, year: 2010 },
@@ -251,7 +251,7 @@ const meta = {
             : [],
           spouse: declared ? { profession: 'Avocate', workplace: 'Barreau de Toulouse' } : null,
           status: { id: 'ACTIVE', label: 'Candidature active' },
-          submittedOn: application.submittedOn,
+          submittedOn: candidature.submittedOn,
           targetPosition: TARGET_POSITIONS[args.post],
           withdrawnOn: null,
         });

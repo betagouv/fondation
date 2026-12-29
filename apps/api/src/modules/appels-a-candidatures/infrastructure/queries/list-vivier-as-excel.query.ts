@@ -7,8 +7,8 @@ import { Db } from '../../../framework/database';
 import { Spreadsheet } from '../../../framework/files';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { appelACandidaturesHeadingOf, type AppelACandidaturesType } from '../../domain/appel-a-candidatures';
-import { applicationStateOf, magistratStatusOf } from '../../domain/listed-application';
-import type { ApplicationMagistratPosition } from '../application-magistrat';
+import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
+import type { CandidatureMagistratPosition } from '../candidature-magistrat';
 import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
 import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
 
@@ -88,17 +88,17 @@ export class ListVivierAsExcelQuery {
             : 'Aucune candidature en cours pour ce poste',
           filters,
           name: 'Candidatures en cours',
-          rows: matching.map((application) => ({
-            appel: appelLinesOf(application.appel),
+          rows: matching.map((candidature) => ({
+            appel: appelLinesOf(candidature.appel),
             currentPosition: gradeAndPositionOf(
-              application.magistrat.grade,
-              currentPositions.get(application.magistrat.currentPositionId ?? '') ?? null,
+              candidature.magistrat.grade,
+              currentPositions.get(candidature.magistrat.currentPositionId ?? '') ?? null,
             ),
-            lolfiId: application.magistrat.externalId,
-            magistrat: magistratFullName(application.magistrat),
-            magistratStatus: magistratStatusOf(application.magistratStatus).label,
-            modifiedOn: applicationStateOf(application, application.magistratNominatedOn, today).modifiedOn,
-            submittedOn: DateOnly.fromInstantInParis(application.submittedAt),
+            lolfiId: candidature.magistrat.externalId,
+            magistrat: magistratFullName(candidature.magistrat),
+            magistratStatus: magistratStatusOf(candidature.magistratStatus).label,
+            modifiedOn: candidatureStateOf(candidature, candidature.magistratNominatedOn, today).modifiedOn,
+            submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt),
           })),
           title: { context: post.label, subject: 'Candidatures en cours' },
         }),
@@ -107,7 +107,7 @@ export class ListVivierAsExcelQuery {
   }
 }
 
-// the sort is left out: it does not change which applications are exported
+// the sort is left out: it does not change which candidatures are exported
 function appliedFilters(query: VivierQuery): { label: string; value: string }[] {
   const search = query.search?.trim();
   return [
@@ -144,7 +144,7 @@ function appelLinesOf(appel: {
 // TODO: see MagistratGradeAndPosition.tsx
 function gradeAndPositionOf(
   grade: string | null,
-  position: ApplicationMagistratPosition | null,
+  position: CandidatureMagistratPosition | null,
 ): string | null {
   const label =
     position &&

@@ -47,15 +47,15 @@ describe('DeleteUnusedFilesCommand', () => {
     expect(files.deleteNow).toHaveBeenCalledExactlyOnceWith([unused]);
   });
 
-  it('keeps an application attachment while an application cites it, or for 7 days after its reception', async () => {
+  it('keeps a candidature attachment while a candidature cites it, or for 7 days after its reception', async () => {
     await command.run([], {});
 
     expect(tx.file.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          attachedToApplications: {
+          attachedToCandidatures: {
             none: {
-              OR: [{ applications: { some: {} } }, { receivedAt: { gt: new Date('2026-11-27T03:00:00Z') } }],
+              OR: [{ candidatures: { some: {} } }, { receivedAt: { gt: new Date('2026-11-27T03:00:00Z') } }],
             },
           },
         }),

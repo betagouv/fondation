@@ -2,7 +2,7 @@ import { DateOnly } from '../../../utils/date-only';
 import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
 
 import {
-  APPEL_WITH_APPLICATIONS_KEPT,
+  APPEL_WITH_CANDIDATURES_KEPT,
   AppelACandidatures,
   AppelACandidaturesCreated,
   AppelAlreadyPublished,
@@ -12,10 +12,10 @@ import {
   AppelACandidaturesPublished,
   appelACandidaturesTitleOf,
   AppelACandidaturesUpdated,
-  AppelHasApplications,
+  AppelHasCandidatures,
   canChangeType,
   canDelete,
-  canListApplications,
+  canListCandidatures,
   canPublish,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
@@ -97,11 +97,11 @@ const NO_VALUE = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefor
 const AGENT = { id: 'agent', isAdmin: false };
 const ADMIN = { id: 'admin', isAdmin: true };
 
-function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED', hasApplications = false) {
+function saved(status: 'PUBLISHED' | 'UNPUBLISHED' = 'UNPUBLISHED', hasCandidatures = false) {
   return AppelACandidatures.from({
     ...metadata,
     document: null,
-    hasApplications,
+    hasCandidatures,
     id: 'appel',
     status,
   });
@@ -202,7 +202,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         comment: 'Postes vacants',
         deadline: new DateOnly(2027, 1, 15),
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
       });
@@ -256,7 +256,7 @@ describe('AppelACandidatures', () => {
       const online = AppelACandidatures.from({
         ...metadata,
         document: null,
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         publishedOn: TODAY,
         status: 'PUBLISHED',
@@ -278,7 +278,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
         document: { isEdited: false, isGenerated: true, status: 'PUBLISHED' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         publishedOn: TODAY,
         status: 'PUBLISHED',
@@ -300,7 +300,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
         document: { isEdited: false, isGenerated: false, status: 'PUBLISHED' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         publishedOn: TODAY,
         status: 'PUBLISHED',
@@ -317,7 +317,7 @@ describe('AppelACandidatures', () => {
         deadline: new DateOnly(2027, 1, 15),
         publishedOn: new DateOnly(2026, 12, 7),
         document: { isEdited: false, isGenerated: false, status: 'SIGNED' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
       });
@@ -347,10 +347,10 @@ describe('AppelACandidatures', () => {
 
       it.each([
         ['a published appel', 'PUBLISHED', false],
-        ['an unpublished appel that received an application', 'UNPUBLISHED', true],
-      ] as const)('stays even for an administrator on %s', (_state, status, hasApplications) => {
+        ['an unpublished appel that received a candidature', 'UNPUBLISHED', true],
+      ] as const)('stays even for an administrator on %s', (_state, status, hasCandidatures) => {
         expect(() =>
-          saved(status, hasApplications).update({
+          saved(status, hasCandidatures).update({
             ...NOTHING_KNOWN,
             ...metadata,
             ...toCourOfCassation,
@@ -360,7 +360,7 @@ describe('AppelACandidatures', () => {
         ).toThrow(TypeLocked);
       });
 
-      it('changes while the appel is neither published nor received an application', () => {
+      it('changes while the appel is neither published nor received a candidature', () => {
         const appel = saved();
 
         appel.update({ ...NOTHING_KNOWN, ...metadata, ...toCourOfCassation, actor: AGENT, today: TODAY });
@@ -375,7 +375,7 @@ describe('AppelACandidatures', () => {
         ]);
       });
 
-      it('lets an administrator change another field of a published appel that received an application sending its type back', () => {
+      it('lets an administrator change another field of a published appel that received a candidature sending its type back', () => {
         const appel = saved('PUBLISHED', true);
 
         appel.update({ ...NOTHING_KNOWN, ...metadata, actor: ADMIN, comment: 'Corrigé', today: TODAY });
@@ -429,7 +429,7 @@ describe('AppelACandidatures', () => {
           ...metadata,
           ...dates,
           document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
-          hasApplications: false,
+          hasCandidatures: false,
           id: 'appel',
           status,
         });
@@ -447,7 +447,7 @@ describe('AppelACandidatures', () => {
           ...metadata,
           ...dates,
           document: { isEdited: false, isGenerated: true, status: 'SIGNED' },
-          hasApplications: false,
+          hasCandidatures: false,
           id: 'appel',
           status,
         });
@@ -490,7 +490,7 @@ describe('AppelACandidatures', () => {
           ...metadata,
           ...dates,
           document: { isEdited: false, isGenerated: true, status: 'PUBLISHED' },
-          hasApplications: false,
+          hasCandidatures: false,
           id: 'appel',
           status: 'PUBLISHED',
         });
@@ -516,7 +516,7 @@ describe('AppelACandidatures', () => {
           ...metadata,
           ...dates,
           document: { isEdited: false, isGenerated: false, status: 'PUBLISHED' },
-          hasApplications: false,
+          hasCandidatures: false,
           id: 'appel',
           status: 'PUBLISHED',
         });
@@ -546,7 +546,7 @@ describe('AppelACandidatures', () => {
           ...metadata,
           ...dates,
           document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
-          hasApplications: false,
+          hasCandidatures: false,
           id: 'appel',
           status: 'UNPUBLISHED',
         });
@@ -563,7 +563,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         ...dates,
         document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
       });
@@ -595,7 +595,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
         document: { isEdited: false, isGenerated: true, status: 'DRAFT' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         publishedOn: new DateOnly(2026, 12, 7),
         status: 'UNPUBLISHED',
@@ -654,7 +654,7 @@ describe('AppelACandidatures', () => {
     ] as const)(
       'explains a refused deletion: $documentStatus $status',
       ({ actor, documentStatus, refusal, status }) => {
-        expect(deletionRefusalOf({ documentStatus, hasApplications: false, status }, actor)).toBe(refusal);
+        expect(deletionRefusalOf({ documentStatus, hasCandidatures: false, status }, actor)).toBe(refusal);
       },
     );
   });
@@ -670,7 +670,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         deadline: DEADLINE,
         document: documentStatus && { isEdited: false, isGenerated: true, status: documentStatus },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         publishedOn: PUBLISHED_ON,
         status,
@@ -738,7 +738,7 @@ describe('AppelACandidatures', () => {
       ).toBe(refusal);
     });
 
-    it('refuses a signed appel past its deadline since it could no longer receive applications', () => {
+    it('refuses a signed appel past its deadline since it could no longer receive candidatures', () => {
       const today = DateOnly.fromString('2027-02-02', 'yyyy-MM-dd');
 
       expect(() => dated('UNPUBLISHED', 'SIGNED').publish({ ...confirmed, today })).toThrow(
@@ -767,13 +767,13 @@ describe('AppelACandidatures', () => {
 
   describe('canChangeType', () => {
     it.each([
-      { allowed: false, hasApplications: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
-      { allowed: false, hasApplications: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
-      { allowed: true, hasApplications: false, refusal: null, status: 'UNPUBLISHED' },
+      { allowed: false, hasCandidatures: false, refusal: TYPE_KEPT, status: 'PUBLISHED' },
+      { allowed: false, hasCandidatures: true, refusal: TYPE_KEPT, status: 'UNPUBLISHED' },
+      { allowed: true, hasCandidatures: false, refusal: null, status: 'UNPUBLISHED' },
     ] as const)(
-      'tells whether the type may still change and why not: $status, applications $hasApplications',
-      ({ allowed, hasApplications, refusal, status }) => {
-        const appel = { hasApplications, status };
+      'tells whether the type may still change and why not: $status, candidatures $hasCandidatures',
+      ({ allowed, hasCandidatures, refusal, status }) => {
+        const appel = { hasCandidatures, status };
 
         expect({ allowed: canChangeType(appel), refusal: typeChangeRefusalOf(appel) }).toEqual({
           allowed,
@@ -788,7 +788,7 @@ describe('AppelACandidatures', () => {
       const appel = AppelACandidatures.from({
         ...metadata,
         document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
       });
@@ -816,16 +816,16 @@ describe('AppelACandidatures', () => {
       expect(appel.messages).toEqual([new AppelACandidaturesDeleted('admin', 'appel')]);
     });
 
-    it('refuses even an administrator once the appel received an application', () => {
+    it('refuses even an administrator once the appel received a candidature', () => {
       const appel = AppelACandidatures.from({
         ...metadata,
-        hasApplications: true,
+        hasCandidatures: true,
         document: null,
         id: 'appel',
         status: 'PUBLISHED',
       });
 
-      expect(() => appel.delete(ADMIN)).toThrow(AppelHasApplications);
+      expect(() => appel.delete(ADMIN)).toThrow(AppelHasCandidatures);
     });
   });
 
@@ -841,7 +841,7 @@ describe('AppelACandidatures', () => {
       AppelACandidatures.from({
         document: null,
         ...ccass,
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetPositions,
@@ -1033,7 +1033,7 @@ describe('AppelACandidatures', () => {
       expect(appel.messages).toMatchObject([{ fields: [{ change: 'ADDED', field: 'TARGET_POSITIONS' }] }]);
     });
 
-    describe('the id of a post its applications name', () => {
+    describe('the id of a post its candidatures name', () => {
       it('stays while the post changes only its precision or its adaptation', () => {
         const appel = savedWith([post('COUNSELLOR', { precision: 'SRI', profiled: true })]);
 
@@ -1158,7 +1158,7 @@ describe('AppelACandidatures', () => {
             ...ccass,
             ...dates,
             document: { isEdited, isGenerated: true, status: 'DRAFT' },
-            hasApplications: false,
+            hasCandidatures: false,
             id: 'appel',
             status: 'UNPUBLISHED',
             targetPositions,
@@ -1372,7 +1372,7 @@ describe('AppelACandidatures', () => {
         document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetJuridictions: ['CA  AGEN', 'TJ  AUCH'],
@@ -1404,7 +1404,7 @@ describe('AppelACandidatures', () => {
         ...dates,
         document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
         guidelinesAdaptations: [],
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetJuridictions: ['TJ  AUCH'],
@@ -1420,7 +1420,7 @@ describe('AppelACandidatures', () => {
         document: null,
         ...specific,
         guidelinesAdaptations: ['CA  AGEN'],
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetJuridictions: ['CA  AGEN', 'TJ  AUCH'],
@@ -1471,7 +1471,7 @@ describe('AppelACandidatures', () => {
       const appel = AppelACandidatures.from({
         document: null,
         ...specific,
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetJuridictions: ['TSA MAMOUDZOU'],
@@ -1499,7 +1499,7 @@ describe('AppelACandidatures', () => {
       const appel = AppelACandidatures.from({
         document: null,
         ...specific,
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
         targetJuridictions: ['TJ  AUCH', 'CA  AGEN'],
@@ -1574,7 +1574,7 @@ describe('AppelACandidatures', () => {
         ...metadata,
         ...dates,
         document: { isEdited: false, isGenerated: true, status: 'VALIDATED' },
-        hasApplications: false,
+        hasCandidatures: false,
         id: 'appel',
         status: 'UNPUBLISHED',
       });
@@ -1611,7 +1611,7 @@ describe('the changes of a list of juridictions', () => {
     const appel = AppelACandidatures.from({
       document: null,
       ...specific,
-      hasApplications: false,
+      hasCandidatures: false,
       id: 'appel',
       status: 'UNPUBLISHED',
       targetJuridictions: before,
@@ -1900,17 +1900,17 @@ describe('a change of an appel', () => {
   );
 });
 
-describe('the applications of an appel', () => {
+describe('the candidatures of an appel', () => {
   it.each([
-    ['a published appel', { hasApplications: false, status: 'PUBLISHED' }, true],
+    ['a published appel', { hasCandidatures: false, status: 'PUBLISHED' }, true],
     [
       'an unpublished appel that never received one',
-      { hasApplications: false, status: 'UNPUBLISHED' },
+      { hasCandidatures: false, status: 'UNPUBLISHED' },
       false,
     ],
-    ['an unpublished appel that holds some', { hasApplications: true, status: 'UNPUBLISHED' }, true],
+    ['an unpublished appel that holds some', { hasCandidatures: true, status: 'UNPUBLISHED' }, true],
   ] as const)('decides whether to list those of %s', (_name, appel, listed) => {
-    expect(canListApplications(appel)).toBe(listed);
+    expect(canListCandidatures(appel)).toBe(listed);
   });
 });
 
@@ -1925,7 +1925,7 @@ describe('a change of type', () => {
 });
 
 describe('the deletion of an appel', () => {
-  const unpublished = { documentStatus: null, hasApplications: false, status: 'UNPUBLISHED' } as const;
+  const unpublished = { documentStatus: null, hasCandidatures: false, status: 'UNPUBLISHED' } as const;
   const published = { ...unpublished, status: 'PUBLISHED' } as const;
 
   it.each([
@@ -1934,9 +1934,9 @@ describe('the deletion of an appel', () => {
     ['an administrator', 'a published appel', ADMIN, published, true],
     [
       'an administrator',
-      'an appel that received an application',
+      'an appel that received a candidature',
       ADMIN,
-      { ...unpublished, hasApplications: true },
+      { ...unpublished, hasCandidatures: true },
       false,
     ],
     [
@@ -1964,9 +1964,9 @@ describe('the deletion of an appel', () => {
     expect(canDelete(appel, actor)).toBe(allowed);
   });
 
-  it('explains to an agent that an appel which received an application stays', () => {
-    expect(deletionRefusalOf({ ...unpublished, hasApplications: true }, AGENT)).toBe(
-      APPEL_WITH_APPLICATIONS_KEPT,
+  it('explains to an agent that an appel which received a candidature stays', () => {
+    expect(deletionRefusalOf({ ...unpublished, hasCandidatures: true }, AGENT)).toBe(
+      APPEL_WITH_CANDIDATURES_KEPT,
     );
   });
 });

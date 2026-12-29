@@ -24,21 +24,21 @@ import type { AppelACandidaturesSignatory } from './domain/appel-a-candidatures-
 import type { AppelACandidaturesPeriod } from './domain/appel-a-candidatures-period';
 import type { Recipient } from './domain/appel-a-candidatures-recipients';
 import type { AppelACandidaturesSortableColumn } from './domain/appel-a-candidatures-sorting';
-import type { SentApplication } from './domain/application';
-import { APPLICATION_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/application-attachment';
-import type { ApplicationState } from './domain/listed-application';
+import type { SentCandidature } from './domain/candidature';
+import { CANDIDATURE_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/candidature-attachment';
+import type { CandidatureState } from './domain/listed-candidature';
 import type { RequestedTargetPosition } from './domain/target-position';
 import type { CourDeCassationVivier } from './domain/vivier';
 import { AppelACandidaturesAttachmentsRepository } from './infrastructure/appel-a-candidatures-attachments.repository';
 import { AppelACandidaturesDocumentRepository } from './infrastructure/appel-a-candidatures-document.repository';
 import type { CreatedAppelACandidaturesDto } from './infrastructure/appel-a-candidatures.dto';
 import { AppelACandidaturesRepository } from './infrastructure/appel-a-candidatures.repository';
-import { ApplicationAttachmentRepository } from './infrastructure/application-attachment.repository';
-import { ApplicationRepository } from './infrastructure/application.repository';
 import { checkedContent } from './infrastructure/attachment-content';
+import { CandidatureAttachmentRepository } from './infrastructure/candidature-attachment.repository';
+import { CandidatureRepository } from './infrastructure/candidature.repository';
 import { AppelACandidaturesDocumentHtmlFinder } from './infrastructure/finders/appel-a-candidatures-document-html.finder';
 import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-candidates.finder';
-import { JuridictionApplicationsFinder } from './infrastructure/finders/juridiction-applications.finder';
+import { JuridictionCandidaturesFinder } from './infrastructure/finders/juridiction-candidatures.finder';
 import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedAppelsFinder } from './infrastructure/finders/logged-appels.finder';
 import type { VivierPost, VivierQuery } from './infrastructure/finders/vivier.finder';
@@ -55,8 +55,8 @@ import {
   FindAppelACandidaturesQuery,
   FoundAppelACandidaturesDto,
 } from './infrastructure/queries/find-appel-a-candidatures.query';
-import { FindApplicationAttachmentQuery } from './infrastructure/queries/find-application-attachment.query';
-import { FindApplicationQuery, FoundApplicationDto } from './infrastructure/queries/find-application.query';
+import { FindCandidatureAttachmentQuery } from './infrastructure/queries/find-candidature-attachment.query';
+import { FindCandidatureQuery, FoundCandidatureDto } from './infrastructure/queries/find-candidature.query';
 import { FindPublishedAppelACandidaturesDocumentQuery } from './infrastructure/queries/find-published-appel-a-candidatures-document.query';
 import {
   ListAppelACandidaturesAttachmentsQuery,
@@ -70,11 +70,11 @@ import {
   ListAppelsACandidaturesQuery,
   ListedAppelsACandidaturesDto,
 } from './infrastructure/queries/list-appels-a-candidatures.query';
-import { ListApplicationsAsExcelQuery } from './infrastructure/queries/list-applications-as-excel.query';
+import { ListCandidaturesAsExcelQuery } from './infrastructure/queries/list-candidatures-as-excel.query';
 import {
-  ListApplicationsQuery,
-  ListedApplicationsDto,
-} from './infrastructure/queries/list-applications.query';
+  ListCandidaturesQuery,
+  ListedCandidaturesDto,
+} from './infrastructure/queries/list-candidatures.query';
 import {
   ListPublishedAppelsACandidaturesQuery,
   ListedPublishedCallsForApplicationsDto,
@@ -90,24 +90,24 @@ import { ValidateAppelACandidaturesDocumentUseCase } from './infrastructure/use-
 @Injectable()
 export class AppelsACandidaturesService {
   constructor(
-    private readonly applications: ApplicationRepository,
-    private readonly attachments: ApplicationAttachmentRepository,
+    private readonly candidatures: CandidatureRepository,
+    private readonly attachments: CandidatureAttachmentRepository,
     private readonly appelAttachments: AppelACandidaturesAttachmentsRepository,
     private readonly appels: AppelACandidaturesRepository,
     private readonly appelsForCandidates: AppelForCandidatesFinder,
     private readonly clock: Clock,
-    private readonly juridictionApplications: JuridictionApplicationsFinder,
+    private readonly juridictionCandidatures: JuridictionCandidaturesFinder,
     private readonly documents: AppelACandidaturesDocumentRepository,
     private readonly files: Files,
-    private readonly findApplicationAttachmentQuery: FindApplicationAttachmentQuery,
-    private readonly findApplicationQuery: FindApplicationQuery,
+    private readonly findCandidatureAttachmentQuery: FindCandidatureAttachmentQuery,
+    private readonly findCandidatureQuery: FindCandidatureQuery,
     private readonly findAppelACandidaturesDocumentQuery: FindAppelACandidaturesDocumentQuery,
     private readonly findAppelACandidaturesFormQuery: FindAppelACandidaturesFormQuery,
     private readonly findAppelACandidaturesQuery: FindAppelACandidaturesQuery,
     private readonly findPublishedAppelACandidaturesDocumentQuery: FindPublishedAppelACandidaturesDocumentQuery,
     private readonly html: AppelACandidaturesDocumentHtmlFinder,
-    private readonly listApplicationsAsExcelQuery: ListApplicationsAsExcelQuery,
-    private readonly listApplicationsQuery: ListApplicationsQuery,
+    private readonly listCandidaturesAsExcelQuery: ListCandidaturesAsExcelQuery,
+    private readonly listCandidaturesQuery: ListCandidaturesQuery,
     private readonly listAppelACandidaturesAttachmentsQuery: ListAppelACandidaturesAttachmentsQuery,
     private readonly listAppelACandidaturesPostsQuery: ListAppelACandidaturesPostsQuery,
     private readonly listAppelsACandidaturesQuery: ListAppelsACandidaturesQuery,
@@ -129,19 +129,19 @@ export class AppelsACandidaturesService {
     return this.loggedAppels.labels(query);
   }
 
-  /** @internal the applications of the vivier of each juridiction of a page of the veille des postes, by its code */
-  internalCountJuridictionApplications(query: {
+  /** @internal the candidatures of the vivier of each juridiction of a page of the veille des postes, by its code */
+  internalCountJuridictionCandidatures(query: {
     juridictionIds: readonly string[];
     on: DateOnly;
   }): Promise<Map<string, number>> {
-    return this.juridictionApplications.countsByJuridiction(query);
+    return this.juridictionCandidatures.countsByJuridiction(query);
   }
 
   /** @internal the viviers the veille des postes counts for each position of the Cour de cassation */
   internalCourDeCassationViviers(query: {
     on: DateOnly;
   }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
-    return this.juridictionApplications.courDeCassationViviers(query);
+    return this.juridictionCandidatures.courDeCassationViviers(query);
   }
 
   /** @internal the vivier the veille des postes shows for the head of a juridiction or a position of the Cour de cassation */
@@ -209,13 +209,13 @@ export class AppelsACandidaturesService {
     await this.documents.persist(document);
   }
 
-  findApplication(query: { appelId: string; applicationId: string }): Promise<FoundApplicationDto> {
-    return this.findApplicationQuery.handle(query);
+  findCandidature(query: { appelId: string; candidatureId: string }): Promise<FoundCandidatureDto> {
+    return this.findCandidatureQuery.handle(query);
   }
 
   /** streamed outside any transaction: up to 100 MiB */
-  findApplicationAttachment(query: { appelId: string; applicationId: string }): Promise<StreamableFile> {
-    return this.findApplicationAttachmentQuery.handle(query);
+  findCandidatureAttachment(query: { appelId: string; candidatureId: string }): Promise<StreamableFile> {
+    return this.findCandidatureAttachmentQuery.handle(query);
   }
 
   listAppelACandidaturesAttachments(query: {
@@ -331,17 +331,17 @@ export class AppelsACandidaturesService {
     await this.documents.persist(document);
   }
 
-  listApplications(query: {
+  listCandidatures(query: {
     appelId: string;
     pagination: Pagination;
     postId: string;
-    status: ApplicationState | undefined;
-  }): Promise<ListedApplicationsDto> {
-    return this.listApplicationsQuery.handle(query);
+    status: CandidatureState | undefined;
+  }): Promise<ListedCandidaturesDto> {
+    return this.listCandidaturesQuery.handle(query);
   }
 
-  listApplicationsAsExcel(query: { appelId: string }): Promise<StreamableFile> {
-    return this.listApplicationsAsExcelQuery.handle(query);
+  listCandidaturesAsExcel(query: { appelId: string }): Promise<StreamableFile> {
+    return this.listCandidaturesAsExcelQuery.handle(query);
   }
 
   listAppelACandidaturesPosts(query: { appelId: string }): Promise<ListedAppelACandidaturesPostsDto> {
@@ -376,7 +376,7 @@ export class AppelsACandidaturesService {
     id: string;
   }): Promise<'IGNORED' | 'STORED'> {
     const format = formatOf(sent.contentType);
-    if (sent.contentLength !== undefined && sent.contentLength > APPLICATION_ATTACHMENT_MAX_BYTES) {
+    if (sent.contentLength !== undefined && sent.contentLength > CANDIDATURE_ATTACHMENT_MAX_BYTES) {
       throw new FileTooLarge();
     }
     // the site sends the same file again when it missed the answer: never read nor compared
@@ -384,7 +384,7 @@ export class AppelsACandidaturesService {
 
     const fileId = makeId('FileId');
     const file = { id: fileId, path: ['applications', 'attachments', `${fileId}.${format}`] };
-    const checked = checkedContent(format, APPLICATION_ATTACHMENT_MAX_BYTES);
+    const checked = checkedContent(format, CANDIDATURE_ATTACHMENT_MAX_BYTES);
     await this.objects
       .put(
         [
@@ -417,20 +417,20 @@ export class AppelsACandidaturesService {
     return 'IGNORED';
   }
 
-  /** whether the application was stored or ignored, for the request event */
+  /** whether the candidature was stored or ignored, for the request event */
   @Transactional()
-  async sendApplication(sent: SentApplication): Promise<'IGNORED' | 'STORED'> {
-    // before reading the application: of two sendings close together, the second one reads what the first stored
+  async sendCandidature(sent: SentCandidature): Promise<'IGNORED' | 'STORED'> {
+    // before reading the candidature: of two sendings close together, the second one reads what the first stored
     await this.appels.lock({ id: sent.appelId });
-    const application = await this.applications.find(sent);
-    application.receive(sent, {
+    const candidature = await this.candidatures.find(sent);
+    candidature.receive(sent, {
       ...(await this.appelsForCandidates.find(sent)),
       attachmentReceived: sent.attachment !== null && (await this.attachments.isReceived(sent.attachment)),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
-    await this.applications.persist(application);
+    await this.candidatures.persist(candidature);
 
-    return application.messages.length > 0 ? 'STORED' : 'IGNORED';
+    return candidature.messages.length > 0 ? 'STORED' : 'IGNORED';
   }
 
   @Transactional()

@@ -14,13 +14,13 @@ import {
   signatoryChoicesOf,
 } from '../../domain/appel-a-candidatures-document';
 import { appelACandidaturesPeriodOf, periodOf } from '../../domain/appel-a-candidatures-period';
-import { activeApplicationCountsBy } from '../../domain/listed-application';
+import { activeCandidatureCountsBy } from '../../domain/listed-candidature';
 import { appelACandidaturesPeriodSchema, appelACandidaturesSchema } from '../appel-a-candidatures.dto';
 
 import {
   APPEL_SELECT,
   CHANGE_SELECT,
-  COUNTED_APPLICATION_SELECT,
+  COUNTED_CANDIDATURE_SELECT,
   appelDtoOf,
   appelOf,
 } from './appel-a-candidatures-item';
@@ -63,9 +63,9 @@ export class FindAppelACandidaturesQuery {
             where: { fonctionAuCsm: { in: [...signatories] } },
           });
     const today = DateOnly.fromInstantInParis(this.clock.now());
-    const activeApplicationCounts = activeApplicationCountsBy(
-      await this.db.tx.application.findMany({
-        select: COUNTED_APPLICATION_SELECT satisfies Prisma.ApplicationSelect,
+    const activeCandidatureCounts = activeCandidatureCountsBy(
+      await this.db.tx.candidature.findMany({
+        select: COUNTED_CANDIDATURE_SELECT satisfies Prisma.CandidatureSelect,
         where: { appelId: query.id },
       }),
       ({ appelId }) => appelId,
@@ -73,14 +73,14 @@ export class FindAppelACandidaturesQuery {
     );
     return {
       appel: appelDtoOf({
-        activeApplicationCount: activeApplicationCounts.get(query.id) ?? 0,
+        activeCandidatureCount: activeCandidatureCounts.get(query.id) ?? 0,
         actor: query.actor,
         appel,
         changes,
         isDocumentEdited: edited > 0,
         today,
       }),
-      applicationCount: row._count.applications,
+      candidatureCount: row._count.candidatures,
       heading: appelACandidaturesHeadingOf(appel.type),
       period: appelACandidaturesPeriodOf(periodOf(appel, today)),
       signatories: signatoryChoicesOf(appel.type, holders),
@@ -91,9 +91,9 @@ export class FindAppelACandidaturesQuery {
 
 export class FoundAppelACandidaturesDto extends createZodDto(
   z.object({
-    /** withdrawn and closed applications included */
+    /** withdrawn and closed candidatures included */
     appel: appelACandidaturesSchema,
-    applicationCount: z.number().int(),
+    candidatureCount: z.number().int(),
     heading: z.string(),
     /** in progress until the day after its deadline */
     period: appelACandidaturesPeriodSchema,

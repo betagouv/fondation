@@ -145,12 +145,12 @@ const FORM: FoundAppelACandidaturesFormDto = {
 };
 
 const SAVED = {
-  activeApplicationCount: 0,
+  activeCandidatureCount: 0,
   canChange: true,
   canChangeType: true,
   canDelete: true,
   canGenerateDocument: false,
-  canListApplications: false,
+  canListCandidatures: false,
   canPublish: false,
   changeNeedsConfirmation: false,
   comment: null,
@@ -341,7 +341,7 @@ describe('AppelACandidaturesModal', () => {
     expect(screen.getByRole('button', { name: "Créer l'appel à candidatures" })).toBeDisabled();
   });
 
-  it('asks for the application period before the type of the appel', async () => {
+  it('asks for the candidature period before the type of the appel', async () => {
     renderModal();
 
     const type = await screen.findByRole('combobox', { name: /Type d'appel/ });

@@ -93,7 +93,7 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
                   <p className="fr-text--lg fr-mb-0 font-medium text-(--text-title-blue-france)">
                     {props.veilleTab.label}
                   </p>
-                  {data.applicationCount > 0 && <VivierExportButton filters={filters} post={props.post} />}
+                  {data.candidatureCount > 0 && <VivierExportButton filters={filters} post={props.post} />}
                 </div>
                 <h1 className="fr-h4 fr-mb-0">
                   {title}

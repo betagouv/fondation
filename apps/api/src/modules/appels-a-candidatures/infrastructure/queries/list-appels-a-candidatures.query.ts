@@ -21,7 +21,7 @@ import {
   type AppelACandidaturesSortableColumn,
   sortedAppels,
 } from '../../domain/appel-a-candidatures-sorting';
-import { activeApplicationCountsBy } from '../../domain/listed-application';
+import { activeCandidatureCountsBy } from '../../domain/listed-candidature';
 import {
   appelACandidaturesSchema,
   appelACandidaturesStatusSchema,
@@ -31,7 +31,7 @@ import {
 import {
   APPEL_SELECT,
   CHANGE_SELECT,
-  COUNTED_APPLICATION_SELECT,
+  COUNTED_CANDIDATURE_SELECT,
   appelDtoOf,
   appelOf,
 } from './appel-a-candidatures-item';
@@ -88,9 +88,9 @@ export class ListAppelsACandidaturesQuery {
       select: { appelId: true } satisfies Prisma.AppelACandidaturesDocumentSelect,
       where: { appelId: { in: page.map(({ id }) => id) }, html: { not: null } },
     });
-    const activeApplicationCounts = activeApplicationCountsBy(
-      await this.db.tx.application.findMany({
-        select: COUNTED_APPLICATION_SELECT satisfies Prisma.ApplicationSelect,
+    const activeCandidatureCounts = activeCandidatureCountsBy(
+      await this.db.tx.candidature.findMany({
+        select: COUNTED_CANDIDATURE_SELECT satisfies Prisma.CandidatureSelect,
         where: { appelId: { in: page.map(({ id }) => id) } },
       }),
       ({ appelId }) => appelId,
@@ -101,7 +101,7 @@ export class ListAppelsACandidaturesQuery {
       ...paginate({
         items: page.map((appel) =>
           appelDtoOf({
-            activeApplicationCount: activeApplicationCounts.get(appel.id) ?? 0,
+            activeCandidatureCount: activeCandidatureCounts.get(appel.id) ?? 0,
             actor: query.actor,
             appel,
             changes: changes.filter(({ appelId }) => appelId === appel.id),

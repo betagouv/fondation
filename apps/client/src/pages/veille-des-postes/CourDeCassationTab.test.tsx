@@ -86,7 +86,7 @@ describe('CourDeCassationTab', () => {
             count: 1,
             id: 'FIRST_PRESIDENT',
             label: 'Premier président',
-            viviers: [{ applicationCount: 3, chamber: null, profiledPost: null }],
+            viviers: [{ candidatureCount: 3, chamber: null, profiledPost: null }],
           },
           {
             count: 6,
@@ -94,12 +94,12 @@ describe('CourDeCassationTab', () => {
             label: 'Présidents de chambre',
             viviers: [
               {
-                applicationCount: 0,
+                candidatureCount: 0,
                 chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
                 profiledPost: null,
               },
               {
-                applicationCount: 2,
+                candidatureCount: 2,
                 chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
                 profiledPost: null,
               },
@@ -110,9 +110,9 @@ describe('CourDeCassationTab', () => {
             id: 'COUNSELLOR',
             label: 'Conseillers',
             viviers: [
-              { applicationCount: 12, chamber: null, profiledPost: null },
+              { candidatureCount: 12, chamber: null, profiledPost: null },
               {
-                applicationCount: 3,
+                candidatureCount: 3,
                 chamber: null,
                 profiledPost: {
                   id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',

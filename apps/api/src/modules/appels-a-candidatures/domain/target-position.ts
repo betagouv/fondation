@@ -12,7 +12,7 @@ import {
   courDeCassationChamberOf,
 } from './cour-de-cassation-chamber';
 
-/** a post of the Cour de cassation an appel targets (one line of its form): the applications name it by its id */
+/** a post of the Cour de cassation an appel targets (one line of its form): the candidatures name it by its id */
 export type TargetPosition = {
   /** the appel may waive for it the time on the current post the management guidelines ask */
   adaptsGuidelines: boolean;
@@ -56,7 +56,7 @@ export function suggestionOrderOf<T extends { lastAppelPublishedOn: DateOnly | n
   });
 }
 
-/** the profiled posts a line may name again from the oldest: an appel or an application still names them */
+/** the profiled posts a line may name again from the oldest: an appel or a candidature still names them */
 export type KnownProfiledPost = { id: string; position: CourDeCassationPosition; precision: string };
 export type KnownProfiledPosts = { knownProfiledPosts: readonly KnownProfiledPost[] };
 

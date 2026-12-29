@@ -146,7 +146,7 @@ describe('appliedPostsOf', () => {
   } as const;
   const onJuridiction = (juridictionId: string) => ({ ...SUBMITTED, juridictionId });
 
-  it('counts the active applications of each juridiction, leaving out the withdrawn and the closed ones', () => {
+  it('counts the active candidatures of each juridiction, leaving out the withdrawn and the closed ones', () => {
     const closed = { ...onJuridiction(AUCH.codejur), magistrat: { nominationDate: new Date('2026-12-10') } };
     const withdrawn = { ...onJuridiction(AUCH.codejur), status: 'WITHDRAWN' as const };
 
@@ -157,12 +157,12 @@ describe('appliedPostsOf', () => {
         TODAY,
       ).juridictions,
     ).toEqual([
-      { ...AGEN, activeApplicationCount: 1 },
-      { ...AUCH, activeApplicationCount: 1 },
+      { ...AGEN, activeCandidatureCount: 1 },
+      { ...AUCH, activeCandidatureCount: 1 },
     ]);
   });
 
-  it('keeps a post of the Cour de cassation as its applications recorded it, without any active one when all were withdrawn', () => {
+  it('keeps a post of the Cour de cassation as its candidatures recorded it, without any active one when all were withdrawn', () => {
     const removed = {
       ...SUBMITTED,
       position: 'CHAMBER_PRESIDENT' as const,
@@ -175,7 +175,7 @@ describe('appliedPostsOf', () => {
       juridictions: [],
       positions: [
         {
-          activeApplicationCount: 0,
+          activeCandidatureCount: 0,
           chamber: 'CRIMINAL',
           id: 'removed',
           position: 'CHAMBER_PRESIDENT',
@@ -198,8 +198,8 @@ describe('appelPostGroupsOf', () => {
   it('splits the heads of the juridictions of a general appel by function, then a juridiction closed since in its group', () => {
     const applied = {
       juridictions: [
-        { ...AUCH, activeApplicationCount: 2 },
-        { ...BASTIA, activeApplicationCount: 0 },
+        { ...AUCH, activeCandidatureCount: 2 },
+        { ...BASTIA, activeCandidatureCount: 0 },
       ],
       positions: [],
     };
@@ -210,15 +210,15 @@ describe('appelPostGroupsOf', () => {
         label: "Premier président de cour d'appel",
         posts: [
           {
-            activeApplicationCount: 0,
-            hasApplications: false,
+            activeCandidatureCount: 0,
+            hasCandidatures: false,
             id: 'CA  AGEN',
             label: "Premier président - Cour d'appel d'Agen",
             shortLabel: "Cour d'appel d'Agen",
           },
           {
-            activeApplicationCount: 0,
-            hasApplications: true,
+            activeCandidatureCount: 0,
+            hasCandidatures: true,
             id: 'CA  BASTIA',
             label: 'Premier président - Cour d’appel de Bastia',
             shortLabel: 'Cour d’appel de Bastia',
@@ -230,15 +230,15 @@ describe('appelPostGroupsOf', () => {
         label: 'Président de tribunal',
         posts: [
           {
-            activeApplicationCount: 2,
-            hasApplications: true,
+            activeCandidatureCount: 2,
+            hasCandidatures: true,
             id: 'TJ  AUCH',
             label: 'Président - Tribunal judiciaire d’Auch',
             shortLabel: 'Tribunal judiciaire d’Auch',
           },
           {
-            activeApplicationCount: 0,
-            hasApplications: false,
+            activeCandidatureCount: 0,
+            hasCandidatures: false,
             id: 'TSA MAMOUDZOU',
             label: "Président - Tribunal supérieur d'appel de Mamoudzou",
             shortLabel: "Tribunal supérieur d'appel de Mamoudzou",
@@ -254,7 +254,7 @@ describe('appelPostGroupsOf', () => {
       targetJuridictions: [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false })),
       type: 'SPECIFIC' as const,
     };
-    const applied = { juridictions: [{ ...BASTIA, activeApplicationCount: 1 }], positions: [] };
+    const applied = { juridictions: [{ ...BASTIA, activeCandidatureCount: 1 }], positions: [] };
 
     expect(
       appelPostGroupsOf(appel, [], applied).map(({ id, posts }) => ({
@@ -268,18 +268,18 @@ describe('appelPostGroupsOf', () => {
   });
 
   it('leaves out a group without any post', () => {
-    const noApplication = { juridictions: [], positions: [] };
+    const noCandidature = { juridictions: [], positions: [] };
 
     expect(
-      appelPostGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], noApplication).map(({ id }) => id),
+      appelPostGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], noCandidature).map(({ id }) => id),
     ).toEqual(['FIRST_PRESIDENT']);
   });
 
-  it('lists first the posts with an active application, each part in its own order', () => {
+  it('lists first the posts with an active candidature, each part in its own order', () => {
     const applied = {
       juridictions: [
-        { ...AGEN, activeApplicationCount: 0 },
-        { ...BASTIA, activeApplicationCount: 1 },
+        { ...AGEN, activeCandidatureCount: 0 },
+        { ...BASTIA, activeCandidatureCount: 1 },
       ],
       positions: [],
     };
@@ -295,7 +295,7 @@ describe('appelPostGroupsOf', () => {
       juridictions: [],
       positions: [
         {
-          activeApplicationCount: 3,
+          activeCandidatureCount: 3,
           chamber: 'CRIMINAL',
           id: 'removed',
           position: 'CHAMBER_PRESIDENT',
@@ -311,15 +311,15 @@ describe('appelPostGroupsOf', () => {
         label: 'Poste',
         posts: [
           {
-            activeApplicationCount: 3,
-            hasApplications: true,
+            activeCandidatureCount: 3,
+            hasCandidatures: true,
             id: 'removed',
             label: 'Président de la chambre criminelle',
             shortLabel: 'Président de la chambre criminelle',
           },
           {
-            activeApplicationCount: 0,
-            hasApplications: false,
+            activeCandidatureCount: 0,
+            hasCandidatures: false,
             id: 'counsellor',
             label: 'Conseiller',
             shortLabel: 'Conseiller',
@@ -341,7 +341,7 @@ describe('appelPostGroupsOf', () => {
     };
     const applied = {
       juridictions: [],
-      positions: [{ ...profiled('removed', 'chargé de mission'), activeApplicationCount: 1 }],
+      positions: [{ ...profiled('removed', 'chargé de mission'), activeCandidatureCount: 1 }],
     };
 
     expect(appelPostGroupsOf(appel, [], applied)[0]!.posts.map(({ label }) => label)).toEqual([
@@ -354,9 +354,9 @@ describe('appelPostGroupsOf', () => {
 
 describe('appelSheetGroupsOf', () => {
   const targetJuridictions = [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false }));
-  const applied = { juridictions: [{ ...AUCH, activeApplicationCount: 1 }], positions: [] };
+  const applied = { juridictions: [{ ...AUCH, activeCandidatureCount: 1 }], positions: [] };
 
-  it('keeps the posts of a specific appel in one group with the active applications first', () => {
+  it('keeps the posts of a specific appel in one group with the active candidatures first', () => {
     const groups = appelSheetGroupsOf({ ...NO_TARGET, targetJuridictions, type: 'SPECIFIC' }, [], applied);
 
     expect(groups.map(({ id, posts }) => ({ id, posts: posts.map((post) => post.id) }))).toEqual([
@@ -369,7 +369,7 @@ describe('appelSheetGroupsOf', () => {
       { ...NO_TARGET, targetJuridictions: [{ ...AUCH, adaptsGuidelines: false }], type: 'SPECIFIC' },
       [],
       {
-        juridictions: [AGEN, AUCH].map((juridiction) => ({ ...juridiction, activeApplicationCount: 1 })),
+        juridictions: [AGEN, AUCH].map((juridiction) => ({ ...juridiction, activeCandidatureCount: 1 })),
         positions: [],
       },
     );

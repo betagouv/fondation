@@ -108,7 +108,7 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
         label: z.string(),
         position: targetPositionSchema,
         profiled: z.boolean(),
-        /** the profiled posts an appel or an application still names from the appel published last and without those withdrawn */
+        /** the profiled posts an appel or a candidature still names from the appel published last and without those withdrawn */
         profiledPosts: z.array(
           z.object({
             id: z.uuid(),

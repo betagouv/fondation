@@ -10,10 +10,10 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
-  APPEL_WITH_APPLICATIONS_KEPT,
+  APPEL_WITH_CANDIDATURES_KEPT,
   ChamberRequired,
   AppelAlreadyPublished,
-  AppelHasApplications,
+  AppelHasCandidatures,
   DeadlineBeforePublication,
   DocumentDatesRequired,
   MissingTargetJuridiction,
@@ -92,8 +92,8 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
             });
-          if (err instanceof AppelHasApplications)
-            return new ConflictException({ validationError: APPEL_WITH_APPLICATIONS_KEPT });
+          if (err instanceof AppelHasCandidatures)
+            return new ConflictException({ validationError: APPEL_WITH_CANDIDATURES_KEPT });
           if (err instanceof PublishedAppelLocked)
             return new ConflictException({
               validationError: 'Seul un administrateur peut modifier ou supprimer un appel publié',

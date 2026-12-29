@@ -11,9 +11,9 @@ import {
   targetPositionOf,
 } from './appel-a-candidatures';
 import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './appel-a-candidatures-posts';
-import type { ApplicationStatus } from './application';
+import type { CandidatureStatus } from './candidature';
 import { courDeCassationChamberOf } from './cour-de-cassation-chamber';
-import { activeApplicationCountsBy } from './listed-application';
+import { activeCandidatureCountsBy } from './listed-candidature';
 import {
   preciseTargetPositionLabelOf,
   sortedTargetPositions,
@@ -76,49 +76,49 @@ export function targetedPostsOf(appel: TargetingAppel, openJuridictions: readonl
 }
 
 /**
- * each post an appel received applications for, whether it still targets it or not, with its active applications: none
+ * each post an appel received candidatures for, whether it still targets it or not, with its active candidatures: none
  * when all were withdrawn
  */
 export type AppliedPosts = {
-  juridictions: readonly (LolfiJuridiction & { activeApplicationCount: number })[];
-  /** a post removed from the appel keeps what the application recorded of it */
+  juridictions: readonly (LolfiJuridiction & { activeCandidatureCount: number })[];
+  /** a post removed from the appel keeps what the candidature recorded of it */
   positions: readonly (Pick<TargetPosition, 'chamber' | 'id' | 'position' | 'precision' | 'profiled'> & {
-    activeApplicationCount: number;
+    activeCandidatureCount: number;
   })[];
 };
 
-/** an application with what it recorded of its post */
-type PostedApplication = {
+/** a candidature with what it recorded of its post */
+type PostedCandidature = {
   juridictionId: string | null;
   magistrat: { nominationDate: Date | null };
   position: TargetPosition['position'] | null;
   positionChamber: TargetPosition['chamber'];
   positionPrecision: string | null;
   positionProfiled: boolean | null;
-  status: ApplicationStatus;
+  status: CandidatureStatus;
   submittedAt: Date;
   targetPositionId: string | null;
 };
 
 /**
- * @param juridictions the juridictions the applications target, as LOLFI names them
+ * @param juridictions the juridictions the candidatures target, as LOLFI names them
  * @param on the day the state is read, today in Paris
  */
 export function appliedPostsOf(
-  applications: readonly PostedApplication[],
+  candidatures: readonly PostedCandidature[],
   juridictions: readonly LolfiJuridiction[],
   on: DateOnly,
 ): AppliedPosts {
-  // a post whose applications were all withdrawn or closed still lists, with no active application
-  const activeApplicationCounts = activeApplicationCountsBy(
-    applications,
+  // a post whose candidatures were all withdrawn or closed still lists, with no active candidature
+  const activeCandidatureCounts = activeCandidatureCountsBy(
+    candidatures,
     ({ juridictionId, targetPositionId }) => juridictionId ?? targetPositionId,
     on,
   );
-  const activeApplicationCount = (post: string) => activeApplicationCounts.get(post) ?? 0;
-  // what an application recorded of its post: the appel may have removed it since
+  const activeCandidatureCount = (post: string) => activeCandidatureCounts.get(post) ?? 0;
+  // what a candidature recorded of its post: the appel may have removed it since
   const positions = new Map(
-    applications.flatMap(
+    candidatures.flatMap(
       ({ position, positionChamber, positionPrecision, positionProfiled, targetPositionId }) =>
         position && targetPositionId
           ? [
@@ -139,11 +139,11 @@ export function appliedPostsOf(
   return {
     juridictions: juridictions.map((juridiction) => ({
       ...juridiction,
-      activeApplicationCount: activeApplicationCount(juridiction.codejur),
+      activeCandidatureCount: activeCandidatureCount(juridiction.codejur),
     })),
     positions: [...positions].map(([id, post]) => ({
       ...post,
-      activeApplicationCount: activeApplicationCount(id),
+      activeCandidatureCount: activeCandidatureCount(id),
       id,
     })),
   };
@@ -172,19 +172,19 @@ const APPEL_POST_GROUP_LABELS = {
   ...HEAD_FUNCTION_GROUP_LABELS,
 } as const satisfies Record<AppelPostGroup, string>;
 
-type AppelPost = Post & { activeApplicationCount: number; hasApplications: boolean };
+type AppelPost = Post & { activeCandidatureCount: number; hasCandidatures: boolean };
 
-/** the posts with an active application first, each part in its own order */
+/** the posts with an active candidature first, each part in its own order */
 function appliedFirst(posts: readonly AppelPost[]): AppelPost[] {
   return [
-    ...posts.filter(({ activeApplicationCount }) => activeApplicationCount > 0),
-    ...posts.filter(({ activeApplicationCount }) => activeApplicationCount === 0),
+    ...posts.filter(({ activeCandidatureCount }) => activeCandidatureCount > 0),
+    ...posts.filter(({ activeCandidatureCount }) => activeCandidatureCount === 0),
   ];
 }
 
 /**
- * A post the appel no longer targets stays listed when it received applications.
- * An appel never mixes juridictions and positions: its type is locked by its first application (FON-941)
+ * A post the appel no longer targets stays listed when it received candidatures.
+ * An appel never mixes juridictions and positions: its type is locked by its first candidature (FON-941)
  */
 export function appelPostGroupsOf(
   appel: TargetingAppel,
@@ -218,13 +218,13 @@ function appelPostsOf(
   const targetedIds = new Set([...targeted.juridictions, ...targeted.positions].map(({ id }) => id));
   const counts = new Map<string, number>([
     ...applied.juridictions.map(
-      ({ activeApplicationCount, codejur }) => [codejur, activeApplicationCount] as const,
+      ({ activeCandidatureCount, codejur }) => [codejur, activeCandidatureCount] as const,
     ),
-    ...applied.positions.map(({ activeApplicationCount, id }) => [id, activeApplicationCount] as const),
+    ...applied.positions.map(({ activeCandidatureCount, id }) => [id, activeCandidatureCount] as const),
   ]);
   const counted = (post: Post): AppelPost => ({
-    activeApplicationCount: counts.get(post.id) ?? 0,
-    hasApplications: counts.has(post.id),
+    activeCandidatureCount: counts.get(post.id) ?? 0,
+    hasCandidatures: counts.has(post.id),
     ...post,
   });
   const untargetedJuridictions = applied.juridictions.filter(({ codejur }) => !targetedIds.has(codejur));

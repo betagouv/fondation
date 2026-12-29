@@ -2,14 +2,14 @@ import { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 
 import {
-  type ApplicationAttachmentFormat,
+  type CandidatureAttachmentFormat,
   FileTooLarge,
   UnsupportedFormat,
-} from '../domain/application-attachment';
+} from '../domain/candidature-attachment';
 
 import { checkedContent } from './attachment-content';
 
-async function read(format: ApplicationAttachmentFormat, chunks: readonly string[], maxBytes = 1_024) {
+async function read(format: CandidatureAttachmentFormat, chunks: readonly string[], maxBytes = 1_024) {
   const checked = checkedContent(format, maxBytes);
   const content = await buffer(Readable.from(chunks.map((chunk) => Buffer.from(chunk))).pipe(checked)).then(
     (b) => b.toString(),

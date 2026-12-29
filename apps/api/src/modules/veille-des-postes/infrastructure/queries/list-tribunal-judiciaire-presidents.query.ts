@@ -141,7 +141,7 @@ export class ListTribunalJudiciairePresidentsQuery {
     );
 
     const page = pageOf(sorted, query.pagination);
-    const applicationCounts = await this.appelsACandidatures.internalCountJuridictionApplications({
+    const candidatureCounts = await this.appelsACandidatures.internalCountJuridictionCandidatures({
       juridictionIds: page.map(({ juridiction }) => juridiction.id),
       on: today,
     });
@@ -151,7 +151,7 @@ export class ListTribunalJudiciairePresidentsQuery {
         items: page.map(
           ({ alerts, commentPreview, installationDate, juridiction, magistrat, ressort, status }) => ({
             alerts: alerts.map(alertJson),
-            applicationCount: applicationCounts.get(juridiction.id) ?? 0,
+            candidatureCount: candidatureCounts.get(juridiction.id) ?? 0,
             commentPreview,
             installationDate,
             juridiction,
@@ -174,8 +174,8 @@ export class ListTribunalJudiciairePresidentsQuery {
 export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
-    /** the applications still in the running for the post, whatever their appel */
-    applicationCount: z.number().int(),
+    /** the candidatures still in the running for the post, whatever their appel */
+    candidatureCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
     installationDate: dateOnlyJsonSchema.nullable(),
     juridiction: z.object({ id: z.string(), label: z.string() }),

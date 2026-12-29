@@ -23,7 +23,7 @@ type WideEventAttributes = OutboundCallAttributes & {
   'error.cause.type'?: string;
   'error.message'?: string;
   'error.type'?: string;
-  // Whether an application the site sent was stored or ignored, which a 204 does not tell
+  // Whether a candidature the site sent was stored or ignored, which a 204 does not tell
   'fondation.application.outcome'?: 'IGNORED' | 'STORED';
   // Whether an attachment the site sent was stored or ignored as already received, which a 204 does not tell
   'fondation.attachment.outcome'?: 'IGNORED' | 'STORED';

@@ -9,7 +9,7 @@ model File {
   /// @deprecated
   storageProvider PrismaStorageProviderEnum @default(SCALEWAY) @map("storage_provider") @ignore
 
-  attachedToApplications              ApplicationAttachment[]
+  attachedToCandidatures              CandidatureAttachment[]
   attachedToAppelsACandidatures       AppelACandidaturesAttachment[]
   attachedToNominationFiles           NominationFileAttachment[]
   attachedToObservationMemberComments ObservationMemberCommentScreenshot[]

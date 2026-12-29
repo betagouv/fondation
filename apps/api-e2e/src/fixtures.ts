@@ -131,15 +131,15 @@ export const test = base
     'magistratId',
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
-  /** the CSM website sends an application: what the test leaves out is that of a plain deposit */
-  .extend('sendApplication', async ({ apiClients }) => {
+  /** the CSM website sends a candidature: what the test leaves out is that of a plain deposit */
+  .extend('sendCandidature', async ({ apiClients }) => {
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
 
     return async ({
-      applicationId,
+      candidatureId,
       ...sent
     }: Partial<SendApplicationDto> &
-      Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { applicationId: string }) => {
+      Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { candidatureId: string }) => {
       await applications.sendApplication({
         body: {
           status: 'SUBMITTED',
@@ -154,7 +154,7 @@ export const test = base
           ...sent,
         },
         client: site.http,
-        path: { applicationId },
+        path: { applicationId: candidatureId },
         throwOnError: true,
       });
     };
@@ -169,7 +169,7 @@ export const test = base
   })
   /**
    * the posts of an appel of the Cour de cassation by their label as its form sends them back: an update keeps a post by
-   * the id its applications name
+   * the id its candidatures name
    */
   .extend('postsOf', ({ agent }) => async (appelId: string) => {
     const { data } = await agent.appelsACandidatures.findAppelACandidatures({

@@ -21,7 +21,7 @@ import {
   useAppelsACandidaturesQuery,
 } from '@queries/appels-a-candidatures.queries';
 
-import { ActiveApplicationCount } from './ActiveApplicationCount';
+import { ActiveCandidatureCount } from './ActiveCandidatureCount';
 import { AppelACandidaturesActions } from './AppelACandidaturesActions';
 import { AppelACandidaturesChange } from './AppelACandidaturesChange';
 import { AppelACandidaturesDocumentIcon } from './AppelACandidaturesDocumentIcon';
@@ -65,9 +65,9 @@ function useAppelsACandidaturesColumns(props: {
               </Link>
               <CommentPreviewIcon commentPreview={row.original.comment} />
             </div>
-            {row.original.canListApplications && (
+            {row.original.canListCandidatures && (
               <span className="text-xs leading-4.5 text-(--text-mention-grey)">
-                <ActiveApplicationCount count={row.original.activeApplicationCount} />
+                <ActiveCandidatureCount count={row.original.activeCandidatureCount} />
               </span>
             )}
           </div>

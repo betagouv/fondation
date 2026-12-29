@@ -6,7 +6,7 @@ import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { isOpenJuridictionHeadedByCsm } from '../../../shared/juridiction';
-import type { AppelForCandidates } from '../../domain/application';
+import type { AppelForCandidates } from '../../domain/candidature';
 
 const JURIDICTION_SELECT = { codejur: true, libelle: true, typeJur: true, ville_jur: true } as const;
 
@@ -17,9 +17,9 @@ export class AppelForCandidatesFinder {
     private readonly db: Db,
   ) {}
 
-  /** the appel an application names, with the juridiction it targets for a general appel, and whether its magistrat exists */
+  /** the appel a candidature names, with the juridiction it targets for a general appel, and whether its magistrat exists */
   @Transactional(Propagation.Mandatory)
-  async find(application: {
+  async find(candidature: {
     appelId: string;
     magistratId: string;
     targetId: string;
@@ -47,21 +47,21 @@ export class AppelForCandidatesFinder {
         },
         type: true,
       } satisfies Prisma.AppelACandidaturesSelect,
-      where: { id: application.appelId },
+      where: { id: candidature.appelId },
     });
     // a general appel targets every open juridiction of the types it picks: only the one asked for is read
     const juridiction =
       row?.type === 'GENERAL'
         ? await this.db.tx.juridiction.findUnique({
             select: { ...JURIDICTION_SELECT, dateSuppression: true } satisfies Prisma.JuridictionSelect,
-            where: { codejur: application.targetId },
+            where: { codejur: candidature.targetId },
           })
         : null;
     const openJuridictions =
       juridiction && isOpenJuridictionHeadedByCsm(juridiction, this.clock.now()) ? [juridiction] : [];
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: { id: true } satisfies Prisma.MagistratSelect,
-      where: { id: application.magistratId },
+      where: { id: candidature.magistratId },
     });
 
     return {
