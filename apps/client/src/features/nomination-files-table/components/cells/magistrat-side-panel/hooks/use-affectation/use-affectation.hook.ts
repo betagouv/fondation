@@ -24,7 +24,7 @@ export function useAffectation(props: {
     nominationFile.rapporteurs.map((rapporteur) => rapporteur.id),
   );
 
-  // the list of membres is reserved to the secretariat general: a membre opening the panel would get a 403
+  // the list of membres is reserved to the secrétariat général: a membre opening the panel would get a 403
   const { data } = useMembreListQuery({
     enabled: canManage,
     formations: ['COMMUN', formation],

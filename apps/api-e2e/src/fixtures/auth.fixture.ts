@@ -8,7 +8,7 @@ import { RegisteredUserDto, type RegisterUserDto } from '../generated/api/types.
 import { makeStepsFixtures, TestSteps } from '../steps.ts';
 import { registrationToken } from '../utils/e2e-tokens.ts';
 
-/** ADMIN stands for a member of the general secretariat who holds the admin right, TEAM_MEMBER for a technical account of the Fondation team */
+/** ADMIN stands for someone of the secrétariat général who holds the admin right, TEAM_MEMBER for a technical account of the Fondation team */
 export type RoleEnum = NonNullable<RegisterUserDto['role']> | 'ADMIN' | 'TEAM_MEMBER';
 
 export type AuthUser = {

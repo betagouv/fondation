@@ -256,7 +256,7 @@ export class User {
     return this.status === 'ACTIVE';
   }
 
-  /** the admin right belongs to the general secretariat, so an admin keeps one of its roles */
+  /** the admin right belongs to the secrétariat général, so an admin keeps one of its roles */
   canHoldAdminRight(): boolean {
     return isSecretariat(this.role.role);
   }

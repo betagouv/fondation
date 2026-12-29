@@ -79,7 +79,7 @@ describe('User', () => {
       ]);
     });
 
-    it('should give the admin right to a new account of the general secretariat', () => {
+    it('should give the admin right to a new account of the secrétariat général', () => {
       const user = User.register({
         ...registration,
         isAdmin: true,
@@ -154,7 +154,7 @@ describe('User', () => {
       ).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
-    it('should keep a technical account in the roles of the general secretariat without an exclusive fonction au CSM', () => {
+    it('should keep a technical account in the roles of the secrétariat général without an exclusive fonction au CSM', () => {
       const user = User.from({ ...baseProps, isTechnical: true });
 
       expect(user.assignableRoles()).toEqual(['SECRETAIRE_GENERAL_ADJOINT', 'AGENT_DU_POLE_NOMINATION']);
@@ -356,7 +356,7 @@ describe('User', () => {
       ]);
     });
 
-    it('should let an admin change role within the general secretariat', () => {
+    it('should let an admin change role within the secrétariat général', () => {
       const user = User.from(admin);
       user.updateRole('SECRETAIRE_GENERAL_ADJOINT');
 
