@@ -8,12 +8,12 @@ import appelACandidaturesCss from './__fixtures__/appel-a-candidatures.css?raw';
 import appelACandidaturesMain from './__fixtures__/appel-a-candidatures.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
-import officialReportCss from './__fixtures__/official-report.css?raw';
-import officialReportMain from './__fixtures__/official-report.main.html?raw';
 import ordreDuJourCss from './__fixtures__/ordre-du-jour.css?raw';
 import ordreDuJourMain from './__fixtures__/ordre-du-jour.main.html?raw';
 import presentationNoticeCss from './__fixtures__/presentation-notice.css?raw';
 import presentationNoticeMain from './__fixtures__/presentation-notice.main.html?raw';
+import procesVerbalCss from './__fixtures__/proces-verbal.css?raw';
+import procesVerbalMain from './__fixtures__/proces-verbal.main.html?raw';
 
 /** Captured from the api renderers, never retold: regenerate from their snapshots when they move */
 function document(props: { css: string; main: string }): string {
@@ -49,8 +49,8 @@ export function appelACandidaturesDocument(
   return document({ css: appelACandidaturesCss, main: APPEL_A_CANDIDATURES_MAINS[appel] });
 }
 
-export function officialReportDocument(): string {
-  return document({ css: officialReportCss, main: officialReportMain });
+export function procesVerbalDocument(): string {
+  return document({ css: procesVerbalCss, main: procesVerbalMain });
 }
 
 export function presentationNoticeDocument(): string {

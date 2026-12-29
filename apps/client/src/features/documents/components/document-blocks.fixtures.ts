@@ -1,9 +1,9 @@
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { STORY_AUTHORS } from '@/shared/storybook/story-users';
-import type { DetailedOrdreDuJourDocumentBlocksDto, DetailedOfficialReportDocumentDto } from '@api/types';
+import type { DetailedOrdreDuJourDocumentBlocksDto, DetailedProcesVerbalDocumentDto } from '@api/types';
 
 type OrdreDuJourBlock = DetailedOrdreDuJourDocumentBlocksDto['blocks'][number];
-type OfficialReportBlock = DetailedOfficialReportDocumentDto['blocks'][number];
+type ProcesVerbalBlock = DetailedProcesVerbalDocumentDto['blocks'][number];
 
 /** what the reader did to the blocks: the API only marks a rewritten block as outdated */
 export type BlocksState = { outdated: boolean; rewritten: boolean };
@@ -84,8 +84,8 @@ const ORDRE_DU_JOUR_SOURCE = {
   ordreDuJourId: 'ordreDuJour-1',
 } as const;
 
-type OfficialReportNoteOutdatedBy = NonNullable<
-  Extract<OfficialReportBlock, { kind: 'file' }>['note']['outdatedBy']
+type ProcesVerbalNoteOutdatedBy = NonNullable<
+  Extract<ProcesVerbalBlock, { kind: 'file' }>['note']['outdatedBy']
 >;
 
 const NO_NOTE = { ...NO_EDITION, generatedHtml: null, html: null, outdatedBy: null };
@@ -99,9 +99,7 @@ const DEPORT_OF_ONE_RENAMED = DEPORT_OF_ONE.replace('M.&nbsp;Paul', 'M.&nbsp;le&
  * with `outdated`, the mention was rewritten by hand before a second membre déporté (`DEPORT`) or
  * before the membre déporté was renamed (`DESIGNATION`)
  */
-function deportNote(
-  state: BlocksState & { deport?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy },
-) {
+function deportNote(state: BlocksState & { deport?: boolean; noteOutdatedBy?: ProcesVerbalNoteOutdatedBy }) {
   if (!state.deport) return NO_NOTE;
   if (!state.outdated) {
     return { ...NO_EDITION, generatedHtml: DEPORT_OF_TWO, html: DEPORT_OF_TWO, outdatedBy: null };
@@ -116,9 +114,9 @@ function deportNote(
   };
 }
 
-export function officialReportBlocks(
-  state: BlocksState & { deport?: boolean; note?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy },
-): OfficialReportBlock[] {
+export function procesVerbalBlocks(
+  state: BlocksState & { deport?: boolean; note?: boolean; noteOutdatedBy?: ProcesVerbalNoteOutdatedBy },
+): ProcesVerbalBlock[] {
   return [
     {
       edited: false,
@@ -159,7 +157,7 @@ export function officialReportBlocks(
       outdated: false,
       weight: 3,
     },
-    // rewritten in the ordre du jour: the report follows its sentence
+    // rewritten in the ordre du jour: the procès-verbal follows its sentence
     {
       ...(state.rewritten ? EDITION : NO_EDITION),
       edited: state.rewritten,

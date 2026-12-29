@@ -1503,8 +1503,8 @@ export type FoundSessionDocsDto = {
             month: number;
             day: number;
         };
-        officialReportId: string | null;
-        officialReportReadiness: {
+        procesVerbalId: string | null;
+        procesVerbalReadiness: {
             status: 'READY';
         } | {
             status: 'NEVER_PUBLISHED';
@@ -1577,7 +1577,7 @@ export type FoundSessionDocsDto = {
             name: string;
         } | null;
     } | {
-        type: 'officialReport';
+        type: 'procesVerbal';
         id: string;
         name: string;
         meetingDate: {
@@ -1613,10 +1613,10 @@ export type FoundSessionDocsDto = {
 export type DocGenerationSessionReadinessDto = {
     isReady: boolean;
     canCreateOrdreDuJour: boolean;
-    canCreateOfficialReport: boolean;
+    canCreateProcesVerbal: boolean;
     ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_REPORTED' | null;
     ordreDuJourWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
-    officialReportBlocker: {
+    procesVerbalBlocker: {
         reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_REPORTED' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
         ordresDuJour: Array<{
             ordreDuJourId: string;
@@ -1768,12 +1768,12 @@ export type EditOrdreDuJourFileBlockDto = {
     outdated: boolean;
 };
 
-export type DetailedSessionOfficialReportDto = {
+export type DetailedSessionProcesVerbalDto = {
     id: string;
     url: string;
 };
 
-export type CreateOfficialReportDto = {
+export type CreateProcesVerbalDto = {
     sessionMeetingDate: {
         year: number;
         month: number;
@@ -1797,7 +1797,7 @@ export type CreateOfficialReportDto = {
     ordreDuJourId: string;
 };
 
-export type CreatedOfficialReportDto = {
+export type CreatedProcesVerbalDto = {
     id: string;
 };
 
@@ -1830,7 +1830,7 @@ export type FoundOrdresDuJourDto = {
             id: string;
             name: string;
         } | null;
-        officialReportId: string | null;
+        procesVerbalId: string | null;
         session: {
             id: string;
             name: string;
@@ -1884,7 +1884,7 @@ export type FoundOrdresDuJourDto = {
     }>;
 };
 
-export type DetailedOfficialReportMetadataDto = {
+export type DetailedProcesVerbalMetadataDto = {
     id: string;
     hasRenunciation: boolean;
     absentMembres: Array<string>;
@@ -1943,7 +1943,7 @@ export type DetailedOfficialReportMetadataDto = {
     justiceDepartmentContactId: string | null;
 };
 
-export type UpdateOfficialReportDto = {
+export type UpdateProcesVerbalDto = {
     sessionMeetingDate: {
         year: number;
         month: number;
@@ -1966,7 +1966,7 @@ export type UpdateOfficialReportDto = {
     absentMembreIds: Array<string>;
 };
 
-export type DetailedOfficialReportDocumentDto = {
+export type DetailedProcesVerbalDocumentDto = {
     blocks: Array<{
         weight: number;
         edited: boolean;
@@ -2032,24 +2032,24 @@ export type DetailedOfficialReportDocumentDto = {
     }>;
 };
 
-export type EditOfficialReportBlockDto = {
+export type EditProcesVerbalBlockDto = {
     html: string;
     outdated: boolean;
 };
 
-export type EditOfficialReportSectionTitleDto = {
+export type EditProcesVerbalSectionTitleDto = {
     text: string;
 };
 
-export type EditOfficialReportSectionIntroBlockDto = {
+export type EditProcesVerbalSectionIntroBlockDto = {
     html: string;
 };
 
-export type EditOfficialReportFileNoteDto = {
+export type EditProcesVerbalFileNoteDto = {
     html: string;
 };
 
-export type EditedOfficialReportFileNoteDto = {
+export type EditedProcesVerbalFileNoteDto = {
     editedAt: string | null;
     editedBy: {
         id: string;
@@ -4602,7 +4602,7 @@ export type ListedActionLogsDto = {
                 sessionId: string;
                 documentId: string;
             } | {
-                type: 'OFFICIAL_REPORT';
+                type: 'PROCES_VERBAL';
                 sessionId: string;
                 documentId: string;
             } | {
@@ -6571,359 +6571,359 @@ export type DiscardOrdreDuJourDraftResponses = {
 
 export type DiscardOrdreDuJourDraftResponse = DiscardOrdreDuJourDraftResponses[keyof DiscardOrdreDuJourDraftResponses];
 
-export type DetailsSessionOfficialReportData = {
+export type DetailsSessionProcesVerbalData = {
     body?: never;
     path: {
         sessionId: string;
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}';
+    url: '/api/docs/v1/sessions/{sessionId}/proces-verbaux/{procesVerbalId}';
 };
 
-export type DetailsSessionOfficialReportResponses = {
-    200: DetailedSessionOfficialReportDto;
+export type DetailsSessionProcesVerbalResponses = {
+    200: DetailedSessionProcesVerbalDto;
 };
 
-export type DetailsSessionOfficialReportResponse = DetailsSessionOfficialReportResponses[keyof DetailsSessionOfficialReportResponses];
+export type DetailsSessionProcesVerbalResponse = DetailsSessionProcesVerbalResponses[keyof DetailsSessionProcesVerbalResponses];
 
-export type CreateOfficialReportData = {
-    body: CreateOfficialReportDto;
+export type CreateProcesVerbalData = {
+    body: CreateProcesVerbalDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/sessions/{sessionId}/official-reports';
+    url: '/api/docs/v1/sessions/{sessionId}/proces-verbaux';
 };
 
-export type CreateOfficialReportResponses = {
-    201: CreatedOfficialReportDto;
+export type CreateProcesVerbalResponses = {
+    201: CreatedProcesVerbalDto;
 };
 
-export type CreateOfficialReportResponse = CreateOfficialReportResponses[keyof CreateOfficialReportResponses];
+export type CreateProcesVerbalResponse = CreateProcesVerbalResponses[keyof CreateProcesVerbalResponses];
 
-export type ListOrdresDuJourForNewOfficialReportData = {
+export type ListOrdresDuJourForNewProcesVerbalData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: {
-        ignoreOfficialReportId?: string;
+        ignoreProcesVerbalId?: string;
     };
-    url: '/api/docs/v1/sessions/{sessionId}/new-official-reports/ordres-du-jour';
+    url: '/api/docs/v1/sessions/{sessionId}/new-proces-verbaux/ordres-du-jour';
 };
 
-export type ListOrdresDuJourForNewOfficialReportResponses = {
+export type ListOrdresDuJourForNewProcesVerbalResponses = {
     200: FoundOrdresDuJourDto;
 };
 
-export type ListOrdresDuJourForNewOfficialReportResponse = ListOrdresDuJourForNewOfficialReportResponses[keyof ListOrdresDuJourForNewOfficialReportResponses];
+export type ListOrdresDuJourForNewProcesVerbalResponse = ListOrdresDuJourForNewProcesVerbalResponses[keyof ListOrdresDuJourForNewProcesVerbalResponses];
 
-export type GenerateOfficialReportHtmlData = {
+export type GenerateProcesVerbalHtmlData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}.html';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}.html';
 };
 
-export type GenerateOfficialReportHtmlResponses = {
+export type GenerateProcesVerbalHtmlResponses = {
     200: unknown;
 };
 
-export type GenerateOfficialReportPdfData = {
+export type GenerateProcesVerbalPdfData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}.pdf';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}.pdf';
 };
 
-export type GenerateOfficialReportPdfResponses = {
+export type GenerateProcesVerbalPdfResponses = {
     200: Blob | File;
 };
 
-export type GenerateOfficialReportPdfResponse = GenerateOfficialReportPdfResponses[keyof GenerateOfficialReportPdfResponses];
+export type GenerateProcesVerbalPdfResponse = GenerateProcesVerbalPdfResponses[keyof GenerateProcesVerbalPdfResponses];
 
-export type DeleteOfficialReportData = {
+export type DeleteProcesVerbalData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}';
 };
 
-export type DeleteOfficialReportResponses = {
+export type DeleteProcesVerbalResponses = {
     204: void;
 };
 
-export type DeleteOfficialReportResponse = DeleteOfficialReportResponses[keyof DeleteOfficialReportResponses];
+export type DeleteProcesVerbalResponse = DeleteProcesVerbalResponses[keyof DeleteProcesVerbalResponses];
 
-export type DetailsOfficialReportData = {
+export type DetailsProcesVerbalData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}';
 };
 
-export type DetailsOfficialReportResponses = {
-    200: DetailedOfficialReportMetadataDto;
+export type DetailsProcesVerbalResponses = {
+    200: DetailedProcesVerbalMetadataDto;
 };
 
-export type DetailsOfficialReportResponse = DetailsOfficialReportResponses[keyof DetailsOfficialReportResponses];
+export type DetailsProcesVerbalResponse = DetailsProcesVerbalResponses[keyof DetailsProcesVerbalResponses];
 
-export type UpdateOfficialReportData = {
-    body: UpdateOfficialReportDto;
+export type UpdateProcesVerbalData = {
+    body: UpdateProcesVerbalDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}';
 };
 
-export type UpdateOfficialReportResponses = {
+export type UpdateProcesVerbalResponses = {
     204: void;
 };
 
-export type UpdateOfficialReportResponse = UpdateOfficialReportResponses[keyof UpdateOfficialReportResponses];
+export type UpdateProcesVerbalResponse = UpdateProcesVerbalResponses[keyof UpdateProcesVerbalResponses];
 
-export type ValidateOfficialReportData = {
+export type ValidateProcesVerbalData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/validation';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/validation';
 };
 
-export type ValidateOfficialReportResponses = {
+export type ValidateProcesVerbalResponses = {
     204: void;
 };
 
-export type ValidateOfficialReportResponse = ValidateOfficialReportResponses[keyof ValidateOfficialReportResponses];
+export type ValidateProcesVerbalResponse = ValidateProcesVerbalResponses[keyof ValidateProcesVerbalResponses];
 
-export type DiscardOfficialReportDraftData = {
+export type DiscardProcesVerbalDraftData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/draft';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/draft';
 };
 
-export type DiscardOfficialReportDraftResponses = {
+export type DiscardProcesVerbalDraftResponses = {
     204: void;
 };
 
-export type DiscardOfficialReportDraftResponse = DiscardOfficialReportDraftResponses[keyof DiscardOfficialReportDraftResponses];
+export type DiscardProcesVerbalDraftResponse = DiscardProcesVerbalDraftResponses[keyof DiscardProcesVerbalDraftResponses];
 
-export type DetailsOfficialReportDocumentData = {
+export type DetailsProcesVerbalDocumentData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks';
 };
 
-export type DetailsOfficialReportDocumentResponses = {
-    200: DetailedOfficialReportDocumentDto;
+export type DetailsProcesVerbalDocumentResponses = {
+    200: DetailedProcesVerbalDocumentDto;
 };
 
-export type DetailsOfficialReportDocumentResponse = DetailsOfficialReportDocumentResponses[keyof DetailsOfficialReportDocumentResponses];
+export type DetailsProcesVerbalDocumentResponse = DetailsProcesVerbalDocumentResponses[keyof DetailsProcesVerbalDocumentResponses];
 
-export type ResetOfficialReportIntroData = {
+export type ResetProcesVerbalIntroData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/intro';
 };
 
-export type ResetOfficialReportIntroResponses = {
+export type ResetProcesVerbalIntroResponses = {
     204: void;
 };
 
-export type ResetOfficialReportIntroResponse = ResetOfficialReportIntroResponses[keyof ResetOfficialReportIntroResponses];
+export type ResetProcesVerbalIntroResponse = ResetProcesVerbalIntroResponses[keyof ResetProcesVerbalIntroResponses];
 
-export type EditOfficialReportIntroData = {
-    body: EditOfficialReportBlockDto;
+export type EditProcesVerbalIntroData = {
+    body: EditProcesVerbalBlockDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/intro';
 };
 
-export type EditOfficialReportIntroResponses = {
+export type EditProcesVerbalIntroResponses = {
     204: void;
 };
 
-export type EditOfficialReportIntroResponse = EditOfficialReportIntroResponses[keyof EditOfficialReportIntroResponses];
+export type EditProcesVerbalIntroResponse = EditProcesVerbalIntroResponses[keyof EditProcesVerbalIntroResponses];
 
-export type ResetOfficialReportConclusionData = {
+export type ResetProcesVerbalConclusionData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/conclusion';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/conclusion';
 };
 
-export type ResetOfficialReportConclusionResponses = {
+export type ResetProcesVerbalConclusionResponses = {
     204: void;
 };
 
-export type ResetOfficialReportConclusionResponse = ResetOfficialReportConclusionResponses[keyof ResetOfficialReportConclusionResponses];
+export type ResetProcesVerbalConclusionResponse = ResetProcesVerbalConclusionResponses[keyof ResetProcesVerbalConclusionResponses];
 
-export type EditOfficialReportConclusionData = {
-    body: EditOfficialReportBlockDto;
+export type EditProcesVerbalConclusionData = {
+    body: EditProcesVerbalBlockDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/conclusion';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/conclusion';
 };
 
-export type EditOfficialReportConclusionResponses = {
+export type EditProcesVerbalConclusionResponses = {
     204: void;
 };
 
-export type EditOfficialReportConclusionResponse = EditOfficialReportConclusionResponses[keyof EditOfficialReportConclusionResponses];
+export type EditProcesVerbalConclusionResponse = EditProcesVerbalConclusionResponses[keyof EditProcesVerbalConclusionResponses];
 
-export type ResetOfficialReportSectionTitleData = {
+export type ResetProcesVerbalSectionTitleData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/{outcome}/title';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/title';
 };
 
-export type ResetOfficialReportSectionTitleResponses = {
+export type ResetProcesVerbalSectionTitleResponses = {
     204: void;
 };
 
-export type ResetOfficialReportSectionTitleResponse = ResetOfficialReportSectionTitleResponses[keyof ResetOfficialReportSectionTitleResponses];
+export type ResetProcesVerbalSectionTitleResponse = ResetProcesVerbalSectionTitleResponses[keyof ResetProcesVerbalSectionTitleResponses];
 
-export type EditOfficialReportSectionTitleData = {
-    body: EditOfficialReportSectionTitleDto;
+export type EditProcesVerbalSectionTitleData = {
+    body: EditProcesVerbalSectionTitleDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/{outcome}/title';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/title';
 };
 
-export type EditOfficialReportSectionTitleResponses = {
+export type EditProcesVerbalSectionTitleResponses = {
     204: void;
 };
 
-export type EditOfficialReportSectionTitleResponse = EditOfficialReportSectionTitleResponses[keyof EditOfficialReportSectionTitleResponses];
+export type EditProcesVerbalSectionTitleResponse = EditProcesVerbalSectionTitleResponses[keyof EditProcesVerbalSectionTitleResponses];
 
-export type ResetOfficialReportSectionIntroData = {
+export type ResetProcesVerbalSectionIntroData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/{outcome}/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/intro';
 };
 
-export type ResetOfficialReportSectionIntroResponses = {
+export type ResetProcesVerbalSectionIntroResponses = {
     204: void;
 };
 
-export type ResetOfficialReportSectionIntroResponse = ResetOfficialReportSectionIntroResponses[keyof ResetOfficialReportSectionIntroResponses];
+export type ResetProcesVerbalSectionIntroResponse = ResetProcesVerbalSectionIntroResponses[keyof ResetProcesVerbalSectionIntroResponses];
 
-export type EditOfficialReportSectionIntroData = {
-    body: EditOfficialReportSectionIntroBlockDto;
+export type EditProcesVerbalSectionIntroData = {
+    body: EditProcesVerbalSectionIntroBlockDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/{outcome}/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/intro';
 };
 
-export type EditOfficialReportSectionIntroResponses = {
+export type EditProcesVerbalSectionIntroResponses = {
     204: void;
 };
 
-export type EditOfficialReportSectionIntroResponse = EditOfficialReportSectionIntroResponses[keyof EditOfficialReportSectionIntroResponses];
+export type EditProcesVerbalSectionIntroResponse = EditProcesVerbalSectionIntroResponses[keyof EditProcesVerbalSectionIntroResponses];
 
-export type ResetOfficialReportFileData = {
+export type ResetProcesVerbalFileData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}';
 };
 
-export type ResetOfficialReportFileResponses = {
+export type ResetProcesVerbalFileResponses = {
     204: void;
 };
 
-export type ResetOfficialReportFileResponse = ResetOfficialReportFileResponses[keyof ResetOfficialReportFileResponses];
+export type ResetProcesVerbalFileResponse = ResetProcesVerbalFileResponses[keyof ResetProcesVerbalFileResponses];
 
-export type DeleteOfficialReportFileNoteData = {
+export type DeleteProcesVerbalFileNoteData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/files/{nominationFileId}/note';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note';
 };
 
-export type DeleteOfficialReportFileNoteResponses = {
+export type DeleteProcesVerbalFileNoteResponses = {
     204: void;
 };
 
-export type DeleteOfficialReportFileNoteResponse = DeleteOfficialReportFileNoteResponses[keyof DeleteOfficialReportFileNoteResponses];
+export type DeleteProcesVerbalFileNoteResponse = DeleteProcesVerbalFileNoteResponses[keyof DeleteProcesVerbalFileNoteResponses];
 
-export type EditOfficialReportFileNoteData = {
-    body: EditOfficialReportFileNoteDto;
+export type EditProcesVerbalFileNoteData = {
+    body: EditProcesVerbalFileNoteDto;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/files/{nominationFileId}/note';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note';
 };
 
-export type EditOfficialReportFileNoteResponses = {
-    200: EditedOfficialReportFileNoteDto;
+export type EditProcesVerbalFileNoteResponses = {
+    200: EditedProcesVerbalFileNoteDto;
 };
 
-export type EditOfficialReportFileNoteResponse = EditOfficialReportFileNoteResponses[keyof EditOfficialReportFileNoteResponses];
+export type EditProcesVerbalFileNoteResponse = EditProcesVerbalFileNoteResponses[keyof EditProcesVerbalFileNoteResponses];
 
-export type ResetOfficialReportFileNoteData = {
+export type ResetProcesVerbalFileNoteData = {
     body?: never;
     path: {
-        officialReportId: string;
+        procesVerbalId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/docs/v1/official-reports/{officialReportId}/blocks/files/{nominationFileId}/note/edition';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note/edition';
 };
 
-export type ResetOfficialReportFileNoteResponses = {
+export type ResetProcesVerbalFileNoteResponses = {
     204: void;
 };
 
-export type ResetOfficialReportFileNoteResponse = ResetOfficialReportFileNoteResponses[keyof ResetOfficialReportFileNoteResponses];
+export type ResetProcesVerbalFileNoteResponse = ResetProcesVerbalFileNoteResponses[keyof ResetProcesVerbalFileNoteResponses];
 
 export type ListPresentationPlanOrdresDuJourData = {
     body?: never;

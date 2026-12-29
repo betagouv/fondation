@@ -2,20 +2,20 @@ import type { FoundSessionDocsDto } from '@api/types';
 
 export type SessionDocument = FoundSessionDocsDto['items'][number];
 export type OrdreDuJourDocument = Extract<SessionDocument, { type: 'ordreDuJour' }>;
-export type OfficialReportDocument = Extract<SessionDocument, { type: 'officialReport' }>;
+export type ProcesVerbalDocument = Extract<SessionDocument, { type: 'procesVerbal' }>;
 export type SessionDocumentGroup = readonly [SessionDocument, ...SessionDocument[]];
 
 export const SESSION_DOCUMENT_GROUP_STATES = [
-  'awaitingOfficialReport',
-  'outdatedOfficialReport',
+  'awaitingProcesVerbal',
+  'outdatedProcesVerbal',
   'upToDate',
   'outdatedOrdreDuJour',
 ] as const;
 
 export type SessionDocumentGroupState = (typeof SESSION_DOCUMENT_GROUP_STATES)[number];
 
-function officialReportGroup(doc: SessionDocument) {
-  return doc.type === 'ordreDuJour' ? (doc.officialReportId ?? doc.id) : doc.id;
+function procesVerbalGroup(doc: SessionDocument) {
+  return doc.type === 'ordreDuJour' ? (doc.procesVerbalId ?? doc.id) : doc.id;
 }
 
 export function groupSessionDocuments(
@@ -23,7 +23,7 @@ export function groupSessionDocuments(
 ): [SessionDocument, ...SessionDocument[]][] {
   const groups = new Map<string, [SessionDocument, ...SessionDocument[]]>();
   for (const doc of docs) {
-    const key = officialReportGroup(doc);
+    const key = procesVerbalGroup(doc);
     const group = groups.get(key);
     if (group) group.push(doc);
     else groups.set(key, [doc]);
@@ -37,15 +37,15 @@ export function groupSessionDocuments(
 export function sessionDocumentGroupState(
   group: readonly SessionDocument[],
 ): SessionDocumentGroupState | null {
-  const officialReport = group.find((doc) => doc.type === 'officialReport');
+  const procesVerbal = group.find((doc) => doc.type === 'procesVerbal');
 
-  if (!officialReport) {
+  if (!procesVerbal) {
     // the server does let a draft be reported on, we just do not ask for it before it is finished
     const ordreDuJour = group.find((doc) => doc.type === 'ordreDuJour');
-    return ordreDuJour?.status === 'DRAFT' ? null : 'awaitingOfficialReport';
+    return ordreDuJour?.status === 'DRAFT' ? null : 'awaitingProcesVerbal';
   }
 
-  return officialReport.outdated ? 'outdatedOfficialReport' : 'upToDate';
+  return procesVerbal.outdated ? 'outdatedProcesVerbal' : 'upToDate';
 }
 
 export function isSessionDocumentGroupState(value: string): value is SessionDocumentGroupState {
@@ -66,9 +66,9 @@ export function sessionDocumentStates(
 
       const groupState = sessionDocumentGroupState(group);
 
-      const officialReport = group.find((doc) => doc.type === 'officialReport');
-      if (officialReport && groupState) {
-        groupStateByItemIdEntries.push([officialReport.id, groupState]);
+      const procesVerbal = group.find((doc) => doc.type === 'procesVerbal');
+      if (procesVerbal && groupState) {
+        groupStateByItemIdEntries.push([procesVerbal.id, groupState]);
       }
 
       if (groupStateByItemIdEntries.length === 0 && groupState) {

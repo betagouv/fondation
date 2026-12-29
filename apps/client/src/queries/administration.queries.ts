@@ -18,7 +18,7 @@ import type {
 
 import { sessionQueryOptions } from './auth.queries';
 import { membreKeys } from './membres.queries';
-import { docsKeys, officialReportKeys } from './ordre-du-jour.queries';
+import { docsKeys, procesVerbalKeys } from './ordre-du-jour.queries';
 
 export type AdminUserRoleEnum = CreateUserDto['role'];
 
@@ -128,7 +128,7 @@ function invalidateUserAccess(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: adminKeys.all() });
   queryClient.invalidateQueries({ queryKey: docsKeys.membres() });
   queryClient.invalidateQueries({ queryKey: membreKeys.allListedMembres() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
+  queryClient.invalidateQueries({ queryKey: procesVerbalKeys.listSecretairesDeSeance() });
 }
 
 function updateUser(queryClient: QueryClient, userId: string, patch: Partial<DetailedAdminUserDto>) {
@@ -250,7 +250,7 @@ export function useUnmarkTechnicalAccount(userId: string) {
 function invalidateTechnicalAccount(queryClient: QueryClient, userId: string) {
   queryClient.invalidateQueries({ queryKey: adminKeys.user(userId) });
   queryClient.invalidateQueries({ queryKey: adminKeys.allUsers() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
+  queryClient.invalidateQueries({ queryKey: procesVerbalKeys.listSecretairesDeSeance() });
 }
 
 export function useDeactivateUserMutation(userId: string) {

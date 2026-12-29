@@ -22,7 +22,7 @@ export function MembreDeporteSelect(props: {
     pagination: { pageIndex: 0, pageSize: 100 },
   });
 
-  // the membres déportés come first, in the protocol order the official report prints, and a membre deactivated since stays among them
+  // the membres déportés come first, in the protocol order the procès-verbal prints, and a membre deactivated since stays among them
   const deporteIds = props.membresDeportes.map(({ id }) => id);
   const otherMembres = (data?.items ?? [])
     .filter(({ id }) => !deporteIds.includes(id))

@@ -83,7 +83,7 @@ export class ListActionLogsQuery {
       targets.flatMap((target) => (types.includes(target.type) ? [targetIdOf(target)] : []));
     const sessions = await this.transparence.internalFindSessionLabels({
       sessionIds: targets.flatMap((target) =>
-        target.type === 'SESSION' || target.type === 'ORDRE_DU_JOUR' || target.type === 'OFFICIAL_REPORT'
+        target.type === 'SESSION' || target.type === 'ORDRE_DU_JOUR' || target.type === 'PROCES_VERBAL'
           ? [target.sessionId]
           : [],
       ),
@@ -94,9 +94,9 @@ export class ListActionLogsQuery {
       ),
     });
     const documents = await this.docs.internalFindDocumentLabels({
-      officialReportIds: idsOf(['OFFICIAL_REPORT']),
       ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
       presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
+      procesVerbalIds: idsOf(['PROCES_VERBAL']),
     });
     const observants = await this.observations.internalFindObservantNames({
       observationIds: idsOf(['OBSERVATION']),
@@ -155,7 +155,7 @@ function targetOf(line: {
 
   switch (line.targetType) {
     case 'ORDRE_DU_JOUR':
-    case 'OFFICIAL_REPORT':
+    case 'PROCES_VERBAL':
       return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
     case 'APPEL_A_CANDIDATURES':
       return { appelId: line.targetId, type: 'APPEL_A_CANDIDATURES' };

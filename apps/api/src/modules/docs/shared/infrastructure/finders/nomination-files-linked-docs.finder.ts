@@ -7,8 +7,8 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 
 export type NominationFileLinkedDoc = {
-  officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
   ordreDuJour: { sessionMeetingDate: Date };
+  procesVerbal: { isValidated: boolean; sessionMeetingDate: Date } | null;
 };
 
 @Injectable()
@@ -26,7 +26,7 @@ export class NominationFilesLinkedDocsFinder {
         nominationFileId: true,
         version: {
           select: {
-            ordreDuJour: { select: { id: true, officialReportId: true } },
+            ordreDuJour: { select: { id: true, procesVerbalId: true } },
             sessionMeetingDate: true,
             status: true,
           },
@@ -34,13 +34,13 @@ export class NominationFilesLinkedDocsFinder {
       } satisfies Prisma.OrdreDuJourNominationFileSelect,
       where: { nominationFileId: { in: nominationFileIds } },
     });
-    const officialReportInclusions = await this.db.tx.officialReportNominationFile.findMany({
+    const procesVerbalInclusions = await this.db.tx.procesVerbalNominationFile.findMany({
       select: {
         nominationFileId: true,
         version: {
-          select: { officialReportId: true, sessionMeetingDate: true, status: true, validatedAt: true },
+          select: { procesVerbalId: true, sessionMeetingDate: true, status: true, validatedAt: true },
         },
-      } satisfies Prisma.OfficialReportNominationFileSelect,
+      } satisfies Prisma.ProcesVerbalNominationFileSelect,
       where: { nominationFileId: { in: nominationFileIds } },
     });
 
@@ -48,8 +48,8 @@ export class NominationFilesLinkedDocsFinder {
       ordreDuJourInclusions,
       ({ nominationFileId }) => nominationFileId,
     );
-    const officialReportInclusionsByFileId = Map.groupBy(
-      officialReportInclusions,
+    const procesVerbalInclusionsByFileId = Map.groupBy(
+      procesVerbalInclusions,
       ({ nominationFileId }) => nominationFileId,
     );
 
@@ -57,27 +57,27 @@ export class NominationFilesLinkedDocsFinder {
       nominationFileIds.map((nominationFileId) => {
         const byIds = new Map(
           speakingVersions(
-            officialReportInclusionsByFileId.get(nominationFileId) ?? [],
-            (inclusion) => inclusion.version.officialReportId,
-          ).map((x) => [x.version.officialReportId, x] as const),
+            procesVerbalInclusionsByFileId.get(nominationFileId) ?? [],
+            (inclusion) => inclusion.version.procesVerbalId,
+          ).map((x) => [x.version.procesVerbalId, x] as const),
         );
         const docs = speakingVersions(
           ordreDuJourInclusionsByFileId.get(nominationFileId) ?? [],
           (inclusion) => inclusion.version.ordreDuJour.id,
         ).map(({ version }) => {
           const { ordreDuJour } = version;
-          const inclusion = ordreDuJour.officialReportId
-            ? (byIds.get(ordreDuJour.officialReportId) ?? null)
+          const inclusion = ordreDuJour.procesVerbalId
+            ? (byIds.get(ordreDuJour.procesVerbalId) ?? null)
             : null;
 
           return {
-            officialReport: inclusion
+            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
+            procesVerbal: inclusion
               ? {
                   isValidated: isDefined(inclusion.version.validatedAt),
                   sessionMeetingDate: inclusion.version.sessionMeetingDate,
                 }
               : null,
-            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
           };
         });
 

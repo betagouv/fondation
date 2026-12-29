@@ -6,16 +6,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DocActionDetails } from './DocActionDetails';
 
 const openOrdreDuJour = vi.fn();
-const openOfficialReport = vi.fn();
+const openProcesVerbal = vi.fn();
 const error = vi.fn();
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
-  useDetailsSessionOfficialReportsMutation: () => ({
-    mutateAsync: openOfficialReport,
-    isPending: false,
-  }),
   useDetailsSessionOrdreDuJourMutation: () => ({
     mutateAsync: openOrdreDuJour,
+    isPending: false,
+  }),
+  useDetailsSessionProcesVerbauxMutation: () => ({
+    mutateAsync: openProcesVerbal,
     isPending: false,
   }),
 }));
@@ -44,11 +44,11 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
           id: 'ordreDuJour-1',
           meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'Ordre du jour du 12 mars',
-          officialReportId: null,
-          officialReportReadiness: { status: 'READY' },
           outdated: false,
           presentation: { status: 'TO_PRESENT' },
           presentationPlans: [],
+          procesVerbalId: null,
+          procesVerbalReadiness: { status: 'READY' },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: '2028-03-10T11:00:00.000Z',
@@ -66,7 +66,7 @@ function renderDocActionDetails(setIsActing = vi.fn()) {
 describe('DocActionDetails', () => {
   beforeEach(() => {
     openOrdreDuJour.mockReset();
-    openOfficialReport.mockReset();
+    openProcesVerbal.mockReset();
     error.mockClear();
   });
 

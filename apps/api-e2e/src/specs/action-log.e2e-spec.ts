@@ -200,7 +200,7 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('keeps one line for a save of an official report that changes several of its blocks', async ({
+  test('keeps one line for a save of a procès-verbal that changes several of its blocks', async ({
     admin,
     agent,
     docs,
@@ -211,14 +211,14 @@ test.describe('Action log E2E', () => {
       outcome: { comment: null, value: 'VALIDATED' },
       rapporteurs: [membre['@user']!],
     });
-    const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
+    const path = { procesVerbalId: (await docs.procesVerbal(await docs.ordreDuJour(session))).id };
     // the editor sends one request per block changed, one after the other
-    await agent.docs.editOfficialReportIntro({
+    await agent.docs.editProcesVerbalIntro({
       body: { html: '<p>Intro</p>', outdated: false },
       path,
       throwOnError: true,
     });
-    await agent.docs.editOfficialReportConclusion({
+    await agent.docs.editProcesVerbalConclusion({
       body: { html: '<p>Conclusion</p>', outdated: false },
       path,
       throwOnError: true,
@@ -233,7 +233,7 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: expect.stringMatching(/^Procès-verbal · séance du 10\/02\/2026 · T 23\/04\/2026 /),
-          page: { documentId: path.officialReportId, sessionId: session.id, type: 'OFFICIAL_REPORT' },
+          page: { documentId: path.procesVerbalId, sessionId: session.id, type: 'PROCES_VERBAL' },
         },
       }),
     ]);

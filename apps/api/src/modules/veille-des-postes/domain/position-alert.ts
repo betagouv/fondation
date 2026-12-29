@@ -65,7 +65,7 @@ export type HolderProposal = {
 };
 
 /**
- * proposed until a validated official report gives it a final outcome, whatever the date of its session. A
+ * proposed until a validated procès-verbal gives it a final outcome, whatever the date of its session. A
  * favorable one names the holder, who is leaving, until LOLFI puts them on the position it targets. Null once
  * nothing is awaited
  */

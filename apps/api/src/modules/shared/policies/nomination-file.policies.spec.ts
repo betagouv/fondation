@@ -17,7 +17,7 @@ describe('nominationFileLock', () => {
       expect(nominationFileLock({ isReported: false }, session)).toBeNull();
     });
 
-    it('locks a file already acted in a restituted official report', () => {
+    it('locks a file already acted in a restituted procès-verbal', () => {
       expect(nominationFileLock({ isReported: true }, session)).toBe('REPORTED');
     });
   });

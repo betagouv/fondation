@@ -53,7 +53,7 @@ export function useCreateOrdreDuJourMutation() {
         queryKey: ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
       });
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
@@ -110,7 +110,7 @@ export function useUpdateOrdreDuJourMetadataMutation(sessionId: string, ordreDuJ
       });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.ordreDuJourHtml(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.documentBlocks(ordreDuJourId) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
     },
   });
 }
@@ -133,7 +133,7 @@ export function useUpdateOrdreDuJourFilesMutation(sessionId: string, ordreDuJour
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.ordreDuJourHtml(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.documentBlocks(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
     },
   });
 }
@@ -171,7 +171,7 @@ export function useValidateOrdreDuJourMutation(mutation: { ordreDuJourId: string
       await queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.documentBlocks(mutation.ordreDuJourId),
       });
-      await queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
       await queryClient.invalidateQueries({ queryKey: presentationPlanKeys.all() });
     },
   });
@@ -193,7 +193,7 @@ export function useDiscardOrdreDuJourDraftMutation(mutation: { ordreDuJourId: st
       await queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.documentBlocks(mutation.ordreDuJourId),
       });
-      await queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
       await queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.detailsOrdreDuJourMetadata({ ordreDuJourId: mutation.ordreDuJourId }),
       });
@@ -245,14 +245,14 @@ export const useDetailsSessionOrdreDuJourMutation = () =>
     },
   });
 
-export const useDetailsSessionOfficialReportsMutation = () =>
+export const useDetailsSessionProcesVerbauxMutation = () =>
   useMutation({
-    mutationFn: async (command: { officialReportId: string; sessionId: string }) => {
-      const { data, response } = await $api.docs.detailsSessionOfficialReport({
-        path: { officialReportId: command.officialReportId, sessionId: command.sessionId },
+    mutationFn: async (command: { procesVerbalId: string; sessionId: string }) => {
+      const { data, response } = await $api.docs.detailsSessionProcesVerbal({
+        path: { procesVerbalId: command.procesVerbalId, sessionId: command.sessionId },
       });
 
-      if (!data) throw new Error(`official report document unavailable (${response?.status})`);
+      if (!data) throw new Error(`procès-verbal document unavailable (${response?.status})`);
       return data;
     },
   });
@@ -278,50 +278,50 @@ export function useDeleteOrdreDuJour(sessionId: string) {
       queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.isSessionReadyForDocGeneration(sessionId),
       });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
     },
   });
 }
 
-export const officialReportKeys = {
-  all: <const T extends unknown[]>(...parts: T) => ['officialReport', ...parts] as const,
+export const procesVerbalKeys = {
+  all: <const T extends unknown[]>(...parts: T) => ['procesVerbal', ...parts] as const,
 
-  details: (id: string | null | undefined) => officialReportKeys.all(id),
+  details: (id: string | null | undefined) => procesVerbalKeys.all(id),
 
-  document: (id: string) => officialReportKeys.all(id, 'document'),
+  document: (id: string) => procesVerbalKeys.all(id, 'document'),
 
-  html: (id: string) => officialReportKeys.all(id, 'html'),
+  html: (id: string) => procesVerbalKeys.all(id, 'html'),
 
-  listOrdresDuJour: (query: { ignoreOfficialReportId?: string; sessionId: string }) =>
-    officialReportKeys.all('listOrdresDuJour', query.sessionId, query.ignoreOfficialReportId),
+  listOrdresDuJour: (query: { ignoreProcesVerbalId?: string; sessionId: string }) =>
+    procesVerbalKeys.all('listOrdresDuJour', query.sessionId, query.ignoreProcesVerbalId),
 
-  listSecretairesDeSeance: () => officialReportKeys.all('listSecretairesDeSeance'),
+  listSecretairesDeSeance: () => procesVerbalKeys.all('listSecretairesDeSeance'),
 };
 
-export const useListOrdresDuJourForNewOfficialReportQuery = (query: {
-  ignoreOfficialReportId?: string;
+export const useListOrdresDuJourForNewProcesVerbalQuery = (query: {
+  ignoreProcesVerbalId?: string;
   sessionId: string;
 }) =>
   useQuery({
     queryFn: () =>
       $api.docs
-        .listOrdresDuJourForNewOfficialReport({
+        .listOrdresDuJourForNewProcesVerbal({
           path: { sessionId: query.sessionId },
-          query: { ignoreOfficialReportId: query.ignoreOfficialReportId },
+          query: { ignoreProcesVerbalId: query.ignoreProcesVerbalId },
         })
         .then(({ data = null }) => data),
-    queryKey: officialReportKeys.listOrdresDuJour(query),
+    queryKey: procesVerbalKeys.listOrdresDuJour(query),
   });
 
 export const useListSecretairesDeSeanceQuery = () =>
   useQuery({
     queryFn: () => $api.docs.listSecretairesDeSeance().then(({ data = null }) => data),
-    queryKey: officialReportKeys.listSecretairesDeSeance(),
+    queryKey: procesVerbalKeys.listSecretairesDeSeance(),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 
-export function useCreateOfficialReportMutation() {
+export function useCreateProcesVerbalMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: {
@@ -337,7 +337,7 @@ export function useCreateOfficialReportMutation() {
       sessionMeetingTime: { hours: number; minutes?: number };
     }) =>
       $api.docs
-        .createOfficialReport({
+        .createProcesVerbal({
           body: {
             absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
@@ -355,97 +355,94 @@ export function useCreateOfficialReportMutation() {
     onSettled(_data, _error, { sessionId }) {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.detailSession({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
 
-export const useOfficialReportHtmlQuery = (query: { id: string | undefined }) =>
+export const useProcesVerbalHtmlQuery = (query: { id: string | undefined }) =>
   useQuery({
     enabled: !!query.id,
     queryFn: () =>
       $api.docs
-        .generateOfficialReportHtml({
+        .generateProcesVerbalHtml({
           parseAs: 'text',
-          path: { officialReportId: query.id! },
+          path: { procesVerbalId: query.id! },
         })
         .then(({ data }) => (data ?? null) as string | null),
-    queryKey: officialReportKeys.html(query.id ?? ''),
+    queryKey: procesVerbalKeys.html(query.id ?? ''),
   });
 
-export const useOfficialReportDocumentQuery = (query: { id: string | undefined | null }) =>
+export const useProcesVerbalDocumentQuery = (query: { id: string | undefined | null }) =>
   useQuery({
     enabled: !!query.id,
     queryFn: () =>
       $api.docs
-        .detailsOfficialReportDocument({ path: { officialReportId: query.id! } })
+        .detailsProcesVerbalDocument({ path: { procesVerbalId: query.id! } })
         .then(({ data = null }) => data),
-    queryKey: officialReportKeys.document(query.id ?? ''),
+    queryKey: procesVerbalKeys.document(query.id ?? ''),
   });
 
-export function useEditOfficialReportFileNoteMutation(mutation: {
-  officialReportId: string;
-  sessionId: string;
-}) {
+export function useEditProcesVerbalFileNoteMutation(mutation: { procesVerbalId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: { html: string; nominationFileId: string }) =>
       $api.docs
-        .editOfficialReportFileNote({
+        .editProcesVerbalFileNote({
           body: { html: command.html },
-          path: { nominationFileId: command.nominationFileId, officialReportId: mutation.officialReportId },
+          path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
         })
         .then(({ data }) => data!),
 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(mutation.sessionId) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all(mutation.officialReportId) });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
   });
 }
 
-export function useDeleteOfficialReportFileNoteMutation(mutation: {
-  officialReportId: string;
+export function useDeleteProcesVerbalFileNoteMutation(mutation: {
+  procesVerbalId: string;
   sessionId: string;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: { nominationFileId: string }) =>
-      $api.docs.deleteOfficialReportFileNote({
-        path: { nominationFileId: command.nominationFileId, officialReportId: mutation.officialReportId },
+      $api.docs.deleteProcesVerbalFileNote({
+        path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
       }),
 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(mutation.sessionId) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all(mutation.officialReportId) });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
   });
 }
 
-export function useResetOfficialReportFileNoteMutation(mutation: {
-  officialReportId: string;
+export function useResetProcesVerbalFileNoteMutation(mutation: {
+  procesVerbalId: string;
   sessionId: string;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: { nominationFileId: string }) =>
-      $api.docs.resetOfficialReportFileNote({
-        path: { nominationFileId: command.nominationFileId, officialReportId: mutation.officialReportId },
+      $api.docs.resetProcesVerbalFileNote({
+        path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
       }),
 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(mutation.sessionId) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all(mutation.officialReportId) });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
   });
 }
 
-export function useValidateOfficialReportMutation(mutation: { officialReportId: string; sessionId: string }) {
+export function useValidateProcesVerbalMutation(mutation: { procesVerbalId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
       withValidationError(() =>
-        $api.docs.validateOfficialReport({ path: { officialReportId: mutation.officialReportId } }),
+        $api.docs.validateProcesVerbal({ path: { procesVerbalId: mutation.procesVerbalId } }),
       ),
 
     onSettled: async () => {
@@ -455,34 +452,31 @@ export function useValidateOfficialReportMutation(mutation: { officialReportId: 
       await queryClient.invalidateQueries({
         queryKey: sessionKeys.listSessionNominationFiles({ sessionId: mutation.sessionId }),
       });
-      await queryClient.invalidateQueries({ queryKey: officialReportKeys.all(mutation.officialReportId) });
+      await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
   });
 }
 
-export function useDiscardOfficialReportDraftMutation(mutation: {
-  officialReportId: string;
-  sessionId: string;
-}) {
+export function useDiscardProcesVerbalDraftMutation(mutation: { procesVerbalId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
       withValidationError(() =>
-        $api.docs.discardOfficialReportDraft({ path: { officialReportId: mutation.officialReportId } }),
+        $api.docs.discardProcesVerbalDraft({ path: { procesVerbalId: mutation.procesVerbalId } }),
       ),
 
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(mutation.sessionId) });
-      await queryClient.invalidateQueries({ queryKey: officialReportKeys.all(mutation.officialReportId) });
+      await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
   });
 }
 
-export function useDeleteOfficialReportMutation(sessionId: string) {
+export function useDeleteProcesVerbalMutation(sessionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mutation: { officialReportId: string }) =>
-      $api.docs.deleteOfficialReport({ path: { officialReportId: mutation.officialReportId } }),
+    mutationFn: (mutation: { procesVerbalId: string }) =>
+      $api.docs.deleteProcesVerbal({ path: { procesVerbalId: mutation.procesVerbalId } }),
 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
@@ -490,41 +484,41 @@ export function useDeleteOfficialReportMutation(sessionId: string) {
       queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.isSessionReadyForDocGeneration(sessionId),
       });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
 
-export const useDetailsOfficialReportQuery = (query: { officialReportId: string | undefined | null }) =>
+export const useDetailsProcesVerbalQuery = (query: { procesVerbalId: string | undefined | null }) =>
   useQuery({
-    enabled: !!query.officialReportId,
+    enabled: !!query.procesVerbalId,
     queryFn: async () => {
-      if (!query.officialReportId) return;
+      if (!query.procesVerbalId) return;
 
-      const { data = null } = await $api.docs.detailsOfficialReport({
-        path: { officialReportId: query.officialReportId },
+      const { data = null } = await $api.docs.detailsProcesVerbal({
+        path: { procesVerbalId: query.procesVerbalId },
       });
       return data;
     },
-    queryKey: officialReportKeys.details(query.officialReportId),
+    queryKey: procesVerbalKeys.details(query.procesVerbalId),
   });
 
-export function useUpdateOfficialReportMutation(sessionId: string) {
+export function useUpdateProcesVerbalMutation(sessionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (command: {
       hasRenunciation: boolean;
       justiceDepartmentContactId: string;
       membres: string[];
-      officialReportId: string;
       presidentDeSeanceId: string;
+      procesVerbalId: string;
       secretaireDeSeanceId: string;
       sessionMeetingDate: { year: number; month: number; day: number };
       sessionMeetingEndingTime: { hours: number; minutes?: number };
       sessionMeetingTime: { hours: number; minutes?: number };
     }) =>
       $api.docs
-        .updateOfficialReport({
+        .updateProcesVerbal({
           body: {
             absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
@@ -535,15 +529,15 @@ export function useUpdateOfficialReportMutation(sessionId: string) {
             sessionMeetingEndingTime: command.sessionMeetingEndingTime,
             sessionMeetingTime: command.sessionMeetingTime,
           },
-          path: { officialReportId: command.officialReportId },
+          path: { procesVerbalId: command.procesVerbalId },
         })
         .then(({ data }) => data!),
 
-    onSettled: (_data, _error, { officialReportId }) => {
+    onSettled: (_data, _error, { procesVerbalId }) => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.detailSession({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.details(officialReportId) });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.details(procesVerbalId) });
     },
   });
 }
@@ -596,7 +590,7 @@ export function useCreateJusticePresentationPlanMutation() {
         queryClient.invalidateQueries({
           queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
         }),
-        queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') }),
+        queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
@@ -627,7 +621,7 @@ export function useUpdateJusticePresentationPlanMutation() {
         queryClient.invalidateQueries({
           queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
         }),
-        queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') }),
+        queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
@@ -681,7 +675,7 @@ export function useUpdatePresentationPlanHtmlMutation(planId: string) {
       });
       queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planHtml({ id: planId }) });
       queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planMetadata({ id: planId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
@@ -695,7 +689,7 @@ export function useValidatePresentationPlanMutation(mutation: { planId: string }
     // validating takes the notice's ordres du jour away from the other drafts, and a refused one has changed meanwhile
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: presentationPlanKeys.all() });
-      await queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
@@ -711,7 +705,7 @@ export function useResetPresentationPlanDocumentMutation(planId: string) {
       });
       queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planHtml({ id: planId }) });
       queryClient.invalidateQueries({ queryKey: presentationPlanKeys.planMetadata({ id: planId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
 }
@@ -728,7 +722,7 @@ export function useDeleteJusticePresentationPlanMutation() {
         queryClient.invalidateQueries({
           queryKey: presentationPlanKeys.planOrdresDuJour({ ignore: undefined }),
         }),
-        queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') }),
+        queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }
@@ -767,7 +761,7 @@ export function usePresentPlansMutation() {
         }),
         // the mutation knows the notices, not the sessions of their ordres du jour
         queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.allSessionDocs() }),
-        queryClient.invalidateQueries({ queryKey: officialReportKeys.all('listOrdresDuJour') }),
+        queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') }),
       ]),
   });
 }

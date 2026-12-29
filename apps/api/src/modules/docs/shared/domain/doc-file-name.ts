@@ -10,10 +10,10 @@ export function docFileName(file: {
   formation: 'SIEGE' | 'PARQUET' | FormationEnum | null;
   presidentDeSeance: { firstName: string; lastName: string };
   sessionName: string | null;
-  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN';
+  type: 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN' | 'PROCES_VERBAL';
   typeDeSaisine: TypeDeSaisineEnum;
 }): string {
-  const docType = file.type === 'ORDRE_DU_JOUR' ? 'ODJ' : file.type === 'OFFICIAL_REPORT' ? 'PV' : 'NDR';
+  const docType = file.type === 'ORDRE_DU_JOUR' ? 'ODJ' : file.type === 'PROCES_VERBAL' ? 'PV' : 'NDR';
 
   const date = format(file.date.toLocalStartOfDay(), 'dd-MM-yyyy');
   const formationLabel = file.formation ? (file.formation === 'SIEGE' ? 'Siège' : 'Parquet') : null;

@@ -19,7 +19,7 @@ describe('FrozenFileBanner', () => {
     expect(screen.getByText("Session archivée : ce dossier n'est plus modifiable")).toBeVisible();
   });
 
-  it('names the official report', () => {
+  it('names the procès-verbal', () => {
     renderNotice('REPORTED');
 
     expect(

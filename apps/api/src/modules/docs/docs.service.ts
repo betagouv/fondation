@@ -7,9 +7,9 @@ import { TransparenceService } from '../session/transparence/infrastructure/tran
 import { FormationEnum } from '../shared/formation.enum';
 import { isPresidence } from '../shared/user-fonction-au-csm.enum';
 
-import { OfficialReportsService } from './official-report/official-reports.service';
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
 import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
+import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
 import { FoundDocsMembresDto } from './shared/infrastructure/docs.dto';
 import {
@@ -46,7 +46,7 @@ export class DocsService {
     // ordres-du-jour.service imports this file back: loaded from the sessions first, the class would still be undefined here
     @Inject(forwardRef(() => OrdresDuJourService))
     readonly ordresDuJour: OrdresDuJourService,
-    readonly officialReports: OfficialReportsService,
+    readonly procesVerbaux: ProcesVerbauxService,
     readonly presentationPlans: PresentationPlansService,
 
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
@@ -122,7 +122,7 @@ export class DocsService {
   }
 
   /**
-   * a draft official report or ordre du jour prints the membre's new name, or titre de déport, at once; a validated one
+   * a draft procès-verbal or ordre du jour prints the membre's new name, or titre de déport, at once; a validated one
    * keeps the one it was sent with. The presentation plan still keeps the name it was given.
    */
   @Transactional(Propagation.Mandatory)
@@ -137,19 +137,19 @@ export class DocsService {
     return this.reportedNominationFilesFinder.find({ fileIds: query.nominationFileIds });
   }
 
-  /** @internal the session of each ordre du jour and official report found, by its id */
+  /** @internal the session of each ordre du jour and procès-verbal found, by its id */
   internalFindDocumentSessions(query: {
-    officialReportIds: readonly string[];
     ordreDuJourIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.sessions(query);
   }
 
   /** @internal the label of each document found, by its id */
   internalFindDocumentLabels(query: {
-    officialReportIds: readonly string[];
     ordreDuJourIds: readonly string[];
     presentationPlanIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.labels(query);
   }

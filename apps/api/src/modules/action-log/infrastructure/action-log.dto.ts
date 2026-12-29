@@ -36,7 +36,7 @@ export class ListedActionLogsDto extends createPaginatedZodDto(
           z.object({ type: z.literal('SESSION'), sessionId: z.uuid() }),
           z.object({ type: z.literal('NOMINATION_FILE'), sessionId: z.uuid(), nominationFileId: z.uuid() }),
           z.object({ type: z.literal('ORDRE_DU_JOUR'), sessionId: z.uuid(), documentId: z.uuid() }),
-          z.object({ type: z.literal('OFFICIAL_REPORT'), sessionId: z.uuid(), documentId: z.uuid() }),
+          z.object({ type: z.literal('PROCES_VERBAL'), sessionId: z.uuid(), documentId: z.uuid() }),
           z.object({ type: z.literal('PRESENTATION_PLAN'), documentId: z.uuid() }),
           z.object({ type: z.literal('USER'), userId: z.uuid() }),
           z.object({ type: z.literal('APPEL_A_CANDIDATURES'), appelId: z.uuid() }),

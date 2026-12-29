@@ -17,7 +17,7 @@ export class FindJusticeContactsQuery {
       select: {
         id: true,
         name: true,
-        officialReportVersions: {
+        procesVerbalVersions: {
           select: { createdAt: true, id: true },
           orderBy: [{ createdAt: 'desc' }],
           take: 1,
@@ -29,8 +29,8 @@ export class FindJusticeContactsQuery {
       items: contacts
         .sort(
           (a, b) =>
-            (b.officialReportVersions[0]?.createdAt.getTime() ?? Infinity) -
-            (a.officialReportVersions[0]?.createdAt.getTime() ?? Infinity),
+            (b.procesVerbalVersions[0]?.createdAt.getTime() ?? Infinity) -
+            (a.procesVerbalVersions[0]?.createdAt.getTime() ?? Infinity),
         )
         .map((c) => ({ id: String(c.id), name: c.name })),
     };

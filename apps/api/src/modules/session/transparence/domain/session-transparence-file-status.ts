@@ -8,8 +8,8 @@ export type NominationSessionFileStatus = {
 };
 
 type LinkedDoc = {
-  officialReport: { isValidated: boolean; sessionMeetingDate: Date } | null;
   ordreDuJour: { sessionMeetingDate: Date };
+  procesVerbal: { isValidated: boolean; sessionMeetingDate: Date } | null;
 };
 
 /**
@@ -20,7 +20,7 @@ export function transparenceFileStatus(file: { docs: readonly LinkedDoc[] }): No
   const latestDocs = ofLatestMeeting(file.docs);
 
   const reported = latestDocs.flatMap((doc) =>
-    doc.officialReport?.isValidated ? [doc.officialReport.sessionMeetingDate] : [],
+    doc.procesVerbal?.isValidated ? [doc.procesVerbal.sessionMeetingDate] : [],
   );
   if (reported.length > 0) return { dates: mostRecentFirst(reported), value: 'DSJ_REPORTED' };
 

@@ -5,7 +5,7 @@ model JusticeDepartmentContact {
   createdAt DateTime @default(now()) @map("created_at")
   authorId  String?  @map("author_id") @db.Uuid
 
-  officialReportVersions   OfficialReportVersion[]
+  procesVerbalVersions     ProcesVerbalVersion[]
   author                   User?                     @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   justicePresentationPlans JusticePresentationPlan[]
 
@@ -46,39 +46,39 @@ enum PrismaDocSystemUpdateCauseEnum {
 }
 
 /// what the slot under a proposition prints: the déport sentence, a text written in the PV, or nothing
-enum PrismaOfficialReportNoteStatusEnum {
+enum PrismaProcesVerbalNoteStatusEnum {
   GENERATED
   EDITED
   REMOVED
 
-  @@map("official_report_note_status_enum")
+  @@map("proces_verbal_note_status_enum")
   @@schema("docs")
 }
 
 /// what changed since the slot under a proposition was written or emptied by hand: who is déporté, or
 /// only how a membre déporté is named
-enum PrismaOfficialReportNoteOutdatedByEnum {
+enum PrismaProcesVerbalNoteOutdatedByEnum {
   DEPORT
   DESIGNATION
 
-  @@map("official_report_note_outdated_by_enum")
+  @@map("proces_verbal_note_outdated_by_enum")
   @@schema("docs")
 }
 
 // #region Ordre du jour
 model OrdreDuJour {
-  id               String              @id @db.Uuid
-  sessionId        String              @map("session_id") @db.Uuid
-  sessionName      String              @map("session_name")
-  formation        PrismaFormationEnum
-  officialReportId String?             @unique @map("official_report_id") @db.Uuid
+  id             String              @id @db.Uuid
+  sessionId      String              @map("session_id") @db.Uuid
+  sessionName    String              @map("session_name")
+  formation      PrismaFormationEnum
+  procesVerbalId String?             @unique @map("proces_verbal_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?  @map("created_by") @db.Uuid
 
   versions                               OrdreDuJourVersion[]
   author                                 User?                                       @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_author")
-  officialReport                         OfficialReport?                             @relation(fields: [officialReportId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  procesVerbal                           ProcesVerbal?                               @relation(fields: [procesVerbalId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   justicePresentationPlans               JusticePresentationPlanToOrdreDuJour[]
   justicePresentationPlanNominationFiles JusticePresentationPlanNominationFile[]
   removedFromJusticePresentationPlans    JusticePresentationPlanRemovedOrdreDuJour[]
@@ -146,7 +146,7 @@ model OrdreDuJourNominationFile {
   targetedGrade    String                     @map("targeted_grade")
   outcome          PrismaDocsFileOutcomeEnum?
   outcomeComment   String?                    @map("outcome_comment")
-  // `{ id, name }[]`, like the official report's
+  // `{ id, name }[]`, like the procès-verbal's
   rapporteurs      Json                       @db.JsonB
 
   htmlEdited   String?   @map("html_edited")
@@ -168,26 +168,26 @@ model OrdreDuJourNominationFile {
 
 // #endregion Ordre du jour
 
-// #region OfficialReport
-model OfficialReport {
+// #region ProcesVerbal
+model ProcesVerbal {
   id String @id @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
   authorId  String?  @map("author_id") @db.Uuid
 
-  versions    OfficialReportVersion[]
+  versions    ProcesVerbalVersion[]
   ordreDuJour OrdreDuJour?
-  author      User?                   @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_reports_author")
+  author      User?                 @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbaux_author")
 
-  @@map("official_report")
+  @@map("proces_verbal")
   @@schema("docs")
 }
 
-model OfficialReportVersion {
-  id               String                     @id @db.Uuid
-  officialReportId String                     @map("official_report_id") @db.Uuid
-  version          Int
-  status           PrismaDocVersionStatusEnum @default(DRAFT)
+model ProcesVerbalVersion {
+  id             String                     @id @db.Uuid
+  procesVerbalId String                     @map("proces_verbal_id") @db.Uuid
+  version        Int
+  status         PrismaDocVersionStatusEnum @default(DRAFT)
 
   sessionMeetingDate         DateTime @map("session_meeting_date") @db.Date
   sessionMeetingStartingTime DateTime @map("session_meeting_starting_time") @db.Time
@@ -195,7 +195,7 @@ model OfficialReportVersion {
   hasRenunciation            Boolean  @map("has_renunciation")
 
   // what the intro of the stored html, the one its PDF prints, says of the ordre du jour and the session: written
-  // with the html for the screen of a validated report to tell what its PDF does; a draft reads them live
+  // with the html for the screen of a validated procès-verbal to tell what its PDF does; a draft reads them live
   ordreDuJourDate             DateTime? @map("ordre_du_jour_date") @db.Date
   ordreDuJourPropositionCount Int?      @map("ordre_du_jour_proposition_count")
   sessionDate                 DateTime? @map("session_date") @db.Date
@@ -238,27 +238,27 @@ model OfficialReportVersion {
   // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
-  membres                  OfficialReportMembre[]
-  nominationFiles          OfficialReportNominationFile[]
-  sectionTitles            OfficialReportSectionTitle[]
-  sectionIntros            OfficialReportSectionIntro[]
-  officialReport           OfficialReport                       @relation(fields: [officialReportId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  presidentDeSeance        User?                                @relation(fields: [presidentDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_version_president_de_seance")
-  secretaireDeSeance       User?                                @relation(fields: [secretaireDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_version_secretaire_de_seance")
-  author                   User?                                @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_version_author")
-  validator                User?                                @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_version_validator")
-  editor                   User?                                @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_version_editor")
-  justiceDepartmentContact JusticeDepartmentContact?            @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  pdf                      File?                                @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "official_report_pdf_file")
-  systemUpdates            OfficialReportVersionSystemUpdate[]
-  skippedUpdates           OfficialReportVersionSkippedUpdate[]
+  membres                  ProcesVerbalMembre[]
+  nominationFiles          ProcesVerbalNominationFile[]
+  sectionTitles            ProcesVerbalSectionTitle[]
+  sectionIntros            ProcesVerbalSectionIntro[]
+  procesVerbal             ProcesVerbal                       @relation(fields: [procesVerbalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  presidentDeSeance        User?                              @relation(fields: [presidentDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_president_de_seance")
+  secretaireDeSeance       User?                              @relation(fields: [secretaireDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_secretaire_de_seance")
+  author                   User?                              @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_author")
+  validator                User?                              @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_validator")
+  editor                   User?                              @relation(fields: [updatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_version_editor")
+  justiceDepartmentContact JusticeDepartmentContact?          @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  pdf                      File?                              @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "proces_verbal_pdf_file")
+  systemUpdates            ProcesVerbalVersionSystemUpdate[]
+  skippedUpdates           ProcesVerbalVersionSkippedUpdate[]
 
-  @@unique([officialReportId, version])
-  @@map("official_report_version")
+  @@unique([procesVerbalId, version])
+  @@map("proces_verbal_version")
   @@schema("docs")
 }
 
-model OfficialReportMembre {
+model ProcesVerbalMembre {
   id        BigInt @id @default(autoincrement())
   versionId String @map("version_id") @db.Uuid
 
@@ -271,13 +271,13 @@ model OfficialReportMembre {
   titre     String?
   sort      Int              @db.SmallInt
 
-  version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@map("official_report_membre")
+  @@map("proces_verbal_membre")
   @@schema("docs")
 }
 
-model OfficialReportNominationFile {
+model ProcesVerbalNominationFile {
   id        BigInt @id @default(autoincrement())
   versionId String @map("version_id") @db.Uuid
 
@@ -298,59 +298,59 @@ model OfficialReportNominationFile {
   htmlOutdated        Boolean   @default(false) @map("html_outdated")
   // when the block was last rewritten by hand, untouched by the upstream data changes
   htmlEditedAt        DateTime? @map("html_edited_at")
-  // the text was written in the ordre du jour and taken as is, so the report is not the one to credit
+  // the text was written in the ordre du jour and taken as is, so the procès-verbal is not the one to credit
   htmlFromOrdreDuJour Boolean   @default(false) @map("html_from_ordre_du_jour")
   htmlEditedBy        String?   @map("html_edited_by") @db.Uuid
 
   // `{ id, name }[]`: the membres as the déport named them when it was last read, printed in
   // protocol order. A row written before the ids were kept has `id: null` until the next refresh
-  membresDeportes Json                                    @default("[]") @map("membres_deportes") @db.JsonB
+  membresDeportes Json                                  @default("[]") @map("membres_deportes") @db.JsonB
   note            String?
-  noteStatus      PrismaOfficialReportNoteStatusEnum      @default(GENERATED) @map("note_status")
+  noteStatus      PrismaProcesVerbalNoteStatusEnum      @default(GENERATED) @map("note_status")
   // what changed since the slot was written or emptied by hand, null when nothing did
-  noteOutdatedBy  PrismaOfficialReportNoteOutdatedByEnum? @map("note_outdated_by")
-  noteEditedAt    DateTime?                               @map("note_edited_at")
-  noteEditedBy    String?                                 @map("note_edited_by") @db.Uuid
+  noteOutdatedBy  PrismaProcesVerbalNoteOutdatedByEnum? @map("note_outdated_by")
+  noteEditedAt    DateTime?                             @map("note_edited_at")
+  noteEditedBy    String?                               @map("note_edited_by") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  version        OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  nominationFile DossierDeNomination?  @relation(fields: [nominationFileId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  editor         User?                 @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_block_editor")
-  noteEditor     User?                 @relation(fields: [noteEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "official_report_note_editor")
+  version        ProcesVerbalVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  nominationFile DossierDeNomination? @relation(fields: [nominationFileId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  editor         User?                @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_block_editor")
+  noteEditor     User?                @relation(fields: [noteEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_note_editor")
 
-  @@map("official_report_nomination_file")
+  @@map("proces_verbal_nomination_file")
   @@schema("docs")
 }
 
-model OfficialReportSectionTitle {
+model ProcesVerbalSectionTitle {
   versionId String                    @map("version_id") @db.Uuid
   outcome   PrismaDocsFileOutcomeEnum
   title     String?
 
-  version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, outcome], name: "primaryKey")
-  @@map("official_report_section_title")
+  @@map("proces_verbal_section_title")
   @@schema("docs")
 }
 
-model OfficialReportSectionIntro {
+model ProcesVerbalSectionIntro {
   versionId String                    @map("version_id") @db.Uuid
   outcome   PrismaDocsFileOutcomeEnum
   html      String
   createdAt DateTime                  @default(now()) @map("created_at")
   updatedAt DateTime                  @updatedAt @map("updated_at")
 
-  version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, outcome], name: "primaryKey")
-  @@map("official_report_section_intro")
+  @@map("proces_verbal_section_intro")
   @@schema("docs")
 }
 
-// #endregion OfficialReport
+// #endregion ProcesVerbal
 
 // #region JusticePresentationPlan
 model JusticePresentationPlan {
@@ -504,28 +504,28 @@ model OrdreDuJourVersionSystemUpdate {
   @@schema("docs")
 }
 
-/// each reason the application changed an official report draft on its own, with the last time it did
-model OfficialReportVersionSystemUpdate {
+/// each reason the application changed a procès-verbal draft on its own, with the last time it did
+model ProcesVerbalVersionSystemUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum
   at        DateTime
 
-  version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, cause], name: "primaryKey")
-  @@map("official_report_version_system_update")
+  @@map("proces_verbal_version_system_update")
   @@schema("docs")
 }
 
-/// each change a validated official report did not follow, since it reports its meeting as it was held
-model OfficialReportVersionSkippedUpdate {
+/// each change a validated procès-verbal did not follow, since it reports its meeting as it was held
+model ProcesVerbalVersionSkippedUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum
   at        DateTime
 
-  version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, cause], name: "primaryKey")
-  @@map("official_report_version_skipped_update")
+  @@map("proces_verbal_version_skipped_update")
   @@schema("docs")
 }

@@ -8,7 +8,7 @@ import { useToasts } from '@/shared/ui/toast';
 import type { FoundSessionDocsDto } from '@api/types';
 import {
   useDetailsSessionOrdreDuJourMutation,
-  useDetailsSessionOfficialReportsMutation,
+  useDetailsSessionProcesVerbauxMutation,
 } from '@queries/ordre-du-jour.queries';
 
 export function DocActionDetails(props: {
@@ -25,8 +25,8 @@ export function DocActionDetails(props: {
   const tab = useTab();
   const { mutateAsync: openOrdreDuJour, isPending: isOpeningOrdreDuJour } =
     useDetailsSessionOrdreDuJourMutation();
-  const { mutateAsync: openOfficialReport, isPending: isOpeningOfficialReport } =
-    useDetailsSessionOfficialReportsMutation();
+  const { mutateAsync: openProcesVerbal, isPending: isOpeningProcesVerbal } =
+    useDetailsSessionProcesVerbauxMutation();
 
   const onSettled = useCallback(() => setIsActing(false), [setIsActing]);
   const onFailure = useCallback(
@@ -50,7 +50,7 @@ export function DocActionDetails(props: {
     const details =
       doc.type === 'ordreDuJour'
         ? openOrdreDuJour({ sessionId, ordreDuJourId: doc.id })
-        : openOfficialReport({ sessionId, officialReportId: doc.id });
+        : openProcesVerbal({ sessionId, procesVerbalId: doc.id });
 
     return details
       .then(({ url }) => documentTab.settle(url))
@@ -67,7 +67,7 @@ export function DocActionDetails(props: {
     onFailure,
     onSettled,
     openOrdreDuJour,
-    openOfficialReport,
+    openProcesVerbal,
     tab,
   ]);
 
@@ -76,7 +76,7 @@ export function DocActionDetails(props: {
   return (
     <Button
       className="fr-btn--align-on-content grow truncate text-left"
-      disabled={hasNoValidatedDocument || isOpeningOrdreDuJour || isOpeningOfficialReport || disabled}
+      disabled={hasNoValidatedDocument || isOpeningOrdreDuJour || isOpeningProcesVerbal || disabled}
       onClick={onClick}
       priority="tertiary no outline"
       size="small"

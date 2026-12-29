@@ -24,19 +24,19 @@ import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { type OrdreDuJourProgress, ordreDuJourProgressOf } from '../../domain/ordre-du-jour-progress';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
-export const officialReportReadinessSchema = z.discriminatedUnion('status', [
+export const procesVerbalReadinessSchema = z.discriminatedUnion('status', [
   z.object({ status: z.enum(['READY']) }),
   z.object({ status: z.enum(['NEVER_PUBLISHED']) }),
   z.object({
     status: z.enum(['INCOMPLETE']),
-    /** all at zero when the report rule fails on something these counts do not see */
+    /** all at zero when the procès-verbal rule fails on something these counts do not see */
     filesWithoutOutcome: z.number().int(),
     filesWithoutRapporteur: z.number().int(),
     filesWithUnpublishedRapporteur: z.number().int(),
   }),
 ]);
 
-export type OfficialReportReadiness = z.infer<typeof officialReportReadinessSchema>;
+export type ProcesVerbalReadiness = z.infer<typeof procesVerbalReadinessSchema>;
 
 @Injectable()
 export class OrdreDuJourFinder {
@@ -50,7 +50,7 @@ export class OrdreDuJourFinder {
   ) {}
 
   @Transactional()
-  async hasAnyReportableInOfficialReport(query: {
+  async hasAnyReportableInProcesVerbal(query: {
     affectationVersionId: string;
     sessionId: string;
   }): Promise<boolean> {
@@ -59,30 +59,28 @@ export class OrdreDuJourFinder {
   }
 
   @Transactional()
-  async findOfficialReportReadiness(query: {
-    sessionId: string;
-  }): Promise<Map<string, OfficialReportReadiness>> {
+  async findProcesVerbalReadiness(query: { sessionId: string }): Promise<Map<string, ProcesVerbalReadiness>> {
     const publishedVersion = await this.transparences.internalFindLastPublishedAffectationVersion({
       sessionId: query.sessionId,
     });
     if (publishedVersion.isNone()) {
       const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
         select: { id: true } satisfies Prisma.OrdreDuJourSelect,
-        where: { officialReportId: null, sessionId: query.sessionId },
+        where: { procesVerbalId: null, sessionId: query.sessionId },
       });
       return new Map(
-        ordresDuJour.map(({ id }): [string, OfficialReportReadiness] => [id, { status: 'NEVER_PUBLISHED' }]),
+        ordresDuJour.map(({ id }): [string, ProcesVerbalReadiness] => [id, { status: 'NEVER_PUBLISHED' }]),
       );
     }
 
-    // the very rule the report creation checks, so the answer given here never contradicts it
+    // the very rule the procès-verbal creation checks, so the answer given here never contradicts it
     const progress = await this.progressOfFreeOrdresDuJour({
       affectationVersionId: publishedVersion.id,
       sessionId: query.sessionId,
     });
 
     return new Map(
-      [...progress].map(([id, ordreDuJour]): [string, OfficialReportReadiness] => [
+      [...progress].map(([id, ordreDuJour]): [string, ProcesVerbalReadiness] => [
         id,
         ordreDuJour.isReportable
           ? { status: 'READY' }
@@ -97,9 +95,9 @@ export class OrdreDuJourFinder {
   }
 
   @Transactional()
-  async findReportableInOfficialReport(query: {
+  async findReportableInProcesVerbal(query: {
     ids?: Set<string>;
-    ignoreOfficialReportId?: string;
+    ignoreProcesVerbalId?: string;
     sessionId: string;
   }): Promise<FoundOrdresDuJourDto> {
     const publishedVersion = await this.transparences.internalFindLastPublishedAffectationVersion({
@@ -118,13 +116,13 @@ export class OrdreDuJourFinder {
   }
 
   /**
-   * the progress of each ordre du jour no official report holds yet (but the one ignored), read on the version
+   * the progress of each ordre du jour no procès-verbal holds yet (but the one ignored), read on the version
    * the other documents speak of
    */
   private async progressOfFreeOrdresDuJour(query: {
     affectationVersionId: string;
     ids?: Set<string>;
-    ignoreOfficialReportId?: string;
+    ignoreProcesVerbalId?: string;
     sessionId: string;
   }): Promise<Map<string, OrdreDuJourProgress>> {
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
@@ -137,9 +135,9 @@ export class OrdreDuJourFinder {
       } satisfies Prisma.OrdreDuJourSelect,
       where: {
         id: { in: query.ids ? [...query.ids] : undefined },
-        OR: query.ignoreOfficialReportId
-          ? [{ officialReportId: null }, { officialReportId: query.ignoreOfficialReportId }]
-          : [{ officialReportId: null }],
+        OR: query.ignoreProcesVerbalId
+          ? [{ procesVerbalId: null }, { procesVerbalId: query.ignoreProcesVerbalId }]
+          : [{ procesVerbalId: null }],
         sessionId: query.sessionId,
       },
     });
@@ -211,7 +209,7 @@ export class OrdreDuJourFinder {
             },
           },
         },
-        officialReportId: true,
+        procesVerbalId: true,
         sessionId: true,
         sessionName: true,
         versions: {
@@ -284,7 +282,7 @@ export class OrdreDuJourFinder {
         createdBy: writerOf(item.published.author),
         validatedAt: item.published.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(item.published.validator),
-        officialReportId: item.officialReportId,
+        procesVerbalId: item.procesVerbalId,
         draftPresentationPlans: item.draftPlans.map((plan) => ({
           id: plan.id,
           date: DateOnly.fromUtcDate(plan.date).toJson(),
@@ -328,7 +326,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
         createdBy: writerSchema,
         validatedAt: z.iso.datetime().nullable(),
         validatedBy: writerSchema,
-        officialReportId: z.string().nullable(),
+        procesVerbalId: z.string().nullable(),
         session: z.object({
           id: z.string(),
           name: z.string(),

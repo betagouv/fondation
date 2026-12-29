@@ -66,7 +66,7 @@ export class InvalidateOrdresDuJourUseCase {
 
   /**
    * a validated ordre du jour keeps the name it was sent with: only the drafts naming the membre follow.
-   * TODO: see InvalidateOfficialReportUseCase.mapMembreRenamed, which finds the reports naming the membre
+   * TODO: see InvalidateProcesVerbalUseCase.mapMembreRenamed, which finds the procès-verbaux naming the membre
    */
   private async followRenamedMembre(
     invalidation: Extract<DocInvalidation, { type: 'MembreRenamed' }>,

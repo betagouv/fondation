@@ -10,7 +10,7 @@ import { useUser } from '@queries/auth.queries';
 
 type Writer = { id: string; name: string } | null;
 
-export type DocBlockPlace = 'officialReport' | 'ordreDuJour';
+export type DocBlockPlace = 'ordreDuJour' | 'procesVerbal';
 
 export function DocBlockEditedBadge(props: {
   editedAt?: string | null;

@@ -19,14 +19,14 @@ const ORDRE_DU_JOUR_BLOCKERS = ['ARCHIVED', 'NO_AFFECTATION', 'ALL_FILES_REPORTE
 
 const ORDRE_DU_JOUR_WARNINGS = ['NEVER_PUBLISHED', 'UNPUBLISHED_CHANGES'] as const;
 
-const OFFICIAL_REPORT_BLOCKERS = [
+const PROCES_VERBAL_BLOCKERS = [
   'NO_ORDRE_DU_JOUR',
   'ALL_ORDRES_DU_JOUR_REPORTED',
   'NEVER_PUBLISHED',
   'INCOMPLETE_ORDRE_DU_JOUR',
 ] as const;
 
-type OfficialReportBlocker = {
+type ProcesVerbalBlocker = {
   ordresDuJour: {
     ordreDuJourId: string;
     presidentDeSeanceInitials: string;
@@ -36,7 +36,7 @@ type OfficialReportBlocker = {
     filesWithUnpublishedRapporteur: number;
     meetingDate: DateOnlyJson;
   }[];
-  reason: (typeof OFFICIAL_REPORT_BLOCKERS)[number];
+  reason: (typeof PROCES_VERBAL_BLOCKERS)[number];
 };
 
 @Injectable()
@@ -57,10 +57,10 @@ export class IsSessionReadyForDocGenerationQuery {
       return {
         ordreDuJourBlocker: 'ARCHIVED',
         canCreateOrdreDuJour: false,
-        canCreateOfficialReport: false,
+        canCreateProcesVerbal: false,
         ordreDuJourWarning: null,
         isReady: false,
-        officialReportBlocker: null,
+        procesVerbalBlocker: null,
       };
     }
 
@@ -71,7 +71,7 @@ export class IsSessionReadyForDocGenerationQuery {
       sessionId: query.sessionId,
     });
 
-    // acted: a final outcome carried by a presented notice, whatever the official report says
+    // acted: a final outcome carried by a presented notice, whatever the procès-verbal says
     const sessionFileIds = new Set(
       (
         await this.transparences.internalFindSessionNominationFileOutcomes({ sessionId: query.sessionId })
@@ -94,9 +94,9 @@ export class IsSessionReadyForDocGenerationQuery {
       hasAnyUnactedFile,
     });
 
-    const canCreateOfficialReport =
+    const canCreateProcesVerbal =
       !publishedVersion.isNone() &&
-      (await this.ordresDuJour.hasAnyReportableInOfficialReport({
+      (await this.ordresDuJour.hasAnyReportableInProcesVerbal({
         affectationVersionId: publishedVersion.id,
         sessionId: query.sessionId,
       }));
@@ -104,35 +104,35 @@ export class IsSessionReadyForDocGenerationQuery {
     return {
       ordreDuJourBlocker,
       canCreateOrdreDuJour: ordreDuJourBlocker === null,
-      canCreateOfficialReport,
+      canCreateProcesVerbal,
       ordreDuJourWarning: ordreDuJourWarningOf(
         await this.transparences.internalFindAffectationsPublicationStatus({
           draftVersionId: lastVersion.map((version) => (version.status === 'BROUILLON' ? version.id : null)),
           publishedVersionId: publishedVersion.optionalId ?? null,
         }),
       ),
-      isReady: ordreDuJourBlocker === null || canCreateOfficialReport,
-      officialReportBlocker: canCreateOfficialReport
+      isReady: ordreDuJourBlocker === null || canCreateProcesVerbal,
+      procesVerbalBlocker: canCreateProcesVerbal
         ? null
         : publishedVersion.isNone()
           ? blocker('NEVER_PUBLISHED')
-          : await this.officialReportBlocker({
+          : await this.procesVerbalBlocker({
               affectationVersionId: publishedVersion.id,
               sessionId: query.sessionId,
             }),
     };
   }
 
-  // TODO: see OrdreDuJourFinder.findOfficialReportReadiness
-  private async officialReportBlocker(query: {
+  // TODO: see OrdreDuJourFinder.findProcesVerbalReadiness
+  private async procesVerbalBlocker(query: {
     affectationVersionId: string;
     sessionId: string;
-  }): Promise<OfficialReportBlocker> {
+  }): Promise<ProcesVerbalBlocker> {
     const found = await this.db.tx.ordreDuJour.findMany({
       where: { sessionId: query.sessionId },
       select: {
         id: true,
-        officialReportId: true,
+        procesVerbalId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
@@ -155,9 +155,7 @@ export class IsSessionReadyForDocGenerationQuery {
 
     if (ordresDuJour.length === 0) return blocker('NO_ORDRE_DU_JOUR');
 
-    const unreportedOrdresDuJour = ordresDuJour.filter(
-      ({ officialReportId }) => !isDefined(officialReportId),
-    );
+    const unreportedOrdresDuJour = ordresDuJour.filter(({ procesVerbalId }) => !isDefined(procesVerbalId));
     if (unreportedOrdresDuJour.length === 0) return blocker('ALL_ORDRES_DU_JOUR_REPORTED');
 
     const progress = await this.transparences.internalFindNominationFilesProgress({
@@ -199,7 +197,7 @@ export class IsSessionReadyForDocGenerationQuery {
   }
 }
 
-function missingCount(ordreDuJour: OfficialReportBlocker['ordresDuJour'][number]): number {
+function missingCount(ordreDuJour: ProcesVerbalBlocker['ordresDuJour'][number]): number {
   return (
     ordreDuJour.filesWithoutOutcome +
     ordreDuJour.filesWithoutRapporteur +
@@ -207,7 +205,7 @@ function missingCount(ordreDuJour: OfficialReportBlocker['ordresDuJour'][number]
   );
 }
 
-function blocker(reason: OfficialReportBlocker['reason']): OfficialReportBlocker {
+function blocker(reason: ProcesVerbalBlocker['reason']): ProcesVerbalBlocker {
   return { ordresDuJour: [], reason };
 }
 
@@ -229,13 +227,13 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
   z.object({
     isReady: z.boolean(),
     canCreateOrdreDuJour: z.boolean(),
-    canCreateOfficialReport: z.boolean(),
+    canCreateProcesVerbal: z.boolean(),
     ordreDuJourBlocker: z.enum(ORDRE_DU_JOUR_BLOCKERS).nullable(),
     /** the ordre du jour does not wait for a publication, yet it prints the published rapporteurs only */
     ordreDuJourWarning: z.enum(ORDRE_DU_JOUR_WARNINGS).nullable(),
-    officialReportBlocker: z
+    procesVerbalBlocker: z
       .object({
-        reason: z.enum(OFFICIAL_REPORT_BLOCKERS),
+        reason: z.enum(PROCES_VERBAL_BLOCKERS),
         ordresDuJour: z.array(
           z.object({
             ordreDuJourId: z.string(),

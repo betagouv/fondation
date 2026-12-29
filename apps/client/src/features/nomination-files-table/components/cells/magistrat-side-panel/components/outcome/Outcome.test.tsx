@@ -47,7 +47,7 @@ describe('Outcome', () => {
   beforeEach(() => mocks.isSg.mockReturnValue(true));
   afterEach(() => vi.clearAllMocks());
 
-  it('lets the secretariat general change the outcome and its comment', () => {
+  it('lets the secrétariat général change the outcome and its comment', () => {
     renderOutcome(true);
 
     expect(screen.getByRole('button', { name: "Ajouter l'issue CONFORME" })).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('Outcome', () => {
     expect(screen.getByText('Avis favorable')).toBeVisible();
   });
 
-  it('gathers the déport with the outcome for the secretariat general', () => {
+  it('gathers the déport with the outcome for the secrétariat général', () => {
     renderOutcome(true);
 
     expect(screen.getByRole('heading', { name: 'Déport et issue' })).toBeVisible();

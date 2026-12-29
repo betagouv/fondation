@@ -27,7 +27,7 @@ import type {
 } from '@api/types';
 
 import { observationKeys } from './observations.queries';
-import { ordreDuJourKeys, officialReportKeys, presentationPlanKeys } from './ordre-du-jour.queries';
+import { ordreDuJourKeys, procesVerbalKeys, presentationPlanKeys } from './ordre-du-jour.queries';
 
 type NonNullableKey<Parts extends unknown[], Rest extends unknown[] = []> = Parts extends never[]
   ? Rest
@@ -313,7 +313,7 @@ export function usePublishVersionMutation() {
           sessionKeys.listSessionNominationFiles({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
           ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
-          officialReportKeys.all(),
+          procesVerbalKeys.all(),
         ),
       }),
   });
@@ -601,7 +601,7 @@ export const useUpdateNominationSessionMutation = () => {
 
     onSettled: (_data, _error, { sessionId }) => {
       queryClient.invalidateQueries({ queryKey: sessionKeys.detailSession({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: officialReportKeys.all() });
+      queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
     },
   });
 };
@@ -712,7 +712,7 @@ export function useDefineNominationFileOutcomeMutation(input: {
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
           ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
-          officialReportKeys.all(),
+          procesVerbalKeys.all(),
           observationKeys.allPriorFollowUps(),
         ),
       }),
@@ -742,7 +742,7 @@ export function useDefineNominationFilesOutcomeMutation(input: { sessionId: stri
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
           ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
-          officialReportKeys.all(),
+          procesVerbalKeys.all(),
           observationKeys.allPriorFollowUps(),
           ...items.flatMap(({ nominationFileId }) => [
             sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId: input.sessionId }),

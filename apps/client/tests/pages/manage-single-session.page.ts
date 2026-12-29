@@ -2,8 +2,8 @@ import { parse } from 'node:path';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { GenerateOfficialReportPage } from './generate-official-report.page';
 import { GenerateOrdreDuJourPage } from './generate-ordre-du-jour.page';
+import { GenerateProcesVerbalPage } from './generate-proces-verbal.page';
 import type { TestApp } from './test-app';
 
 class ObservationModal {
@@ -313,10 +313,10 @@ export class ManageSingleSessionPage {
     return page.goto();
   }
 
-  async startOfficialReportGeneration(): Promise<GenerateOfficialReportPage> {
+  async startProcesVerbalGeneration(): Promise<GenerateProcesVerbalPage> {
     await this.goToDocumentsTab();
 
-    const page = new GenerateOfficialReportPage(this.app);
+    const page = new GenerateProcesVerbalPage(this.app);
     return page.goto();
   }
 

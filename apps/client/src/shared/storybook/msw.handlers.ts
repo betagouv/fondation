@@ -5,7 +5,7 @@ import type {
   CreatedSummaryDto,
   DetailedNominationFileAttachmentDto,
   DetailedSessionOrdreDuJour,
-  DetailedSessionOfficialReportDto,
+  DetailedSessionProcesVerbalDto,
   DetailedUserResponseDto,
   GeneratedSummaryAttachmentPublicUrlDto,
   GetObservationFileUrlResponseDto,
@@ -78,7 +78,7 @@ export function introspectionHandler(user: SessionUser) {
 
 export const sessionDocsHandlers = [
   http.delete('*/api/docs/v1/ordres-du-jour/:ordreDuJourId', noContent),
-  http.delete('*/api/docs/v1/official-reports/:officialReportId', noContent),
+  http.delete('*/api/docs/v1/proces-verbaux/:procesVerbalId', noContent),
 
   http.get('*/api/docs/v1/sessions/:sessionId/ordres-du-jour/:ordreDuJourId', ({ params }) =>
     HttpResponse.json<DetailedSessionOrdreDuJour>({
@@ -86,9 +86,9 @@ export const sessionDocsHandlers = [
       url: FILE_URL,
     }),
   ),
-  http.get('*/api/docs/v1/sessions/:sessionId/official-reports/:officialReportId', ({ params }) =>
-    HttpResponse.json<DetailedSessionOfficialReportDto>({
-      id: String(params.officialReportId),
+  http.get('*/api/docs/v1/sessions/:sessionId/proces-verbaux/:procesVerbalId', ({ params }) =>
+    HttpResponse.json<DetailedSessionProcesVerbalDto>({
+      id: String(params.procesVerbalId),
       url: FILE_URL,
     }),
   ),

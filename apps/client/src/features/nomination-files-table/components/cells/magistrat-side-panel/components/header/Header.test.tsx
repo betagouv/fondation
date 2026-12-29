@@ -149,7 +149,7 @@ describe('Header rapporteur status', () => {
     expect(screen.getByText('Marie LEFEVRE')).toBeVisible();
   });
 
-  it('leaves the membres déportés to the outcome section for the secretariat general', () => {
+  it('leaves the membres déportés to the outcome section for the secrétariat général', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({
         membresDeportes: [OTHER_RAPPORTEUR],

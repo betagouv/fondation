@@ -323,7 +323,7 @@ export class Observation {
     this.#messages.push(new ObservationFileRenamed(this.id, command.fileId, command.name));
   }
 
-  /** a rapporteur of the file comments the observation for themselves; the secretariat général edits the observation itself */
+  /** a rapporteur of the file comments the observation for themselves; the secrétariat général edits the observation itself */
   static canComment(reader: Commenter): boolean {
     return Observation.isRapporteur(reader) && personalContentVisibility(reader) === 'VISIBLE';
   }

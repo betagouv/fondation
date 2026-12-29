@@ -56,7 +56,7 @@ describe('MissingEvaluation visibility', () => {
     expect(screen.getByText('Oui')).toBeVisible();
   });
 
-  it('renders the banner without a toggle outside the secretariat general', () => {
+  it('renders the banner without a toggle outside the secrétariat général', () => {
     renderMissingEvaluation({ editable: false, missingEvaluation: true });
 
     expect(screen.getByText(LABEL)).toBeVisible();

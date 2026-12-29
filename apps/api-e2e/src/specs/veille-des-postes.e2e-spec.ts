@@ -484,7 +484,7 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
-    await docs.officialReport(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
+    await docs.procesVerbal(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
       presidentDeSeanceId,
       status: 'VALIDATED',
     });
@@ -497,7 +497,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toEqual([expect.objectContaining({ alerts: [] })]);
   });
 
-  test('should leave out the proposal of a holder once a validated official report gives it an unfavorable outcome', async ({
+  test('should leave out the proposal of a holder once a validated procès-verbal gives it an unfavorable outcome', async ({
     admin,
     agent,
     docs,
@@ -524,7 +524,7 @@ test.describe('Veille des postes E2E', () => {
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
     const ordreDuJour = await docs.ordreDuJour(session, { files: [session.files[0]!], presidentDeSeanceId });
-    await docs.officialReport(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
+    await docs.procesVerbal(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
       query: { search: lastName },
@@ -874,7 +874,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should name the holder of a proposal a validated official report gives a favorable outcome', async ({
+  test('should name the holder of a proposal a validated procès-verbal gives a favorable outcome', async ({
     admin,
     agent,
     docs,
@@ -906,7 +906,7 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
-    await docs.officialReport(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
+    await docs.procesVerbal(await docs.ordreDuJour(session, { presidentDeSeanceId }), {
       presidentDeSeanceId,
       status: 'VALIDATED',
     });

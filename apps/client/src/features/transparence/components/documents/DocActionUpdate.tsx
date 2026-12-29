@@ -24,8 +24,8 @@ export function DocActionUpdate(props: {
       });
     }
 
-    return generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW, {
-      officialReportId: doc.id,
+    return generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW, {
+      procesVerbalId: doc.id,
       sessionId,
     });
   }, [sessionId, doc]);

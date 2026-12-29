@@ -81,7 +81,7 @@ describe('OrdreDuJour', () => {
     return OrdreDuJour.from({
       actorId: AUTHOR,
       id,
-      officialReportId: null,
+      procesVerbalId: null,
       sessionId: makeId('SessionId'),
       snapshot: OrdreDuJourSnapshot.from({
         date: props.date,
@@ -256,7 +256,7 @@ describe('OrdreDuJour', () => {
 
     expect(diff).toMatchObject({
       hasAny: true,
-      officialReportInvalidations: [
+      procesVerbalInvalidations: [
         {
           payload: {
             currentDate: date.toJson(),
@@ -279,7 +279,7 @@ describe('OrdreDuJour', () => {
       sessionMeetingDate: props.sessionMeetingDate,
     });
 
-    expect(diff).toMatchObject({ hasAny: true, officialReportInvalidations: [] });
+    expect(diff).toMatchObject({ hasAny: true, procesVerbalInvalidations: [] });
   });
 
   it('should not emit an event when the files set is unchanged', () => {

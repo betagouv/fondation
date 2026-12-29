@@ -32,9 +32,9 @@ const VALIDATED_ORDRE_DU_JOUR: FoundOrdresDuJourDto['items'][number] = {
   draftPresentationPlans: [],
   formation: 'SIEGE',
   id: 'ordreDuJour-1',
-  officialReportId: null,
   presentationPlan: null,
   presidentDeSeance: { firstName: 'Claire', id: 'presidentDeSeance-1', lastName: 'Dupont' },
+  procesVerbalId: null,
   session: {
     comment: null,
     date: DATE,

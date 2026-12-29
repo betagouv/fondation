@@ -139,7 +139,7 @@ export class OrdresDuJourService {
 
     await this.ordreDuJourRepository.persist(ordreDuJour);
 
-    if (diff.hasAny) await this.invalidateDocsUseCase.handle(diff.officialReportInvalidations);
+    if (diff.hasAny) await this.invalidateDocsUseCase.handle(diff.procesVerbalInvalidations);
   }
 
   @Transactional()
@@ -172,12 +172,12 @@ export class OrdresDuJourService {
 
     await this.ordreDuJourRepository.persist(ordreDuJour);
 
-    if (diff.hasAny) await this.invalidateDocsUseCase.handle(diff.officialReportInvalidations);
+    if (diff.hasAny) await this.invalidateDocsUseCase.handle(diff.procesVerbalInvalidations);
   }
 
   @Transactional()
   async deleteOrdreDuJour(command: { ordreDuJourId: string }): Promise<void> {
-    // the deletion reaches the official report before the ordre du jour: the ordre du jour is locked first, as everywhere else
+    // the deletion reaches the procès-verbal before the ordre du jour: the ordre du jour is locked first, as everywhere else
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
     const ordreDuJour = await this.ordreDuJourRepository.find({
@@ -316,8 +316,8 @@ export class OrdresDuJourService {
   }
 
   /**
-   * the official report answers to the ordre du jour its readers see, which is the validated version
-   * whenever there is one: writing in a draft says nothing to the report until it is validated.
+   * the procès-verbal answers to the ordre du jour its readers see, which is the validated version
+   * whenever there is one: writing in a draft says nothing to the procès-verbal until it is validated.
    */
   private async announcingSentenceChanges(
     ordreDuJourId: string,
@@ -367,7 +367,7 @@ export class OrdresDuJourService {
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
-      where: { id: ordreDuJourId, officialReportId: { not: null } },
+      where: { id: ordreDuJourId, procesVerbalId: { not: null } },
     });
 
     return new Map(
