@@ -1,0 +1,92 @@
+import { Transactional } from '@nestjs-cls/transactional';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
+
+import { PrismaMagistratStatusEnum } from '../../../../generated/prisma/enums';
+import { detailsMembreRawQuery, listExcludedMagistratsRawQuery } from '../../../../generated/prisma/sql';
+import { Db } from '../../../framework/database';
+import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
+import { PositionSchema } from '../../../magistrat/infrastructure/queries/detail-magistrat.query';
+import { GradeEnum } from '../../../shared/grade.enum';
+import {
+  ExcludedJuridictionsSchema,
+  isMembre,
+  membreFormationOf,
+  MembreFormationSchema,
+} from '../membre.utils';
+
+@Injectable()
+export class DetailsMembreQuery {
+  constructor(private readonly db: Db) {}
+
+  @Transactional()
+  async handle(query: { userId: string }): Promise<DetailedMembreDto> {
+    const [user] = await this.db.tx.$queryRawTyped(detailsMembreRawQuery(query.userId));
+
+    if (!user || !isMembre(user)) throw new NotFoundException();
+
+    const excludedMagistrats = await this.db.tx.$queryRawTyped(listExcludedMagistratsRawQuery(query.userId));
+
+    return {
+      id: user.id,
+      email: user.email,
+      formation: membreFormationOf(user.role),
+      firstName: user.firstName,
+      lastName: user.lastName,
+      gender: user.gender,
+      titre: user.titre ?? null,
+      titreDeDeport: user.titreDeDeport ?? null,
+      excludedJuridictions: ExcludedJuridictionsSchema.parse(user.excludedJuridictions),
+      excludedMagistrats: excludedMagistrats.map((magistrat) => ({
+        id: magistrat.id,
+        name: magistratFullName(magistrat),
+        status: magistrat.status,
+        grade: magistrat.grade,
+        currentPosition: magistrat.juridictionId
+          ? {
+              function: magistrat.functionId
+                ? { id: magistrat.functionId, label: magistrat.functionLabel }
+                : null,
+              juridiction: { id: magistrat.juridictionId, label: magistrat.juridictionLabel },
+            }
+          : null,
+      })),
+      stats: MembreStatsSchema.parse(user.stats ?? []),
+    };
+  }
+}
+
+const MembreStatsSchema = z.array(
+  z.object({
+    count: z.number().int().gte(0),
+    year: z.number().int().gte(1900),
+    targetedGrade: z.enum(GradeEnum),
+  }),
+);
+
+export class DetailedMembreDto extends createZodDto(
+  z.object({
+    id: z.string(),
+    email: z.string(),
+    firstName: z.string(),
+    lastName: z.string(),
+    formation: MembreFormationSchema,
+    gender: z.string(),
+    titre: z.string().nullable(),
+    titreDeDeport: z.string().nullable(),
+
+    excludedJuridictions: ExcludedJuridictionsSchema,
+    excludedMagistrats: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        status: z.enum(PrismaMagistratStatusEnum),
+        grade: z.string().nullable(),
+        currentPosition: PositionSchema.pick({ function: true, juridiction: true }).nullable(),
+      }),
+    ),
+
+    stats: MembreStatsSchema,
+  }),
+) {}

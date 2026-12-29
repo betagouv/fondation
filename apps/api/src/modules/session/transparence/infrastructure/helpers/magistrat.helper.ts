@@ -2,22 +2,22 @@ import { capitalize } from '../../../../../utils/capitalize';
 import { type Civility } from '../../../../magistrat/domain/magistrat-name';
 import { GenderEnum } from '../../../../shared/gender.enum';
 
-function titledName(member: { gender: GenderEnum; lastName: string }, title: string): string {
-  return `${member.gender === GenderEnum.FEMALE ? 'Mme' : 'M.'}\u00A0${title}\u00A0${member.lastName.toUpperCase()}`;
+function titledName(membre: { gender: GenderEnum; lastName: string }, title: string): string {
+  return `${membre.gender === GenderEnum.FEMALE ? 'Mme' : 'M.'}\u00A0${title}\u00A0${membre.lastName.toUpperCase()}`;
 }
 
-export function buildMemberName(member: { firstName: string; gender: GenderEnum; lastName: string }): string {
-  return titledName(member, capitalize(member.firstName.toLowerCase()));
+export function buildMembreName(membre: { firstName: string; gender: GenderEnum; lastName: string }): string {
+  return titledName(membre, capitalize(membre.firstName.toLowerCase()));
 }
 
-export function buildMembreDeporteName(member: {
+export function buildMembreDeporteName(membre: {
   firstName: string;
   gender: GenderEnum;
   lastName: string;
   titreDeDeport: string | null;
 }): string {
-  const title = member.titreDeDeport?.trim();
-  return title ? titledName(member, title) : buildMemberName(member);
+  const title = membre.titreDeDeport?.trim();
+  return title ? titledName(membre, title) : buildMembreName(membre);
 }
 
 // the codes seen in production: a code LOLFI adds later falls back to "sans affectation"

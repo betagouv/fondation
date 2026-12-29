@@ -20,14 +20,14 @@ import { DateOnly } from '../../utils/date-only';
 import { LogAction, observationOfRoute } from '../action-log';
 import { FILE_EXTENSIONS, RenameAttachmentDto, UseMultipartBody, type Multipart } from '../framework/files';
 import type { Impersonation } from '../shared/policies/personal-content.policies';
-import { MEMBER_ROLES, type RoleEnum } from '../shared/role.enum';
+import { MEMBRE_ROLES, type RoleEnum } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import {
-  AttachMemberCommentScreenshotsDto,
-  AttachedMemberCommentScreenshotsDto,
-  WriteMemberCommentDto,
-} from './infrastructure/dtos/observation-member-comment.dto';
+  AttachMembreCommentScreenshotsDto,
+  AttachedMembreCommentScreenshotsDto,
+  WriteMembreCommentDto,
+} from './infrastructure/dtos/observation-membre-comment.dto';
 import {
   CreateObservationDto,
   CreateObservationResponseDto,
@@ -214,26 +214,26 @@ export class ObservationController {
     });
   }
 
-  @Post('/:observationId/member-comments/screenshots')
-  @HasRole(...MEMBER_ROLES)
+  @Post('/:observationId/membre-comments/screenshots')
+  @HasRole(...MEMBRE_ROLES)
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/member-comments/${id}.${FILE_EXTENSIONS[mimetype]}`,
-    schema: AttachMemberCommentScreenshotsDto,
+      `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/membre-comments/${id}.${FILE_EXTENSIONS[mimetype]}`,
+    schema: AttachMembreCommentScreenshotsDto,
   })
   @UsePipes(ZodValidationPipe)
   @ZodResponse({
     status: HttpStatus.OK,
-    type: AttachedMemberCommentScreenshotsDto,
+    type: AttachedMembreCommentScreenshotsDto,
   })
-  async attachMemberCommentScreenshots(
+  async attachMembreCommentScreenshots(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
-    @Body() { files }: Multipart<typeof AttachMemberCommentScreenshotsDto>,
-  ): Promise<AttachedMemberCommentScreenshotsDto> {
-    return this.observations.attachMemberCommentScreenshots({
+    @Body() { files }: Multipart<typeof AttachMembreCommentScreenshotsDto>,
+  ): Promise<AttachedMembreCommentScreenshotsDto> {
+    return this.observations.attachMembreCommentScreenshots({
       files,
       impersonation: user.impersonation,
       nominationFileId,
@@ -243,18 +243,18 @@ export class ObservationController {
     });
   }
 
-  @Put('/:observationId/member-comments')
-  @HasRole(...MEMBER_ROLES)
+  @Put('/:observationId/membre-comments')
+  @HasRole(...MEMBRE_ROLES)
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  async writeMemberComment(
+  async writeMembreComment(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
-    @Body() { comment }: WriteMemberCommentDto,
+    @Body() { comment }: WriteMembreCommentDto,
   ): Promise<void> {
-    await this.observations.writeMemberComment({
+    await this.observations.writeMembreComment({
       comment,
       impersonation: user.impersonation,
       nominationFileId,

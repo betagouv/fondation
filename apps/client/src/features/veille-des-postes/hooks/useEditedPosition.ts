@@ -41,7 +41,7 @@ export function useEditedPosition<Row>(
   });
   const { canEdit } = useVeilleDesPostesSpace();
   usePrefetchedPositionPanels(
-    // a member has no way to the neighbours from the panel
+    // a membre has no way to the neighbours from the panel
     (canEdit ? navigation.neighbours : []).map((position) => ({
       commented: position.commented,
       magistratId: position.magistrat?.id ?? null,

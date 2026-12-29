@@ -1,7 +1,7 @@
 import { canReadSpace, spaceOf } from './space';
 
 describe('canReadSpace', () => {
-  it('lets a member read the member space only', () => {
+  it('lets a membre read the membre space only', () => {
     expect(canReadSpace('MEMBRE', { role: 'MEMBRE_DU_SIEGE' })).toBe(true);
     expect(canReadSpace('SECRETARIAT_GENERAL', { role: 'MEMBRE_COMMUN' })).toBe(false);
   });
@@ -13,7 +13,7 @@ describe('canReadSpace', () => {
 });
 
 describe('spaceOf', () => {
-  it('gives a member the member space', () => {
+  it('gives a membre the membre space', () => {
     expect(spaceOf({ role: 'MEMBRE_DU_PARQUET' })).toBe('MEMBRE');
   });
 

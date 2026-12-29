@@ -11,37 +11,37 @@ import { makeSessionNominationFile } from '@/test-utils/factories/session-nomina
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import * as $api from '@api/sdk';
 import type { UpdatedMembresDeportesDto } from '@api/types';
-import { memberKeys } from '@queries/members.queries';
+import { membreKeys } from '@queries/membres.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 import { MembresDeportes } from './MembresDeportes';
 
 const SESSION_ID = 'session-1';
 const PRESIDENT = { firstName: 'Zoé', id: 'president', lastName: 'Zola' };
-const MEMBER = { firstName: 'Jean', id: 'member', lastName: 'Albert' };
+const MEMBRE = { firstName: 'Jean', id: 'membre', lastName: 'Albert' };
 
 function renderMembresDeportes(
   membresDeportes: UpdatedMembresDeportesDto['membresDeportes'],
-  file: Partial<Pick<SessionNominationFile, 'canUpdate' | 'nonDeportableMembers'>> = {},
+  file: Partial<Pick<SessionNominationFile, 'canUpdate' | 'nonDeportableMembres'>> = {},
 ) {
   const client = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   });
   client.setQueryData(
-    memberKeys.listMembers({
+    membreKeys.listMembres({
       formations: ['COMMUN', FormationEnum.SIEGE],
       pagination: { pageIndex: 0, pageSize: 100 },
     }),
     {
-      items: [MEMBER, PRESIDENT].map((member) => ({
-        ...member,
+      items: [MEMBRE, PRESIDENT].map((membre) => ({
+        ...membre,
         excludedJuridictions: [],
         status: 'ACTIVE',
       })),
     },
   );
 
-  const panel = (members: UpdatedMembresDeportesDto['membresDeportes']) => (
+  const panel = (membres: UpdatedMembresDeportesDto['membresDeportes']) => (
     <IntlProvider defaultLocale="fr" locale="fr">
       <QueryClientProvider client={client}>
         <NominationFilesTableProvider
@@ -51,12 +51,12 @@ function renderMembresDeportes(
           sessionId={SESSION_ID}
         >
           <MembresDeportes
-            membresDeportes={members}
+            membresDeportes={membres}
             nominationFile={makeSessionNominationFile({
               canUpdate: true,
-              nonDeportableMembers: [],
+              nonDeportableMembres: [],
               ...file,
-              membresDeportes: members,
+              membresDeportes: membres,
             })}
           />
         </NominationFilesTableProvider>
@@ -67,7 +67,7 @@ function renderMembresDeportes(
 
   return {
     ...result,
-    rerender: (members: UpdatedMembresDeportesDto['membresDeportes']) => result.rerender(panel(members)),
+    rerender: (membres: UpdatedMembresDeportesDto['membresDeportes']) => result.rerender(panel(membres)),
   };
 }
 
@@ -85,7 +85,7 @@ describe('MembresDeportes', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('keeps the membres déportés in the order the API serves them', async () => {
-    const { container } = renderMembresDeportes([PRESIDENT, MEMBER]);
+    const { container } = renderMembresDeportes([PRESIDENT, MEMBRE]);
 
     const removals = screen.getAllByRole('button', { name: /^Retirer le déport/ });
     expect(removals.map((button) => button.textContent)).toEqual(['Zoé ZOLA', 'Jean ALBERT']);
@@ -93,7 +93,7 @@ describe('MembresDeportes', () => {
   });
 
   it('saves every membre déporté when one more is added', async () => {
-    const updateDeports = mockDeport([PRESIDENT, MEMBER]);
+    const updateDeports = mockDeport([PRESIDENT, MEMBRE]);
     const user = userEvent.setup();
     renderMembresDeportes([PRESIDENT]);
 
@@ -102,14 +102,14 @@ describe('MembresDeportes', () => {
     await waitFor(() => expect(updateDeports).toHaveBeenCalledTimes(1));
     expect(updateDeports).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: { memberIds: [PRESIDENT.id, MEMBER.id] },
+        body: { membreIds: [PRESIDENT.id, MEMBRE.id] },
         path: { nominationFileId: 'nomination-file', sessionId: SESSION_ID },
       }),
     );
   });
 
   it('greys out a reporter of the file and tells why', () => {
-    renderMembresDeportes([], { nonDeportableMembers: [{ id: MEMBER.id, reason: 'REPORTER' }] });
+    renderMembresDeportes([], { nonDeportableMembres: [{ id: MEMBRE.id, reason: 'REPORTER' }] });
 
     expect(screen.getByRole('option', { name: 'Jean ALBERT (rapporteur)' })).toBeDisabled();
     expect(screen.getByRole('option', { name: 'Zoé ZOLA' })).toBeEnabled();
@@ -119,7 +119,7 @@ describe('MembresDeportes', () => {
   });
 
   it('keeps the membres déportés another action saved while the panel was open', async () => {
-    const updateDeports = mockDeport([PRESIDENT, MEMBER]);
+    const updateDeports = mockDeport([PRESIDENT, MEMBRE]);
     const user = userEvent.setup();
     const { rerender } = renderMembresDeportes([]);
     rerender([PRESIDENT]);
@@ -128,7 +128,7 @@ describe('MembresDeportes', () => {
 
     await waitFor(() =>
       expect(updateDeports).toHaveBeenCalledWith(
-        expect.objectContaining({ body: { memberIds: [PRESIDENT.id, MEMBER.id] } }),
+        expect.objectContaining({ body: { membreIds: [PRESIDENT.id, MEMBRE.id] } }),
       ),
     );
   });
@@ -136,17 +136,17 @@ describe('MembresDeportes', () => {
   it('withdraws a membre déporté', async () => {
     const updateDeports = mockDeport([]);
     const user = userEvent.setup();
-    renderMembresDeportes([MEMBER]);
+    renderMembresDeportes([MEMBRE]);
 
     await user.click(screen.getByRole('button', { name: 'Retirer le déport de Jean ALBERT' }));
 
     await waitFor(() =>
-      expect(updateDeports).toHaveBeenCalledWith(expect.objectContaining({ body: { memberIds: [] } })),
+      expect(updateDeports).toHaveBeenCalledWith(expect.objectContaining({ body: { membreIds: [] } })),
     );
   });
 
   it('no longer changes the membres déportés once the API locks them', () => {
-    renderMembresDeportes([MEMBER], { canUpdate: false });
+    renderMembresDeportes([MEMBRE], { canUpdate: false });
 
     expect(screen.getByRole('button', { name: 'Retirer le déport de Jean ALBERT' })).toBeDisabled();
     expect(field()).toBeDisabled();

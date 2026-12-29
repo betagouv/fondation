@@ -32,7 +32,7 @@ function renderCell(page: string, status: HolderStatus) {
 describe('PositionStatusCell', () => {
   it.each([
     ['the secretariat', ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES],
-    ['a member', ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES],
+    ['a membre', ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES],
   ])('shows %s the reason and the date of a vacancy', (_, page) => {
     renderCell(page, DECLARED);
 
@@ -61,7 +61,7 @@ describe('PositionStatusCell', () => {
   it.each([
     ['a held position', OCCUPIED],
     ['a vacancy', DECLARED],
-  ])('gives a member no button on %s', (_, status) => {
+  ])('gives a membre no button on %s', (_, status) => {
     renderCell(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES, status);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

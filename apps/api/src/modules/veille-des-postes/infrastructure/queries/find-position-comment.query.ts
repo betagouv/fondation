@@ -57,7 +57,7 @@ export class FindPositionCommentQuery {
 export class FoundPositionCommentDto extends createZodDto(
   z.object({
     comment: z.string().nullable(),
-    /** null without a comment or for a member */
+    /** null without a comment or for a membre */
     lastChange: lastChangeSchema.nullable(),
     maxLength: z.number().int(),
   }),

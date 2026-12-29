@@ -19,7 +19,7 @@ export type DetailedUserResponseDto = {
     displayedRole: {
         id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
         label: string;
-        group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+        group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
     };
     formation: 'SIEGE' | 'PARQUET' | null;
     gender: 'MALE' | 'FEMALE';
@@ -30,7 +30,7 @@ export type DetailedUserResponseDto = {
     titre: string | null;
     canManageTechnicalAccounts: boolean;
     canManageApiClients: boolean;
-    canListDeactivatedMembers: boolean;
+    canListDeactivatedMembres: boolean;
     canManageMagistratEmails: boolean;
     fonctionAuCsm: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | null;
 };
@@ -264,7 +264,7 @@ export type RotatedApiClientSecretDto = {
     previousSecretValidUntil: string;
 };
 
-export type ListedMemberSessionReportsDto = {
+export type ListedMembreSessionReportsDto = {
     items: Array<{
         name: string;
         nominationFileId: string;
@@ -276,7 +276,7 @@ export type ListedMemberSessionReportsDto = {
     }>;
 };
 
-export type FoundNominationFileMembersReportDto = {
+export type FoundNominationFileMembresReportDto = {
     report: {
         id: string;
         state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
@@ -374,7 +374,7 @@ export type ListedArchivedNominationSessionsDto = {
     };
 };
 
-export type ListedMemberSessionsDto = {
+export type ListedMembreSessionsDto = {
     items: Array<{
         date: {
             year: number;
@@ -396,7 +396,7 @@ export type ListedMemberSessionsDto = {
     }>;
 };
 
-export type WriteNominationFileMemberMemoDto = {
+export type WriteNominationFileMembreMemoDto = {
     memo: string;
 };
 
@@ -637,14 +637,14 @@ export type PaginatedNominationFiles = {
             seconds: number;
         } | null;
         /**
-         * the members of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
+         * the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
          */
         excludedJuridictionConflicts: Array<{
             juridiction: {
                 id: string;
                 label: string | null;
             };
-            member: {
+            membre: {
                 id: string;
                 firstName: string;
                 lastName: string;
@@ -653,14 +653,14 @@ export type PaginatedNominationFiles = {
         expectedReportersCount: number | null;
         missingEvaluation: boolean;
         missingEvaluationComment: string | null;
-        nonAffectableMembers: Array<{
+        nonAffectableMembres: Array<{
             id: string;
             reason: 'DEPORTE' | 'EXCLUDED_MAGISTRAT';
         }>;
         /**
          * empty when the user cannot update the membres déportés on this file
          */
-        nonDeportableMembers: Array<{
+        nonDeportableMembres: Array<{
             id: string;
             reason: 'REPORTER';
         }>;
@@ -788,7 +788,7 @@ export type ListedCurrentlyAffectedReportersDto = {
 
 export type AutoAffectationDto = {
     nominationFileIds?: Array<string>;
-    excludedMemberIds?: Array<string>;
+    excludedMembreIds?: Array<string>;
 };
 
 export type UpdateCommentDto = {
@@ -804,7 +804,7 @@ export type UpdateMissingEvaluationCommentDto = {
 };
 
 export type UpdateMembresDeportesDto = {
-    memberIds: Array<string>;
+    membreIds: Array<string>;
 };
 
 export type UpdatedMembresDeportesDto = {
@@ -820,7 +820,7 @@ export type UpdatedMembresDeportesDto = {
 
 export type UpdateNominationFilesMembresDeportesDto = {
     items: Array<{
-        memberIds: Array<string>;
+        membreIds: Array<string>;
         nominationFileId: string;
     }>;
 };
@@ -1016,14 +1016,14 @@ export type DetailedNominationFileDto = {
         seconds: number;
     } | null;
     /**
-     * the members of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
+     * the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
      */
     excludedJuridictionConflicts: Array<{
         juridiction: {
             id: string;
             label: string | null;
         };
-        member: {
+        membre: {
             id: string;
             firstName: string;
             lastName: string;
@@ -1032,14 +1032,14 @@ export type DetailedNominationFileDto = {
     expectedReportersCount: number | null;
     missingEvaluation: boolean;
     missingEvaluationComment: string | null;
-    nonAffectableMembers: Array<{
+    nonAffectableMembres: Array<{
         id: string;
         reason: 'DEPORTE' | 'EXCLUDED_MAGISTRAT';
     }>;
     /**
      * empty when the user cannot update the membres déportés on this file
      */
-    nonDeportableMembers: Array<{
+    nonDeportableMembres: Array<{
         id: string;
         reason: 'REPORTER';
     }>;
@@ -1302,7 +1302,7 @@ export type ListedSummaryReadersDto = {
     }>;
 };
 
-export type PaginatedMemberListItemDto = {
+export type PaginatedMembreListItemDto = {
     items: Array<{
         id: string;
         firstName: string;
@@ -1327,7 +1327,7 @@ export type PaginatedMemberListItemDto = {
     };
 };
 
-export type DetailedMemberDto = {
+export type DetailedMembreDto = {
     id: string;
     email: string;
     firstName: string;
@@ -1374,7 +1374,7 @@ export type ExcludeMagistratsDto = {
     magistratIds: Array<string>;
 };
 
-export type UpdateMemberTitreDto = {
+export type UpdateMembreTitreDto = {
     titre: string | null;
 };
 
@@ -1482,7 +1482,7 @@ export type CreatedJusticeContactDto = {
     name: string;
 };
 
-export type FoundDocsMembersDto = {
+export type FoundDocsMembresDto = {
     items: Array<{
         id: string;
         firstName: string;
@@ -1793,7 +1793,7 @@ export type CreateOfficialReportDto = {
     justiceDepartmentContactId: string;
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    absentMemberIds: Array<string>;
+    absentMembreIds: Array<string>;
     ordreDuJourId: string;
 };
 
@@ -1879,7 +1879,7 @@ export type FoundOrdresDuJourDto = {
             hasRenunciation: boolean;
             secretaireDeSeanceId: string | null;
             justiceContactId: string | null;
-            absentMembers: Array<string>;
+            absentMembres: Array<string>;
         } | null;
     }>;
 };
@@ -1887,8 +1887,8 @@ export type FoundOrdresDuJourDto = {
 export type DetailedOfficialReportMetadataDto = {
     id: string;
     hasRenunciation: boolean;
-    absentMembers: Array<string>;
-    recordedMembers: Array<string>;
+    absentMembres: Array<string>;
+    recordedMembres: Array<string>;
     ordreDuJourId: string;
     session: {
         id: string;
@@ -1963,7 +1963,7 @@ export type UpdateOfficialReportDto = {
     justiceDepartmentContactId: string;
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
-    absentMemberIds: Array<string>;
+    absentMembreIds: Array<string>;
 };
 
 export type DetailedOfficialReportDocumentDto = {
@@ -2174,8 +2174,8 @@ export type DetailedPresentationPlanMetadataDto = {
     secretaireDeSeanceId: string | null;
     justiceDepartmentContactId: string | null;
     hasRenunciation: boolean;
-    absentMemberIds: Array<string>;
-    recordedMemberIds: Array<string>;
+    absentMembreIds: Array<string>;
+    recordedMembreIds: Array<string>;
     removedOrdresDuJour: Array<{
         ordreDuJour: {
             id: string;
@@ -2228,7 +2228,7 @@ export type CreateOrUpdateJusticePresentationPlanDto = {
     presidentDeSeanceId: string;
     secretaireDeSeanceId: string;
     justiceContactId: string;
-    absentMembers: Array<string>;
+    absentMembres: Array<string>;
     hasRenunciation: boolean;
     ordresDuJour: Array<{
         id: string;
@@ -2727,7 +2727,7 @@ export type GetObservationDetailsResponseDto = {
             day: number;
         };
     }>;
-    memberComment: {
+    membreComment: {
         visibility: 'PRIVATE';
     } | {
         visibility: 'VISIBLE';
@@ -2760,11 +2760,11 @@ export type UpdateObservationDto = {
     };
 };
 
-export type AttachMemberCommentScreenshotsDto = {
+export type AttachMembreCommentScreenshotsDto = {
     files: Array<Blob | File>;
 };
 
-export type AttachedMemberCommentScreenshotsDto = {
+export type AttachedMembreCommentScreenshotsDto = {
     items: Array<{
         id: string;
         name: string;
@@ -2772,7 +2772,7 @@ export type AttachedMemberCommentScreenshotsDto = {
     }>;
 };
 
-export type WriteMemberCommentDto = {
+export type WriteMembreCommentDto = {
     comment: string;
 };
 
@@ -4319,7 +4319,7 @@ export type PaginatedAdminUserListItemDto = {
         role: {
             id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
             label: string;
-            group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+            group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
         };
         isAdmin: boolean;
         isTechnical: boolean;
@@ -4357,7 +4357,7 @@ export type DetailedAdminUserDto = {
     role: {
         id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
         label: string;
-        group: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+        group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
     };
     gender: 'MALE' | 'FEMALE';
     titre: string | null;
@@ -4385,7 +4385,7 @@ export type DetailedAdminUserDto = {
 
 export type ListedAdminUserRolesDto = {
     items: Array<{
-        id: 'PRESIDENCY' | 'MEMBER' | 'SECRETARIAT';
+        id: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
         label: string;
         roles: Array<{
             id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
@@ -4463,7 +4463,7 @@ export type FoundSurveyDto = {
                 day: number;
             };
         } | null;
-        questionnaire: 'MEMBER' | 'SECRETARIAT';
+        questionnaire: 'MEMBRE' | 'SECRETARIAT';
         status: 'ANSWERED' | 'NOT_ANSWERED' | 'PREVIEW' | 'TEST';
     } | null;
 };
@@ -4471,7 +4471,7 @@ export type FoundSurveyDto = {
 export type AnswerSurveyDto = {
     comment: string | null;
     easeRating: number;
-    member: {
+    membre: {
         debateContribution: 'NEVER' | 'FROM_1_TO_5' | 'MORE_THAN_5';
         manualWorkShare: 'LESS_THAN_10' | 'FROM_10_TO_25' | 'FROM_25_TO_40' | 'FROM_40_TO_60' | 'MORE_THAN_60';
         reviewThoroughness: 'YES' | 'PARTIALLY' | 'NO_LACK_OF_TIME' | 'NO_LACK_OF_INFORMATION';
@@ -4953,23 +4953,23 @@ export type RevokeApiClientResponses = {
 
 export type RevokeApiClientResponse = RevokeApiClientResponses[keyof RevokeApiClientResponses];
 
-export type ListMemberSessionReportsData = {
+export type ListMembreSessionReportsData = {
     body?: never;
     path: {
         userId: string;
         sessionId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/reports';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/reports';
 };
 
-export type ListMemberSessionReportsResponses = {
-    200: ListedMemberSessionReportsDto;
+export type ListMembreSessionReportsResponses = {
+    200: ListedMembreSessionReportsDto;
 };
 
-export type ListMemberSessionReportsResponse = ListMemberSessionReportsResponses[keyof ListMemberSessionReportsResponses];
+export type ListMembreSessionReportsResponse = ListMembreSessionReportsResponses[keyof ListMembreSessionReportsResponses];
 
-export type SearchNominationFileMembersReportData = {
+export type SearchNominationFileMembresReportData = {
     body?: never;
     path: {
         userId: string;
@@ -4977,14 +4977,14 @@ export type SearchNominationFileMembersReportData = {
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/reports';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/reports';
 };
 
-export type SearchNominationFileMembersReportResponses = {
-    200: FoundNominationFileMembersReportDto;
+export type SearchNominationFileMembresReportResponses = {
+    200: FoundNominationFileMembresReportDto;
 };
 
-export type SearchNominationFileMembersReportResponse = SearchNominationFileMembersReportResponses[keyof SearchNominationFileMembersReportResponses];
+export type SearchNominationFileMembresReportResponse = SearchNominationFileMembresReportResponses[keyof SearchNominationFileMembresReportResponses];
 
 export type AttachFilesData = {
     body: AttachReportFileDto;
@@ -5119,37 +5119,37 @@ export type ListArchivedSessionsResponses = {
 
 export type ListArchivedSessionsResponse = ListArchivedSessionsResponses[keyof ListArchivedSessionsResponses];
 
-export type ListMemberSessionsData = {
+export type ListMembreSessionsData = {
     body?: never;
     path: {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/sessions/transparence/garde-des-sceaux';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux';
 };
 
-export type ListMemberSessionsResponses = {
-    200: ListedMemberSessionsDto;
+export type ListMembreSessionsResponses = {
+    200: ListedMembreSessionsDto;
 };
 
-export type ListMemberSessionsResponse = ListMemberSessionsResponses[keyof ListMemberSessionsResponses];
+export type ListMembreSessionsResponse = ListMembreSessionsResponses[keyof ListMembreSessionsResponses];
 
-export type WriteNominationFileMemberMemoData = {
-    body: WriteNominationFileMemberMemoDto;
+export type WriteNominationFileMembreMemoData = {
+    body: WriteNominationFileMembreMemoDto;
     path: {
         userId: string;
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/memo';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/memo';
 };
 
-export type WriteNominationFileMemberMemoResponses = {
+export type WriteNominationFileMembreMemoResponses = {
     204: void;
 };
 
-export type WriteNominationFileMemberMemoResponse = WriteNominationFileMemberMemoResponses[keyof WriteNominationFileMemberMemoResponses];
+export type WriteNominationFileMembreMemoResponse = WriteNominationFileMembreMemoResponses[keyof WriteNominationFileMembreMemoResponses];
 
 export type ListSessionsOfTypeGardeDesSceauxData = {
     body?: never;
@@ -5496,7 +5496,7 @@ export type ListCurrentlyAffectedReportersData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/reporters/versions/last/members';
+    url: '/api/sessions/v2/{sessionId}/files/reporters/versions/last/membres';
 };
 
 export type ListCurrentlyAffectedReportersResponses = {
@@ -6111,7 +6111,7 @@ export type GenerateAttachmentPublicUrlResponses = {
 
 export type GenerateAttachmentPublicUrlResponse = GenerateAttachmentPublicUrlResponses[keyof GenerateAttachmentPublicUrlResponses];
 
-export type ListMembersData = {
+export type ListMembresData = {
     body?: never;
     path?: never;
     query?: {
@@ -6123,29 +6123,29 @@ export type ListMembersData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/members/v1';
+    url: '/api/membres/v1';
 };
 
-export type ListMembersResponses = {
-    200: PaginatedMemberListItemDto;
+export type ListMembresResponses = {
+    200: PaginatedMembreListItemDto;
 };
 
-export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+export type ListMembresResponse = ListMembresResponses[keyof ListMembresResponses];
 
-export type DetailsMemberData = {
+export type DetailsMembreData = {
     body?: never;
     path: {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}';
+    url: '/api/membres/v1/{userId}';
 };
 
-export type DetailsMemberResponses = {
-    200: DetailedMemberDto;
+export type DetailsMembreResponses = {
+    200: DetailedMembreDto;
 };
 
-export type DetailsMemberResponse = DetailsMemberResponses[keyof DetailsMemberResponses];
+export type DetailsMembreResponse = DetailsMembreResponses[keyof DetailsMembreResponses];
 
 export type ExcludeJuridictionsData = {
     body: ExcludeJuridictionsDto;
@@ -6153,7 +6153,7 @@ export type ExcludeJuridictionsData = {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/excluded-juridictions';
+    url: '/api/membres/v1/{userId}/excluded-juridictions';
 };
 
 export type ExcludeJuridictionsResponses = {
@@ -6168,7 +6168,7 @@ export type ExcludeMagistratsData = {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/excluded-magistrats';
+    url: '/api/membres/v1/{userId}/excluded-magistrats';
 };
 
 export type ExcludeMagistratsResponses = {
@@ -6178,12 +6178,12 @@ export type ExcludeMagistratsResponses = {
 export type ExcludeMagistratsResponse = ExcludeMagistratsResponses[keyof ExcludeMagistratsResponses];
 
 export type UpdateTitreData = {
-    body: UpdateMemberTitreDto;
+    body: UpdateMembreTitreDto;
     path: {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/titre';
+    url: '/api/membres/v1/{userId}/titre';
 };
 
 export type UpdateTitreResponses = {
@@ -6299,21 +6299,21 @@ export type CreateJusticeContactResponses = {
 
 export type CreateJusticeContactResponse = CreateJusticeContactResponses[keyof CreateJusticeContactResponses];
 
-export type FindDocsMembersData = {
+export type FindDocsMembresData = {
     body?: never;
     path?: never;
     query: {
         formation: 'SIEGE' | 'PARQUET';
         includeIds?: Array<string>;
     };
-    url: '/api/docs/v1/members';
+    url: '/api/docs/v1/membres';
 };
 
-export type FindDocsMembersResponses = {
-    200: FoundDocsMembersDto;
+export type FindDocsMembresResponses = {
+    200: FoundDocsMembresDto;
 };
 
-export type FindDocsMembersResponse = FindDocsMembersResponses[keyof FindDocsMembersResponses];
+export type FindDocsMembresResponse = FindDocsMembresResponses[keyof FindDocsMembresResponses];
 
 export type FindSessionDocsData = {
     body?: never;
@@ -7594,39 +7594,39 @@ export type RenameObservationFileResponses = {
 
 export type RenameObservationFileResponse = RenameObservationFileResponses[keyof RenameObservationFileResponses];
 
-export type AttachMemberCommentScreenshotsData = {
-    body: AttachMemberCommentScreenshotsDto;
+export type AttachMembreCommentScreenshotsData = {
+    body: AttachMembreCommentScreenshotsDto;
     path: {
         sessionId: string;
         nominationFileId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/member-comments/screenshots';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments/screenshots';
 };
 
-export type AttachMemberCommentScreenshotsResponses = {
-    200: AttachedMemberCommentScreenshotsDto;
+export type AttachMembreCommentScreenshotsResponses = {
+    200: AttachedMembreCommentScreenshotsDto;
 };
 
-export type AttachMemberCommentScreenshotsResponse = AttachMemberCommentScreenshotsResponses[keyof AttachMemberCommentScreenshotsResponses];
+export type AttachMembreCommentScreenshotsResponse = AttachMembreCommentScreenshotsResponses[keyof AttachMembreCommentScreenshotsResponses];
 
-export type WriteMemberCommentData = {
-    body: WriteMemberCommentDto;
+export type WriteMembreCommentData = {
+    body: WriteMembreCommentDto;
     path: {
         sessionId: string;
         nominationFileId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/member-comments';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments';
 };
 
-export type WriteMemberCommentResponses = {
+export type WriteMembreCommentResponses = {
     204: void;
 };
 
-export type WriteMemberCommentResponse = WriteMemberCommentResponses[keyof WriteMemberCommentResponses];
+export type WriteMembreCommentResponse = WriteMembreCommentResponses[keyof WriteMembreCommentResponses];
 
 export type ScheduleObservantAuditionData = {
     body: ScheduleObservantAuditionDto;
@@ -9021,7 +9021,7 @@ export type UpdateTitreDeDeport2Data = {
         userId: string;
     };
     query?: never;
-    url: '/api/members/v1/{userId}/titre-de-deport';
+    url: '/api/membres/v1/{userId}/titre-de-deport';
 };
 
 export type UpdateTitreDeDeport2Responses = {

@@ -52,7 +52,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
             },
           },
           attachedToNominationFiles: { none: {} },
-          attachedToObservationMemberComments: { none: embedding },
+          attachedToObservationMembreComments: { none: embedding },
           attachedToObservations: { none: {} },
           attachedToPositionVacancies: { none: {} },
           attachedToReports: { none: embedding },

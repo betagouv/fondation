@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembers } from '@/shared/storybook/session-files.fixtures';
+import { sessionFiles, sessionMembres } from '@/shared/storybook/session-files.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -18,7 +18,7 @@ const reportedFileIds = sessionFiles
 const sessions: Record<string, SessionDataset> = {
   draft: {
     files: sessionFiles,
-    members: sessionMembers,
+    membres: sessionMembres,
     ordreDuJourEligibleFileIds: sessionFiles
       .filter(({ id }) => !reportedFileIds.includes(id))
       .map(({ id }) => id),
@@ -26,11 +26,11 @@ const sessions: Record<string, SessionDataset> = {
   'eligibility-unavailable': {
     files: sessionFiles,
     isOrdreDuJourEligibilityUnavailable: true,
-    members: sessionMembers,
+    membres: sessionMembres,
   },
   'every-ineligibility': {
     files: sessionFiles,
-    members: sessionMembers,
+    membres: sessionMembres,
     ordreDuJourIneligibleFiles: [
       { id: 'dossier-2', reason: 'REPORTED' },
       { id: 'dossier-4', reason: 'UNIDENTIFIED' },

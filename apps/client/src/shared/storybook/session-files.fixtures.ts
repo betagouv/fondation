@@ -1,7 +1,7 @@
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
-import type { ListedMemberSessionReportsDto, PaginatedMemberListItemDto } from '@api/types';
+import type { ListedMembreSessionReportsDto, PaginatedMembreListItemDto } from '@api/types';
 
-/** `user-1` is the member logged in by `authHandlers` so the member view shows their own reports */
+/** `user-1` is the membre logged in by `authHandlers` so the membre view shows their own reports */
 const sessionReporters = {
   bernard: { id: 'user-2', firstName: 'Rachel', lastName: 'Bernard' },
   lemoine: { id: 'user-1', firstName: 'Nadia', lastName: 'Lemoine' },
@@ -104,7 +104,7 @@ export const sessionFiles = [
   }),
 ];
 
-export const sessionMembers: PaginatedMemberListItemDto['items'] = [
+export const sessionMembres: PaginatedMembreListItemDto['items'] = [
   {
     ...sessionReporters.bernard,
     excludedJuridictions: [{ id: 'juridiction-1', label: 'CA AIX EN PROVENCE' }],
@@ -113,7 +113,7 @@ export const sessionMembers: PaginatedMemberListItemDto['items'] = [
   },
 ];
 
-export const sessionMemberReports: ListedMemberSessionReportsDto['items'] = [
+export const sessionMembreReports: ListedMembreSessionReportsDto['items'] = [
   {
     name: 'KOFFI Aminata',
     nominationFileId: 'dossier-1',

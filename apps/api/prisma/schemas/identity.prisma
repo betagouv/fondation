@@ -100,9 +100,9 @@ model User {
   impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]              @relation("nomination_file_comment_version_impersonator")
   impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]                  @relation("observant_audition_version_impersonator")
   impersonatorOfSessionCommentVersions         SessionCommentVersion[]                     @relation("session_comment_version_impersonator")
-  memos                                        MemberMemo[]
+  memos                                        MembreMemo[]
   newsReading                                  NewsReading?
-  observationMemberComments                    ObservationMemberComment[]
+  observationMembreComments                    ObservationMembreComment[]
   ordresDuJourAuthor                           OrdreDuJour[]                               @relation("ordre_du_jour_author")
   presenterOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_presenter")
   publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")

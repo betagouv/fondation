@@ -737,7 +737,7 @@ describe('VivierPage', () => {
     expect(await screen.findByRole('heading', { name: 'Poste introuvable' })).toBeInTheDocument();
   });
 
-  it('keeps a member in their space without leading to the appel nor opening the candidature nor exporting the vivier', async () => {
+  it('keeps a membre in their space without leading to the appel nor opening the candidature nor exporting the vivier', async () => {
     vivier([GAUTHIER]);
     renderPage(
       '',

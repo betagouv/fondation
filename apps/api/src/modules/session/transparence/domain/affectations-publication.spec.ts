@@ -8,7 +8,7 @@ const affectations = (...items: { nominationFileId: string; reporterId: string }
   PublishableAffectations.from(items);
 
 describe('publicationStatusOf the affectations', () => {
-  it('waits for a first publication even without a reporter, as it opens the session to the members', () => {
+  it('waits for a first publication even without a reporter, as it opens the session to the membres', () => {
     expect(publicationStatusOf({ current: affectations(), published: null })).toBe('NEVER_PUBLISHED');
   });
 

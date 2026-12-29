@@ -63,7 +63,7 @@ src/features/
 ├─ feedback/
 ├─ jobs/
 ├─ magistrats/
-├─ members/
+├─ membres/
 ├─ nomination-files-table/
 ├─ observations/
 ├─ reports/
@@ -137,7 +137,7 @@ src/pages/
 ├─ feedback/
 ├─ help/
 ├─ magistrats/
-├─ members/
+├─ membres/
 ├─ observations/
 ├─ reports/
 ├─ sessions/
@@ -147,7 +147,7 @@ src/pages/
 ```
 
 `pages/spaces/` regroupe les **coquilles par rôle** (layout + garde d'accès) :
-`admin/`, `member/`, `secretariat-general/`. À quel public une page est servie est une
+`admin/`, `membre/`, `secretariat-general/`. À quel public une page est servie est une
 affaire du **routeur**, pas de la feature.
 
 `pages/documents/` regroupe les pages des documents produits par le SG autour d'une session

@@ -16,7 +16,7 @@ type Candidates = readonly [LolfiCandidate, ...LolfiCandidate[]];
 /** what the session has gone through before the test starts, the same for each of its nomination files */
 export type SessionStage = {
   outcome?: { comment: string | null; value: NonNullable<DefineNominationFilesOutcomeDto['outcome']> };
-  /** affected to every nomination file, then published to the members */
+  /** affected to every nomination file, then published to the membres */
   reporters?: readonly [{ id: string }, ...{ id: string }[]];
 };
 

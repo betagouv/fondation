@@ -28,7 +28,7 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
   followUpComment: 'À rapprocher du dossier n°14.',
   id: 'observation-1',
   isArchived: false,
-  memberComment: {
+  membreComment: {
     comment: '<p>Argument recevable, à vérifier avec la DSJ.</p>',
     screenshots: [],
     visibility: 'VISIBLE',
@@ -60,10 +60,10 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
   ],
 };
 
-const IMPERSONATED = { canComment: false, memberComment: { visibility: 'PRIVATE' } } as const;
+const IMPERSONATED = { canComment: false, membreComment: { visibility: 'PRIVATE' } } as const;
 
 const PATHS = {
-  member: ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS,
+  membre: ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS,
   sg: ROUTE_PATHS.SG.GDS.OBSERVATION_DETAILS,
 } satisfies Record<StoryView, string>;
 
@@ -72,7 +72,7 @@ function ObservationDetailsPageStory(props: {
   isImpersonated: boolean;
   view: StoryView;
 }) {
-  const view = props.isImpersonated ? 'member' : props.view;
+  const view = props.isImpersonated ? 'membre' : props.view;
 
   return (
     <PageStory
@@ -101,12 +101,12 @@ const meta = {
     isImpersonated: {
       control: 'boolean',
       description:
-        'an admin acting as the member, in the member view: the comment of the member stays private',
+        'an admin acting as the membre, in the membre view: the comment of the membre stays private',
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
   beforeEach: ({ args, msw }) => {
-    const view = args.isImpersonated ? 'member' : args.view;
+    const view = args.isImpersonated ? 'membre' : args.view;
     msw.use(
       http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/observations/:observationId', () =>
         HttpResponse.json<GetObservationDetailsResponseDto>({

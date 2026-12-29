@@ -21,7 +21,7 @@ export const LoginPage = () => {
     return <Login />;
   }
 
-  if (AUTHORIZED_ROLES.MEMBER.includes(user?.role)) {
+  if (AUTHORIZED_ROLES.MEMBRE.includes(user?.role)) {
     return <Navigate to={ROUTE_PATHS.TRANSPARENCES.DASHBOARD} />;
   }
 

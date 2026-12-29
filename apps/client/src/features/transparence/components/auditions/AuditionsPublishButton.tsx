@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 import { useToasts } from '@/shared/ui/toast';
 import { useLastAuditionsPublicationQuery, usePublishAuditionsMutation } from '@queries/auditions.queries';
 
-// like the affectations, the button only shows while the members do not see the current auditions
+// like the affectations, the button only shows while the membres do not see the current auditions
 export function AuditionsPublishButton(props: { sessionId: string }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();

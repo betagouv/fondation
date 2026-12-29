@@ -8,9 +8,9 @@ test.describe('Notice', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const plan = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
@@ -49,9 +49,9 @@ test.describe('Notice', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const ordreDuJourId = ordreDuJour.id;
 
@@ -79,7 +79,7 @@ test.describe('Notice', () => {
 
     const rewritten = await agent.docs.updateJusticePresentationPlan({
       body: {
-        absentMembers: [],
+        absentMembres: [],
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
@@ -179,7 +179,7 @@ test.describe('Notice', () => {
 
     const updated = await agent.docs.updateJusticePresentationPlan({
       body: {
-        absentMembers: [],
+        absentMembres: [],
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,
@@ -199,7 +199,7 @@ test.describe('Notice', () => {
   test('should keep a validated notice as it is when it is saved unchanged', async ({ agent, docs, expect }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
-      absentMembers: [],
+      absentMembres: [],
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
@@ -230,7 +230,7 @@ test.describe('Notice', () => {
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
-      absentMembers: [],
+      absentMembres: [],
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
@@ -248,7 +248,7 @@ test.describe('Notice', () => {
     expect(saved.response?.status).toBe(204);
   });
 
-  test('should keep in a validated notice a member deactivated since, with the absence recorded', async ({
+  test('should keep in a validated notice a membre deactivated since, with the absence recorded', async ({
     admin,
     agent,
     docs,
@@ -258,7 +258,7 @@ test.describe('Notice', () => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
-      absentMembers: [],
+      absentMembres: [],
       date: MEETING_DATE,
       hasRenunciation: true,
       justiceContactId: docs.justiceContact.id,
@@ -268,13 +268,13 @@ test.describe('Notice', () => {
     };
     const { id: planId } = await docs.notice([ordreDuJour], {
       ...metadata,
-      absentMembers: [leaving.id],
+      absentMembres: [leaving.id],
       status: 'VALIDATED',
     });
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
 
     const saved = await agent.docs.updateJusticePresentationPlan({
-      body: { ...metadata, absentMembers: [leaving.id], ordresDuJour: [{ comment: null, id: ordreDuJour.id }] },
+      body: { ...metadata, absentMembres: [leaving.id], ordresDuJour: [{ comment: null, id: ordreDuJour.id }] },
       path: { planId },
     });
     expect(saved.response?.status).toBe(204);
@@ -290,9 +290,9 @@ test.describe('Notice', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const sessionId = session.id;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
@@ -364,7 +364,7 @@ test.describe('Notice', () => {
 
     const taken = await agent.docs.createJusticePresentationPlan({
       body: {
-        absentMembers: [],
+        absentMembres: [],
         date: MEETING_DATE,
         hasRenunciation: true,
         justiceContactId: docs.justiceContact.id,

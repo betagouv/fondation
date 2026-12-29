@@ -70,19 +70,19 @@ export const AppHeader = () => {
     ),
   });
 
-  const isMemberArchives = isArchived || routeMatches([ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS]);
-  const memberNavigation: MainNavigationProps.Item[] = [
+  const isMembreArchives = isArchived || routeMatches([ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS]);
+  const membreNavigation: MainNavigationProps.Item[] = [
     {
-      isActive: routeMatches([ROUTE_PATHS.TRANSPARENCES.DASHBOARD]) && !isMemberArchives,
+      isActive: routeMatches([ROUTE_PATHS.TRANSPARENCES.DASHBOARD]) && !isMembreArchives,
       linkProps: { to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Accueil' }),
     },
     {
-      isActive: isMemberArchives,
+      isActive: isMembreArchives,
       linkProps: { to: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Archives' }),
     },
-    magistratSearchItem(ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH),
+    magistratSearchItem(ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH),
   ];
 
   const sgNavigation: MainNavigationProps.Item[] = [
@@ -143,8 +143,8 @@ export const AppHeader = () => {
 
   const sgCommonNavigation: MainNavigationProps.Item[] = [
     {
-      isActive: routeMatches([ROUTE_PATHS.SG.MANAGE_MEMBERS]),
-      linkProps: { to: ROUTE_PATHS.SG.MANAGE_MEMBERS, viewTransition: true },
+      isActive: routeMatches([ROUTE_PATHS.SG.MANAGE_MEMBRES]),
+      linkProps: { to: ROUTE_PATHS.SG.MANAGE_MEMBRES, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Gérer les membres' }),
     },
   ];
@@ -251,7 +251,7 @@ export const AppHeader = () => {
   const navigation = !shouldShowNavBar
     ? []
     : !isUserSg
-      ? memberNavigation
+      ? membreNavigation
       : pouvoir === 'GDS'
         ? [...sgNavigation, ...sgCommonNavigation]
         : pouvoir === 'CSM'

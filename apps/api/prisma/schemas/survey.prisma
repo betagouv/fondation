@@ -8,14 +8,14 @@ model Survey {
   answeredAt         DateTime @map("answered_at") @db.Timestamp(6)
 
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  member      MemberSurvey?
+  membre      MembreSurvey?
   secretariat SecretariatSurvey?
 
   @@map("survey")
   @@schema("nominations_context")
 }
 
-model MemberSurvey {
+model MembreSurvey {
   surveyId           String                       @id @map("survey_id") @db.Uuid
   manualWorkShare    PrismaManualWorkShareEnum    @map("manual_work_share")
   debateContribution PrismaDebateContributionEnum @map("debate_contribution")
@@ -23,7 +23,7 @@ model MemberSurvey {
 
   survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@map("member_survey")
+  @@map("membre_survey")
   @@schema("nominations_context")
 }
 

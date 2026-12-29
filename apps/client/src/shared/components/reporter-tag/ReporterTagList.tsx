@@ -2,7 +2,7 @@ import Tag from '@codegouvfr/react-dsfr/Tag';
 import { useIntl } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 
 import { ReporterTag } from './ReporterTag';
@@ -41,7 +41,7 @@ export function ReporterTagList(props: {
               hidden.map((reporter) =>
                 reporter.isCurrentUser
                   ? intl.formatMessage({ defaultMessage: 'Vous' })
-                  : memberFullName(reporter),
+                  : membreFullName(reporter),
               ),
               { type: 'conjunction' },
             )}

@@ -52,7 +52,7 @@ export class AdminUserRole {
     return AdminUserRole.from({ fonctionAuCsm, role: this.role });
   }
 
-  /** a president registered from the administration is a member of their formation rather than a common member */
+  /** a president registered from the administration is a membre of their formation rather than a common membre */
   static ofNewAccount(role: AdminUserRoleEnum): AdminUserRole {
     return new AdminUserRole(role, null);
   }
@@ -91,8 +91,8 @@ export class AdminUserRole {
 
   private static presidenceOr(
     fonctionAuCsm: UserFonctionAuCsmEnum | null,
-    member: AdminUserRoleEnum,
+    membre: AdminUserRoleEnum,
   ): AdminUserRoleEnum {
-    return isPresidence(fonctionAuCsm) ? fonctionAuCsm : member;
+    return isPresidence(fonctionAuCsm) ? fonctionAuCsm : membre;
   }
 }

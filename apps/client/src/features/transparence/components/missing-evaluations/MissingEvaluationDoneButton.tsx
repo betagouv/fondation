@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { requiresElision } from '@/utils/string.utils';
-import { useUpdateNominationFileMissingEvaluationMutation } from '@queries/members.queries';
+import { useUpdateNominationFileMissingEvaluationMutation } from '@queries/membres.queries';
 
 export function MissingEvaluationDoneButton(props: {
   disabled: boolean;

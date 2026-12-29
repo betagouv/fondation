@@ -53,7 +53,7 @@ export function juridictionSheetRequired(
   );
 }
 
-export function memberMemoVisibility(
+export function membreMemoVisibility(
   file: { reporterIds: readonly string[] },
   user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
 ): PersonalContentVisibility | null {
@@ -62,7 +62,7 @@ export function memberMemoVisibility(
   return personalContentVisibility(user);
 }
 
-/** the members read the SG complement as the secretariat's: they see when it changed, not who changed it */
+/** the membres read the SG complement as the secretariat's: they see when it changed, not who changed it */
 export function sgCommentChangeSeenBy(
   change: { at: string; by: Writer },
   user: { role: RoleEnum },

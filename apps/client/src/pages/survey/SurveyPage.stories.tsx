@@ -28,7 +28,7 @@ function SurveyPageStory(props: { questionnaire: Survey['questionnaire']; status
       location={ROUTE_PATHS.SURVEY}
       path={ROUTE_PATHS.SURVEY}
       seed={(client) => client.setQueryData(surveyKeys.mine, survey)}
-      view={props.questionnaire === 'SECRETARIAT' ? 'sg' : 'member'}
+      view={props.questionnaire === 'SECRETARIAT' ? 'sg' : 'membre'}
     >
       <SurveyPage />
     </PageStory>
@@ -37,10 +37,10 @@ function SurveyPageStory(props: { questionnaire: Survey['questionnaire']; status
 
 const meta = {
   argTypes: {
-    questionnaire: { control: 'inline-radio', options: ['MEMBER', 'SECRETARIAT'] },
+    questionnaire: { control: 'inline-radio', options: ['MEMBRE', 'SECRETARIAT'] },
     status: { control: 'inline-radio', options: STATUSES },
   },
-  args: { questionnaire: 'MEMBER', status: 'NOT_ANSWERED' },
+  args: { questionnaire: 'MEMBRE', status: 'NOT_ANSWERED' },
   beforeEach: ({ msw }) => {
     msw.use(http.post('*/api/surveys/v1/answer', () => new HttpResponse(null, { status: 204 })));
   },

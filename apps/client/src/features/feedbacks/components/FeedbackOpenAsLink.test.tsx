@@ -21,7 +21,7 @@ describe('FeedbackOpenAsLink', () => {
   it('opens the page of the feedback in a tab impersonating its account', async () => {
     render(
       <IntlProvider defaultLocale="fr" locale="fr">
-        <FeedbackOpenAsLink account={{ id: 'member', name: 'Jean MARTIN' }} url="/rapports/1?dossier=42" />
+        <FeedbackOpenAsLink account={{ id: 'membre', name: 'Jean MARTIN' }} url="/rapports/1?dossier=42" />
       </IntlProvider>,
     );
 

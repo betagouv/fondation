@@ -6,7 +6,7 @@ import * as $api from '@api/sdk';
 import type { AttachFilesData, DetailedReportDto, UpdateReportDto } from '@api/types';
 
 import { autosaveMutationOptions } from './autosave-mutation';
-import { memberKeys } from './members.queries';
+import { membreKeys } from './membres.queries';
 
 export const reportKeys = {
   reportById: (props: { reportId: string }) => ['report', props.reportId],
@@ -22,7 +22,7 @@ export const useMyReportQuery = (props: {
   useQuery({
     enabled: props.enabled && !!props.userId,
     queryFn: async () => {
-      const { data } = await $api.members.searchNominationFileMembersReport({
+      const { data } = await $api.membres.searchNominationFileMembresReport({
         path: {
           nominationFileId: props.nominationFileId,
           sessionId: props.sessionId,
@@ -77,8 +77,8 @@ export function useUpdateReportMutation(reportId: string) {
       invalidate: () =>
         Promise.all([
           queryClient.invalidateQueries({ queryKey }),
-          queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberGdsSessions() }),
-          queryClient.invalidateQueries({ queryKey: memberKeys.allListMemberSessionReports() }),
+          queryClient.invalidateQueries({ queryKey: membreKeys.allListMembreGdsSessions() }),
+          queryClient.invalidateQueries({ queryKey: membreKeys.allListMembreSessionReports() }),
         ]),
       mutationKey: reportMutationKeys.update({ reportId }),
       queryClient,

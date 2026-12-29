@@ -1,0 +1,1 @@
+export { MembreTagSelect } from './MembreTagSelect';

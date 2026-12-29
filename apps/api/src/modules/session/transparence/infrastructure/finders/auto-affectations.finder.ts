@@ -2,22 +2,22 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { findMemberCurrentYearWorkloadRawQuery } from '../../../../../generated/prisma/sql';
+import { findMembreCurrentYearWorkloadRawQuery } from '../../../../../generated/prisma/sql';
 import { DateOnly } from '../../../../../utils/date-only';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
-import { MembersService } from '../../../../members';
+import { MembresService } from '../../../../membres';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
 import {
-  AutoAffectationMember,
+  AutoAffectationMembre,
   AutoAffectationNominationFile,
   AutoAffectations,
 } from '../../domain/auto-affectation';
 
-import { MagistratExcludedMembersFinder } from './magistrat-excluded-members.finder';
+import { MagistratExcludedMembresFinder } from './magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './membres-deportes.finder';
 import { NominationFileJuridictionsFinder } from './nomination-file-juridictions.finder';
 import { UnaffectedFilesFinder } from './unaffected-files.finder';
@@ -28,18 +28,18 @@ export class AutoAffectationsFinder {
 
   constructor(
     private readonly db: Db,
-    private readonly membersService: MembersService,
+    private readonly membresService: MembresService,
     private readonly unaffectedFilesFinder: UnaffectedFilesFinder,
     private readonly juridictionsFinder: NominationFileJuridictionsFinder,
     private readonly membresDeportesFinder: MembresDeportesFinder,
-    private readonly magistratExcludedMembersFinder: MagistratExcludedMembersFinder,
+    private readonly magistratExcludedMembresFinder: MagistratExcludedMembresFinder,
   ) {}
 
   @Transactional()
   async find(predicate: {
     sessionId: string;
     nominationFileIds: readonly string[] | undefined;
-    excludedMemberIds: readonly string[] | undefined;
+    excludedMembreIds: readonly string[] | undefined;
   }): Promise<AutoAffectations> {
     const session = await this.db.tx.session.findUnique({
       where: { id: predicate.sessionId, deletedAt: null },
@@ -58,11 +58,11 @@ export class AutoAffectationsFinder {
 
     const date = DateOnly.fromUtcDate(session.date);
     const formation = prismaFormationEnumToFormationEnum(session.formation);
-    const members = await this.findMembers({
+    const membres = await this.findMembres({
       date,
       formation,
       sessionId: predicate.sessionId,
-      excludedMemberIds: predicate.excludedMemberIds,
+      excludedMembreIds: predicate.excludedMembreIds,
     });
 
     const nominationFileIds = nominationFiles.items.map(({ id }) => id);
@@ -70,7 +70,7 @@ export class AutoAffectationsFinder {
     const membreDeporteIds = await this.membresDeportesFinder.findIds({
       nominationFileIds: new Set(nominationFileIds),
     });
-    const magistratExcludedMemberIds = await this.magistratExcludedMembersFinder.findIds({
+    const magistratExcludedMembreIds = await this.magistratExcludedMembresFinder.findIds({
       nominationFileIds: new Set(nominationFileIds),
     });
 
@@ -80,7 +80,7 @@ export class AutoAffectationsFinder {
         return {
           ...file,
           currentJuridiction: current?.id ?? null,
-          magistratExcludedMemberIds: magistratExcludedMemberIds.get(file.id) ?? new Set(),
+          magistratExcludedMembreIds: magistratExcludedMembreIds.get(file.id) ?? new Set(),
           membreDeporteIds: membreDeporteIds.get(file.id) ?? new Set(),
           targetedJuridiction: targeted?.id ?? null,
         };
@@ -90,7 +90,7 @@ export class AutoAffectationsFinder {
 
     return AutoAffectations.from({
       files,
-      members,
+      membres,
     });
   }
 
@@ -99,7 +99,7 @@ export class AutoAffectationsFinder {
       id: string;
       targetedGrade: string | null;
       currentJuridiction: string | null;
-      magistratExcludedMemberIds: ReadonlySet<string>;
+      magistratExcludedMembreIds: ReadonlySet<string>;
       membreDeporteIds: ReadonlySet<string>;
       targetedJuridiction: string | null;
       number: number | null;
@@ -111,7 +111,7 @@ export class AutoAffectationsFinder {
         ({
           currentJuridiction,
           id,
-          magistratExcludedMemberIds,
+          magistratExcludedMembreIds,
           membreDeporteIds,
           number,
           targetedGrade,
@@ -128,7 +128,7 @@ export class AutoAffectationsFinder {
           return AutoAffectationNominationFile.from({
             currentJuridiction,
             id,
-            magistratExcludedMemberIds,
+            magistratExcludedMembreIds,
             membreDeporteIds,
             number,
             session,
@@ -140,31 +140,31 @@ export class AutoAffectationsFinder {
       .filter(isDefined);
   }
 
-  private async findMembers(session: {
+  private async findMembres(session: {
     date: DateOnly;
     sessionId: string;
     formation: FormationEnum;
-    excludedMemberIds: readonly string[] | undefined;
-  }): Promise<AutoAffectationMember[]> {
-    let memberIds = await this.membersService.findMembers({
+    excludedMembreIds: readonly string[] | undefined;
+  }): Promise<AutoAffectationMembre[]> {
+    let membreIds = await this.membresService.findMembres({
       ids: undefined,
       formation: session.formation,
     });
 
-    if (session.excludedMemberIds?.length) {
-      const excluded = new Set(session.excludedMemberIds);
-      memberIds = memberIds.filter((id) => !excluded.has(id));
+    if (session.excludedMembreIds?.length) {
+      const excluded = new Set(session.excludedMembreIds);
+      membreIds = membreIds.filter((id) => !excluded.has(id));
     }
 
-    if (memberIds.length === 0) return [];
+    if (membreIds.length === 0) return [];
 
-    const [membersExcludedJuridictions, memberYearlyWorkload] = [
-      await this.membersService.internalFindExcludedJuridictions({ memberIds }),
+    const [membresExcludedJuridictions, membreYearlyWorkload] = [
+      await this.membresService.internalFindExcludedJuridictions({ membreIds }),
 
-      await this.db.tx.$queryRawTyped(findMemberCurrentYearWorkloadRawQuery(memberIds, session.formation)),
+      await this.db.tx.$queryRawTyped(findMembreCurrentYearWorkloadRawQuery(membreIds, session.formation)),
     ];
 
-    const affectationCountByMemberIdAndGrade = memberYearlyWorkload.reduce(
+    const affectationCountByMembreIdAndGrade = membreYearlyWorkload.reduce(
       (map, { targetedGrade, workload, reporterId }) => {
         if (!isGrade(targetedGrade)) return map;
 
@@ -177,12 +177,12 @@ export class AutoAffectationsFinder {
       new Map<string, Map<GradeEnum, number>>(),
     );
 
-    return memberIds.map((id) => {
-      const excludedJuridictions = membersExcludedJuridictions.get(id) ?? new Set<string>();
+    return membreIds.map((id) => {
+      const excludedJuridictions = membresExcludedJuridictions.get(id) ?? new Set<string>();
       const affectationCountPerGrade =
-        affectationCountByMemberIdAndGrade.get(id) ?? new Map<GradeEnum, number>();
+        affectationCountByMembreIdAndGrade.get(id) ?? new Map<GradeEnum, number>();
 
-      return AutoAffectationMember.from({
+      return AutoAffectationMembre.from({
         id,
         session,
         excludedJuridictions,

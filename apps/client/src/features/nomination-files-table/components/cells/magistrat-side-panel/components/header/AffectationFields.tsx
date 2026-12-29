@@ -2,12 +2,12 @@ import clsx from 'clsx';
 import { useId, type Ref } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { MEMBER_TAG } from '../member-tag';
+import { MEMBRE_TAG } from '../membre-tag';
 import type { NonAffectableReason } from '../membres-deportes/reporters-deportes';
 import { PriorityBadge } from '@/shared/components/priority-badge';
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown, type DropdownHandle } from '@/shared/ui/dropdown';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 
 const PRIORITY_ITEMS = Object.values(PrioriteEnum);
 
@@ -44,8 +44,8 @@ export function ReporterSelect(props: {
   available: readonly Reporter[];
   disabled?: boolean;
   excludedTitleByRapporteurId?: ReadonlyMap<string, string>;
-  /** why a member cannot become a reporter of the file */
-  nonAffectableReason?: (memberId: string) => NonAffectableReason | undefined;
+  /** why a membre cannot become a reporter of the file */
+  nonAffectableReason?: (membreId: string) => NonAffectableReason | undefined;
   onChange: (ids: string[]) => void;
   onClear?: () => void;
   ref?: Ref<DropdownHandle>;
@@ -69,7 +69,7 @@ export function ReporterSelect(props: {
       const reason = nonAffectableReason?.(reporter.userId);
       const nonAffectable = !!reason;
       if (reason) blockedReasons.add(reason);
-      // the reason already tells why a member cannot be chosen
+      // the reason already tells why a membre cannot be chosen
       const title = nonAffectable ? undefined : excludedTitleByRapporteurId.get(reporter.userId);
 
       return {
@@ -77,7 +77,7 @@ export function ReporterSelect(props: {
         label: (
           <span
             className={clsx(
-              MEMBER_TAG,
+              MEMBRE_TAG,
               nonAffectable
                 ? 'text-(--text-disabled-grey)!'
                 : title
@@ -88,20 +88,20 @@ export function ReporterSelect(props: {
           >
             {reason === 'DEPORTE' ? (
               <FormattedMessage
-                defaultMessage="{member} (déport)"
-                values={{ member: memberFullName(reporter) }}
+                defaultMessage="{membre} (déport)"
+                values={{ membre: membreFullName(reporter) }}
               />
             ) : reason === 'EXCLUDED_MAGISTRAT' ? (
               <FormattedMessage
-                defaultMessage="{member} (magistrat exclu)"
-                values={{ member: memberFullName(reporter) }}
+                defaultMessage="{membre} (magistrat exclu)"
+                values={{ membre: membreFullName(reporter) }}
               />
             ) : (
-              memberFullName(reporter)
+              membreFullName(reporter)
             )}
             {title && (
               <>
-                {/* keeps the warning apart from the member name in the accessible name of an option */}{' '}
+                {/* keeps the warning apart from the membre name in the accessible name of an option */}{' '}
                 <span className="fr-sr-only">{title}</span>
               </>
             )}
@@ -117,7 +117,7 @@ export function ReporterSelect(props: {
           label: (
             <span
               className={clsx(
-                MEMBER_TAG,
+                MEMBRE_TAG,
                 'fr-tag--icon-left fr-icon-close-circle-line text-(--text-action-high-blue-france)!',
               )}
             >

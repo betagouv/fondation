@@ -9,7 +9,7 @@ export type LoginCount = { target: string; throttle: LoginThrottle };
 /**
  * A password login, counted per address typed, whether it has an account or not, and per IP.
  *
- * Counted per address alone, ten requests every fifteen minutes would let anyone suspend a member's logins.
+ * Counted per address alone, ten requests every fifteen minutes would let anyone suspend a membre's logins.
  * A known browser (an OWASP device cookie) therefore escapes the suspension of its address and has its own count:
  * its failures do not count for the address. The IP limit applies to every attempt.
  */
@@ -51,7 +51,7 @@ export class LoginAttempt {
 
   /**
    * The count that could suspend this browser on this address, whose failures a success forgets.
-   * Not those of the address when the browser is known: each login of the member would give ten more tries to whoever
+   * Not those of the address when the browser is known: each login of the membre would give ten more tries to whoever
    * tries their address
    */
   get forgottenOnSuccess(): LoginCount {

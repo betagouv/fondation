@@ -163,7 +163,7 @@ const magistratHandlers = [
 ];
 
 const PATHS = {
-  member: ROUTE_PATHS.MEMBER.MAGISTRAT_DETAILS,
+  membre: ROUTE_PATHS.MEMBRE.MAGISTRAT_DETAILS,
   sg: ROUTE_PATHS.SG.MAGISTRAT_DETAILS,
 } satisfies Record<StoryView, string>;
 

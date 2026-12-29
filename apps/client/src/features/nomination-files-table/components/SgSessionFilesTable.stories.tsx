@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { observationsBatchHandlers, sgAuthHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembers } from '@/shared/storybook/session-files.fixtures';
+import { sessionFiles, sessionMembres } from '@/shared/storybook/session-files.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -15,7 +15,7 @@ import { SgSessionFilesTable } from './SgSessionFilesTable';
 
 // a membre déporté on an unaffected file, which the bulk affectation skips
 const DEPORTS = new Map([
-  ['dossier-5', sessionMembers.map(({ firstName, id, lastName }) => ({ firstName, id, lastName }))],
+  ['dossier-5', sessionMembres.map(({ firstName, id, lastName }) => ({ firstName, id, lastName }))],
 ]);
 
 // as the API serves them to the Secrétariat général: a file editable until it is locked,
@@ -27,8 +27,8 @@ const sgSessionFiles = sessionFiles.map((file) => {
     ...file,
     canUpdate,
     membresDeportes,
-    nonAffectableMembers: membresDeportes.map(({ id }) => ({ id, reason: 'DEPORTE' as const })),
-    nonDeportableMembers: canUpdate
+    nonAffectableMembres: membresDeportes.map(({ id }) => ({ id, reason: 'DEPORTE' as const })),
+    nonDeportableMembres: canUpdate
       ? file.reporters.map(({ id }) => ({ id, reason: 'REPORTER' as const }))
       : [],
   };
@@ -37,7 +37,7 @@ const sgSessionFiles = sessionFiles.map((file) => {
 const sessions: Record<string, SessionDataset> = {
   draft: {
     files: sgSessionFiles,
-    members: sessionMembers,
+    membres: sessionMembres,
     ordreDuJourEligibleFileIds: sessionFiles
       .filter(({ content }) => content.status.value !== 'DSJ_REPORTED')
       .map(({ id }) => id),
@@ -53,7 +53,7 @@ const sessions: Record<string, SessionDataset> = {
       status: 'PUBLISHED',
     },
     files: sgSessionFiles,
-    members: sessionMembers,
+    membres: sessionMembres,
   },
   empty: { files: [] },
 };

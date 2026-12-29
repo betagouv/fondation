@@ -68,7 +68,7 @@ export function CandidatureSubmittedOnCell(
 
 export function CandidatureAppel(props: { appel: FoundCandidatureDto['appel']; small?: boolean }) {
   const { deadline, id, label, publishedOn } = props.appel;
-  // the members have no page for an appel
+  // the membres have no page for an appel
   const opensAppel = useIsSgNavigation();
 
   return (

@@ -13,7 +13,7 @@ import {
 import { useSessionObservationsCountQuery } from '@queries/observations.queries';
 import { useFindSessionDocsQuery } from '@queries/ordre-du-jour.queries';
 
-export function MemberSessionTabsBar(props: { sessionId: string }) {
+export function MembreSessionTabsBar(props: { sessionId: string }) {
   const { formatMessage } = useIntl();
   const [openedDossier] = useQueryState(SIDE_PANEL_DOSSIER_PARAM);
 

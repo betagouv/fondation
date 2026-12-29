@@ -170,7 +170,7 @@ export const TipTapEditor = (props: TipTapEditorProps) => {
       >
         {!readOnly && <MenuBar end={toolbarEnd} features={features} />}
         <EditorContent editor={editor} />
-        {/* a read-only text not saved still says so: the member copies it rather than believes it kept */}
+        {/* a read-only text not saved still says so: the membre copies it rather than believes it kept */}
         {autosave && shownStatus && (!readOnly || shownStatus === 'failed') && (
           <SaveStatusNotice onRetry={readOnly ? undefined : retryAndWrite} status={shownStatus} />
         )}

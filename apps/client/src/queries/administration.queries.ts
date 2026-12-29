@@ -17,7 +17,7 @@ import type {
 } from '@api/types';
 
 import { sessionQueryOptions } from './auth.queries';
-import { memberKeys } from './members.queries';
+import { membreKeys } from './membres.queries';
 import { docsKeys, officialReportKeys } from './ordre-du-jour.queries';
 
 export type AdminUserRoleEnum = CreateUserDto['role'];
@@ -126,8 +126,8 @@ export function useCreateUserMutation() {
 /** every account, as a role given may take an exclusive fonction au CSM back from another one */
 function invalidateUserAccess(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: adminKeys.all() });
-  queryClient.invalidateQueries({ queryKey: docsKeys.members() });
-  queryClient.invalidateQueries({ queryKey: memberKeys.allListedMembers() });
+  queryClient.invalidateQueries({ queryKey: docsKeys.membres() });
+  queryClient.invalidateQueries({ queryKey: membreKeys.allListedMembres() });
   queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
 }
 
@@ -223,7 +223,7 @@ export function useDemoteUserFromAdmin(userId: string) {
 function invalidateAdminRight(queryClient: QueryClient, userId: string) {
   queryClient.invalidateQueries({ queryKey: adminKeys.user(userId) });
   queryClient.invalidateQueries({ queryKey: adminKeys.allUsers() });
-  queryClient.invalidateQueries({ queryKey: docsKeys.members() });
+  queryClient.invalidateQueries({ queryKey: docsKeys.membres() });
   invalidateOwnSession(queryClient, userId);
 }
 

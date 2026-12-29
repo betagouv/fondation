@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 import { useNominationFilesTable } from '../context/files-table.context';
 import { PrioriteEnum, PrioriteEnumMessages } from '@/shared/enums/priorite.enum';
 import type { TableMetaFilterAsyncList, TableMetaFilterEnum } from '@/shared/ui/data-table';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import type { ListedCurrentlyAffectedReportersDto } from '@api/types';
 import { getListCurrentlyAffectedReportersQueryOptions } from '@queries/nomination-sessions.queries';
 
@@ -57,6 +57,6 @@ export function useSessionFilesFilters(): {
 function toListItems(data: ListedCurrentlyAffectedReportersDto) {
   return data.items.map(({ id, firstName, lastName }) => ({
     id,
-    label: memberFullName({ firstName, lastName }),
+    label: membreFullName({ firstName, lastName }),
   }));
 }

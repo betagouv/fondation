@@ -68,8 +68,8 @@ export function AdminSurveyForm(props: {
           {
             label: formatMessage({ defaultMessage: 'Membres' }),
             nativeInputProps: {
-              checked: questionnaire === 'MEMBER',
-              onChange: () => setQuestionnaire('MEMBER'),
+              checked: questionnaire === 'MEMBRE',
+              onChange: () => setQuestionnaire('MEMBRE'),
             },
           },
         ]}

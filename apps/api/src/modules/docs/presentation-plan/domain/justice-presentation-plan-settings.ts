@@ -5,7 +5,7 @@ export type PlainJusticePresentationPlanSettings = {
   date: DateOnly;
   hasRenunciation: boolean;
   justiceContactId: string;
-  members: readonly { id: string; isAbsent: boolean }[];
+  membres: readonly { id: string; isAbsent: boolean }[];
   ordresDuJour: readonly { comment: string | null; id: string }[];
   presidentDeSeanceId: string | null;
   secretaireDeSeanceId: string | null;
@@ -19,8 +19,8 @@ export class JusticePresentationPlanSettings {
     return this.plain.presidentDeSeanceId;
   }
 
-  get members(): readonly { id: string; isAbsent: boolean }[] {
-    return this.plain.members;
+  get membres(): readonly { id: string; isAbsent: boolean }[] {
+    return this.plain.membres;
   }
 
   static from(plain: PlainJusticePresentationPlanSettings): JusticePresentationPlanSettings {
@@ -42,7 +42,7 @@ export class JusticePresentationPlanSettings {
       mine.time.minutes === theirs.time.minutes &&
       mine.time.seconds === theirs.time.seconds &&
       sameEntries(mine.ordresDuJour, theirs.ordresDuJour, ({ comment }) => comment) &&
-      sameEntries(mine.members, theirs.members, ({ isAbsent }) => isAbsent)
+      sameEntries(mine.membres, theirs.membres, ({ isAbsent }) => isAbsent)
     );
   }
 }

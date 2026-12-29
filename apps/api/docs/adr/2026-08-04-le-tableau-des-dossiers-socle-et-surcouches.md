@@ -34,7 +34,7 @@ des lignes chargées ? Le passage au défilement infini faisait échouer ce cas 
    une query `internal...` sur son service. L'endpoint vit dans le contrôleur qui possède le
    chemin REST et la donnée est indexée par `nominationFileId`. Côté client, une query TanStack
    la charge en parallèle du tableau. Un modèle construit dans un Context la sert ensuite à
-   chaque ligne. `ListMemberSessionReportsQuery` côté report et `MemberReports` côté client
+   chaque ligne. `ListMembreSessionReportsQuery` côté report et `MembreReports` côté client
    suivent ce schéma.
 3. **Filtrer sur une surcouche ne passe jamais par une jointure dans le socle.** Le module
    propriétaire traduit le filtre en une liste de `nominationFileIds`. Cette primitive existe

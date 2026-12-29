@@ -10,7 +10,7 @@ import type {
   DetailedNominationFileDto,
   DetailedNominationSessionDto,
   DetailedReportDto,
-  ListedMemberSessionReportsDto,
+  ListedMembreSessionReportsDto,
 } from '@api/types';
 
 import { ReportOverviewPage } from './ReportOverviewPage';
@@ -19,7 +19,7 @@ const REPORT: DetailedReportDto = {
   attachments: [
     {
       addedAt: '2026-03-02T09:15:00.000Z',
-      addedBy: STORY_AUTHORS.member,
+      addedBy: STORY_AUTHORS.membre,
       id: 'file-1',
       name: 'notes-entretien.pdf',
       size: 84_210,
@@ -78,17 +78,17 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
   memo: null,
   missingEvaluation: false,
   missingEvaluationComment: null,
-  nonAffectableMembers: [],
-  nonDeportableMembers: [],
+  nonAffectableMembres: [],
+  nonDeportableMembres: [],
   observations: [],
   priorities: ['ETOILE'],
   membresDeportes: [],
   reporterWarnings: [],
-  reporters: [{ firstName: 'Jean', id: STORY_USERS.member.id, lastName: 'Petit' }],
+  reporters: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
   summary: null,
 };
 
-const MEMBER_REPORTS: ListedMemberSessionReportsDto = {
+const MEMBRE_REPORTS: ListedMembreSessionReportsDto = {
   items: [
     {
       name: 'MARTIN Léa',
@@ -113,7 +113,7 @@ const MEMBER_REPORTS: ListedMemberSessionReportsDto = {
 
 const ACCESS = {
   impersonated: { attachmentsVisibility: 'PRIVATE', lockedReason: 'IMPERSONATION' },
-  member: { attachmentsVisibility: 'VISIBLE', lockedReason: null },
+  membre: { attachmentsVisibility: 'VISIBLE', lockedReason: null },
   sg: { attachmentsVisibility: null, lockedReason: null },
 } as const;
 
@@ -122,7 +122,7 @@ function ReportOverviewPageStory(props: { isImpersonated: boolean; view: StoryVi
     <PageStory
       location={getGdsReportPath(REPORT.id)}
       path={ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS}
-      view={props.isImpersonated ? 'member' : props.view}
+      view={props.isImpersonated ? 'membre' : props.view}
     >
       <ReportOverviewPage />
     </PageStory>
@@ -130,12 +130,12 @@ function ReportOverviewPageStory(props: { isImpersonated: boolean; view: StoryVi
 }
 
 const meta = {
-  args: { isImpersonated: false, view: 'member' },
+  args: { isImpersonated: false, view: 'membre' },
   argTypes: {
     isImpersonated: {
       control: 'boolean',
       description:
-        'an admin acting as the member, in the member view: the report is read-only and its attachments private',
+        'an admin acting as the membre, in the membre view: the report is read-only and its attachments private',
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
@@ -155,10 +155,10 @@ const meta = {
         HttpResponse.json<DetailedNominationFileDto>(NOMINATION_FILE),
       ),
       http.get(
-        '*/api/members/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
+        '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
         ({ params }) =>
-          HttpResponse.json<ListedMemberSessionReportsDto>(
-            params.userId === STORY_USERS.member.id ? MEMBER_REPORTS : { items: [] },
+          HttpResponse.json<ListedMembreSessionReportsDto>(
+            params.userId === STORY_USERS.membre.id ? MEMBRE_REPORTS : { items: [] },
           ),
       ),
     );

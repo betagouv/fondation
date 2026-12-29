@@ -13,7 +13,7 @@ export class CreateOrUpdateJusticePresentationPlanDto extends createZodDto(
     presidentDeSeanceId: z.string(),
     secretaireDeSeanceId: z.string(),
     justiceContactId: z.string(),
-    absentMembers: z.array(z.string()),
+    absentMembres: z.array(z.string()),
     hasRenunciation: z.boolean(),
     ordresDuJour: z.array(
       z.object({

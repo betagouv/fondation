@@ -6,7 +6,7 @@ import type { PlainTimeOnly } from '@/utils/time-only.util';
 export type OfficialReport = {
   hasRenunciation: boolean;
   justiceContactId: string;
-  memberIds: string[];
+  membreIds: string[];
   ordreDuJourId: string;
   presidentDeSeanceId: string;
   secretaireDeSeanceId: string;
@@ -19,7 +19,7 @@ export type OfficialReportContextType = {
   officialReportId: string | null;
   session: { id: string; formation: FormationEnum };
   report: OfficialReport | null;
-  recordedMemberIds: readonly string[];
+  recordedMembreIds: readonly string[];
   /** what a validated report did not follow: saving it again, even unchanged, is how it catches up */
   changedSinceValidation: readonly SystemUpdateCause[];
   isSubmitting: boolean;

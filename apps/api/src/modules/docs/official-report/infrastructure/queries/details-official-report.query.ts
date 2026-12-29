@@ -45,7 +45,7 @@ export class DetailsOfficialReportQuery {
         hasRenunciation: true,
         isManuallyEdited: true,
         justiceDepartmentContactId: true,
-        members: { select: { isAbsent: true, memberId: true } },
+        membres: { select: { isAbsent: true, membreId: true } },
         officialReport: { select: { id: true, ordreDuJour: { select: { id: true, sessionId: true } } } },
         outdated: true,
         presidentDeSeanceId: true,
@@ -87,10 +87,10 @@ export class DetailsOfficialReportQuery {
       hasRenunciation: report.hasRenunciation,
       ordreDuJourId: ordreDuJour.id,
       session: { id: ordreDuJour.sessionId },
-      absentMembers: report.members.flatMap((member) =>
-        member.isAbsent && member.memberId ? [member.memberId] : [],
+      absentMembres: report.membres.flatMap((membre) =>
+        membre.isAbsent && membre.membreId ? [membre.membreId] : [],
       ),
-      recordedMembers: report.members.flatMap(({ memberId }) => (memberId ? [memberId] : [])),
+      recordedMembres: report.membres.flatMap(({ membreId }) => (membreId ? [membreId] : [])),
       presidentDeSeanceId: report.presidentDeSeanceId,
       secretaireDeSeanceId: report.secretaireDeSeanceId,
       justiceDepartmentContactId: report.justiceDepartmentContactId?.toString() ?? null,
@@ -114,8 +114,8 @@ export class DetailedOfficialReportMetadataDto extends createZodDto(
   z.object({
     id: z.string(),
     hasRenunciation: z.boolean(),
-    absentMembers: z.array(z.string()),
-    recordedMembers: z.array(z.string()),
+    absentMembres: z.array(z.string()),
+    recordedMembres: z.array(z.string()),
     ordreDuJourId: z.uuid(),
     session: z.object({ id: z.string() }),
     sessionMeetingDate: dateOnlyJsonSchema,

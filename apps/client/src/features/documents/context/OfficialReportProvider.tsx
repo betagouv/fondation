@@ -40,7 +40,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
       ...s,
       hasRenunciation: officialReportMetadata.hasRenunciation,
       justiceContactId: officialReportMetadata.justiceDepartmentContactId ?? '',
-      memberIds: officialReportMetadata.absentMembers,
+      membreIds: officialReportMetadata.absentMembres,
       ordreDuJourId: officialReportMetadata.ordreDuJourId,
       presidentDeSeanceId: officialReportMetadata.presidentDeSeanceId ?? '',
       secretaireDeSeanceId: officialReportMetadata.secretaireDeSeanceId ?? '',
@@ -50,14 +50,14 @@ export function OfficialReportProvider(props: PropsWithChildren) {
     }));
   }, [officialReportMetadata]);
 
-  const recordedMemberIds = useMemo(
+  const recordedMembreIds = useMemo(
     () =>
       officialReportMetadata
         ? [
             ...(officialReportMetadata.presidentDeSeanceId
               ? [officialReportMetadata.presidentDeSeanceId]
               : []),
-            ...officialReportMetadata.recordedMembers,
+            ...officialReportMetadata.recordedMembres,
           ]
         : [],
     [officialReportMetadata],
@@ -88,7 +88,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
       const payload = {
         hasRenunciation: metadata.hasRenunciation,
         justiceDepartmentContactId: metadata.justiceContactId,
-        members: metadata.memberIds,
+        membres: metadata.membreIds,
         ordreDuJourId: metadata.ordreDuJourId,
         presidentDeSeanceId: metadata.presidentDeSeanceId,
         secretaireDeSeanceId: metadata.secretaireDeSeanceId,
@@ -125,7 +125,7 @@ export function OfficialReportProvider(props: PropsWithChildren) {
         changedSinceValidation: officialReportMetadata?.changedSinceValidation ?? [],
         isSubmitting: createOfficialReport.isPending || updateOfficialReport.isPending,
         officialReportId,
-        recordedMemberIds,
+        recordedMembreIds,
         report: state,
         session: { id: sessionId, formation: session?.formation ?? 'SIEGE' },
         submit,

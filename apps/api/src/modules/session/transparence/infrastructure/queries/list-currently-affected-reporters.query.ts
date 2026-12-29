@@ -16,7 +16,7 @@ export class ListCurrentlyAffectedReportersQuery {
     private readonly sessions: NominationSessionFinder,
   ) {}
 
-  // the members only know the published affectations
+  // the membres only know the published affectations
   async handle(query: { role: RoleEnum; sessionId: string }) {
     const { sessionId } = query;
     const version = await this.db.withTransaction(async () => {

@@ -25,7 +25,7 @@ type TransparencesCurrentPageType =
       session: BreadcrumbSession & { id: string };
     };
 
-export function useMemberBreadcrumbRoot(): BreadcrumbVM['segments'] {
+export function useMembreBreadcrumbRoot(): BreadcrumbVM['segments'] {
   const { formatMessage } = useIntl();
   return useMemo(
     () => [{ label: formatMessage({ defaultMessage: 'Accueil' }), to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD }],
@@ -39,8 +39,8 @@ export function useSessionBreadcrumbRoot(
   const { formatMessage } = useIntl();
   // the secretariat's sessions live in the GDS, even on a common page such as the summary, opened in a new tab
   const sgRoot = useBreadcrumbRoot('GDS');
-  const memberRoot = useMemberBreadcrumbRoot();
-  const root = space === 'SG' ? sgRoot : memberRoot;
+  const membreRoot = useMembreBreadcrumbRoot();
+  const root = space === 'SG' ? sgRoot : membreRoot;
 
   return useCallback(
     (session) =>

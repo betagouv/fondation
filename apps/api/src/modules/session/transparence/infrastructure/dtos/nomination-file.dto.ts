@@ -97,17 +97,17 @@ export class UpdateMissingEvaluationCommentDto extends createZodDto(
   }),
 ) {}
 
-// article 65 of the Constitution: 7 magistrates of the formation and the 8 members common to both
-const FORMATION_MEMBERS_COUNT = 15;
+// article 65 of the Constitution: 7 magistrates of the formation and the 8 membres common to both
+const FORMATION_MEMBRES_COUNT = 15;
 
-const membreDeporteIdsSchema = z.array(z.uuid()).max(FORMATION_MEMBERS_COUNT);
+const membreDeporteIdsSchema = z.array(z.uuid()).max(FORMATION_MEMBRES_COUNT);
 
-export class UpdateMembresDeportesDto extends createZodDto(z.object({ memberIds: membreDeporteIdsSchema })) {}
+export class UpdateMembresDeportesDto extends createZodDto(z.object({ membreIds: membreDeporteIdsSchema })) {}
 
 export class UpdateNominationFilesMembresDeportesDto extends createZodDto(
   z.object({
     items: z
-      .array(z.object({ memberIds: membreDeporteIdsSchema, nominationFileId: z.uuid() }))
+      .array(z.object({ membreIds: membreDeporteIdsSchema, nominationFileId: z.uuid() }))
       .nonempty()
       .refine(
         (items) => new Set(items.map(({ nominationFileId }) => nominationFileId)).size === items.length,
@@ -127,4 +127,4 @@ export class UpdateAuditionDateDto extends createZodDto(scheduleAuditionSchema) 
 
 export class UpdateAuditionRequestDto extends createZodDto(z.object({ requested: z.boolean() })) {}
 
-export class WriteNominationFileMemberMemoDto extends createZodDto(z.object({ memo: z.string() })) {}
+export class WriteNominationFileMembreMemoDto extends createZodDto(z.object({ memo: z.string() })) {}

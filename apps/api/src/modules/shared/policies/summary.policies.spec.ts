@@ -1,9 +1,9 @@
 import { canReadSummary, canWriteSummary, summaryVisibility } from './summary.policies';
 
 const secretariat = { id: 'sg-1', impersonation: undefined, role: 'SECRETARIAT_GENERAL' } as const;
-const reader = { id: 'member-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
+const reader = { id: 'membre-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
 const impersonatedReader = { ...reader, impersonation: { impersonatorId: 'admin-1' } };
-const member = { id: 'member-2', impersonation: undefined, role: 'MEMBRE_DU_PARQUET' } as const;
+const membre = { id: 'membre-2', impersonation: undefined, role: 'MEMBRE_DU_PARQUET' } as const;
 
 describe('canReadSummary', () => {
   describe('given a summary without author', () => {
@@ -17,8 +17,8 @@ describe('canReadSummary', () => {
       expect(canReadSummary(summary, reader)).toBe(true);
     });
 
-    it('hides it from other members', () => {
-      expect(canReadSummary(summary, member)).toBe(false);
+    it('hides it from other membres', () => {
+      expect(canReadSummary(summary, membre)).toBe(false);
     });
   });
 
@@ -48,7 +48,7 @@ describe('canReadSummary', () => {
 describe('summaryVisibility', () => {
   const summary = { readerIds: [reader.id] };
 
-  it('shows a summary to the members it is shared with', () => {
+  it('shows a summary to the membres it is shared with', () => {
     expect(summaryVisibility(summary, reader)).toBe('VISIBLE');
   });
 
@@ -56,8 +56,8 @@ describe('summaryVisibility', () => {
     expect(summaryVisibility(summary, impersonatedReader)).toBe('PRIVATE');
   });
 
-  it('says nothing to a member it is not shared with', () => {
-    expect(summaryVisibility(summary, member)).toBeNull();
+  it('says nothing to a membre it is not shared with', () => {
+    expect(summaryVisibility(summary, membre)).toBeNull();
   });
 });
 
@@ -66,7 +66,7 @@ describe('canWriteSummary', () => {
     expect(canWriteSummary({ authorId: null }, secretariat)).toBe(true);
   });
 
-  it('keeps a summary without author away from members', () => {
+  it('keeps a summary without author away from membres', () => {
     expect(canWriteSummary({ authorId: null }, reader)).toBe(false);
   });
 

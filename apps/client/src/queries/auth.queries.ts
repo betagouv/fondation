@@ -8,7 +8,7 @@ import type { DetailedUserResponseDto } from '@api/types';
 
 export type SessionUser = Pick<
   DetailedUserResponseDto,
-  | 'canListDeactivatedMembers'
+  | 'canListDeactivatedMembres'
   | 'canManageMagistratEmails'
   | 'canManageApiClients'
   | 'canManageTechnicalAccounts'
@@ -37,7 +37,7 @@ function introspectSession(): Promise<SessionUser | null> {
     .then(({ data }): SessionUser | null =>
       data
         ? {
-            canListDeactivatedMembers: data.canListDeactivatedMembers,
+            canListDeactivatedMembres: data.canListDeactivatedMembres,
             canManageMagistratEmails: data.canManageMagistratEmails,
             canManageApiClients: data.canManageApiClients,
             canManageTechnicalAccounts: data.canManageTechnicalAccounts,

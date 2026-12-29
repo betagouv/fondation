@@ -29,8 +29,8 @@ import {
   ObservationFilesAttached,
   ObservationFilesDetached,
   ObservationFollowedUp,
-  ObservationMemberCommentScreenshotsAttached,
-  ObservationMemberCommentWritten,
+  ObservationMembreCommentScreenshotsAttached,
+  ObservationMembreCommentWritten,
   ObservationUpdated,
 } from '../../domain/observation';
 
@@ -129,10 +129,10 @@ export class ObservationRepository {
         await this.persistObservationFilesDetached(message);
       } else if (message instanceof ObservationFileRenamed) {
         await this.persistObservationFileRenamed(message);
-      } else if (message instanceof ObservationMemberCommentWritten) {
-        await this.persistObservationMemberCommentWritten(message);
-      } else if (message instanceof ObservationMemberCommentScreenshotsAttached) {
-        await this.persistObservationMemberCommentScreenshotsAttached(message);
+      } else if (message instanceof ObservationMembreCommentWritten) {
+        await this.persistObservationMembreCommentWritten(message);
+      } else if (message instanceof ObservationMembreCommentScreenshotsAttached) {
+        await this.persistObservationMembreCommentScreenshotsAttached(message);
       } else if (message instanceof ObservationFollowedUp) {
         await this.persistObservationFollowedUp(message);
       } else if (message instanceof ObservationFileLinked) {
@@ -167,8 +167,8 @@ export class ObservationRepository {
         message instanceof ObservationUpdated ||
         message instanceof ObservationFilesDetached ||
         message instanceof ObservationFileRenamed ||
-        message instanceof ObservationMemberCommentWritten ||
-        message instanceof ObservationMemberCommentScreenshotsAttached ||
+        message instanceof ObservationMembreCommentWritten ||
+        message instanceof ObservationMembreCommentScreenshotsAttached ||
         message instanceof ObservationFollowedUp ||
         message instanceof ObservationBlockEmptied
       ) {
@@ -276,8 +276,8 @@ export class ObservationRepository {
     await this.files.rename({ id: message.fileId, name: message.name });
   }
 
-  private async persistObservationMemberCommentWritten(message: ObservationMemberCommentWritten) {
-    await this.db.tx.observationMemberComment.upsert({
+  private async persistObservationMembreCommentWritten(message: ObservationMembreCommentWritten) {
+    await this.db.tx.observationMembreComment.upsert({
       create: {
         comment: message.comment,
         observationId: message.observationId,
@@ -301,20 +301,20 @@ export class ObservationRepository {
     const embedded = [...fileIdsReferencedIn(message.comment)];
     const comment = { observationId: message.observationId, userId: message.userId };
 
-    await this.db.tx.observationMemberCommentScreenshot.updateMany({
+    await this.db.tx.observationMembreCommentScreenshot.updateMany({
       data: { detachedAt: this.clock.now() },
       where: { ...comment, detachedAt: null, fileId: { notIn: embedded } },
     });
-    await this.db.tx.observationMemberCommentScreenshot.updateMany({
+    await this.db.tx.observationMembreCommentScreenshot.updateMany({
       data: { detachedAt: null },
       where: { ...comment, detachedAt: { not: null }, fileId: { in: embedded } },
     });
   }
 
-  private async persistObservationMemberCommentScreenshotsAttached(
-    message: ObservationMemberCommentScreenshotsAttached,
+  private async persistObservationMembreCommentScreenshotsAttached(
+    message: ObservationMembreCommentScreenshotsAttached,
   ) {
-    await this.db.tx.observationMemberComment.upsert({
+    await this.db.tx.observationMembreComment.upsert({
       create: {
         comment: '',
         observationId: message.observationId,
@@ -329,7 +329,7 @@ export class ObservationRepository {
       },
     });
 
-    await this.db.tx.observationMemberCommentScreenshot.createMany({
+    await this.db.tx.observationMembreCommentScreenshot.createMany({
       data: message.files.map((file) => ({
         fileId: file.id,
         observationId: message.observationId,

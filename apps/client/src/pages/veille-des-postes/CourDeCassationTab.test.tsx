@@ -167,7 +167,7 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('keeps a member in their space from a position to its vivier', async () => {
+  it('keeps a membre in their space from a position to its vivier', async () => {
     holders();
     renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
 

@@ -8,7 +8,7 @@ export function capitalizedFirstName(person: Person) {
 }
 
 // Honorine VALROSE
-export function memberFullName(person: Person) {
+export function membreFullName(person: Person) {
   return `${capitalizedFirstName(person)} ${person.lastName.trim().toUpperCase()}`;
 }
 

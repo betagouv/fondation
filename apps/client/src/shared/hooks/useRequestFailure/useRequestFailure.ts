@@ -54,7 +54,7 @@ export function failureOf(error: unknown): { code: number | null; reason: Failur
 
 /**
  * a request that waited its full delay, here or at the gateway (504), is not sent again:
- * the member would wait as long again before hearing of it
+ * the membre would wait as long again before hearing of it
  */
 export function isPassingFailure(error: unknown): boolean {
   const failure = failureOf(error);

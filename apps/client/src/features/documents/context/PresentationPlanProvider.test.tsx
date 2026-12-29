@@ -12,7 +12,7 @@ import { PresentationPlanProvider } from './PresentationPlanProvider';
 const mocks = vi.hoisted(() => ({
   // the provider copies the metadata into its state whenever they change: a new object each render would loop
   metadata: {
-    absentMemberIds: [],
+    absentMembreIds: [],
     date: { day: 10, month: 2, year: 2026 },
     formation: 'SIEGE',
     hasRenunciation: true,
@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
     ordresDuJour: [{ comment: '', id: 'ordreDuJour-1' }],
     outdated: false,
     presidentDeSeanceId: 'presidentDeSeance-1',
-    recordedMemberIds: [],
+    recordedMembreIds: [],
     secretaireDeSeanceId: 'secretaireDeSeance-1',
     status: 'DRAFT' as 'DRAFT' | 'VALIDATED',
     time: { hours: 9, minutes: 30 },

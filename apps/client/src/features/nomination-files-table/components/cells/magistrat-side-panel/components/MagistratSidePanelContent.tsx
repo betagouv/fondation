@@ -11,7 +11,7 @@ import { Biography } from './biography/Biography';
 import { CareerInfo } from './career-info/CareerInfo';
 import { FrozenFileBanner } from './frozen-file/FrozenFileBanner';
 import { Header } from './header/Header';
-import { MemberMemo } from './member-memo/MemberMemo';
+import { MembreMemo } from './membre-memo/MembreMemo';
 import { MissingEvaluation } from './missing-evaluation/MissingEvaluation';
 import { Outcome } from './outcome/Outcome';
 import { SgComment } from './sg-comment/SgComment';
@@ -81,7 +81,7 @@ export function MagistratSidePanelContent(props: {
           nominationFile={nominationFile}
         />
       )}
-      <MemberMemo
+      <MembreMemo
         key={`${nominationFile.id}-memo`}
         memo={nominationFile.memo}
         nominationFileId={nominationFile.id}

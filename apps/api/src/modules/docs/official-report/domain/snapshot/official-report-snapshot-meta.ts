@@ -1,5 +1,5 @@
 import { assertIsDefined } from '../../../../../utils/is-defined';
-import type { OfficialReportMembersList } from '../official-report-member-list';
+import type { OfficialReportMembresList } from '../official-report-membre-list';
 import type { OfficialReportOrdreDuJour } from '../official-report-ordre-du-jour';
 import type { OfficialReportPresidentDeSeance } from '../official-report-president-de-seance';
 import type { OfficialReportSecretaireDeSeance } from '../official-report-secretaire-de-seance';
@@ -23,7 +23,7 @@ export class OfficialReportSnapshotMeta {
     readonly sessionMeeting: OfficialReportSessionMeeting,
     readonly presidentDeSeance: OfficialReportPresidentDeSeance,
     readonly secretaireDeSeance: OfficialReportSecretaireDeSeance,
-    readonly members: OfficialReportMembersList,
+    readonly membres: OfficialReportMembresList,
     readonly manuallyEditedParts: PlainOfficialReportSnapshotManuallyEditedParts,
   ) {}
 
@@ -49,12 +49,12 @@ export class OfficialReportSnapshotMeta {
     );
   }
 
-  /** whom the page names besides its propositions: the président de séance, the secrétaire de séance and the members present */
-  prints(memberId: string): boolean {
+  /** whom the page names besides its propositions: the président de séance, the secrétaire de séance and the membres present */
+  prints(membreId: string): boolean {
     return (
-      this.presidentDeSeance.id === memberId ||
-      this.secretaireDeSeance.id === memberId ||
-      this.members.members.get(memberId)?.isAbsent === false
+      this.presidentDeSeance.id === membreId ||
+      this.secretaireDeSeance.id === membreId ||
+      this.membres.membres.get(membreId)?.isAbsent === false
     );
   }
 
@@ -62,7 +62,7 @@ export class OfficialReportSnapshotMeta {
     return (
       this.hasRenunciation === next.hasRenunciation &&
       this._justiceDepartmentContactId === next.justiceDepartmentContactId &&
-      this.members.equals(next.members) &&
+      this.membres.equals(next.membres) &&
       this.sessionMeeting.scheduledOn(next.sessionMeeting.date) &&
       this.sessionMeeting.startsAt(next.sessionMeeting.start) &&
       this.presidentDeSeance.id === next.presidentDeSeance.id &&
@@ -94,7 +94,7 @@ export class OfficialReportSnapshotMeta {
       props.sessionMeeting,
       props.presidentDeSeance,
       props.secretaireDeSeance,
-      props.members,
+      props.membres,
       props.manuallyEditedPart,
     );
   }

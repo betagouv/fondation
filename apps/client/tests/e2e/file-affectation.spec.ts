@@ -23,7 +23,7 @@ test.describe('Affectations', () => {
     test('quand je publie la transparence sans affectation, elle apparaît auprès des membres', async ({
       app,
       sessions,
-      siegeMemberApp,
+      siegeMembreApp,
     }) => {
       const session = await sessions.createOne(transparence);
 
@@ -35,16 +35,16 @@ test.describe('Affectations', () => {
       await expect(app.pages.session.publishedAffectationsToast).toBeVisible();
 
       // Et qu'un membre du siège ouvre son accueil
-      await siegeMemberApp.pages.home.goto();
+      await siegeMembreApp.pages.home.goto();
 
       // Alors la transparence apparaît dans toutes les sessions
-      await expect(siegeMemberApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
+      await expect(siegeMembreApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
     });
 
     test("quand j'affecte la transparence au membre, elle apparait dans ses sessions", async ({
       app,
       sessions,
-      siegeMemberApp,
+      siegeMembreApp,
     }) => {
       const session = await sessions.createOne(transparence);
 
@@ -54,7 +54,7 @@ test.describe('Affectations', () => {
       const page = app.pages.session;
 
       // Quand j'affecte le membre du siège "Sabine Siege" à un dossier depuis son panneau
-      const { firstName, lastName } = siegeMemberApp.member;
+      const { firstName, lastName } = siegeMembreApp.membre;
       await page.editAffectation('DUPOND ANTOINE', {
         reporters: [new RegExp(`${firstName} ${lastName}`, 'i')],
       });
@@ -69,10 +69,10 @@ test.describe('Affectations', () => {
       await expect(page.publishedAffectationsToast).toBeVisible();
 
       // Et que le membre ouvre son accueil
-      await siegeMemberApp.pages.home.goto();
+      await siegeMembreApp.pages.home.goto();
 
       // Alors la transparence apparaît dans les sessions affectées
-      await expect(siegeMemberApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
+      await expect(siegeMembreApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
     });
   });
 });

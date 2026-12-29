@@ -14,10 +14,10 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.mapper';
 import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
+import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
-import { OfficialReportMember } from '../../domain/official-report-member';
-import { OfficialReportMembersList } from '../../domain/official-report-member-list';
+import { OfficialReportMembre } from '../../domain/official-report-membre';
+import { OfficialReportMembresList } from '../../domain/official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from '../../domain/official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from '../../domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../../domain/official-report-session-meeting';
@@ -62,13 +62,13 @@ export class OfficialReportRenderContextFinder {
         introHtml: true,
         introOutdated: true,
         justiceDepartmentContactName: true,
-        members: {
+        membres: {
           select: {
             firstName: true,
             gender: true,
             isAbsent: true,
             lastName: true,
-            memberId: true,
+            membreId: true,
             sort: true,
             titre: true,
           },
@@ -191,20 +191,20 @@ export class OfficialReportRenderContextFinder {
       ? recordedSignatories(report)
       : this.currentSignatories(report, { formation, officialReportId: query.officialReportId });
 
-    // a draft prints its members under their name of today, as it does its président de séance and its secrétaire de séance
+    // a draft prints its membres under their name of today, as it does its président de séance and its secrétaire de séance
     const accounts = isValidated
       ? []
       : await this.db.tx.user.findMany({
           select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
-          where: { id: { in: report.members.map(({ memberId }) => memberId) } },
+          where: { id: { in: report.membres.map(({ membreId }) => membreId) } },
         });
     const names = new Map(accounts.map(({ id, ...name }) => [id, name]));
-    const membersList = OfficialReportMembersList.from(
-      report.members.map((member) =>
-        OfficialReportMember.recorded({
-          ...member,
-          ...names.get(member.memberId),
-          gender: prismaGenderEnumToGenderEnum(member.gender),
+    const membresList = OfficialReportMembresList.from(
+      report.membres.map((membre) =>
+        OfficialReportMembre.recorded({
+          ...membre,
+          ...names.get(membre.membreId),
+          gender: prismaGenderEnumToGenderEnum(membre.gender),
         }),
       ),
     );
@@ -283,13 +283,13 @@ export class OfficialReportRenderContextFinder {
         note: officialReportFileNote(f),
         number: f.number,
         outcome: f.outcome,
-        reporters: parseNamedMembers(f.reporters).map(({ name }) => name),
+        reporters: parseNamedMembres(f.reporters).map(({ name }) => name),
         targetedGrade: f.targetedGrade,
         targetedPosition: f.targetedPosition ?? '',
       })),
       hasRenouncement: report.hasRenunciation,
       justiceDepartmentContact: report.justiceDepartmentContactName,
-      members: membersList,
+      membres: membresList,
       ordreDuJour: {
         date: printed.ordreDuJourDate,
         formation,

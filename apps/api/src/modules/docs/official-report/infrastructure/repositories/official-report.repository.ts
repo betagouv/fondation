@@ -29,9 +29,9 @@ import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nominat
 import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
 import {
   currentNamesOf,
-  namedMembersOf,
-  parseNamedMembers,
-} from '../../../shared/infrastructure/named-members';
+  namedMembresOf,
+  parseNamedMembres,
+} from '../../../shared/infrastructure/named-membres';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
   ordreDuJourContentOf,
@@ -62,8 +62,8 @@ import {
   OfficialReportUpdateSkipped,
   OfficialReportValidated,
 } from '../../domain/official-report';
-import { OfficialReportMember } from '../../domain/official-report-member';
-import { OfficialReportMembersList } from '../../domain/official-report-member-list';
+import { OfficialReportMembre } from '../../domain/official-report-membre';
+import { OfficialReportMembresList } from '../../domain/official-report-membre-list';
 import { OfficialReportOrdreDuJour } from '../../domain/official-report-ordre-du-jour';
 import { OfficialReportSessionMeeting } from '../../domain/official-report-session-meeting';
 import { OfficialReportSnapshot } from '../../domain/snapshot/official-report-snapshot';
@@ -97,14 +97,14 @@ export class OfficialReportRepository {
         hasRenunciation: true,
         introHtml: true,
         justiceDepartmentContactId: true,
-        members: {
+        membres: {
           select: {
             firstName: true,
             gender: true,
             id: true,
             isAbsent: true,
             lastName: true,
-            memberId: true,
+            membreId: true,
             sort: true,
             titre: true,
           },
@@ -164,9 +164,9 @@ export class OfficialReportRepository {
       },
     });
 
-    const members = OfficialReportMembersList.from(
-      officialReport.members.map((member) =>
-        OfficialReportMember.recorded({ ...member, gender: prismaGenderEnumToGenderEnum(member.gender) }),
+    const membres = OfficialReportMembresList.from(
+      officialReport.membres.map((membre) =>
+        OfficialReportMembre.recorded({ ...membre, gender: prismaGenderEnumToGenderEnum(membre.gender) }),
       ),
     );
 
@@ -196,7 +196,7 @@ export class OfficialReportRepository {
         conclusion: isDefined(officialReport.conclusionHtml?.trim() || undefined),
         intro: isDefined(officialReport.introHtml?.trim() || undefined),
       },
-      members,
+      membres,
       ordreDuJour,
       presidentDeSeance,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
@@ -283,11 +283,11 @@ export class OfficialReportRepository {
           OfficialReportSnapshotFile.from({
             // a sentence taken from the ordre du jour is the ordre du jour's to keep up to date, not the report's
             hasManuallyEditedHtml: !file.htmlFromOrdreDuJour && (file.htmlEdited ?? '').trim().length > 0,
-            membresDeportes: parseNamedMembers(file.membresDeportes),
+            membresDeportes: parseNamedMembres(file.membresDeportes),
             nominationFileId: file.nominationFileId,
             note: { html: file.note, outdatedBy: file.noteOutdatedBy, status: file.noteStatus },
             outcome: { comment: file.outcomeComment, value: file.outcome },
-            reporters: parseNamedMembers(file.reporters),
+            reporters: parseNamedMembres(file.reporters),
           }),
         );
       }
@@ -365,7 +365,7 @@ export class OfficialReportRepository {
             ...this.versionContent({ justiceContact, snapshot: message.snapshot.meta }),
             createdBy: message.authorId,
             id: makeId('OfficialReportVersionId'),
-            members: { createMany: { data: this.memberData(message.snapshot.meta) } },
+            membres: { createMany: { data: this.membreData(message.snapshot.meta) } },
             nominationFiles: { createMany: { data: nominationFiles } },
             version: 1,
           },
@@ -378,11 +378,11 @@ export class OfficialReportRepository {
     const justiceContact = await this.resolveJusticeContact(message.snapshot.justiceDepartmentContactId);
     const versionId = await this.officialReportVersionFinder.latest({ officialReportId: message.id });
 
-    await this.db.tx.officialReportMember.deleteMany({ where: { versionId } });
+    await this.db.tx.officialReportMembre.deleteMany({ where: { versionId } });
     await this.db.tx.officialReportVersion.update({
       data: {
         ...this.versionContent({ justiceContact, snapshot: message.snapshot }),
-        members: { createMany: { data: this.memberData(message.snapshot) } },
+        membres: { createMany: { data: this.membreData(message.snapshot) } },
       },
       where: { id: versionId },
     });
@@ -598,14 +598,14 @@ export class OfficialReportRepository {
           htmlEditedAt: fromOrdreDuJour?.at ?? null,
           htmlEditedBy: fromOrdreDuJour?.by ?? null,
           htmlFromOrdreDuJour: isDefined(fromOrdreDuJour),
-          membresDeportes: namedMembersOf(f.membresDeportes),
+          membresDeportes: namedMembresOf(f.membresDeportes),
           name: f.magistrat.name,
           nominationFileId: f.id,
           number: f.number,
           outcome: f.outcome.value,
           outcomeComment: f.outcome.comment,
           position: f.magistrat.position.label,
-          reporters: namedMembersOf(f.reporters),
+          reporters: namedMembresOf(f.reporters),
           targetedGrade: f.targetPosition.grade,
           targetedPosition: f.targetPosition.label,
         };
@@ -640,15 +640,15 @@ export class OfficialReportRepository {
     };
   }
 
-  private memberData(snapshot: {
-    members: OfficialReportMembersList;
-  }): Prisma.OfficialReportMemberCreateManyVersionInput[] {
-    return snapshot.members.map((m) => ({
+  private membreData(snapshot: {
+    membres: OfficialReportMembresList;
+  }): Prisma.OfficialReportMembreCreateManyVersionInput[] {
+    return snapshot.membres.map((m) => ({
       firstName: m.firstName,
       gender: m.gender,
       isAbsent: m.isAbsent,
       lastName: m.lastName,
-      memberId: m.id,
+      membreId: m.id,
       sort: m.sort,
       titre: m.titre,
     }));
@@ -867,13 +867,13 @@ export class OfficialReportRepository {
     } as const;
     const version = await this.db.tx.officialReportVersion.findUniqueOrThrow({
       select: {
-        members: { omit: { id: true, versionId: true } },
+        membres: { omit: { id: true, versionId: true } },
         presidentDeSeance: { select: signatory },
         secretaireDeSeance: { select: signatory },
       } satisfies Prisma.OfficialReportVersionSelect,
       where: { id: versionId },
     });
-    const { presidentDeSeance, members, secretaireDeSeance } = version;
+    const { presidentDeSeance, membres, secretaireDeSeance } = version;
 
     await this.db.tx.officialReportVersion.update({
       data: {
@@ -897,12 +897,12 @@ export class OfficialReportRepository {
 
     const accounts = await this.db.tx.user.findMany({
       select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
-      where: { id: { in: members.map(({ memberId }) => memberId) } },
+      where: { id: { in: membres.map(({ membreId }) => membreId) } },
     });
     const names = new Map(accounts.map(({ id, ...name }) => [id, name]));
-    await this.db.tx.officialReportMember.deleteMany({ where: { versionId } });
-    await this.db.tx.officialReportMember.createMany({
-      data: members.map((member) => ({ ...member, ...names.get(member.memberId), versionId })),
+    await this.db.tx.officialReportMembre.deleteMany({ where: { versionId } });
+    await this.db.tx.officialReportMembre.createMany({
+      data: membres.map((membre) => ({ ...membre, ...names.get(membre.membreId), versionId })),
     });
   }
 
@@ -952,7 +952,7 @@ export class OfficialReportRepository {
   private async persistOfficialReportDraftOpened(message: OfficialReportDraftOpened) {
     const validated = await this.db.tx.officialReportVersion.findFirst({
       include: {
-        members: { omit: { id: true, versionId: true } },
+        membres: { omit: { id: true, versionId: true } },
         nominationFiles: { omit: { createdAt: true, id: true, updatedAt: true, versionId: true } },
         officialReport: { select: { ordreDuJour: { select: { sessionId: true } } } },
         sectionIntros: { omit: { createdAt: true, updatedAt: true, versionId: true } },
@@ -974,10 +974,10 @@ export class OfficialReportRepository {
     });
 
     if (!validated) throw new NotFoundException();
-    const { members, nominationFiles, officialReport, sectionIntros, sectionTitles, version, ...content } =
+    const { membres, nominationFiles, officialReport, sectionIntros, sectionTitles, version, ...content } =
       validated;
 
-    // like its members, the draft names the magistrats as they are today; a hand-written block keeps its text
+    // like its membres, the draft names the magistrats as they are today; a hand-written block keeps its text
     const names = officialReport.ordreDuJour
       ? await this.nominationFilesFinder.magistratNames({
           ids: nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
@@ -992,14 +992,14 @@ export class OfficialReportRepository {
         createdBy: message.authorId,
         html: null,
         id: makeId('OfficialReportVersionId'),
-        members: { createMany: { data: members } },
+        membres: { createMany: { data: membres } },
         nominationFiles: {
           createMany: {
             data: nominationFiles.map((file) => ({
               ...file,
-              membresDeportes: parseNamedMembers(file.membresDeportes),
+              membresDeportes: parseNamedMembres(file.membresDeportes),
               name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              reporters: parseNamedMembers(file.reporters),
+              reporters: parseNamedMembres(file.reporters),
             })),
           },
         },

@@ -38,9 +38,9 @@ magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candida
 ## Cas particuliers
 
 - **`excluded_juridictions`** n'était pas une table LOLFI, malgré son schéma d'origine. Seul le
-  module members l'écrit (les juridictions qu'un membre exclut de l'auto-affectation) et ingest
+  module membres l'écrit (les juridictions qu'un membre exclut de l'auto-affectation) et ingest
   n'y touche jamais. Depuis FON-591, elle vit dans `identity_and_access_context`, à côté de
-  `users`. Elle relève de la règle générale : les autres modules la lisent par `MembersService`
+  `users`. Elle relève de la règle générale : les autres modules la lisent par `MembresService`
   (`internalFindExcludedJuridictions`).
 
 ## Cas existants
@@ -50,7 +50,7 @@ Lectures des tables LOLFI hors du module ingest, au 09/10/2026 :
 | Module      | Requêtes SQL                                                                                                                                            | Lectures Prisma                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                         | `DetailMagistratQuery` (`position`)                                                            |
-| members     | `detailsMemberRawQuery`, `listMembersRawQuery`                                                                                                          | `MemberRepository`, `SearchJuridictionsQuery` (`juridiction`)                                  |
+| membres     | `detailsMembreRawQuery`, `listMembresRawQuery`                                                                                                          | `MembreRepository`, `SearchJuridictionsQuery` (`juridiction`)                                  |
 | observation | `findMagistratsCurrentPositionRawQuery`                                                                                                                 |                                                                                                |
 | session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJuridictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSummaryQuery` (`detectedJuridiction`) |
 

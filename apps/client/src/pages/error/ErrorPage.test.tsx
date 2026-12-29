@@ -44,7 +44,7 @@ describe('ErrorPage', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('lets the member load again a page whose loading timed out', async () => {
+  it('lets the membre load again a page whose loading timed out', async () => {
     loadSession
       .mockRejectedValueOnce(new DOMException('signal timed out', 'TimeoutError'))
       .mockResolvedValue('Transparence du 4 novembre');
@@ -67,7 +67,7 @@ describe('ErrorPage', () => {
       new DOMException('Failed to fetch', 'NetworkError'),
       'La connexion a été interrompue',
     ],
-  ])('lets the member load again a page when %s', async (_, failure, title) => {
+  ])('lets the membre load again a page when %s', async (_, failure, title) => {
     loadSession.mockRejectedValueOnce(failure).mockResolvedValue('Transparence du 4 novembre');
     renderRoute(<SessionPage />);
 

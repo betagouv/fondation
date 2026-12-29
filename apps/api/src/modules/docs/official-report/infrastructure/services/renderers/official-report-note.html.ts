@@ -1,7 +1,7 @@
 import type { Prisma } from '../../../../../../generated/prisma/client';
 import { writerOf } from '../../../../../../utils/user.util';
-import type { NamedMember } from '../../../../shared/domain/named-member';
-import { parseNamedMembers } from '../../../../shared/infrastructure/named-members';
+import type { NamedMembre } from '../../../../shared/domain/named-membre';
+import { parseNamedMembres } from '../../../../shared/infrastructure/named-membres';
 import { conjunctionList } from '../../../../shared/infrastructure/services/renderers/helpers';
 import { escapeHtml } from '../../../../shared/infrastructure/services/renderers/safe-html';
 import type { OfficialReportFileNote } from '../../../domain/official-report-doc-block';
@@ -20,16 +20,16 @@ export type OfficialReportStoredNote = {
   noteStatus: OfficialReportNoteStatus;
 };
 
-export function deportMention(membresDeportes: readonly NamedMember[]): string | null {
+export function deportMention(membresDeportes: readonly NamedMembre[]): string | null {
   if (membresDeportes.length === 0) return null;
 
-  const members = escapeHtml(conjunctionList(membresDeportes.map(({ name }) => name)));
+  const membres = escapeHtml(conjunctionList(membresDeportes.map(({ name }) => name)));
   const verb = membresDeportes.length > 1 ? "n'ont" : "n'a";
-  return `<p><em>Étant précisé que ${members} ${verb} pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>`;
+  return `<p><em>Étant précisé que ${membres} ${verb} pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>`;
 }
 
 export function officialReportFileNote(stored: OfficialReportStoredNote): OfficialReportFileNote {
-  const generatedHtml = deportMention(parseNamedMembers(stored.membresDeportes));
+  const generatedHtml = deportMention(parseNamedMembres(stored.membresDeportes));
   const isEdited = stored.noteStatus === 'EDITED';
 
   return {

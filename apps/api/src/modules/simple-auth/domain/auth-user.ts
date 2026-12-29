@@ -162,7 +162,7 @@ export class AuthUser {
     return new AuthUser(props.id, AuthPassword.from(props.password), props.role, props.status);
   }
 
-  /** an admin acts in place of a member, never of someone from the secretariat, whose screens are their own */
+  /** an admin acts in place of a membre, never of someone from the secretariat, whose screens are their own */
   static canBeImpersonated(user: { role: RoleEnum; status: UserStatus }): boolean {
     return user.status === 'ACTIVE' && !isSecretariat(user.role);
   }

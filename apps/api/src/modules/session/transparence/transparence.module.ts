@@ -3,7 +3,7 @@ import { Module, forwardRef } from '@nestjs/common';
 import { DocsModule } from '../../docs/docs.module';
 import { IngestModule } from '../../ingest/ingest.module';
 import { MagistratModule } from '../../magistrat/magistrat.module';
-import { MembersModule } from '../../members';
+import { MembresModule } from '../../membres';
 import { ObservationModule } from '../../observation/observation.module';
 import { ReportModule } from '../../report/report.module';
 import { SummaryModule } from '../summaries/summary.module';
@@ -16,7 +16,7 @@ import { AutoAffectationsFinder } from './infrastructure/finders/auto-affectatio
 import { HydratedNominationFilesFinder } from './infrastructure/finders/hydrated-nomination-files.finder';
 import { LolfiTransparenceFilesFinder } from './infrastructure/finders/lolfi-nomination-files.finder';
 import { LolfiNominationSessionFinder } from './infrastructure/finders/lolfi-nomination-session.finder';
-import { MagistratExcludedMembersFinder } from './infrastructure/finders/magistrat-excluded-members.finder';
+import { MagistratExcludedMembresFinder } from './infrastructure/finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './infrastructure/finders/membres-deportes.finder';
 import { NominationFileCommentChangesFinder } from './infrastructure/finders/nomination-file-comment-changes.finder';
 import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomination-file-juridictions.finder';
@@ -48,7 +48,7 @@ import { InternalFindDocsNominationFilesQuery } from './infrastructure/queries/i
 import { InternalListMagistratNominationFilesQuery } from './infrastructure/queries/internal-list-magistrat-nomination-files.query';
 import { ListArchivedNominationSessionsQuery } from './infrastructure/queries/list-archived-nomination-sessions.query';
 import { ListCurrentlyAffectedReportersQuery } from './infrastructure/queries/list-currently-affected-reporters.query';
-import { ListMemberSessionsQuery } from './infrastructure/queries/list-member-sessions.query';
+import { ListMembreSessionsQuery } from './infrastructure/queries/list-membre-sessions.query';
 import { ListMissingEvaluationsAsExcelQuery } from './infrastructure/queries/list-missing-evaluations-as-excel.query';
 import { ListNominationFileAttachmentsQuery } from './infrastructure/queries/list-nomination-file-attachments.query';
 import { ListNominationFilesAsExcelQuery } from './infrastructure/queries/list-nomination-files-as-excel.query';
@@ -59,15 +59,15 @@ import { ListSessionAuditionsAsExcelQuery } from './infrastructure/queries/list-
 import { ListSessionAuditionsQuery } from './infrastructure/queries/list-session-auditions.query';
 import { SessionTransparenceRepository } from './infrastructure/repositories/session-transparence.repository';
 import { TransparenceService } from './infrastructure/transparence.service';
-import { MemberSessionsController } from './member-sessions.controller';
+import { MembreSessionsController } from './membre-sessions.controller';
 import { SessionController } from './transparence.controller';
 
 @Module({
-  controllers: [ArchivedSessionsController, MemberSessionsController, SessionController],
+  controllers: [ArchivedSessionsController, MembreSessionsController, SessionController],
   exports: [TransparenceService, SummaryModule],
   imports: [
     SummaryModule,
-    MembersModule,
+    MembresModule,
     forwardRef(() => IngestModule),
     forwardRef(() => DocsModule),
     MagistratModule,
@@ -94,7 +94,7 @@ import { SessionController } from './transparence.controller';
     HydratedNominationFilesFinder,
     InternalFindDocsNominationFilesQuery,
     InternalListMagistratNominationFilesQuery,
-    ListMemberSessionsQuery,
+    ListMembreSessionsQuery,
     ListCurrentlyAffectedReportersQuery,
     ListNominationFileAttachmentsQuery,
     ListMissingEvaluationsAsExcelQuery,
@@ -106,7 +106,7 @@ import { SessionController } from './transparence.controller';
     ListNominationSessionsQuery,
     LolfiNominationSessionFinder,
     LolfiTransparenceFilesFinder,
-    MagistratExcludedMembersFinder,
+    MagistratExcludedMembresFinder,
     NominationFileCommentChangesFinder,
     NominationFileJuridictionsFinder,
     ListArchivedNominationSessionsQuery,

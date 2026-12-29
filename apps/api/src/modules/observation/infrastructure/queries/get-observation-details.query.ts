@@ -72,7 +72,7 @@ export class GetObservationDetailsQuery {
               marriedName: true,
             },
           },
-          memberComments: {
+          membreComments: {
             select: {
               comment: true,
               screenshots: {
@@ -153,7 +153,7 @@ export class GetObservationDetailsQuery {
         followUpComment: observation.followUpComment,
         id: observation.id,
         isArchived: session.isArchived,
-        memberComment: await this.memberCommentOf(observation.memberComments, {
+        membreComment: await this.membreCommentOf(observation.membreComments, {
           impersonation: query.impersonation,
           reporterIds,
           userId: query.userId,
@@ -184,16 +184,16 @@ export class GetObservationDetailsQuery {
     });
   }
 
-  private async memberCommentOf(
+  private async membreCommentOf(
     comments: readonly { comment: string; screenshots: readonly { file: { id: string; name: string } }[] }[],
     reader: {
       impersonation: Impersonation | undefined;
       reporterIds: readonly string[];
       userId: string;
     },
-  ): Promise<z.infer<typeof MemberCommentSchema> | null> {
+  ): Promise<z.infer<typeof MembreCommentSchema> | null> {
     const [comment] = comments;
-    const visibility = Observation.memberCommentVisibility(reader, { exists: !!comment });
+    const visibility = Observation.membreCommentVisibility(reader, { exists: !!comment });
     if (visibility === 'PRIVATE') return { visibility };
     if (!visibility || !comment) return null;
 
@@ -233,7 +233,7 @@ const ObservationFileSchema = z.object({
   name: z.string(),
 });
 
-const MemberCommentSchema = z.discriminatedUnion('visibility', [
+const MembreCommentSchema = z.discriminatedUnion('visibility', [
   privateContentSchema,
   z.object({
     visibility: z.literal('VISIBLE'),
@@ -277,6 +277,6 @@ export class GetObservationDetailsResponseDto extends createZodDto(
     followUpComment: z.string().nullable(),
     files: z.array(ObservationAttachmentSchema),
     relatedPropositions: z.array(RelatedPropositionSchema),
-    memberComment: MemberCommentSchema.nullable(),
+    membreComment: MembreCommentSchema.nullable(),
   }),
 ) {}

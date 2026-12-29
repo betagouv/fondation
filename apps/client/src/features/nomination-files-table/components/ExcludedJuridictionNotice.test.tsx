@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
-import type { ExcludedJuridictionConflict } from '../context/member-excluded-juridictions';
+import type { ExcludedJuridictionConflict } from '../context/membre-excluded-juridictions';
 
 import { ExcludedJuridictionNotice } from './ExcludedJuridictionNotice';
 
@@ -10,8 +10,8 @@ const LYON = "Cour d'appel de Lyon";
 const NANTES = "Cour d'appel de Nantes";
 const RENNES = "Cour d'appel de Rennes";
 
-function conflict(memberName: string, juridiction: string): ExcludedJuridictionConflict {
-  return { fileId: 'file', fileNumber: 12, juridiction, memberId: memberName, memberName };
+function conflict(membreName: string, juridiction: string): ExcludedJuridictionConflict {
+  return { fileId: 'file', fileNumber: 12, juridiction, membreId: membreName, membreName };
 }
 
 function renderNotice(conflicts: ExcludedJuridictionConflict[]) {

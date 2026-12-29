@@ -34,7 +34,7 @@ function OfficialReportPreviewPageStory(props: {
   const blocks = officialReportBlocks({ outdated: props.outdated, rewritten: true });
   const metadata: DetailedOfficialReportMetadataDto = {
     ...lifecycle,
-    absentMembers: [],
+    absentMembres: [],
     // the API only tells what the validated version did not follow
     changedSinceValidation:
       props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'REPORTERS'] : [],
@@ -46,7 +46,7 @@ function OfficialReportPreviewPageStory(props: {
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.kind === 'file' && block.outdated).length,
     presidentDeSeanceId: null,
-    recordedMembers: [],
+    recordedMembres: [],
     secretaireDeSeanceId: null,
     session: { id: STORY_SESSION_ID },
     sessionMeetingDate: { day: 3, month: 3, year: 2026 },

@@ -1,15 +1,15 @@
 import { GenderEnum } from '../../../../shared/gender.enum';
 
-import { buildMemberName, buildPosition, buildMembreDeporteName } from './magistrat.helper';
+import { buildMembreName, buildPosition, buildMembreDeporteName } from './magistrat.helper';
 
 describe('magistrat helpers', () => {
-  describe('buildMemberName', () => {
+  describe('buildMembreName', () => {
     it.each`
       magistrat                                                                    | expected
       ${{ firstName: 'JEAN-CHARLES', gender: GenderEnum.MALE, lastName: 'HENRI' }} | ${'M.\u00A0Jean-Charles\u00A0HENRI'}
       ${{ firstName: 'MARIE', gender: GenderEnum.FEMALE, lastName: 'SKŁODOWSKA' }} | ${'Mme\u00A0Marie\u00A0SKŁODOWSKA'}
     `(`should render as $expected`, ({ magistrat, expected }) => {
-      expect(buildMemberName(magistrat)).toBe(expected);
+      expect(buildMembreName(magistrat)).toBe(expected);
     });
   });
 
@@ -21,10 +21,10 @@ describe('magistrat helpers', () => {
       ${null}              | ${'M. Paul FORGET'}
       ${'  '}              | ${'M. Paul FORGET'}
     `(
-      `should name a member whose titre de déport is "$titreDeDeport" as $expected`,
+      `should name a membre whose titre de déport is "$titreDeDeport" as $expected`,
       ({ titreDeDeport, expected }) => {
-        const member = { firstName: 'PAUL', gender: GenderEnum.MALE, lastName: 'Forget', titreDeDeport };
-        expect(buildMembreDeporteName(member)).toBe(expected);
+        const membre = { firstName: 'PAUL', gender: GenderEnum.MALE, lastName: 'Forget', titreDeDeport };
+        expect(buildMembreDeporteName(membre)).toBe(expected);
       },
     );
   });

@@ -1,29 +1,29 @@
 import { test } from '../fixtures.ts';
 import type { AnswerSurveyDto } from '../generated/api/types.ts';
 
-const MEMBER_ANSWERS = {
+const MEMBRE_ANSWERS = {
   comment: 'La recherche des dossiers',
   easeRating: 4,
-  member: { debateContribution: 'FROM_1_TO_5', manualWorkShare: 'FROM_10_TO_25', reviewThoroughness: 'YES' },
+  membre: { debateContribution: 'FROM_1_TO_5', manualWorkShare: 'FROM_10_TO_25', reviewThoroughness: 'YES' },
   satisfactionRating: 8,
   secretariat: null,
 } satisfies AnswerSurveyDto;
 
 test.describe('Survey E2E', () => {
-  test('a member answers the survey, then answers it again', async ({ member, expect }) => {
-    const found = await member.surveys.findSurvey();
-    expect(found.data?.survey).toEqual({ last: null, questionnaire: 'MEMBER', status: 'NOT_ANSWERED' });
+  test('a membre answers the survey, then answers it again', async ({ membre, expect }) => {
+    const found = await membre.surveys.findSurvey();
+    expect(found.data?.survey).toEqual({ last: null, questionnaire: 'MEMBRE', status: 'NOT_ANSWERED' });
 
-    const answered = await member.surveys.answerSurvey({ body: MEMBER_ANSWERS });
+    const answered = await membre.surveys.answerSurvey({ body: MEMBRE_ANSWERS });
     expect(answered.response?.status).toBe(204);
 
-    const answeredAgain = await member.surveys.answerSurvey({ body: MEMBER_ANSWERS });
+    const answeredAgain = await membre.surveys.answerSurvey({ body: MEMBRE_ANSWERS });
     expect(answeredAgain.response?.status).toBe(204);
 
-    const foundAgain = await member.surveys.findSurvey();
+    const foundAgain = await membre.surveys.findSurvey();
     expect(foundAgain.data?.survey).toEqual({
       last: { answeredOn: expect.any(Object) },
-      questionnaire: 'MEMBER',
+      questionnaire: 'MEMBRE',
       status: 'ANSWERED',
     });
   });
@@ -36,7 +36,7 @@ test.describe('Survey E2E', () => {
       body: {
         comment: null,
         easeRating: 3,
-        member: null,
+        membre: null,
         satisfactionRating: 6,
         secretariat: {
           manualWorkShare: 'FROM_25_TO_40',
@@ -52,7 +52,7 @@ test.describe('Survey E2E', () => {
     const found = await admin.surveys.findSurvey();
     expect(found.data?.survey).toEqual({ last: null, questionnaire: 'SECRETARIAT', status: 'TEST' });
 
-    const answered = await admin.surveys.answerSurvey({ body: MEMBER_ANSWERS });
+    const answered = await admin.surveys.answerSurvey({ body: MEMBRE_ANSWERS });
     expect(answered.response?.status).toBe(204);
   });
 });

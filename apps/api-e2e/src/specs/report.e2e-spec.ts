@@ -22,53 +22,53 @@ test.describe('Report E2E', () => {
   let reportId: string;
   let sessionId: string;
 
-  test.beforeEach(async ({ sessions, member }) => {
-    // the member is affected so that a report is created for them
+  test.beforeEach(async ({ sessions, membre }) => {
+    // the membre is affected so that a report is created for them
     const session = await sessions.createOne(
       { candidates: [CANDIDATE], createdAt: '22/04/2026', name: 'Transparence rapport' },
-      { reporters: [member['@user']!] },
+      { reporters: [membre['@user']!] },
     );
 
     nominationFileId = session.files[0]!.id;
     sessionId = session.id;
 
-    const reportsRes = await member.members.listMemberSessionReports({
-      path: { sessionId, userId: member['@user']!.id },
+    const reportsRes = await membre.membres.listMembreSessionReports({
+      path: { sessionId, userId: membre['@user']!.id },
       throwOnError: true,
     });
 
     reportId = reportsRes.data.items[0]!.report.id;
   });
 
-  test('should find my report for a nomination file', async ({ logIn, member, expect }) => {
-    const memberRes = await member.members.searchNominationFileMembersReport({
-      path: { nominationFileId, sessionId, userId: member['@user']!.id },
+  test('should find my report for a nomination file', async ({ logIn, membre, expect }) => {
+    const membreRes = await membre.membres.searchNominationFileMembresReport({
+      path: { nominationFileId, sessionId, userId: membre['@user']!.id },
     });
-    expect(memberRes.response?.status).toBe(200);
-    expect(memberRes.data?.report).toEqual({ id: reportId, state: 'NEW' });
+    expect(membreRes.response?.status).toBe(200);
+    expect(membreRes.data?.report).toEqual({ id: reportId, state: 'NEW' });
 
-    const memberWithoutReport = await logIn('MEMBRE_COMMUN');
-    const withoutReportRes = await memberWithoutReport.members.searchNominationFileMembersReport({
-      path: { nominationFileId, sessionId, userId: memberWithoutReport['@user']!.id },
+    const membreWithoutReport = await logIn('MEMBRE_COMMUN');
+    const withoutReportRes = await membreWithoutReport.membres.searchNominationFileMembresReport({
+      path: { nominationFileId, sessionId, userId: membreWithoutReport['@user']!.id },
     });
     expect(withoutReportRes.response?.status).toBe(200);
     expect(withoutReportRes.data?.report).toBeNull();
 
-    const otherMemberRes = await member.members.searchNominationFileMembersReport({
-      path: { nominationFileId, sessionId, userId: memberWithoutReport['@user']!.id },
+    const otherMembreRes = await membre.membres.searchNominationFileMembresReport({
+      path: { nominationFileId, sessionId, userId: membreWithoutReport['@user']!.id },
     });
-    expect(otherMemberRes.response?.status).toBe(403);
+    expect(otherMembreRes.response?.status).toBe(403);
   });
 
-  test('should list my session reports with their state', async ({ logIn, agent, member, expect }) => {
+  test('should list my session reports with their state', async ({ logIn, agent, membre, expect }) => {
     const filesRes = await agent.sessions.listNominationFiles({ path: { sessionId } });
     const file = filesRes.data!.items[0]!;
 
-    const memberRes = await member.members.listMemberSessionReports({
-      path: { sessionId, userId: member['@user']!.id },
+    const membreRes = await membre.membres.listMembreSessionReports({
+      path: { sessionId, userId: membre['@user']!.id },
     });
-    expect(memberRes.response?.status).toBe(200);
-    expect(memberRes.data?.items).toEqual([
+    expect(membreRes.response?.status).toBe(200);
+    expect(membreRes.data?.items).toEqual([
       {
         name: file.content.nomMagistrat,
         nominationFileId,
@@ -77,15 +77,15 @@ test.describe('Report E2E', () => {
       },
     ]);
 
-    const memberWithoutReport = await logIn('MEMBRE_COMMUN');
-    const withoutReportRes = await memberWithoutReport.members.listMemberSessionReports({
-      path: { sessionId, userId: memberWithoutReport['@user']!.id },
+    const membreWithoutReport = await logIn('MEMBRE_COMMUN');
+    const withoutReportRes = await membreWithoutReport.membres.listMembreSessionReports({
+      path: { sessionId, userId: membreWithoutReport['@user']!.id },
     });
     expect(withoutReportRes.response?.status).toBe(200);
     expect(withoutReportRes.data?.items).toEqual([]);
   });
 
-  test('should list my session reports ordered by file number', async ({ sessions, agent, member, expect }) => {
+  test('should list my session reports ordered by file number', async ({ sessions, agent, membre, expect }) => {
     // file numbers restart at 1 in each formation, so both candidates must stay in the same one
     const parquetCandidate = (firstName: string, lastName: string) => ({
       firstName,
@@ -118,7 +118,7 @@ test.describe('Report E2E', () => {
         items: filesInReverseOrder.map((file) => ({
           nominationFileId: file.id,
           priorities: [],
-          reporterIds: [member['@user']!.id],
+          reporterIds: [membre['@user']!.id],
         })),
       },
       path: { sessionId: session.id },
@@ -130,60 +130,60 @@ test.describe('Report E2E', () => {
     });
     expect(publishRes.response?.status).toBe(204);
 
-    const reportsRes = await member.members.listMemberSessionReports({
-      path: { sessionId: session.id, userId: member['@user']!.id },
+    const reportsRes = await membre.membres.listMembreSessionReports({
+      path: { sessionId: session.id, userId: membre['@user']!.id },
     });
     expect(reportsRes.data!.items.map(({ name, number }) => ({ name, number }))).toEqual(
       filesByNumber.map(({ content }) => ({ name: content.nomMagistrat, number: content.numeroDeDossier })),
     );
   });
 
-  test('should not list session reports of an unknown session', async ({ member, expect }) => {
-    const unknownSessionRes = await member.members.listMemberSessionReports({
-      path: { sessionId: crypto.randomUUID(), userId: member['@user']!.id },
+  test('should not list session reports of an unknown session', async ({ membre, expect }) => {
+    const unknownSessionRes = await membre.membres.listMembreSessionReports({
+      path: { sessionId: crypto.randomUUID(), userId: membre['@user']!.id },
     });
     expect(unknownSessionRes.response?.status).toBe(404);
   });
 
-  test('should set aside the screenshots a report comment no longer embeds', async ({ expect, member }) => {
-    const attached = await member.reports.attachScreenshots({
+  test('should set aside the screenshots a report comment no longer embeds', async ({ expect, membre }) => {
+    const attached = await membre.reports.attachScreenshots({
       body: { files: [makeFile({ name: 'a.png', type: 'image/png' }), makeFile({ name: 'b.png', type: 'image/png' })] },
       path: { reportId },
       throwOnError: true,
     });
     const [kept, removed] = attached.data.items;
 
-    await member.reports.updateReport({
+    await membre.reports.updateReport({
       body: { comment: `<p>Avis</p><img data-file-id="${kept!.id}" src="${kept!.url}">` },
       path: { reportId },
       throwOnError: true,
     });
 
-    const { data } = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
+    const { data } = await membre.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(data.screenshots.map(({ id }) => id)).toEqual([kept!.id]);
 
-    await member.reports.updateReport({
+    await membre.reports.updateReport({
       body: {
         comment: `<p>Avis</p><img data-file-id="${kept!.id}" src="${kept!.url}"><img data-file-id="${removed!.id}" src="${removed!.url}">`,
       },
       path: { reportId },
       throwOnError: true,
     });
-    const reread = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
+    const reread = await membre.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(reread.data.screenshots.map(({ id }) => id).sort()).toEqual([kept!.id, removed!.id].sort());
   });
 
-  test('should attach files to a report', async ({ member, expect }) => {
+  test('should attach files to a report', async ({ membre, expect }) => {
     const file = makeFile({ name: `image_${crypto.randomUUID()}.png`, type: 'image/png' });
 
-    const attachmentRes = await member.reports.attachFiles({
+    const attachmentRes = await membre.reports.attachFiles({
       body: { files: [file] },
       path: { reportId },
       query: { usage: 'ATTACHMENT' },
     });
     expect(attachmentRes.response?.status).toBe(204);
 
-    const responseBody = await member.reports.detailReport({ path: { reportId } });
+    const responseBody = await membre.reports.detailReport({ path: { reportId } });
     expect(responseBody.response?.status).toBe(200);
     expect(responseBody.data?.attachments.map(({ name }) => name)).toContain(file.name);
   });
@@ -191,18 +191,18 @@ test.describe('Report E2E', () => {
   test('should let the admin impersonating a reporter read their report without changing it nor opening its attachments', async ({
     expect,
     impersonate,
-    member,
+    membre,
   }) => {
     const name = `evaluation_${crypto.randomUUID()}.png`;
-    await member.reports.attachFiles({
+    await membre.reports.attachFiles({
       body: { files: [makeFile({ name, type: 'image/png' })] },
       path: { reportId },
       query: { usage: 'ATTACHMENT' },
       throwOnError: true,
     });
-    await member.reports.updateReport({ body: { comment: '<p>Avis</p>' }, path: { reportId }, throwOnError: true });
+    await membre.reports.updateReport({ body: { comment: '<p>Avis</p>' }, path: { reportId }, throwOnError: true });
 
-    const impersonator = await impersonate(member['@user']!);
+    const impersonator = await impersonate(membre['@user']!);
 
     const read = await impersonator.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(read.data).toMatchObject({
@@ -218,50 +218,50 @@ test.describe('Report E2E', () => {
     expect(updated.response?.status).toBe(403);
   });
 
-  test('should detach one of two attachments of the same name, the other still opening', async ({ member, expect }) => {
+  test('should detach one of two attachments of the same name, the other still opening', async ({ membre, expect }) => {
     const name = `evaluation_${crypto.randomUUID()}.png`;
-    await member.reports.attachFiles({
+    await membre.reports.attachFiles({
       body: { files: [makeFile({ name, type: 'image/png' }), makeFile({ name, type: 'image/png' })] },
       path: { reportId },
       query: { usage: 'ATTACHMENT' },
       throwOnError: true,
     });
-    const before = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
+    const before = await membre.reports.detailReport({ path: { reportId }, throwOnError: true });
     const [detached, kept] = before.data.attachments;
 
-    await member.reports.detachAttachment({ path: { fileId: detached!.id, reportId }, throwOnError: true });
+    await membre.reports.detachAttachment({ path: { fileId: detached!.id, reportId }, throwOnError: true });
 
-    const after = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
+    const after = await membre.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(after.data.attachments.map(({ id }) => id)).toEqual([kept!.id]);
-    const opened = await member.reports.getAttachmentUrl({
+    const opened = await membre.reports.getAttachmentUrl({
       path: { fileId: kept!.id, reportId },
       throwOnError: true,
     });
     expect(opened.data.id).toBe(kept!.id);
   });
 
-  test('should leave a pasted screenshot in place when detaching it as an attachment', async ({ member, expect }) => {
-    const attached = await member.reports.attachScreenshots({
+  test('should leave a pasted screenshot in place when detaching it as an attachment', async ({ membre, expect }) => {
+    const attached = await membre.reports.attachScreenshots({
       body: { files: [makeFile({ name: 'evaluation.png', type: 'image/png' })] },
       path: { reportId },
       throwOnError: true,
     });
     const [screenshot] = attached.data.items;
-    await member.reports.updateReport({
+    await membre.reports.updateReport({
       body: { comment: `<p>Avis</p><img data-file-id="${screenshot!.id}" src="${screenshot!.url}">` },
       path: { reportId },
       throwOnError: true,
     });
 
-    await member.reports.detachAttachment({ path: { fileId: screenshot!.id, reportId }, throwOnError: true });
+    await membre.reports.detachAttachment({ path: { fileId: screenshot!.id, reportId }, throwOnError: true });
 
-    const { data } = await member.reports.detailReport({ path: { reportId }, throwOnError: true });
+    const { data } = await membre.reports.detailReport({ path: { reportId }, throwOnError: true });
     expect(data.screenshots.map(({ id }) => id)).toEqual([screenshot!.id]);
   });
 
   // an id that is not a uuid used to reach the database, which failed with a 500
-  test('should refuse a report id that is not a uuid', async ({ member, expect }) => {
-    const { response } = await member.reports.updateReport({
+  test('should refuse a report id that is not a uuid', async ({ membre, expect }) => {
+    const { response } = await membre.reports.updateReport({
       body: { comment: '<p>Avis</p>' },
       path: { reportId: 'not-a-uuid' },
     });

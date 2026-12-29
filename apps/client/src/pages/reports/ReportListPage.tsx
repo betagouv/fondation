@@ -1,15 +1,15 @@
 import { useOutletContext } from 'react-router';
 
-import { MemberSessionFilesTable } from '@/features/nomination-files-table/components/MemberSessionFilesTable';
+import { MembreSessionFilesTable } from '@/features/nomination-files-table/components/MembreSessionFilesTable';
 import { ReportListViewToggle } from '@/features/reports/components/ReportListViewToggle';
 
-import type { MemberSessionOutletContext } from './member-session-outlet-context.type';
+import type { MembreSessionOutletContext } from './membre-session-outlet-context.type';
 
 export function ReportListPage() {
-  const { filtersSlot, session, toolbarSlot } = useOutletContext<MemberSessionOutletContext>();
+  const { filtersSlot, session, toolbarSlot } = useOutletContext<MembreSessionOutletContext>();
 
   return (
-    <MemberSessionFilesTable
+    <MembreSessionFilesTable
       filtersEnd={<ReportListViewToggle />}
       filtersSlot={filtersSlot}
       formation={session.formation}

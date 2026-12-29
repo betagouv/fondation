@@ -14,26 +14,26 @@ type Complement<T, U> = RemoveEmpty<
 >;
 
 export type TestSteps = typeof api & { ['@client']: Client; ['@user']: { id: string } | undefined };
-export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | 'files' | '@client' | '@user'> & {
+export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'reports' | 'files' | '@client' | '@user'> & {
   auth: Pick<(typeof api)['auth'], 'introspectSession' | 'logout'>;
   feedbacks: Pick<TestSteps['feedbacks'], 'sendFeedback'>;
   help: Pick<TestSteps['help'], 'detailHelpPage' | 'detailReaderHelpPage'>;
-  members: Pick<
-    TestSteps['members'],
-    | 'listMemberSessionReports'
-    | 'listMemberSessions'
-    | 'searchNominationFileMembersReport'
-    | 'writeNominationFileMemberMemo'
+  membres: Pick<
+    TestSteps['membres'],
+    | 'listMembreSessionReports'
+    | 'listMembreSessions'
+    | 'searchNominationFileMembresReport'
+    | 'writeNominationFileMembreMemo'
   >;
   // every reader reads the news of its space
   news: TestSteps['news'];
   observations: Pick<
     TestSteps['observations'],
-    | 'attachMemberCommentScreenshots'
+    | 'attachMembreCommentScreenshots'
     | 'getObservationDetails'
     | 'getObservationFileUrl'
     | 'listObservations'
-    | 'writeMemberComment'
+    | 'writeMembreComment'
   >;
   summaries: Pick<TestSteps['summaries'], 'detailSummary' | 'generateAttachmentPublicUrl'>;
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
@@ -50,16 +50,16 @@ export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | '
   >;
 };
 
-export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
-  members: Omit<
-    (typeof api)['members'],
-    'listMemberSessionReports' | 'listMemberSessions' | 'writeNominationFileMemberMemo'
+export type TestStepsAdmin = Omit<TestSteps, 'membres'> & {
+  membres: Omit<
+    (typeof api)['membres'],
+    'listMembreSessionReports' | 'listMembreSessions' | 'writeNominationFileMembreMemo'
   >;
 };
 
 // an intersection merges the keys of a namespace: one narrowed below must first leave the complement
 export type TestStepsAgent = Omit<
-  Complement<TestSteps, TestStepsMember>,
+  Complement<TestSteps, TestStepsMembre>,
   'actionLogs' | 'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'magistrats' | 'surveys'
 > & {
   archivedSessions: TestSteps['archivedSessions'];
@@ -67,10 +67,10 @@ export type TestStepsAgent = Omit<
     (typeof api)['auth'],
     'callback' | 'impersonate' | 'listOpenIdProviders' | 'login' | 'prepareOpenIdRequest'
   >;
-  feedbacks: TestStepsMember['feedbacks'];
+  feedbacks: TestStepsMembre['feedbacks'];
   // the secretariat also opens the attachments it serves
   files: TestSteps['files'];
-  help: TestStepsMember['help'];
+  help: TestStepsMembre['help'];
   magistrats: Omit<
     TestSteps['magistrats'],
     | 'attachUnrecognisedMagistratEmail'
@@ -78,7 +78,7 @@ export type TestStepsAgent = Omit<
     | 'dismissUnrecognisedMagistratEmail'
     | 'listUnrecognisedMagistratEmails'
   >;
-  news: TestStepsMember['news'];
+  news: TestStepsMembre['news'];
   // the secretariat also reads the observations it receives
   observations: TestSteps['observations'];
   // the secretariat also reads the summaries it writes

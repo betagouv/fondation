@@ -5,7 +5,7 @@ import { areReportersMissing, isAuditionMissing } from '@/utils/audition-expecta
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 type AuditionExpectation = {
-  /** the members hear about an audition to schedule, the secretariat is asked to schedule it */
+  /** the membres hear about an audition to schedule, the secretariat is asked to schedule it */
   auditionAnnounced: boolean;
   auditionMissing: boolean;
   labels: string[];

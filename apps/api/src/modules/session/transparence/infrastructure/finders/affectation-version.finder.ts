@@ -10,7 +10,7 @@ import { prismaStatutAffectationEnumToStatutAffectationEnum } from '../../../../
 import type { PublicationStatus } from '../../../../shared/publication-status.enum';
 import type { StatutAffectationEnum } from '../../../../shared/statut-affectation.enum';
 import { PublishableAffectations } from '../../domain/affectations-publication';
-import type { FileReporters } from '../../domain/member-deport';
+import type { FileReporters } from '../../domain/membre-deport';
 import { publicationStatusOf } from '../../domain/publication';
 
 @Injectable()

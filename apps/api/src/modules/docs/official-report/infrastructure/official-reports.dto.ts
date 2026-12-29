@@ -17,7 +17,7 @@ const updateOfficialReportDtoSchema = z.object({
   justiceDepartmentContactId: z.string(),
   presidentDeSeanceId: z.uuid(),
   secretaireDeSeanceId: z.uuid(),
-  absentMemberIds: z.array(z.uuid()),
+  absentMembreIds: z.array(z.uuid()),
 });
 
 const createOfficialReportDtoSchema = updateOfficialReportDtoSchema.extend({ ordreDuJourId: z.uuid() });

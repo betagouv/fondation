@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
-import type { CurrentNames } from '../../shared/domain/named-member';
+import type { CurrentNames } from '../../shared/domain/named-membre';
 
 import {
   OfficialReport,
@@ -22,8 +22,8 @@ import {
   OfficialReportValidated,
   OfficialReportWithoutValidatedVersion,
 } from './official-report';
-import { OfficialReportMember } from './official-report-member';
-import { OfficialReportMembersList } from './official-report-member-list';
+import { OfficialReportMembre } from './official-report-membre';
+import { OfficialReportMembresList } from './official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from './official-report-president-de-seance';
 import * as helpers from './official-report-test-utils';
 import type { UpdateOfficialReportCommand } from './official-report-types';
@@ -73,7 +73,7 @@ function sameMetadataOf(report: OfficialReport): UpdateOfficialReportCommand['of
     ],
     hasRenunciation: meta.hasRenunciation,
     justiceDepartmentContactId: meta.justiceDepartmentContactId,
-    members: meta.members,
+    membres: meta.membres,
     ordreDuJour: meta.ordreDuJour,
     presidentDeSeance: meta.presidentDeSeance,
     secretaireDeSeance: meta.secretaireDeSeance,
@@ -209,7 +209,7 @@ describe('OfficialReport', () => {
       });
     const withDeport = (state: { actorId?: string | null; isValidated?: boolean } = {}) =>
       withFile(state, {
-        membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
+        membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }],
         note: { html: null, outdatedBy: null, status: 'GENERATED' },
       });
 
@@ -285,37 +285,37 @@ describe('OfficialReport', () => {
       expect(report.messages).toEqual([new OfficialReportUpdateSkipped(report.id, 'DEPORT')]);
     });
 
-    describe('when a member is renamed', () => {
+    describe('when a membre is renamed', () => {
       const renamed = (report: OfficialReport) =>
         report.invalidate({
           id: report.id,
           payload: {
             files: [
               {
-                membresDeportes: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
+                membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
                 nominationFileId: 'file-1',
                 reporters: [helpers.JOHN_DOE],
               },
             ],
             change: 'NAME',
-            userId: 'member-forget',
+            userId: 'membre-forget',
           },
-          type: 'MemberRenamed',
+          type: 'MembreRenamed',
         });
       const accountRenamed = (
         report: OfficialReport,
         userId: string,
         change: 'NAME' | 'TITRE_DE_DEPORT' = 'NAME',
       ) =>
-        report.invalidate({ id: report.id, payload: { change, files: [], userId }, type: 'MemberRenamed' });
+        report.invalidate({ id: report.id, payload: { change, files: [], userId }, type: 'MembreRenamed' });
       const chairedBy = (id: string) => ({
         presidentDeSeance: OfficialReportPresidentDeSeance.from(helpers.makePresidentDeSeance({ id })),
       });
 
-      it('should print a draft again under the new name of a member present', () => {
+      it('should print a draft again under the new name of a membre present', () => {
         const report = makeReport({ actorId: null });
 
-        accountRenamed(report, 'member-1');
+        accountRenamed(report, 'membre-1');
 
         expect(report.messages).toEqual([
           new OfficialReportDraftUpdatedBySystem(report.id, 'DESIGNATION'),
@@ -334,26 +334,26 @@ describe('OfficialReport', () => {
         ]);
       });
 
-      it('should leave a draft as it is when a member present only gets another titre de déport', () => {
+      it('should leave a draft as it is when a membre present only gets another titre de déport', () => {
         const report = makeReport({ actorId: null });
 
-        accountRenamed(report, 'member-1', 'TITRE_DE_DEPORT');
+        accountRenamed(report, 'membre-1', 'TITRE_DE_DEPORT');
 
         expect(report.messages).toEqual([]);
       });
 
-      it('should leave a draft as it is when the member renamed was absent', () => {
+      it('should leave a draft as it is when the membre renamed was absent', () => {
         const report = makeReport({
           actorId: null,
           snapshot: {
-            members: OfficialReportMembersList.from([
-              OfficialReportMember.from(helpers.makeMember({ id: 'member-absent', isAbsent: true })),
-              OfficialReportMember.from(helpers.makeMember({ id: 'member-present' })),
+            membres: OfficialReportMembresList.from([
+              OfficialReportMembre.from(helpers.makeMembre({ id: 'membre-absent', isAbsent: true })),
+              OfficialReportMembre.from(helpers.makeMembre({ id: 'membre-present' })),
             ]),
           },
         });
 
-        accountRenamed(report, 'member-absent');
+        accountRenamed(report, 'membre-absent');
 
         expect(report.messages).toEqual([]);
       });
@@ -389,7 +389,7 @@ describe('OfficialReport', () => {
         const report = withFile(
           { actorId: null },
           {
-            membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
+            membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }],
             note: { html: null, outdatedBy: null, status: 'REMOVED' },
           },
         );
@@ -408,22 +408,22 @@ describe('OfficialReport', () => {
 
       it('should only rename in a draft, leaving who reports or is déporté to the update that tells it', () => {
         const report = withDeport({ actorId: null });
-        const other = { id: 'member-other', name: 'Mme Anne AUTRE' };
+        const other = { id: 'membre-other', name: 'Mme Anne AUTRE' };
 
         report.invalidate({
           id: report.id,
           payload: {
             files: [
               {
-                membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }, other],
+                membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }, other],
                 nominationFileId: 'file-1',
                 reporters: [other],
               },
             ],
             change: 'NAME',
-            userId: 'member-forget',
+            userId: 'membre-forget',
           },
-          type: 'MemberRenamed',
+          type: 'MembreRenamed',
         });
 
         expect(report.messages).toEqual([]);
@@ -437,17 +437,17 @@ describe('OfficialReport', () => {
         expect(report.messages).toEqual([]);
       });
 
-      it('should name the members as they are today in a draft someone opens, flagging a note written by hand', () => {
+      it('should name the membres as they are today in a draft someone opens, flagging a note written by hand', () => {
         const report = withFile(
           {
             currentNames: {
-              membresDeportes: new Map([['member-forget', 'M. le Bâtonnier FORGET']]),
+              membresDeportes: new Map([['membre-forget', 'M. le Bâtonnier FORGET']]),
               reporters: new Map(),
             },
             isValidated: true,
           },
           {
-            membresDeportes: [{ id: 'member-forget', name: 'M. Paul FORGET' }],
+            membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }],
             note: { html: '<p>M. Paul FORGET se déporte</p>', outdatedBy: null, status: 'EDITED' },
           },
         );
@@ -462,7 +462,7 @@ describe('OfficialReport', () => {
               files: [
                 expect.objectContaining({
                   action: 'updateDeports',
-                  membresDeportes: [{ id: 'member-forget', name: 'M. le Bâtonnier FORGET' }],
+                  membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
                   note: 'outdate',
                   outdatedBy: 'DESIGNATION',
                 }),
@@ -750,14 +750,14 @@ describe('OfficialReport', () => {
       expect(report.messages).toEqual([]);
     });
 
-    it('should keep a recorded member who is no longer offered, with the recorded absence', () => {
+    it('should keep a recorded membre who is no longer offered, with the recorded absence', () => {
       const report = makeReport();
       const metadata = sameMetadataOf(report);
-      const offered = metadata.members.toSortedArray().filter(({ id }) => id !== 'member-2');
+      const offered = metadata.membres.toSortedArray().filter(({ id }) => id !== 'membre-2');
 
       report.update({
         authorId: AUTHOR,
-        officialReport: { ...metadata, members: OfficialReportMembersList.from(offered) },
+        officialReport: { ...metadata, membres: OfficialReportMembresList.from(offered) },
       });
 
       expect(report.messages).toEqual([]);

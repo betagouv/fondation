@@ -138,7 +138,7 @@ function SessionAuditionsContent(props: {
         size: 170,
       }),
     ];
-    // the members never reach the magistrats: their contact stays with the secretariat
+    // the membres never reach the magistrats: their contact stays with the secretariat
     if (props.context === 'membre') return columns;
 
     return [

@@ -55,6 +55,6 @@ const identifiedMagistratSchema = z
   ])
   .meta({ id: 'IdentifiedMagistratDto' });
 
-// A union has no members known statically: TypeScript refuses it as a base class (TS2509)
+// A union has no membres known statically: TypeScript refuses it as a base class (TS2509)
 export type IdentifiedMagistratDto = z.infer<typeof identifiedMagistratSchema>;
 export const IdentifiedMagistratDto = createZodDto(identifiedMagistratSchema);

@@ -14,7 +14,7 @@ export class AutoAffectationNominationFile {
     readonly targetedGrade: GradeEnum,
     readonly workload: AutoAffectationWorkload,
     readonly membreDeporteIds: ReadonlySet<string>,
-    readonly magistratExcludedMemberIds: ReadonlySet<string>,
+    readonly magistratExcludedMembreIds: ReadonlySet<string>,
   ) {}
 
   static from(props: {
@@ -24,7 +24,7 @@ export class AutoAffectationNominationFile {
     targetedJuridiction: string | null;
     targetedGrade: GradeEnum;
     membreDeporteIds?: ReadonlySet<string>;
-    magistratExcludedMemberIds?: ReadonlySet<string>;
+    magistratExcludedMembreIds?: ReadonlySet<string>;
     session: { formation: FormationEnum; date: DateOnly };
   }): AutoAffectationNominationFile {
     return new AutoAffectationNominationFile(
@@ -39,7 +39,7 @@ export class AutoAffectationNominationFile {
         grade: props.targetedGrade,
       }),
       props.membreDeporteIds ?? new Set(),
-      props.magistratExcludedMemberIds ?? new Set(),
+      props.magistratExcludedMembreIds ?? new Set(),
     );
   }
 

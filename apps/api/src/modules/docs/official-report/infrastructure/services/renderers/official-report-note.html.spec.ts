@@ -24,13 +24,13 @@ describe('deportMention', () => {
     );
   });
 
-  it('links two members with "et" and agrees the verb', () => {
+  it('links two membres with "et" and agrees the verb', () => {
     expect(deportMention([named('M. Paul FORGET'), named('Mme Anne DUPONT')])).toContain(
       "que M. Paul FORGET et Mme Anne DUPONT n'ont pas délibéré",
     );
   });
 
-  it('separates the members with commas until the last one', () => {
+  it('separates the membres with commas until the last one', () => {
     expect(
       deportMention([named('M. Paul FORGET'), named('Mme Anne DUPONT'), named('M. Jean MARTIN')]),
     ).toContain("que M. Paul FORGET, Mme Anne DUPONT et M. Jean MARTIN n'ont pas délibéré");

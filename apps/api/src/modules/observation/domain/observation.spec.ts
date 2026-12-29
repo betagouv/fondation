@@ -9,7 +9,7 @@ import {
   ObservationFileLinked,
   ObservationFilesAttached,
   ObservationFollowedUp,
-  ObservationMemberCommentWritten,
+  ObservationMembreCommentWritten,
   ObservationUpdated,
   UserNotAllowedToAttachScreenshotsError,
   UserNotAllowedToWriteCommentError,
@@ -282,7 +282,7 @@ describe('Observation', () => {
     expect(observation.messages).toEqual([]);
   });
 
-  describe('the comment of a member', () => {
+  describe('the comment of a membre', () => {
     const observation = () =>
       Observation.from({
         dateReception: new Date(2026, 4, 2),
@@ -297,7 +297,7 @@ describe('Observation', () => {
     it('lets a reporter of the nomination file comment', () => {
       const commented = observation();
 
-      commented.writeMemberComment({
+      commented.writeMembreComment({
         comment: 'À vérifier',
         impersonation: undefined,
         reporterIds: ['user-1'],
@@ -305,13 +305,13 @@ describe('Observation', () => {
       });
 
       expect(commented.messages).toEqual([
-        new ObservationMemberCommentWritten('obs-1', 'user-1', 'À vérifier'),
+        new ObservationMembreCommentWritten('obs-1', 'user-1', 'À vérifier'),
       ]);
     });
 
-    it('refuses the comment of a member who does not report on the nomination file', () => {
+    it('refuses the comment of a membre who does not report on the nomination file', () => {
       expect(() =>
-        observation().writeMemberComment({
+        observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation: undefined,
           reporterIds: ['user-2'],
@@ -322,7 +322,7 @@ describe('Observation', () => {
 
     it('refuses the comment written by the admin impersonating a reporter', () => {
       expect(() =>
-        observation().writeMemberComment({
+        observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation,
           reporterIds: ['user-1'],
@@ -331,9 +331,9 @@ describe('Observation', () => {
       ).toThrow(UserNotAllowedToWriteCommentError);
     });
 
-    it('refuses the screenshots of a member who does not report on the nomination file', () => {
+    it('refuses the screenshots of a membre who does not report on the nomination file', () => {
       expect(() =>
-        observation().attachMemberCommentScreenshots({
+        observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation: undefined,
           reporterIds: ['user-2'],
@@ -342,33 +342,33 @@ describe('Observation', () => {
       ).toThrow(UserNotAllowedToAttachScreenshotsError);
     });
 
-    it('shows a member the comment they wrote', () => {
+    it('shows a membre the comment they wrote', () => {
       const reader = { impersonation: undefined, reporterIds: ['user-1'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
     it('keeps the comment of a former reporter readable to them', () => {
       const reader = { impersonation: undefined, reporterIds: ['user-2'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
     it('keeps the comment of a reporter private from the admin impersonating them, written or not', () => {
       const reader = { impersonation, reporterIds: ['user-1'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: false })).toBe('PRIVATE');
+      expect(Observation.membreCommentVisibility(reader, { exists: false })).toBe('PRIVATE');
     });
 
     it('hides the comment of a former reporter from the admin impersonating them', () => {
       const reader = { impersonation, reporterIds: ['user-2'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBeNull();
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBeNull();
     });
 
     it('refuses the screenshots attached by the admin impersonating a reporter', () => {
       expect(() =>
-        observation().attachMemberCommentScreenshots({
+        observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation,
           reporterIds: ['user-1'],

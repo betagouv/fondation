@@ -10,7 +10,7 @@ import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
 import { Files } from '../../framework/files';
 import { Pagination } from '../../framework/pagination';
-import { MembersService } from '../../members';
+import { MembresService } from '../../membres';
 import { SimpleAuthService } from '../../simple-auth';
 import {
   OrdreDuJourFinder,
@@ -64,7 +64,7 @@ export class PresentationPlansService {
     private readonly auth: SimpleAuthService,
     private readonly db: Db,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
   ) {}
 
   findPresentationPlanOrdresDuJour(query: {
@@ -79,7 +79,7 @@ export class PresentationPlansService {
 
   @Transactional()
   async createPresentationPlan(command: {
-    absentMembers: readonly string[];
+    absentMembres: readonly string[];
     authorId: string;
     date: DateOnlyJson;
     hasRenunciation: boolean;
@@ -101,20 +101,20 @@ export class PresentationPlansService {
     });
 
     const { formation } = assertIsDefined(ordresDuJour[0]);
-    const members = await this.members.internalFindMembersByFormation({
+    const membres = await this.membres.internalFindMembresByFormation({
       formation,
     });
 
-    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
+    const [[presidentDeSeance], allMembres] = partition(membres, (m) => m.id === command.presidentDeSeanceId);
     if (!presidentDeSeance) {
       this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
-    const absentMembersSet = new Set(command.absentMembers);
-    const planMembers = allMembers.map((member) => ({
-      id: member.id,
-      isAbsent: absentMembersSet.has(member.id),
+    const absentMembresSet = new Set(command.absentMembres);
+    const planMembres = allMembres.map((membre) => ({
+      id: membre.id,
+      isAbsent: absentMembresSet.has(membre.id),
     }));
 
     const secretaireDeSeance = await this.auth.detailsUser({
@@ -127,7 +127,7 @@ export class PresentationPlansService {
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
-      members: planMembers,
+      membres: planMembres,
       ordresDuJour,
       presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread
@@ -142,7 +142,7 @@ export class PresentationPlansService {
 
   @Transactional()
   async updatePresentationPlan(command: {
-    absentMembers: readonly string[];
+    absentMembres: readonly string[];
     authorId: string;
     date: DateOnlyJson;
     hasRenunciation: boolean;
@@ -170,20 +170,20 @@ export class PresentationPlansService {
     });
 
     const { formation } = assertIsDefined(ordresDuJour[0]);
-    const members = await this.members.internalFindMembersByFormation({
+    const membres = await this.membres.internalFindMembresByFormation({
       formation,
-      includeIds: plan.recordedMemberIds,
+      includeIds: plan.recordedMembreIds,
     });
 
-    const [[presidentDeSeance], allMembers] = partition(members, (m) => m.id === command.presidentDeSeanceId);
+    const [[presidentDeSeance], allMembres] = partition(membres, (m) => m.id === command.presidentDeSeanceId);
 
     if (!presidentDeSeance) {
       this.logger.error(`unknown presidentDeSeance id ${command.presidentDeSeanceId}`);
       throw new NotFoundException();
     }
 
-    const absentMembersSet = new Set(command.absentMembers);
-    const planMembers = allMembers.map((m) => ({ id: m.id, isAbsent: absentMembersSet.has(m.id) }));
+    const absentMembresSet = new Set(command.absentMembres);
+    const planMembres = allMembres.map((m) => ({ id: m.id, isAbsent: absentMembresSet.has(m.id) }));
 
     const secretaireDeSeance = await this.auth.detailsUser({
       impersonationId: undefined,
@@ -195,7 +195,7 @@ export class PresentationPlansService {
       date: DateOnly.fromJson(command.date),
       hasRenunciation: command.hasRenunciation,
       justiceContactId: command.justiceContactId,
-      members: planMembers,
+      membres: planMembres,
       ordresDuJour,
       presidentDeSeance,
       // oxlint-disable-next-line typescript/no-misused-spread

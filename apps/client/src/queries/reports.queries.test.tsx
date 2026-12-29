@@ -4,25 +4,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as $api from '@api/sdk';
 
-import { memberKeys } from './members.queries';
+import { membreKeys } from './membres.queries';
 import { useUpdateReportMutation } from './reports.queries';
 
 describe('useUpdateReportMutation', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('reloads the counts of the member home once the state of a report changes', async () => {
+  it('reloads the counts of the membre home once the state of a report changes', async () => {
     vi.spyOn($api.reports, 'updateReport').mockResolvedValue(
       {} as Awaited<ReturnType<typeof $api.reports.updateReport>>,
     );
-    const listMemberSessions = vi.fn().mockResolvedValue(null);
+    const listMembreSessions = vi.fn().mockResolvedValue(null);
     const client = new QueryClient({
       defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
     });
     const { result } = renderHook(
       () => ({
         sessions: useQuery({
-          queryFn: listMemberSessions,
-          queryKey: memberKeys.listMemberGdsSessions({ userId: 'member' }),
+          queryFn: listMembreSessions,
+          queryKey: membreKeys.listMembreGdsSessions({ userId: 'membre' }),
         }),
         update: useUpdateReportMutation('report'),
       }),
@@ -32,7 +32,7 @@ describe('useUpdateReportMutation', () => {
 
     await act(() => result.current.update.mutateAsync({ status: 'IN_PROGRESS' }));
 
-    await waitFor(() => expect(listMemberSessions).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(listMembreSessions).toHaveBeenCalledTimes(2));
   });
 
   it('forgets the former saves of a report but the last text, however many were sent', async () => {

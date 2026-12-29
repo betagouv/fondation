@@ -64,9 +64,9 @@ const FORMATIONS = {
   SECRETARIAT_GENERAL: undefined,
 } satisfies Record<Role, ArchivedSession['formation'] | undefined>;
 
-// the API keeps a member of a single formation to that formation: the handler reads the role of the
+// the API keeps a membre of a single formation to that formation: the handler reads the role of the
 // story being rendered, as msw handlers are set once while the role changes with the controls
-let memberFormation: ArchivedSession['formation'] | undefined;
+let membreFormation: ArchivedSession['formation'] | undefined;
 
 const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ request }) => {
   const params = new URL(request.url).searchParams;
@@ -75,7 +75,7 @@ const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ reques
 
   const items = ARCHIVED_SESSIONS.filter(
     (session) =>
-      (!memberFormation || session.formation === memberFormation) &&
+      (!membreFormation || session.formation === membreFormation) &&
       (formations.length === 0 || formations.includes(session.formation)) &&
       (!search || session.name.toLowerCase().includes(search)),
   );
@@ -88,14 +88,14 @@ const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ reques
 });
 
 function ArchivedSessionsStory(props: { role: Role }) {
-  memberFormation = FORMATIONS[props.role];
+  membreFormation = FORMATIONS[props.role];
 
   return (
     <StoryQueryClient key={props.role}>
       <div className="fr-container fr-pt-8v fr-pb-16v">
         <ArchivedSessionsTable
           space={props.role === 'SECRETARIAT_GENERAL' ? 'SG' : 'TRANSPARENCES'}
-          withFormationFilter={!memberFormation}
+          withFormationFilter={!membreFormation}
         />
       </div>
     </StoryQueryClient>

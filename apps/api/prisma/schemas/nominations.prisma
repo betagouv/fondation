@@ -107,7 +107,7 @@ model DossierDeNomination {
   observations               Observation[]
   auditionVersions           NominationFileAuditionVersion[]
   publishedAuditions         PublishedNominationFileAudition[]
-  memberMemos                MemberMemo[]
+  membreMemos                MembreMemo[]
   membresDeportes            MembreDeporte[]
   membreDeporteChanges       MembreDeporteChange[]
   summary                    Summary?
@@ -290,7 +290,7 @@ model SessionAttachment {
   @@schema("nominations_context")
 }
 
-model MemberMemo {
+model MembreMemo {
   userId           String    @map("user_id") @db.Uuid
   nominationFileId String    @map("nomination_file_id") @db.Uuid
   memo             String
@@ -301,7 +301,7 @@ model MemberMemo {
   nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, nominationFileId], name: "primaryKey")
-  @@map("member_memo")
+  @@map("membre_memo")
   @@schema("nominations_context")
 }
 
@@ -450,7 +450,7 @@ model NominationFileAuditionVersion {
   @@schema("nominations_context")
 }
 
-// one row per publication of the auditions table to the members, never updated: the members only see
+// one row per publication of the auditions table to the membres, never updated: the membres only see
 // the auditions of the last one, the secretariat keeps working on the current state
 model AuditionPublication {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

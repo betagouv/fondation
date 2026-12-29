@@ -432,7 +432,7 @@ describe('OrdreDuJour', () => {
       ]);
     });
 
-    it('should outdate a block written by hand when another member reports', () => {
+    it('should outdate a block written by hand when another membre reports', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: true, isValidated: false });
 
       update(ordreDuJour, [MARTIN]);
@@ -524,7 +524,7 @@ describe('OrdreDuJour', () => {
       );
     });
 
-    it('should open a draft of a validated ordre du jour when another member reports', () => {
+    it('should open a draft of a validated ordre du jour when another membre reports', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: true });
 
       update(ordreDuJour, [MARTIN]);

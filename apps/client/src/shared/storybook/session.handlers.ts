@@ -7,14 +7,14 @@ import type {
   DocGenerationSessionReadinessDto,
   FoundOrdreDuJourNominationFiles,
   ListedCurrentlyAffectedReportersDto,
-  ListedMemberSessionReportsDto,
+  ListedMembreSessionReportsDto,
   NominationFilesStatusCountDto,
-  PaginatedMemberListItemDto,
+  PaginatedMembreListItemDto,
   PaginatedNominationFiles,
 } from '@api/types';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
-type ListedMember = PaginatedMemberListItemDto['items'][number];
+type ListedMembre = PaginatedMembreListItemDto['items'][number];
 
 type OrdreDuJourIneligibleFile = FoundOrdreDuJourNominationFiles['ineligible'][number];
 
@@ -22,8 +22,8 @@ export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
   files: readonly SessionNominationFile[];
   isOrdreDuJourEligibilityUnavailable?: boolean;
-  memberReports?: ListedMemberSessionReportsDto['items'];
-  members?: readonly ListedMember[];
+  membreReports?: ListedMembreSessionReportsDto['items'];
+  membres?: readonly ListedMembre[];
   ordreDuJourEligibleFileIds?: readonly string[];
   ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
 };
@@ -99,11 +99,11 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
   const datasetOf = (sessionId: string | readonly string[] | undefined): SessionDataset =>
     sessions[String(sessionId)] ?? { files: [] };
 
-  const allMembers = [
+  const allMembres = [
     ...new Map(
       Object.values(sessions)
-        .flatMap(({ members = [] }) => members)
-        .map((member) => [member.id, member]),
+        .flatMap(({ membres = [] }) => membres)
+        .map((membre) => [membre.id, membre]),
     ).values(),
   ];
 
@@ -166,7 +166,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       }),
     ),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/members', ({ params }) =>
+    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/membres', ({ params }) =>
       HttpResponse.json<ListedCurrentlyAffectedReportersDto>({
         items: [
           ...new Map(
@@ -179,10 +179,10 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
     ),
 
     http.get(
-      '*/api/members/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
+      '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
       ({ params }) =>
-        HttpResponse.json<ListedMemberSessionReportsDto>({
-          items: datasetOf(params.sessionId).memberReports ?? [],
+        HttpResponse.json<ListedMembreSessionReportsDto>({
+          items: datasetOf(params.sessionId).membreReports ?? [],
         }),
     ),
 
@@ -236,11 +236,11 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       }),
     ),
 
-    http.get('*/api/members/v1', () =>
-      HttpResponse.json<PaginatedMemberListItemDto>({
+    http.get('*/api/membres/v1', () =>
+      HttpResponse.json<PaginatedMembreListItemDto>({
         currentPageIndex: 1,
-        items: allMembers,
-        totalCount: allMembers.length,
+        items: allMembres,
+        totalCount: allMembres.length,
       }),
     ),
   ];

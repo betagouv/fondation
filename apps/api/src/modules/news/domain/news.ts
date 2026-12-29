@@ -50,7 +50,7 @@ export function newsFor(space: Space, news: ReadonlyMap<string, News>): Map<stri
 /**
  * the screenshot a reader may download, null when it may not: the news must be published and written for
  * any space the reader can read, not only its own. An <img> sends no X-Impersonation-Id, so the secretariat
- * impersonating a member downloads the member's screenshots as itself
+ * impersonating a membre downloads the membre's screenshots as itself
  */
 export function screenshotFor(query: {
   isPublished: boolean;

@@ -14,7 +14,7 @@ import {
 import { SidePanelTrigger } from './SidePanelTrigger';
 
 const SG_ROUTE = '/secretariat-general/gds/session/session-1';
-const MEMBER_ROUTE = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
+const MEMBRE_ROUTE = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
 
 function renderTrigger(overrides: NominationFileOverrides, route = SG_ROUTE) {
   const nominationFile = makeSessionNominationFile(overrides);
@@ -103,8 +103,8 @@ describe('SidePanelTrigger', () => {
     );
   });
 
-  it('should tell a member the magistrat is to be summoned without warning them', () => {
-    renderTrigger({ auditionRequired: true }, MEMBER_ROUTE);
+  it('should tell a membre the magistrat is to be summoned without warning them', () => {
+    renderTrigger({ auditionRequired: true }, MEMBRE_ROUTE);
 
     expect(screen.getByRole('img', { name: 'Magistrat à convoquer en audition' })).toBeInTheDocument();
     expect(screen.getByRole('button')).not.toHaveAccessibleDescription();

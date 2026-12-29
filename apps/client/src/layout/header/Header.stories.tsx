@@ -13,7 +13,7 @@ import { AppHeader } from './Header';
 
 const USERS = {
   admin: { ...STORY_USERS.sg, isAdmin: true },
-  member: STORY_USERS.member,
+  membre: STORY_USERS.membre,
   secretariat: STORY_USERS.sg,
 } satisfies Record<string, SessionUser>;
 type Role = keyof typeof USERS;
@@ -33,7 +33,7 @@ function storyUser(props: AppHeaderStoryProps): SessionUser {
 
 function AppHeaderStory(props: AppHeaderStoryProps) {
   const location =
-    props.role === 'member' ? ROUTE_PATHS.TRANSPARENCES.DASHBOARD : SG_LOCATIONS[props.pouvoir];
+    props.role === 'membre' ? ROUTE_PATHS.TRANSPARENCES.DASHBOARD : SG_LOCATIONS[props.pouvoir];
 
   return (
     <StoryQueryClient
@@ -55,7 +55,7 @@ const meta = {
     hasUnreadNews: { control: 'boolean' },
     pouvoir: {
       control: 'inline-radio',
-      if: { arg: 'role', neq: 'member' },
+      if: { arg: 'role', neq: 'membre' },
       options: Object.keys(SG_LOCATIONS),
     },
     role: { control: 'inline-radio', options: Object.keys(USERS) },

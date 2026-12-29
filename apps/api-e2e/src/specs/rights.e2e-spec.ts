@@ -5,9 +5,9 @@ import { test } from '../fixtures.ts';
 
 type OpenApi = { paths: Record<string, Record<string, { 'x-roles'?: readonly string[] }>> };
 
-const MEMBER_ROLES = ['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'];
+const MEMBRE_ROLES = ['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'];
 
-/** the members of the parquet are left out of the pouvoir de proposition of the CSM */
+/** the membres of the parquet are left out of the pouvoir de proposition of the CSM */
 const CSM_MARK = '✓ si siège ou commun';
 
 const mark = (allowed: boolean) => (allowed ? '✓' : '—');
@@ -24,15 +24,15 @@ function accessOf(endpoint: string, roles: readonly string[] | undefined): strin
     throw new Error(`${endpoint} lets machines in along with user roles`);
   }
 
-  const members = MEMBER_ROLES.filter((role) => roles.includes(role));
-  const isCsm = members.join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE';
-  if (members.length > 0 && members.length < MEMBER_ROLES.length && !isCsm) {
-    throw new Error(`${endpoint} lets some members in but neither all of them nor those of the siège and commun`);
+  const membres = MEMBRE_ROLES.filter((role) => roles.includes(role));
+  const isCsm = membres.join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE';
+  if (membres.length > 0 && membres.length < MEMBRE_ROLES.length && !isCsm) {
+    throw new Error(`${endpoint} lets some membres in but neither all of them nor those of the siège and commun`);
   }
 
-  const member = isCsm ? CSM_MARK : mark(roles.length === 0 || members.length > 0);
+  const membre = isCsm ? CSM_MARK : mark(roles.length === 0 || membres.length > 0);
   const secretariat = roles.length === 0 || roles.includes('SECRETARIAT_GENERAL');
-  return `Membre ${member}, Secrétariat général ${mark(secretariat)}`;
+  return `Membre ${membre}, Secrétariat général ${mark(secretariat)}`;
 }
 
 function servedAccesses(spec: OpenApi): string[] {
@@ -65,10 +65,10 @@ function listedAccesses(listing: string): string[] {
 
     if (part === '## Accès sans utilisateur') accesses.push(`${endpoint} : ${cells[headers.indexOf('Qui')]}`);
     if (part === "## Actions de l'API") {
-      const memberCell = cells[headers.indexOf('Membre')]!;
-      const member = memberCell.startsWith(CSM_MARK) ? CSM_MARK : mark(memberCell.startsWith('✓'));
+      const membreCell = cells[headers.indexOf('Membre')]!;
+      const membre = membreCell.startsWith(CSM_MARK) ? CSM_MARK : mark(membreCell.startsWith('✓'));
       const secretariat = cells[headers.indexOf('Secrétariat général')]!.startsWith('✓');
-      accesses.push(`${endpoint} : Membre ${member}, Secrétariat général ${mark(secretariat)}`);
+      accesses.push(`${endpoint} : Membre ${membre}, Secrétariat général ${mark(secretariat)}`);
     }
   }
 

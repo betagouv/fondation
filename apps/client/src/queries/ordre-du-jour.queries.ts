@@ -5,7 +5,7 @@ import { useTab } from '@/shared/hooks/useTab';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
-import type { FoundDocsMembersDto, FoundJusticeContactsDto } from '@api/types';
+import type { FoundDocsMembresDto, FoundJusticeContactsDto } from '@api/types';
 
 import { sessionKeys } from './nomination-sessions.queries';
 
@@ -327,7 +327,7 @@ export function useCreateOfficialReportMutation() {
     mutationFn: (command: {
       hasRenunciation: boolean;
       justiceDepartmentContactId: string;
-      members: string[];
+      membres: string[];
       ordreDuJourId: string;
       presidentDeSeanceId: string;
       secretaireDeSeanceId: string;
@@ -339,7 +339,7 @@ export function useCreateOfficialReportMutation() {
       $api.docs
         .createOfficialReport({
           body: {
-            absentMemberIds: command.members as [string, ...string[]],
+            absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
             justiceDepartmentContactId: command.justiceDepartmentContactId,
             ordreDuJourId: command.ordreDuJourId,
@@ -515,7 +515,7 @@ export function useUpdateOfficialReportMutation(sessionId: string) {
     mutationFn: (command: {
       hasRenunciation: boolean;
       justiceDepartmentContactId: string;
-      members: string[];
+      membres: string[];
       officialReportId: string;
       presidentDeSeanceId: string;
       secretaireDeSeanceId: string;
@@ -526,7 +526,7 @@ export function useUpdateOfficialReportMutation(sessionId: string) {
       $api.docs
         .updateOfficialReport({
           body: {
-            absentMemberIds: command.members as [string, ...string[]],
+            absentMembreIds: command.membres as [string, ...string[]],
             hasRenunciation: command.hasRenunciation,
             justiceDepartmentContactId: command.justiceDepartmentContactId,
             presidentDeSeanceId: command.presidentDeSeanceId,
@@ -578,7 +578,7 @@ export function useCreateJusticePresentationPlanMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: {
-      absentMembers: string[];
+      absentMembres: string[];
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
       justiceContactId: string;
@@ -605,7 +605,7 @@ export function useUpdateJusticePresentationPlanMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: {
-      absentMembers: string[];
+      absentMembres: string[];
       date: { year: number; month: number; day: number };
       hasRenunciation: boolean;
       id: string;
@@ -813,22 +813,22 @@ export const docsKeys = {
     'justiceContacts',
     query.search ? { search: query.search } : undefined,
   ],
-  members: (formation?: 'PARQUET' | 'SIEGE', includeIds?: readonly string[]) =>
-    ['docs', 'members', formation, includeIds?.length ? includeIds : undefined].filter(Boolean),
+  membres: (formation?: 'PARQUET' | 'SIEGE', includeIds?: readonly string[]) =>
+    ['docs', 'membres', formation, includeIds?.length ? includeIds : undefined].filter(Boolean),
 };
 
 const MINUTES = 60 * 1_000;
-export const useDocsMembersQuery = <T = FoundDocsMembersDto | null>(query: {
+export const useDocsMembresQuery = <T = FoundDocsMembresDto | null>(query: {
   formation: FormationEnum | undefined;
   includeIds?: readonly string[];
-  select?: (data: FoundDocsMembersDto | null) => T;
+  select?: (data: FoundDocsMembresDto | null) => T;
 }) =>
   useQuery({
     enabled: !!query.formation,
     queryFn: () => {
       if (!query.formation) return null;
       return $api.docs
-        .findDocsMembers({
+        .findDocsMembres({
           query: {
             formation: query.formation,
             includeIds: query.includeIds?.length ? [...query.includeIds] : undefined,
@@ -836,7 +836,7 @@ export const useDocsMembersQuery = <T = FoundDocsMembersDto | null>(query: {
         })
         .then(({ data = null }) => data);
     },
-    queryKey: docsKeys.members(query.formation, query.includeIds),
+    queryKey: docsKeys.membres(query.formation, query.includeIds),
     select: query.select,
     staleTime: 20 * MINUTES,
   });

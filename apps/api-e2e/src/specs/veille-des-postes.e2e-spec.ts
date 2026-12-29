@@ -96,10 +96,10 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should show a member only the reason and the date of a vacancy in the three tables and the comment without its author', async ({
+  test('should show a membre only the reason and the date of a vacancy in the three tables and the comment without its author', async ({
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
@@ -138,15 +138,15 @@ test.describe('Veille des postes E2E', () => {
 
     const search = { query: { search: lastName }, throwOnError: true } as const;
     const listed = await Promise.all([
-      member.veilleDesPostes.listCourDeCassationHolders(search),
-      member.veilleDesPostes.listTribunalJudiciairePresidents(search),
-      member.veilleDesPostes.listCourDAppelFirstPresidents(search),
+      membre.veilleDesPostes.listCourDeCassationHolders(search),
+      membre.veilleDesPostes.listTribunalJudiciairePresidents(search),
+      membre.veilleDesPostes.listCourDAppelFirstPresidents(search),
     ]);
-    const { data: found } = await member.veilleDesPostes.findPositionVacancy({
+    const { data: found } = await membre.veilleDesPostes.findPositionVacancy({
       path: { magistratId },
       throwOnError: true,
     });
-    const { data: commented } = await member.veilleDesPostes.findPositionComment({
+    const { data: commented } = await membre.veilleDesPostes.findPositionComment({
       path: { magistratId },
       throwOnError: true,
     });
@@ -459,7 +459,7 @@ test.describe('Veille des postes E2E', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
     sessions,
   }) => {
@@ -480,7 +480,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [member['@user']!] },
+      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -502,7 +502,7 @@ test.describe('Veille des postes E2E', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
     sessions,
   }) => {
@@ -519,7 +519,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, reporters: [member['@user']!] },
+      { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, reporters: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -879,7 +879,7 @@ test.describe('Veille des postes E2E', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
     sessions,
   }) => {
@@ -902,7 +902,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [member['@user']!] },
+      { outcome: { comment: null, value: 'VALIDATED' }, reporters: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -1560,10 +1560,10 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.find(({ juridiction }) => juridiction.id === 'CA  AIX EN PROVENCE')?.candidatureCount).toBe(2);
   });
 
-  test("should show a member the vivier of a cour d'appel", async ({
+  test("should show a membre the vivier of a cour d'appel", async ({
     expect,
     magistratId,
-    member,
+    membre,
     publishedAppel,
     sendCandidature,
   }) => {
@@ -1581,7 +1581,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: 'CA  LYON' },
     });
 
-    const { data: vivier } = await member.veilleDesPostes.listVivierOfJuridiction({
+    const { data: vivier } = await membre.veilleDesPostes.listVivierOfJuridiction({
       path: { juridictionId: 'CA  LYON' },
       query: { limit: 200 },
       throwOnError: true,

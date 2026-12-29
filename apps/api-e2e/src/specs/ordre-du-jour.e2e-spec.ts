@@ -21,9 +21,9 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const sessionId = session.id;
 
     const foundFiles = await agent.docs.findOrdreDuJourNominationFiles({ path: { sessionId } });
@@ -81,11 +81,11 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session({
       outcome: { comment: null, value: 'SUSPENDED' },
-      reporters: [member['@user']!],
+      reporters: [membre['@user']!],
     });
     const sessionId = session.id;
     const [file] = session.files;
@@ -119,14 +119,14 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
     const [file] = session.files;
 
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
 
@@ -153,14 +153,14 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
     const [file] = session.files;
 
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -187,13 +187,13 @@ test.describe('OrdreDuJour', () => {
     );
   });
 
-  test('should forget a reporter removed since the last publication', async ({ agent, docs, expect, member }) => {
+  test('should forget a reporter removed since the last publication', async ({ agent, docs, expect, membre }) => {
     const session = await docs.session();
     const sessionId = session.id;
     const [file] = session.files;
 
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
     await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
@@ -211,9 +211,9 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [member['@user']!] }));
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }));
     const before = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const [writtenBlock, generatedBlock] = before.data!.blocks;
     await agent.docs.editOrdreDuJourFileBlock({
@@ -224,7 +224,7 @@ test.describe('OrdreDuJour', () => {
 
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: member['@user']!.id },
+      path: { userId: membre['@user']!.id },
       throwOnError: true,
     });
 
@@ -242,14 +242,14 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [member['@user']!] }), {
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }), {
       status: 'VALIDATED',
     });
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: member['@user']!.id },
+      path: { userId: membre['@user']!.id },
       throwOnError: true,
     });
 
@@ -274,10 +274,10 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     sql,
   }) => {
-    const session = await docs.session({ reporters: [member['@user']!] });
+    const session = await docs.session({ reporters: [membre['@user']!] });
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const validated = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const [writtenBlock, generatedBlock] = validated.data!.blocks;
@@ -305,9 +305,9 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [member['@user']!] }));
+    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session({ reporters: [membre['@user']!] }));
     await agent.docs.generateOrdreDuJourHtml({ path: { ordreDuJourId }, throwOnError: true });
 
     await admin.administration.updateName({
@@ -462,11 +462,11 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
   }) => {
     const otherReporter = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ reporters: [member['@user']!] });
+    const session = await docs.session({ reporters: [membre['@user']!] });
     const sessionId = session.id;
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
 
@@ -490,11 +490,11 @@ test.describe('OrdreDuJour', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
   }) => {
     const otherReporter = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ reporters: [member['@user']!] });
+    const session = await docs.session({ reporters: [membre['@user']!] });
     const sessionId = session.id;
 
     const affect = async (reporterId: string) => {
@@ -531,7 +531,7 @@ test.describe('OrdreDuJour', () => {
     expect(edited.response?.status).toBe(204);
     expect(await draftOf()).toBe('PERSON');
 
-    await affect(member['@user']!.id);
+    await affect(membre['@user']!.id);
     expect(await draftOf()).toBe('PERSON_AND_SYSTEM');
   });
 

@@ -78,7 +78,7 @@ describe('AuthUser', () => {
       status: 'ACTIVE',
     });
 
-    it('should refuse to impersonate a deactivated member', () => {
+    it('should refuse to impersonate a deactivated membre', () => {
       const target = AuthUser.from({
         id: 'user-1',
         password: '',

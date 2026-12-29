@@ -17,13 +17,13 @@ import { getSessionPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   observationMutationKeys,
-  useAttachObservationMemberCommentScreenshotsMutation,
+  useAttachObservationMembreCommentScreenshotsMutation,
   useGetObservationFileUrlMutation,
   useObservationDetailsQuery,
-  useWriteObservationMemberCommentMutation,
+  useWriteObservationMembreCommentMutation,
 } from '@queries/observations.queries';
 
-// see ObservationService.writeMemberComment in apps/api: a session no longer open, or a member no longer reporter, is refused with a 403
+// see ObservationService.writeMembreComment in apps/api: a session no longer open, or a membre no longer reporter, is refused with a 403
 const COMMENT_REFUSALS = defineMessages({
   forbidden: {
     defaultMessage:
@@ -64,17 +64,17 @@ export function ObservationDetailsPage() {
     observationId: observationId ?? '',
     sessionId: sessionId ?? '',
   };
-  const { mutateAsync: writeMemberComment } = useWriteObservationMemberCommentMutation(commentPath);
-  const memberComment = useAutosave({
+  const { mutateAsync: writeMembreComment } = useWriteObservationMembreCommentMutation(commentPath);
+  const membreComment = useAutosave({
     failureTitle: formatMessage(
       { defaultMessage: "Le commentaire sur l'observation de {name} n'a pas pu être enregistré" },
       { name: observation?.observant.name },
     ),
-    mutateAsync: writeMemberComment,
-    mutationKey: observationMutationKeys.writeMemberComment(commentPath),
+    mutateAsync: writeMembreComment,
+    mutationKey: observationMutationKeys.writeMembreComment(commentPath),
     reasons: COMMENT_REFUSALS,
   });
-  const { mutateAsync: attachFiles } = useAttachObservationMemberCommentScreenshotsMutation();
+  const { mutateAsync: attachFiles } = useAttachObservationMembreCommentScreenshotsMutation();
 
   const uploadFiles = useCallback<FilesUploader>(
     async (files: readonly File[]) => {
@@ -159,16 +159,16 @@ export function ObservationDetailsPage() {
         <ObservationDetailsContent
           backTo={backTo}
           context={context}
-          memberCommentSaveStatus={memberComment.status}
+          membreCommentSaveStatus={membreComment.status}
           nominationFileId={nominationFileId}
           observation={observation}
           observationId={observationId}
           onDownloadFile={handleDownloadFile}
           onOpenFile={handleOpenFile}
-          onRetryMemberComment={memberComment.retry}
-          onUpdateMemberComment={(text) => void memberComment.save({ text })}
+          onRetryMembreComment={membreComment.retry}
+          onUpdateMembreComment={(text) => void membreComment.save({ text })}
           sessionId={sessionId}
-          unsavedMemberComment={memberComment.unsavedText}
+          unsavedMembreComment={membreComment.unsavedText}
           uploadFiles={uploadFiles}
         />
       </ObservationFollowUpCommentProvider>

@@ -17,11 +17,11 @@ import {
 import {
   CannotScheduleAuditionOnNominationFile,
   CantUpdateNominationFiles,
-  MagistratExcludedMemberAffected,
-  MemberMemoNotAllowed,
+  MagistratExcludedMembreAffected,
+  MembreMemoNotAllowed,
   NominationFilesNotFound,
-  NonFormationMemberDefinedAsReporter,
-  NonFormationMemberDeporte,
+  NonFormationMembreDefinedAsReporter,
+  NonFormationMembreDeporte,
   PositionAuditionCannotBeDismissed,
   MembreDeporteAffected,
   ReporterDeporte,
@@ -40,8 +40,8 @@ export class TransparenceExceptionFilter implements NestInterceptor {
       catchError((err) => {
         return throwError(() => {
           if (
-            err instanceof NonFormationMemberDefinedAsReporter ||
-            err instanceof NonFormationMemberDeporte
+            err instanceof NonFormationMembreDefinedAsReporter ||
+            err instanceof NonFormationMembreDeporte
           ) {
             return new BadRequestException({ message: err.message }, { cause: err });
           }
@@ -82,7 +82,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
           if (
             err instanceof ReporterDeporte ||
             err instanceof MembreDeporteAffected ||
-            err instanceof MagistratExcludedMemberAffected
+            err instanceof MagistratExcludedMembreAffected
           ) {
             return new BadRequestException({ validationErrors: [err.message] }, { cause: err });
           }
@@ -144,7 +144,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof MemberMemoNotAllowed) {
+          if (err instanceof MembreMemoNotAllowed) {
             return new ForbiddenException({
               validationErrors: [`impossible de prendre des notes personnelles sur ce dossier`],
             });

@@ -8,7 +8,7 @@ import {
 } from '../../shared/domain/doc-system-update-cause';
 import { canDiscardDraft, canValidateDocument } from '../../shared/domain/document.policies';
 import { type DraftChanges } from '../../shared/domain/draft-changes-by';
-import { type CurrentNames, NO_CURRENT_NAMES } from '../../shared/domain/named-member';
+import { type CurrentNames, NO_CURRENT_NAMES } from '../../shared/domain/named-membre';
 
 import {
   InvalidateOfficialReportCommand,
@@ -210,7 +210,7 @@ export type OfficialReportEvent =
   | OfficialReportDraftDiscarded;
 
 const INVALIDATION_CAUSES = {
-  MemberRenamed: 'DESIGNATION',
+  MembreRenamed: 'DESIGNATION',
   NominationFilesDeportsUpdated: 'DEPORT',
   NominationFilesOutcomeUpdated: 'OUTCOME',
   NominationFilesReportersUpdated: 'REPORTERS',
@@ -259,9 +259,9 @@ export class OfficialReport {
     return this.#messages;
   }
 
-  get recordedMemberIds(): string[] {
-    const { presidentDeSeance, members } = this.snapshot.meta;
-    return [...(presidentDeSeance.id ? [presidentDeSeance.id] : []), ...members.map(({ id }) => id)];
+  get recordedMembreIds(): string[] {
+    const { presidentDeSeance, membres } = this.snapshot.meta;
+    return [...(presidentDeSeance.id ? [presidentDeSeance.id] : []), ...membres.map(({ id }) => id)];
   }
 
   get formation(): FormationEnum {
@@ -278,7 +278,7 @@ export class OfficialReport {
 
   static from(
     props: {
-      /** how its members are printed today: a draft opened on the validated report starts from these names */
+      /** how its membres are printed today: a draft opened on the validated report starts from these names */
       currentNames?: CurrentNames;
       id: Id<'OfficialReportId'>;
       snapshot: OfficialReportSnapshot;
@@ -330,7 +330,7 @@ export class OfficialReport {
   }
 
   /**
-   * a draft opened on the validated report names its members as they are today, a change nobody made: a
+   * a draft opened on the validated report names its membres as they are today, a change nobody made: a
    * text written by hand is flagged as a renaming flags it in a draft
    */
   private followCurrentNames(): void {
@@ -380,9 +380,9 @@ export class OfficialReport {
     }
 
     const diff = this.snapshot.invalidate(command);
-    // the draft prints its président de séance, secrétaire de séance and members present under their name of today
+    // the draft prints its président de séance, secrétaire de séance and membres present under their name of today
     const reprinted =
-      command.type === 'MemberRenamed' &&
+      command.type === 'MembreRenamed' &&
       command.payload.change === 'NAME' &&
       this.snapshot.meta.prints(command.payload.userId);
     if (!diff.hasAny && !reprinted) return;
@@ -402,7 +402,7 @@ export class OfficialReport {
       return;
     }
 
-    // a member renamed after the meeting does not make what it reports wrong
+    // a membre renamed after the meeting does not make what it reports wrong
     const cause = INVALIDATION_CAUSES[command.type];
     if (CAUSES_EACH_DRAFT_FOLLOWS.has(cause)) return;
 
@@ -414,7 +414,7 @@ export class OfficialReport {
   update(command: UpdateOfficialReportCommand): void {
     const { changed, diff, next } = this.snapshot.update({
       ...command.officialReport,
-      members: command.officialReport.members.keepingRecorded(this.snapshot.meta.members),
+      membres: command.officialReport.membres.keepingRecorded(this.snapshot.meta.membres),
     });
     if (!changed) return;
 
@@ -462,7 +462,7 @@ export class OfficialReport {
     );
   }
 
-  /** the mention leaves the report only: the members stay déporté on the file */
+  /** the mention leaves the report only: the membres stay déporté on the file */
   deleteFileNote(command: { nominationFileId: string }): void {
     const status = this.heldFile(command).noteStatusOnRemoval();
     if (!status) return;

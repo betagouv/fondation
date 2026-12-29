@@ -19,7 +19,7 @@ export class AnswerSurveyDto extends createZodDto(
   z.object({
     comment: freeText,
     easeRating: z.int().min(1).max(5),
-    member: z
+    membre: z
       .object({
         debateContribution: z.enum(DEBATE_CONTRIBUTIONS),
         manualWorkShare: z.enum(MANUAL_WORK_SHARES),

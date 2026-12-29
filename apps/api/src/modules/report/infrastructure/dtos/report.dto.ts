@@ -7,7 +7,7 @@ import { ReportFileUsageEnum } from '../../../shared/report-file-usage.enum';
 import { ReportStateEnum } from '../../../shared/report-state.enum';
 
 /** a report as its reporter sees it */
-export const MemberReportSchema = z.object({ id: z.uuid(), state: z.enum(ReportStateEnum) });
+export const MembreReportSchema = z.object({ id: z.uuid(), state: z.enum(ReportStateEnum) });
 
 export class AttachReportFileDto extends createZodDto(z.object({ files: attachmentFiles() })) {}
 

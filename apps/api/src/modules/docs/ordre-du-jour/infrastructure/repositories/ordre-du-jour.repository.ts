@@ -15,15 +15,15 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
-import { MembersService } from '../../../../members';
+import { MembresService } from '../../../../membres';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { formationEnumToPrismaFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
 import {
   currentNamesOf,
-  namedMembersOf,
-  parseNamedMembers,
-} from '../../../shared/infrastructure/named-members';
+  namedMembresOf,
+  parseNamedMembres,
+} from '../../../shared/infrastructure/named-membres';
 import {
   OrdreDuJour,
   OrdreDuJourPresidentDeSeanceRenamed,
@@ -52,7 +52,7 @@ export class OrdreDuJourRepository {
     private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -127,7 +127,7 @@ export class OrdreDuJourRepository {
                 id: f.id,
                 isManuallyEdited: isDefined(f.htmlEdited),
                 nominationFileId: f.nominationFileId,
-                reporters: parseNamedMembers(f.reporters),
+                reporters: parseNamedMembres(f.reporters),
               },
             ]
           : [],
@@ -220,7 +220,7 @@ export class OrdreDuJourRepository {
   }
 
   private async persistOrdreDuJourMetadataUpdated(message: OrdreDuJourMetadataUpdated): Promise<void> {
-    const presidentDeSeance = await this.members.internalGetMember({
+    const presidentDeSeance = await this.membres.internalGetMembre({
       id: message.update.presidentDeSeanceId,
     });
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
@@ -270,7 +270,7 @@ export class OrdreDuJourRepository {
           outcome: file.outcome?.value,
           outcomeComment: file.outcome?.comment,
           position: file.magistrat.position.label,
-          reporters: namedMembersOf(file.reporters),
+          reporters: namedMembresOf(file.reporters),
           targetedGrade: file.targetPosition.grade,
           targetedPosition: file.targetPosition.label,
           versionId,
@@ -397,7 +397,7 @@ export class OrdreDuJourRepository {
     if (!validated) throw new NotFoundException();
     const { ordreDuJour, nominationFiles, version, ...content } = validated;
 
-    // like its members, the draft names the magistrats as they are today; a hand-written block keeps its text
+    // like its membres, the draft names the magistrats as they are today; a hand-written block keeps its text
     const names = await this.docsNominationFilesFinder.magistratNames({
       ids: nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
       sessionId: ordreDuJour.sessionId,
@@ -414,7 +414,7 @@ export class OrdreDuJourRepository {
             data: nominationFiles.map((file) => ({
               ...file,
               name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              reporters: parseNamedMembers(file.reporters),
+              reporters: parseNamedMembres(file.reporters),
             })),
           },
         },

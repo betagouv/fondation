@@ -60,7 +60,7 @@ export function PositionVacancySidePanel(props: {
     <SidePanel
       ariaLabelledBy="position-vacancy-title"
       disableClose={props.isLeaveBlocked}
-      // the neighbours often have nothing more to tell a member than their row
+      // the neighbours often have nothing more to tell a membre than their row
       header={
         canEdit && (
           <>

@@ -41,7 +41,7 @@ describe('usePouvoirDeProposition', () => {
     expect(pouvoirOn(ROUTE_PATHS.ACCOUNT)).toBeNull();
   });
 
-  it('never gives a pouvoir to a member, even in a tab opened from the secretariat', () => {
+  it('never gives a pouvoir to a membre, even in a tab opened from the secretariat', () => {
     pouvoirOn(ROUTE_PATHS.SG.GDS.MANAGE_SESSION);
     pouvoirOn(ROUTE_PATHS.TRANSPARENCES.DASHBOARD);
 

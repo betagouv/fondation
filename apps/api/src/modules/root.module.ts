@@ -12,7 +12,7 @@ import { IngestModule } from './ingest/ingest.module';
 import { MagistratHistoryModule } from './magistrat-history/magistrat-history.module';
 import { MagistratModule } from './magistrat/magistrat.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
-import { MembersModule } from './members';
+import { MembresModule } from './membres';
 import { NewsModule } from './news/news.module';
 import { ObservationModule } from './observation/observation.module';
 import { ReportModule } from './report/report.module';
@@ -28,7 +28,7 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
     ReportModule,
     IngestModule,
     TransparenceModule,
-    MembersModule,
+    MembresModule,
     MagistratModule,
     MagistratHistoryModule,
     MaintenanceModule,

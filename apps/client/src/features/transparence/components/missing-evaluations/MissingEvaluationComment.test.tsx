@@ -7,7 +7,7 @@ import { MissingEvaluationCommentCell, MissingEvaluationCommentProvider } from '
 
 const mocks = vi.hoisted(() => ({ mutate: vi.fn(), isError: false }));
 
-vi.mock('@queries/members.queries', () => ({
+vi.mock('@queries/membres.queries', () => ({
   useUpdateNominationFileMissingEvaluationCommentMutation: () => ({
     mutate: mocks.mutate,
     isPending: false,

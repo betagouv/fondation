@@ -2,7 +2,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
-import { useUpdateNominationFileMissingEvaluationMutation } from '@queries/members.queries';
+import { useUpdateNominationFileMissingEvaluationMutation } from '@queries/membres.queries';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
 const BANNER_LAYOUT = '-mx-8 px-8 py-4';

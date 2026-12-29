@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   backToFilesListSearch,
   redirectToGdsPath,
-  redirectToMemberMagistratDetails,
+  redirectToMembreMagistratDetails,
 } from './route-path.utils';
 
-describe('redirectToMemberMagistratDetails', () => {
-  it('redirects the old transparence URL to the member magistrat details page', () => {
-    const response = redirectToMemberMagistratDetails({
+describe('redirectToMembreMagistratDetails', () => {
+  it('redirects the old transparence URL to the membre magistrat details page', () => {
+    const response = redirectToMembreMagistratDetails({
       params: { magistratId: 'magistrat-1' },
     });
 

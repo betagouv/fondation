@@ -6,9 +6,9 @@ export type PresentationPlanContextType = {
   isDisabled: boolean;
   hasAllMandatoryMetadata: boolean;
   hasFailed: boolean;
-  recordedMemberIds: readonly string[];
+  recordedMembreIds: readonly string[];
   state: {
-    absentMemberIds: string[];
+    absentMembreIds: string[];
     date: { day: number; month: number; year: number } | null;
     formation: FormationEnum | null;
     hasRenunciation: boolean;
@@ -25,7 +25,7 @@ export type PresentationPlanContextType = {
   initPlanCreation(options: { formation: 'PARQUET' | 'SIEGE'; ordreDuJourIds: string[] }): void;
   isUnchanged(options: { ordresDuJour: Record<string, string | null> }): boolean;
   setMetadata(options: {
-    absentMemberIds: readonly string[];
+    absentMembreIds: readonly string[];
     date: { day: number; month: number; year: number };
     hasRenunciation: boolean;
     justiceContactId: string;

@@ -11,11 +11,11 @@ import {
   FIRST_COUR_DE_CASSATION_POSITION,
 } from '@/pages/veille-des-postes/cour-de-cassation-position-paths';
 import {
-  LEGACY_GDS_MEMBERS_PATH,
+  LEGACY_GDS_MEMBRES_PATH,
   LEGACY_GDS_PATHS,
   redirectFromGdsPath,
   redirectToGdsPath,
-  redirectToMemberMagistratDetails,
+  redirectToMembreMagistratDetails,
   ROUTE_PATHS,
   type VeilleDesPostesPaths,
 } from '@/utils/route-path.utils';
@@ -163,8 +163,8 @@ export const routes: RouteObject[] = [
         children: [
           {
             lazy: () =>
-              import('@/pages/spaces/member/MemberHomePage').then(({ MemberHomePage }) => ({
-                Component: MemberHomePage,
+              import('@/pages/spaces/membre/MembreHomePage').then(({ MembreHomePage }) => ({
+                Component: MembreHomePage,
               })),
             path: ROUTE_PATHS.TRANSPARENCES.DASHBOARD,
           },
@@ -172,8 +172,8 @@ export const routes: RouteObject[] = [
             children: [
               {
                 lazy: () =>
-                  import('@/pages/sessions/MemberArchivedSessionsPage').then(
-                    ({ MemberArchivedSessionsPage }) => ({ Component: MemberArchivedSessionsPage }),
+                  import('@/pages/sessions/MembreArchivedSessionsPage').then(
+                    ({ MembreArchivedSessionsPage }) => ({ Component: MembreArchivedSessionsPage }),
                   ),
                 path: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS,
               },
@@ -188,29 +188,29 @@ export const routes: RouteObject[] = [
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MemberAuditionsTab').then(({ MemberAuditionsTab }) => ({
-                        Component: MemberAuditionsTab,
+                      import('@/pages/reports/MembreAuditionsTab').then(({ MembreAuditionsTab }) => ({
+                        Component: MembreAuditionsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_AUDITIONS,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MemberAttachmentsTab').then(({ MemberAttachmentsTab }) => ({
-                        Component: MemberAttachmentsTab,
+                      import('@/pages/reports/MembreAttachmentsTab').then(({ MembreAttachmentsTab }) => ({
+                        Component: MembreAttachmentsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_ATTACHMENTS,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/reports/MemberSessionLayout').then(({ MemberSessionLayout }) => ({
-                    Component: MemberSessionLayout,
+                  import('@/pages/reports/MembreSessionLayout').then(({ MembreSessionLayout }) => ({
+                    Component: MembreSessionLayout,
                   })),
                 path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS,
               },
             ],
             lazy: () =>
-              import('@/pages/spaces/member/MemberContentLayout').then(({ MemberContentLayout }) => ({
-                Component: MemberContentLayout,
+              import('@/pages/spaces/membre/MembreContentLayout').then(({ MembreContentLayout }) => ({
+                Component: MembreContentLayout,
               })),
           },
           {
@@ -232,25 +232,25 @@ export const routes: RouteObject[] = [
               import('@/pages/magistrats/MagistratSearchPage').then(({ MagistratSearchPage }) => ({
                 Component: MagistratSearchPage,
               })),
-            path: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+            path: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
           },
           {
             lazy: () =>
               import('@/pages/magistrats/MagistratDetailsPage').then(({ MagistratDetailsPage }) => ({
                 Component: MagistratDetailsPage,
               })),
-            path: ROUTE_PATHS.MEMBER.MAGISTRAT_DETAILS,
+            path: ROUTE_PATHS.MEMBRE.MAGISTRAT_DETAILS,
           },
           {
-            loader: redirectToMemberMagistratDetails,
+            loader: redirectToMembreMagistratDetails,
             path: ROUTE_PATHS.TRANSPARENCES.MAGISTRAT_DETAILS,
           },
           {
             children: veilleDesPostesRoutes(ROUTE_PATHS.TRANSPARENCES.CSM),
-            loader: roleGuard(AUTHORIZED_ROLES.CSM_MEMBER),
+            loader: roleGuard(AUTHORIZED_ROLES.CSM_MEMBRE),
           },
         ],
-        loader: roleGuard(AUTHORIZED_ROLES.MEMBER),
+        loader: roleGuard(AUTHORIZED_ROLES.MEMBRE),
       },
       {
         children: [
@@ -270,7 +270,7 @@ export const routes: RouteObject[] = [
             path: ROUTE_PATHS.SG.GDS.ROOT,
           },
           ...LEGACY_GDS_PATHS.map((path) => ({ loader: redirectToGdsPath, path })),
-          { loader: redirectFromGdsPath, path: LEGACY_GDS_MEMBERS_PATH },
+          { loader: redirectFromGdsPath, path: LEGACY_GDS_MEMBRES_PATH },
           ...veilleDesPostesRoutes(ROUTE_PATHS.SG.CSM),
           {
             loader: () => redirect(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES),
@@ -479,17 +479,17 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
-              import('@/pages/members/MemberListPage').then(({ MemberListPage }) => ({
-                Component: MemberListPage,
+              import('@/pages/membres/MembreListPage').then(({ MembreListPage }) => ({
+                Component: MembreListPage,
               })),
-            path: ROUTE_PATHS.SG.MANAGE_MEMBERS,
+            path: ROUTE_PATHS.SG.MANAGE_MEMBRES,
           },
           {
             lazy: () =>
-              import('@/pages/members/DetailsMemberPage').then(({ DetailsMemberPage }) => ({
-                Component: DetailsMemberPage,
+              import('@/pages/membres/DetailsMembrePage').then(({ DetailsMembrePage }) => ({
+                Component: DetailsMembrePage,
               })),
-            path: ROUTE_PATHS.SG.MANAGE_SINGLE_MEMBER,
+            path: ROUTE_PATHS.SG.MANAGE_SINGLE_MEMBRE,
           },
           {
             children: [

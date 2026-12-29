@@ -6,7 +6,7 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
 import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
-import { namedMembersOf } from '../../../shared/infrastructure/named-members';
+import { namedMembresOf } from '../../../shared/infrastructure/named-membres';
 import { OrdreDuJourRepository } from '../repositories/ordre-du-jour.repository';
 
 @Injectable()
@@ -22,8 +22,8 @@ export class InvalidateOrdresDuJourUseCase {
       case 'SessionAffectationVersionPublished':
         return this.updateSessionOrdresDuJourReporters(invalidation);
 
-      case 'MemberRenamed':
-        return this.followRenamedMember(invalidation);
+      case 'MembreRenamed':
+        return this.followRenamedMembre(invalidation);
 
       case 'OrdreDuJourDateUpdated':
       case 'OrdreDuJourFileBlockEdited':
@@ -65,23 +65,23 @@ export class InvalidateOrdresDuJourUseCase {
   }
 
   /**
-   * a validated ordre du jour keeps the name it was sent with: only the drafts naming the member follow.
-   * TODO: see InvalidateOfficialReportUseCase.mapMemberRenamed, which finds the reports naming the member
+   * a validated ordre du jour keeps the name it was sent with: only the drafts naming the membre follow.
+   * TODO: see InvalidateOfficialReportUseCase.mapMembreRenamed, which finds the reports naming the membre
    */
-  private async followRenamedMember(
-    invalidation: Extract<DocInvalidation, { type: 'MemberRenamed' }>,
+  private async followRenamedMembre(
+    invalidation: Extract<DocInvalidation, { type: 'MembreRenamed' }>,
   ): Promise<void> {
-    const member = [{ id: invalidation.payload.userId }];
+    const membre = [{ id: invalidation.payload.userId }];
 
     // a draft opened meanwhile copies the old name from its validated version: every ordre du jour naming the
-    // member is locked, in one sorted batch, before its drafts are read
+    // membre is locked, in one sorted batch, before its drafts are read
     const namingOrdresDuJour = await this.db.tx.ordreDuJourVersion.findMany({
       distinct: ['ordreDuJourId'],
       select: { ordreDuJourId: true } satisfies Prisma.OrdreDuJourVersionSelect,
       where: {
         OR: [
           { presidentDeSeanceId: invalidation.payload.userId },
-          { nominationFiles: { some: { reporters: { array_contains: member } } } },
+          { nominationFiles: { some: { reporters: { array_contains: membre } } } },
         ],
       },
     });
@@ -95,7 +95,7 @@ export class InvalidateOrdresDuJourUseCase {
         version: { select: { ordreDuJour: { select: { sessionId: true } }, ordreDuJourId: true } },
       } satisfies Prisma.OrdreDuJourNominationFileSelect,
       where: {
-        reporters: { array_contains: member },
+        reporters: { array_contains: membre },
         version: { status: 'DRAFT' },
       },
     });
@@ -117,10 +117,10 @@ export class InvalidateOrdresDuJourUseCase {
   }
 
   /** a new titre de déport sends the same invalidation: only the drafts signed with another name are loaded */
-  private async followRenamedPresidentDeSeance(member: { userId: string }): Promise<void> {
+  private async followRenamedPresidentDeSeance(membre: { userId: string }): Promise<void> {
     const presidentDeSeance = await this.db.tx.user.findUniqueOrThrow({
       select: { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect,
-      where: { id: member.userId },
+      where: { id: membre.userId },
     });
 
     const drafts = await this.db.tx.ordreDuJourVersion.findMany({
@@ -165,7 +165,7 @@ export class InvalidateOrdresDuJourUseCase {
     for (const { ordreDuJourId, nominationFiles: ordreDuJourFiles } of command.ordresDuJour) {
       const nominationFiles = nominationFileIdsOf(ordreDuJourFiles).flatMap((id) => {
         const file = nominationFilesPerId.get(id);
-        return file ? [{ id, reporters: namedMembersOf(file.reporters) }] : [];
+        return file ? [{ id, reporters: namedMembresOf(file.reporters) }] : [];
       });
 
       const ordreDuJour = await this.ordreDuJourRepository.find({ actorId: null, ordreDuJourId });

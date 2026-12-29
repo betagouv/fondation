@@ -27,7 +27,7 @@ import {
 import { html, SafeHtml } from '../../../../shared/infrastructure/services/renderers/safe-html';
 import { Template } from '../../../../shared/infrastructure/services/renderers/templates.types';
 import type { DocBlock, OfficialReportFileNote } from '../../../domain/official-report-doc-block';
-import { OfficialReportMembersList } from '../../../domain/official-report-member-list';
+import { OfficialReportMembresList } from '../../../domain/official-report-membre-list';
 import { OfficialReportPresidentDeSeance } from '../../../domain/official-report-president-de-seance';
 import { OfficialReportSecretaireDeSeance } from '../../../domain/official-report-secretaire-de-seance';
 import { OfficialReportSessionMeeting } from '../../../domain/official-report-session-meeting';
@@ -54,7 +54,7 @@ export type OfficialReportRenderContext = {
   files: readonly OfficialReportRenderContextNominationFile[];
   hasRenouncement: boolean;
   justiceDepartmentContact: string;
-  members: OfficialReportMembersList;
+  membres: OfficialReportMembresList;
   ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
   /** the sentence the ordre du jour carries for a file: what the report's block is offered when they part ways */
   ordreDuJourProposals: ReadonlyMap<
@@ -164,15 +164,15 @@ function displayIntroduction(
     .join(', ');
   const intro = html`<p>${presence}</p>`;
 
-  const membersList = html`<ul>
+  const membresList = html`<ul>
     ${SafeHtml.join(
-      ctx.members
+      ctx.membres
         .toSortedArray()
         .filter(
-          (member) =>
-            !member.isAbsent && (ctx.presidentDeSeance.id === null || member.id !== ctx.presidentDeSeance.id),
+          (membre) =>
+            !membre.isAbsent && (ctx.presidentDeSeance.id === null || membre.id !== ctx.presidentDeSeance.id),
         )
-        .map((member) => html`<li>${nameWithTitre(member)}</li>`),
+        .map((membre) => html`<li>${nameWithTitre(membre)}</li>`),
     )}
   </ul>`;
 
@@ -214,7 +214,7 @@ function displayIntroduction(
 
   return SafeHtml.join([
     intro,
-    membersList,
+    membresList,
     html`<p><strong>En présence de&nbsp;:</strong></p>`,
     attendees,
     renouncement,

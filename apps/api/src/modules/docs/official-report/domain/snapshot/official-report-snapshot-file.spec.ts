@@ -4,9 +4,9 @@ import {
 } from './official-report-snapshot-file';
 
 const NOMINATION_FILE_ID = 'nomination-file-id';
-const FORGET = { id: 'member-forget', name: 'M. Paul FORGET' };
-const DUPONT = { id: 'member-dupont', name: 'Mme Anne DUPONT' };
-const DURAND = { id: 'member-durand', name: 'Madame Camille DURAND' };
+const FORGET = { id: 'membre-forget', name: 'M. Paul FORGET' };
+const DUPONT = { id: 'membre-dupont', name: 'Mme Anne DUPONT' };
+const DURAND = { id: 'membre-durand', name: 'Madame Camille DURAND' };
 const DURAND_RENAMED = { ...DURAND, name: 'Madame Camille DURAND-MARTIN' };
 
 function makeFile(overrides: Partial<PlainOfficialReportSnapshotFile> = {}): OfficialReportSnapshotFile {
@@ -103,7 +103,7 @@ describe('OfficialReportSnapshotFile', () => {
       expect(diff).toMatchObject([{ action: 'rename', reporters: [DURAND_RENAMED] }]);
     });
 
-    it('flags a block written by hand once another member reports', () => {
+    it('flags a block written by hand once another membre reports', () => {
       const file = makeFile({ hasManuallyEditedHtml: true });
 
       const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, reporters: [DUPONT] });
@@ -165,7 +165,7 @@ describe('OfficialReportSnapshotFile', () => {
       ]);
     });
 
-    it('lets the generated sentence follow a renamed member without flagging it', () => {
+    it('lets the generated sentence follow a renamed membre without flagging it', () => {
       const file = makeFile({ membresDeportes: [FORGET] });
       const renamed = { ...FORGET, name: 'M. le Bâtonnier FORGET' };
 
@@ -174,7 +174,7 @@ describe('OfficialReportSnapshotFile', () => {
       expect(diff).toMatchObject([{ action: 'updateDeports', membresDeportes: [renamed], note: 'follow' }]);
     });
 
-    it('turns a flagged designation into a déport change once a member is added', () => {
+    it('turns a flagged designation into a déport change once a membre is added', () => {
       const file = makeFile({
         membresDeportes: [FORGET],
         note: { html: '<p>Texte</p>', outdatedBy: 'DESIGNATION', status: 'EDITED' },
@@ -185,7 +185,7 @@ describe('OfficialReportSnapshotFile', () => {
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
-    it('keeps a flagged déport change when a member is then renamed', () => {
+    it('keeps a flagged déport change when a membre is then renamed', () => {
       const file = makeFile({
         membresDeportes: [FORGET],
         note: { html: '<p>Texte</p>', outdatedBy: 'DEPORT', status: 'EDITED' },
@@ -199,7 +199,7 @@ describe('OfficialReportSnapshotFile', () => {
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
-    it('knows a member stored before the ids were kept by name only', () => {
+    it('knows a membre stored before the ids were kept by name only', () => {
       const stored = { id: null, name: FORGET.name };
       const file = makeFile({
         membresDeportes: [stored],
@@ -215,7 +215,7 @@ describe('OfficialReportSnapshotFile', () => {
       ).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
-    it('flags a removed mention while members remain déporté', () => {
+    it('flags a removed mention while membres remain déporté', () => {
       const file = makeFile({
         membresDeportes: [FORGET],
         note: { html: null, outdatedBy: null, status: 'REMOVED' },

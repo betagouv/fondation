@@ -2,17 +2,17 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useLocation } from 'react-router';
 
 import { getGdsReportPath } from '@/utils/route-path.utils';
-import type { ListedMemberSessionReportsDto } from '@api/types';
+import type { ListedMembreSessionReportsDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
-import { useListMemberSessionReports } from '@queries/members.queries';
+import { useListMembreSessionReports } from '@queries/membres.queries';
 
-type MemberSessionReport = ListedMemberSessionReportsDto['items'][number];
+type MembreSessionReport = ListedMembreSessionReportsDto['items'][number];
 
 export function ReportNavigation(props: { reportId: string; sessionId: string }) {
   const { formatMessage } = useIntl();
   const location = useLocation();
   const { user } = useUser();
-  const { data } = useListMemberSessionReports({ sessionId: props.sessionId, userId: user?.id });
+  const { data } = useListMembreSessionReports({ sessionId: props.sessionId, userId: user?.id });
 
   const reports = data?.items ?? [];
   const position = reports.findIndex(({ report }) => report.id === props.reportId);
@@ -22,7 +22,7 @@ export function ReportNavigation(props: { reportId: string; sessionId: string })
   const next = reports[position + 1];
   if (!previous && !next) return null;
 
-  const describe = ({ name, number }: MemberSessionReport) =>
+  const describe = ({ name, number }: MembreSessionReport) =>
     number === null
       ? name
       : formatMessage({ defaultMessage: 'n°{number} - {name}' }, { name, number: String(number) });

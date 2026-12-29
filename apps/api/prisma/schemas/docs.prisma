@@ -238,7 +238,7 @@ model OfficialReportVersion {
   // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
-  members                  OfficialReportMember[]
+  membres                  OfficialReportMembre[]
   nominationFiles          OfficialReportNominationFile[]
   sectionTitles            OfficialReportSectionTitle[]
   sectionIntros            OfficialReportSectionIntro[]
@@ -258,13 +258,13 @@ model OfficialReportVersion {
   @@schema("docs")
 }
 
-model OfficialReportMember {
+model OfficialReportMembre {
   id        BigInt @id @default(autoincrement())
   versionId String @map("version_id") @db.Uuid
 
   isAbsent  Boolean          @map("is_absent")
   /// see User.id
-  memberId  String           @map("member_id") @db.Uuid
+  membreId  String           @map("membre_id") @db.Uuid
   gender    PrismaGenderEnum
   firstName String           @map("first_name")
   lastName  String           @map("last_name")
@@ -273,7 +273,7 @@ model OfficialReportMember {
 
   version OfficialReportVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@map("official_report_member")
+  @@map("official_report_membre")
   @@schema("docs")
 }
 
@@ -302,7 +302,7 @@ model OfficialReportNominationFile {
   htmlFromOrdreDuJour Boolean   @default(false) @map("html_from_ordre_du_jour")
   htmlEditedBy        String?   @map("html_edited_by") @db.Uuid
 
-  // `{ id, name }[]`: the members as the déport named them when it was last read, printed in
+  // `{ id, name }[]`: the membres as the déport named them when it was last read, printed in
   // protocol order. A row written before the ids were kept has `id: null` until the next refresh
   membresDeportes Json                                    @default("[]") @map("membres_deportes") @db.JsonB
   note            String?
@@ -406,7 +406,7 @@ model JusticePresentationPlan {
   validator           User?                                       @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "justice_presentation_validator")
   justiceContact      JusticeDepartmentContact?                   @relation(fields: [justiceDepartmentContactId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   pdf                 File?                                       @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction, name: "justice_presentation_pdf")
-  members             JusticePresentationPlanMember[]
+  membres             JusticePresentationPlanMembre[]
 
   @@index([isPresented])
   @@map("justice_presentation_plan")
@@ -476,16 +476,16 @@ model JusticePresentationPlanRemovedOrdreDuJour {
   @@schema("docs")
 }
 
-model JusticePresentationPlanMember {
+model JusticePresentationPlanMembre {
   planId   String  @map("plan_id") @db.Uuid
   /// see User.id
-  memberId String  @map("member_id") @db.Uuid
+  membreId String  @map("membre_id") @db.Uuid
   isAbsent Boolean @map("is_absent")
 
   plan JusticePresentationPlan @relation(fields: [planId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([planId, memberId])
-  @@map("justice_presentation_plan_member")
+  @@id([planId, membreId])
+  @@map("justice_presentation_plan_membre")
   @@schema("docs")
 }
 

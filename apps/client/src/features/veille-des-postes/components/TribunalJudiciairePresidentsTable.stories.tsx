@@ -215,7 +215,7 @@ export default meta;
 
 export const Playground: StoryObj<typeof meta> = {};
 
-export const Member: StoryObj<typeof meta> = {
+export const Membre: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       juridictionsHandlerFor({ asSecretariat: false }),

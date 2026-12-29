@@ -9,7 +9,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 import z from 'zod';
 
-import { AbsentMemberSelector } from '@/features/documents/components/AbsentMemberSelector';
+import { AbsentMembreSelector } from '@/features/documents/components/AbsentMembreSelector';
 import { JusticeContactSelector } from '@/features/documents/components/JusticeContactSelector';
 import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
 import { useOfficialReport } from '@/features/documents/context/OfficialReportContext';
@@ -20,7 +20,7 @@ import { dateOnlyCodec, dateOnlyToIso, formatDateOnly } from '@/utils/date-only.
 import { normalizeSessionName } from '@/utils/session.utils';
 import { capitalize } from '@/utils/string.utils';
 import { formTimeOnlyCodec, timeOnlyToDate, timeOnlyToString } from '@/utils/time-only.util';
-import { memberFullName, toInitials } from '@/utils/user.utils';
+import { membreFullName, toInitials } from '@/utils/user.utils';
 import {
   useListOrdresDuJourForNewOfficialReportQuery,
   useListSecretairesDeSeanceQuery,
@@ -30,7 +30,7 @@ const OfficialReportMetadataSchema = z
   .object({
     hasRenunciation: z.boolean(),
     justiceContactId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
-    memberIds: z.array(z.uuid()),
+    membreIds: z.array(z.uuid()),
     ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
     presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
     secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
@@ -80,7 +80,7 @@ export function OfficialReportForm() {
     cancel,
     changedSinceValidation,
     officialReportId,
-    recordedMemberIds,
+    recordedMembreIds,
     report: metadata,
     session,
     submit,
@@ -112,7 +112,7 @@ export function OfficialReportForm() {
     () => ({
       hasRenunciation: metadata?.hasRenunciation ?? true,
       justiceContactId: metadata?.justiceContactId ?? '',
-      memberIds: metadata?.memberIds ?? ([] as string[]),
+      membreIds: metadata?.membreIds ?? ([] as string[]),
       ordreDuJourId: metadata?.ordreDuJourId ?? '',
       presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
       secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
@@ -180,7 +180,7 @@ export function OfficialReportForm() {
               : {}),
             ...(plan && !plan.hasRenunciation ? { hasRenunciation: false } : {}),
             ...(plan?.justiceContactId ? { justiceContactId: plan.justiceContactId } : {}),
-            ...(plan?.absentMembers ? { memberIds: [...plan.absentMembers] } : {}),
+            ...(plan?.absentMembres ? { membreIds: [...plan.absentMembres] } : {}),
             ...(plan?.secretaireDeSeanceId ? { secretaireDeSeanceId: plan.secretaireDeSeanceId } : {}),
             sessionMeetingDate: dateOnlyToIso(plan?.date ?? ordreDuJour.sessionMeetingDate),
             ...(endTime ? { sessionMeetingEndingTime: endTime } : {}),
@@ -331,16 +331,16 @@ export function OfficialReportForm() {
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
         formation={session.formation}
-        includeIds={recordedMemberIds}
+        includeIds={recordedMembreIds}
         name="presidentDeSeanceId"
       />
 
-      <AbsentMemberSelector
-        name="memberIds"
+      <AbsentMembreSelector
+        name="membreIds"
         formation={session.formation}
         // oxlint-disable-next-line typescript/no-explicit-any
         control={control as any}
-        includeIds={recordedMemberIds}
+        includeIds={recordedMembreIds}
       />
 
       <Controller
@@ -367,7 +367,7 @@ export function OfficialReportForm() {
 
             {secretairesDeSeance.map((s) => (
               <option key={s.id} value={s.id}>
-                {memberFullName(s)}
+                {membreFullName(s)}
               </option>
             ))}
           </Select>

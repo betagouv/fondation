@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 import { useNominationFilesTable } from '@/features/nomination-files-table/context/files-table.context';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { useToasts } from '@/shared/ui/toast';
-import { useMemberListQuery } from '@queries/members.queries';
+import { useMembreListQuery } from '@queries/membres.queries';
 import {
   useAffectNominationFilesReportersMutation,
   useUpdateNominationFilesPrioritiesMutation,
@@ -24,8 +24,8 @@ export function useAffectation(props: {
     nominationFile.reporters.map((reporter) => reporter.id),
   );
 
-  // the list of members is reserved to the secretariat general: a member opening the panel would get a 403
-  const { data } = useMemberListQuery({
+  // the list of membres is reserved to the secretariat general: a membre opening the panel would get a 403
+  const { data } = useMembreListQuery({
     enabled: canManage,
     formations: ['COMMUN', formation],
     pagination: { pageIndex: 0, pageSize: 100 },
@@ -33,10 +33,10 @@ export function useAffectation(props: {
 
   const availableRapporteurs = useMemo(
     () =>
-      (data?.items ?? []).map((member) => ({
-        firstName: member.firstName,
-        lastName: member.lastName,
-        userId: member.id,
+      (data?.items ?? []).map((membre) => ({
+        firstName: membre.firstName,
+        lastName: membre.lastName,
+        userId: membre.id,
       })),
     [data],
   );

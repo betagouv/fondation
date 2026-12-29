@@ -229,9 +229,9 @@ export function useUpdateMembresDeportesMutation(nominationFileId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (mutation: { memberIds: string[]; sessionId: string }) => {
+    mutationFn: async (mutation: { membreIds: string[]; sessionId: string }) => {
       const { data } = await $api.sessions.updateMembresDeportes({
-        body: { memberIds: mutation.memberIds },
+        body: { membreIds: mutation.membreIds },
         path: { nominationFileId, sessionId: mutation.sessionId },
         throwOnError: true,
       });
@@ -323,9 +323,9 @@ export function useAutoAffectationMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (mutation: { excludedMemberIds: string[] | undefined; sessionId: string }) =>
+    mutationFn: (mutation: { excludedMembreIds: string[] | undefined; sessionId: string }) =>
       $api.sessions.autoAffectation({
-        body: { excludedMemberIds: mutation.excludedMemberIds },
+        body: { excludedMembreIds: mutation.excludedMembreIds },
         path: { sessionId: mutation.sessionId },
       }),
 

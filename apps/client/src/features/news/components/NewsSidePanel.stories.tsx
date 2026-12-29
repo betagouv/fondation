@@ -32,7 +32,7 @@ function NewsSidePanelStory(props: { editions: (typeof EDITIONS)[number] }) {
   return (
     <StoryQueryClient
       key={props.editions}
-      seed={(client) => client.setQueryData(authKeys.introspectSession(), STORY_USERS.member)}
+      seed={(client) => client.setQueryData(authKeys.introspectSession(), STORY_USERS.membre)}
     >
       <NewsPanelProvider>
         <div className="fr-p-4v">
@@ -53,7 +53,7 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/news/v1', () => answerOf(args.editions)),
-      introspectionHandler(STORY_USERS.member),
+      introspectionHandler(STORY_USERS.membre),
       ...newsHandlers,
     );
   },

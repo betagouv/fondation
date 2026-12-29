@@ -13,13 +13,13 @@ import type { RegisteredUser } from '../fixtures/auth.fixture';
  */
 export const accounts = {
   admin: { firstName: 'alice', isAdmin: true, lastName: 'admin', role: 'SECRETARIAT_GENERAL' },
-  parquetMember: { firstName: 'pauline', lastName: 'parquet', role: 'MEMBRE_DU_PARQUET' },
+  parquetMembre: { firstName: 'pauline', lastName: 'parquet', role: 'MEMBRE_DU_PARQUET' },
   secretariatGeneral: {
     firstName: 'solange',
     lastName: 'secretariat',
     role: 'SECRETARIAT_GENERAL',
   },
-  siegeMember: { firstName: 'sabine', lastName: 'siege', role: 'MEMBRE_DU_SIEGE' },
+  siegeMembre: { firstName: 'sabine', lastName: 'siege', role: 'MEMBRE_DU_SIEGE' },
 } as const satisfies Record<string, Partial<RegisterUserDto>>;
 
 export type AccountName = keyof typeof accounts;

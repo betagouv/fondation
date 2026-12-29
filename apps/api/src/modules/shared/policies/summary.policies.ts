@@ -22,7 +22,7 @@ export function summaryVisibility(
   return summary.readerIds.includes(user.id) ? personalContentVisibility(user) : null;
 }
 
-/** until someone writes it, a summary has no author and any secretariat member may take it */
+/** until someone writes it, a summary has no author and any secretariat membre may take it */
 export function canWriteSummary(
   summary: { authorId: string | null },
   user: { id: string; role: RoleEnum },

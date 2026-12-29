@@ -31,7 +31,7 @@ export function autosaveMutationOptions<TData, TVariables extends TextSave>(prop
     // a text that failed still says so on coming back, however late: TanStack would drop it 5 minutes after the page
     gcTime: Infinity,
     mutationKey,
-    // offline, the member hears at once that the text is not saved rather than seeing it wait for a connection
+    // offline, the membre hears at once that the text is not saved rather than seeing it wait for a connection
     networkMode: 'always' as const,
 
     // the editor reads its text once, on opening: coming back to it shows the cache, which must hold the last text sent
@@ -45,7 +45,7 @@ export function autosaveMutationOptions<TData, TVariables extends TextSave>(prop
     onSettled: (_data: unknown, error: Error | null) => {
       forgetFormerSaves(queryClient.getMutationCache(), mutationKey);
       // unlike the other mutations, a failure the API did not answer with a refusal keeps the cache:
-      // reading it again would put back the text the API still holds, and the member would lose theirs on coming back
+      // reading it again would put back the text the API still holds, and the membre would lose theirs on coming back
       if (error && !isRefusal(error)) return;
       return invalidate();
     },

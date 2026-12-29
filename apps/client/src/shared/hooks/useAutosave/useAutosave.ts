@@ -30,7 +30,7 @@ export type Autosave<TVariables extends TextSave> = {
   status: SaveStatus;
   /**
    * the text a save still carries, kept as long as the save: the data read again may hold an older one.
-   * A refused text too, told "Non enregistré" without a way to send it again: the member copies it rather than loses it
+   * A refused text too, told "Non enregistré" without a way to send it again: the membre copies it rather than loses it
    */
   unsavedText: string | undefined;
 };

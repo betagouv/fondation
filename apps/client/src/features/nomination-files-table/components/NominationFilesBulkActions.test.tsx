@@ -22,13 +22,13 @@ const refetchObservedNominationFiles = vi.fn();
 const updateMembresDeportes = vi.fn();
 const updatePriorities = vi.fn();
 
-vi.mock('@queries/members.queries', async (importOriginal) => ({
+vi.mock('@queries/membres.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useMemberListQuery: () => ({
+  useMembreListQuery: () => ({
     data: {
       items: [
-        { firstName: 'Camille', id: 'member-1', lastName: 'COMMUN' },
-        { firstName: 'Sophie', id: 'member-2', lastName: 'PARQUET' },
+        { firstName: 'Camille', id: 'membre-1', lastName: 'COMMUN' },
+        { firstName: 'Sophie', id: 'membre-2', lastName: 'PARQUET' },
       ],
     },
   }),
@@ -94,8 +94,8 @@ const OUTCOMES = [
   { commentRequired: true, label: 'Avis défavorable', value: 'NON_VALIDATED' as const },
 ];
 
-const CAMILLE = { firstName: 'Camille', id: 'member-1', lastName: 'COMMUN' };
-const SOPHIE = { firstName: 'Sophie', id: 'member-2', lastName: 'PARQUET' };
+const CAMILLE = { firstName: 'Camille', id: 'membre-1', lastName: 'COMMUN' };
+const SOPHIE = { firstName: 'Sophie', id: 'membre-2', lastName: 'PARQUET' };
 
 function file(props: {
   canUpdate?: boolean;
@@ -103,8 +103,8 @@ function file(props: {
   magistratExcludingIds?: readonly string[];
   membresDeportes?: SessionNominationFile['membresDeportes'];
   nomMagistrat: string;
-  nonAffectableMemberIds?: readonly string[];
-  nonDeportableMemberIds?: readonly string[];
+  nonAffectableMembreIds?: readonly string[];
+  nonDeportableMembreIds?: readonly string[];
   numeroDeDossier?: number | null;
   outcome?: 'VALIDATED' | 'NON_VALIDATED';
   priorities?: readonly string[];
@@ -120,11 +120,11 @@ function file(props: {
       posteCible: 'Substitut du procureur près le TJ de Lyon',
     },
     id: props.id,
-    nonAffectableMembers: [
-      ...(props.nonAffectableMemberIds ?? []).map((id) => ({ id, reason: 'DEPORTE' })),
+    nonAffectableMembres: [
+      ...(props.nonAffectableMembreIds ?? []).map((id) => ({ id, reason: 'DEPORTE' })),
       ...(props.magistratExcludingIds ?? []).map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     ],
-    nonDeportableMembers: (props.nonDeportableMemberIds ?? []).map((id) => ({ id, reason: 'REPORTER' })),
+    nonDeportableMembres: (props.nonDeportableMembreIds ?? []).map((id) => ({ id, reason: 'REPORTER' })),
     priorities: props.priorities ?? [],
     excludedJuridictionConflicts: [],
     membresDeportes: props.membresDeportes ?? [],
@@ -198,8 +198,8 @@ describe('NominationFilesBulkActions', () => {
     expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
-          { memberIds: ['member-2', 'member-1'], nominationFileId: 'file-1' },
-          { memberIds: ['member-1'], nominationFileId: 'file-2' },
+          { membreIds: ['membre-2', 'membre-1'], nominationFileId: 'file-1' },
+          { membreIds: ['membre-1'], nominationFileId: 'file-2' },
         ],
       },
       expect.anything(),
@@ -219,8 +219,8 @@ describe('NominationFilesBulkActions', () => {
     expect(updateMembresDeportes).toHaveBeenLastCalledWith(
       {
         items: [
-          { memberIds: [], nominationFileId: 'file-1' },
-          { memberIds: ['member-2'], nominationFileId: 'file-2' },
+          { membreIds: [], nominationFileId: 'file-1' },
+          { membreIds: ['membre-2'], nominationFileId: 'file-2' },
         ],
       },
       expect.anything(),
@@ -229,7 +229,7 @@ describe('NominationFilesBulkActions', () => {
 
   it('should record the déport of a reporter only on the propositions they do not report', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMembreIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
@@ -252,26 +252,26 @@ describe('NominationFilesBulkActions', () => {
     expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
-          { memberIds: [], nominationFileId: 'file-1' },
-          { memberIds: ['member-1'], nominationFileId: 'file-2' },
+          { membreIds: [], nominationFileId: 'file-1' },
+          { membreIds: ['membre-1'], nominationFileId: 'file-2' },
         ],
       },
       expect.anything(),
     );
   });
 
-  it('should list each member with the number of the propositions or else their magistrat', async () => {
+  it('should list each membre with the number of the propositions or else their magistrat', async () => {
     renderActions([
       file({
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        nonDeportableMemberIds: [CAMILLE.id],
+        nonDeportableMembreIds: [CAMILLE.id],
         numeroDeDossier: 12,
       }),
       file({
         id: 'file-2',
         nomMagistrat: 'HARENDT Anna',
-        nonDeportableMemberIds: [CAMILLE.id],
+        nonDeportableMembreIds: [CAMILLE.id],
         numeroDeDossier: null,
       }),
     ]);
@@ -284,10 +284,10 @@ describe('NominationFilesBulkActions', () => {
     );
   });
 
-  it('should only close when the member reports every selected proposition', async () => {
+  it('should only close when the membre reports every selected proposition', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonDeportableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMembreIds: [CAMILLE.id] }),
+      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonDeportableMembreIds: [CAMILLE.id] }),
     ]);
 
     await openDropdown(/Membres déportés/);
@@ -305,7 +305,7 @@ describe('NominationFilesBulkActions', () => {
 
   it('should record no déport when the secretariat cancels', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonDeportableMembreIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
@@ -334,8 +334,8 @@ describe('NominationFilesBulkActions', () => {
     expect(updateMembresDeportes).toHaveBeenCalledWith(
       {
         items: [
-          { memberIds: [], nominationFileId: 'file-1' },
-          { memberIds: [], nominationFileId: 'file-2' },
+          { membreIds: [], nominationFileId: 'file-1' },
+          { membreIds: [], nominationFileId: 'file-2' },
         ],
       },
       expect.anything(),
@@ -358,14 +358,14 @@ describe('NominationFilesBulkActions', () => {
         nomMagistrat: 'BOURDIEU Pierre',
         outcome: 'VALIDATED',
         priorities: ['ETOILE'],
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
       file({
         id: 'file-2',
         nomMagistrat: 'HARENDT Anna',
         outcome: 'VALIDATED',
         priorities: ['ETOILE'],
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
     ]);
 
@@ -381,13 +381,13 @@ describe('NominationFilesBulkActions', () => {
         nomMagistrat: 'BOURDIEU Pierre',
         outcome: 'VALIDATED',
         priorities: ['ETOILE'],
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
       file({
         id: 'file-2',
         nomMagistrat: 'HARENDT Anna',
         priorities: ['ETOILE', 'OUTRE_MER'],
-        reporters: [{ id: 'member-1' }, { id: 'member-2' }],
+        reporters: [{ id: 'membre-1' }, { id: 'membre-2' }],
       }),
     ]);
 
@@ -421,7 +421,7 @@ describe('NominationFilesBulkActions', () => {
       file({
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        reporters: [{ id: 'member-2' }],
+        reporters: [{ id: 'membre-2' }],
       }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
@@ -432,8 +432,8 @@ describe('NominationFilesBulkActions', () => {
     expect(affectReporters).toHaveBeenCalledWith(
       {
         affectations: [
-          { nominationFileId: 'file-1', reporterIds: ['member-2', 'member-1'] },
-          { nominationFileId: 'file-2', reporterIds: ['member-1'] },
+          { nominationFileId: 'file-1', reporterIds: ['membre-2', 'membre-1'] },
+          { nominationFileId: 'file-2', reporterIds: ['membre-1'] },
         ],
         sessionId: 'session-1',
       },
@@ -446,9 +446,9 @@ describe('NominationFilesBulkActions', () => {
       file({
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', reporters: [{ id: 'member-2' }] }),
+      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', reporters: [{ id: 'membre-2' }] }),
     ]);
 
     await openDropdown(/Affecter un rapporteur/);
@@ -467,7 +467,7 @@ describe('NominationFilesBulkActions', () => {
         id: 'file-1',
         membresDeportes: [CAMILLE],
         nomMagistrat: 'BOURDIEU Pierre',
-        nonAffectableMemberIds: [CAMILLE.id],
+        nonAffectableMembreIds: [CAMILLE.id],
       }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
@@ -487,7 +487,7 @@ describe('NominationFilesBulkActions', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Affecter' }));
 
     expect(affectReporters).toHaveBeenCalledWith(
-      { affectations: [{ nominationFileId: 'file-2', reporterIds: ['member-1'] }], sessionId: 'session-1' },
+      { affectations: [{ nominationFileId: 'file-2', reporterIds: ['membre-1'] }], sessionId: 'session-1' },
       expect.anything(),
     );
   });
@@ -497,7 +497,7 @@ describe('NominationFilesBulkActions', () => {
       file({
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        nonAffectableMemberIds: [CAMILLE.id],
+        nonAffectableMembreIds: [CAMILLE.id],
         numeroDeDossier: 12,
       }),
       file({
@@ -521,10 +521,10 @@ describe('NominationFilesBulkActions', () => {
     expect(within(dialog).getAllByText(/sera enregistrée sur les autres propositions/)).toHaveLength(1);
   });
 
-  it('should only close when the member is déporté on every selected proposition', async () => {
+  it('should only close when the membre is déporté on every selected proposition', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMemberIds: [CAMILLE.id] }),
-      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonAffectableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMembreIds: [CAMILLE.id] }),
+      file({ id: 'file-2', nomMagistrat: 'HARENDT Anna', nonAffectableMembreIds: [CAMILLE.id] }),
     ]);
 
     await openDropdown(/Affecter un rapporteur/);
@@ -540,7 +540,7 @@ describe('NominationFilesBulkActions', () => {
     expect(affectReporters).not.toHaveBeenCalled();
   });
 
-  it('should list the propositions whose proposed magistrat the member excluded, by number', async () => {
+  it('should list the propositions whose proposed magistrat the membre excluded, by number', async () => {
     renderActions([
       file({
         id: 'file-1',
@@ -571,14 +571,14 @@ describe('NominationFilesBulkActions', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Affecter' }));
 
     expect(affectReporters).toHaveBeenCalledWith(
-      { affectations: [{ nominationFileId: 'file-3', reporterIds: ['member-1'] }], sessionId: 'session-1' },
+      { affectations: [{ nominationFileId: 'file-3', reporterIds: ['membre-1'] }], sessionId: 'session-1' },
       expect.anything(),
     );
   });
 
   it('should affect nobody when the secretariat cancels', async () => {
     renderActions([
-      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMemberIds: [CAMILLE.id] }),
+      file({ id: 'file-1', nomMagistrat: 'BOURDIEU Pierre', nonAffectableMembreIds: [CAMILLE.id] }),
       file({ id: 'file-2', nomMagistrat: 'HARENDT Anna' }),
     ]);
 
@@ -596,12 +596,12 @@ describe('NominationFilesBulkActions', () => {
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
         priorities: ['ETOILE'],
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
       file({
         id: 'file-2',
         nomMagistrat: 'HARENDT Anna',
-        reporters: [{ id: 'member-1' }, { id: 'member-2' }],
+        reporters: [{ id: 'membre-1' }, { id: 'membre-2' }],
       }),
     ]);
 
@@ -626,7 +626,7 @@ describe('NominationFilesBulkActions', () => {
         id: 'file-1',
         nomMagistrat: 'BOURDIEU Pierre',
         priorities: ['ETOILE'],
-        reporters: [{ id: 'member-1' }],
+        reporters: [{ id: 'membre-1' }],
       }),
     ]);
 

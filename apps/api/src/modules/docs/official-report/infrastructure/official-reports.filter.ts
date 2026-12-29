@@ -17,11 +17,11 @@ import {
   OfficialReportWithoutValidatedVersion,
 } from '../domain/official-report';
 import {
-  InvalidMemberFonction,
-  InvalidMemberFormation,
-  InvalidMemberRole,
-} from '../domain/official-report-member';
-import { EmptyMembersList } from '../domain/official-report-member-list';
+  InvalidMembreFonction,
+  InvalidMembreFormation,
+  InvalidMembreRole,
+} from '../domain/official-report-membre';
+import { EmptyMembresList } from '../domain/official-report-membre-list';
 import { OfficialReportOrdreDuJourAlreadyReported } from '../domain/official-report-ordre-du-jour';
 import {
   InvalidPresidentDeSeanceFonction,
@@ -94,9 +94,9 @@ export class OfficialReportsFilter implements NestInterceptor {
           }
 
           if (
-            err instanceof InvalidMemberFormation ||
-            err instanceof InvalidMemberRole ||
-            err instanceof InvalidMemberFonction
+            err instanceof InvalidMembreFormation ||
+            err instanceof InvalidMembreRole ||
+            err instanceof InvalidMembreFonction
           ) {
             return new BadRequestException({
               validationError: `Certains utilisateurs désignés ne peuvent pas participer à la séance de restitution`,
@@ -105,7 +105,7 @@ export class OfficialReportsFilter implements NestInterceptor {
 
           if (err instanceof OfficialReportFileNotHeld) return new NotFoundException();
 
-          if (err instanceof EmptyMembersList) {
+          if (err instanceof EmptyMembresList) {
             return new BadRequestException({
               validationError: `Au moins un membre doit être présent`,
             });

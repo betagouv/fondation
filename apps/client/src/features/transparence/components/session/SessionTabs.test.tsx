@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ArchivedSessionContext } from '@/shared/context/archived-session';
 import type { DetailedNominationSessionDto } from '@api/types';
 
-import { MemberSessionTabsBar, SessionTabsBar } from './SessionTabs';
+import { MembreSessionTabsBar, SessionTabsBar } from './SessionTabs';
 
 vi.mock('@queries/ordre-du-jour.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -49,10 +49,10 @@ function renderBar(initialPath = '/secretariat-general/gds/session/session-1', o
   return renderTabs(<SessionTabsBar transparence={TRANSPARENCE} />, initialPath, openedDossier);
 }
 
-const MEMBER_SESSION_PATH = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
+const MEMBRE_SESSION_PATH = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
 
-function renderMemberBar(initialPath = MEMBER_SESSION_PATH, openedDossier?: string) {
-  return renderTabs(<MemberSessionTabsBar sessionId="session-1" />, initialPath, openedDossier);
+function renderMembreBar(initialPath = MEMBRE_SESSION_PATH, openedDossier?: string) {
+  return renderTabs(<MembreSessionTabsBar sessionId="session-1" />, initialPath, openedDossier);
 }
 
 describe('SessionTabsBar', () => {
@@ -102,28 +102,28 @@ describe('SessionTabsBar', () => {
   });
 });
 
-describe('MemberSessionTabsBar', () => {
-  it('should only link the sections a member can reach', () => {
-    renderMemberBar();
+describe('MembreSessionTabsBar', () => {
+  it('should only link the sections a membre can reach', () => {
+    renderMembreBar();
 
-    expect(screen.getByRole('link', { name: 'Propositions' })).toHaveAttribute('href', MEMBER_SESSION_PATH);
+    expect(screen.getByRole('link', { name: 'Propositions' })).toHaveAttribute('href', MEMBRE_SESSION_PATH);
     expect(screen.getByRole('link', { name: 'Pièces jointes 1' })).toHaveAttribute(
       'href',
-      `${MEMBER_SESSION_PATH}/pieces-jointes`,
+      `${MEMBRE_SESSION_PATH}/pieces-jointes`,
     );
     expect(screen.queryByRole('link', { name: /Évaluations manquantes/ })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Documents' })).toBeNull();
   });
 
   it('should mark the attachments as the current section on their own path', () => {
-    renderMemberBar(`${MEMBER_SESSION_PATH}/pieces-jointes`);
+    renderMembreBar(`${MEMBRE_SESSION_PATH}/pieces-jointes`);
 
     expect(screen.getByRole('link', { name: 'Pièces jointes 1' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Propositions' })).not.toHaveAttribute('aria-current');
   });
 
   it('should disable the attachments while a dossier panel is open', () => {
-    renderMemberBar(MEMBER_SESSION_PATH, 'dossier-1');
+    renderMembreBar(MEMBRE_SESSION_PATH, 'dossier-1');
 
     expect(screen.getByRole('link', { name: 'Propositions' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Pièces jointes 1' })).toBeNull();

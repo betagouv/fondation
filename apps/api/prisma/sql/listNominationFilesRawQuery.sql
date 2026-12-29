@@ -64,7 +64,7 @@ SELECT
   TS_RANK(ddn."search", query) AS "queryRank",
 
   summaries."summary" AS summary,
-  member_memo.memo AS "memberMemo",
+  membre_memo.memo AS "membreMemo",
 
   COALESCE(reporters.reporters, ARRAY[]::JSON[]) AS reporters
 
@@ -93,10 +93,10 @@ FROM
   ) AS reporters ON TRUE
 
   LEFT JOIN LATERAL (
-    SELECT member_memo.memo
-    FROM nominations_context.member_memo
-    WHERE member_memo.nomination_file_id = ddn.id AND member_memo.user_id = /* userId */$2::UUID
-  ) AS member_memo ON TRUE
+    SELECT membre_memo.memo
+    FROM nominations_context.membre_memo
+    WHERE membre_memo.nomination_file_id = ddn.id AND membre_memo.user_id = /* userId */$2::UUID
+  ) AS membre_memo ON TRUE
 
   LEFT JOIN LATERAL (
     SELECT (ARRAY_AGG(sub_summaries.summary))[1] AS summary

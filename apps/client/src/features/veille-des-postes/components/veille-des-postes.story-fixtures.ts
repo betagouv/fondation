@@ -230,7 +230,7 @@ function reasonOf(id: VacancyReason): PositionVacancy['reason'] {
   return { id, label };
 }
 
-/** a member gets the reason of a vacancy without its detail */
+/** a membre gets the reason of a vacancy without its detail */
 export function storyStatusFor(status: HolderStatus, reader: { asSecretariat: boolean }): HolderStatus {
   return reader.asSecretariat ? status : { ...status, hint: null };
 }
@@ -245,7 +245,7 @@ export function positionVacancyHandlers(
     juridiction?: { id: string };
     magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
-  /** the API gives a member neither the authors nor the dates of the changes nor the vacancy beyond its status */
+  /** the API gives a membre neither the authors nor the dates of the changes nor the vacancy beyond its status */
   options = { asSecretariat: true },
 ): ReturnType<typeof http.get>[] {
   const writer = { id: 'story-user', name: 'Jess TEST' };

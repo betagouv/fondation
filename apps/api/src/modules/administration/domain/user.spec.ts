@@ -2,10 +2,10 @@ import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRole } from './admin-user-role';
 import {
   CantDeactivateOwnAccount,
-  CantGiveAdminAMemberRole,
+  CantGiveAdminAMembreRole,
   CantGiveTechnicalAccountThisRole,
   CantManageTechnicalAccounts,
-  CantPromoteMemberToAdmin,
+  CantPromoteMembreToAdmin,
   CantResetPasswordOfDeactivatedAccount,
   EmailAlreadyTaken,
   User,
@@ -91,13 +91,13 @@ describe('User', () => {
       );
     });
 
-    it('should refuse the admin right to a new member', () => {
+    it('should refuse the admin right to a new membre', () => {
       expect(() =>
         User.register({ ...registration, isAdmin: true, role: AdminUserRole.ofNewAccount('MEMBRE_COMMUN') }),
-      ).toThrow(CantPromoteMemberToAdmin);
+      ).toThrow(CantPromoteMembreToAdmin);
     });
 
-    it('should refuse to make a new member a technical account', () => {
+    it('should refuse to make a new membre a technical account', () => {
       expect(() =>
         User.register({
           ...registration,
@@ -107,7 +107,7 @@ describe('User', () => {
       ).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
-    it('should let a member of the Fondation team register a technical account', () => {
+    it('should let a membre of the Fondation team register a technical account', () => {
       const user = User.register({
         ...registration,
         isTechnical: true,
@@ -171,14 +171,14 @@ describe('User', () => {
     const now = new Date('2026-10-30T09:00:00Z');
     const teamMember = User.from({ ...baseProps, id: 'team-member-1', isAdmin: true, isTechnical: true });
 
-    it('should let a member of the Fondation team mark an agent as a technical account', () => {
+    it('should let a membre of the Fondation team mark an agent as a technical account', () => {
       const user = User.from(baseProps);
       user.updateTechnicalAccount({ actor: teamMember, isTechnical: true, now });
 
       expect(user.messages).toEqual([new UserTechnicalAccountUpdated(user.id, true, now, 'team-member-1')]);
     });
 
-    it('should let a member of the Fondation team unmark a technical account', () => {
+    it('should let a membre of the Fondation team unmark a technical account', () => {
       const user = User.from({ ...baseProps, isTechnical: true });
       user.updateTechnicalAccount({ actor: teamMember, isTechnical: false, now });
 
@@ -215,7 +215,7 @@ describe('User', () => {
       );
     });
 
-    it('should refuse to mark a member as a technical account', () => {
+    it('should refuse to mark a membre as a technical account', () => {
       const user = User.from({
         ...baseProps,
         role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
@@ -322,13 +322,13 @@ describe('User', () => {
       expect(user.messages).toEqual([new UserPromotedToAdmin(user.id, now, 'admin-1')]);
     });
 
-    it('should refuse to promote a member to admin', () => {
+    it('should refuse to promote a membre to admin', () => {
       const user = User.from({
         ...baseProps,
         role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
       });
 
-      expect(() => user.promoteAdmin({ actorId: 'admin-1', now })).toThrow(CantPromoteMemberToAdmin);
+      expect(() => user.promoteAdmin({ actorId: 'admin-1', now })).toThrow(CantPromoteMembreToAdmin);
     });
 
     it('should leave an admin as is when promoted again', () => {
@@ -345,10 +345,10 @@ describe('User', () => {
       expect(user.messages).toEqual([new UserDemotedFromAdmin(user.id, now, 'admin-1')]);
     });
 
-    it('should refuse to give an admin the role of a member', () => {
+    it('should refuse to give an admin the role of a membre', () => {
       const user = User.from(admin);
 
-      expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveAdminAMemberRole);
+      expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveAdminAMembreRole);
       expect(user.assignableRoles()).toEqual([
         'SECRETAIRE_GENERAL',
         'SECRETAIRE_GENERAL_ADJOINT',

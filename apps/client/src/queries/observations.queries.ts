@@ -18,7 +18,7 @@ import type {
   ListSessionObservationsData,
   ScheduleObservantAuditionDto,
   UpdateObservationDto,
-  WriteMemberCommentDto,
+  WriteMembreCommentDto,
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
@@ -124,10 +124,10 @@ export function useObservationDetailsQuery(props: {
         },
       });
 
-      if (data?.memberComment?.visibility === 'VISIBLE') {
-        data.memberComment.comment = withScreenshotUrls(
-          data.memberComment.comment,
-          data.memberComment.screenshots,
+      if (data?.membreComment?.visibility === 'VISIBLE') {
+        data.membreComment.comment = withScreenshotUrls(
+          data.membreComment.comment,
+          data.membreComment.screenshots,
         );
       }
 
@@ -504,7 +504,7 @@ export function useRenameObservationFileMutation() {
   });
 }
 
-export function useAttachObservationMemberCommentScreenshotsMutation() {
+export function useAttachObservationMembreCommentScreenshotsMutation() {
   return useMutation({
     mutationFn: async (params: {
       sessionId: string;
@@ -512,7 +512,7 @@ export function useAttachObservationMemberCommentScreenshotsMutation() {
       observationId: string;
       files: File[];
     }): Promise<{ items: { id: string; name: string; url: string }[] }> => {
-      const { data } = await $api.observations.attachMemberCommentScreenshots({
+      const { data } = await $api.observations.attachMembreCommentScreenshots({
         path: {
           sessionId: params.sessionId,
           nominationFileId: params.nominationFileId,
@@ -528,10 +528,10 @@ export function useAttachObservationMemberCommentScreenshotsMutation() {
 }
 
 export const observationMutationKeys = {
-  writeMemberComment: (props: { observationId: string }) => ['writeMemberComment', props.observationId],
+  writeMembreComment: (props: { observationId: string }) => ['writeMembreComment', props.observationId],
 };
 
-export function useWriteObservationMemberCommentMutation(path: {
+export function useWriteObservationMembreCommentMutation(path: {
   nominationFileId: string;
   observationId: string;
   sessionId: string;
@@ -541,7 +541,7 @@ export function useWriteObservationMemberCommentMutation(path: {
   return useMutation({
     ...autosaveMutationOptions({
       invalidate: () => queryClient.invalidateQueries({ queryKey }),
-      mutationKey: observationMutationKeys.writeMemberComment(path),
+      mutationKey: observationMutationKeys.writeMembreComment(path),
       queryClient,
       queryKey,
       // a first comment starts from none
@@ -550,18 +550,18 @@ export function useWriteObservationMemberCommentMutation(path: {
         { text }: { text: string },
       ): GetObservationDetailsResponseDto => ({
         ...observation,
-        memberComment: {
+        membreComment: {
           comment: text,
           screenshots:
-            observation.memberComment?.visibility === 'VISIBLE' ? observation.memberComment.screenshots : [],
+            observation.membreComment?.visibility === 'VISIBLE' ? observation.membreComment.screenshots : [],
           visibility: 'VISIBLE',
         },
       }),
     }),
 
     mutationFn: async ({ text }: { text: string }): Promise<void> => {
-      const body: WriteMemberCommentDto = { comment: text };
-      await $api.observations.writeMemberComment({ body, path });
+      const body: WriteMembreCommentDto = { comment: text };
+      await $api.observations.writeMembreComment({ body, path });
     },
   });
 }

@@ -6,7 +6,7 @@ import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsHeader } from '@/shared/ui/details';
-import { useMemberBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
+import { useMembreBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
 import { ObservationFollowUpSelector } from './ObservationFollowUpSelector';
@@ -23,8 +23,8 @@ export function ObservationDetailsHeader(props: {
   const breadcrumbRoot = useBreadcrumbRoot();
   const { canEdit, followUp, followUpComment, observant } = props.observation;
 
-  const memberRoot = useMemberBreadcrumbRoot();
-  const segments = props.context === 'sg' ? breadcrumbRoot : memberRoot;
+  const membreRoot = useMembreBreadcrumbRoot();
+  const segments = props.context === 'sg' ? breadcrumbRoot : membreRoot;
 
   return (
     <DetailsHeader

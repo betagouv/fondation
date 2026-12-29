@@ -382,7 +382,7 @@ export class SessionController {
   }
 
   @HasRole()
-  @Get('/:sessionId/files/reporters/versions/last/members')
+  @Get('/:sessionId/files/reporters/versions/last/membres')
   @ZodResponse({
     status: HttpStatus.OK,
     type: ListedCurrentlyAffectedReportersDto,
@@ -420,7 +420,7 @@ export class SessionController {
   ): Promise<void> {
     await this.sessions.autoAffectation({
       authorId: userId,
-      excludedMemberIds: body.excludedMemberIds,
+      excludedMembreIds: body.excludedMembreIds,
       nominationFileIds: body.nominationFileIds,
       sessionId,
     });
@@ -490,7 +490,7 @@ export class SessionController {
   ): Promise<UpdatedMembresDeportesDto> {
     return this.sessions.updateMembresDeportes({
       authorId,
-      memberIds: body.memberIds,
+      membreIds: body.membreIds,
       nominationFileId,
       sessionId,
     });

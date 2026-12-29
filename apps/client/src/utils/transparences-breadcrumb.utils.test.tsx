@@ -52,13 +52,13 @@ describe('useSessionBreadcrumbRoot', () => {
     ]);
   });
 
-  it('leads a member to a current session from the home', () => {
+  it('leads a membre to a current session from the home', () => {
     expect(sessionRootOf('TRANSPARENCES', { isArchived: false })).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD },
     ]);
   });
 
-  it('leads a member to an archived session through the archived sessions', () => {
+  it('leads a membre to an archived session through the archived sessions', () => {
     expect(sessionRootOf('TRANSPARENCES', { isArchived: true })).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD },
       { label: 'Sessions archivées', to: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS },

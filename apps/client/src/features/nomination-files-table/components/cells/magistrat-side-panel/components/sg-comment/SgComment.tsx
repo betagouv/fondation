@@ -7,7 +7,7 @@ import { useIsSg } from '@/features/auth/hooks/roles.hook';
 import { type CommentChange, CommentLastChange } from '@/shared/components/comment-last-change';
 import { useArchivedSession } from '@/shared/context/archived-session';
 import { CommentEditor } from '@/shared/ui/comment-editor';
-import { useUpdateNominationFileCommentMutation } from '@queries/members.queries';
+import { useUpdateNominationFileCommentMutation } from '@queries/membres.queries';
 
 export function SgComment(props: {
   initialComment?: string | null;

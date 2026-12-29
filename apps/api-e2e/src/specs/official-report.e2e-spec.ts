@@ -44,9 +44,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ reporters: [member['@user']!] });
+    const session = await docs.session({ reporters: [membre['@user']!] });
     const sessionId = session.id;
     const [file] = session.files;
 
@@ -79,13 +79,13 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
     const [file] = session.files;
     await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId: file!.id, reporterIds: [member['@user']!.id] }] },
+      body: { items: [{ nominationFileId: file!.id, reporterIds: [membre['@user']!.id] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -100,9 +100,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const sessionId = session.id;
 
     const ruleAcrossEndpoints = async () => {
@@ -162,8 +162,8 @@ test.describe('Official report', () => {
 
     expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_REPORTED');
 
-    const reports = await member.members.listMemberSessionReports({
-      path: { sessionId, userId: member['@user']!.id },
+    const reports = await membre.membres.listMembreSessionReports({
+      path: { sessionId, userId: membre['@user']!.id },
     });
     const archived = await agent.sessions.archiveSession({ path: { sessionId } });
     expect(archived.response?.status).toBe(204);
@@ -171,21 +171,21 @@ test.describe('Official report', () => {
     expect(archivedSessions.data!.items.map(({ id }) => id)).toContain(sessionId);
 
     // an archived session freezes the reports written for it
-    const frozen = await member.reports.updateReport({
+    const frozen = await membre.reports.updateReport({
       body: { comment: 'Relu après la session' },
       path: { reportId: reports.data!.items[0]!.report.id },
     });
     expect(frozen.response?.status).toBe(403);
   });
 
-  test('should list an archived session to the members of its formation only', async ({
+  test('should list an archived session to the membres of its formation only', async ({
     agent,
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const sessionId = session.id;
     await docs.officialReport(await docs.ordreDuJour(session), { status: 'VALIDATED' });
     await agent.sessions.archiveSession({ path: { sessionId }, throwOnError: true });
@@ -199,20 +199,20 @@ test.describe('Official report', () => {
     });
 
     const { formation } = archivedSession!;
-    const formationMember = await logIn(formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
+    const formationMembre = await logIn(formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
     const outsider = await logIn(formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
-    const foundByMember = await formationMember.archivedSessions.listArchivedSessions({
+    const foundByMembre = await formationMembre.archivedSessions.listArchivedSessions({
       query: { search: session.name },
     });
-    expect(foundByMember.data!.items.map(({ id }) => id)).toContain(sessionId);
+    expect(foundByMembre.data!.items.map(({ id }) => id)).toContain(sessionId);
     const foundByOutsider = await outsider.archivedSessions.listArchivedSessions({
       query: { formations: [formation], search: session.name },
     });
     expect(foundByOutsider.data!.items.map(({ id }) => id)).not.toContain(sessionId);
   });
 
-  test('should freeze the summaries of the files of an archived session', async ({ agent, docs, expect, member }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+  test('should freeze the summaries of the files of an archived session', async ({ agent, docs, expect, membre }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     await docs.officialReport(await docs.ordreDuJour(session), { status: 'VALIDATED' });
     const summaryPath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
     await agent.summaries.createSummary({ path: summaryPath, throwOnError: true });
@@ -236,9 +236,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const noticeDate = { day: 11, month: 2, year: 2026 };
     await docs.notice([ordreDuJour], { date: noticeDate, status: 'PRESENTED' });
@@ -253,8 +253,8 @@ test.describe('Official report', () => {
     );
   });
 
-  test('should answer 409 to an official report validation sent twice', async ({ agent, docs, expect, member }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+  test('should answer 409 to an official report validation sent twice', async ({ agent, docs, expect, membre }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
 
     const validations = await Promise.all([
@@ -265,8 +265,8 @@ test.describe('Official report', () => {
     expect(statuses.toSorted((a, b) => a - b)).toEqual([204, 409]);
   });
 
-  test('should not tell a change on a new official report nobody edited', async ({ agent, docs, expect, member }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+  test('should not tell a change on a new official report nobody edited', async ({ agent, docs, expect, membre }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
 
     const found = await agent.docs.findSessionDocs({ path: { sessionId: session.id } });
@@ -280,9 +280,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
 
     const discarded = await agent.docs.discardOfficialReportDraft({ path: { officialReportId } });
@@ -293,10 +293,10 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     // a report is only ever made from an ordre du jour whose files are all decided and reported on
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -335,9 +335,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(
       await docs.ordreDuJour(session, { files: [session.files[0]!] }),
     );
@@ -352,9 +352,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const path = { officialReportId };
     const sectionPath = { officialReportId, outcome: 'VALIDATED' } as const;
@@ -398,9 +398,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const ordreDuJourId = ordreDuJour.id;
 
@@ -454,10 +454,10 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     sql,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const ordreDuJourId = ordreDuJour.id;
 
@@ -488,9 +488,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const ordreDuJourId = ordreDuJour.id;
     const { id: officialReportId } = await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
@@ -524,9 +524,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -560,9 +560,9 @@ test.describe('Official report', () => {
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
     const filePath = { nominationFileId, sessionId: session.id };
@@ -574,7 +574,7 @@ test.describe('Official report', () => {
     const colleague = await logIn('MEMBRE_COMMUN');
 
     const { data } = await agent.sessions.updateMembresDeportes({
-      body: { memberIds: [colleague['@user']!.id] },
+      body: { membreIds: [colleague['@user']!.id] },
       path: filePath,
     });
     const [deporte] = data!.membresDeportes;
@@ -599,9 +599,9 @@ test.describe('Official report', () => {
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
@@ -612,7 +612,7 @@ test.describe('Official report', () => {
       throwOnError: true,
     });
     const { data } = await agent.sessions.updateMembresDeportes({
-      body: { memberIds: [userId] },
+      body: { membreIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
@@ -630,20 +630,20 @@ test.describe('Official report', () => {
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
-    await agent.members.updateTitreDeDeport({
+    await agent.membres.updateTitreDeDeport({
       body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
       throwOnError: true,
     });
     const { data } = await agent.sessions.updateMembresDeportes({
-      body: { memberIds: [userId] },
+      body: { membreIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
@@ -661,15 +661,15 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
 
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: member['@user']!.id },
+      path: { userId: membre['@user']!.id },
       throwOnError: true,
     });
 
@@ -683,9 +683,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -697,7 +697,7 @@ test.describe('Official report', () => {
     };
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: member['@user']!.id },
+      path: { userId: membre['@user']!.id },
       throwOnError: true,
     });
 
@@ -719,9 +719,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -733,7 +733,7 @@ test.describe('Official report', () => {
     });
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
-      path: { userId: member['@user']!.id },
+      path: { userId: membre['@user']!.id },
       throwOnError: true,
     });
 
@@ -747,7 +747,7 @@ test.describe('Official report', () => {
     expect(block?.kind === 'file' && block.html).not.toContain('RENOMMÉ');
   });
 
-  test.describe('when its président de séance, its secrétaire de séance and a member present are renamed', () => {
+  test.describe('when its président de séance, its secrétaire de séance and a membre present are renamed', () => {
     // the docs fixture shares its président de séance and secrétaire de séance between the tests: each one gives its own names,
     // with an accent and a hyphen that the fonts a page embeds in base64 never spell
     const renameEveryone = async (
@@ -770,11 +770,11 @@ test.describe('Official report', () => {
       agent,
       docs,
       expect,
-      member,
+      membre,
       registerUser,
     }) => {
       const present = await registerUser('MEMBRE_DU_PARQUET');
-      const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+      const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
       const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
       const html = async () =>
         (await agent.docs.generateOfficialReportHtml({ parseAs: 'text', path: { officialReportId } })).data;
@@ -799,11 +799,11 @@ test.describe('Official report', () => {
       agent,
       docs,
       expect,
-      member,
+      membre,
       registerUser,
     }) => {
       const present = await registerUser('MEMBRE_DU_PARQUET');
-      const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+      const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
       const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
         status: 'VALIDATED',
       });
@@ -836,9 +836,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const { id: officialReportId } = await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
     const intro = async () =>
@@ -874,9 +874,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: officialReportId } = await docs.officialReport(ordreDuJour);
     await agent.docs.generateOfficialReportPdf({
@@ -913,9 +913,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: officialReportId } = await docs.officialReport(ordreDuJour, { status: 'VALIDATED' });
 
@@ -945,9 +945,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -963,9 +963,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -986,10 +986,10 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
     sql,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -1011,25 +1011,25 @@ test.describe('Official report', () => {
     expect(block?.kind === 'file' && block.html).toContain('Jeanne RENOMMÉE');
   });
 
-  test('should follow in a draft the titre de déport the secretariat gives a member already déporté', async ({
+  test('should follow in a draft the titre de déport the secretariat gives a membre already déporté', async ({
     agent,
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
     const { data } = await agent.sessions.updateMembresDeportes({
-      body: { memberIds: [userId] },
+      body: { membreIds: [userId] },
       path: { nominationFileId, sessionId: session.id },
       throwOnError: true,
     });
     const [deporte] = data.membresDeportes;
-    await agent.members.updateTitreDeDeport({
+    await agent.membres.updateTitreDeDeport({
       body: { titreDeDeport: 'le Bâtonnier' },
       path: { userId },
       throwOnError: true,
@@ -1049,9 +1049,9 @@ test.describe('Official report', () => {
     docs,
     expect,
     logIn,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session));
     const nominationFileId = session.files[0]!.id;
     const path = { nominationFileId, officialReportId };
@@ -1067,7 +1067,7 @@ test.describe('Official report', () => {
 
     await agent.docs.editOfficialReportFileNote({ body: { html: '<p>Information du PV</p>' }, path });
     await agent.sessions.updateMembresDeportes({
-      body: { memberIds: [colleague['@user']!.id] },
+      body: { membreIds: [colleague['@user']!.id] },
       path: { nominationFileId, sessionId: session.id },
     });
 
@@ -1083,14 +1083,14 @@ test.describe('Official report', () => {
     expect(await isOutdated()).toBe(false);
   });
 
-  test('should refuse a second official report of an ordre du jour', async ({ agent, docs, expect, member }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+  test('should refuse a second official report of an ordre du jour', async ({ agent, docs, expect, membre }) => {
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     await docs.officialReport(ordreDuJour);
 
     const second = await agent.docs.createOfficialReport({
       body: {
-        absentMemberIds: [],
+        absentMembreIds: [],
         hasRenunciation: true,
         justiceDepartmentContactId: docs.justiceContact.id,
         ordreDuJourId: ordreDuJour.id,
@@ -1109,9 +1109,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const sessionId = session.id;
     const [file] = session.files;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
@@ -1142,13 +1142,13 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     // a report is only ever made from an ordre du jour whose files are all decided and reported on
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const metadata = {
-      absentMemberIds: [],
+      absentMembreIds: [],
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -1199,11 +1199,11 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const metadata = {
-      absentMemberIds: [],
+      absentMembreIds: [],
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -1231,18 +1231,18 @@ test.describe('Official report', () => {
     });
   });
 
-  test('should still offer for an official report a member it recorded, deactivated since, and mark them absent', async ({
+  test('should still offer for an official report a membre it recorded, deactivated since, and mark them absent', async ({
     admin,
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
   }) => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const metadata = {
-      absentMemberIds: [],
+      absentMembreIds: [],
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -1255,14 +1255,14 @@ test.describe('Official report', () => {
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
 
     const { data: report } = await agent.docs.detailsOfficialReport({ path: { officialReportId }, throwOnError: true });
-    const { data: offered } = await agent.docs.findDocsMembers({
-      query: { formation: 'PARQUET', includeIds: report.recordedMembers },
+    const { data: offered } = await agent.docs.findDocsMembres({
+      query: { formation: 'PARQUET', includeIds: report.recordedMembres },
       throwOnError: true,
     });
     expect(offered.items.map(({ id }) => id)).toContain(leaving.id);
 
     await agent.docs.updateOfficialReport({
-      body: { ...metadata, absentMemberIds: [leaving.id] },
+      body: { ...metadata, absentMembreIds: [leaving.id] },
       path: { officialReportId },
       throwOnError: true,
     });
@@ -1270,21 +1270,21 @@ test.describe('Official report', () => {
       path: { officialReportId },
       throwOnError: true,
     });
-    expect(updated.absentMembers).toEqual([leaving.id]);
+    expect(updated.absentMembres).toEqual([leaving.id]);
   });
 
-  test('should keep in a validated official report a member deactivated since, with the absence recorded', async ({
+  test('should keep in a validated official report a membre deactivated since, with the absence recorded', async ({
     admin,
     agent,
     docs,
     expect,
-    member,
+    membre,
     registerUser,
   }) => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const metadata = {
-      absentMemberIds: [],
+      absentMembreIds: [],
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -1295,13 +1295,13 @@ test.describe('Official report', () => {
     };
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       ...metadata,
-      absentMemberIds: [leaving.id],
+      absentMembreIds: [leaving.id],
       status: 'VALIDATED',
     });
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
 
     const saved = await agent.docs.updateOfficialReport({
-      body: { ...metadata, absentMemberIds: [leaving.id] },
+      body: { ...metadata, absentMembreIds: [leaving.id] },
       path: { officialReportId },
     });
     expect(saved.response?.status).toBe(204);
@@ -1314,15 +1314,15 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const secondContact = await agent.docs.createJusticeContact({
       body: { name: `Mme Claire Fontaine, adjointe ${crypto.randomUUID()}` },
     });
     const metadata = {
-      absentMemberIds: [],
+      absentMembreIds: [],
       hasRenunciation: true,
       justiceDepartmentContactId: docs.justiceContact.id,
       presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -1351,9 +1351,9 @@ test.describe('Official report', () => {
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, reporters: [member['@user']!] });
+    const session = await docs.session({ outcome: VALIDATED, reporters: [membre['@user']!] });
     const otherSession = await docs.session();
     const { id: officialReportId } = await docs.officialReport(await docs.ordreDuJour(session), {
       status: 'VALIDATED',

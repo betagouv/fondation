@@ -157,7 +157,7 @@ test.describe('Auditions E2E', () => {
       },
     ]);
   });
-  test('should have nothing to publish while no audition date waits for the members', async ({
+  test('should have nothing to publish while no audition date waits for the membres', async ({
     agent,
     expect,
     session,
@@ -170,7 +170,7 @@ test.describe('Auditions E2E', () => {
     expect(publication.data).toEqual({ lastPublished: null, status: 'NOTHING_TO_PUBLISH' });
   });
 
-  test('should publish the auditions to the members', async ({ agent, expect, session }) => {
+  test('should publish the auditions to the membres', async ({ agent, expect, session }) => {
     await agent.sessions.publishSessionAuditions({ path: { sessionId: session.id }, throwOnError: true });
 
     const publication = await agent.sessions.detailLastSessionAuditionsPublication({
@@ -196,16 +196,16 @@ test.describe('Auditions E2E', () => {
 
     expect(publication.data!.status).toBe('UNPUBLISHED_CHANGES');
   });
-  test('should show the members the published auditions without their contact', async ({
+  test('should show the membres the published auditions without their contact', async ({
     agent,
     expect,
-    member,
+    membre,
     session,
   }) => {
     await agent.sessions.publishSessionAuditions({ path: { sessionId: session.id }, throwOnError: true });
 
     const auditions = await api.sessions.listSessionAuditions({
-      client: member['@client'],
+      client: membre['@client'],
       path: { sessionId: session.id },
       throwOnError: true,
     });
@@ -220,17 +220,17 @@ test.describe('Auditions E2E', () => {
     );
   });
 
-  test('should show the members an audition to schedule until its date is published', async ({
+  test('should show the membres an audition to schedule until its date is published', async ({
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const siege = await sessions.createOne(SIEGE_SESSION);
     const path = { nominationFileId: siege.files[0]!.id, sessionId: siege.id };
-    const listMemberAuditions = () =>
+    const listMembreAuditions = () =>
       api.sessions
-        .listSessionAuditions({ client: member['@client'], path: { sessionId: siege.id }, throwOnError: true })
+        .listSessionAuditions({ client: membre['@client'], path: { sessionId: siege.id }, throwOnError: true })
         .then(({ data }) => data!.items.map(({ audition }) => audition));
 
     await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: true }, path, throwOnError: true });
@@ -239,10 +239,10 @@ test.describe('Auditions E2E', () => {
       path,
       throwOnError: true,
     });
-    expect(await listMemberAuditions()).toEqual([null]);
+    expect(await listMembreAuditions()).toEqual([null]);
 
     await agent.sessions.publishSessionAuditions({ path: { sessionId: siege.id }, throwOnError: true });
-    expect(await listMemberAuditions()).toMatchObject([{ time: { hours: 9, minutes: 30 } }]);
+    expect(await listMembreAuditions()).toMatchObject([{ time: { hours: 9, minutes: 30 } }]);
   });
 
   test('should give the latest saved phone number of a magistrat, else the LOLFI one', async ({

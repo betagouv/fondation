@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRoot, MenuTrigger } from '@/shared/ui/menu';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { memberFullName, toInitials } from '@/utils/user.utils';
+import { membreFullName, toInitials } from '@/utils/user.utils';
 import { useLogout, useUser } from '@queries/auth.queries';
 
 export const Avatar: FC = () => {
@@ -38,7 +38,7 @@ export const Avatar: FC = () => {
         >
           {toInitials(user)}
         </span>
-        {memberFullName(user)}
+        {membreFullName(user)}
       </MenuTrigger>
       <MenuContent>
         {/* the role heads the menu, under the name of its trigger, to leave room to the labels of the header */}

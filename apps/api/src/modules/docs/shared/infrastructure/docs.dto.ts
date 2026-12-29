@@ -40,7 +40,7 @@ export class SearchJusticeContactsQueryDto extends createZodDto(
   z.object({ search: z.string().default('') }),
 ) {}
 
-export class FindDocsMembersQueryDto extends createZodDto(
+export class FindDocsMembresQueryDto extends createZodDto(
   z.object({
     formation: z.enum(FormationEnum),
     includeIds: z.preprocess(
@@ -50,7 +50,7 @@ export class FindDocsMembersQueryDto extends createZodDto(
   }),
 ) {}
 
-export class FoundDocsMembersDto extends createZodDto(
+export class FoundDocsMembresDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({

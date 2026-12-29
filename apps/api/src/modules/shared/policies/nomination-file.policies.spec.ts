@@ -4,7 +4,7 @@ import {
   canScheduleAudition,
   canUpdateNominationFile,
   juridictionSheetRequired,
-  memberMemoVisibility,
+  membreMemoVisibility,
   nominationFileLock,
   sgCommentChangeSeenBy,
 } from './nomination-file.policies';
@@ -66,26 +66,26 @@ describe('canScheduleAudition', () => {
   });
 });
 
-describe('memberMemoVisibility', () => {
-  const member = { id: 'member-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
+describe('membreMemoVisibility', () => {
+  const membre = { id: 'membre-1', impersonation: undefined, role: 'MEMBRE_DU_SIEGE' } as const;
 
-  it('lets a member keep notes on a file reported by others', () => {
-    expect(memberMemoVisibility({ reporterIds: ['member-2'] }, member)).toBe('VISIBLE');
+  it('lets a membre keep notes on a file reported by others', () => {
+    expect(membreMemoVisibility({ reporterIds: ['membre-2'] }, membre)).toBe('VISIBLE');
   });
 
-  it('keeps the notes of a member private from the admin impersonating them', () => {
-    const impersonated = { ...member, impersonation: { impersonatorId: 'admin-1' } };
+  it('keeps the notes of a membre private from the admin impersonating them', () => {
+    const impersonated = { ...membre, impersonation: { impersonatorId: 'admin-1' } };
 
-    expect(memberMemoVisibility({ reporterIds: ['member-2'] }, impersonated)).toBe('PRIVATE');
+    expect(membreMemoVisibility({ reporterIds: ['membre-2'] }, impersonated)).toBe('PRIVATE');
   });
 
   it('keeps a reporter from taking notes on a file in their charge', () => {
-    expect(memberMemoVisibility({ reporterIds: ['member-2', member.id] }, member)).toBeNull();
+    expect(membreMemoVisibility({ reporterIds: ['membre-2', membre.id] }, membre)).toBeNull();
   });
 
   it.each(['SECRETARIAT_GENERAL'] as const)('keeps the secretariat (%s) from taking notes', (role) => {
     expect(
-      memberMemoVisibility({ reporterIds: [] }, { id: 'sg-1', impersonation: undefined, role }),
+      membreMemoVisibility({ reporterIds: [] }, { id: 'sg-1', impersonation: undefined, role }),
     ).toBeNull();
   });
 });
@@ -102,7 +102,7 @@ describe('canUpdateNominationFile', () => {
   });
 
   it.each(['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'] as const)(
-    'never lets a member (%s) update it',
+    'never lets a membre (%s) update it',
     (role) => {
       expect(canUpdateNominationFile({ lockedReason: null }, { role })).toBe(false);
     },

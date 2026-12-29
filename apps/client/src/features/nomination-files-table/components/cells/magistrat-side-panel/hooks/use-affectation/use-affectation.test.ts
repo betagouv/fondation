@@ -11,7 +11,7 @@ describe('sameValuesIgnoringOrder', () => {
     expect(sameValuesIgnoringOrder(['a'], ['a', 'b'])).toBe(false);
   });
 
-  it('detects a different member', () => {
+  it('detects a different membre', () => {
     expect(sameValuesIgnoringOrder(['a', 'b'], ['a', 'c'])).toBe(false);
   });
 
