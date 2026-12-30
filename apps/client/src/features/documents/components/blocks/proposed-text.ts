@@ -8,11 +8,10 @@ export function plainText(html: string): string {
 }
 
 /**
- * the template and the editor write the same sentence differently, so the editor's own paragraph
- * wrappers and its spacing are set aside. The emphasis is not: putting a name in bold is an
- * edition of its own.
- * @warning the server decides the very same way whether a block was ever edited: the two rules
- * have to read alike, or a block would be credited on one side and not on the other.
+ * the template and the editor write the same sentence differently: the paragraph wrappers and the spacing are set
+ * aside. The emphasis is not: putting a name in bold is an edition
+ *
+ * @warning the server decides the same way whether a block was ever edited: the two rules have to read alike
  */
 export function readsTheSame(left: string, right: string): boolean {
   const reading = (html: string) =>
@@ -27,7 +26,7 @@ export function readsTheSame(left: string, right: string): boolean {
 
 export type TextRange = { from: number; to: number };
 
-/** words the edited text no longer carries, and the offset where they used to be read */
+/** `at` is the offset of the edited text where the words used to be read */
 export type RemovedRun = { at: number; text: string };
 
 type Word = TextRange & { text: string };
@@ -81,10 +80,7 @@ function commonWords(left: readonly Word[], right: readonly Word[]): Set<number>
   return common;
 }
 
-/**
- * the words of `edited` that the `original` does not carry, as ranges of `edited`.
- * Neighbouring words are merged so a rewritten passage reads as one span rather than a stutter.
- */
+/** as ranges of `edited`: neighbouring words are merged so that a rewritten passage reads as one span */
 export function changedRanges(original: string, edited: string): TextRange[] {
   const right = words(edited);
   const common = commonWords(words(original), right);
@@ -106,10 +102,6 @@ export function changedRanges(original: string, edited: string): TextRange[] {
   return ranges;
 }
 
-/**
- * the words of `original` that the `edited` text dropped, each anchored to the offset of `edited`
- * where it used to be read. Neighbouring words are merged into one run.
- */
 export function removedRuns(original: string, edited: string): RemovedRun[] {
   const left = words(original);
   const right = words(edited);

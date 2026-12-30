@@ -306,14 +306,13 @@ export class OrdresDuJourService {
     });
   }
 
-  /** a validation or a discard of the draft lands before a change, which then opens a new draft, or after it */
   private async lockOrdreDuJour(ordreDuJourId: string): Promise<void> {
     await this.db.tx.$queryRawTyped(lockOrdresDuJourRawQuery([ordreDuJourId]));
   }
 
   /**
-   * the procès-verbal answers to the ordre du jour its readers see, which is the validated version
-   * whenever there is one: writing in a draft says nothing to the procès-verbal until it is validated.
+   * the procès-verbal reads the validated version whenever there is one: a change in a draft says nothing to it until
+   * the validation
    */
   private async announcingSentenceChanges(
     ordreDuJourId: string,
@@ -351,7 +350,7 @@ export class OrdresDuJourService {
     return content && DateOnly.fromUtcDate(content.date);
   }
 
-  /** the sentence each proposition reads today, empty when the ordre du jour leaves it to the template */
+  /** empty when the ordre du jour leaves it to the template */
   private async readableSentences(ordreDuJourId: string): Promise<Map<string, string>> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
       select: {

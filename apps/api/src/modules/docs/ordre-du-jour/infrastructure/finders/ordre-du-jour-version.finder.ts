@@ -10,7 +10,7 @@ import { draftChanges } from '../../../shared/infrastructure/draft-changes-by';
 export class OrdreDuJourVersionFinder {
   constructor(private readonly db: Db) {}
 
-  /** the version every reader sees, null while the ordre du jour has never been validated */
+  /** null while the ordre du jour has never been validated */
   @Transactional()
   async published(query: { ordreDuJourId: string }): Promise<string | null> {
     const version = await this.db.tx.ordreDuJourVersion.findFirst({
@@ -22,10 +22,7 @@ export class OrdreDuJourVersionFinder {
     return version?.id ?? null;
   }
 
-  /**
-   * the version every edition writes into: the draft when one is open, the validated version
-   * otherwise, which the first edition then forks a draft from.
-   */
+  /** the draft when one is open, otherwise the validated version, which the first edition forks a draft from */
   @Transactional()
   async latest(query: { ordreDuJourId: string }): Promise<string> {
     const version = await this.db.tx.ordreDuJourVersion.findFirst({

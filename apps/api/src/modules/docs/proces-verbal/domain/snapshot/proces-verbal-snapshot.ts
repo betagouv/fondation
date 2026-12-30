@@ -49,7 +49,7 @@ export class ProcesVerbalSnapshot {
     return this.propositionsSnapshot.propositions.get(propositionId);
   }
 
-  /** whether its validated version prints the date the procès-verbal speaks of today, unknown without one */
+  /** undefined when the validated version recorded no date */
   printsDateOf(type: 'OrdreDuJourDateUpdated' | 'SessionDateUpdated'): boolean | undefined {
     if (!this.printedDates) return undefined;
 

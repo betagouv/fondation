@@ -122,8 +122,8 @@ export class DocsService {
   }
 
   /**
-   * a draft procès-verbal or ordre du jour prints the membre's new name, or titre de déport, at once; a validated one
-   * keeps the one it was sent with. The notice de restitution still keeps the name it was given.
+   * a validated document keeps the name it was sent with: only the drafts follow. The notice de restitution keeps the
+   * name it was given
    */
   @Transactional(Propagation.Mandatory)
   internalFollowRenamedMembre(command: {
@@ -137,7 +137,7 @@ export class DocsService {
     return this.propositionsInProcesVerbalFinder.find({ propositionIds: query.propositionIds });
   }
 
-  /** @internal the session of each ordre du jour and procès-verbal found, by its id */
+  /** @internal */
   internalFindDocumentSessions(query: {
     ordreDuJourIds: readonly string[];
     procesVerbalIds: readonly string[];
@@ -145,7 +145,7 @@ export class DocsService {
     return this.loggedDocumentsFinder.sessions(query);
   }
 
-  /** @internal the label of each document found, by its id */
+  /** @internal */
   internalFindDocumentLabels(query: {
     noticeDeRestitutionIds: readonly string[];
     ordreDuJourIds: readonly string[];

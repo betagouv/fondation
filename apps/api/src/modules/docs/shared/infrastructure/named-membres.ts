@@ -5,12 +5,10 @@ import type { CurrentNames, NamedMembre } from '../domain/named-membre';
 
 const NAMED_MEMBRES = z.array(z.object({ id: z.string().nullable(), name: z.string() }));
 
-/** the membres a document row names, stored as jsonb */
 export function parseNamedMembres(json: Prisma.JsonValue): NamedMembre[] {
   return NAMED_MEMBRES.parse(json);
 }
 
-/** how the membres of these propositions are printed today */
 export function currentNamesOf(
   propositions: readonly {
     membresDeportes: readonly { fullTitledName: string; id: string }[];

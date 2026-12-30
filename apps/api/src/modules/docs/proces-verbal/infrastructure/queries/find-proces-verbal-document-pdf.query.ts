@@ -23,7 +23,6 @@ export class FindProcesVerbalDocumentPdfQuery {
     private readonly procesVerbalVersionFinder: ProcesVerbalVersionFinder,
   ) {}
 
-  /** makes sure the version carries its PDF */
   async ensure(query: { id: string }): Promise<void> {
     const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id });
     const version = await this.db.tx.procesVerbalVersion.findUnique({
@@ -58,8 +57,7 @@ export class FindProcesVerbalDocumentPdfQuery {
       type: 'PROCES_VERBAL',
       typeDeSaisine: 'TRANSPARENCE_GDS',
     });
-    // the version belongs in the path: a shared one would have the validation delete the object it
-    // has just written, since it renders the draft before dropping the version it replaces
+    // one path per version: with a shared one, dropping the replaced version would delete the PDF just written
     // `official-reports` is the former name of the procès-verbal: the PDFs already stored are in that folder
     const path = `sessions/${ordreDuJour.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
 

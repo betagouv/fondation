@@ -1,7 +1,7 @@
 /** a membre as a document names them: `id` is null when a name written before the ids were kept matched no single membre */
 export type NamedMembre = { id: string | null; name: string };
 
-/** how the membres are printed today, by id: a membre déporté's name carries their titre de déport */
+/** the name of a membre déporté carries their titre de déport */
 export type CurrentNames = {
   membresDeportes: ReadonlyMap<string, string>;
   rapporteurs: ReadonlyMap<string, string>;
@@ -9,7 +9,7 @@ export type CurrentNames = {
 
 export const NO_CURRENT_NAMES: CurrentNames = { membresDeportes: new Map(), rapporteurs: new Map() };
 
-/** the same membres under the names they bear today: one no longer found keeps the name it was stored with */
+/** a membre no longer found keeps the name they were stored with */
 export function namedToday(
   membres: readonly NamedMembre[],
   names: ReadonlyMap<string, string>,
@@ -20,7 +20,6 @@ export function namedToday(
   }));
 }
 
-/** how the membres a document is sent bear their names, by id */
 export function namesOf(membres: {
   membresDeportes: readonly NamedMembre[];
   rapporteurs: readonly NamedMembre[];
@@ -44,7 +43,7 @@ export function sameMembres(current: readonly NamedMembre[], next: readonly Name
   );
 }
 
-/** how the membres are named, in the order they are printed */
+/** in the order they are printed */
 export function sameNames(current: readonly NamedMembre[], next: readonly NamedMembre[]): boolean {
   return current.length === next.length && current.every(({ name }, i) => next[i]?.name === name);
 }

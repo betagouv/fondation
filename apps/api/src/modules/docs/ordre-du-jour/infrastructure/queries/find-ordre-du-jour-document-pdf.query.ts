@@ -22,7 +22,6 @@ export class FindOrdreDuJourDocumentPdfQuery {
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
   ) {}
 
-  /** makes sure the version carries its PDF */
   async ensure(query: { id: string }): Promise<void> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
 
@@ -56,8 +55,7 @@ export class FindOrdreDuJourDocumentPdfQuery {
       typeDeSaisine: 'TRANSPARENCE_GDS',
     });
 
-    // the version belongs in the path: a shared one would have the validation delete the object it
-    // has just written, since it renders the draft before dropping the version it replaces
+    // one path per version: with a shared one, dropping the replaced version would delete the PDF just written
     const path = `sessions/${ordreDuJour.sessionId}/ordres-du-jour/${query.id}/${versionId}.pdf`;
 
     const [pdfFileId] = await this.files.create([{ buffer, mimeType: FILE_MIME_TYPES.pdf, name, path }]);

@@ -57,13 +57,13 @@ export class OrdreDuJourBlocksModel {
   }
 
   /**
-   * sends every staged edition to the server, in the order the reader made them.
-   * @warning the caller flushes the pending staging first: recomputing it here would duplicate
-   * the comparison and could unstage the very edition being saved.
+   * in the order the reader made the editions
+   *
+   * @warning the caller flushes the pending staging first: recomputing it here could unstage the edition being saved
    */
   async save(): Promise<{ hasRemovedPropositions: boolean }> {
-    // emptying the last block would leave a document with nothing to say, which deleting the
-    // ordre du jour does far better, and deleting it carries the procès-verbal away too
+    // a document without any block has nothing to say: deleting the ordre du jour does it better and carries the
+    // procès-verbal away too
     if (this.isEmptied) throw new OrdreDuJourEmptied();
 
     const hasRemovedPropositions = this.removedPropositionIds.length > 0;
@@ -96,10 +96,7 @@ export class OrdreDuJourBlocksModel {
     this.onDirtyChange(false);
   }
 
-  /**
-   * tiptap changes the provided html... In order to compare the user provided HTML
-   * with the server one, we need to use the `Editor` as source of truth.
-   */
+  /** tiptap rewrites the html it is given: an edition is compared with what the `Editor` makes of the server's html */
   withEditor(editor: Editor): void {
     const state = new Map<BlockKey, OrdreDuJourEditionBlock>();
 

@@ -14,7 +14,7 @@ import { useDeleteOrdreDuJour, useDeleteProcesVerbalMutation } from '@queries/or
 import type { ProcesVerbalDocument, SessionDocument } from './session-document-groups';
 import { SessionDocumentsTableContext } from './SessionDocumentsTable';
 
-/** everything a deletion carries away besides the document itself, in the order it matters */
+/** besides the document itself, in the order it matters */
 function deletionConsequences(query: {
   doc: SessionDocument;
   procesVerbal: ProcesVerbalDocument | undefined;

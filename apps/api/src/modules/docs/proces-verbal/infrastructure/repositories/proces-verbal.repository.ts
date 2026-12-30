@@ -141,8 +141,6 @@ export class ProcesVerbalRepository {
       procesVerbal.ordreDuJour,
       `Procès-verbal "${query.id}" has no ordre du jour`,
     );
-    // the procès-verbal speaks of the ordre du jour as it was validated, and of its draft only while the ordre du jour
-    // has never been validated, which is the one case where nothing else exists to speak of
     const ordreDuJourDate = assertIsDefined(
       ordreDuJourContentOf(rawOrdreDuJour.versions)?.date,
       `Procès-verbal "${query.id}" has no ordre du jour version`,
@@ -224,12 +222,7 @@ export class ProcesVerbalRepository {
     });
   }
 
-  /**
-   * Streaming the propositions to compute their projected version as {@link PlainProcesVerbalSnapshotProposition}.
-   *
-   * This is intended as a memory-efficient process, since we don't need the whole object.
-   * Especially `editedHtml` which is potentially large)
-   */
+  /** streamed to keep the memory low: `htmlEdited` may be large */
   private async findProcesVerbalPropositions(query: {
     id: string;
   }): Promise<Map<string, ProcesVerbalSnapshotProposition>> {
@@ -1034,8 +1027,8 @@ export class ProcesVerbalRepository {
   }
 
   /**
-   * a rewritten part makes the stored document stale, so it is dropped and rendered again when it
-   * is next needed. The validation is left alone: editing a validated procès-verbal forks a draft instead.
+   * a rewritten part drops the stored document, rendered again when next needed. The validation stays: editing a
+   * validated procès-verbal forks a draft
    */
   private async resetDocumentData(versionId: string): Promise<void> {
     const version = await this.db.tx.procesVerbalVersion.findUnique({

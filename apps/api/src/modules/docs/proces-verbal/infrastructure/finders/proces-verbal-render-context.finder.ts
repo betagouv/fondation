@@ -158,8 +158,6 @@ export class ProcesVerbalRenderContextFinder {
     );
 
     const { ordreDuJour } = procesVerbal.procesVerbal;
-    // the procès-verbal speaks of the ordre du jour as it was validated, and of its draft only while the ordre du jour
-    // has never been validated, which is the one case where nothing else exists to speak of
     const ordreDuJourContent = ordreDuJourContentOf(ordreDuJour?.versions ?? []);
     if (!ordreDuJour || !ordreDuJourContent) throw new NotFoundException();
 

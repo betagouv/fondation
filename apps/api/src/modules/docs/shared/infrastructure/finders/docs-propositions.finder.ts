@@ -44,7 +44,6 @@ export class DocsPropositionsFinder {
     return { items: await this.withDocsIssues(found, query) };
   }
 
-  /** the name each document prints today for the magistrat of a proposition, by proposition id */
   async magistratNames(query: {
     ids: readonly string[];
     sessionId: string;

@@ -116,10 +116,7 @@ export class OrdreDuJourFinder {
     return this.find({ id: { in: readyIds }, sessionId: query.sessionId }, query.ids);
   }
 
-  /**
-   * the progress of each ordre du jour no procès-verbal holds yet (but the one ignored), read on the version
-   * the other documents speak of
-   */
+  /** the ordres du jour that no procès-verbal but the ignored one holds, read on the version the other documents speak of */
   private async progressOfFreeOrdresDuJour(query: {
     affectationVersionId: string;
     ids?: Set<string>;

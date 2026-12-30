@@ -31,7 +31,6 @@ export function draftLastChange(
   const openedAt = options.overValidated ? draft.createdAt : null;
 
   const changes: (Omit<DraftLastChange, 'at'> & { at: Date | null })[] = [
-    // a draft nobody opened was opened by the application
     draft.author
       ? { at: openedAt, by: draft.author, causes: [], origin: 'PERSON' }
       : { at: openedAt, by: null, causes: systemCauses, origin: 'SYSTEM' },

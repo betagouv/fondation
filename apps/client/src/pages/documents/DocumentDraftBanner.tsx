@@ -15,7 +15,7 @@ type Writer = { id: string; name: string } | null;
 export type DraftTrace = {
   openedAt: string;
   openedBy: Writer;
-  /** every reason the application changed the draft for, empty on the drafts updated before it said */
+  /** empty on the drafts updated before the reasons were kept */
   systemCauses: readonly SystemUpdateCause[];
   systemUpdatedAt: string | null;
   updatedAt: string | null;
@@ -27,7 +27,7 @@ export function DocumentDraftBanner(props: {
   draft?: DraftTrace | null;
   hasValidatedVersion: boolean;
   kind: 'appelACandidatures' | 'notice' | 'ordreDuJour' | 'procesVerbal';
-  /** when the version the draft would replace was validated, null before that trace was kept */
+  /** null before that trace was kept */
   validatedAt?: string | null;
 }) {
   const { draft, hasValidatedVersion, validatedAt } = props;

@@ -58,9 +58,8 @@ const ProcesVerbalModelExtension = Extension.create<{ model: ProcesVerbalBlocksM
 });
 
 /**
- * Undo/redo restore the block content *and* its `outdated` attribute (tracked by
- * prosemirror-history). `onHistory` lets the model restage the restored state so the
- * backend `outdated` flag follows the editor.
+ * undo and redo also restore the `outdated` attribute: `onHistory` restages the restored state so that the flag of
+ * the backend follows
  */
 const ProcesVerbalUndoRedo = UndoRedo.extend<{ onHistory: ((editor: Editor) => void) | null }>({
   addCommands() {

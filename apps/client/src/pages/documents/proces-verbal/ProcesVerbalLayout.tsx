@@ -21,7 +21,6 @@ export function ProcesVerbalLayout() {
   if (procesVerbal.error && !isNotFound(procesVerbal.error) && !procesVerbal.data) {
     throw procesVerbal.error;
   }
-  // a procès-verbal opened under the address of another session is as missing as a deleted one
   const isElsewhere = procesVerbal.data && procesVerbal.data.session.id !== sessionId;
   // a missing session comes first: wait for it before saying that only the procès-verbal is missing
   if (isNotFound(procesVerbal.error) || isElsewhere) {

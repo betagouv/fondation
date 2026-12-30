@@ -89,7 +89,6 @@ export class ProcesVerbalPropositionNoteDeleted {
   ) {}
 }
 
-/** the slot goes back to the sentence the déport gives */
 export class ProcesVerbalPropositionNoteReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
@@ -125,7 +124,6 @@ export class ProcesVerbalInvalidated {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
     readonly diff: ProcesVerbalSnapshotDiff,
-    /** the stored document reads differently and is rendered again */
     readonly changesDocument: boolean,
   ) {}
 }
@@ -262,7 +260,7 @@ export class ProcesVerbal {
 
   static from(
     props: {
-      /** how its membres are printed today: a draft opened on the validated procès-verbal starts from these names */
+      /** a draft opened on the validated procès-verbal starts from these names */
       currentNames?: CurrentNames;
       id: Id<'ProcesVerbalId'>;
       snapshot: ProcesVerbalSnapshot;
@@ -316,8 +314,8 @@ export class ProcesVerbal {
   }
 
   /**
-   * a draft opened on the validated procès-verbal names its membres as they are today, a change nobody made: a
-   * text written by hand is flagged as a renaming flags it in a draft
+   * a draft opened on the validated procès-verbal names its membres as they are today: a text written by hand is
+   * flagged as a renaming flags it in a draft
    */
   private followCurrentNames(): void {
     const diff = this.snapshot.diffNames(this.currentNames);

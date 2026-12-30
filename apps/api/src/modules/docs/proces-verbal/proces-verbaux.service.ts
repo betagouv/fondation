@@ -419,7 +419,6 @@ export class ProcesVerbauxService {
     await this.procesVerbalRepository.persist(procesVerbal);
   }
 
-  /** a validation or a discard of the draft lands before a change, which then opens a new draft, or after it */
   private async lockProcesVerbal(id: string): Promise<void> {
     await this.db.tx.$queryRawTyped(lockProcesVerbauxRawQuery([id]));
   }

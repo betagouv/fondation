@@ -65,9 +65,8 @@ export function date(date: DateOnly | DateOnlyJson, format: DateFormat = 'dd/MM/
 }
 
 /**
- * the template and the editor write the same sentence differently, so the editor's own paragraph
- * wrappers, its spacing and the quotes the template escapes but the editor leaves as is are set
- * aside. The emphasis is not: putting a name in bold is an edition of its own.
+ * the template and the editor write the same sentence differently: the paragraph wrappers, the spacing and the
+ * escaped quotes are set aside. The emphasis is not: putting a name in bold is an edition
  */
 export function readsTheSame(left: string, right: string): boolean {
   const words = (html: string) =>

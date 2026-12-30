@@ -52,13 +52,12 @@ export type ProcesVerbalRenderContext = {
   hasRenouncement: boolean;
   membres: ProcesVerbalMembresList;
   ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
-  /** the sentence the ordre du jour carries for a proposition: what the procès-verbal's block is offered when they part ways */
+  /** offered to the block of the procès-verbal when the two documents part ways */
   ordreDuJourPropositionTexts: ReadonlyMap<
     string,
     { at: Date | null; by: { id: string; name: string } | null; html: string }
   >;
   presidentDeSeance: ProcesVerbalPresidentDeSeance;
-  /** the ordre du jour each proposition comes from, where its sentence is written */
   propositionOrdresDuJour: ReadonlyMap<string, string>;
   propositions: readonly ProcesVerbalRenderContextProposition[];
   representantDsj: string;

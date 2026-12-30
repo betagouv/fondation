@@ -7,12 +7,10 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
 import { documentLabel } from '../../domain/document-label';
 
-/** What the action log tells of the documents it names */
 @Injectable()
 export class LoggedDocumentsFinder {
   constructor(private readonly db: Db) {}
 
-  /** The session of each ordre du jour and procès-verbal found */
   @Transactional()
   async sessions(query: {
     ordreDuJourIds: readonly string[];
@@ -39,7 +37,6 @@ export class LoggedDocumentsFinder {
     );
   }
 
-  /** The label of each document found, by its id */
   @Transactional()
   async labels(query: {
     noticeDeRestitutionIds: readonly string[];

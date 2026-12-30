@@ -8,12 +8,12 @@ import type { ProcesVerbalPropositionNote } from '../../../domain/proces-verbal-
 import type { ProcesVerbalNoteOutdatedBy, ProcesVerbalNoteStatus } from '../../../domain/proces-verbal-types';
 
 export type ProcesVerbalStoredNote = {
+  /** `{ id, name }[]` in protocol order */
   membresDeportes: Prisma.JsonValue;
   note: string | null;
   noteEditedAt: Date | null;
   noteEditor: { firstName: string; id: string; lastName: string } | null;
   noteOutdatedBy: ProcesVerbalNoteOutdatedBy | null;
-  /** `{ id, name }[]` in protocol order */
   noteStatus: ProcesVerbalNoteStatus;
 };
 

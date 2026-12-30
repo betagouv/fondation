@@ -148,7 +148,6 @@ export class InvalidateProcesVerbalUseCase {
       sessionId: query.invalidation.payload.sessionId,
     });
 
-    // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
     const propositionIdsPerProcesVerbal = Map.groupBy(
       procesVerbalPropositions,
       ({ version }) => version.procesVerbalId,
@@ -191,7 +190,6 @@ export class InvalidateProcesVerbalUseCase {
       } satisfies Prisma.ProcesVerbalPropositionSelect,
     });
 
-    // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
     const procesVerbaux = new Map<string, { propositionIds: Set<string>; sessionId: string }>();
     for (const { propositionId, version } of procesVerbalPropositions) {
       const sessionId = version.procesVerbal.ordreDuJour?.sessionId;
@@ -266,8 +264,8 @@ export class InvalidateProcesVerbalUseCase {
   }
 
   /**
-   * the two documents write the very same sentence for a proposition: which one the procès-verbal carries once
-   * they part ways is the reader's call, and the block waits for it.
+   * which sentence the procès-verbal carries once the two documents part ways is the reader's call: the block waits
+   * for it
    */
   private async mapOrdreDuJourPropositionBlockEdited(query: {
     invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourPropositionBlockEdited' }>;

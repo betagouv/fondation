@@ -108,7 +108,6 @@ export class OrdreDuJourPropositionsRapporteursUpdated {
       propositionId: string;
       rapporteurs: readonly NamedMembre[];
     }[],
-    /** the stored document reads differently and is rendered again */
     readonly changesDocument: boolean,
   ) {}
 }
@@ -213,7 +212,7 @@ export class OrdreDuJour {
   static from(props: {
     /** whoever is acting on the ordre du jour: the draft a change opens is theirs, not the previous author's */
     actorId?: string | null;
-    /** how its rapporteurs are printed today: a draft opened on the validated ordre du jour starts from these names */
+    /** a draft opened on the validated ordre du jour starts from these names */
     currentNames?: CurrentNames;
     /**
      * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
@@ -294,7 +293,7 @@ export class OrdreDuJour {
     actedPropositionIds: ReadonlySet<string>;
     authorId: string;
     propositionIds: Set<string>;
-    /** the requested propositions the ordre du jour's session holds: a proposition kept from before may have left it since */
+    /** a proposition kept from before may have left the session since */
     sessionPropositionIds: ReadonlySet<string>;
   }): OrdreDuJourPropositionsDiff {
     if (command.propositionIds.size === 0) throw new EmptyOrdreDuJour();
@@ -340,7 +339,7 @@ export class OrdreDuJour {
     this.pushRapporteursUpdated(diff);
   }
 
-  /** a validated ordre du jour keeps the name it was sent with: only a draft signs with the new name of the président de séance */
+  /** a validated ordre du jour keeps the name it was sent with: only a draft follows */
   followPresidentDeSeanceName(presidentDeSeance: OrdreDuJourPresidentDeSeanceName): void {
     if (this.#isValidated || !assertIsDefined(this.snapshot).isPresidentDeSeanceRenamed(presidentDeSeance))
       return;
