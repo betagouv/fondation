@@ -24,10 +24,10 @@ import { PropositionOutcomesFinder } from './infrastructure/finders/proposition-
 import { PropositionsProgressFinder } from './infrastructure/finders/propositions-progress.finder';
 import { PropositionsRestitueesFinder } from './infrastructure/finders/propositions-restituees.finder';
 import { RapporteursAffectationFinder } from './infrastructure/finders/rapporteurs-affectation.finder';
-import { RestitueSessionsFinder } from './infrastructure/finders/restitue-sessions.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
 import { SessionLabelsFinder } from './infrastructure/finders/session-labels.finder';
 import { SessionStatusesFinder } from './infrastructure/finders/session-statuses.finder';
+import { SessionsRestitueesFinder } from './infrastructure/finders/sessions-restituees.finder';
 import { SynchronisedLolfiSessionsFinder } from './infrastructure/finders/synchronised-lolfi-sessions.finder';
 import { TransparencePropositionsFinder } from './infrastructure/finders/transparence-propositions.finder';
 import { NominationSessionFinder } from './infrastructure/finders/transparence-session.finder';
@@ -117,7 +117,7 @@ import { SessionController } from './transparence.controller';
     ListArchivedNominationSessionsQuery,
     NominationSessionFinder,
     MembresDeportesFinder,
-    RestitueSessionsFinder,
+    SessionsRestitueesFinder,
     SessionLabelsFinder,
     SessionStatusesFinder,
     RapporteursAffectationFinder,

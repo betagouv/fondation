@@ -50,9 +50,9 @@ import { PropositionOutcomesFinder } from './finders/proposition-outcomes.finder
 import { type PropositionProgress, PropositionsProgressFinder } from './finders/propositions-progress.finder';
 import { PropositionsRestitueesFinder } from './finders/propositions-restituees.finder';
 import { RapporteursAffectationFinder } from './finders/rapporteurs-affectation.finder';
-import { RestitueSessionsFinder } from './finders/restitue-sessions.finder';
 import { type FoundLabel, SessionLabelsFinder } from './finders/session-labels.finder';
 import { type SessionStatus, SessionStatusesFinder } from './finders/session-statuses.finder';
+import { SessionsRestitueesFinder } from './finders/sessions-restituees.finder';
 import { SynchronisedLolfiSessionsFinder } from './finders/synchronised-lolfi-sessions.finder';
 import { TransparencePropositionsFinder } from './finders/transparence-propositions.finder';
 import {
@@ -186,7 +186,7 @@ export class TransparenceService {
     private readonly propositionsProgressFinder: PropositionsProgressFinder,
     private readonly synchronisedLolfiSessionsFinder: SynchronisedLolfiSessionsFinder,
     private readonly propositionsRestituees: PropositionsRestitueesFinder,
-    private readonly restitueSessionsFinder: RestitueSessionsFinder,
+    private readonly sessionsRestitueesFinder: SessionsRestitueesFinder,
     private readonly rapporteursAffectation: RapporteursAffectationFinder,
     private readonly sessionLabels: SessionLabelsFinder,
     private readonly sessionStatuses: SessionStatusesFinder,
@@ -1112,7 +1112,7 @@ export class TransparenceService {
   @Transactional()
   async archiveSession(command: { sessionId: string; userId: string }): Promise<void> {
     const session = await this.nominationSessionRepository.find(command.sessionId);
-    const remainingPropositionsCount = await this.restitueSessionsFinder.remainingPropositionsCount({
+    const remainingPropositionsCount = await this.sessionsRestitueesFinder.remainingPropositionsCount({
       sessionId: command.sessionId,
     });
 

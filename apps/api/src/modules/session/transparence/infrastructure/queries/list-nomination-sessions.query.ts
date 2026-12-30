@@ -11,7 +11,7 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { ListGdsNominationSessionsQueryDto } from '../dtos/transparence-session.dto';
-import { RestitueSessionsFinder } from '../finders/restitue-sessions.finder';
+import { SessionsRestitueesFinder } from '../finders/sessions-restituees.finder';
 
 const SESSION_STATUSES = ['TO_VALIDATE', 'READY', 'RESTITUE'] as const;
 type SessionStatus = (typeof SESSION_STATUSES)[number];
@@ -20,7 +20,7 @@ type SessionStatus = (typeof SESSION_STATUSES)[number];
 export class ListNominationSessionsQuery {
   constructor(
     private readonly db: Db,
-    private readonly restitueSessionsFinder: RestitueSessionsFinder,
+    private readonly sessionsRestitueesFinder: SessionsRestitueesFinder,
   ) {}
 
   async handle(query: {
@@ -70,7 +70,7 @@ export class ListNominationSessionsQuery {
         } satisfies Prisma.SessionSelect,
       });
 
-      const txRestitueIds = await this.restitueSessionsFinder.restitueSessionIds({
+      const txRestitueIds = await this.sessionsRestitueesFinder.sessionRestitueeIds({
         sessionIds: txSessions.map((s) => s.id),
       });
 

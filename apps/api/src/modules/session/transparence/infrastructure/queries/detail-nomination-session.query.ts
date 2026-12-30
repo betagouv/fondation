@@ -16,14 +16,14 @@ import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { sessionLabel } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { RestitueSessionsFinder } from '../finders/restitue-sessions.finder';
+import { SessionsRestitueesFinder } from '../finders/sessions-restituees.finder';
 
 @Injectable()
 export class DetailNominationSessionQuery {
   constructor(
     private readonly db: Db,
     private readonly affectationVersionFinder: AffectationVersionFinder,
-    private readonly restitueSessionsFinder: RestitueSessionsFinder,
+    private readonly sessionsRestitueesFinder: SessionsRestitueesFinder,
   ) {}
 
   @Transactional()
@@ -67,7 +67,7 @@ export class DetailNominationSessionQuery {
     const affectationsCount = session.affectationVersions[0]?._count.affectations ?? 0;
     const isDeletable = session._count.attachments === 0 && affectationsCount === 0;
 
-    const remainingPropositionsCount = await this.restitueSessionsFinder.remainingPropositionsCount({
+    const remainingPropositionsCount = await this.sessionsRestitueesFinder.remainingPropositionsCount({
       sessionId: query.sessionId,
     });
     const isArchivable = !!session.validatedAt && !session.archivedAt && remainingPropositionsCount === 0;
