@@ -8,12 +8,12 @@ import {
   LISTED_CANDIDATURE_STATUSES,
   type ListedCandidatureStatus,
   useCandidatureStatusQuery,
-  useAppelACandidaturesPostsQuery,
+  useAppelACandidaturesPostesQuery,
 } from '@queries/appels-a-candidatures.queries';
 
-import { AppliedPostsNavigation } from './AppliedPostsNavigation';
-import { PostCandidaturesTable } from './PostCandidaturesTable';
-import { PostSelector } from './PostSelector';
+import { AppliedPostesNavigation } from './AppliedPostesNavigation';
+import { PosteCandidaturesTable } from './PosteCandidaturesTable';
+import { PosteSelector } from './PosteSelector';
 
 /** a linked candidature may have been withdrawn or closed since: the tabs follow its status */
 function useSwitchToLinkedCandidatureStatus(props: {
@@ -35,23 +35,25 @@ function useSwitchToLinkedCandidatureStatus(props: {
   }, [linkedId, linkedStatus, candidatureId, onStatusChange, status]);
 }
 
-export function PostCandidatures(props: { appelId: string }) {
-  const { data, isError, isFetching, refetch } = useAppelACandidaturesPostsQuery(props.appelId);
-  const [postId, setPostId] = useQueryState('poste', parseAsString);
+export function PosteCandidatures(props: { appelId: string }) {
+  const { data, isError, isFetching, refetch } = useAppelACandidaturesPostesQuery(props.appelId);
+  const [posteId, setPosteId] = useQueryState('poste', parseAsString);
   const [candidatureId, setCandidatureId] = useQueryState('candidature', parseAsString);
   const [status, setStatus] = useQueryState(
     'statut',
     parseAsStringLiteral(LISTED_CANDIDATURE_STATUSES).withDefault('ACTIVE'),
   );
   const groups = data?.groups ?? [];
-  const posts = groups.flatMap((group) => group.posts);
-  const firstPost = posts.find((post) => post.hasCandidatures) ?? posts[0];
-  // a refresh that reorders the posts must not change the one being read
-  const [openingPostId, setOpeningPostId] = useState<string>();
-  if (openingPostId === undefined && firstPost) setOpeningPostId(firstPost.id);
-  // an address can name a post the appel no longer has
+  const postes = groups.flatMap((group) => group.postes);
+  const firstPoste = postes.find((poste) => poste.hasCandidatures) ?? postes[0];
+  // a refresh that reorders the postes must not change the one being read
+  const [openingPosteId, setOpeningPosteId] = useState<string>();
+  if (openingPosteId === undefined && firstPoste) setOpeningPosteId(firstPoste.id);
+  // an address can name a poste the appel no longer has
   const selected =
-    posts.find((post) => post.id === postId) ?? posts.find((post) => post.id === openingPostId) ?? firstPost;
+    postes.find((poste) => poste.id === posteId) ??
+    postes.find((poste) => poste.id === openingPosteId) ??
+    firstPoste;
 
   useSwitchToLinkedCandidatureStatus({
     appelId: props.appelId,
@@ -63,11 +65,11 @@ export function PostCandidatures(props: { appelId: string }) {
   const selectedId = selected?.id;
   const openCandidature = useCallback(
     (next: string | null) => {
-      // the post an appel opens on can change: the address names it
-      if (next && selectedId) void setPostId(selectedId);
+      // the poste an appel opens on can change: the address names it
+      if (next && selectedId) void setPosteId(selectedId);
       void setCandidatureId(next);
     },
-    [selectedId, setCandidatureId, setPostId],
+    [selectedId, setCandidatureId, setPosteId],
   );
 
   // the candidature opened may not have the status chosen
@@ -97,12 +99,12 @@ export function PostCandidatures(props: { appelId: string }) {
     );
   }
 
-  const changePost = (next: string) => {
-    void setPostId(next);
+  const changePoste = (next: string) => {
+    void setPosteId(next);
     void setCandidatureId(null);
   };
   const isPanelOpen = candidatureId !== null;
-  const isNavigationShown = posts.length > 1 && !isPanelOpen;
+  const isNavigationShown = postes.length > 1 && !isPanelOpen;
 
   return (
     <div
@@ -114,31 +116,31 @@ export function PostCandidatures(props: { appelId: string }) {
           'lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[24rem_minmax(0,1fr)]',
       )}
     >
-      {posts.length > 1 && (
+      {postes.length > 1 && (
         <>
           <div className={clsx('[&_.fr-input-group]:mb-0!', isPanelOpen && 'mb-4')}>
-            <PostSelector groups={groups} onChange={changePost} selected={selected} />
+            <PosteSelector groups={groups} onChange={changePoste} selected={selected} />
           </div>
           {isNavigationShown && (
-            <AppliedPostsNavigation
+            <AppliedPostesNavigation
               className="my-4 lg:row-start-2 lg:mb-0"
               groups={groups}
-              onChange={changePost}
+              onChange={changePoste}
               selectedId={selected.id}
             />
           )}
         </>
       )}
-      {posts.length === 1 && <p className="fr-mb-3v font-bold text-(--text-title-grey)">{selected.label}</p>}
-      <PostCandidaturesTable
+      {postes.length === 1 && <p className="fr-mb-3v font-bold text-(--text-title-grey)">{selected.label}</p>}
+      <PosteCandidaturesTable
         appelId={props.appelId}
         // the padding lines the tabs up with the field
         className={clsx(isNavigationShown && 'lg:col-start-2 lg:row-[1/span_2] lg:pt-8')}
         onOpenCandidature={openCandidature}
         onStatusChange={changeStatus}
         openedCandidatureId={candidatureId}
-        postId={selected.id}
-        postLabel={selected.label}
+        posteId={selected.id}
+        posteLabel={selected.label}
         status={status}
       />
     </div>

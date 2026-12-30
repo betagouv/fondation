@@ -1,9 +1,9 @@
 import { generatePath } from 'react-router';
 
 import type { VeilleDesPostesPaths } from '@/utils/route-path.utils';
-import type { CourDeCassationChamber, CourDeCassationPosition } from '@queries/veille-des-postes.queries';
+import type { CourDeCassationChamber, CourDeCassationFonction } from '@queries/veille-des-postes.queries';
 
-const SLUGS: Record<CourDeCassationPosition, string> = {
+const SLUGS: Record<CourDeCassationFonction, string> = {
   AUDITOR_FIRST_GRADE: 'auditeurs-1er-grade',
   AUDITOR_SECOND_GRADE: 'auditeurs-2e-grade',
   CHAMBER_PRESIDENT: 'presidents-de-chambre',
@@ -12,14 +12,14 @@ const SLUGS: Record<CourDeCassationPosition, string> = {
   REFERENDARY_COUNSELLOR: 'conseillers-referendaires',
 };
 
-export const FIRST_COUR_DE_CASSATION_POSITION: CourDeCassationPosition = 'FIRST_PRESIDENT';
+export const FIRST_COUR_DE_CASSATION_FONCTION: CourDeCassationFonction = 'FIRST_PRESIDENT';
 
-export function courDeCassationPositionPath(
-  position: CourDeCassationPosition,
+export function courDeCassationFonctionPath(
+  fonction: CourDeCassationFonction,
   paths: VeilleDesPostesPaths,
 ): string {
-  return generatePath(paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION, {
-    position: SLUGS[position],
+  return generatePath(paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION, {
+    fonction: SLUGS[fonction],
   });
 }
 
@@ -33,7 +33,7 @@ const CHAMBER_SLUGS: Record<CourDeCassationChamber, string> = {
 };
 
 export function courDeCassationVivierPath(
-  position: CourDeCassationPosition,
+  fonction: CourDeCassationFonction,
   chamber: CourDeCassationChamber | null,
   paths: VeilleDesPostesPaths,
 ): string {
@@ -42,18 +42,18 @@ export function courDeCassationVivierPath(
         chamber: CHAMBER_SLUGS[chamber],
       })
     : generatePath(paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, {
-        position: SLUGS[position],
+        fonction: SLUGS[fonction],
       });
 }
 
-export function courDeCassationProfiledPostVivierPath(
-  position: CourDeCassationPosition,
-  profiledPostId: string,
+export function courDeCassationPosteProfileVivierPath(
+  fonction: CourDeCassationFonction,
+  posteProfileId: string,
   paths: VeilleDesPostesPaths,
 ): string {
-  return generatePath(paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER, {
-    position: SLUGS[position],
-    profiledPostId,
+  return generatePath(paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER, {
+    fonction: SLUGS[fonction],
+    posteProfileId,
   });
 }
 
@@ -63,6 +63,6 @@ export function courDeCassationChamberOf(slug: string | undefined): CourDeCassat
   );
 }
 
-export function courDeCassationPositionOf(slug: string | undefined): CourDeCassationPosition | undefined {
-  return (Object.keys(SLUGS) as CourDeCassationPosition[]).find((position) => SLUGS[position] === slug);
+export function courDeCassationFonctionOf(slug: string | undefined): CourDeCassationFonction | undefined {
+  return (Object.keys(SLUGS) as CourDeCassationFonction[]).find((fonction) => SLUGS[fonction] === slug);
 }

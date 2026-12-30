@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 
 import type { Sql } from 'postgres';
 
-import { sendAttachment, targetPost, test, uniquePrecision } from '../fixtures.ts';
+import { sendAttachment, targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import type { SendApplicationDto } from '../generated/api/types.ts';
 import { runCli } from '../utils/cli.ts';
@@ -177,7 +177,7 @@ test.describe('public attachments routes', () => {
 });
 
 test.describe('public candidatures routes', () => {
-  test('should store a deposit with its post, contacts, spouse, related magistrats and prior profession', async ({
+  test('should store a deposit with its poste, contacts, spouse, related magistrats and prior profession', async ({
     apiClients,
     expect,
     magistratId,
@@ -217,7 +217,7 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select appel_id, changed_at, contact_email, contact_phone, juridiction_id, magistrat_id, magistrat_status, position,
+      select appel_id, changed_at, contact_email, contact_phone, fonction, juridiction_id, magistrat_id, magistrat_status,
         prior_profession, prior_profession_ended_on, prior_workplace, spouse_profession, spouse_workplace, status,
         submitted_at
       from nominations_context.candidature where id = ${candidatureId}
@@ -245,10 +245,10 @@ test.describe('public candidatures routes', () => {
           changed_at: new Date('2026-12-05T17:42:00.123Z'),
           contact_email: 'prenom.nom@exemple.fr',
           contact_phone: '06 12 34 56 78',
+          fonction: null,
           juridiction_id: 'TJ  GRASSE',
           magistrat_id: magistratId,
           magistrat_status: 'VERIFIED',
-          position: null,
           prior_profession: 'Avocat',
           prior_profession_ended_on: new Date('2012-08-31'),
           prior_workplace: 'Paris',
@@ -293,16 +293,16 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select juridiction_id, position from nominations_context.candidature where id = ${candidatureId}
+      select fonction, juridiction_id from nominations_context.candidature where id = ${candidatureId}
     `;
-    expect(stored).toEqual([{ juridiction_id: 'CA  LYON', position: null }]);
+    expect(stored).toEqual([{ fonction: null, juridiction_id: 'CA  LYON' }]);
   });
 
-  test('should store a deposit on an appel of the Cour de cassation for the post it names with what the post is', async ({
+  test('should store a deposit on an appel of the Cour de cassation for the poste it names with what the poste is', async ({
     apiClients,
     expect,
     magistratId,
-    postsOf,
+    postesOf,
     publishedAppel,
     sql,
   }) => {
@@ -310,10 +310,10 @@ test.describe('public candidatures routes', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: [targetPost('COUNSELLOR'), targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR'), targetPoste('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
-    const postId = (await postsOf(appelId)).get('Conseiller (profilé)')!.id;
+    const posteId = (await postesOf(appelId)).get('Conseiller (profilé)')!.id;
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     const candidatureId = crypto.randomUUID();
 
@@ -321,7 +321,7 @@ test.describe('public candidatures routes', () => {
       body: {
         callForApplications: { id: appelId },
         magistrat: { id: magistratId },
-        target: { id: postId },
+        target: { id: posteId },
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
         changedAt: '2026-12-03T10:15:00+01:00',
@@ -338,16 +338,16 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select juridiction_id, position, position_chamber, position_profiled, target_position_id
+      select fonction, juridiction_id, poste_chamber, poste_profiled, target_poste_id
       from nominations_context.candidature where id = ${candidatureId}
     `;
     expect(stored).toEqual([
       {
+        fonction: 'COUNSELLOR',
         juridiction_id: null,
-        position: 'COUNSELLOR',
-        position_chamber: null,
-        position_profiled: true,
-        target_position_id: postId,
+        poste_chamber: null,
+        poste_profiled: true,
+        target_poste_id: posteId,
       },
     ]);
   });

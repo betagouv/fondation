@@ -209,9 +209,9 @@ export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
     http.get(`*/api/veille-des-postes/v1/${path}`, () =>
       HttpResponse.json({
         ...storyCounts([]),
+        fonctions: [],
         items: [],
         nextPageIndex: null,
-        positions: [],
         ressorts: [],
         statuses: STATUSES.map((status, index) => ({ ...status, count: counts[index]! })),
         totalCount: counts.reduce((total, count) => total + count),

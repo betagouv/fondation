@@ -39,7 +39,7 @@ import {
   signatoryOf,
 } from './appel-a-candidatures-document';
 import { RECIPIENT_OFFICES, type Recipient } from './appel-a-candidatures-recipients';
-import type { TargetPosition } from './target-position';
+import type { TargetPoste } from './target-poste';
 
 const TODAY = new DateOnly(2026, 12, 2);
 const PUBLISHED_ON = new DateOnly(2026, 12, 7);
@@ -55,30 +55,30 @@ type Appel = {
   publishedOn: DateOnly | null;
   signed: boolean;
   status: AppelACandidaturesStatus;
-  targetPositions: readonly TargetPosition[];
+  targetPostes: readonly TargetPoste[];
   type: AppelACandidaturesType;
 };
 
 /** a counsellor profiled with its precision beside a referendary counsellor the document leaves as it is */
-function profiled(precision: string | null): TargetPosition[] {
+function profiled(precision: string | null): TargetPoste[] {
   return [
     {
       adaptsGuidelines: false,
       chamber: null,
+      fonction: 'COUNSELLOR',
       id: 'counsellor',
-      position: 'COUNSELLOR',
+      posteProfileId: null,
       precision,
       profiled: true,
-      profiledPostId: null,
     },
     {
       adaptsGuidelines: false,
       chamber: null,
+      fonction: 'REFERENDARY_COUNSELLOR',
       id: 'referendary',
-      position: 'REFERENDARY_COUNSELLOR',
+      posteProfileId: null,
       precision: null,
       profiled: false,
-      profiledPostId: null,
     },
   ];
 }
@@ -96,7 +96,7 @@ const APPEL: Appel = {
   publishedOn: PUBLISHED_ON,
   signed: false,
   status: 'UNPUBLISHED',
-  targetPositions: [],
+  targetPostes: [],
   type: 'SPECIFIC',
 };
 const RECIPIENTS: Recipient[] = RECIPIENT_OFFICES.map((office) => ({ gender: 'MALE', office }));
@@ -107,7 +107,7 @@ const DRAFT: Document = {
   signatory: 'PRESIDENT_SIEGE',
   status: 'DRAFT',
 };
-const NO_KNOWN_POST = { knownProfiledPosts: [] };
+const NO_KNOWN_POSTE = { knownPostesProfiles: [] };
 const DATES = {
   date: TODAY,
   deadline: DEADLINE,
@@ -121,7 +121,7 @@ const METADATA = {
   publishedOn: PUBLISHED_ON,
   recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
-  targetPositions: [],
+  targetPostes: [],
 };
 
 function documentOf(props: { appel?: Partial<Appel>; document?: Partial<Document> | null }) {
@@ -196,7 +196,7 @@ describe('AppelACandidaturesDocument', () => {
     it('confirms the dates of the appel that the document prints', () => {
       const document = documentOf({ appel: { deadline: null }, document: null });
 
-      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -213,7 +213,7 @@ describe('AppelACandidaturesDocument', () => {
     ])('requires both dates of the appel: %o', (dates) => {
       expect(() =>
         documentOf({ document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           ...dates,
           actor: AGENT,
@@ -225,7 +225,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses a deadline before the publication', () => {
       expect(() =>
         documentOf({ document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           deadline: new DateOnly(2026, 12, 6),
@@ -237,7 +237,7 @@ describe('AppelACandidaturesDocument', () => {
     it('prints the civilities changed last on a document', () => {
       const document = documentOf({ document: null });
 
-      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([{ metadata: { recipients: RECIPIENTS } }]);
     });
@@ -246,7 +246,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({ document: null });
 
       document.generate({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         actor: AGENT,
         date: TODAY,
         deadline: TODAY,
@@ -262,7 +262,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses a deadline already over', () => {
       expect(() =>
         documentOf({ document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           actor: AGENT,
           date: TODAY,
           deadline: new DateOnly(2026, 12, 1),
@@ -277,7 +277,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses a published appel', () => {
       expect(() =>
         documentOf({ appel: { status: 'PUBLISHED' }, document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           today: TODAY,
@@ -288,7 +288,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses an appel whose version signed by the president stands for its document', () => {
       expect(() =>
         documentOf({ appel: { signed: true }, document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           today: TODAY,
@@ -298,19 +298,19 @@ describe('AppelACandidaturesDocument', () => {
 
     it('refuses an appel that already has its document', () => {
       expect(() =>
-        documentOf({}).generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
+        documentOf({}).generate({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY }),
       ).toThrow(DocumentAlreadyGenerated);
     });
 
-    it('requires the precision of each profiled post since the document prints it', () => {
+    it('requires the precision of each profiled poste since the document prints it', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled(null), type: 'CCASS' },
+        appel: { targetPostes: profiled(null), type: 'CCASS' },
         document: null,
       });
 
       expect(() =>
         document.generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           precisions: [{ id: 'counsellor', precision: '  ' }],
@@ -319,13 +319,10 @@ describe('AppelACandidaturesDocument', () => {
       ).toThrow(PrecisionRequired);
     });
 
-    it('refuses the precision of a profiled post typed as that of another post of its position', () => {
+    it('refuses the precision of a profiled poste typed as that of another poste of its fonction', () => {
       const document = documentOf({
         appel: {
-          targetPositions: [
-            ...profiled(null),
-            { ...profiled('chargé de mission')[0]!, id: 'other-counsellor' },
-          ],
+          targetPostes: [...profiled(null), { ...profiled('chargé de mission')[0]!, id: 'other-counsellor' }],
           type: 'CCASS',
         },
         document: null,
@@ -333,7 +330,7 @@ describe('AppelACandidaturesDocument', () => {
 
       expect(() =>
         document.generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           precisions: [{ id: 'counsellor', precision: 'chargé de mission' }],
@@ -342,34 +339,34 @@ describe('AppelACandidaturesDocument', () => {
       ).toThrow(PrecisionRepeated);
     });
 
-    it('names the known profiled post a precision typed names', () => {
+    it('names the known profiled poste a precision typed names', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled(null), type: 'CCASS' },
+        appel: { targetPostes: profiled(null), type: 'CCASS' },
         document: null,
       });
 
       document.generate({
         ...DATES,
         actor: AGENT,
-        knownProfiledPosts: [{ id: 'sri', position: 'COUNSELLOR', precision: 'Chef du SRI' }],
+        knownPostesProfiles: [{ fonction: 'COUNSELLOR', id: 'sri', precision: 'Chef du SRI' }],
         precisions: [{ id: 'counsellor', precision: 'chef du SRI' }],
         today: TODAY,
       });
 
       const [counsellor, referendary] = profiled('chef du SRI');
       expect(document.messages).toMatchObject([
-        { metadata: { targetPositions: [{ ...counsellor, profiledPostId: 'sri' }, referendary] } },
+        { metadata: { targetPostes: [{ ...counsellor, posteProfileId: 'sri' }, referendary] } },
       ]);
     });
 
-    it('confirms the precision typed for a profiled post as that of the appel', () => {
+    it('confirms the precision typed for a profiled poste as that of the appel', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled(null), type: 'CCASS' },
+        appel: { targetPostes: profiled(null), type: 'CCASS' },
         document: null,
       });
 
       document.generate({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         precisions: [{ id: 'counsellor', precision: ' chargé de mission ' }],
@@ -378,20 +375,20 @@ describe('AppelACandidaturesDocument', () => {
 
       expect(document.messages).toMatchObject([
         {
-          fields: [{ field: 'POSITION_PRECISION' }],
-          metadata: { targetPositions: profiled('chargé de mission') },
+          fields: [{ field: 'POSTE_PRECISION' }],
+          metadata: { targetPostes: profiled('chargé de mission') },
           precisions: [{ change: 'ADDED', line: { id: 'counsellor' } }],
         },
       ]);
     });
 
-    it('keeps the precision a profiled post already has', () => {
+    it('keeps the precision a profiled poste already has', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled('chargé de mission'), type: 'CCASS' },
+        appel: { targetPostes: profiled('chargé de mission'), type: 'CCASS' },
         document: null,
       });
 
-      document.generate({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
+      document.generate({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toMatchObject([{ fields: [], precisions: [] }]);
     });
@@ -400,7 +397,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({ appel: { type: 'CCASS' }, document: null });
 
       document.generate({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -413,7 +410,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses the président suppléant for another appel', () => {
       expect(() =>
         documentOf({ document: null }).generate({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -427,7 +424,7 @@ describe('AppelACandidaturesDocument', () => {
     it('keeps the history quiet when nothing changes', () => {
       const document = documentOf({});
 
-      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
+      document.update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -436,7 +433,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({});
       const date = new DateOnly(2026, 12, 3);
 
-      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, date, today: TODAY });
+      document.update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, date, today: TODAY });
 
       expect(document.messages).toMatchObject([
         {
@@ -450,7 +447,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
       document.update({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         deadline: new DateOnly(2027, 1, 20),
@@ -466,7 +463,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
       document.update({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         publishedOn: new DateOnly(2026, 12, 8),
@@ -482,7 +479,7 @@ describe('AppelACandidaturesDocument', () => {
         const document = documentOf({ appel: { type }, document: { html: '<p>Texte</p>' } });
 
         document.update({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           date: new DateOnly(2026, 12, 3),
@@ -499,7 +496,7 @@ describe('AppelACandidaturesDocument', () => {
       const document = documentOf({ appel: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
 
       document.update({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -517,12 +514,12 @@ describe('AppelACandidaturesDocument', () => {
 
     it('generates again a text edited by hand once a precision it prints changes', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled('chargé de mission'), type: 'CCASS' },
+        appel: { targetPostes: profiled('chargé de mission'), type: 'CCASS' },
         document: { html: '<p>Texte</p>' },
       });
 
       document.update({
-        ...NO_KNOWN_POST,
+        ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
         precisions: [{ id: 'counsellor', precision: 'affecté au service de documentation' }],
@@ -531,7 +528,7 @@ describe('AppelACandidaturesDocument', () => {
 
       expect(document.messages).toMatchObject([
         {
-          fields: [{ field: 'POSITION_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
+          fields: [{ field: 'POSTE_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
           precisions: [{ change: 'CHANGED', line: { id: 'counsellor' } }],
         },
@@ -541,7 +538,7 @@ describe('AppelACandidaturesDocument', () => {
     it('keeps the history quiet for a président suppléant kept by an appel no longer of the Cour de cassation', () => {
       const document = documentOf({ document: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' } });
 
-      document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY });
+      document.update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
       expect(document.messages).toEqual([]);
     });
@@ -549,7 +546,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses an agent a published appel', () => {
       expect(() =>
         documentOf({ appel: { status: 'PUBLISHED' }, document: { status: 'PUBLISHED' } }).update({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
           date: new DateOnly(2026, 11, 21),
@@ -579,7 +576,7 @@ describe('AppelACandidaturesDocument', () => {
       ({ changed, expected, status }) => {
         const document = documentOf({ appel: { status: 'PUBLISHED' }, document: { status } });
 
-        document.update({ ...NO_KNOWN_POST, ...DATES, ...changed, actor: ADMIN, today: TODAY });
+        document.update({ ...NO_KNOWN_POSTE, ...DATES, ...changed, actor: ADMIN, today: TODAY });
 
         expect(document.messages).toMatchObject([expected]);
       },
@@ -593,7 +590,7 @@ describe('AppelACandidaturesDocument', () => {
       ({ backToDraft, changed }) => {
         const document = documentOf({ document: { status: 'VALIDATED' } });
 
-        document.update({ ...NO_KNOWN_POST, ...DATES, ...changed, actor: AGENT, today: TODAY });
+        document.update({ ...NO_KNOWN_POSTE, ...DATES, ...changed, actor: AGENT, today: TODAY });
 
         expect(document.messages).toMatchObject([{ backToDraft }]);
       },
@@ -607,7 +604,7 @@ describe('AppelACandidaturesDocument', () => {
 
       expect(() =>
         online.update({
-          ...NO_KNOWN_POST,
+          ...NO_KNOWN_POSTE,
           ...DATES,
           actor: ADMIN,
           publishedOn: new DateOnly(2026, 12, 3),
@@ -623,13 +620,13 @@ describe('AppelACandidaturesDocument', () => {
       });
 
       expect(() =>
-        online.update({ ...NO_KNOWN_POST, ...DATES, actor: ADMIN, publishedOn: null, today: TODAY }),
+        online.update({ ...NO_KNOWN_POSTE, ...DATES, actor: ADMIN, publishedOn: null, today: TODAY }),
       ).toThrow(DocumentDatesRequired);
     });
 
     it('refuses an appel without document', () => {
       expect(() =>
-        documentOf({ document: null }).update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
+        documentOf({ document: null }).update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY }),
       ).toThrow(MissingDocument);
     });
   });
@@ -645,9 +642,9 @@ describe('AppelACandidaturesDocument', () => {
       ]);
     });
 
-    it('records the text of an appel whose profiled post lost its precision since', () => {
+    it('records the text of an appel whose profiled poste lost its precision since', () => {
       const document = documentOf({
-        appel: { targetPositions: profiled(null), type: 'CCASS' },
+        appel: { targetPostes: profiled(null), type: 'CCASS' },
       });
 
       document.editText({ actor: AGENT, html: '<p>Texte</p>' });
@@ -795,7 +792,7 @@ describe('AppelACandidaturesDocument', () => {
       [
         'update',
         (document: AppelACandidaturesDocument) =>
-          document.update({ ...NO_KNOWN_POST, ...DATES, actor: AGENT, today: TODAY }),
+          document.update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY }),
       ],
       [
         'editText',

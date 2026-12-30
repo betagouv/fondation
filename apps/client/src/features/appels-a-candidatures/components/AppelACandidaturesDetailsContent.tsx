@@ -24,7 +24,7 @@ import { AppelACandidaturesChange } from './AppelACandidaturesChange';
 import { AppelACandidaturesDocumentSection } from './AppelACandidaturesDocumentSection';
 import { AppelACandidaturesStatusBadge } from './AppelACandidaturesStatusBadge';
 import { AppelCandidaturesExportButton } from './AppelCandidaturesExportButton';
-import { PostCandidatures } from './PostCandidatures';
+import { PosteCandidatures } from './PosteCandidatures';
 import { appelTargetsOf, TargetTags, targetsShownOf } from './TargetTags';
 
 type Appel = FoundAppelACandidaturesDto['appel'];
@@ -156,10 +156,10 @@ function AppelACandidaturesTargets(props: { appel: Appel }) {
   const { appel } = props;
   const [showsAll, setShowsAll] = useState(false);
   const items = appelTargetsOf(appel, { precisionsInBadges: false });
-  const count = appel.targetJuridictions.length + appel.targetPositions.length;
+  const count = appel.targetJuridictions.length + appel.targetPostes.length;
   const shown = targetsShownOf(appel);
   // a precision stays optional until the document prints it: an empty one says nothing
-  const precisions = appel.targetPositions.filter(({ precision }) => precision);
+  const precisions = appel.targetPostes.filter(({ precision }) => precision);
 
   return (
     <AppelACandidaturesCard
@@ -283,7 +283,7 @@ export function AppelACandidaturesDetailsContent(props: { found: FoundAppelACand
           }
         >
           {appel.canListCandidatures ? (
-            <PostCandidatures appelId={appel.id} />
+            <PosteCandidatures appelId={appel.id} />
           ) : (
             <p className="fr-mb-0 text-sm text-(--text-mention-grey)">
               <FormattedMessage defaultMessage="Aucune candidature : l'appel n'est pas encore publié" />

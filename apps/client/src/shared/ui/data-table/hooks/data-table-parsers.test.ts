@@ -5,7 +5,7 @@ import { parseAsFilters } from './data-table-parsers';
 describe('parseAsFilters', () => {
   it('reads back several filters holding several values', () => {
     const filters = [
-      { id: 'position', value: ['COUNSELLOR', 'FIRST_PRESIDENT'] },
+      { id: 'fonction', value: ['COUNSELLOR', 'FIRST_PRESIDENT'] },
       { id: 'status', value: ['OCCUPIED'] },
     ];
 
@@ -19,8 +19,8 @@ describe('parseAsFilters', () => {
   });
 
   it('drops a malformed filter but keeps the others', () => {
-    expect(parseAsFilters.parse('position:["COUNSELLOR",status:["OCCUPIED"]')).toEqual([]);
-    expect(parseAsFilters.parse('position:[oops],status:["OCCUPIED"]')).toEqual([
+    expect(parseAsFilters.parse('fonction:["COUNSELLOR",status:["OCCUPIED"]')).toEqual([]);
+    expect(parseAsFilters.parse('fonction:[oops],status:["OCCUPIED"]')).toEqual([
       { id: 'status', value: ['OCCUPIED'] },
     ]);
   });

@@ -20,7 +20,7 @@ import { MagistratGradeAndPoste } from '@/features/magistrats/components/Magistr
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import { useVivierQuery, type VivierItem, type VivierPost } from '@queries/veille-des-postes.queries';
+import { useVivierQuery, type VivierItem, type VivierPoste } from '@queries/veille-des-postes.queries';
 
 type VivierFacets = {
   magistratStatuses: { count: number; magistratStatus: VivierItem['magistratStatus'] }[];
@@ -117,8 +117,8 @@ function useVivierColumns(onOpen: (candidature: VivierItem) => void, facets: Viv
 
 export function VivierTable(props: {
   filtersSlot: HTMLDivElement | null;
-  post: VivierPost;
-  postLabel: string;
+  poste: VivierPoste;
+  posteLabel: string;
 }) {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState<VivierItem | null>(null);
@@ -133,7 +133,7 @@ export function VivierTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useVivierQuery({ post: props.post, ...filters });
+  } = useVivierQuery({ poste: props.poste, ...filters });
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
@@ -191,8 +191,8 @@ export function VivierTable(props: {
       <div className={clsx('w-full transition-[width] duration-300 ease-out', opened && 'md:w-[52%]')}>
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: 'Candidatures en cours - {post}' },
-            { post: props.postLabel },
+            { defaultMessage: 'Candidatures en cours - {poste}' },
+            { poste: props.posteLabel },
           )}
           emptyLabel={
             !isVivierEmpty && (tableState.globalFilter || tableState.columnFilters.length)

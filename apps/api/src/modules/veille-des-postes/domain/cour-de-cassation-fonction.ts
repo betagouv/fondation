@@ -1,8 +1,8 @@
 import {
-  COUR_DE_CASSATION_POSITION_HOLDERS,
-  COUR_DE_CASSATION_POSITIONS,
-  type CourDeCassationPosition,
-} from '../../shared/cour-de-cassation-position.enum';
+  COUR_DE_CASSATION_FONCTION_HOLDERS,
+  COUR_DE_CASSATION_FONCTIONS,
+  type CourDeCassationFonction,
+} from '../../shared/cour-de-cassation-fonction.enum';
 
 export const COUR_DE_CASSATION_ID = 'CC  PARIS';
 
@@ -14,8 +14,8 @@ export type RankedLolfiPostes = { fonctionIds: string[]; gradeIds: (string | nul
 const EXTRAORDINARY_SERVICE_COUNSELLOR = 'C SE';
 
 // the grades follow the scale of 01/12/2025, where G1 is the first and lowest grade. LOLFI still names many
-// positions after the former scale, where II was the second and lowest grade and I the first
-const LOLFI_POSTES: Record<CourDeCassationPosition, { fonctionIds: string[]; gradeIds: string[] | null }> = {
+// fonctions after the former scale, where II was the second and lowest grade and I the first
+const LOLFI_POSTES: Record<CourDeCassationFonction, { fonctionIds: string[]; gradeIds: string[] | null }> = {
   AUDITOR_FIRST_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G1', 'II'] },
   AUDITOR_SECOND_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G2', 'I'] },
   CHAMBER_PRESIDENT: { fonctionIds: ['PC'], gradeIds: null },
@@ -24,15 +24,15 @@ const LOLFI_POSTES: Record<CourDeCassationPosition, { fonctionIds: string[]; gra
   REFERENDARY_COUNSELLOR: { fonctionIds: ['CR'], gradeIds: null },
 };
 
-export function courDeCassationPositions(): { id: CourDeCassationPosition; label: string }[] {
-  return COUR_DE_CASSATION_POSITIONS.map((id) => ({ id, label: COUR_DE_CASSATION_POSITION_HOLDERS[id] }));
+export function courDeCassationFonctions(): { id: CourDeCassationFonction; label: string }[] {
+  return COUR_DE_CASSATION_FONCTIONS.map((id) => ({ id, label: COUR_DE_CASSATION_FONCTION_HOLDERS[id] }));
 }
 
-/** the LOLFI positions ranked by the hierarchy, as parallel lists for SQL */
+/** the LOLFI fonctions ranked by the hierarchy, as parallel lists for SQL */
 export function rankedLolfiPostes(): RankedLolfiPostes {
-  const rows = COUR_DE_CASSATION_POSITIONS.flatMap((position, rank) =>
-    LOLFI_POSTES[position].fonctionIds.flatMap((fonctionId) =>
-      (LOLFI_POSTES[position].gradeIds ?? [null]).map((gradeId) => ({ fonctionId, gradeId, rank })),
+  const rows = COUR_DE_CASSATION_FONCTIONS.flatMap((fonction, rank) =>
+    LOLFI_POSTES[fonction].fonctionIds.flatMap((fonctionId) =>
+      (LOLFI_POSTES[fonction].gradeIds ?? [null]).map((gradeId) => ({ fonctionId, gradeId, rank })),
     ),
   );
 
@@ -43,13 +43,13 @@ export function rankedLolfiPostes(): RankedLolfiPostes {
   };
 }
 
-export function courDeCassationPositionOf(lolfi: {
+export function courDeCassationFonctionOf(lolfi: {
   fonctionId: string | null;
   gradeId: string;
-}): CourDeCassationPosition | null {
+}): CourDeCassationFonction | null {
   return (
-    COUR_DE_CASSATION_POSITIONS.find((position) => {
-      const { fonctionIds, gradeIds } = LOLFI_POSTES[position];
+    COUR_DE_CASSATION_FONCTIONS.find((fonction) => {
+      const { fonctionIds, gradeIds } = LOLFI_POSTES[fonction];
       return (
         lolfi.fonctionId !== null &&
         fonctionIds.includes(lolfi.fonctionId) &&
@@ -59,8 +59,8 @@ export function courDeCassationPositionOf(lolfi: {
   );
 }
 
-export function courDeCassationPositionOfRank(rank: number): CourDeCassationPosition {
-  return COUR_DE_CASSATION_POSITIONS[rank]!;
+export function courDeCassationFonctionOfRank(rank: number): CourDeCassationFonction {
+  return COUR_DE_CASSATION_FONCTIONS[rank]!;
 }
 
 const SERVICE_LABELS: Record<HolderService, string> = {

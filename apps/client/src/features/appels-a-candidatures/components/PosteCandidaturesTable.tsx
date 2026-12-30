@@ -9,8 +9,8 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
 import {
   type ListedCandidatureStatus,
-  type PostCandidature,
-  usePostCandidaturesQuery,
+  type PosteCandidature,
+  usePosteCandidaturesQuery,
 } from '@queries/appels-a-candidatures.queries';
 
 import { CandidatureStatusBadge } from './CandidatureBadges';
@@ -29,13 +29,13 @@ const EMPTY_LABELS = defineMessages({
   INACTIVE: { defaultMessage: 'Aucune candidature retirée' },
 } satisfies Record<ListedCandidatureStatus, { defaultMessage: string }>);
 
-const h = createColumnHelper<PostCandidature>();
-const idOf = (candidature: PostCandidature) => candidature.id;
+const h = createColumnHelper<PosteCandidature>();
+const idOf = (candidature: PosteCandidature) => candidature.id;
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, status: false };
 // the tab already says the status of its candidatures
 const COLUMNS_HIDDEN_UNDER_A_STATUS = { status: false };
 
-function CandidatureStatusCell(props: Pick<PostCandidature, 'closedOn' | 'status' | 'withdrawnOn'>) {
+function CandidatureStatusCell(props: Pick<PosteCandidature, 'closedOn' | 'status' | 'withdrawnOn'>) {
   const badge = <CandidatureStatusBadge status={props.status} />;
   const label = props.closedOn ? (
     <FormattedMessage
@@ -58,7 +58,7 @@ function CandidatureStatusCell(props: Pick<PostCandidature, 'closedOn' | 'status
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
-function usePostCandidaturesColumns(onOpen: (candidatureId: string) => void) {
+function usePosteCandidaturesColumns(onOpen: (candidatureId: string) => void) {
   const { formatMessage } = useIntl();
 
   return useMemo(
@@ -110,15 +110,15 @@ function usePostCandidaturesColumns(onOpen: (candidatureId: string) => void) {
   );
 }
 
-export function PostCandidaturesTable(props: {
+export function PosteCandidaturesTable(props: {
   appelId: string;
   className?: string;
   /** @warning must stay stable: the columns are built again when it changes */
   onOpenCandidature: (candidatureId: string | null) => void;
   onStatusChange: (status: ListedCandidatureStatus) => void;
   openedCandidatureId: string | null;
-  postId: string;
-  postLabel: string;
+  posteId: string;
+  posteLabel: string;
   status: ListedCandidatureStatus;
 }) {
   const { formatMessage } = useIntl();
@@ -133,7 +133,7 @@ export function PostCandidaturesTable(props: {
     isLoading,
     isPlaceholderData,
     refetch,
-  } = usePostCandidaturesQuery({ appelId: props.appelId, postId: props.postId, status: props.status });
+  } = usePosteCandidaturesQuery({ appelId: props.appelId, posteId: props.posteId, status: props.status });
   // the placeholder only keeps the counts of the tabs
   const listed = isPlaceholderData ? undefined : data;
   const fetchMore = useCallback(() => {
@@ -142,7 +142,7 @@ export function PostCandidaturesTable(props: {
   const items = useMemo(() => listed?.items ?? [], [listed]);
   const { onOpenCandidature, openedCandidatureId } = props;
   const table = useReactTable({
-    columns: usePostCandidaturesColumns(onOpenCandidature),
+    columns: usePosteCandidaturesColumns(onOpenCandidature),
     data: items,
     enableSorting: false,
     getCoreRowModel: getCoreRowModel(),
@@ -161,7 +161,7 @@ export function PostCandidaturesTable(props: {
     idOf,
     loaded: { isFetching, onEndReached: fetchMore, totalCount: listed?.totalCount ?? 0 },
     onMove: useCallback(
-      (candidature: PostCandidature) => onOpenCandidature(candidature.id),
+      (candidature: PosteCandidature) => onOpenCandidature(candidature.id),
       [onOpenCandidature],
     ),
     rows: items,
@@ -173,8 +173,8 @@ export function PostCandidaturesTable(props: {
       <Tabs.Panel tabIndex={-1} value={props.status}>
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: 'Candidatures reçues pour le poste {post}' },
-            { post: props.postLabel },
+            { defaultMessage: 'Candidatures reçues pour le poste {poste}' },
+            { poste: props.posteLabel },
           )}
           emptyLabel={formatMessage(EMPTY_LABELS[props.status])}
           fluid

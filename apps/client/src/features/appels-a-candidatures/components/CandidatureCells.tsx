@@ -78,7 +78,7 @@ export function CandidatureAppel(props: { appel: FoundCandidatureDto['appel']; s
         {opensAppel ? (
           <Link
             className={clsx('fr-link box-decoration-clone', props.small && 'fr-link--sm')}
-            // shown on the vivier of a post only: "Retour" on the appel comes back to the vivier
+            // shown on the vivier of a poste only: "Retour" on the appel comes back to the vivier
             state={BACK_TO_REFERRER}
             to={generatePath(ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS, { appelId: id })}
           >

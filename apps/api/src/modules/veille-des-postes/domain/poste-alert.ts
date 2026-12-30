@@ -3,7 +3,7 @@ import { addMonths } from 'date-fns';
 import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import type { Civility } from '../../magistrat/domain/magistrat-name';
-import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fonction.enum';
 import type { NominationFileOutcomeEnum } from '../../shared/nomination-file-outcome.enum';
 
 export const POSTE_ALERTS = ['RETIREMENT', 'SEVEN_YEARS_ON_POSTE', 'PROPOSED_IN_SESSION'] as const;
@@ -32,7 +32,7 @@ const MOVE_NOTICE_MONTHS = 6;
 export type WatchedPoste =
   | 'COUR_D_APPEL_FIRST_PRESIDENT'
   | 'TRIBUNAL_JUDICIAIRE_PRESIDENT'
-  | CourDeCassationPosition;
+  | CourDeCassationFonction;
 export type AlertRules = { movesAfterSevenYears: boolean; retirementAge: number };
 
 /** the head of a cour d'appel or of a tribunal judiciaire, one per juridiction */

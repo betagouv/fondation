@@ -10,7 +10,7 @@ import { appelACandidaturesHeadingOf, type AppelACandidaturesType } from '../../
 import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
 import type { CandidatureMagistratPoste } from '../candidature-magistrat';
 import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
-import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
+import { VivierFinder, type VivierPoste, type VivierQuery } from '../finders/vivier.finder';
 
 type Row = {
   appel: string[];
@@ -32,16 +32,16 @@ export class ListVivierAsExcelQuery {
     private readonly spreadsheet: Spreadsheet,
   ) {}
 
-  async handle(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
+  async handle(query: VivierQuery & { poste: VivierPoste }): Promise<StreamableFile> {
     const now = this.clock.now();
-    const { currentPostes, matching, post } = await this.db.withTransaction(async () => {
-      const { matching, post } = await this.vivierFinder.find({ ...query, now });
+    const { currentPostes, matching, poste } = await this.db.withTransaction(async () => {
+      const { matching, poste } = await this.vivierFinder.find({ ...query, now });
       return {
         currentPostes: await this.magistratCurrentPosteFinder.among(
           matching.map(({ magistrat }) => magistrat.currentPosteId),
         ),
         matching,
-        post,
+        poste,
       };
     });
 
@@ -49,7 +49,7 @@ export class ListVivierAsExcelQuery {
     const filters = appliedFilters(query);
 
     return this.spreadsheet.toFile({
-      fileName: ['candidatures en cours', post.shortLabel, ...(filters.length ? ['filtre'] : [])],
+      fileName: ['candidatures en cours', poste.shortLabel, ...(filters.length ? ['filtre'] : [])],
       sheets: [
         Spreadsheet.sheet<Row>({
           columns: [
@@ -90,7 +90,7 @@ export class ListVivierAsExcelQuery {
           name: 'Candidatures en cours',
           rows: matching.map((candidature) => ({
             appel: appelLinesOf(candidature.appel),
-            currentPoste: gradeAndPositionOf(
+            currentPoste: gradeAndPosteOf(
               candidature.magistrat.grade,
               currentPostes.get(candidature.magistrat.currentPosteId ?? '') ?? null,
             ),
@@ -100,7 +100,7 @@ export class ListVivierAsExcelQuery {
             modifiedOn: candidatureStateOf(candidature, candidature.magistratNominatedOn, today).modifiedOn,
             submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt),
           })),
-          title: { context: post.label, subject: 'Candidatures en cours' },
+          title: { context: poste.label, subject: 'Candidatures en cours' },
         }),
       ],
     });
@@ -142,7 +142,7 @@ function appelLinesOf(appel: {
 }
 
 // TODO: see MagistratGradeAndPoste.tsx
-function gradeAndPositionOf(grade: string | null, poste: CandidatureMagistratPoste | null): string | null {
+function gradeAndPosteOf(grade: string | null, poste: CandidatureMagistratPoste | null): string | null {
   const label =
     poste &&
     [poste.fonction?.label, poste.juridiction.label ?? poste.juridiction.id].filter(Boolean).join(' ');

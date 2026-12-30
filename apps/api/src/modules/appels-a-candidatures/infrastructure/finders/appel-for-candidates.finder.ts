@@ -33,16 +33,16 @@ export class AppelForCandidatesFinder {
           select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
         },
         targetJuridictionTypes: { select: { type: true } },
-        targetPositions: {
+        targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
             chamber: true,
+            fonction: true,
             id: true,
-            position: true,
+            posteProfileId: true,
             precision: true,
             profiled: true,
-            profiledPostId: true,
           },
         },
         type: true,

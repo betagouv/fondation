@@ -29,18 +29,18 @@ const TODAY = new DateOnly(2026, 12, 5);
 const NOT_PROFILED = {
   adaptsGuidelines: false,
   chamber: null,
+  posteProfileId: null,
   precision: null,
   profiled: false,
-  profiledPostId: null,
 };
-const FIRST_PRESIDENT = { ...NOT_PROFILED, id: 'first-president', position: 'FIRST_PRESIDENT' } as const;
+const FIRST_PRESIDENT = { ...NOT_PROFILED, fonction: 'FIRST_PRESIDENT', id: 'first-president' } as const;
 const PROFILED_COUNSELLOR = {
   ...NOT_PROFILED,
+  fonction: 'COUNSELLOR',
   id: 'profiled-counsellor',
-  position: 'COUNSELLOR',
+  posteProfileId: 'charge-de-mission',
   precision: 'chargé de mission',
   profiled: true,
-  profiledPostId: 'charge-de-mission',
 } as const;
 
 const SPECIFIC_APPEL: AppelForCandidates = {
@@ -50,7 +50,7 @@ const SPECIFIC_APPEL: AppelForCandidates = {
   status: 'PUBLISHED',
   targetJuridictions: [{ ...LYON, adaptsGuidelines: false }],
   targetJuridictionTypes: [],
-  targetPositions: [],
+  targetPostes: [],
   type: 'SPECIFIC',
 };
 
@@ -96,11 +96,11 @@ describe('Candidature', () => {
     ]);
   });
 
-  it('stores the deposit on a post of the Cour de cassation the appel targets with what the post is and its precision', () => {
+  it('stores the deposit on a poste of the Cour de cassation the appel targets with what the poste is and its precision', () => {
     const appel: AppelForCandidates = {
       ...SPECIFIC_APPEL,
       targetJuridictions: [],
-      targetPositions: [FIRST_PRESIDENT, PROFILED_COUNSELLOR],
+      targetPostes: [FIRST_PRESIDENT, PROFILED_COUNSELLOR],
       type: 'CCASS',
     };
 
@@ -108,14 +108,14 @@ describe('Candidature', () => {
 
     expect(message?.candidature.target).toEqual({
       id: PROFILED_COUNSELLOR.id,
-      post: {
+      poste: {
         chamber: null,
-        position: 'COUNSELLOR',
+        fonction: 'COUNSELLOR',
+        posteProfileId: 'charge-de-mission',
         precision: 'chargé de mission',
         profiled: true,
-        profiledPostId: 'charge-de-mission',
       },
-      type: 'POSITION',
+      type: 'POSTE',
     });
   });
 
@@ -148,7 +148,7 @@ describe('Candidature', () => {
 
   it.each<[string, Partial<AppelForCandidates>, string]>([
     ['a juridiction a specific appel does not target', {}, 'CA  RENNES'],
-    ['a post of the Cour de cassation for a specific appel', {}, PROFILED_COUNSELLOR.id],
+    ['a poste of the Cour de cassation for a specific appel', {}, PROFILED_COUNSELLOR.id],
     [
       'a juridiction no longer open for a general appel',
       { targetJuridictions: [], type: 'GENERAL' },
@@ -165,8 +165,8 @@ describe('Candidature', () => {
       'TJ  LYON',
     ],
     [
-      'a post an appel of the Cour de cassation does not target',
-      { targetJuridictions: [], targetPositions: [FIRST_PRESIDENT], type: 'CCASS' },
+      'a poste an appel of the Cour de cassation does not target',
+      { targetJuridictions: [], targetPostes: [FIRST_PRESIDENT], type: 'CCASS' },
       PROFILED_COUNSELLOR.id,
     ],
   ])('refuses a deposit on %s', (_, appel, targetId) => {
@@ -191,7 +191,7 @@ describe('Candidature', () => {
       ['not received yet', {}, {}, MissingAttachment],
       ['on an unknown appel', { appel: null }, {}, UnknownAppel],
       ['by an unknown magistrat', { magistratKnown: false }, {}, UnknownMagistrat],
-      ['on a post the appel does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
+      ['on a poste the appel does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
       [
         'changed after the deadline',
         {},
@@ -214,7 +214,7 @@ describe('Candidature', () => {
   it.each<[string, Partial<CandidatureReception>, Partial<SentCandidature>, new () => Error]>([
     ['an unknown appel', { appel: null }, {}, UnknownAppel],
     ['an unknown magistrat', { magistratKnown: false }, {}, UnknownMagistrat],
-    ['a post the appel does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
+    ['a poste the appel does not target', {}, { targetId: 'CA  RENNES' }, UnknownTarget],
   ])('refuses the withdrawal of an unknown candidature on %s', (_, reception, change, refusal) => {
     expect(() => received({ ...DEPOSIT, ...change, status: 'WITHDRAWN' }, reception)).toThrow(refusal);
   });
@@ -271,7 +271,7 @@ describe('Candidature', () => {
 
     it.each<[string, Partial<SentCandidature>]>([
       ['appel', { appelId: 'appel-2' }],
-      ['post', { targetId: 'CA  RENNES' }],
+      ['poste', { targetId: 'CA  RENNES' }],
       ['magistrat', { magistratId: 'magistrat-2' }],
     ])('refuses a later sending that changes its %s, before checking the appel', (_, change) => {
       expect(() => received({ ...DEPOSIT, ...change }, { appel: null }, STORED)).toThrow(CandidatureMismatch);
@@ -294,7 +294,7 @@ describe('Candidature', () => {
     it.each<[string, AppelForCandidates | null]>([
       ['unknown', null],
       ['no longer published', { ...SPECIFIC_APPEL, status: 'UNPUBLISHED' }],
-      ['no longer targeting its post', { ...SPECIFIC_APPEL, targetJuridictions: [] }],
+      ['no longer targeting its poste', { ...SPECIFIC_APPEL, targetJuridictions: [] }],
       ['past its deadline', SPECIFIC_APPEL],
     ])('stores its withdrawal on an appel %s', (_, appel) => {
       const { targetId: _target, ...withdrawal } = {
@@ -434,7 +434,7 @@ describe('Candidature', () => {
           expect(received(older, {}, closed)).toEqual([]);
         });
 
-        it('refuses a withdrawal naming another post as a mismatch, before checking it', () => {
+        it('refuses a withdrawal naming another poste as a mismatch, before checking it', () => {
           expect(() => received({ ...withdrawal, targetId: 'CA  RENNES' }, {}, closed)).toThrow(
             CandidatureMismatch,
           );

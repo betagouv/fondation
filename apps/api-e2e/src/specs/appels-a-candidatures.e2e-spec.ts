@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { targetPost, test, uniquePrecision } from '../fixtures.ts';
+import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -76,21 +76,21 @@ test.describe('Appels à candidatures E2E', () => {
         { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
-      targetPositions: [],
+      targetPostes: [],
       type: { id: 'GENERAL', label: 'Général' },
       typeChangeRefusal: null,
       typeInSentence: 'général',
     });
   });
 
-  test('should list an appel for the Cour de cassation with the posts it targets', async ({ agent, expect }) => {
+  test('should list an appel for the Cour de cassation with the postes it targets', async ({ agent, expect }) => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2096-05-04',
-        targetPositions: [
-          targetPost('COUNSELLOR', { profiled: true }),
-          targetPost('FIRST_PRESIDENT'),
-          targetPost('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+        targetPostes: [
+          targetPoste('COUNSELLOR', { profiled: true }),
+          targetPoste('FIRST_PRESIDENT'),
+          targetPoste('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
         ],
         type: 'CCASS',
       },
@@ -103,12 +103,12 @@ test.describe('Appels à candidatures E2E', () => {
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
       targetLabel: 'Premier président, Président de la chambre criminelle et Conseiller (profilé)',
-      targetPositions: [
-        { chamber: null, label: 'Premier président', position: { id: 'FIRST_PRESIDENT' } },
+      targetPostes: [
+        { chamber: null, fonction: { id: 'FIRST_PRESIDENT' }, label: 'Premier président' },
         {
           chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
+          fonction: { id: 'CHAMBER_PRESIDENT' },
           label: 'Président de la chambre criminelle',
-          position: { id: 'CHAMBER_PRESIDENT' },
         },
         {
           label: 'Conseiller (profilé)',
@@ -120,35 +120,35 @@ test.describe('Appels à candidatures E2E', () => {
     });
   });
 
-  test('should offer the posts of the Cour de cassation and repeat only a profiled one', async ({ agent, expect }) => {
+  test('should offer the postes of the Cour de cassation and repeat only a profiled one', async ({ agent, expect }) => {
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
 
-    expect(data.targetPositions.slice(6, 9)).toEqual([
+    expect(data.targetPostes.slice(6, 9)).toEqual([
       {
         chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
+        fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
         label: 'Président de la chambre criminelle',
-        position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+        postesProfiles: [],
         profiled: false,
-        profiledPosts: [],
         repeatable: false,
         titleInSentence: 'président de la chambre criminelle',
       },
       {
         chamber: null,
+        fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
         label: 'Conseiller',
-        position: { id: 'COUNSELLOR', label: 'Conseiller' },
+        postesProfiles: [],
         profiled: false,
-        profiledPosts: [],
         repeatable: false,
         titleInSentence: 'conseiller',
       },
       {
         chamber: null,
+        fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
         label: 'Conseiller (profilé)',
-        position: { id: 'COUNSELLOR', label: 'Conseiller' },
+        // other tests add profiled postes to the shared database
+        postesProfiles: expect.any(Array),
         profiled: true,
-        // other tests add profiled posts to the shared database
-        profiledPosts: expect.any(Array),
         repeatable: true,
         titleInSentence: 'conseiller',
       },
@@ -254,31 +254,31 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
   });
 
-  test('should note in the history of an appel of the Cour de cassation the posts moved in the adaptation of the guidelines', async ({
+  test('should note in the history of an appel of the Cour de cassation the postes moved in the adaptation of the guidelines', async ({
     agent,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const form = { publishedOn: '2084-02-01', type: 'CCASS' as const };
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [
-          targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
-          targetPost('COUNSELLOR', { adaptsGuidelines: true }),
-          targetPost('REFERENDARY_COUNSELLOR'),
-          targetPost('AUDITOR_SECOND_GRADE'),
-          targetPost('AUDITOR_FIRST_GRADE'),
+        targetPostes: [
+          targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+          targetPoste('COUNSELLOR', { adaptsGuidelines: true }),
+          targetPoste('REFERENDARY_COUNSELLOR'),
+          targetPoste('AUDITOR_SECOND_GRADE'),
+          targetPoste('AUDITOR_FIRST_GRADE'),
         ],
       },
       throwOnError: true,
     });
 
-    const saved = [...(await postsOf(created.id)).values()];
+    const saved = [...(await postesOf(created.id)).values()];
     await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         ...form,
-        targetPositions: saved.map((line) => ({ ...line, adaptsGuidelines: line.position !== 'COUNSELLOR' })),
+        targetPostes: saved.map((line) => ({ ...line, adaptsGuidelines: line.fonction !== 'COUNSELLOR' })),
       },
       path: { appelId: created.id },
       throwOnError: true,
@@ -295,7 +295,7 @@ test.describe('Appels à candidatures E2E', () => {
       'Auditeur 1er grade',
     ];
     expect(
-      data.appel.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(({ label }) => label),
+      data.appel.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(({ label }) => label),
     ).toEqual(adapted);
     expect(data.appel.history[0]?.changes).toEqual([
       {
@@ -330,11 +330,11 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
     expect(found.appel.targetLabel).toBe('Tribunaux judiciaires');
     expect(found.title).toBe('Président de tribunal judiciaire');
-    const { data: posts } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+    const { data: postes } = await agent.appelsACandidatures.listAppelACandidaturesPostes({
       path: { appelId: created.id },
       throwOnError: true,
     });
-    expect(posts.groups.map(({ id }) => id)).toEqual(['PRESIDENT']);
+    expect(postes.groups.map(({ id }) => id)).toEqual(['PRESIDENT']);
 
     await agent.appelsACandidatures.updateAppelACandidatures({
       body: { ...form, targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] },
@@ -572,7 +572,7 @@ test.describe('Appels à candidatures E2E', () => {
     const appelId = await publishedAppel(form);
 
     const refused = await admin.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [targetPost('COUNSELLOR')], type: 'CCASS' },
+      body: { ...form, targetPostes: [targetPoste('COUNSELLOR')], type: 'CCASS' },
       path: { appelId },
     });
 
@@ -631,7 +631,7 @@ test.describe('Appels à candidatures E2E', () => {
         comment: 'Postes vacants au 1er septembre',
         deadline: '2087-04-15',
         publishedOn: '2087-03-01',
-        targetPositions: [targetPost('COUNSELLOR'), targetPost('FIRST_PRESIDENT')],
+        targetPostes: [targetPoste('COUNSELLOR'), targetPoste('FIRST_PRESIDENT')],
         type: 'CCASS',
       },
       throwOnError: true,
@@ -653,7 +653,7 @@ test.describe('Appels à candidatures E2E', () => {
         publishedOn: { day: 1, month: 3, year: 2087 },
         status: { id: 'UNPUBLISHED', label: 'Non publié' },
         targetLabel: 'Premier président et Conseiller',
-        targetPositions: [{ label: 'Premier président' }, { label: 'Conseiller' }],
+        targetPostes: [{ label: 'Premier président' }, { label: 'Conseiller' }],
         type: { id: 'CCASS', label: 'Cour de cassation' },
       },
       heading: 'Appel à candidatures de la Cour de cassation',
@@ -683,20 +683,20 @@ test.describe('Appels à candidatures E2E', () => {
     expect(refused.response?.status).toBe(404);
   });
 
-  test('should replace the posts an appel for the Cour de cassation targets and note it in its history', async ({
+  test('should replace the postes an appel for the Cour de cassation targets and note it in its history', async ({
     agent,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const form = { publishedOn: '2095-02-01', type: 'CCASS' } as const;
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
-      body: { ...form, targetPositions: [targetPost('COUNSELLOR')] },
+      body: { ...form, targetPostes: [targetPoste('COUNSELLOR')] },
       throwOnError: true,
     });
-    const counsellor = (await postsOf(created.id)).get('Conseiller')!;
+    const counsellor = (await postesOf(created.id)).get('Conseiller')!;
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }), counsellor] },
+      body: { ...form, targetPostes: [targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }), counsellor] },
       path: { appelId: created.id },
       throwOnError: true,
     });
@@ -706,7 +706,7 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     const updated = data.items.find(({ id }) => id === created.id);
-    expect(updated?.targetPositions.map(({ id }) => id)).toEqual([expect.any(String), counsellor.id]);
+    expect(updated?.targetPostes.map(({ id }) => id)).toEqual([expect.any(String), counsellor.id]);
     expect(updated?.history[0]?.changes).toEqual([
       {
         change: { id: 'ADDED', label: 'ajouté' },
@@ -716,7 +716,7 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
   });
 
-  test('should list an appel for the Cour de cassation with its posts in the order of the hierarchy and the precision of each profiled one', async ({
+  test('should list an appel for the Cour de cassation with its postes in the order of the hierarchy and the precision of each profiled one', async ({
     agent,
     expect,
   }) => {
@@ -727,10 +727,10 @@ test.describe('Appels à candidatures E2E', () => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2089-03-01',
-        targetPositions: [
-          targetPost('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
-          targetPost('AUDITOR_FIRST_GRADE', { precision: otherPrecision, profiled: true }),
-          targetPost('COUNSELLOR'),
+        targetPostes: [
+          targetPoste('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
+          targetPoste('AUDITOR_FIRST_GRADE', { precision: otherPrecision, profiled: true }),
+          targetPoste('COUNSELLOR'),
         ],
         type: 'CCASS',
       },
@@ -741,11 +741,11 @@ test.describe('Appels à candidatures E2E', () => {
       query: { limit: 200, period: 'ONGOING', sortBy: 'createdOn', sortDesc: 'true', years: ['2089'] },
       throwOnError: true,
     });
-    expect(data.items.find(({ id }) => id === created.id)?.targetPositions).toMatchObject([
+    expect(data.items.find(({ id }) => id === created.id)?.targetPostes).toMatchObject([
       { label: 'Conseiller', precision: null, precisionLabel: null, profiled: false },
       {
+        fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
         label: 'Auditeur 1er grade (profilé)',
-        position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
         precision,
         precisionLabel: "Précision du poste profilé d'auditeur 1er grade n° 1",
       },
@@ -756,26 +756,26 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
   });
 
-  test('should note in its history a post an update profiles as another post and the precision it adds', async ({
+  test('should note in its history a poste an update profiles as another poste and the precision it adds', async ({
     agent,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('affecté au service de documentation');
     const form = { publishedOn: '2088-03-01', type: 'CCASS' as const };
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [targetPost('COUNSELLOR', { profiled: true }), targetPost('REFERENDARY_COUNSELLOR')],
+        targetPostes: [targetPoste('COUNSELLOR', { profiled: true }), targetPoste('REFERENDARY_COUNSELLOR')],
       },
       throwOnError: true,
     });
-    const saved = await postsOf(created.id);
+    const saved = await postesOf(created.id);
 
     await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [
+        targetPostes: [
           { ...saved.get('Conseiller (profilé)')!, precision },
           { ...saved.get('Conseiller référendaire')!, profiled: true },
         ],
@@ -810,7 +810,7 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     const { data: ccass } = await agent.appelsACandidatures.createAppelACandidatures({
-      body: { publishedOn, targetPositions: [targetPost('COUNSELLOR')], type: 'CCASS' },
+      body: { publishedOn, targetPostes: [targetPoste('COUNSELLOR')], type: 'CCASS' },
       throwOnError: true,
     });
 
@@ -882,7 +882,7 @@ test.describe('Appels à candidatures E2E', () => {
     expect(documentHtml).toContain('15 janvier 2100');
   });
 
-  test('should generate the document of an appel of the Cour de cassation from its chambers and its profiled and adapted posts', async ({
+  test('should generate the document of an appel of the Cour de cassation from its chambers and its profiled and adapted postes', async ({
     agent,
     expect,
   }) => {
@@ -890,10 +890,10 @@ test.describe('Appels à candidatures E2E', () => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2099-12-01',
-        targetPositions: [
-          targetPost('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
-          targetPost('COUNSELLOR', { adaptsGuidelines: true }),
-          targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPostes: [
+          targetPoste('AUDITOR_FIRST_GRADE', { precision, profiled: true }),
+          targetPoste('COUNSELLOR', { adaptsGuidelines: true }),
+          targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
         ],
         type: 'CCASS',
       },
@@ -918,21 +918,21 @@ test.describe('Appels à candidatures E2E', () => {
     );
   });
 
-  test('should confirm at the generation of the document the precision of a profiled post', async ({
+  test('should confirm at the generation of the document the precision of a profiled poste', async ({
     agent,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2099-12-01',
-        targetPositions: [targetPost('COUNSELLOR', { profiled: true })],
+        targetPostes: [targetPoste('COUNSELLOR', { profiled: true })],
         type: 'CCASS',
       },
       throwOnError: true,
     });
-    const { id } = (await postsOf(created.id)).get('Conseiller (profilé)')!;
+    const { id } = (await postesOf(created.id)).get('Conseiller (profilé)')!;
 
     await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: {
@@ -949,24 +949,24 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: created.id },
       throwOnError: true,
     });
-    expect(data.appel.targetPositions).toMatchObject([{ id, precision }]);
+    expect(data.appel.targetPostes).toMatchObject([{ id, precision }]);
     expect(data.appel.history[0]).toMatchObject({
       action: 'DOCUMENT_GENERATED',
       changes: [expect.objectContaining({ label: expect.stringContaining('la précision du conseiller') })],
     });
   });
 
-  test('should keep the precision of a profiled post once the document prints it', async ({
+  test('should keep the precision of a profiled poste once the document prints it', async ({
     agent,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'CCASS' as const };
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+        targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
       },
       throwOnError: true,
     });
@@ -985,7 +985,7 @@ test.describe('Appels à candidatures E2E', () => {
     const refused = await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [{ ...(await postsOf(created.id)).get('Conseiller (profilé)')!, precision: '' }],
+        targetPostes: [{ ...(await postesOf(created.id)).get('Conseiller (profilé)')!, precision: '' }],
       },
       path: { appelId: created.id },
     });
@@ -995,13 +995,13 @@ test.describe('Appels à candidatures E2E', () => {
     });
   });
 
-  test('should refuse two profiled posts of a position with the same precision', async ({ agent, expect }) => {
+  test('should refuse two profiled postes of a fonction with the same precision', async ({ agent, expect }) => {
     const refused = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2099-12-01',
-        targetPositions: [
-          targetPost('AUDITOR_FIRST_GRADE', { precision: 'affecté au SDER', profiled: true }),
-          targetPost('AUDITOR_FIRST_GRADE', { precision: 'Affecté au SDER', profiled: true }),
+        targetPostes: [
+          targetPoste('AUDITOR_FIRST_GRADE', { precision: 'affecté au SDER', profiled: true }),
+          targetPoste('AUDITOR_FIRST_GRADE', { precision: 'Affecté au SDER', profiled: true }),
         ],
         type: 'CCASS',
       },
@@ -1012,63 +1012,63 @@ test.describe('Appels à candidatures E2E', () => {
     });
   });
 
-  test('should name in a second appel the profiled post a first appel added whatever the precision it types', async ({
+  test('should name in a second appel the profiled poste a first appel added whatever the precision it types', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission auprès du SDER');
     const otherPrecision = uniquePrecision('chargé de mission au SDER');
     const first = await createAppel({
       publishedOn: '2099-12-01',
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
     const { data: form } = await agent.appelsACandidatures.findAppelACandidaturesForm({
       throwOnError: true,
     });
 
     const second = await createAppel({
       publishedOn: '2099-12-01',
-      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true, profiledPostId })],
+      targetPostes: [targetPoste('COUNSELLOR', { posteProfileId, precision: otherPrecision, profiled: true })],
       type: 'CCASS',
     });
 
     expect(
-      form.targetPositions
+      form.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.map(({ id, precision }) => ({ id, precision })),
-    ).toContainEqual({ id: profiledPostId, precision });
-    expect((await postsOf(second)).get('Conseiller (profilé)')).toMatchObject({
+        .postesProfiles.map(({ id, precision }) => ({ id, precision })),
+    ).toContainEqual({ id: posteProfileId, precision });
+    expect((await postesOf(second)).get('Conseiller (profilé)')).toMatchObject({
+      posteProfileId,
       precision: otherPrecision,
-      profiledPostId,
     });
   });
 
-  test('should save and journal a line that only picks another profiled post', async ({
+  test('should save and journal a line that only picks another profiled poste', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission auprès du SDER');
     const otherPrecision = uniquePrecision('chargé de mission au SDER');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const other = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(other)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(other)).get('Conseiller (profilé)')!;
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: otherPrecision, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, profiledPostId }] },
+      body: { ...form, targetPostes: [{ ...line, posteProfileId }] },
       path: { appelId },
       throwOnError: true,
     });
@@ -1077,212 +1077,212 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId },
       throwOnError: true,
     });
-    expect(data.appel.targetPositions).toMatchObject([{ id: line.id, precision: otherPrecision, profiledPostId }]);
+    expect(data.appel.targetPostes).toMatchObject([{ id: line.id, posteProfileId, precision: otherPrecision }]);
     expect(data.appel.history[0]?.changes).toEqual([
       { change: { id: 'CHANGED', label: 'modifié' }, label: 'le poste profilé du conseiller', targets: null },
     ]);
   });
 
-  test('should keep the profiled post of a line a page sends without it', async ({
+  test('should keep the profiled poste of a line a page sends without it', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const otherPrecision = uniquePrecision('chargé de mission à la première présidence');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId, ...line } = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const { posteProfileId, ...line } = (await postesOf(appelId)).get('Conseiller (profilé)')!;
 
     await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         ...form,
-        targetPositions: [{ ...line, precision: otherPrecision }],
+        targetPostes: [{ ...line, precision: otherPrecision }],
       },
       path: { appelId },
       throwOnError: true,
     });
 
-    expect((await postsOf(appelId)).get('Conseiller (profilé)')).toMatchObject({ profiledPostId });
+    expect((await postesOf(appelId)).get('Conseiller (profilé)')).toMatchObject({ posteProfileId });
   });
 
-  test('should offer a profiled post with the precision a line corrects until no appel names it', async ({
+  test('should offer a profiled poste with the precision a line corrects until no appel names it', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('charg');
     const otherPrecision = uniquePrecision('chargé de mission');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('AUDITOR_SECOND_GRADE', { precision, profiled: true })],
+      targetPostes: [targetPoste('AUDITOR_SECOND_GRADE', { precision, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Auditeur 2e grade (profilé)')!;
+    const line = (await postesOf(appelId)).get('Auditeur 2e grade (profilé)')!;
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, precision: otherPrecision }] },
+      body: { ...form, targetPostes: [{ ...line, precision: otherPrecision }] },
       path: { appelId },
       throwOnError: true,
     });
     const offered = async () => {
       const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
-      return data.targetPositions
+      return data.targetPostes
         .find(({ label }) => label === 'Auditeur 2e grade (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .postesProfiles.filter(({ id }) => id === line.posteProfileId)
         .map(({ id, precision }) => ({ id, precision }));
     };
 
-    expect(await offered()).toEqual([{ id: line.profiledPostId, precision: otherPrecision }]);
+    expect(await offered()).toEqual([{ id: line.posteProfileId, precision: otherPrecision }]);
 
     await agent.appelsACandidatures.deleteAppelACandidatures({ path: { appelId }, throwOnError: true });
 
     expect(await offered()).toEqual([]);
   });
 
-  test('should name the known profiled post a precision names whatever its case', async ({
+  test('should name the known profiled poste a precision names whatever its case', async ({
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
 
     const second = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: precision.toUpperCase(), profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: precision.toUpperCase(), profiled: true })],
     });
 
-    expect((await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId).toBe(
-      (await postsOf(first)).get('Conseiller (profilé)')!.profiledPostId,
+    expect((await postesOf(second)).get('Conseiller (profilé)')!.posteProfileId).toBe(
+      (await postesOf(first)).get('Conseiller (profilé)')!.posteProfileId,
     );
   });
 
-  test('should no longer suggest a withdrawn profiled post while the appel that names it keeps it', async ({
+  test('should no longer suggest a withdrawn profiled poste while the appel that names it keeps it', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const appelId = await createAppel({
       publishedOn: '2099-12-01',
-      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(appelId)).get('Conseiller (profilé)')!;
 
-    await agent.appelsACandidatures.withdrawProfiledPost({
-      path: { profiledPostId: profiledPostId! },
+    await agent.appelsACandidatures.withdrawPosteProfile({
+      path: { posteProfileId: posteProfileId! },
       throwOnError: true,
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect({
-      kept: (await postsOf(appelId)).get('Conseiller (profilé)')!.profiledPostId,
-      suggested: data.targetPositions
+      kept: (await postesOf(appelId)).get('Conseiller (profilé)')!.posteProfileId,
+      suggested: data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.some(({ id }) => id === profiledPostId),
-    }).toEqual({ kept: profiledPostId, suggested: false });
+        .postesProfiles.some(({ id }) => id === posteProfileId),
+    }).toEqual({ kept: posteProfileId, suggested: false });
   });
 
-  test('should suggest again a withdrawn profiled post once an appel types its precision whatever its case and spaces', async ({
+  test('should suggest again a withdrawn profiled poste once an appel types its precision whatever its case and spaces', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('représentant');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
-    await agent.appelsACandidatures.withdrawProfiledPost({
-      path: { profiledPostId: profiledPostId! },
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
+    await agent.appelsACandidatures.withdrawPosteProfile({
+      path: { posteProfileId: posteProfileId! },
       throwOnError: true,
     });
 
     const second = await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: precision.toUpperCase().replace(' ', '  '), profiled: true }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { precision: precision.toUpperCase().replace(' ', '  '), profiled: true }),
       ],
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect({
-      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
-      suggested: data.targetPositions
+      named: (await postesOf(second)).get('Conseiller (profilé)')!.posteProfileId,
+      suggested: data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.some(({ id }) => id === profiledPostId),
-    }).toEqual({ named: profiledPostId, suggested: true });
+        .postesProfiles.some(({ id }) => id === posteProfileId),
+    }).toEqual({ named: posteProfileId, suggested: true });
   });
 
-  test('should suggest again a profiled post whose withdrawal is undone', async ({
+  test('should suggest again a profiled poste whose withdrawal is undone', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const appelId = await createAppel({
       publishedOn: '2099-12-01',
-      targetPositions: [targetPost('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: uniquePrecision('représentant'), profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(appelId)).get('Conseiller (profilé)')!;
-    const path = { profiledPostId: profiledPostId! };
-    await agent.appelsACandidatures.withdrawProfiledPost({ path, throwOnError: true });
+    const { posteProfileId } = (await postesOf(appelId)).get('Conseiller (profilé)')!;
+    const path = { posteProfileId: posteProfileId! };
+    await agent.appelsACandidatures.withdrawPosteProfile({ path, throwOnError: true });
 
-    await agent.appelsACandidatures.restoreProfiledPost({ path, throwOnError: true });
+    await agent.appelsACandidatures.restorePosteProfile({ path, throwOnError: true });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect(
-      data.targetPositions
+      data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.some(({ id }) => id === profiledPostId),
+        .postesProfiles.some(({ id }) => id === posteProfileId),
     ).toBe(true);
   });
 
-  test('should date a profiled post by the published appel that names it last and suggest it first', async ({
+  test('should date a profiled poste by the published appel that names it last and suggest it first', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
     publishedAppel,
   }) => {
     const olderPrecision = uniquePrecision('chargé de mission');
     const appelOf = (publishedOn: string, precision: string) =>
       publishedAppel({
         publishedOn,
-        targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+        targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
         type: 'CCASS',
       });
-    const older = (await postsOf(await appelOf('2099-11-02', olderPrecision))).get(
+    const older = (await postesOf(await appelOf('2099-11-02', olderPrecision))).get(
       'Conseiller (profilé)',
-    )!.profiledPostId;
-    const latest = (await postsOf(await appelOf('2099-12-15', uniquePrecision('chargé de mission')))).get(
+    )!.posteProfileId;
+    const latest = (await postesOf(await appelOf('2099-12-15', uniquePrecision('chargé de mission')))).get(
       'Conseiller (profilé)',
-    )!.profiledPostId;
+    )!.posteProfileId;
     await createAppel({
       publishedOn: '2099-12-31',
-      targetPositions: [targetPost('COUNSELLOR', { precision: olderPrecision, profiled: true, profiledPostId: older })],
+      targetPostes: [targetPoste('COUNSELLOR', { posteProfileId: older, precision: olderPrecision, profiled: true })],
       type: 'CCASS',
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect(
-      data.targetPositions
+      data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === older || id === latest)
+        .postesProfiles.filter(({ id }) => id === older || id === latest)
         .map(({ id, lastAppel }) => ({ id, lastAppel })),
     ).toEqual([
       { id: latest, lastAppel: { publishedOn: { day: 15, month: 12, year: 2099 } } },
@@ -1290,57 +1290,57 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
   });
 
-  test('should keep withdrawn a profiled post an appel picks with its precision', async ({
+  test('should keep withdrawn a profiled poste an appel picks with its precision', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('représentant');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
-    await agent.appelsACandidatures.withdrawProfiledPost({
-      path: { profiledPostId: profiledPostId! },
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
+    await agent.appelsACandidatures.withdrawPosteProfile({
+      path: { posteProfileId: posteProfileId! },
       throwOnError: true,
     });
 
     const second = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true, profiledPostId })],
+      targetPostes: [targetPoste('COUNSELLOR', { posteProfileId, precision, profiled: true })],
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect({
-      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
-      suggested: data.targetPositions
+      named: (await postesOf(second)).get('Conseiller (profilé)')!.posteProfileId,
+      suggested: data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.some(({ id }) => id === profiledPostId),
-    }).toEqual({ named: profiledPostId, suggested: false });
+        .postesProfiles.some(({ id }) => id === posteProfileId),
+    }).toEqual({ named: posteProfileId, suggested: false });
   });
 
-  test('should add a profiled post for a precision that names the post another line of the appel picks', async ({
+  test('should add a profiled poste for a precision that names the poste another line of the appel picks', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const [precision, corrected] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
 
     const second = await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: corrected, profiled: true, profiledPostId }),
-        targetPost('COUNSELLOR', { precision, profiled: true }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { posteProfileId, precision: corrected, profiled: true }),
+        targetPoste('COUNSELLOR', { precision, profiled: true }),
       ],
     });
 
@@ -1348,47 +1348,47 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: second },
       throwOnError: true,
     });
-    const [picked, added] = data.appel.targetPositions.map((line) => line.profiledPostId);
-    expect(picked).toBe(profiledPostId);
-    expect([profiledPostId, null]).not.toContain(added);
+    const [picked, added] = data.appel.targetPostes.map((line) => line.posteProfileId);
+    expect(picked).toBe(posteProfileId);
+    expect([posteProfileId, null]).not.toContain(added);
   });
 
   test('should keep offering the precision a line typed last when an older appel changes', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const [first, latest] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: first, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { posteProfileId: line.posteProfileId, precision: latest, profiled: true }),
       ],
     });
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, publishedOn: '2099-12-02', targetPositions: [line] },
+      body: { ...form, publishedOn: '2099-12-02', targetPostes: [line] },
       path: { appelId },
       throwOnError: true,
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect(
-      data.targetPositions
+      data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .postesProfiles.filter(({ id }) => id === line.posteProfileId)
         .map(({ id, precision }) => ({ id, precision })),
-    ).toEqual([{ id: line.profiledPostId, precision: latest }]);
+    ).toEqual([{ id: line.posteProfileId, precision: latest }]);
   });
 
-  test('should offer the precision an older appel corrects last', async ({ agent, createAppel, expect, postsOf }) => {
+  test('should offer the precision an older appel corrects last', async ({ agent, createAppel, expect, postesOf }) => {
     const [first, latest, corrected] = [
       uniquePrecision('chargé de mission'),
       uniquePrecision('chargé de mission'),
@@ -1397,110 +1397,110 @@ test.describe('Appels à candidatures E2E', () => {
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: first, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { posteProfileId: line.posteProfileId, precision: latest, profiled: true }),
       ],
     });
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, precision: corrected }] },
+      body: { ...form, targetPostes: [{ ...line, precision: corrected }] },
       path: { appelId },
       throwOnError: true,
     });
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect(
-      data.targetPositions
+      data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .postesProfiles.filter(({ id }) => id === line.posteProfileId)
         .map(({ id, precision }) => ({ id, precision })),
-    ).toEqual([{ id: line.profiledPostId, precision: corrected }]);
+    ).toEqual([{ id: line.posteProfileId, precision: corrected }]);
   });
 
-  test('should add a profiled post for a line that leaves its post whose precision another appel changed', async ({
+  test('should add a profiled poste for a line that leaves its poste whose precision another appel changed', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const [precision, renamed] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: renamed, profiled: true, profiledPostId: line.profiledPostId }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { posteProfileId: line.posteProfileId, precision: renamed, profiled: true }),
       ],
     });
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, profiledPostId: null }] },
+      body: { ...form, targetPostes: [{ ...line, posteProfileId: null }] },
       path: { appelId },
       throwOnError: true,
     });
 
-    expect([line.profiledPostId, null]).not.toContain(
-      (await postsOf(appelId)).get('Conseiller (profilé)')!.profiledPostId,
+    expect([line.posteProfileId, null]).not.toContain(
+      (await postesOf(appelId)).get('Conseiller (profilé)')!.posteProfileId,
     );
   });
 
-  test('should name the oldest of two profiled posts a precision names', async ({
+  test('should name the oldest of two profiled postes a precision names', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const [precision, other] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const oldest = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
     const newest = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: other, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: other, profiled: true })],
     });
-    const line = (await postsOf(newest)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(newest)).get('Conseiller (profilé)')!;
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, precision }] },
+      body: { ...form, targetPostes: [{ ...line, precision }] },
       path: { appelId: newest },
       throwOnError: true,
     });
 
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
 
-    expect((await postsOf(appelId)).get('Conseiller (profilé)')!.profiledPostId).toBe(
-      (await postsOf(oldest)).get('Conseiller (profilé)')!.profiledPostId,
+    expect((await postesOf(appelId)).get('Conseiller (profilé)')!.posteProfileId).toBe(
+      (await postesOf(oldest)).get('Conseiller (profilé)')!.posteProfileId,
     );
   });
 
-  test('should name from the document the known profiled post its precision names', async ({
+  test('should name from the document the known profiled poste its precision names', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
-    const second = await createAppel({ ...form, targetPositions: [targetPost('COUNSELLOR', { profiled: true })] });
-    const { id } = (await postsOf(second)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
+    const second = await createAppel({ ...form, targetPostes: [targetPoste('COUNSELLOR', { profiled: true })] });
+    const { id } = (await postesOf(second)).get('Conseiller (profilé)')!;
 
     await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: {
@@ -1515,33 +1515,33 @@ test.describe('Appels à candidatures E2E', () => {
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect({
-      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
-      offered: data.targetPositions
+      named: (await postesOf(second)).get('Conseiller (profilé)')!.posteProfileId,
+      offered: data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter((post) => post.id === profiledPostId)
+        .postesProfiles.filter((poste) => poste.id === posteProfileId)
         .map(({ id, precision }) => ({ id, precision })),
-    }).toEqual({ named: profiledPostId, offered: [{ id: profiledPostId, precision: precision.toUpperCase() }] });
+    }).toEqual({ named: posteProfileId, offered: [{ id: posteProfileId, precision: precision.toUpperCase() }] });
   });
 
-  test('should suggest again a withdrawn profiled post once the document types its precision', async ({
+  test('should suggest again a withdrawn profiled poste once the document types its precision', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const precision = uniquePrecision('chargé de mission');
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const first = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
-    await agent.appelsACandidatures.withdrawProfiledPost({
-      path: { profiledPostId: profiledPostId! },
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
+    await agent.appelsACandidatures.withdrawPosteProfile({
+      path: { posteProfileId: posteProfileId! },
       throwOnError: true,
     });
-    const second = await createAppel({ ...form, targetPositions: [targetPost('COUNSELLOR', { profiled: true })] });
-    const { id } = (await postsOf(second)).get('Conseiller (profilé)')!;
+    const second = await createAppel({ ...form, targetPostes: [targetPoste('COUNSELLOR', { profiled: true })] });
+    const { id } = (await postesOf(second)).get('Conseiller (profilé)')!;
 
     await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: { date: '2099-11-20', deadline: '2100-01-15', precisions: [{ id, precision }], publishedOn: '2099-12-01' },
@@ -1551,30 +1551,30 @@ test.describe('Appels à candidatures E2E', () => {
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect({
-      named: (await postsOf(second)).get('Conseiller (profilé)')!.profiledPostId,
-      suggested: data.targetPositions
+      named: (await postesOf(second)).get('Conseiller (profilé)')!.posteProfileId,
+      suggested: data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.some((post) => post.id === profiledPostId),
-    }).toEqual({ named: profiledPostId, suggested: true });
+        .postesProfiles.some((poste) => poste.id === posteProfileId),
+    }).toEqual({ named: posteProfileId, suggested: true });
   });
 
   test('should offer again the precision typed before once the appel that typed the latest is deleted', async ({
     agent,
     createAppel,
     expect,
-    postsOf,
+    postesOf,
   }) => {
     const [first, latest] = [uniquePrecision('chargé de mission'), uniquePrecision('chargé de mission')];
     const form = { publishedOn: '2099-12-01', type: 'CCASS' as const };
     const appelId = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: first, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: first, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     const latestAppelId = await createAppel({
       ...form,
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision: latest, profiled: true, profiledPostId: line.profiledPostId }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { posteProfileId: line.posteProfileId, precision: latest, profiled: true }),
       ],
     });
 
@@ -1582,30 +1582,30 @@ test.describe('Appels à candidatures E2E', () => {
 
     const { data } = await agent.appelsACandidatures.findAppelACandidaturesForm({ throwOnError: true });
     expect(
-      data.targetPositions
+      data.targetPostes
         .find(({ label }) => label === 'Conseiller (profilé)')!
-        .profiledPosts.filter(({ id }) => id === line.profiledPostId)
+        .postesProfiles.filter(({ id }) => id === line.posteProfileId)
         .map(({ id, precision }) => ({ id, precision })),
-    ).toEqual([{ id: line.profiledPostId, precision: first }]);
+    ).toEqual([{ id: line.posteProfileId, precision: first }]);
   });
 
-  test('should refuse a profiled post of another position', async ({ agent, createAppel, expect, postsOf }) => {
+  test('should refuse a profiled poste of another fonction', async ({ agent, createAppel, expect, postesOf }) => {
     const precision = uniquePrecision('chargé de mission');
     const first = await createAppel({
       publishedOn: '2099-12-01',
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
       type: 'CCASS',
     });
-    const { profiledPostId } = (await postsOf(first)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
 
     const refused = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
         publishedOn: '2099-12-01',
-        targetPositions: [
-          targetPost('AUDITOR_FIRST_GRADE', {
+        targetPostes: [
+          targetPoste('AUDITOR_FIRST_GRADE', {
+            posteProfileId,
             precision,
             profiled: true,
-            profiledPostId,
           }),
         ],
         type: 'CCASS',
@@ -1622,7 +1622,7 @@ test.describe('Appels à candidatures E2E', () => {
     expect,
   }) => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
-      body: { publishedOn: '2099-12-01', targetPositions: [targetPost('COUNSELLOR')], type: 'CCASS' },
+      body: { publishedOn: '2099-12-01', targetPostes: [targetPoste('COUNSELLOR')], type: 'CCASS' },
       throwOnError: true,
     });
 
@@ -1659,7 +1659,7 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
-      body: { publishedOn: '2099-12-01', targetPositions: [targetPost('COUNSELLOR')], type: 'CCASS' },
+      body: { publishedOn: '2099-12-01', targetPostes: [targetPoste('COUNSELLOR')], type: 'CCASS' },
       throwOnError: true,
     });
     const { data: found } = await agent.appelsACandidatures.findAppelACandidatures({
@@ -1790,7 +1790,7 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
-      body: { publishedOn: '2099-12-01', targetPositions: [targetPost('COUNSELLOR')], type: 'CCASS' },
+      body: { publishedOn: '2099-12-01', targetPostes: [targetPoste('COUNSELLOR')], type: 'CCASS' },
       throwOnError: true,
     });
     const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
@@ -2035,7 +2035,7 @@ test.describe('Appels à candidatures E2E', () => {
       body: {
         deadline: '2100-01-15',
         publishedOn: '2099-12-01',
-        targetPositions: [targetPost('COUNSELLOR')],
+        targetPostes: [targetPoste('COUNSELLOR')],
         type: 'CCASS',
       },
       path: { appelId: created.id },

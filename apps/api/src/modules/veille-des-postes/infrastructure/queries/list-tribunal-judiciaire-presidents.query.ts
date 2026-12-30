@@ -174,7 +174,7 @@ export class ListTribunalJudiciairePresidentsQuery {
 export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
-    /** the candidatures still in the running for the post, whatever their appel */
+    /** the candidatures still in the running for the poste, whatever their appel */
     candidatureCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
     installationDate: dateOnlyJsonSchema.nullable(),

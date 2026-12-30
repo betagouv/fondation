@@ -43,7 +43,7 @@ const APPEL: AppelACandidatures = {
     { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
-  targetPositions: [],
+  targetPostes: [],
   type: { id: 'GENERAL', label: 'Général' },
   typeChangeRefusal: null,
   typeInSentence: 'général',

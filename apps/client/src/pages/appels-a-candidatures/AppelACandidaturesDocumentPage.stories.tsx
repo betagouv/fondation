@@ -21,8 +21,8 @@ import { AppelACandidaturesDocumentTextPage } from './AppelACandidaturesDocument
 const APPEL_ID = 'appel-1';
 const APPELS = [
   'GENERAL',
-  'SPECIFIC_ONE_POST',
-  'SPECIFIC_SEVERAL_POSTS',
+  'SPECIFIC_ONE_POSTE',
+  'SPECIFIC_SEVERAL_POSTES',
   'COUR_DE_CASSATION',
   'COUR_DE_CASSATION_PROFILED',
 ] as const;
@@ -72,7 +72,7 @@ const GENERAL: FoundAppelACandidaturesDto = {
       { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
     ],
     targetLabel: "Cours d'appel et tribunaux judiciaires",
-    targetPositions: [],
+    targetPostes: [],
     type: { id: 'GENERAL', label: 'Général' },
     typeChangeRefusal: null,
     typeInSentence: 'général',
@@ -92,7 +92,7 @@ const TARBES: Juridictions[number] = {
   shortLabel: 'TJ Tarbes',
   type: 'TRIBUNAL_JUDICIAIRE',
 };
-const SEVERAL_POSTS: Juridictions = [
+const SEVERAL_POSTES: Juridictions = [
   {
     id: 'CA  GRENOBLE',
     label: "Cour d'appel de Grenoble",
@@ -139,25 +139,25 @@ function specificOf(
   };
 }
 
-type TargetPost = FoundAppelACandidaturesDto['appel']['targetPositions'][number];
+type TargetPoste = FoundAppelACandidaturesDto['appel']['targetPostes'][number];
 
-/** a post of the Cour de cassation the appel targets: neither profiled nor adapted by default */
-function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>): TargetPost {
+/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
+function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
     chamber: null,
-    label: target.position.label,
+    label: target.fonction.label,
+    posteProfileId: null,
     precision: null,
     precisionLabel: null,
     profiled: false,
-    profiledPostId: null,
-    title: target.position.label,
+    title: target.fonction.label,
     ...target,
   };
 }
 
 function courDeCassationOf(
-  targetPositions: FoundAppelACandidaturesDto['appel']['targetPositions'],
+  targetPostes: FoundAppelACandidaturesDto['appel']['targetPostes'],
   title: string,
 ): FoundAppelACandidaturesDto {
   return {
@@ -165,7 +165,7 @@ function courDeCassationOf(
     appel: {
       ...GENERAL.appel,
       targetLabel: title,
-      targetPositions,
+      targetPostes,
       type: { id: 'CCASS', label: 'Cour de cassation' },
       typeInSentence: 'de la Cour de cassation',
     },
@@ -184,44 +184,44 @@ function courDeCassationOf(
 const FOUND = {
   COUR_DE_CASSATION: courDeCassationOf(
     [
-      post({
+      poste({
         adaptsGuidelines: true,
-        id: 'post-1',
-        position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+        fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+        id: 'poste-1',
       }),
-      post({
+      poste({
         adaptsGuidelines: true,
-        id: 'post-2',
-        position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+        fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+        id: 'poste-2',
       }),
     ],
     'Auditeur 2e grade et auditeur 1er grade',
   ),
   COUR_DE_CASSATION_PROFILED: courDeCassationOf(
     [
-      post({
-        id: 'post-1',
+      poste({
+        fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+        id: 'poste-1',
         label: 'Conseiller référendaire (profilé)',
-        position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+        posteProfileId: '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f',
         precision:
           'affecté au secrétariat général de la première présidence de la Cour de cassation, en qualité de secrétaire général adjoint',
         precisionLabel: 'Précision du poste profilé de conseiller référendaire',
         profiled: true,
-        profiledPostId: '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f',
         title: 'Conseiller référendaire',
       }),
     ],
     'Conseiller référendaire',
   ),
   GENERAL,
-  SPECIFIC_ONE_POST: specificOf(
+  SPECIFIC_ONE_POSTE: specificOf(
     { guidelinesAdaptations: [], targetJuridictions: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
     'Président de tribunal judiciaire',
   ),
-  SPECIFIC_SEVERAL_POSTS: specificOf(
+  SPECIFIC_SEVERAL_POSTES: specificOf(
     {
-      guidelinesAdaptations: SEVERAL_POSTS.slice(1),
-      targetJuridictions: SEVERAL_POSTS,
+      guidelinesAdaptations: SEVERAL_POSTES.slice(1),
+      targetJuridictions: SEVERAL_POSTES,
       targetLabel:
         "Cour d'appel de Grenoble, Tribunal judiciaire de Carpentras, Tribunal judiciaire de Châteauroux et Tribunal judiciaire de Limoges",
     },
@@ -325,7 +325,7 @@ const meta = {
     msw.use(
       http.get('*/api/appels-a-candidatures/v1/form', () =>
         HttpResponse.json({
-          positionPrecisionMaxLength: 500,
+          postePrecisionMaxLength: 500,
         } satisfies Partial<FoundAppelACandidaturesFormDto>),
       ),
       http.get(`*/api/appels-a-candidatures/v1/${APPEL_ID}`, () => HttpResponse.json(FOUND[args.appel])),

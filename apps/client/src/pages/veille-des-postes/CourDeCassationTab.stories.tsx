@@ -16,12 +16,12 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedCourDeCassationHoldersDto } from '@api/types';
-import type { CourDeCassationPosition, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
+import type { CourDeCassationFonction, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
 import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-type Holder = ListedCourDeCassationHoldersDto['items'][number] & { posteId: CourDeCassationPosition };
+type Holder = ListedCourDeCassationHoldersDto['items'][number] & { posteId: CourDeCassationFonction };
 
 const POSTES = [
   { id: 'FIRST_PRESIDENT', label: 'Premier président' },
@@ -30,9 +30,9 @@ const POSTES = [
   { id: 'REFERENDARY_COUNSELLOR', label: 'Conseillers référendaires' },
   { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeurs 2e grade' },
   { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeurs 1er grade' },
-] as const satisfies readonly { id: CourDeCassationPosition; label: string }[];
+] as const satisfies readonly { id: CourDeCassationFonction; label: string }[];
 
-/** one holder of each position titled like the API does */
+/** one holder of each fonction titled like the API does */
 const HOLDER_TITLES = [
   'Premier président à la Cour de cassation',
   'Président de chambre à la Cour de cassation',
@@ -42,7 +42,7 @@ const HOLDER_TITLES = [
   'Auditeur 1er grade à la Cour de cassation',
 ];
 
-const HOLDERS_PER_POSITION = [1, 4, 28, 20, 5, 6];
+const HOLDERS_PER_FONCTION = [1, 4, 28, 20, 5, 6];
 const LAST_NAMES = [
   'AUBERT',
   'BENALI',
@@ -78,7 +78,7 @@ const FIRST_NAMES = [
   'Nathalie',
 ];
 
-const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
+const HOLDERS: Holder[] = HOLDERS_PER_FONCTION.flatMap((count, rank) =>
   Array.from({ length: count }, (_, index): Holder => ({
     ...storyHolderOf(index + rank, { held: true, movesAfterSevenYears: false }),
     installationDate:
@@ -97,7 +97,7 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
   })).toSorted((a, b) => a.magistrat.name.localeCompare(b.magistrat.name)),
 );
 
-/** by rank: none for the first president to show a position without candidature and by chamber for their presidents */
+/** by rank: none for the first president to show a fonction without candidature and by chamber for their presidents */
 const CANDIDATURE_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
 
 const CHAMBERS = [
@@ -109,13 +109,13 @@ const CHAMBERS = [
   { id: 'CRIMINAL', label: 'Chambre criminelle' },
 ] as const;
 
-/** the viviers of profiled posts stay apart from the vivier of their position */
-const PROFILED_VIVIERS: Partial<Record<CourDeCassationPosition, CourDeCassationVivier[]>> = {
+/** the viviers of profiled postes stay apart from the vivier of their fonction */
+const PROFILED_VIVIERS: Partial<Record<CourDeCassationFonction, CourDeCassationVivier[]>> = {
   COUNSELLOR: [
     {
       candidatureCount: 3,
       chamber: null,
-      profiledPost: {
+      posteProfile: {
         id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
         precision:
           'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
@@ -124,7 +124,7 @@ const PROFILED_VIVIERS: Partial<Record<CourDeCassationPosition, CourDeCassationV
     {
       candidatureCount: 1,
       chamber: null,
-      profiledPost: {
+      posteProfile: {
         id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
         precision: 'affecté au service de documentation, des études et du rapport (SDER)',
       },
@@ -138,33 +138,33 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
   const page = Number(params.get('page') ?? 1);
   const limit = Number(params.get('limit') ?? 20);
 
-  const positions = params.getAll('positions');
+  const fonctions = params.getAll('fonctions');
   const bySearch = HOLDERS.filter((h) => !search || h.magistrat.name.toLowerCase().includes(search));
-  const searched = bySearch.filter((h) => positions.length === 0 || positions.includes(h.posteId));
+  const searched = bySearch.filter((h) => fonctions.length === 0 || fonctions.includes(h.posteId));
   const counts = storyCounts(searched);
 
   return HttpResponse.json<ListedCourDeCassationHoldersDto>({
     ...counts,
     currentPageIndex: page,
-    items: searched.slice((page - 1) * limit, page * limit),
-    nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
-    positions: POSTES.map((position, rank) => ({
-      ...position,
-      count: storyCountOf(bySearch, (h) => [h.posteId], position.id),
+    fonctions: POSTES.map((fonction, rank) => ({
+      ...fonction,
+      count: storyCountOf(bySearch, (h) => [h.posteId], fonction.id),
       viviers: [
         ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chamber) => ({
           candidatureCount,
-          chamber: position.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
-          profiledPost: null,
+          chamber: fonction.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
+          posteProfile: null,
         })),
-        ...(PROFILED_VIVIERS[position.id] ?? []),
+        ...(PROFILED_VIVIERS[fonction.id] ?? []),
       ],
     })),
+    items: searched.slice((page - 1) * limit, page * limit),
+    nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
     totalCount: searched.length,
   });
 });
 
-/** the header of the page without its tabs, each tab having its story: the sub-tabs switch the position */
+/** the header of the page without its tabs, each tab having its story: the sub-tabs switch the fonction */
 function VeilleHeader() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
@@ -203,7 +203,7 @@ function CourDeCassationHoldersStory() {
         <Route element={<VeilleHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
           <Route
             element={<CourDeCassationTab />}
-            path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION}
+            path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION}
           />
         </Route>
       </Routes>

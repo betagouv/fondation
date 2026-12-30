@@ -33,7 +33,7 @@ function todayIso(): string {
 export function AppelACandidaturesDocumentModal(props: {
   appel: Pick<
     AppelACandidatures,
-    'deadline' | 'id' | 'publishedOn' | 'guidelinesAdaptationCheckRequired' | 'targetPositions'
+    'deadline' | 'id' | 'publishedOn' | 'guidelinesAdaptationCheckRequired' | 'targetPostes'
   >;
   /** null to generate the document */
   document: {
@@ -63,12 +63,12 @@ export function AppelACandidaturesDocumentModal(props: {
   const [draft, setDraft] = useState<Draft>(initial);
   const initialSignatory = props.document?.signatory ?? props.signatories[0]?.id ?? null;
   const [signatory, setSignatory] = useState(initialSignatory);
-  const profiledPosts = props.appel.targetPositions.filter(({ profiled }) => profiled);
+  const postesProfiles = props.appel.targetPostes.filter(({ profiled }) => profiled);
   const [precisions, setPrecisions] = useState(() =>
-    profiledPosts.map(({ id, precision }) => ({ id, precision: precision ?? '' })),
+    postesProfiles.map(({ id, precision }) => ({ id, precision: precision ?? '' })),
   );
   const precisionsChanged = precisions.some(
-    ({ precision }, index) => precision.trim() !== (profiledPosts[index]?.precision ?? ''),
+    ({ precision }, index) => precision.trim() !== (postesProfiles[index]?.precision ?? ''),
   );
   const isUnchanged =
     !!props.document &&
@@ -193,7 +193,7 @@ export function AppelACandidaturesDocumentModal(props: {
             nativeInputProps={{ ...dateInput('deadline'), min: draft.publishedOn || undefined }}
           />
         </div>
-        {profiledPosts.map(({ id, precisionLabel }, index) => (
+        {postesProfiles.map(({ id, precisionLabel }, index) => (
           <Input
             className="fr-mb-0"
             key={id}
@@ -205,7 +205,7 @@ export function AppelACandidaturesDocumentModal(props: {
                     at === index ? { ...item, precision: event.target.value } : item,
                   ),
                 ),
-              maxLength: form.data?.positionPrecisionMaxLength,
+              maxLength: form.data?.postePrecisionMaxLength,
               required: true,
               rows: 3,
               value: precisions[index]?.precision ?? '',

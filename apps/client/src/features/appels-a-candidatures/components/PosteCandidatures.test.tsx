@@ -11,10 +11,10 @@ import * as $api from '@api/sdk';
 import type {
   FoundCandidatureDto,
   ListedCandidaturesDto,
-  ListedAppelACandidaturesPostsDto,
+  ListedAppelACandidaturesPostesDto,
 } from '@api/types';
 
-import { PostCandidatures } from './PostCandidatures';
+import { PosteCandidatures } from './PosteCandidatures';
 
 class NoopObserver {
   disconnect() {}
@@ -23,18 +23,18 @@ class NoopObserver {
 }
 vi.stubGlobal('IntersectionObserver', NoopObserver);
 
-type Group = ListedAppelACandidaturesPostsDto['groups'][number];
-type Post = Group['posts'][number];
+type Group = ListedAppelACandidaturesPostesDto['groups'][number];
+type Poste = Group['postes'][number];
 type Candidature = ListedCandidaturesDto['items'][number];
 
-const GRASSE: Post = {
+const GRASSE: Poste = {
   activeCandidatureCount: 2,
   hasCandidatures: true,
   id: 'TJ  GRASSE',
   label: 'Président - Tribunal judiciaire de Grasse',
   shortLabel: 'Tribunal judiciaire de Grasse',
 };
-const NICE: Post = {
+const NICE: Poste = {
   activeCandidatureCount: 0,
   hasCandidatures: false,
   id: 'TJ  NICE',
@@ -53,7 +53,7 @@ const ACTIVE: Candidature = {
   withdrawnOn: null,
 };
 
-const AGEN: Post = {
+const AGEN: Poste = {
   activeCandidatureCount: 1,
   hasCandidatures: true,
   id: 'CA  AGEN',
@@ -61,8 +61,8 @@ const AGEN: Post = {
   shortLabel: "Cour d'appel d'Agen",
 };
 const BY_FONCTION: Group[] = [
-  { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN] },
-  { id: 'PRESIDENT', label: 'Président de tribunal', posts: [GRASSE, NICE] },
+  { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN] },
+  { id: 'PRESIDENT', label: 'Président de tribunal', postes: [GRASSE, NICE] },
 ];
 const STATUSES: ListedCandidaturesDto['statuses'] = [
   { count: 2, id: 'ACTIVE' },
@@ -70,17 +70,17 @@ const STATUSES: ListedCandidaturesDto['statuses'] = [
   { count: 0, id: 'CLOSED' },
 ];
 
-function onlyGroup(posts: Post[]): Group[] {
-  return [{ id: 'ALL', label: 'Poste', posts }];
+function onlyGroup(postes: Poste[]): Group[] {
+  return [{ id: 'ALL', label: 'Poste', postes }];
 }
 
 function groups(items: Group[]) {
   return vi
-    .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts')
-    .mockResolvedValue({ data: { groups: items } satisfies ListedAppelACandidaturesPostsDto } as never);
+    .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPostes')
+    .mockResolvedValue({ data: { groups: items } satisfies ListedAppelACandidaturesPostesDto } as never);
 }
 
-function posts(items: Post[]) {
+function postes(items: Poste[]) {
   return groups(onlyGroup(items));
 }
 
@@ -111,20 +111,20 @@ function foundCandidature(status: FoundCandidatureDto['status'] = ACTIVE.status)
       spouse: null,
       status,
       submittedOn: ACTIVE.submittedOn,
-      targetPosition: null,
+      targetPoste: null,
       withdrawnOn: null,
     } satisfies FoundCandidatureDto,
   } as never);
 }
 
-function renderPostCandidatures(searchParams = '', onUrlUpdate?: OnUrlUpdateFunction) {
+function renderPosteCandidatures(searchParams = '', onUrlUpdate?: OnUrlUpdateFunction) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate} searchParams={searchParams}>
           <MemoryRouter initialEntries={['/secretariat-general/csm/appels-a-candidature/appel-1']}>
-            <PostCandidatures appelId="appel-1" />
+            <PosteCandidatures appelId="appel-1" />
           </MemoryRouter>
         </NuqsTestingAdapter>
       </QueryClientProvider>
@@ -133,13 +133,13 @@ function renderPostCandidatures(searchParams = '', onUrlUpdate?: OnUrlUpdateFunc
   return client;
 }
 
-describe('PostCandidatures', () => {
+describe('PosteCandidatures', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists the candidatures of the post chosen in the field', async () => {
+  it('lists the candidatures of the poste chosen in the field', async () => {
     groups(BY_FONCTION);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     const field = await screen.findByRole('combobox', { name: 'Poste' });
     expect(field).toHaveValue("Premier président - Cour d'appel d'Agen");
@@ -154,16 +154,16 @@ describe('PostCandidatures', () => {
       expect(list).toHaveBeenLastCalledWith(
         expect.objectContaining({
           path: { appelId: 'appel-1' },
-          query: expect.objectContaining({ postId: 'TJ  GRASSE', status: 'ACTIVE' }),
+          query: expect.objectContaining({ posteId: 'TJ  GRASSE', status: 'ACTIVE' }),
         }),
       ),
     );
   });
 
-  it('keeps the posts and the candidatures loaded when a refresh of the posts fails', async () => {
-    const load = posts([NICE, GRASSE]);
+  it('keeps the postes and the candidatures loaded when a refresh of the postes fails', async () => {
+    const load = postes([NICE, GRASSE]);
     candidatures([ACTIVE]);
-    const client = renderPostCandidatures('?poste=TJ++GRASSE');
+    const client = renderPosteCandidatures('?poste=TJ++GRASSE');
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
 
     load.mockRejectedValue(new Error('refresh failed'));
@@ -176,12 +176,12 @@ describe('PostCandidatures', () => {
     expect(screen.queryByText(/n'ont pas pu être chargés/)).not.toBeInTheDocument();
   });
 
-  it('retries the posts of the appel that could not be loaded', async () => {
+  it('retries the postes of the appel that could not be loaded', async () => {
     const load = vi
-      .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts')
+      .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPostes')
       .mockRejectedValueOnce(new Error('down'));
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures('?poste=TJ++GRASSE');
+    renderPosteCandidatures('?poste=TJ++GRASSE');
     const user = userEvent.setup();
 
     expect(await screen.findByText("Les postes de l'appel n'ont pas pu être chargés")).toBeInTheDocument();
@@ -193,10 +193,10 @@ describe('PostCandidatures', () => {
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
   });
 
-  it('says the appel targets no post', async () => {
+  it('says the appel targets no poste', async () => {
     groups([]);
     const list = candidatures([]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     expect(await screen.findByText("L'appel ne vise aucun poste")).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('PostCandidatures', () => {
   it('keeps the search when the label of a group is clicked', async () => {
     groups(BY_FONCTION);
     candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     const field = await screen.findByRole('combobox', { name: 'Poste' });
 
@@ -217,11 +217,11 @@ describe('PostCandidatures', () => {
     expect(field).toHaveValue('tribunal');
   });
 
-  it('keeps the post chosen when the text of the field is erased', async () => {
-    posts([NICE, GRASSE]);
+  it('keeps the poste chosen when the text of the field is erased', async () => {
+    postes([NICE, GRASSE]);
     candidatures([ACTIVE]);
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?poste=TJ++GRASSE', onUrlUpdate);
+    renderPosteCandidatures('?poste=TJ++GRASSE', onUrlUpdate);
     const user = userEvent.setup();
     const field = await screen.findByRole('combobox', { name: 'Poste' });
 
@@ -234,28 +234,28 @@ describe('PostCandidatures', () => {
   });
 
   it.each([
-    { given: 'the first post that received a candidature', items: [NICE, GRASSE], opened: 'TJ  GRASSE' },
+    { given: 'the first poste that received a candidature', items: [NICE, GRASSE], opened: 'TJ  GRASSE' },
     {
-      given: 'the first post of an appel that received none',
+      given: 'the first poste of an appel that received none',
       items: [NICE, { ...NICE, id: 'TJ  AUCH' }],
       opened: 'TJ  NICE',
     },
   ])('opens on $given', async ({ items, opened }) => {
-    posts(items);
+    postes(items);
     const list = candidatures([]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     await waitFor(() =>
       expect(list).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ query: expect.objectContaining({ postId: opened }) }),
+        expect.objectContaining({ query: expect.objectContaining({ posteId: opened }) }),
       ),
     );
   });
 
-  it('keeps the post it opened on when a refresh puts another one first', async () => {
-    const load = posts([GRASSE, AGEN]);
+  it('keeps the poste it opened on when a refresh puts another one first', async () => {
+    const load = postes([GRASSE, AGEN]);
     candidatures([ACTIVE]);
-    const client = renderPostCandidatures();
+    const client = renderPosteCandidatures();
     const field = await screen.findByRole('combobox', { name: 'Poste' });
 
     load.mockResolvedValue({ data: { groups: onlyGroup([AGEN, GRASSE]) } } as never);
@@ -264,10 +264,10 @@ describe('PostCandidatures', () => {
     expect(field).toHaveValue('Président - Tribunal judiciaire de Grasse');
   });
 
-  it('lists beside the table only the posts that received candidatures under their function', async () => {
+  it('lists beside the table only the postes that received candidatures under their fonction', async () => {
     groups(BY_FONCTION);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     const navigation = await screen.findByRole('navigation', { name: 'Postes avec des candidatures' });
 
@@ -283,17 +283,17 @@ describe('PostCandidatures', () => {
 
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
-        expect.objectContaining({ query: expect.objectContaining({ postId: 'TJ  GRASSE' }) }),
+        expect.objectContaining({ query: expect.objectContaining({ posteId: 'TJ  GRASSE' }) }),
       ),
     );
     expect(buttons[1]).toHaveAttribute('aria-current', 'true');
   });
 
   it('switches the status listed and shows the column of the status only under every status', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     const list = candidatures([ACTIVE]);
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('', onUrlUpdate);
+    renderPosteCandidatures('', onUrlUpdate);
     const user = userEvent.setup();
     await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)');
 
@@ -312,9 +312,9 @@ describe('PostCandidatures', () => {
   });
 
   it('keeps the counts but not the rows of the status left while the new ones load', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)');
 
@@ -326,10 +326,10 @@ describe('PostCandidatures', () => {
     expect(screen.getByRole('tab', { name: /Retirées/ })).toHaveTextContent('Retirées1');
   });
 
-  it('drops the counts of the post left while those of the new one load', async () => {
-    posts([GRASSE, AGEN]);
+  it('drops the counts of the poste left while those of the new one load', async () => {
+    postes([GRASSE, AGEN]);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)');
 
@@ -339,24 +339,24 @@ describe('PostCandidatures', () => {
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Actives' })).toBeInTheDocument());
   });
 
-  it('opens on the post named in the address', async () => {
-    posts([NICE, GRASSE]);
+  it('opens on the poste named in the address', async () => {
+    postes([NICE, GRASSE]);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures('?poste=TJ++GRASSE');
+    renderPosteCandidatures('?poste=TJ++GRASSE');
 
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Poste' })).toHaveValue(
       'Président - Tribunal judiciaire de Grasse',
     );
     expect(list).toHaveBeenCalledWith(
-      expect.objectContaining({ query: expect.objectContaining({ postId: 'TJ  GRASSE' }) }),
+      expect.objectContaining({ query: expect.objectContaining({ posteId: 'TJ  GRASSE' }) }),
     );
   });
 
-  it('names the only post of the appel without a field nor a list of posts', async () => {
-    posts([GRASSE]);
+  it('names the only poste of the appel without a field nor a list of postes', async () => {
+    postes([GRASSE]);
     candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     expect(await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)')).toBeInTheDocument();
     expect(screen.getByText('Président - Tribunal judiciaire de Grasse')).toBeInTheDocument();
@@ -365,7 +365,7 @@ describe('PostCandidatures', () => {
   });
 
   it('gives the day of the withdrawal of an inactive candidature, reachable by keyboard', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([
       {
         ...ACTIVE,
@@ -373,7 +373,7 @@ describe('PostCandidatures', () => {
         withdrawnOn: { day: 3, month: 12, year: 2026 },
       },
     ]);
-    renderPostCandidatures('?statut=ALL');
+    renderPosteCandidatures('?statut=ALL');
     const user = userEvent.setup();
 
     const inactive = (await screen.findByText('Retirée')).closest('[tabindex="0"]');
@@ -387,7 +387,7 @@ describe('PostCandidatures', () => {
   });
 
   it('sets a closed candidature apart from a withdrawn one and gives the day it was closed', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([
       {
         ...ACTIVE,
@@ -402,7 +402,7 @@ describe('PostCandidatures', () => {
         withdrawnOn: { day: 3, month: 12, year: 2026 },
       },
     ]);
-    renderPostCandidatures('?statut=ALL');
+    renderPosteCandidatures('?statut=ALL');
 
     const closed = await screen.findByText('Close');
     expect(closed).toHaveClass('fr-badge--purple-glycine');
@@ -413,7 +413,7 @@ describe('PostCandidatures', () => {
   });
 
   it('marks only the candidatures whose magistrat status is unverified', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([
       ACTIVE,
       {
@@ -423,7 +423,7 @@ describe('PostCandidatures', () => {
         magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
       },
     ]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     const unverified = (await screen.findByText('MARTIN Paul')).closest('[role="row"]');
     expect(unverified).toHaveTextContent('Statut non vérifié');
@@ -433,9 +433,9 @@ describe('PostCandidatures', () => {
   });
 
   it('links each applicant to the page of the magistrat', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     expect(await screen.findByRole('link', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toHaveAttribute(
       'href',
@@ -444,9 +444,9 @@ describe('PostCandidatures', () => {
   });
 
   it('writes the day of the last change of a candidature under its deposit', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([{ ...ACTIVE, modifiedOn: { day: 4, month: 12, year: 2026 } }]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     expect((await screen.findByText('02/12/2026')).closest('[role="cell"]')).toHaveTextContent(
       '02/12/2026Modifiée le 04/12/2026',
@@ -454,11 +454,11 @@ describe('PostCandidatures', () => {
   });
 
   it('opens a candidature in a panel named in the address', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE]);
     const find = foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('', onUrlUpdate);
+    renderPosteCandidatures('', onUrlUpdate);
     const user = userEvent.setup();
 
     await user.click(
@@ -478,11 +478,11 @@ describe('PostCandidatures', () => {
       id: 'candidature-2',
       magistrat: { ...ACTIVE.magistrat, name: 'MARTIN Paul' },
     };
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE, martin]);
     const find = foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('', onUrlUpdate);
+    renderPosteCandidatures('', onUrlUpdate);
     const user = userEvent.setup();
 
     await user.click(
@@ -514,31 +514,31 @@ describe('PostCandidatures', () => {
   });
 
   it('opens again the candidature named in the address', async () => {
-    posts([NICE, GRASSE]);
+    postes([NICE, GRASSE]);
     candidatures([ACTIVE]);
     foundCandidature();
-    renderPostCandidatures('?poste=TJ++GRASSE&candidature=candidature-1');
+    renderPosteCandidatures('?poste=TJ++GRASSE&candidature=candidature-1');
 
     expect(await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).toBeInTheDocument();
   });
 
   it('lists the status of a candidature withdrawn since its link was copied', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE]);
     foundCandidature({ id: 'INACTIVE', label: 'Candidature retirée' });
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?candidature=candidature-1', onUrlUpdate);
+    renderPosteCandidatures('?candidature=candidature-1', onUrlUpdate);
 
     await waitFor(() => expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('statut')).toBe('INACTIVE'));
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('candidature')).toBe('candidature-1');
   });
 
   it('leaves the status of a linked candidature once another one is chosen', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE]);
     foundCandidature({ id: 'INACTIVE', label: 'Candidature retirée' });
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?statut=INACTIVE&candidature=candidature-1', onUrlUpdate);
+    renderPosteCandidatures('?statut=INACTIVE&candidature=candidature-1', onUrlUpdate);
     const user = userEvent.setup();
     await screen.findByText('Candidature retirée');
 
@@ -551,9 +551,9 @@ describe('PostCandidatures', () => {
   });
 
   it('retries the candidatures of a status that could not be loaded', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     const list = candidatures([ACTIVE]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
     const user = userEvent.setup();
     await screen.findByText('GAUTHIER Isabelle (ép. ROBERT)');
 
@@ -567,23 +567,23 @@ describe('PostCandidatures', () => {
   it.each(['?statut=ALL&candidature=candidature-1', '?statut=INACTIVE&candidature=candidature-1'])(
     'keeps the status of the address %s that lists the candidature',
     async (address) => {
-      posts([GRASSE]);
+      postes([GRASSE]);
       candidatures([ACTIVE]);
       foundCandidature({ id: 'INACTIVE', label: 'Candidature retirée' });
       const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-      renderPostCandidatures(address, onUrlUpdate);
+      renderPosteCandidatures(address, onUrlUpdate);
 
       expect(await screen.findByText('Candidature retirée')).toBeInTheDocument();
       expect(onUrlUpdate).not.toHaveBeenCalled();
     },
   );
 
-  it('names no post in the address when a linked candidature is closed', async () => {
-    posts([GRASSE, AGEN]);
+  it('names no poste in the address when a linked candidature is closed', async () => {
+    postes([GRASSE, AGEN]);
     candidatures([ACTIVE]);
     foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?candidature=candidature-1', onUrlUpdate);
+    renderPosteCandidatures('?candidature=candidature-1', onUrlUpdate);
     const panel = await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
 
     await userEvent.click(within(panel).getByRole('button', { name: 'Fermer' }));
@@ -592,12 +592,12 @@ describe('PostCandidatures', () => {
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.toString()).toBe('');
   });
 
-  it('names in the address the post of the candidature opened', async () => {
-    posts([GRASSE, NICE]);
+  it('names in the address the poste of the candidature opened', async () => {
+    postes([GRASSE, NICE]);
     candidatures([ACTIVE]);
     foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('', onUrlUpdate);
+    renderPosteCandidatures('', onUrlUpdate);
     const user = userEvent.setup();
 
     await user.click(
@@ -612,19 +612,19 @@ describe('PostCandidatures', () => {
     { candidature: { withdrawnOn: { day: 9, month: 12, year: 2026 } }, shown: 'Retirée le 09/12/2026' },
     { candidature: { closedOn: { day: 5, month: 12, year: 2026 } }, shown: 'Close le 05/12/2026' },
   ])('shows "$shown" under the date of the candidature', async ({ candidature, shown }) => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([{ ...ACTIVE, ...candidature }]);
-    renderPostCandidatures();
+    renderPosteCandidatures();
 
     expect(await screen.findByText(shown)).toBeInTheDocument();
   });
 
   it('closes the candidature once another status is chosen', async () => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([ACTIVE]);
     foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?candidature=candidature-1', onUrlUpdate);
+    renderPosteCandidatures('?candidature=candidature-1', onUrlUpdate);
     const user = userEvent.setup();
     await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
 
@@ -636,12 +636,12 @@ describe('PostCandidatures', () => {
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.has('candidature')).toBe(false);
   });
 
-  it('closes the candidature once another post is chosen', async () => {
-    posts([NICE, GRASSE]);
+  it('closes the candidature once another poste is chosen', async () => {
+    postes([NICE, GRASSE]);
     candidatures([ACTIVE]);
     foundCandidature();
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
-    renderPostCandidatures('?poste=TJ++GRASSE&candidature=candidature-1', onUrlUpdate);
+    renderPosteCandidatures('?poste=TJ++GRASSE&candidature=candidature-1', onUrlUpdate);
     const user = userEvent.setup();
     await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
 
@@ -662,9 +662,9 @@ describe('PostCandidatures', () => {
     { emptyLabel: 'Aucune candidature close', status: 'CLOSED' },
     { emptyLabel: 'Aucune candidature', status: 'ALL' },
   ])('says "$emptyLabel" for the status $status', async ({ emptyLabel, status }) => {
-    posts([GRASSE]);
+    postes([GRASSE]);
     candidatures([]);
-    renderPostCandidatures(`?statut=${status}`);
+    renderPosteCandidatures(`?statut=${status}`);
 
     expect(await screen.findByText(emptyLabel)).toBeInTheDocument();
   });

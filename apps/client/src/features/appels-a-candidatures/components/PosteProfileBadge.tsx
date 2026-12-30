@@ -14,7 +14,7 @@ export function ProfiledBadge(props: { children?: ReactNode }) {
 }
 
 /** the badge with the precision in a tooltip where nothing else writes it */
-export function ProfiledPositionBadge(props: { precision: string | null }) {
+export function PosteProfileBadge(props: { precision: string | null }) {
   const { precision } = props;
   if (!precision) return <ProfiledBadge />;
 

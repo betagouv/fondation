@@ -14,27 +14,27 @@ import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DataTableCount } from '@/shared/ui/data-table';
 import { isNotFound } from '@/utils/http-exception';
-import { isSameVivierPost, useVivierQuery, type VivierPost } from '@queries/veille-des-postes.queries';
+import { isSameVivierPoste, useVivierQuery, type VivierPoste } from '@queries/veille-des-postes.queries';
 
 import {
   courDeCassationChamberOf,
-  courDeCassationPositionOf,
-  courDeCassationPositionPath,
-} from './cour-de-cassation-position-paths';
+  courDeCassationFonctionOf,
+  courDeCassationFonctionPath,
+} from './cour-de-cassation-fonction-paths';
 
 /** the tab of the veille the vivier was reached from, which "Retour" and the breadcrumb lead back to */
 type VeilleTab = { label: string; to: string };
 
-function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
+function VivierPage(props: { poste: VivierPoste; veilleTab: VeilleTab }) {
   const { formatMessage } = useIntl();
   const { filters } = useVivierFilters();
-  const query = useVivierQuery({ post: props.post, ...filters });
+  const query = useVivierQuery({ poste: props.poste, ...filters });
   const { error, isPending } = query;
   // a failed search or filter drops the placeholder data
-  const lastReceived = useRef<{ data: typeof query.data; post: VivierPost }>(undefined);
-  if (query.data) lastReceived.current = { data: query.data, post: props.post };
+  const lastReceived = useRef<{ data: typeof query.data; poste: VivierPoste }>(undefined);
+  if (query.data) lastReceived.current = { data: query.data, poste: props.poste };
   const data =
-    lastReceived.current && isSameVivierPost(lastReceived.current.post, props.post)
+    lastReceived.current && isSameVivierPoste(lastReceived.current.poste, props.poste)
       ? (query.data ?? lastReceived.current.data)
       : query.data;
   const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
@@ -51,11 +51,11 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
     );
   }
   if (error && !isNotFound(error) && !data) throw error;
-  if (!data?.post) return <VivierNotFound veilleTab={props.veilleTab.to} />;
+  if (!data?.poste) return <VivierNotFound veilleTab={props.veilleTab.to} />;
 
   const title = formatMessage(
-    { defaultMessage: 'Candidatures en cours - {post}' },
-    { post: data.post.label },
+    { defaultMessage: 'Candidatures en cours - {poste}' },
+    { poste: data.poste.label },
   );
 
   return (
@@ -88,12 +88,12 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
                 </Link>
               </div>
               <div className="min-w-0 flex-1">
-                {/* above the title since it runs over several lines for a profiled post */}
+                {/* above the title since it runs over several lines for a profiled poste */}
                 <div className="fr-mb-2v flex items-center justify-between gap-4">
                   <p className="fr-text--lg fr-mb-0 font-medium text-(--text-title-blue-france)">
                     {props.veilleTab.label}
                   </p>
-                  {data.candidatureCount > 0 && <VivierExportButton filters={filters} post={props.post} />}
+                  {data.candidatureCount > 0 && <VivierExportButton filters={filters} poste={props.poste} />}
                 </div>
                 <h1 className="fr-h4 fr-mb-0">
                   {title}
@@ -107,7 +107,7 @@ function VivierPage(props: { post: VivierPost; veilleTab: VeilleTab }) {
         barClassName="fr-pt-6v"
         contentClassName="fr-container fr-mt-6v fr-mb-8v"
       >
-        <VivierTable filtersSlot={filtersSlot} post={props.post} postLabel={data.post.label} />
+        <VivierTable filtersSlot={filtersSlot} poste={props.poste} posteLabel={data.poste.label} />
       </PinnedHeader>
     </>
   );
@@ -120,7 +120,7 @@ export function CourDAppelVivierPage() {
 
   return (
     <VivierPage
-      post={{ juridictionId }}
+      poste={{ juridictionId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
         to: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
@@ -136,7 +136,7 @@ export function TribunalJudiciaireVivierPage() {
 
   return (
     <VivierPage
-      post={{ juridictionId }}
+      poste={{ juridictionId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
         to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
@@ -148,36 +148,36 @@ export function TribunalJudiciaireVivierPage() {
 export function CourDeCassationVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const position = courDeCassationPositionOf(useParams().position);
-  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
+  const fonction = courDeCassationFonctionOf(useParams().fonction);
+  if (!fonction) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
 
   return (
     <VivierPage
-      post={{ chamber: null, position }}
+      poste={{ chamber: null, fonction }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courDeCassationPositionPath(position, paths),
+        to: courDeCassationFonctionPath(fonction, paths),
       }}
     />
   );
 }
 
-export function CourDeCassationProfiledPostVivierPage() {
+export function CourDeCassationPosteProfileVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const { profiledPostId = '', ...params } = useParams();
-  const position = courDeCassationPositionOf(params.position);
-  if (!position) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
+  const { posteProfileId = '', ...params } = useParams();
+  const fonction = courDeCassationFonctionOf(params.fonction);
+  if (!fonction) return <VivierNotFound veilleTab={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION} />;
   // the API answers 400 rather than 404 to an id typed by hand that is not a UUID
-  if (!z.uuid().safeParse(profiledPostId).success)
-    return <VivierNotFound veilleTab={courDeCassationPositionPath(position, paths)} />;
+  if (!z.uuid().safeParse(posteProfileId).success)
+    return <VivierNotFound veilleTab={courDeCassationFonctionPath(fonction, paths)} />;
 
   return (
     <VivierPage
-      post={{ position, profiledPostId }}
+      poste={{ fonction, posteProfileId }}
       veilleTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-        to: courDeCassationPositionPath(position, paths),
+        to: courDeCassationFonctionPath(fonction, paths),
       }}
     />
   );
@@ -189,9 +189,9 @@ export function CourDeCassationChamberVivierPage() {
   const chamber = courDeCassationChamberOf(useParams().chamber);
   const veilleTab = {
     label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-    to: courDeCassationPositionPath('CHAMBER_PRESIDENT', paths),
+    to: courDeCassationFonctionPath('CHAMBER_PRESIDENT', paths),
   };
   if (!chamber) return <VivierNotFound veilleTab={veilleTab.to} />;
 
-  return <VivierPage post={{ chamber, position: 'CHAMBER_PRESIDENT' }} veilleTab={veilleTab} />;
+  return <VivierPage poste={{ chamber, fonction: 'CHAMBER_PRESIDENT' }} veilleTab={veilleTab} />;
 }

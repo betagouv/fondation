@@ -14,22 +14,22 @@ import {
   ComboboxRoot,
 } from '@/shared/ui/combobox';
 import type {
-  AppelACandidaturesPost,
-  AppelACandidaturesPostGroup,
+  AppelACandidaturesPoste,
+  AppelACandidaturesPosteGroup,
 } from '@queries/appels-a-candidatures.queries';
 
 import { ActiveCandidatureCountBadge } from './CandidatureBadges';
 
-type PostItems = { items: AppelACandidaturesPost[]; value: string };
+type PosteItems = { items: AppelACandidaturesPoste[]; value: string };
 
-export function PostSelector(props: {
-  groups: AppelACandidaturesPostGroup[];
-  onChange: (postId: string) => void;
-  selected: AppelACandidaturesPost;
+export function PosteSelector(props: {
+  groups: AppelACandidaturesPosteGroup[];
+  onChange: (posteId: string) => void;
+  selected: AppelACandidaturesPoste;
 }) {
   const { formatMessage } = useIntl();
   const items = useMemo(
-    () => props.groups.map((group): PostItems => ({ items: group.posts, value: group.label })),
+    () => props.groups.map((group): PosteItems => ({ items: group.postes, value: group.label })),
     [props.groups],
   );
   const isGrouped = items.length > 1;
@@ -40,9 +40,9 @@ export function PostSelector(props: {
     <ComboboxRoot
       inputValue={typed ?? props.selected.label}
       items={items}
-      itemToStringLabel={(post: AppelACandidaturesPost) => post.label}
+      itemToStringLabel={(poste: AppelACandidaturesPoste) => poste.label}
       onInputValueChange={setTyped}
-      onValueChange={(post: AppelACandidaturesPost | null) => post && props.onChange(post.id)}
+      onValueChange={(poste: AppelACandidaturesPoste | null) => poste && props.onChange(poste.id)}
       value={props.selected}
     >
       <ComboboxInput
@@ -58,22 +58,22 @@ export function PostSelector(props: {
           {formatMessage({ defaultMessage: 'Aucun poste ne correspond à la recherche' })}
         </ComboboxEmpty>
         <ComboboxList>
-          {(group: PostItems) => (
+          {(group: PosteItems) => (
             <ComboboxGroup items={group.items} key={group.value}>
               {isGrouped && <ComboboxGroupLabel>{group.value}</ComboboxGroupLabel>}
               <ComboboxCollection>
-                {(post: AppelACandidaturesPost) => (
+                {(poste: AppelACandidaturesPoste) => (
                   <ComboboxItem
                     className={clsx(
                       'flex items-center justify-between gap-4 text-sm!',
-                      post.activeCandidatureCount === 0 && 'text-(--text-mention-grey)',
+                      poste.activeCandidatureCount === 0 && 'text-(--text-mention-grey)',
                     )}
-                    key={post.id}
-                    value={post}
+                    key={poste.id}
+                    value={poste}
                   >
-                    <span>{isGrouped ? post.shortLabel : post.label}</span>
-                    {post.activeCandidatureCount > 0 && (
-                      <ActiveCandidatureCountBadge count={post.activeCandidatureCount} />
+                    <span>{isGrouped ? poste.shortLabel : poste.label}</span>
+                    {poste.activeCandidatureCount > 0 && (
+                      <ActiveCandidatureCountBadge count={poste.activeCandidatureCount} />
                     )}
                   </ComboboxItem>
                 )}

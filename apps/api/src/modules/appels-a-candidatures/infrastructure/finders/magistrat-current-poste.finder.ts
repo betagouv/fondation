@@ -9,7 +9,7 @@ import type { CandidatureMagistratPoste } from '../candidature-magistrat';
 export class MagistratCurrentPosteFinder {
   constructor(private readonly db: Db) {}
 
-  /** keyed by the current position id as LOLFI sends it and read in one query for a whole page */
+  /** keyed by the current fonction id as LOLFI sends it and read in one query for a whole page */
   async among(
     currentPosteIds: readonly (string | null)[],
   ): Promise<ReadonlyMap<string, CandidatureMagistratPoste>> {
@@ -26,11 +26,11 @@ export class MagistratCurrentPosteFinder {
             } satisfies Prisma.PosteSelect,
             where: { id: { in: ids } },
           });
-    const positionsById = new Map(postes.map((poste) => [poste.id, poste]));
+    const postesById = new Map(postes.map((poste) => [poste.id, poste]));
 
     return new Map(
       sentIds.flatMap((sentId) => {
-        const poste = positionsById.get(currentPosteIdOf(sentId));
+        const poste = postesById.get(currentPosteIdOf(sentId));
         return poste
           ? [
               [

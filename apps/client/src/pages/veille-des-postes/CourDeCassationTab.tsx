@@ -8,31 +8,30 @@ import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
 import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
 
 import {
-  courDeCassationPositionOf,
-  courDeCassationPositionPath,
-  courDeCassationProfiledPostVivierPath,
+  courDeCassationFonctionOf,
+  courDeCassationFonctionPath,
+  courDeCassationPosteProfileVivierPath,
   courDeCassationVivierPath,
-  FIRST_COUR_DE_CASSATION_POSITION,
-} from './cour-de-cassation-position-paths';
+  FIRST_COUR_DE_CASSATION_FONCTION,
+} from './cour-de-cassation-fonction-paths';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
 export function CourDeCassationTab() {
   const { formatMessage } = useIntl();
   const { filtersSlot, onSidePanelToggle, titleSlot } = useOutletContext<VeilleDesPostesOutletContext>();
   const { paths } = useVeilleDesPostesSpace();
-  const position = courDeCassationPositionOf(useParams().position);
+  const fonction = courDeCassationFonctionOf(useParams().fonction);
 
-  if (!position)
-    return <Navigate replace to={courDeCassationPositionPath(FIRST_COUR_DE_CASSATION_POSITION, paths)} />;
+  if (!fonction)
+    return <Navigate replace to={courDeCassationFonctionPath(FIRST_COUR_DE_CASSATION_FONCTION, paths)} />;
 
   return (
     <CourDeCassationHoldersTable
       filtersSlot={filtersSlot}
-      onSidePanelToggle={onSidePanelToggle}
-      position={position}
-      positionHeader={(positions) => {
+      fonction={fonction}
+      fonctionHeader={(fonctions) => {
         const viviers = areAppelsACandidaturesReleased()
-          ? positions.find(({ id }) => id === position)?.viviers
+          ? fonctions.find(({ id }) => id === fonction)?.viviers
           : undefined;
         return (
           <AttachedLinkTabs
@@ -40,27 +39,28 @@ export function CourDeCassationTab() {
             banner={
               viviers && (
                 <CourDeCassationViviersBanner
-                  profiledPostVivierPathOf={(profiledPostId) =>
-                    courDeCassationProfiledPostVivierPath(position, profiledPostId, paths)
+                  posteProfileVivierPathOf={(posteProfileId) =>
+                    courDeCassationPosteProfileVivierPath(fonction, posteProfileId, paths)
                   }
-                  vivierPathOf={(chamber) => courDeCassationVivierPath(position, chamber, paths)}
+                  vivierPathOf={(chamber) => courDeCassationVivierPath(fonction, chamber, paths)}
                   viviers={viviers}
                 />
               )
             }
           >
-            {positions.map(({ count, id, label }) => (
+            {fonctions.map(({ count, id, label }) => (
               <AttachedLinkTab
                 count={count}
                 keepsQuery
                 key={id}
                 label={label}
-                to={courDeCassationPositionPath(id, paths)}
+                to={courDeCassationFonctionPath(id, paths)}
               />
             ))}
           </AttachedLinkTabs>
         );
       }}
+      onSidePanelToggle={onSidePanelToggle}
       titleSlot={titleSlot}
     />
   );

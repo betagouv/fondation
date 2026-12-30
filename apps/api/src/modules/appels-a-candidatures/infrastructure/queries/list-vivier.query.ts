@@ -23,7 +23,7 @@ import {
 } from '../candidature-magistrat';
 import { candidatureMagistratStatusSchema } from '../candidature-status.dto';
 import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
-import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
+import { VivierFinder, type VivierPoste, type VivierQuery } from '../finders/vivier.finder';
 
 @Injectable()
 export class ListVivierQuery {
@@ -34,9 +34,11 @@ export class ListVivierQuery {
   ) {}
 
   @Transactional()
-  async handle(query: VivierQuery & { pagination: Pagination; post: VivierPost }): Promise<ListedVivierDto> {
+  async handle(
+    query: VivierQuery & { pagination: Pagination; poste: VivierPoste },
+  ): Promise<ListedVivierDto> {
     const now = this.clock.now();
-    const { candidatureCount, magistratStatusCounts, matching, post } = await this.vivierFinder.find({
+    const { candidatureCount, magistratStatusCounts, matching, poste } = await this.vivierFinder.find({
       ...query,
       now,
     });
@@ -71,7 +73,7 @@ export class ListVivierQuery {
         count: magistratStatusCounts.get(id) ?? 0,
         magistratStatus: magistratStatusOf(id),
       })),
-      post: { id: post.id, label: post.label },
+      poste: { id: poste.id, label: poste.label },
     };
   }
 }
@@ -87,19 +89,19 @@ export class ListVivierDto extends createSortableDto(vivierFiltersSchema) {}
 export const courDeCassationVivierSchema = z.object({
   candidatureCount: z.number().int(),
   chamber: courDeCassationChamberSchema.nullable(),
-  /** a profiled post of the position with candidatures in the running (null for the vivier of the position or a chamber) */
-  profiledPost: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
+  /** a profiled poste of the fonction with candidatures in the running (null for the vivier of the fonction or a chamber) */
+  posteProfile: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
 });
 
 export class ListVivierOfCourDeCassationDto extends createSortableDto(
   vivierFiltersSchema.extend({
     chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).optional(),
-    /** one of the profiled posts of the position: its vivier stays apart from the vivier of the position */
-    profiledPostId: z.uuid().optional(),
+    /** one of the profiled postes of the fonction: its vivier stays apart from the vivier of the fonction */
+    posteProfileId: z.uuid().optional(),
   }),
 ) {}
 
-/** one row per candidature still in the running: a magistrat who applied to the post in two appels has two */
+/** one row per candidature still in the running: a magistrat who applied to the poste in two appels has two */
 export class ListedVivierDto extends createPaginatedZodDto(
   z.object({
     appel: candidatureAppelSchema,
@@ -119,7 +121,7 @@ export class ListedVivierDto extends createPaginatedZodDto(
     magistratStatuses: z.array(
       z.object({ count: z.number().int(), magistratStatus: candidatureMagistratStatusSchema }),
     ),
-    /** the head of a juridiction by its code or a post of the Cour de cassation or one of its profiled posts */
-    post: z.object({ id: z.string(), label: z.string() }),
+    /** the head of a juridiction by its code or a poste of the Cour de cassation or one of its profiled postes */
+    poste: z.object({ id: z.string(), label: z.string() }),
   }),
 ) {}

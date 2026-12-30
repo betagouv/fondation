@@ -2,8 +2,8 @@ import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
 import appelACandidaturesCourDeCassationProfiledMain from './__fixtures__/appel-a-candidatures-cour-de-cassation-profiled.main.html?raw';
 import appelACandidaturesCourDeCassationMain from './__fixtures__/appel-a-candidatures-cour-de-cassation.main.html?raw';
-import appelACandidaturesSpecificOnePostMain from './__fixtures__/appel-a-candidatures-specific-one-post.main.html?raw';
-import appelACandidaturesSpecificSeveralPostsMain from './__fixtures__/appel-a-candidatures-specific-several-posts.main.html?raw';
+import appelACandidaturesSpecificOnePosteMain from './__fixtures__/appel-a-candidatures-specific-one-poste.main.html?raw';
+import appelACandidaturesSpecificSeveralPostesMain from './__fixtures__/appel-a-candidatures-specific-several-postes.main.html?raw';
 import appelACandidaturesCss from './__fixtures__/appel-a-candidatures.css?raw';
 import appelACandidaturesMain from './__fixtures__/appel-a-candidatures.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
@@ -39,8 +39,8 @@ const APPEL_A_CANDIDATURES_MAINS = {
   COUR_DE_CASSATION: appelACandidaturesCourDeCassationMain,
   COUR_DE_CASSATION_PROFILED: appelACandidaturesCourDeCassationProfiledMain,
   GENERAL: appelACandidaturesMain,
-  SPECIFIC_ONE_POST: appelACandidaturesSpecificOnePostMain,
-  SPECIFIC_SEVERAL_POSTS: appelACandidaturesSpecificSeveralPostsMain,
+  SPECIFIC_ONE_POSTE: appelACandidaturesSpecificOnePosteMain,
+  SPECIFIC_SEVERAL_POSTES: appelACandidaturesSpecificSeveralPostesMain,
 };
 
 export function appelACandidaturesDocument(

@@ -7,14 +7,14 @@ import { listOf } from '../../../utils/query-list';
 import { lastChangeSchema, writerSchema } from '../../../utils/user.util';
 import { attachmentFiles } from '../../framework/files';
 import { createSortableDto } from '../../framework/sorting';
-import { COUR_DE_CASSATION_POSITIONS } from '../../shared/cour-de-cassation-position.enum';
+import { COUR_DE_CASSATION_FONCTIONS } from '../../shared/cour-de-cassation-fonction.enum';
 import { GenderEnum } from '../../shared/gender.enum';
 import {
   APPEL_A_CANDIDATURES_ACTIONS,
   APPEL_A_CANDIDATURES_FIELD_CHANGES,
   APPEL_A_CANDIDATURES_STATUSES,
   APPEL_A_CANDIDATURES_TYPES,
-  POSITION_PRECISION_MAX_LENGTH,
+  POSTE_PRECISION_MAX_LENGTH,
   TARGET_JURIDICTION_TYPES,
 } from '../domain/appel-a-candidatures';
 import { APPEL_A_CANDIDATURES_ATTACHMENT_TYPES } from '../domain/appel-a-candidatures-attachments';
@@ -46,34 +46,34 @@ export const targetJuridictionTypeSchema = z.object({
   id: z.enum(TARGET_JURIDICTION_TYPES),
   label: z.string(),
 });
-/** a juridiction or a position an update added to the targets of an appel or removed from them */
+/** a juridiction or a fonction an update added to the targets of an appel or removed from them */
 export const changedTargetSchema = z.object({ label: z.string() });
-export const targetPositionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_POSITIONS), label: z.string() });
+export const targetFonctionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_FONCTIONS), label: z.string() });
 export const courDeCassationChamberSchema = z.object({
   id: z.enum(COUR_DE_CASSATION_CHAMBERS),
   label: z.string(),
 });
-/** a post of the Cour de cassation an appel targets: several of a position differ by their chamber or their precision */
-export const targetPostSchema = z.object({
+/** a poste of the Cour de cassation an appel targets: several of a fonction differ by their chamber or their precision */
+export const targetPosteSchema = z.object({
   adaptsGuidelines: z.boolean(),
-  /** the chamber a chamber president heads (null for another position) */
+  /** the chamber a chamber president heads (null for another fonction) */
   chamber: courDeCassationChamberSchema.nullable(),
-  /** what the candidatures to this post name */
+  fonction: targetFonctionSchema,
+  /** what the candidatures to this poste name */
   id: z.uuid(),
   /** "Président de la chambre sociale", "Conseiller (profilé)" */
   label: z.string(),
-  position: targetPositionSchema,
-  /** the duties of a profiled post (null for another post) */
+  posteProfileId: z.uuid().nullable(),
+  /** the duties of a profiled poste (null for another poste) */
   precision: z.string().nullable(),
-  /** "Précision du poste profilé de conseiller" (null for a post not profiled) */
+  /** "Précision du poste profilé de conseiller" (null for a poste not profiled) */
   precisionLabel: z.string().nullable(),
   profiled: z.boolean(),
-  profiledPostId: z.uuid().nullable(),
   /** "Président de la chambre sociale" or "Conseiller": the label without the profiling that a badge tells */
   title: z.string(),
 });
-/** an appel targets a few posts of the Cour de cassation: a hundred is far beyond */
-const TARGET_POSTS_MAX = 100;
+/** an appel targets a few postes of the Cour de cassation: a hundred is far beyond */
+const TARGET_POSTES_MAX = 100;
 export const appelACandidaturesFieldChangeSchema = z.object({
   id: z.enum(APPEL_A_CANDIDATURES_FIELD_CHANGES),
   label: z.string(),
@@ -119,7 +119,7 @@ export const appelACandidaturesSchema = z.object({
       typeChangeDiscardsText: z.boolean(),
     })
     .nullable(),
-  /** the form of an update requires both dates and the precision of each profiled post */
+  /** the form of an update requires both dates and the precision of each profiled poste */
   documentMetadataRequired: z.boolean(),
   /** the targeted juridictions for which a specific appel adapts the management guidelines to fill the form of an update */
   guidelinesAdaptations: z.array(targetJuridictionSchema),
@@ -135,7 +135,7 @@ export const appelACandidaturesSchema = z.object({
           change: appelACandidaturesFieldChangeSchema,
           /** what the sentence names after the verb: one or more fields with their values or the items of a list */
           label: z.string(),
-          /** the juridictions or the positions too many to name in the sentence (null when the sentence names them) */
+          /** the juridictions or the fonctions too many to name in the sentence (null when the sentence names them) */
           targets: z.array(changedTargetSchema).nullable(),
         }),
       ),
@@ -157,8 +157,8 @@ export const appelACandidaturesSchema = z.object({
   targetJuridictionTypes: z.array(targetJuridictionTypeSchema),
   /** what the appel targets as the list shows it */
   targetLabel: z.string(),
-  /** the posts of the Cour de cassation picked to fill the form of an update */
-  targetPositions: z.array(targetPostSchema),
+  /** the postes of the Cour de cassation picked to fill the form of an update */
+  targetPostes: z.array(targetPosteSchema),
   type: appelACandidaturesTypeSchema,
   /** shown on the disabled type in the form of an update (null when the type may still change) */
   typeChangeRefusal: z.string().nullable(),
@@ -170,7 +170,7 @@ export const appelACandidaturesSchema = z.object({
 const appelACandidaturesForm = z.object({
   comment: z.string().max(COMMENT_MAX_LENGTH).nullish(),
   deadline: typedDateSchema.nullish(),
-  /** the targeted juridictions of a specific appel for which it waives the time in post the management guidelines ask */
+  /** the targeted juridictions of a specific appel for which it waives the time in poste the management guidelines ask */
   guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
   publishedOn: typedDateSchema.nullish(),
   /** the ids of the juridictions in the referential (a few hundred at most) */
@@ -180,24 +180,24 @@ const appelACandidaturesForm = z.object({
     .array(z.enum(TARGET_JURIDICTION_TYPES))
     .max(TARGET_JURIDICTION_TYPES.length)
     .nullish(),
-  /** the posts of an appel of the Cour de cassation (one per line of the form) */
-  targetPositions: z
+  /** the postes of an appel of the Cour de cassation (one per line of the form) */
+  targetPostes: z
     .array(
       z.object({
         adaptsGuidelines: z.boolean(),
-        /** required for a chamber president and ignored for another position */
+        /** required for a chamber president and ignored for another fonction */
         chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).nullish(),
-        /** the post as the appel targeted it (absent for a new line) */
+        fonction: z.enum(COUR_DE_CASSATION_FONCTIONS),
+        /** the poste as the appel targeted it (absent for a new line) */
         id: z.uuid().nullish(),
-        position: z.enum(COUR_DE_CASSATION_POSITIONS),
-        /** the duties of a profiled post */
-        precision: z.string().max(POSITION_PRECISION_MAX_LENGTH).nullish(),
+        /** a profiled poste of the fonction another appel targeted or null to add it with its precision: absent keeps the poste of the line */
+        posteProfileId: z.uuid().nullish(),
+        /** the duties of a profiled poste */
+        precision: z.string().max(POSTE_PRECISION_MAX_LENGTH).nullish(),
         profiled: z.boolean(),
-        /** a profiled post of the position another appel targeted or null to add it with its precision: absent keeps the post of the line */
-        profiledPostId: z.uuid().nullish(),
       }),
     )
-    .max(TARGET_POSTS_MAX)
+    .max(TARGET_POSTES_MAX)
     .nullish(),
   type: z.enum(APPEL_A_CANDIDATURES_TYPES),
 });
@@ -232,10 +232,10 @@ export class CreatedAppelACandidaturesDto extends createZodDto(z.object({ id: z.
 const appelACandidaturesDocumentForm = z.object({
   date: typedDateSchema,
   deadline: typedDateSchema.nullish(),
-  /** the precision by id of the profiled posts that the document prints: those left out keep their own */
+  /** the precision by id of the profiled postes that the document prints: those left out keep their own */
   precisions: z
-    .array(z.object({ id: z.uuid(), precision: z.string().max(POSITION_PRECISION_MAX_LENGTH) }))
-    .max(TARGET_POSTS_MAX)
+    .array(z.object({ id: z.uuid(), precision: z.string().max(POSTE_PRECISION_MAX_LENGTH) }))
+    .max(TARGET_POSTES_MAX)
     .nullish(),
   publishedOn: typedDateSchema.nullish(),
   /** the president by default: only an appel of the Cour de cassation offers another */

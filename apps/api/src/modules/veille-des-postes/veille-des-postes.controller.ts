@@ -34,9 +34,9 @@ import {
 } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
 import {
-  COUR_DE_CASSATION_POSITIONS,
-  type CourDeCassationPosition,
-} from '../shared/cour-de-cassation-position.enum';
+  COUR_DE_CASSATION_FONCTIONS,
+  type CourDeCassationFonction,
+} from '../shared/cour-de-cassation-fonction.enum';
 import { CSM_READER_ROLES } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
@@ -57,8 +57,8 @@ import { OpenedPosteVacancyAttachmentDto } from './infrastructure/queries/open-p
 import { VeilleDesPostesFilter } from './infrastructure/veille-des-postes.filter';
 import { VeilleDesPostesService } from './veille-des-postes.service';
 
-const COUR_DE_CASSATION_POSITION_ENUM = Object.fromEntries(
-  COUR_DE_CASSATION_POSITIONS.map((position) => [position, position]),
+const COUR_DE_CASSATION_FONCTION_ENUM = Object.fromEntries(
+  COUR_DE_CASSATION_FONCTIONS.map((fonction) => [fonction, fonction]),
 );
 
 @ApiTags('Veille des postes')
@@ -101,8 +101,8 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.listCourDeCassationHolders({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
+      fonctions: query.fonctions ?? [],
       pagination,
-      positions: query.positions ?? [],
       reader,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
@@ -191,50 +191,50 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Get('/cour-de-cassation/:position/candidatures')
+  @Get('/cour-de-cassation/:fonction/candidatures')
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ApiParam({ enum: COUR_DE_CASSATION_POSITIONS, name: 'position' })
+  @ApiParam({ enum: COUR_DE_CASSATION_FONCTIONS, name: 'fonction' })
   @ZodResponse({ status: HttpStatus.OK, type: ListedVivierDto })
   listVivierOfCourDeCassation(
     @Param(
-      'position',
-      new ParseEnumPipe(COUR_DE_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+      'fonction',
+      new ParseEnumPipe(COUR_DE_CASSATION_FONCTION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
-    position: CourDeCassationPosition,
+    fonction: CourDeCassationFonction,
     @Query() query: ListVivierOfCourDeCassationDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedVivierDto> {
     return this.veilleDesPostes.listVivierOfCourDeCassation({
       chamber: query.chamber ?? null,
+      fonction,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
-      position,
-      profiledPostId: query.profiledPostId ?? null,
+      posteProfileId: query.posteProfileId ?? null,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });
   }
 
-  @Get('/cour-de-cassation/:position/candidatures.xlsx')
+  @Get('/cour-de-cassation/:fonction/candidatures.xlsx')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ enum: COUR_DE_CASSATION_POSITIONS, name: 'position' })
+  @ApiParam({ enum: COUR_DE_CASSATION_FONCTIONS, name: 'fonction' })
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
   listVivierOfCourDeCassationAsExcel(
     @Param(
-      'position',
-      new ParseEnumPipe(COUR_DE_CASSATION_POSITION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
+      'fonction',
+      new ParseEnumPipe(COUR_DE_CASSATION_FONCTION_ENUM, { errorHttpStatusCode: HttpStatus.NOT_FOUND }),
     )
-    position: CourDeCassationPosition,
+    fonction: CourDeCassationFonction,
     @Query() query: ListVivierOfCourDeCassationDto,
   ): Promise<StreamableFile> {
     return this.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
       chamber: query.chamber ?? null,
+      fonction,
       magistratStatuses: query.magistratStatuses ?? [],
-      position,
-      profiledPostId: query.profiledPostId ?? null,
+      posteProfileId: query.posteProfileId ?? null,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });

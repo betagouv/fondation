@@ -14,17 +14,17 @@ import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../fr
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import {
-  COUR_DE_CASSATION_POSITIONS,
-  type CourDeCassationPosition,
-} from '../../../shared/cour-de-cassation-position.enum';
+  COUR_DE_CASSATION_FONCTIONS,
+  type CourDeCassationFonction,
+} from '../../../shared/cour-de-cassation-fonction.enum';
 import {
   COUR_DE_CASSATION_ID,
-  courDeCassationPositionOfRank,
-  courDeCassationPositions,
+  courDeCassationFonctionOfRank,
+  courDeCassationFonctions,
   HOLDER_SERVICES,
   holderServiceOf,
   rankedLolfiPostes,
-} from '../../domain/cour-de-cassation-position';
+} from '../../domain/cour-de-cassation-fonction';
 import { civilityOf, courDeCassationHolderTitle } from '../../domain/holder-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
 import { commentPreviewOf } from '../../domain/poste-comment';
@@ -56,8 +56,8 @@ export class ListCourDeCassationHoldersQuery {
   async handle(query: {
     alerts: readonly PosteAlert[];
     deadlines: readonly AlertDeadline[];
+    fonctions: readonly CourDeCassationFonction[];
     pagination: Pagination;
-    positions: readonly CourDeCassationPosition[];
     reader: VeilleReader;
     search: string | undefined;
     sorting: Sortable<ListCourDeCassationHoldersDto>;
@@ -82,7 +82,7 @@ export class ListCourDeCassationHoldersQuery {
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
-      const posteId = courDeCassationPositionOfRank(holder.rank!);
+      const fonction = courDeCassationFonctionOfRank(holder.rank!);
       const service = holderServiceOf(holder.fonctionId);
       const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
@@ -101,11 +101,12 @@ export class ListCourDeCassationHoldersQuery {
           installationDate,
           proposal: proposals.get(holder.id) ?? null,
         },
-        alertRulesOf(posteId),
+        alertRulesOf(fonction),
         today,
       );
       return {
         alerts,
+        fonction,
         installationDate: installationDate?.toJson() ?? null,
         magistrat: {
           commentPreview: commentPreviewOf(holder.comment),
@@ -113,11 +114,10 @@ export class ListCourDeCassationHoldersQuery {
           name: magistratFullName(holder),
           title: courDeCassationHolderTitle({
             civility: civilityOf(holder.civility),
-            position: posteId,
+            fonction,
             service: service.id,
           }),
         },
-        posteId,
         service,
         status: posteStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
         vacancyStartDate,
@@ -126,8 +126,8 @@ export class ListCourDeCassationHoldersQuery {
 
     const { counts, matching } = facetedRows(
       rows,
-      { alert: query.alerts, deadline: query.deadlines, position: query.positions, status: query.statuses },
-      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.posteId] }),
+      { alert: query.alerts, deadline: query.deadlines, fonction: query.fonctions, status: query.statuses },
+      (asked) => ({ ...statusAndAlertValues(asked, today), fonction: (row) => [row.fonction] }),
     );
     const sorted =
       query.sorting.sortBy === 'status'
@@ -155,10 +155,10 @@ export class ListCourDeCassationHoldersQuery {
         totalCount: matching.length,
       }),
       ...countedStatusAndAlertFacets(counts),
-      positions: courDeCassationPositions().map((position) => ({
-        ...position,
-        count: counts.position.get(position.id) ?? 0,
-        viviers: viviers.get(position.id) ?? [],
+      fonctions: courDeCassationFonctions().map((fonction) => ({
+        ...fonction,
+        count: counts.fonction.get(fonction.id) ?? 0,
+        viviers: viviers.get(fonction.id) ?? [],
       })),
     };
   }
@@ -178,10 +178,10 @@ export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
     status: posteStatusSchema,
   }),
   statusAndAlertFacetsSchema.extend({
-    positions: z.array(
+    fonctions: z.array(
       z.object({
         count: z.number(),
-        id: z.enum(COUR_DE_CASSATION_POSITIONS),
+        id: z.enum(COUR_DE_CASSATION_FONCTIONS),
         label: z.string(),
         /** one per chamber for the chamber presidents: their candidatures still in the running whatever the filters */
         viviers: z.array(courDeCassationVivierSchema),

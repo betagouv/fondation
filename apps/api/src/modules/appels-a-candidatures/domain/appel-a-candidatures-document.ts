@@ -22,7 +22,7 @@ import {
   ensureDistinctPrecisions,
   ensureStaysOnline,
   type PrecisionChange,
-  type PositionPrecision,
+  type PostePrecision,
   precisionChangesOf,
   PrecisionRequired,
   printedFieldsOf,
@@ -36,12 +36,12 @@ import { type AppelACandidaturesAttachmentType, signsDocument } from './appel-a-
 import { expiredBeforePublication } from './appel-a-candidatures-period';
 import { type Recipient, recipientsChanged, recipientsOf } from './appel-a-candidatures-recipients';
 import {
-  type KnownProfiledPost,
-  type KnownProfiledPosts,
-  type TargetPosition,
-  profiledPostsFoundByPrecision,
-  withKnownProfiledPosts,
-} from './target-position';
+  type KnownPosteProfile,
+  type KnownPostesProfiles,
+  type TargetPoste,
+  postesProfilesFoundByPrecision,
+  withKnownPostesProfiles,
+} from './target-poste';
 
 export const APPEL_A_CANDIDATURES_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SIGNED', 'PUBLISHED'] as const;
 export type AppelACandidaturesDocumentStatus = (typeof APPEL_A_CANDIDATURES_DOCUMENT_STATUSES)[number];
@@ -188,7 +188,7 @@ type Appel = {
   /** the version signed by the president is attached: it stands for a document even when none was generated */
   signed: boolean;
   status: AppelACandidaturesStatus;
-  targetPositions: readonly TargetPosition[];
+  targetPostes: readonly TargetPoste[];
   type: AppelACandidaturesType;
 };
 
@@ -287,11 +287,11 @@ export class MissingDocument extends Error {}
 export class PastAppelDocument extends Error {}
 export class SignatoryRefused extends Error {}
 
-/** a null signatory is the president and a profiled post without a precision typed keeps its own */
+/** a null signatory is the president and a profiled poste without a precision typed keeps its own */
 type Metadata = {
   date: DateOnly;
   deadline: DateOnly | null;
-  precisions: readonly PositionPrecision[];
+  precisions: readonly PostePrecision[];
   publishedOn: DateOnly | null;
   signatory: AppelACandidaturesSignatory | null;
 };
@@ -299,13 +299,13 @@ type DocumentDates = { date: DateOnly; deadline: DateOnly; publishedOn: DateOnly
 type DocumentMetadata = DocumentDates & {
   recipients: readonly Recipient[];
   signatory: AppelACandidaturesSignatory;
-  targetPositions: readonly TargetPosition[];
+  targetPostes: readonly TargetPoste[];
 };
 
 function validated(
   metadata: Omit<Metadata, 'precisions'>,
   type: AppelACandidaturesType,
-): Omit<DocumentMetadata, 'recipients' | 'targetPositions'> {
+): Omit<DocumentMetadata, 'recipients' | 'targetPostes'> {
   const { deadline, publishedOn } = metadata;
   if (!deadline || !publishedOn) throw new DocumentDatesRequired();
   if (deadline.toDate() < publishedOn.toDate()) throw new DeadlineBeforePublication();
@@ -315,20 +315,20 @@ function validated(
   return { date: metadata.date, deadline, publishedOn, signatory };
 }
 
-/** a precision typed replaces the one of the profiled post and names the known post it names */
+/** a precision typed replaces the one of the profiled poste and names the known poste it names */
 function precisionsOf(
   appel: Appel,
-  typed: readonly PositionPrecision[],
-  knownProfiledPosts: readonly KnownProfiledPost[],
-): TargetPosition[] {
-  const lines = appel.targetPositions.map((line) => {
+  typed: readonly PostePrecision[],
+  knownPostesProfiles: readonly KnownPosteProfile[],
+): TargetPoste[] {
+  const lines = appel.targetPostes.map((line) => {
     if (!line.profiled) return line;
     const value = (typed.find(({ id }) => id === line.id) ?? line).precision?.trim();
     if (!value) throw new PrecisionRequired();
     return { ...line, precision: value };
   });
   ensureDistinctPrecisions(lines);
-  return withKnownProfiledPosts(lines, knownProfiledPosts);
+  return withKnownPostesProfiles(lines, knownPostesProfiles);
 }
 
 const NO_TYPE = { typeAfter: null, typeBefore: null };
@@ -336,7 +336,7 @@ const NO_TYPE = { typeAfter: null, typeBefore: null };
 const METADATA_FIELDS = {
   date: 'DOCUMENT_DATE',
   deadline: 'DEADLINE',
-  precisions: 'POSITION_PRECISION',
+  precisions: 'POSTE_PRECISION',
   publishedOn: 'PUBLISHED_ON',
   recipients: 'DOCUMENT_RECIPIENTS',
   signatory: 'DOCUMENT_SIGNATORY',
@@ -357,7 +357,7 @@ const TEXT_CHANGED: AppelACandidaturesChangedField = {
 };
 
 const SIGNATORY_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_SIGNATORY' };
-const PRECISION_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'POSITION_PRECISION' };
+const PRECISION_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'POSTE_PRECISION' };
 const RECIPIENTS_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_RECIPIENTS' };
 
 function dateFields(
@@ -373,7 +373,7 @@ export class AppelACandidaturesDocumentGenerated {
   constructor(
     readonly authorId: string,
     readonly fields: readonly AppelACandidaturesChangedField[],
-    readonly foundProfiledPostIds: readonly string[],
+    readonly foundPosteProfileIds: readonly string[],
     readonly id: string,
     readonly metadata: DocumentMetadata,
     readonly precisions: readonly PrecisionChange[],
@@ -386,7 +386,7 @@ export class AppelACandidaturesDocumentUpdated {
     /** its pdf no longer matches the appel: the journal records an update of the document rather than of the appel */
     readonly backToDraft: boolean,
     readonly fields: readonly AppelACandidaturesChangedField[],
-    readonly foundProfiledPostIds: readonly string[],
+    readonly foundPosteProfileIds: readonly string[],
     /** null follows the appel again and undefined keeps the text */
     readonly html: string | null | undefined,
     readonly id: string,
@@ -443,25 +443,25 @@ export class AppelACandidaturesDocument {
   }
 
   /** the dates and the precisions of the appel are confirmed at once */
-  generate(command: Metadata & KnownProfiledPosts & { actor: DocumentActor; today: DateOnly }): void {
+  generate(command: Metadata & KnownPostesProfiles & { actor: DocumentActor; today: DateOnly }): void {
     if (this.document) throw new DocumentAlreadyGenerated();
     if (this.appel.status === 'PUBLISHED') throw new PublishedAppelLocked();
     if (this.appel.signed) throw new AppelAlreadySigned();
     const metadata = {
       ...validated(command, this.appel.type),
       recipients: this.proposedRecipients,
-      targetPositions: precisionsOf(this.appel, command.precisions, command.knownProfiledPosts),
+      targetPostes: precisionsOf(this.appel, command.precisions, command.knownPostesProfiles),
     };
     // the deadline confirmed rather than the one saved
     if (!canGenerateDocument({ ...this.appel, deadline: metadata.deadline }, this.document, command.today))
       throw new PastAppelDocument();
 
-    const precisions = precisionChangesOf(this.appel.targetPositions, metadata.targetPositions);
+    const precisions = precisionChangesOf(this.appel.targetPostes, metadata.targetPostes);
     this.#messages.push(
       new AppelACandidaturesDocumentGenerated(
         command.actor.id,
         [...this.appelDateFields(metadata), ...(precisions.length > 0 ? [PRECISION_CHANGED] : [])],
-        profiledPostsFoundByPrecision(this.appel.targetPositions, metadata.targetPositions),
+        postesProfilesFoundByPrecision(this.appel.targetPostes, metadata.targetPostes),
         this.appel.id,
         metadata,
         precisions,
@@ -470,16 +470,16 @@ export class AppelACandidaturesDocument {
   }
 
   /** a change of what the document prints replaces a rewritten text with a generated one as on a notice */
-  update(command: Metadata & KnownProfiledPosts & { actor: DocumentActor; today: DateOnly }): void {
+  update(command: Metadata & KnownPostesProfiles & { actor: DocumentActor; today: DateOnly }): void {
     const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.appel.type),
       recipients: document.recipients,
-      targetPositions: precisionsOf(this.appel, command.precisions, command.knownProfiledPosts),
+      targetPostes: precisionsOf(this.appel, command.precisions, command.knownPostesProfiles),
     };
     ensureStaysOnline(this.appel, metadata.publishedOn, command.today);
     const signatoryChanged = signatoryOf(this.appel.type, document.signatory) !== metadata.signatory;
-    const precisions = precisionChangesOf(this.appel.targetPositions, metadata.targetPositions);
+    const precisions = precisionChangesOf(this.appel.targetPostes, metadata.targetPostes);
     const fields = [
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
       ...(signatoryChanged ? [SIGNATORY_CHANGED] : []),
@@ -495,7 +495,7 @@ export class AppelACandidaturesDocument {
         document.html !== null && printedChanged ? null : undefined,
         precisions,
         [],
-        profiledPostsFoundByPrecision(this.appel.targetPositions, metadata.targetPositions),
+        postesProfilesFoundByPrecision(this.appel.targetPostes, metadata.targetPostes),
       );
   }
 
@@ -553,7 +553,7 @@ export class AppelACandidaturesDocument {
     html: string | null | undefined,
     precisions: readonly PrecisionChange[],
     changedRecipients: readonly Recipient[] = [],
-    foundProfiledPostIds: readonly string[] = [],
+    foundPosteProfileIds: readonly string[] = [],
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
     const printed = html !== undefined || changesPrinted(this.appel.type, fields);
@@ -562,7 +562,7 @@ export class AppelACandidaturesDocument {
         actor.id,
         printed,
         [...fields, ...text],
-        foundProfiledPostIds,
+        foundPosteProfileIds,
         html,
         this.appel.id,
         metadata,
@@ -582,12 +582,12 @@ export class AppelACandidaturesDocument {
   }
 
   private metadataOf(document: Document): DocumentMetadata {
-    const { deadline, publishedOn, targetPositions, type } = this.appel;
+    const { deadline, publishedOn, targetPostes, type } = this.appel;
     const signatory = signatoryOf(type, document.signatory);
     return {
       ...validated({ date: document.date, deadline, publishedOn, signatory }, type),
       recipients: document.recipients,
-      targetPositions,
+      targetPostes,
     };
   }
 

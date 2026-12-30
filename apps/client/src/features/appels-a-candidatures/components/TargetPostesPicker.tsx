@@ -9,51 +9,54 @@ import { requiresElision } from '@/utils/string.utils';
 import type { CreateAppelACandidaturesDto, FoundAppelACandidaturesFormDto } from '@api/types';
 
 import { GuidelinesAdaptationTag } from './GuidelinesAdaptationTag';
-import { ProfiledPostCombobox } from './ProfiledPostCombobox';
+import { PosteProfileCombobox } from './PosteProfileCombobox';
 
-type TargetPost = NonNullable<CreateAppelACandidaturesDto['targetPositions']>[number];
-type Form = Pick<FoundAppelACandidaturesFormDto, 'positionPrecisionMaxLength' | 'targetPositions'>;
-type PostOption = Form['targetPositions'][number];
+type TargetPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number];
+type Form = Pick<FoundAppelACandidaturesFormDto, 'postePrecisionMaxLength' | 'targetPostes'>;
+type PosteOption = Form['targetPostes'][number];
 
-/** a post of the form: its key tells apart the new ones that have no id yet */
-export type DraftPost = TargetPost & { key: string; label: string };
+/** a poste of the form: its key tells apart the new ones that have no id yet */
+export type DraftPoste = TargetPoste & { key: string; label: string };
 
-function isPostOf(option: PostOption, post: Pick<TargetPost, 'chamber' | 'position' | 'profiled'>): boolean {
+function isPosteOf(
+  option: PosteOption,
+  poste: Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>,
+): boolean {
   return (
-    option.position.id === post.position &&
-    (option.chamber?.id ?? null) === post.chamber &&
-    option.profiled === post.profiled
+    option.fonction.id === poste.fonction &&
+    (option.chamber?.id ?? null) === poste.chamber &&
+    option.profiled === poste.profiled
   );
 }
 
-/** the posts in the order the form offers them and in the order of the clicks within one option */
-export function sortedPosts<T extends Pick<TargetPost, 'chamber' | 'position' | 'profiled'>>(
-  posts: readonly T[],
-  options: readonly PostOption[],
+/** the postes in the order the form offers them and in the order of the clicks within one option */
+export function sortedPostes<T extends Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>>(
+  postes: readonly T[],
+  options: readonly PosteOption[],
 ): T[] {
-  const rankOf = (post: T) => options.findIndex((option) => isPostOf(option, post));
-  return posts.toSorted((a, b) => rankOf(a) - rankOf(b));
+  const rankOf = (poste: T) => options.findIndex((option) => isPosteOf(option, poste));
+  return postes.toSorted((a, b) => rankOf(a) - rankOf(b));
 }
 
-function TargetPostFields(props: {
+function TargetPosteFields(props: {
   form: Form;
-  isTaken: (option: PostOption) => boolean;
-  /** "Conseiller (profilé) n° 2" among several posts of the same name */
+  isTaken: (option: PosteOption) => boolean;
+  /** "Conseiller (profilé) n° 2" among several postes of the same name */
   name: string;
-  namedProfiledPostIds: readonly string[];
+  namedPosteProfileIds: readonly string[];
   onChange: (
-    change: Pick<DraftPost, 'adaptsGuidelines'> | Pick<DraftPost, 'precision' | 'profiledPostId'>,
+    change: Pick<DraftPoste, 'adaptsGuidelines'> | Pick<DraftPoste, 'posteProfileId' | 'precision'>,
   ) => void;
-  onPick: (option: PostOption) => void;
+  onPick: (option: PosteOption) => void;
   onRemove: () => void;
-  /** null until the list picks its post */
-  post: DraftPost | null;
+  /** null until the list picks its poste */
+  poste: DraftPoste | null;
   precisionRequired: boolean;
 }) {
   const { formatMessage } = useIntl();
-  const { onChange, post } = props;
-  const picked = post ? props.form.targetPositions.findIndex((option) => isPostOf(option, post)) : -1;
-  const removal = post
+  const { onChange, poste } = props;
+  const picked = poste ? props.form.targetPostes.findIndex((option) => isPosteOf(option, poste)) : -1;
+  const removal = poste
     ? formatMessage(
         { defaultMessage: 'Retirer le poste {elided, select, true {d’} other {de }}{name}' },
         { elided: requiresElision(props.name), name: props.name },
@@ -73,7 +76,7 @@ function TargetPostFields(props: {
           }
           nativeSelectProps={{
             onChange: (event) => {
-              const option = props.form.targetPositions[Number(event.target.value)];
+              const option = props.form.targetPostes[Number(event.target.value)];
               if (option) props.onPick(option);
             },
             value: picked === -1 ? '' : picked,
@@ -82,7 +85,7 @@ function TargetPostFields(props: {
           <option disabled hidden value="">
             {formatMessage({ defaultMessage: 'Choisir un poste' })}
           </option>
-          {props.form.targetPositions.map((option, index) => (
+          {props.form.targetPostes.map((option, index) => (
             <option disabled={index !== picked && props.isTaken(option)} key={option.label} value={index}>
               {option.label}
             </option>
@@ -101,23 +104,23 @@ function TargetPostFields(props: {
           </Button>
         </Tooltip>
       </div>
-      {post?.profiled && (
-        <ProfiledPostCombobox
-          maxLength={props.form.positionPrecisionMaxLength}
+      {poste?.profiled && (
+        <PosteProfileCombobox
+          maxLength={props.form.postePrecisionMaxLength}
           onChange={onChange}
-          precision={post.precision ?? null}
-          profiledPostId={post.profiledPostId ?? null}
+          posteProfileId={poste.posteProfileId ?? null}
+          precision={poste.precision ?? null}
           required={props.precisionRequired}
-          suggested={(props.form.targetPositions[picked]?.profiledPosts ?? []).filter(
-            ({ id }) => id === post.profiledPostId || !props.namedProfiledPostIds.includes(id),
+          suggested={(props.form.targetPostes[picked]?.postesProfiles ?? []).filter(
+            ({ id }) => id === poste.posteProfileId || !props.namedPosteProfileIds.includes(id),
           )}
-          titleInSentence={props.form.targetPositions[picked]?.titleInSentence ?? ''}
+          titleInSentence={props.form.targetPostes[picked]?.titleInSentence ?? ''}
         />
       )}
-      {post && (
+      {poste && (
         <GuidelinesAdaptationTag
-          onToggle={() => onChange({ adaptsGuidelines: !post.adaptsGuidelines })}
-          pressed={post.adaptsGuidelines}
+          onToggle={() => onChange({ adaptsGuidelines: !poste.adaptsGuidelines })}
+          pressed={poste.adaptsGuidelines}
           target={props.name}
         />
       )}
@@ -125,26 +128,27 @@ function TargetPostFields(props: {
   );
 }
 
-export function TargetPositionsPicker(props: {
+export function TargetPostesPicker(props: {
   form: Form;
-  onChange: (posts: DraftPost[]) => void;
-  posts: readonly DraftPost[];
+  onChange: (postes: DraftPoste[]) => void;
+  postes: readonly DraftPoste[];
   /** the document of the appel prints each precision */
   precisionRequired: boolean;
 }) {
   const { formatMessage } = useIntl();
-  const { form, onChange, posts } = props;
-  // a post removed takes the focus with it: it goes to the button that adds one
+  const { form, onChange, postes } = props;
+  // a poste removed takes the focus with it: it goes to the button that adds one
   const addButton = useRef<HTMLButtonElement>(null);
-  // the lists that have not picked their post yet: the appel does not hold them
-  const [blanks, setBlanks] = useState<string[]>(() => (posts.length === 0 ? [crypto.randomUUID()] : []));
-  const isTaken = (option: PostOption) => !option.repeatable && posts.some((post) => isPostOf(option, post));
+  // the lists that have not picked their poste yet: the appel does not hold them
+  const [blanks, setBlanks] = useState<string[]>(() => (postes.length === 0 ? [crypto.randomUUID()] : []));
+  const isTaken = (option: PosteOption) =>
+    !option.repeatable && postes.some((poste) => isPosteOf(option, poste));
   const lines = [
-    ...posts.map((post) => ({ key: post.key, label: post.label, post })),
+    ...postes.map((poste) => ({ key: poste.key, label: poste.label, poste })),
     ...blanks.map((key) => ({
       key,
       label: formatMessage({ defaultMessage: 'le poste à choisir' }),
-      post: null,
+      poste: null,
     })),
   ];
 
@@ -160,10 +164,10 @@ export function TargetPositionsPicker(props: {
           <FormattedMessage defaultMessage="Un poste profilé peut être ajouté plusieurs fois, chacun avec sa propre précision" />
         </span>
       </legend>
-      {lines.map(({ key, label, post }) => {
+      {lines.map(({ key, label, poste }) => {
         const same = lines.filter((line) => line.label === label);
         return (
-          <TargetPostFields
+          <TargetPosteFields
             form={form}
             isTaken={isTaken}
             key={key}
@@ -175,39 +179,39 @@ export function TargetPositionsPicker(props: {
                   )
                 : label
             }
-            namedProfiledPostIds={posts.flatMap(({ profiledPostId }) =>
-              profiledPostId ? [profiledPostId] : [],
+            namedPosteProfileIds={postes.flatMap(({ posteProfileId }) =>
+              posteProfileId ? [posteProfileId] : [],
             )}
             onChange={(change) =>
-              onChange(posts.map((line) => (line.key === key ? { ...line, ...change } : line)))
+              onChange(postes.map((line) => (line.key === key ? { ...line, ...change } : line)))
             }
             onPick={(option) => {
               const picked = {
                 chamber: option.chamber?.id ?? null,
-                // the API gives back its id to a post not profiled picked again
+                fonction: option.fonction.id,
+                // the API gives back its id to a poste not profiled picked again
                 id: null,
                 label: option.label,
-                position: option.position.id,
+                posteProfileId: null,
                 profiled: option.profiled,
-                profiledPostId: null,
               };
-              if (post)
+              if (poste)
                 return onChange(
-                  posts.map((line) =>
+                  postes.map((line) =>
                     line.key === key
                       ? { ...line, ...picked, precision: option.profiled ? line.precision : null }
                       : line,
                   ),
                 );
               setBlanks(blanks.filter((blank) => blank !== key));
-              onChange([...posts, { ...picked, adaptsGuidelines: false, key, precision: null }]);
+              onChange([...postes, { ...picked, adaptsGuidelines: false, key, precision: null }]);
             }}
             onRemove={() => {
-              if (post) onChange(posts.filter((line) => line.key !== key));
+              if (poste) onChange(postes.filter((line) => line.key !== key));
               else setBlanks(blanks.filter((blank) => blank !== key));
               addButton.current?.focus();
             }}
-            post={post}
+            poste={poste}
             precisionRequired={props.precisionRequired}
           />
         );

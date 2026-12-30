@@ -1,8 +1,8 @@
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
-import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fonction.enum';
 
 import type { LolfiJuridiction, TargetJuridictionType } from './appel-a-candidatures';
-import { postTitleOf, type TargetPosition } from './target-position';
+import { posteTitleOf, type TargetPoste } from './target-poste';
 
 export const HEAD_FONCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
 export type HeadFonction = (typeof HEAD_FONCTIONS)[number];
@@ -61,7 +61,7 @@ function titleOf(kind: JuridictionKind): string {
   return `${HEAD_FONCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
 }
 
-/** the selectors of the posts of a general appel, one per head function: a president also heads a TSA or a TPI */
+/** the selectors of the postes of a general appel, one per head fonction: a president also heads a TSA or a TPI */
 export const HEAD_FONCTION_GROUP_LABELS = {
   FIRST_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
   PRESIDENT: `${HEAD_FONCTION_LABELS.PRESIDENT} de tribunal`,
@@ -104,54 +104,54 @@ function placeOf(kind: JuridictionKind, juridiction: Juridiction): string {
 const list = new Intl.ListFormat('fr');
 
 /** "président des tribunaux judiciaires de Carpentras, du Mans et de Limoges" */
-function postOf(kind: JuridictionKind, places: readonly string[]): string {
+function posteOf(kind: JuridictionKind, places: readonly string[]): string {
   const head = lowerFirst(HEAD_FONCTION_LABELS[kind.head]);
   return places.length === 1
     ? `${head} ${kind.ofOne} ${places[0]}`
     : `${head} ${kind.ofMany} ${list.format(places)}`;
 }
 
-/** a post is the head of one kind of juridiction with the places of the juridictions targeted in their order */
-export function targetPostsOf(juridictions: readonly Juridiction[]): string[] {
+/** a poste is the head of one kind of juridiction with the places of the juridictions targeted in their order */
+export function targetPostesOf(juridictions: readonly Juridiction[]): string[] {
   return JURIDICTION_KINDS.flatMap((kind) => {
     const places = juridictions
       .filter(({ typeJur }) => kindOf(typeJur) === kind)
       .map((juridiction) => placeOf(kind, juridiction));
-    return places.length === 0 ? [] : [postOf(kind, places)];
+    return places.length === 0 ? [] : [posteOf(kind, places)];
   });
 }
 
 /** "de premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire de Tarbes" */
-export function postsInSentence(posts: readonly string[]): string {
-  return list.format(posts.map((post) => `${requiresElision(post) ? "d'" : 'de '}${post}`));
+export function postesInSentence(postes: readonly string[]): string {
+  return list.format(postes.map((poste) => `${requiresElision(poste) ? "d'" : 'de '}${poste}`));
 }
 
 const AUDITOR_GRADES = { AUDITOR_FIRST_GRADE: 'G1', AUDITOR_SECOND_GRADE: 'G2' } as const;
 
 type Auditor = keyof typeof AUDITOR_GRADES;
 
-function isAuditor(position: CourDeCassationPosition): position is Auditor {
-  return position in AUDITOR_GRADES;
+function isAuditor(fonction: CourDeCassationFonction): fonction is Auditor {
+  return fonction in AUDITOR_GRADES;
 }
 
-type Line = Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled'>;
+type Line = Pick<TargetPoste, 'chamber' | 'fonction' | 'precision' | 'profiled'>;
 
 /**
- * a post per line with its precision in the order of the lines: the two grades of auditor make one post
+ * a poste per line with its precision in the order of the lines: the two grades of auditor make one poste
  * "auditeur (G1 et G2)" while they share their profiling and their precision
  */
-export function courDeCassationPostsOf(lines: readonly Line[]): string[] {
-  const withPrecision = (post: string, precision: string | null) =>
-    precision ? `${post} - ${precision}` : post;
+export function courDeCassationPostesOf(lines: readonly Line[]): string[] {
+  const withPrecision = (poste: string, precision: string | null) =>
+    precision ? `${poste} - ${precision}` : poste;
   const auditors = Map.groupBy(
-    lines.filter((line): line is Line & { position: Auditor } => isAuditor(line.position)),
+    lines.filter((line): line is Line & { fonction: Auditor } => isAuditor(line.fonction)),
     ({ precision, profiled }) => `${profiled} ${precision}`,
   );
   return lines.flatMap((line) => {
-    if (!isAuditor(line.position)) return [withPrecision(lowerFirst(postTitleOf(line)), line.precision)];
+    if (!isAuditor(line.fonction)) return [withPrecision(lowerFirst(posteTitleOf(line)), line.precision)];
     const together = auditors.get(`${line.profiled} ${line.precision}`)!;
     if (together[0] !== line) return [];
-    const grades = [...new Set(together.map(({ position }) => AUDITOR_GRADES[position]))].toSorted();
+    const grades = [...new Set(together.map(({ fonction }) => AUDITOR_GRADES[fonction]))].toSorted();
     return [withPrecision(`auditeur (${list.format(grades)})`, line.precision)];
   });
 }

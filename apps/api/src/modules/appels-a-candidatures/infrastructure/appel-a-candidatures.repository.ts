@@ -22,9 +22,9 @@ import {
   AppelHasCandidatures,
 } from '../domain/appel-a-candidatures';
 import { documentStatusOf } from '../domain/appel-a-candidatures-document';
-import type { TargetPosition } from '../domain/target-position';
+import type { TargetPoste } from '../domain/target-poste';
 
-import { ProfiledPosts } from './profiled-posts';
+import { PostesProfiles } from './postes-profiles';
 import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
 
 @Injectable()
@@ -33,7 +33,7 @@ export class AppelACandidaturesRepository {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly files: Files,
-    private readonly profiledPosts: ProfiledPosts,
+    private readonly postesProfiles: PostesProfiles,
   ) {}
 
   /** a validation of its document waits for the end of the transaction */
@@ -53,16 +53,16 @@ export class AppelACandidaturesRepository {
         status: true,
         targetJuridictions: { select: { adaptsGuidelines: true, juridictionId: true } },
         targetJuridictionTypes: { select: { type: true } },
-        targetPositions: {
+        targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
             chamber: true,
+            fonction: true,
             id: true,
-            position: true,
+            posteProfileId: true,
             precision: true,
             profiled: true,
-            profiledPostId: true,
           },
         },
         type: true,
@@ -110,7 +110,7 @@ export class AppelACandidaturesRepository {
   }
 
   private async persistCreated(message: AppelACandidaturesCreated) {
-    await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
+    await this.postesProfiles.ensureKnown(message.metadata.targetPostes);
     await this.db.tx.appelACandidatures.create({
       data: {
         ...columnsOf(message.metadata),
@@ -118,8 +118,8 @@ export class AppelACandidaturesRepository {
         id: message.id,
         targetJuridictions: { create: targetJuridictionsOf(message.metadata) },
         targetJuridictionTypes: { create: message.metadata.targetJuridictionTypes.map((type) => ({ type })) },
-        targetPositions: {
-          create: message.metadata.targetPositions.map((line, rank) => ({
+        targetPostes: {
+          create: message.metadata.targetPostes.map((line, rank) => ({
             ...line,
             precisionTypedAt: line.precision === null ? null : this.clock.now(),
             rank,
@@ -127,7 +127,7 @@ export class AppelACandidaturesRepository {
         },
       },
     });
-    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
+    await this.postesProfiles.link(message, message.metadata.targetPostes, message.foundPosteProfileIds);
     await this.journal('CREATED', message);
   }
 
@@ -192,23 +192,23 @@ export class AppelACandidaturesRepository {
         appelId: message.id,
       })),
     });
-    await this.profiledPosts.ensureKnown(message.metadata.targetPositions);
+    await this.postesProfiles.ensureKnown(message.metadata.targetPostes);
     // a line written again keeps the date of its precision unless the update types it
     const typedAt = new Map(
       (
-        await this.db.tx.appelACandidaturesTargetPosition.findMany({
+        await this.db.tx.appelACandidaturesTargetPoste.findMany({
           select: {
             id: true,
             precisionTypedAt: true,
-          } satisfies Prisma.AppelACandidaturesTargetPositionSelect,
+          } satisfies Prisma.AppelACandidaturesTargetPosteSelect,
           where: { appelId: message.id },
         })
       ).map(({ id, precisionTypedAt }) => [id, precisionTypedAt]),
     );
     const retyped = new Set(message.precisions.map(({ line }) => line.id));
-    await this.db.tx.appelACandidaturesTargetPosition.deleteMany({ where: { appelId: message.id } });
-    await this.db.tx.appelACandidaturesTargetPosition.createMany({
-      data: message.metadata.targetPositions.map((line, rank) => ({
+    await this.db.tx.appelACandidaturesTargetPoste.deleteMany({ where: { appelId: message.id } });
+    await this.db.tx.appelACandidaturesTargetPoste.createMany({
+      data: message.metadata.targetPostes.map((line, rank) => ({
         ...line,
         appelId: message.id,
         precisionTypedAt:
@@ -220,7 +220,7 @@ export class AppelACandidaturesRepository {
         rank,
       })),
     });
-    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
+    await this.postesProfiles.link(message, message.metadata.targetPostes, message.foundPosteProfileIds);
     await this.journal('UPDATED', message, {
       changedJuridictions: {
         create: [
@@ -236,18 +236,16 @@ export class AppelACandidaturesRepository {
           })),
         ],
       },
-      changedPositions: {
+      changedPostes: {
         create: [
-          ...itemChangesOf(message.positions).map(({ fieldChange, item }) =>
-            changedPositionOf('TARGET_POSITIONS', fieldChange, item),
+          ...itemChangesOf(message.postes).map(({ fieldChange, item }) =>
+            changedPosteOf('TARGET_POSTES', fieldChange, item),
           ),
-          ...itemChangesOf(message.adaptedPositions).map(({ fieldChange, item }) =>
-            changedPositionOf('GUIDELINES_ADAPTATION', fieldChange, item),
+          ...itemChangesOf(message.adaptedPostes).map(({ fieldChange, item }) =>
+            changedPosteOf('GUIDELINES_ADAPTATION', fieldChange, item),
           ),
-          ...message.precisions.map(({ change, line }) =>
-            changedPositionOf('POSITION_PRECISION', change, line),
-          ),
-          ...message.profiledPosts.map((line) => changedPositionOf('PROFILED_POST', 'CHANGED', line)),
+          ...message.precisions.map(({ change, line }) => changedPosteOf('POSTE_PRECISION', change, line)),
+          ...message.postesProfiles.map((line) => changedPosteOf('POSTE_PROFILE', 'CHANGED', line)),
         ],
       },
       fields: {
@@ -284,7 +282,7 @@ export class AppelACandidaturesRepository {
     message: { authorId: string; id: string },
     details: Pick<
       Prisma.AppelACandidaturesChangeCreateInput,
-      'changedJuridictions' | 'changedPositions' | 'fields'
+      'changedJuridictions' | 'changedPostes' | 'fields'
     > = {},
   ) {
     await this.db.tx.appelACandidaturesChange.create({
@@ -314,19 +312,19 @@ function targetJuridictionsOf(metadata: AppelACandidaturesCreated['metadata']) {
   }));
 }
 
-/** the journal names a post by its id and keeps what it was: the appel may remove it since */
-export function changedPositionOf(
+/** the journal names a poste by its id and keeps what it was: the appel may remove it since */
+export function changedPosteOf(
   field: AppelACandidaturesField,
   fieldChange: AppelACandidaturesFieldChange,
-  line: TargetPosition,
+  line: TargetPoste,
 ) {
   return {
     chamber: line.chamber,
     field,
     fieldChange,
-    position: line.position,
+    fonction: line.fonction,
     profiled: line.profiled,
-    targetPositionId: line.id,
+    targetPosteId: line.id,
   };
 }
 

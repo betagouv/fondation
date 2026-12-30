@@ -11,7 +11,7 @@ import {
   HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
   isOpenJuridictionHeadedByCsm,
 } from '../../../shared/juridiction';
-import { appliedPostsOf, APPEL_POST_GROUPS, appelPostGroupsOf } from '../../domain/targeted-posts';
+import { appliedPostesOf, APPEL_POSTE_GROUPS, appelPosteGroupsOf } from '../../domain/targeted-postes';
 
 const JURIDICTION_SELECT = {
   codejur: true,
@@ -21,30 +21,30 @@ const JURIDICTION_SELECT = {
 } satisfies Prisma.JuridictionSelect;
 
 @Injectable()
-export class ListAppelACandidaturesPostsQuery {
+export class ListAppelACandidaturesPostesQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
   ) {}
 
   @Transactional()
-  async handle(query: { appelId: string }): Promise<ListedAppelACandidaturesPostsDto> {
+  async handle(query: { appelId: string }): Promise<ListedAppelACandidaturesPostesDto> {
     const appel = await this.db.tx.appelACandidatures.findUnique({
       select: {
         targetJuridictions: {
           select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
         },
         targetJuridictionTypes: { select: { type: true } },
-        targetPositions: {
+        targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
             chamber: true,
+            fonction: true,
             id: true,
-            position: true,
+            posteProfileId: true,
             precision: true,
             profiled: true,
-            profiledPostId: true,
           },
         },
         type: true,
@@ -67,15 +67,15 @@ export class ListAppelACandidaturesPostsQuery {
     // the domain, not of SQL
     const candidatures = await this.db.tx.candidature.findMany({
       select: {
+        fonction: true,
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
-        position: true,
-        positionChamber: true,
-        positionPrecision: true,
-        positionProfiled: true,
+        posteChamber: true,
+        postePrecision: true,
+        posteProfiled: true,
         status: true,
         submittedAt: true,
-        targetPositionId: true,
+        targetPosteId: true,
       } satisfies Prisma.CandidatureSelect,
       where: { appelId: query.appelId },
     });
@@ -85,40 +85,40 @@ export class ListAppelACandidaturesPostsQuery {
     });
 
     return {
-      groups: appelPostGroupsOf(
+      groups: appelPosteGroupsOf(
         {
           targetJuridictions: appel.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
             ...juridiction,
             adaptsGuidelines,
           })),
           targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
-          targetPositions: appel.targetPositions,
+          targetPostes: appel.targetPostes,
           type: appel.type,
         },
         openJuridictions,
-        appliedPostsOf(candidatures, appliedJuridictions, DateOnly.fromInstantInParis(now)),
+        appliedPostesOf(candidatures, appliedJuridictions, DateOnly.fromInstantInParis(now)),
       ),
     };
   }
 }
 
-/** every post of the appel by group and without pages: the selector searches among them */
-export class ListedAppelACandidaturesPostsDto extends createZodDto(
+/** every poste of the appel by group and without pages: the selector searches among them */
+export class ListedAppelACandidaturesPostesDto extends createZodDto(
   z.object({
     groups: z
       .array(
         z.object({
-          id: z.enum(APPEL_POST_GROUPS),
+          id: z.enum(APPEL_POSTE_GROUPS),
           /** "Premier président de cour d'appel" for the heads of juridictions or "Poste" for the Cour de cassation */
           label: z.string(),
-          posts: z
+          postes: z
             .array(
               z.object({
                 /** without the withdrawn and closed candidatures */
                 activeCandidatureCount: z.number().int(),
                 /** withdrawn and closed candidatures included */
                 hasCandidatures: z.boolean(),
-                /** the code of a juridiction or the id of a post of the Cour de cassation */
+                /** the code of a juridiction or the id of a poste of the Cour de cassation */
                 id: z.string(),
                 /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
                 label: z.string(),
@@ -128,15 +128,15 @@ export class ListedAppelACandidaturesPostsDto extends createZodDto(
             )
             .meta({
               description:
-                'The posts with an active candidature come first. ' +
-                'A post the appel no longer targets stays listed when it received candidatures.',
+                'The postes with an active candidature come first. ' +
+                'A poste the appel no longer targets stays listed when it received candidatures.',
             }),
         }),
       )
       .meta({
         description:
           "FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. " +
-          'ALL groups the posts of the Cour de cassation. A group without posts is left out.',
+          'ALL groups the postes of the Cour de cassation. A group without postes is left out.',
       }),
   }),
 ) {}

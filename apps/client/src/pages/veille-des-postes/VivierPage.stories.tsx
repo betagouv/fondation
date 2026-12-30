@@ -9,7 +9,7 @@ import type { FoundCandidatureDto, ListedVivierDto } from '@api/types';
 import {
   CourDAppelVivierPage,
   CourDeCassationChamberVivierPage,
-  CourDeCassationProfiledPostVivierPage,
+  CourDeCassationPosteProfileVivierPage,
   CourDeCassationVivierPage,
 } from './VivierPage';
 
@@ -53,13 +53,13 @@ const NAMES = [
   'ROSSI Marc',
 ];
 
-const SRI_PROFILED_POST_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+const SRI_POSTE_PROFILE_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
-/** a precision describes the duties of the post over a few lines: the title of the page gives it whole */
+/** a precision describes the duties of the poste over a few lines: the title of the page gives it whole */
 const SRI_PRECISION =
   "chargé de mission à la première présidence, chef du service des relations internationales (SRI), en charge des réseaux judiciaires européens, des coopérations avec les cours suprêmes étrangères et de l'accueil des délégations officielles";
 
-const TARGET_POSITIONS: Record<StoryArgs['post'], FoundCandidatureDto['targetPosition']> = {
+const TARGET_POSTES: Record<StoryArgs['poste'], FoundCandidatureDto['targetPoste']> = {
   COUNSELLOR: { label: 'Conseiller' },
   COUR_D_APPEL: null,
   PROFILED_COUNSELLOR: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
@@ -72,7 +72,7 @@ function vivierOf(candidatureCount: number): VivierItem[] {
     appel: APPELS[index % 2]!,
     id: `candidature-${index}`,
     magistrat: {
-      // now and then a magistrat whose grade and position LOLFI does not give
+      // now and then a magistrat whose grade and fonction LOLFI does not give
       currentPoste:
         Math.floor(index / 2) % 4 === 3
           ? null
@@ -94,7 +94,7 @@ function vivierOf(candidatureCount: number): VivierItem[] {
 type StoryArgs = {
   candidatureCount: 0 | 3 | 45;
   found: boolean;
-  post: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
+  poste: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
 /** what the API answers for vivierOf: the fourth of each seven unverified */
@@ -102,12 +102,12 @@ const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['cand
 
 function VivierPageStory(props: StoryArgs) {
   // a control changed loads the vivier again rather than keeping the one already loaded
-  if (props.post === 'COUNSELLOR')
+  if (props.poste === 'COUNSELLOR')
     return (
       <PageStory
         key={JSON.stringify(props)}
         location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, {
-          position: 'conseillers',
+          fonction: 'conseillers',
         })}
         path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER}
         view="sg"
@@ -115,21 +115,21 @@ function VivierPageStory(props: StoryArgs) {
         <CourDeCassationVivierPage />
       </PageStory>
     );
-  if (props.post === 'PROFILED_COUNSELLOR')
+  if (props.poste === 'PROFILED_COUNSELLOR')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER, {
-          position: 'conseillers',
-          profiledPostId: SRI_PROFILED_POST_ID,
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER, {
+          fonction: 'conseillers',
+          posteProfileId: SRI_POSTE_PROFILE_ID,
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER}
         view="sg"
       >
-        <CourDeCassationProfiledPostVivierPage />
+        <CourDeCassationPosteProfileVivierPage />
       </PageStory>
     );
-  if (props.post === 'SOCIAL_CHAMBER')
+  if (props.poste === 'SOCIAL_CHAMBER')
     return (
       <PageStory
         key={JSON.stringify(props)}
@@ -157,7 +157,7 @@ function VivierPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: { candidatureCount: 3, found: true, post: 'COUR_D_APPEL' },
+  args: { candidatureCount: 3, found: true, poste: 'COUR_D_APPEL' },
   argTypes: {
     candidatureCount: {
       control: 'inline-radio',
@@ -169,10 +169,10 @@ const meta = {
       control: 'boolean',
       description: "Le poste existe et la veille des postes le suit. Sinon l'API répond 404.",
     },
-    post: {
+    poste: {
       control: 'inline-radio',
       description:
-        "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation, la présidence de sa chambre sociale ou l'un de ses postes de conseiller profilés. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa position : il a le sien d'un appel à l'autre et son titre donne sa précision entière.",
+        "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation, la présidence de sa chambre sociale ou l'un de ses postes de conseiller profilés. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa fonction : il a le sien d'un appel à l'autre et son titre donne sa précision entière.",
       options: ['COUR_D_APPEL', 'COUNSELLOR', 'SOCIAL_CHAMBER', 'PROFILED_COUNSELLOR'],
     },
   },
@@ -197,18 +197,18 @@ const meta = {
             { count: unverified, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
           ],
           nextPageIndex: page * limit < vivier.length ? page + 1 : undefined,
-          post: {
+          poste: {
             COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
             COUR_D_APPEL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
             PROFILED_COUNSELLOR: {
-              id: SRI_PROFILED_POST_ID,
+              id: SRI_POSTE_PROFILE_ID,
               label: `Conseiller (profilé) de la Cour de cassation - ${SRI_PRECISION}`,
             },
             SOCIAL_CHAMBER: {
               id: 'SOCIAL',
               label: 'Président de la chambre sociale de la Cour de cassation',
             },
-          }[args.post],
+          }[args.poste],
           totalCount: vivier.length,
         });
       }),
@@ -252,7 +252,7 @@ const meta = {
           spouse: declared ? { profession: 'Avocate', workplace: 'Barreau de Toulouse' } : null,
           status: { id: 'ACTIVE', label: 'Candidature active' },
           submittedOn: candidature.submittedOn,
-          targetPosition: TARGET_POSITIONS[args.post],
+          targetPoste: TARGET_POSTES[args.poste],
           withdrawnOn: null,
         });
       }),

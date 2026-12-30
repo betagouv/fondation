@@ -1,4 +1,4 @@
-import { targetPost, test, uniquePrecision } from '../fixtures.ts';
+import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/nomination-file-attachment.ts';
@@ -101,19 +101,19 @@ publicTest.describe('public appels à candidatures routes', () => {
   );
 
   publicTest(
-    'should list an appel of the Cour de cassation with each post it targets, its chamber, its precision and its adaptation',
-    async ({ expect, listPublished, postsOf, publishedAppel }) => {
+    'should list an appel of the Cour de cassation with each poste it targets, its chamber, its precision and its adaptation',
+    async ({ expect, listPublished, postesOf, publishedAppel }) => {
       const precision = uniquePrecision('chargé de mission');
       const id = await publishedAppel({
         deadline: '2100-01-15',
         publishedOn: '2020-01-06',
-        targetPositions: [
-          targetPost('COUNSELLOR', { adaptsGuidelines: true, precision, profiled: true }),
-          targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPostes: [
+          targetPoste('COUNSELLOR', { adaptsGuidelines: true, precision, profiled: true }),
+          targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
         ],
         type: 'CCASS',
       });
-      const posts = await postsOf(id);
+      const postes = await postesOf(id);
 
       const { data } = await listPublished();
 
@@ -124,7 +124,7 @@ publicTest.describe('public appels à candidatures routes', () => {
           {
             adaptsGuidelines: false,
             chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-            id: posts.get('Président de la chambre sociale')!.id,
+            id: postes.get('Président de la chambre sociale')!.id,
             label: 'Président de la chambre sociale',
             position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
             precision: null,
@@ -132,7 +132,7 @@ publicTest.describe('public appels à candidatures routes', () => {
           {
             adaptsGuidelines: true,
             chamber: null,
-            id: posts.get('Conseiller (profilé)')!.id,
+            id: postes.get('Conseiller (profilé)')!.id,
             label: 'Conseiller (profilé)',
             position: { id: 'COUNSELLOR', label: 'Conseiller' },
             precision,

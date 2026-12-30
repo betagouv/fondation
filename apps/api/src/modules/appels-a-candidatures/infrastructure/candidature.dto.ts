@@ -201,11 +201,11 @@ export class InvalidApplicationDto extends createZodDto(
 export class ListCandidaturesDto extends createZodDto(
   z.object({
     /**
-     * the `id` of a post of the appel, as `/posts` serves it: the code of a juridiction for its head, or a position of the Cour
-     * de cassation, targeted by the appel or not (a candidature stays on a post removed from the appel since). A post
+     * the `id` of a poste of the appel, as `/postes` serves it: the code of a juridiction for its head, or a fonction of the Cour
+     * de cassation, targeted by the appel or not (a candidature stays on a poste removed from the appel since). A poste
      * without candidatures lists none
      */
-    postId: z.string().min(1).max(100),
+    posteId: z.string().min(1).max(100),
     /** every state when left out */
     status: z.enum(CANDIDATURE_STATES).optional(),
   }),

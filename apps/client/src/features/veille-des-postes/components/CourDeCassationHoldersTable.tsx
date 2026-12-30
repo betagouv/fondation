@@ -26,10 +26,10 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
 import {
   type AlertDeadline,
+  type CourDeCassationFonction,
+  type CourDeCassationFonctionCount,
   type CourDeCassationHolder,
   type CourDeCassationHoldersSorting,
-  type CourDeCassationPosition,
-  type CourDeCassationPositionCount,
   type PosteAlert,
   type PosteStatus,
   COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
@@ -47,7 +47,7 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
 ] satisfies CourDeCassationHoldersSorting[number]['id'][]);
 
-const NO_POSTES: CourDeCassationPositionCount[] = [];
+const NO_POSTES: CourDeCassationFonctionCount[] = [];
 
 const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
@@ -127,10 +127,10 @@ function useCourDeCassationHoldersColumns(props: {
 
 export function CourDeCassationHoldersTable(props: {
   filtersSlot: HTMLDivElement | null;
+  fonction: CourDeCassationFonction;
+  /** what goes between the filters and the table: the tabs of the fonctions count under the search and the filters */
+  fonctionHeader: (fonctions: CourDeCassationFonctionCount[]) => ReactNode;
   onSidePanelToggle: (open: boolean) => void;
-  position: CourDeCassationPosition;
-  /** what goes between the filters and the table: the tabs of the positions count under the search and the filters */
-  positionHeader: (positions: CourDeCassationPositionCount[]) => ReactNode;
   titleSlot: HTMLSpanElement | null;
 }) {
   const { formatMessage } = useIntl();
@@ -180,7 +180,7 @@ export function CourDeCassationHoldersTable(props: {
       tableState.columnFilters.find((filter) => filter.id === 'deadline')?.value,
       KNOWN_DEADLINES,
     ),
-    positions: [props.position],
+    fonctions: [props.fonction],
     search: tableState.globalFilter,
     sorting,
     statuses: knownValues(
@@ -189,17 +189,17 @@ export function CourDeCassationHoldersTable(props: {
     ),
   });
 
-  // the rows of the previous position stay as placeholder until those of the new one arrive
-  const [loadedPoste, setLoadedPoste] = useState(props.position);
-  if (!isPlaceholderData && loadedPoste !== props.position) setLoadedPoste(props.position);
-  const holders = loadedPoste === props.position ? data : undefined;
+  // the rows of the previous fonction stay as placeholder until those of the new one arrive
+  const [loadedPoste, setLoadedPoste] = useState(props.fonction);
+  if (!isPlaceholderData && loadedPoste !== props.fonction) setLoadedPoste(props.fonction);
+  const holders = loadedPoste === props.fonction ? data : undefined;
 
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
 
-  // counted under the search and the filters, whatever the position
-  const positions = data?.positions ?? NO_POSTES;
+  // counted under the search and the filters, whatever the fonction
+  const fonctions = data?.fonctions ?? NO_POSTES;
 
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
@@ -264,14 +264,14 @@ export function CourDeCassationHoldersTable(props: {
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
       >
-        {props.positionHeader(
+        {props.fonctionHeader(
           // only the current tab beside the side panel, like the tabs of the page
-          editing.edited ? positions.filter(({ id }) => id === props.position) : positions,
+          editing.edited ? fonctions.filter(({ id }) => id === props.fonction) : fonctions,
         )}
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: '{position} de la Cour de cassation' },
-            { position: positions.find(({ id }) => id === props.position)?.label },
+            { defaultMessage: '{fonction} de la Cour de cassation' },
+            { fonction: fonctions.find(({ id }) => id === props.fonction)?.label },
           )}
           emptyLabel={
             tableState.globalFilter || tableState.columnFilters.length

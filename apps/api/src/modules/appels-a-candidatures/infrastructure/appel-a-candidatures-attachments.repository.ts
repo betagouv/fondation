@@ -37,7 +37,7 @@ export class AppelACandidaturesAttachmentsRepository {
         deadline: true,
         publishedOn: true,
         status: true,
-        targetPositions: { select: { precision: true, profiled: true } },
+        targetPostes: { select: { precision: true, profiled: true } },
       } satisfies Prisma.AppelACandidaturesSelect,
       where: { id: appelId },
     });
@@ -49,7 +49,7 @@ export class AppelACandidaturesAttachmentsRepository {
       metadata: {
         deadline: DateOnly.fromOptionalUtcDate(appel.deadline),
         publishedOn: DateOnly.fromOptionalUtcDate(appel.publishedOn),
-        targetPositions: appel.targetPositions,
+        targetPostes: appel.targetPostes,
       },
       status: appel.status,
       today: DateOnly.fromInstantInParis(this.clock.now()),

@@ -48,7 +48,7 @@ export class ListAppelACandidaturesAttachmentsQuery {
         deadline: true,
         publishedOn: true,
         status: true,
-        targetPositions: { select: { precision: true, profiled: true } },
+        targetPostes: { select: { precision: true, profiled: true } },
       } satisfies Prisma.AppelACandidaturesSelect,
       where: { id: query.appelId },
     });
@@ -69,7 +69,7 @@ export class ListAppelACandidaturesAttachmentsQuery {
       publishedOn: DateOnly.fromOptionalUtcDate(appel.publishedOn),
       signed: signedDocument !== null,
       status: appel.status,
-      targetPositions: appel.targetPositions,
+      targetPostes: appel.targetPostes,
     };
     return {
       items: attachments.filter((attachment) => attachment !== signedDocument),

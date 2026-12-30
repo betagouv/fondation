@@ -1,7 +1,7 @@
 import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../shared/juridiction';
 
 import { COUR_D_APPEL_HEADS } from './cour-d-appel-first-president';
-import { COUR_DE_CASSATION_ID, courDeCassationPositionOf } from './cour-de-cassation-position';
+import { COUR_DE_CASSATION_ID, courDeCassationFonctionOf } from './cour-de-cassation-fonction';
 import type { WatchedPoste } from './poste-alert';
 import { PRESIDENT_FONCTION_ID } from './tribunal-judiciaire-president';
 
@@ -12,7 +12,7 @@ export function watchedPosteOf(lolfi: {
   gradeId: string;
   juridictionId: string;
 }): WatchedPoste | null {
-  if (lolfi.juridictionId === COUR_DE_CASSATION_ID) return courDeCassationPositionOf(lolfi);
+  if (lolfi.juridictionId === COUR_DE_CASSATION_ID) return courDeCassationFonctionOf(lolfi);
   const headsCourDAppel = COUR_D_APPEL_HEADS.some(
     (head) => head.juridictionTypeId === lolfi.juridictionTypeId && head.fonctionId === lolfi.fonctionId,
   );

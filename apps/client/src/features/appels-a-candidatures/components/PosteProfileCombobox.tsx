@@ -17,35 +17,35 @@ import { formatLongDateOnly } from '@/utils/date-only.util';
 import { ValidationError } from '@/utils/validation-error';
 import type { FoundAppelACandidaturesFormDto } from '@api/types';
 import {
-  useRestoreProfiledPostMutation,
-  useWithdrawProfiledPostMutation,
+  useRestorePosteProfileMutation,
+  useWithdrawPosteProfileMutation,
 } from '@queries/appels-a-candidatures.queries';
 
-type KnownPost = FoundAppelACandidaturesFormDto['targetPositions'][number]['profiledPosts'][number];
-type Entry = KnownPost | { id: typeof TYPED_PRECISION; lastAppel: null; precision: string };
+type KnownPoste = FoundAppelACandidaturesFormDto['targetPostes'][number]['postesProfiles'][number];
+type Entry = KnownPoste | { id: typeof TYPED_PRECISION; lastAppel: null; precision: string };
 type Choice = { action: 'PICK' | 'WITHDRAW'; entry: Entry };
-type Line = { precision: string | null; profiledPostId: string | null };
-type Notice = { message: string; status: 'FAILED' } | { post: KnownPost; status: 'RESTORED' | 'WITHDRAWN' };
+type Line = { posteProfileId: string | null; precision: string | null };
+type Notice = { message: string; status: 'FAILED' } | { poste: KnownPoste; status: 'RESTORED' | 'WITHDRAWN' };
 
 const TYPED_PRECISION = 'TYPED';
 
 // TODO: see precisionKeyOf
 const keyOf = (precision: string) => precision.replace(/\s+/g, ' ').trim().toLocaleLowerCase('fr');
 
-export function ProfiledPostCombobox(
+export function PosteProfileCombobox(
   props: Line & {
     maxLength: number;
     onChange: (line: Line) => void;
     required: boolean;
-    suggested: readonly KnownPost[];
+    suggested: readonly KnownPoste[];
     titleInSentence: string;
   },
 ) {
   const { formatMessage } = useIntl();
   const id = useId();
   const { contains } = useComboboxFilter();
-  const withdrawal = useWithdrawProfiledPostMutation();
-  const restoration = useRestoreProfiledPostMutation();
+  const withdrawal = useWithdrawPosteProfileMutation();
+  const restoration = useRestorePosteProfileMutation();
   const [typed, setTyped] = useState('');
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [isPicking, setIsPicking] = useState(false);
@@ -95,18 +95,18 @@ export function ProfiledPostCombobox(
     if (
       isPicking &&
       props.precision &&
-      // the suggestions may name the post otherwise or no longer offer it
+      // the suggestions may name the poste otherwise or no longer offer it
       (keyOf(typed) === keyOf(props.precision) ||
         // the document prints the precision
         (!typed.trim() && props.required))
     )
       // a change of case alone is kept
-      return { precision: typed.trim() || props.precision, profiledPostId: props.profiledPostId };
+      return { posteProfileId: props.posteProfileId, precision: typed.trim() || props.precision };
     if (typed.trim())
       return exact
-        ? { precision: exact.precision, profiledPostId: exact.id }
-        : { precision: typed.trim(), profiledPostId: null };
-    return isPicking ? { precision: null, profiledPostId: null } : null;
+        ? { posteProfileId: exact.id, precision: exact.precision }
+        : { posteProfileId: null, precision: typed.trim() };
+    return isPicking ? { posteProfileId: null, precision: null } : null;
   };
   const commitTyped = (focus: 'pick' | null) => {
     const line = typedLine();
@@ -127,34 +127,34 @@ export function ProfiledPostCombobox(
       }`,
       status: 'FAILED',
     });
-  const restore = (post: KnownPost) =>
-    restoration.mutate(post.id, {
+  const restore = (poste: KnownPoste) =>
+    restoration.mutate(poste.id, {
       onError: (error) =>
         failed(error, formatMessage({ defaultMessage: "Le poste n'a pas été proposé à nouveau" })),
       onSuccess: () => {
-        setNotice({ post, status: 'RESTORED' });
+        setNotice({ poste, status: 'RESTORED' });
         // the button that held the focus leaves with the confirmation of the withdrawal
         container.current?.querySelector('input')?.focus();
       },
     });
-  const withdraw = (post: KnownPost) =>
-    withdrawal.mutate(post.id, {
+  const withdraw = (poste: KnownPoste) =>
+    withdrawal.mutate(poste.id, {
       onError: (error) =>
         failed(error, formatMessage({ defaultMessage: "Le poste n'a pas été retiré de la liste" })),
-      onSuccess: () => setNotice({ post, status: 'WITHDRAWN' }),
+      onSuccess: () => setNotice({ poste, status: 'WITHDRAWN' }),
     });
 
   // a correction counts as it is typed so that saving the appel keeps it
   const correct = (corrected: string, original: string) => {
     setCorrection({ corrected, original });
-    props.onChange({ precision: corrected.trim() || original, profiledPostId: props.profiledPostId });
+    props.onChange({ posteProfileId: props.posteProfileId, precision: corrected.trim() || original });
   };
   const closeCorrection = () => {
     setCorrection(null);
     focusNext.current = 'correct';
   };
   const cancelCorrection = (original: string) => {
-    props.onChange({ precision: original, profiledPostId: props.profiledPostId });
+    props.onChange({ posteProfileId: props.posteProfileId, precision: original });
     closeCorrection();
   };
   const validateCorrection = () => {
@@ -231,7 +231,7 @@ export function ProfiledPostCombobox(
               title: props.titleInSentence,
             }}
           />
-          {props.profiledPostId && (
+          {props.posteProfileId && (
             <button
               aria-label={formatMessage(
                 { defaultMessage: 'Corriger l\'intitulé "{precision}"' },
@@ -286,11 +286,11 @@ export function ProfiledPostCombobox(
         onInputValueChange={(value, details) => {
           // base-ui fills the field with the text of the item chosen and empties it once the list closes
           if (details.reason === 'item-press' || details.reason === 'input-clear') return;
-          // and on Escape which cancels the choice of another post
+          // and on Escape which cancels the choice of another poste
           if (details.reason === 'escape-key' && isPicking) {
             // the modal around would close on the same key
             details.event.preventDefault();
-            return choose({ precision: props.precision, profiledPostId: props.profiledPostId }, 'pick');
+            return choose({ posteProfileId: props.posteProfileId, precision: props.precision }, 'pick');
           }
           setTyped(value);
         }}
@@ -300,7 +300,7 @@ export function ProfiledPostCombobox(
           const { action, entry } = value as Choice;
           if (entry.id === TYPED_PRECISION) return commitTyped('pick');
           if (action === 'WITHDRAW') return withdraw(entry);
-          choose({ precision: entry.precision, profiledPostId: entry.id }, 'pick');
+          choose({ posteProfileId: entry.id, precision: entry.precision }, 'pick');
         }}
         value={null}
       >
@@ -369,12 +369,12 @@ export function ProfiledPostCombobox(
           <p className="fr-valid-text fr-mt-2v">
             <FormattedMessage
               defaultMessage={'"{precision}" n\'est plus proposé aux prochains appels'}
-              values={{ precision: notice.post.precision }}
+              values={{ precision: notice.poste.precision }}
             />
             <button
               className="fr-link fr-link--sm fr-ml-2w"
               disabled={restoration.isPending}
-              onClick={() => restore(notice.post)}
+              onClick={() => restore(notice.poste)}
               type="button"
             >
               <FormattedMessage defaultMessage="Annuler" />
@@ -385,7 +385,7 @@ export function ProfiledPostCombobox(
           <p className="fr-valid-text fr-mt-2v">
             <FormattedMessage
               defaultMessage='"{precision}" est de nouveau proposé aux prochains appels'
-              values={{ precision: notice.post.precision }}
+              values={{ precision: notice.poste.precision }}
             />
           </p>
         )}

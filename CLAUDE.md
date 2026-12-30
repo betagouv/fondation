@@ -59,6 +59,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Ordre du jour
 - Position administrative
 - Poste
+- Poste profilé
 - Procès-verbal
 - Proposition
 - Rapport

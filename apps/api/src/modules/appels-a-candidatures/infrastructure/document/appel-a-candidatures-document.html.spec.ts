@@ -1,8 +1,8 @@
 import { load } from 'cheerio';
 
 import { DateOnly } from '../../../../utils/date-only';
-import type { CourDeCassationPosition } from '../../../shared/cour-de-cassation-position.enum';
-import type { TargetPosition } from '../../domain/target-position';
+import type { CourDeCassationFonction } from '../../../shared/cour-de-cassation-fonction.enum';
+import type { TargetPoste } from '../../domain/target-poste';
 
 import { appelACandidaturesDocumentHtml } from './appel-a-candidatures-document.html';
 
@@ -31,7 +31,7 @@ const GENERAL = {
   },
   targetJuridictions: [],
   targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
-  targetPositions: [],
+  targetPostes: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
   type: 'GENERAL',
 } as const;
@@ -64,7 +64,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       ]);
     });
 
-    it('names the positions of the appel in its object', () => {
+    it('names the fonctions of the appel in its object', () => {
       expect(blocks.eq(2).find('strong').last().text()).toBe(
         "premier président de cour d'appel et président de tribunal judiciaire",
       );
@@ -226,7 +226,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       expect(textOf({ targetJuridictions: [TARBES] }).slice(0, 2)).toEqual(general);
     });
 
-    it('speaks of one post in one juridiction', () => {
+    it('speaks of one poste in one juridiction', () => {
       expect(textOf({ targetJuridictions: [TARBES] }).slice(2)).toEqual([
         'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - président du tribunal judiciaire de Tarbes',
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de président du tribunal judiciaire de Tarbes, poste susceptible de devenir vacant.",
@@ -236,13 +236,13 @@ describe('appelACandidaturesDocumentHtml', () => {
       ]);
     });
 
-    it('speaks of one post in several juridictions', () => {
+    it('speaks of one poste in several juridictions', () => {
       expect(textOf({ targetJuridictions: [LIMOGES, TARBES] })[3]).toBe(
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir des propositions de nomination à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, postes susceptibles de devenir vacants.",
       );
     });
 
-    it('speaks of several posts with the juridictions of each', () => {
+    it('speaks of several postes with the juridictions of each', () => {
       const text = textOf({ targetJuridictions: [GRENOBLE, LIMOGES, TARBES] });
 
       expect(text[2]).toBe(
@@ -296,27 +296,27 @@ describe('appelACandidaturesDocumentHtml', () => {
   });
 
   describe('of an appel of the Cour de cassation', () => {
-    const post = (
-      position: CourDeCassationPosition,
-      props: Partial<Omit<TargetPosition, 'id' | 'position'>> = {},
+    const poste = (
+      fonction: CourDeCassationFonction,
+      props: Partial<Omit<TargetPoste, 'fonction' | 'id'>> = {},
     ) => ({
       adaptsGuidelines: false,
       chamber: null,
-      position,
+      fonction,
+      posteProfileId: null,
       precision: null,
       profiled: false,
-      profiledPostId: null,
       ...props,
     });
-    const textOf = (targetPositions: ReturnType<typeof post>[]) => {
-      const $ = load(appelACandidaturesDocumentHtml({ ...GENERAL, targetPositions, type: 'CCASS' }));
+    const textOf = (targetPostes: ReturnType<typeof poste>[]) => {
+      const $ = load(appelACandidaturesDocumentHtml({ ...GENERAL, targetPostes, type: 'CCASS' }));
       return $('.content > p')
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
         .get();
     };
 
-    it('speaks of one post that may become vacant', () => {
-      expect(textOf([post('COUNSELLOR')]).slice(2)).toEqual([
+    it('speaks of one poste that may become vacant', () => {
+      expect(textOf([poste('COUNSELLOR')]).slice(2)).toEqual([
         'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - conseiller à la Cour de cassation',
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de conseiller à la Cour de cassation, poste susceptible de devenir vacant.",
         'Il appartient aux personnes souhaitant se porter candidates à cette fonction de le faire avant le :',
@@ -324,8 +324,8 @@ describe('appelACandidaturesDocumentHtml', () => {
       ]);
     });
 
-    it('speaks of several posts with the grades of the auditors', () => {
-      const text = textOf([post('AUDITOR_SECOND_GRADE'), post('AUDITOR_FIRST_GRADE')]);
+    it('speaks of several postes with the grades of the auditors', () => {
+      const text = textOf([poste('AUDITOR_SECOND_GRADE'), poste('AUDITOR_FIRST_GRADE')]);
 
       expect(text[2]).toContain('pour les postes relevant');
       expect(text[3]).toContain(
@@ -336,8 +336,8 @@ describe('appelACandidaturesDocumentHtml', () => {
 
     it('names the chamber of each chamber president', () => {
       const text = textOf([
-        post('CHAMBER_PRESIDENT', { chamber: 'FIRST_CIVIL' }),
-        post('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+        poste('CHAMBER_PRESIDENT', { chamber: 'FIRST_CIVIL' }),
+        poste('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
       ]);
 
       expect(text[3]).toContain(
@@ -345,9 +345,9 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('details a profiled post without saying it may become vacant', () => {
+    it('details a profiled poste without saying it may become vacant', () => {
       const text = textOf([
-        post('REFERENDARY_COUNSELLOR', { precision: 'affecté au secrétariat général', profiled: true }),
+        poste('REFERENDARY_COUNSELLOR', { precision: 'affecté au secrétariat général', profiled: true }),
       ]);
 
       expect(text[2]).toMatch(
@@ -358,10 +358,10 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('says no post may become vacant once one of them is profiled', () => {
+    it('says no poste may become vacant once one of them is profiled', () => {
       const text = textOf([
-        post('COUNSELLOR'),
-        post('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        poste('COUNSELLOR'),
+        poste('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
       ]);
 
       expect(text[3]).toMatch(
@@ -371,9 +371,9 @@ describe('appelACandidaturesDocumentHtml', () => {
 
     it('adapts the guidelines for both grades of auditor as two movements', () => {
       const text = textOf([
-        post('COUNSELLOR'),
-        post('AUDITOR_SECOND_GRADE', { adaptsGuidelines: true }),
-        post('AUDITOR_FIRST_GRADE', { adaptsGuidelines: true }),
+        poste('COUNSELLOR'),
+        poste('AUDITOR_SECOND_GRADE', { adaptsGuidelines: true }),
+        poste('AUDITOR_FIRST_GRADE', { adaptsGuidelines: true }),
       ]);
 
       expect(text[4]).toBe(
@@ -381,10 +381,10 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('adapts the guidelines for a single post with its precision', () => {
+    it('adapts the guidelines for a single poste with its precision', () => {
       const text = textOf([
-        post('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
-        post('REFERENDARY_COUNSELLOR'),
+        poste('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+        poste('REFERENDARY_COUNSELLOR'),
       ]);
 
       expect(text[4]).toMatch(
@@ -392,8 +392,8 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('leaves the guidelines alone without a post to adapt them for', () => {
-      expect(textOf([post('COUNSELLOR')]).join()).not.toContain('lignes directrices');
+    it('leaves the guidelines alone without a poste to adapt them for', () => {
+      expect(textOf([poste('COUNSELLOR')]).join()).not.toContain('lignes directrices');
     });
   });
 

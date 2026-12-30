@@ -3,12 +3,12 @@ import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/comm
 
 import type { DateOnly } from '../../utils/date-only';
 import { AppelsACandidaturesService } from '../appels-a-candidatures/appels-a-candidatures.service';
-import type { CourDeCassationVivierPost } from '../appels-a-candidatures/domain/vivier';
-import type { VivierPost, VivierQuery } from '../appels-a-candidatures/infrastructure/finders/vivier.finder';
+import type { CourDeCassationVivierPoste } from '../appels-a-candidatures/domain/vivier';
+import type { VivierPoste, VivierQuery } from '../appels-a-candidatures/infrastructure/finders/vivier.finder';
 import type { ListedVivierDto } from '../appels-a-candidatures/infrastructure/queries/list-vivier.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
-import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../shared/cour-de-cassation-fonction.enum';
 
 import type { AlertDeadline, PosteAlert } from './domain/poste-alert';
 import type { PosteStatus } from './domain/poste-status';
@@ -54,7 +54,7 @@ type StatusAndAlertFilters = {
   statuses: readonly PosteStatus[];
 };
 
-type CourDeCassationPost = CourDeCassationVivierPost & { profiledPostId: string | null };
+type CourDeCassationPoste = CourDeCassationVivierPoste & { posteProfileId: string | null };
 
 @Injectable()
 export class VeilleDesPostesService {
@@ -104,30 +104,30 @@ export class VeilleDesPostesService {
   ): Promise<ListedVivierDto> {
     return this.appelsACandidatures.internalListVivier({
       ...query,
-      post: { juridictionId: query.juridictionId },
+      poste: { juridictionId: query.juridictionId },
     });
   }
 
   listVivierOfJuridictionAsExcel(query: VivierQuery & { juridictionId: string }): Promise<StreamableFile> {
     return this.appelsACandidatures.internalListVivierAsExcel({
       ...query,
-      post: { juridictionId: query.juridictionId },
+      poste: { juridictionId: query.juridictionId },
     });
   }
 
   listVivierOfCourDeCassation(
-    query: VivierQuery & CourDeCassationPost & { pagination: Pagination },
+    query: VivierQuery & CourDeCassationPoste & { pagination: Pagination },
   ): Promise<ListedVivierDto> {
     return this.appelsACandidatures.internalListVivier({
       ...query,
-      post: courDeCassationVivierPostOf(query),
+      poste: courDeCassationVivierPosteOf(query),
     });
   }
 
-  listVivierOfCourDeCassationAsExcel(query: VivierQuery & CourDeCassationPost): Promise<StreamableFile> {
+  listVivierOfCourDeCassationAsExcel(query: VivierQuery & CourDeCassationPoste): Promise<StreamableFile> {
     return this.appelsACandidatures.internalListVivierAsExcel({
       ...query,
-      post: courDeCassationVivierPostOf(query),
+      poste: courDeCassationVivierPosteOf(query),
     });
   }
 
@@ -142,7 +142,7 @@ export class VeilleDesPostesService {
 
   listCourDeCassationHolders(
     query: StatusAndAlertFilters & {
-      positions: readonly CourDeCassationPosition[];
+      fonctions: readonly CourDeCassationFonction[];
       reader: VeilleReader;
       sorting: Sortable<ListCourDeCassationHoldersDto>;
     },
@@ -215,8 +215,12 @@ export class VeilleDesPostesService {
   }
 }
 
-function courDeCassationVivierPostOf({ chamber, position, profiledPostId }: CourDeCassationPost): VivierPost {
-  // a profiled post has no chamber: the address of the vivier names one or the other
-  if (profiledPostId && chamber) throw new NotFoundException();
-  return profiledPostId ? { position, profiledPostId } : { chamber, position };
+function courDeCassationVivierPosteOf({
+  chamber,
+  fonction,
+  posteProfileId,
+}: CourDeCassationPoste): VivierPoste {
+  // a profiled poste has no chamber: the address of the vivier names one or the other
+  if (posteProfileId && chamber) throw new NotFoundException();
+  return posteProfileId ? { fonction, posteProfileId } : { chamber, fonction };
 }

@@ -10,13 +10,13 @@ import { Clock } from '../framework/clock';
 import { FILE_MIME_TYPES, Files, Objects } from '../framework/files';
 import { Pagination } from '../framework/pagination';
 import type { Sortable } from '../framework/sorting';
-import type { CourDeCassationPosition } from '../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../shared/cour-de-cassation-fonction.enum';
 
 import {
   AppelACandidatures,
   type AppelACandidaturesStatus,
   type AppelACandidaturesType,
-  type PositionPrecision,
+  type PostePrecision,
   type TargetJuridictionType,
 } from './domain/appel-a-candidatures';
 import type { AppelACandidaturesAttachmentType } from './domain/appel-a-candidatures-attachments';
@@ -27,7 +27,7 @@ import type { AppelACandidaturesSortableColumn } from './domain/appel-a-candidat
 import type { SentCandidature } from './domain/candidature';
 import { CANDIDATURE_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/candidature-attachment';
 import type { CandidatureState } from './domain/listed-candidature';
-import type { RequestedTargetPosition } from './domain/target-position';
+import type { RequestedTargetPoste } from './domain/target-poste';
 import type { CourDeCassationVivier } from './domain/vivier';
 import { AppelACandidaturesAttachmentsRepository } from './infrastructure/appel-a-candidatures-attachments.repository';
 import { AppelACandidaturesDocumentRepository } from './infrastructure/appel-a-candidatures-document.repository';
@@ -41,8 +41,8 @@ import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-can
 import { JuridictionCandidaturesFinder } from './infrastructure/finders/juridiction-candidatures.finder';
 import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedAppelsFinder } from './infrastructure/finders/logged-appels.finder';
-import type { VivierPost, VivierQuery } from './infrastructure/finders/vivier.finder';
-import { ProfiledPosts } from './infrastructure/profiled-posts';
+import type { VivierPoste, VivierQuery } from './infrastructure/finders/vivier.finder';
+import { PostesProfiles } from './infrastructure/postes-profiles';
 import {
   FindAppelACandidaturesDocumentQuery,
   FoundAppelACandidaturesDocumentDto,
@@ -63,9 +63,9 @@ import {
   ListedAppelACandidaturesAttachmentsDto,
 } from './infrastructure/queries/list-appel-a-candidatures-attachments.query';
 import {
-  ListAppelACandidaturesPostsQuery,
-  ListedAppelACandidaturesPostsDto,
-} from './infrastructure/queries/list-appel-a-candidatures-posts.query';
+  ListAppelACandidaturesPostesQuery,
+  ListedAppelACandidaturesPostesDto,
+} from './infrastructure/queries/list-appel-a-candidatures-postes.query';
 import {
   ListAppelsACandidaturesQuery,
   ListedAppelsACandidaturesDto,
@@ -109,7 +109,7 @@ export class AppelsACandidaturesService {
     private readonly listCandidaturesAsExcelQuery: ListCandidaturesAsExcelQuery,
     private readonly listCandidaturesQuery: ListCandidaturesQuery,
     private readonly listAppelACandidaturesAttachmentsQuery: ListAppelACandidaturesAttachmentsQuery,
-    private readonly listAppelACandidaturesPostsQuery: ListAppelACandidaturesPostsQuery,
+    private readonly listAppelACandidaturesPostesQuery: ListAppelACandidaturesPostesQuery,
     private readonly listAppelsACandidaturesQuery: ListAppelsACandidaturesQuery,
     private readonly listPublishedAppelsACandidaturesQuery: ListPublishedAppelsACandidaturesQuery,
     private readonly listVivierAsExcelQuery: ListVivierAsExcelQuery,
@@ -118,7 +118,7 @@ export class AppelsACandidaturesService {
     private readonly knownJuridictions: KnownJuridictionFinder,
     private readonly objects: Objects,
     private readonly openAppelACandidaturesAttachmentQuery: OpenAppelACandidaturesAttachmentQuery,
-    private readonly profiledPosts: ProfiledPosts,
+    private readonly postesProfiles: PostesProfiles,
     private readonly validateAppelACandidaturesDocumentUseCase: ValidateAppelACandidaturesDocumentUseCase,
   ) {}
 
@@ -137,22 +137,22 @@ export class AppelsACandidaturesService {
     return this.juridictionCandidatures.countsByJuridiction(query);
   }
 
-  /** @internal the viviers the veille des postes counts for each position of the Cour de cassation */
+  /** @internal the viviers the veille des postes counts for each fonction of the Cour de cassation */
   internalCourDeCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
+  }): Promise<Map<CourDeCassationFonction, CourDeCassationVivier[]>> {
     return this.juridictionCandidatures.courDeCassationViviers(query);
   }
 
-  /** @internal the vivier the veille des postes shows for the head of a juridiction or a position of the Cour de cassation */
+  /** @internal the vivier the veille des postes shows for the head of a juridiction or a fonction of the Cour de cassation */
   internalListVivier(
-    query: VivierQuery & { pagination: Pagination; post: VivierPost },
+    query: VivierQuery & { pagination: Pagination; poste: VivierPoste },
   ): Promise<ListedVivierDto> {
     return this.listVivierQuery.handle(query);
   }
 
   /** @internal the same vivier as a file (whole or under the filters of its table) */
-  internalListVivierAsExcel(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
+  internalListVivierAsExcel(query: VivierQuery & { poste: VivierPoste }): Promise<StreamableFile> {
     return this.listVivierAsExcelQuery.handle(query);
   }
 
@@ -165,14 +165,14 @@ export class AppelsACandidaturesService {
     publishedOn: DateOnly | null;
     targetJuridictions: readonly string[];
     targetJuridictionTypes: readonly TargetJuridictionType[];
-    targetPositions: readonly RequestedTargetPosition[];
+    targetPostes: readonly RequestedTargetPoste[];
     type: AppelACandidaturesType;
   }): Promise<CreatedAppelACandidaturesDto> {
     const appel = AppelACandidatures.create({
       ...command,
       createdOn: DateOnly.fromInstantInParis(this.clock.now()),
       knownJuridictions: await this.knownJuridictions.among(command.targetJuridictions),
-      knownProfiledPosts: await this.profiledPosts.offered(),
+      knownPostesProfiles: await this.postesProfiles.offered(),
     });
     await this.appels.persist(appel);
 
@@ -180,13 +180,13 @@ export class AppelsACandidaturesService {
   }
 
   @Transactional()
-  withdrawProfiledPost(command: { authorId: string; id: string }): Promise<void> {
-    return this.profiledPosts.withdraw(command);
+  withdrawPosteProfile(command: { authorId: string; id: string }): Promise<void> {
+    return this.postesProfiles.withdraw(command);
   }
 
   @Transactional()
-  restoreProfiledPost(command: { id: string }): Promise<void> {
-    return this.profiledPosts.restore(command);
+  restorePosteProfile(command: { id: string }): Promise<void> {
+    return this.postesProfiles.restore(command);
   }
 
   @Transactional()
@@ -316,7 +316,7 @@ export class AppelsACandidaturesService {
     appelId: string;
     date: DateOnly;
     deadline: DateOnly | null;
-    precisions: readonly PositionPrecision[];
+    precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
     signatory: AppelACandidaturesSignatory | null;
   }): Promise<void> {
@@ -325,7 +325,7 @@ export class AppelsACandidaturesService {
     document.generate({
       ...metadata,
       actor: await this.documents.actorOf(actor),
-      knownProfiledPosts: await this.profiledPosts.offered(),
+      knownPostesProfiles: await this.postesProfiles.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.documents.persist(document);
@@ -334,7 +334,7 @@ export class AppelsACandidaturesService {
   listCandidatures(query: {
     appelId: string;
     pagination: Pagination;
-    postId: string;
+    posteId: string;
     status: CandidatureState | undefined;
   }): Promise<ListedCandidaturesDto> {
     return this.listCandidaturesQuery.handle(query);
@@ -344,8 +344,8 @@ export class AppelsACandidaturesService {
     return this.listCandidaturesAsExcelQuery.handle(query);
   }
 
-  listAppelACandidaturesPosts(query: { appelId: string }): Promise<ListedAppelACandidaturesPostsDto> {
-    return this.listAppelACandidaturesPostsQuery.handle(query);
+  listAppelACandidaturesPostes(query: { appelId: string }): Promise<ListedAppelACandidaturesPostesDto> {
+    return this.listAppelACandidaturesPostesQuery.handle(query);
   }
 
   listAppelsACandidatures(query: {
@@ -443,7 +443,7 @@ export class AppelsACandidaturesService {
     publishedOn: DateOnly | null;
     targetJuridictions: readonly string[];
     targetJuridictionTypes: readonly TargetJuridictionType[];
-    targetPositions: readonly RequestedTargetPosition[];
+    targetPostes: readonly RequestedTargetPoste[];
     type: AppelACandidaturesType;
   }): Promise<void> {
     const { id, ...update } = command;
@@ -451,7 +451,7 @@ export class AppelsACandidaturesService {
     appel.update({
       ...update,
       knownJuridictions: await this.knownJuridictions.among(command.targetJuridictions),
-      knownProfiledPosts: await this.profiledPosts.offered(),
+      knownPostesProfiles: await this.postesProfiles.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.appels.persist(appel);
@@ -463,7 +463,7 @@ export class AppelsACandidaturesService {
     appelId: string;
     date: DateOnly;
     deadline: DateOnly | null;
-    precisions: readonly PositionPrecision[];
+    precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
     signatory: AppelACandidaturesSignatory | null;
   }): Promise<void> {
@@ -472,7 +472,7 @@ export class AppelsACandidaturesService {
     document.update({
       ...update,
       actor: await this.documents.actorOf(actor),
-      knownProfiledPosts: await this.profiledPosts.offered(),
+      knownPostesProfiles: await this.postesProfiles.offered(),
       today: DateOnly.fromInstantInParis(this.clock.now()),
     });
     await this.documents.persist(document);

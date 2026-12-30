@@ -14,7 +14,7 @@ import {
 import {
   APPEL_A_CANDIDATURES_TYPES,
   appelACandidaturesTypeOptionOf,
-  POSITION_PRECISION_MAX_LENGTH,
+  POSTE_PRECISION_MAX_LENGTH,
   sortedJuridictions,
   TARGET_JURIDICTION_TYPES,
   TARGET_PICKS,
@@ -22,23 +22,23 @@ import {
   targetJuridictionTypeInSentenceOf,
   targetJuridictionTypeOptionOf,
 } from '../../domain/appel-a-candidatures';
-import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-posts';
-import { targetPostOptions } from '../../domain/target-position';
+import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-postes';
+import { targetPosteOptions } from '../../domain/target-poste';
 import {
   appelACandidaturesTypeSchema,
   courDeCassationChamberSchema,
+  targetFonctionSchema,
   targetJuridictionSchema,
   targetJuridictionTypeSchema,
-  targetPositionSchema,
 } from '../appel-a-candidatures.dto';
-import { ProfiledPosts } from '../profiled-posts';
+import { PostesProfiles } from '../postes-profiles';
 
 @Injectable()
 export class FindAppelACandidaturesFormQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly profiledPosts: ProfiledPosts,
+    private readonly postesProfiles: PostesProfiles,
   ) {}
 
   async handle(): Promise<FoundAppelACandidaturesFormDto> {
@@ -52,7 +52,7 @@ export class FindAppelACandidaturesFormQuery {
       } satisfies Prisma.JuridictionSelect,
       where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
     });
-    const profiledPosts = await this.profiledPosts.suggested();
+    const postesProfiles = await this.postesProfiles.suggested();
     const now = this.clock.now();
     const targetable = sortedJuridictions(
       juridictions.filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now)),
@@ -62,17 +62,17 @@ export class FindAppelACandidaturesFormQuery {
       commentMaxLength: COMMENT_MAX_LENGTH,
       dateRange: TYPED_DATE_RANGE,
       generalAppelHeads: TARGET_JURIDICTION_TYPES.map(generalAppelHeadOf),
-      positionPrecisionMaxLength: POSITION_PRECISION_MAX_LENGTH,
+      postePrecisionMaxLength: POSTE_PRECISION_MAX_LENGTH,
       targetJuridictionTypes: TARGET_JURIDICTION_TYPES.map((type) => ({
         juridictions: targetable.filter((juridiction) => juridiction.type === type),
         type: targetJuridictionTypeOptionOf(type),
         typeInSentence: targetJuridictionTypeInSentenceOf(type),
       })),
-      targetPositions: targetPostOptions().map((option) => ({
+      targetPostes: targetPosteOptions().map((option) => ({
         ...option,
-        profiledPosts: option.profiled
-          ? profiledPosts
-              .filter(({ position }) => position === option.position.id)
+        postesProfiles: option.profiled
+          ? postesProfiles
+              .filter(({ fonction }) => fonction === option.fonction.id)
               .map(({ id, lastAppelPublishedOn, precision }) => ({
                 id,
                 lastAppel: lastAppelPublishedOn && { publishedOn: lastAppelPublishedOn.toJson() },
@@ -91,7 +91,7 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
     /** the heads a general appel may target, one per type of juridiction: both checked on a new appel */
     generalAppelHeads: z.array(targetJuridictionTypeSchema),
-    positionPrecisionMaxLength: z.number().int(),
+    postePrecisionMaxLength: z.number().int(),
     /** the juridictions a specific appel may target grouped by type */
     targetJuridictionTypes: z.array(
       z.object({
@@ -100,24 +100,24 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
         typeInSentence: z.string(),
       }),
     ),
-    /** the posts of the Cour de cassation an appel may target in the order of the hierarchy */
-    targetPositions: z.array(
+    /** the postes of the Cour de cassation an appel may target in the order of the hierarchy */
+    targetPostes: z.array(
       z.object({
         chamber: courDeCassationChamberSchema.nullable(),
+        fonction: targetFonctionSchema,
         /** "Président de la chambre sociale", "Conseiller (profilé)" */
         label: z.string(),
-        position: targetPositionSchema,
-        profiled: z.boolean(),
-        /** the profiled posts an appel or a candidature still names from the appel published last and without those withdrawn */
-        profiledPosts: z.array(
+        /** the profiled postes an appel or a candidature still names from the appel published last and without those withdrawn */
+        postesProfiles: z.array(
           z.object({
             id: z.uuid(),
-            /** null while no published appel names the post */
+            /** null while no published appel names the poste */
             lastAppel: z.object({ publishedOn: dateOnlyJsonSchema }).nullable(),
             precision: z.string(),
           }),
         ),
-        /** an appel may target the post several times with a precision each: only a profiled post */
+        profiled: z.boolean(),
+        /** an appel may target the poste several times with a precision each: only a profiled poste */
         repeatable: z.boolean(),
         /** "conseiller" in "L'appel vise un conseiller chargé de mission" */
         titleInSentence: z.string(),

@@ -12,10 +12,10 @@ import { CANDIDATURE_APPEL_SELECT, candidatureAppelOf, candidatureAppelSchema } 
 import { candidatureMagistratGradeAndPosteSchema } from '../candidature-magistrat';
 import { candidatureMagistratStatusSchema, candidatureStateSchema } from '../candidature-status.dto';
 import {
-  CANDIDATURE_TARGET_POSITION_SELECT,
-  candidatureTargetPositionOf,
-  candidatureTargetPositionSchema,
-} from '../candidature-target-position';
+  CANDIDATURE_TARGET_POSTE_SELECT,
+  candidatureTargetPosteOf,
+  candidatureTargetPosteSchema,
+} from '../candidature-target-poste';
 import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
 
 @Injectable()
@@ -58,7 +58,7 @@ export class FindCandidatureQuery {
         spouseWorkplace: true,
         status: true,
         submittedAt: true,
-        ...CANDIDATURE_TARGET_POSITION_SELECT,
+        ...CANDIDATURE_TARGET_POSTE_SELECT,
       } satisfies Prisma.CandidatureSelect,
       // a candidature of another appel is not found, as if the address were typed by hand
       where: { appelId: query.appelId, id: query.candidatureId },
@@ -104,7 +104,7 @@ export class FindCandidatureQuery {
       attachment: candidature.attachmentName === null ? null : { name: candidature.attachmentName },
       comment: candidature.comment,
       appel: candidatureAppelOf(candidature.appel),
-      targetPosition: candidatureTargetPositionOf(candidature),
+      targetPoste: candidatureTargetPosteOf(candidature),
     };
   }
 }
@@ -138,9 +138,9 @@ export class FoundCandidatureDto extends createZodDto(
     /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
     comment: z.string().nullable(),
-    /** the vivier of a post shows it: its candidatures come from several appels */
+    /** the vivier of a poste shows it: its candidatures come from several appels */
     appel: candidatureAppelSchema,
-    /** the vivier of a position of the Cour de cassation shows it: its candidatures target several posts */
-    targetPosition: candidatureTargetPositionSchema,
+    /** the vivier of a fonction of the Cour de cassation shows it: its candidatures target several postes */
+    targetPoste: candidatureTargetPosteSchema,
   }),
 ) {}

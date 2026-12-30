@@ -82,21 +82,21 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
   });
 
-  it('counts the posts of the same name an update added', () => {
+  it('counts the postes of the same name an update added', () => {
     expect(
       sentenceOf({
         added: ['Conseiller (profilé)', 'Auditeur 1er grade (profilé)', 'Conseiller (profilé)'],
-        field: 'TARGET_POSITIONS',
-        kind: 'POSITION',
+        field: 'TARGET_POSTES',
+        kind: 'POSTE',
       }),
     ).toBe("ajouté 2 postes de conseiller (profilé) et l'auditeur 1er grade (profilé) aux postes cibles");
   });
 
-  it('names the positions an update profiled and the ones it no longer profiles', () => {
+  it('names the fonctions an update profiled and the ones it no longer profiles', () => {
     expect(
       sentenceOf({
         added: ['Conseiller référendaire'],
-        field: 'PROFILED_POSITIONS',
+        field: 'POSTES_PROFILES',
         removed: ['Conseiller'],
       }),
     ).toBe(
@@ -104,19 +104,19 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     );
   });
 
-  it('names the position of each precision with its own verb', () => {
+  it('names the fonction of each precision with its own verb', () => {
     expect(
       sentenceOf({
         added: ['Conseiller'],
         changed: ['Auditeur 1er grade', 'Conseiller référendaire'],
-        field: 'POSITION_PRECISION',
+        field: 'POSTE_PRECISION',
       }),
     ).toBe(
       "ajouté la précision du conseiller | modifié la précision de l'auditeur 1er grade et du conseiller référendaire",
     );
   });
 
-  it('counts the profiled posts of a position whose precisions changed together', () => {
+  it('counts the profiled postes of a fonction whose precisions changed together', () => {
     expect(
       sentenceOf({
         changed: [
@@ -126,7 +126,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
           'Auditeur 1er grade',
           'Conseiller référendaire',
         ],
-        field: 'POSITION_PRECISION',
+        field: 'POSTE_PRECISION',
       }),
     ).toBe(
       "modifié la précision de 2 postes de conseiller, de 2 postes d'auditeur 1er grade et du conseiller référendaire",
@@ -135,18 +135,15 @@ describe('appelACandidaturesHistoryChangesOf', () => {
 
   it('shares the verb of a precision with the other fields', () => {
     expect(
-      sentenceOf(
-        { change: 'ADDED', field: 'COMMENT' },
-        { added: ['Conseiller'], field: 'POSITION_PRECISION' },
-      ),
+      sentenceOf({ change: 'ADDED', field: 'COMMENT' }, { added: ['Conseiller'], field: 'POSTE_PRECISION' }),
     ).toBe('ajouté un commentaire et la précision du conseiller');
   });
 
-  it('names the post whose profiled post changed beside its precision', () => {
+  it('names the poste whose profiled poste changed beside its precision', () => {
     expect(
       sentenceOf(
-        { changed: ['Conseiller'], field: 'POSITION_PRECISION' },
-        { changed: ['Conseiller'], field: 'PROFILED_POST' },
+        { changed: ['Conseiller'], field: 'POSTE_PRECISION' },
+        { changed: ['Conseiller'], field: 'POSTE_PROFILE' },
       ),
     ).toBe('modifié la précision du conseiller et le poste profilé du conseiller');
   });
@@ -194,15 +191,15 @@ describe('appelACandidaturesHistoryChangesOf', () => {
 
   it.each([
     ['JURIDICTION', "ajouté 4 juridictions pour l'adaptation aux lignes directrices de gestion"],
-    ['POSITION', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
+    ['POSTE', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
   ] as const)('counts the adapted items of a gesture beyond three as %s', (kind, sentence) => {
     expect(
       sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ['A', 'B', 'C', 'D'], kind }),
     ).toBe(sentence);
   });
 
-  it('elides the article of a position', () => {
-    expect(sentenceOf({ change: 'REMOVED', field: 'TARGET_POSITIONS', removed: ['Auditeur 2e grade'] })).toBe(
+  it('elides the article of a fonction', () => {
+    expect(sentenceOf({ change: 'REMOVED', field: 'TARGET_POSTES', removed: ['Auditeur 2e grade'] })).toBe(
       "retiré l'auditeur 2e grade des postes cibles",
     );
   });

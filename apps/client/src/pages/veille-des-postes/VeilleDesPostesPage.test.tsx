@@ -60,7 +60,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
     } satisfies ListedCourDAppelFirstPresidentsDto,
   } as never);
   vi.spyOn($api.veilleDesPostes, 'listCourDeCassationHolders').mockResolvedValue({
-    data: { ...PAGE, items: [], positions: [] } satisfies ListedCourDeCassationHoldersDto,
+    data: { ...PAGE, fonctions: [], items: [] } satisfies ListedCourDeCassationHoldersDto,
   } as never);
   vi.spyOn($api.veilleDesPostes, 'listTribunalJudiciairePresidents').mockResolvedValue({
     data: {

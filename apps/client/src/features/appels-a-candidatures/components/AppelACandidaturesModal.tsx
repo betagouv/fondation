@@ -21,15 +21,15 @@ import {
 } from '@queries/appels-a-candidatures.queries';
 
 import { TargetJuridictionsPicker } from './TargetJuridictionsPicker';
-import { type DraftPost, sortedPosts, TargetPositionsPicker } from './TargetPositionsPicker';
+import { type DraftPoste, sortedPostes, TargetPostesPicker } from './TargetPostesPicker';
 
 type JuridictionGroup = FoundAppelACandidaturesFormDto['targetJuridictionTypes'][number];
 type SavedJuridictions = AppelACandidatures['targetJuridictions'];
 type JuridictionType = JuridictionGroup['type']['id'];
 /** the types of juridictions checked for a specific appel stay in the draft only: the API reads them from the juridictions */
-type Draft = Omit<Partial<CreateAppelACandidaturesDto>, 'targetPositions'> & {
+type Draft = Omit<Partial<CreateAppelACandidaturesDto>, 'targetPostes'> & {
   checkedJuridictionTypes?: JuridictionType[];
-  targetPositions?: DraftPost[];
+  targetPostes?: DraftPoste[];
 };
 type DateField = 'deadline' | 'publishedOn';
 
@@ -80,14 +80,12 @@ function completeOf(
 
   const pick = form.types.find((option) => option.type.id === type)?.targetPick;
   // in the order of the form whatever the order of the clicks
-  const targetPositions =
-    pick === 'POSITIONS'
-      ? sortedPosts(draft.targetPositions ?? [], form.targetPositions).map(
-          ({ key: _, label: __, ...post }) => ({
-            ...post,
-            precision: post.precision?.trim() || null,
-          }),
-        )
+  const targetPostes =
+    pick === 'POSTES'
+      ? sortedPostes(draft.targetPostes ?? [], form.targetPostes).map(({ key: _, label: __, ...poste }) => ({
+          ...poste,
+          precision: poste.precision?.trim() || null,
+        }))
       : [];
   const groups = juridictionGroupsOf(form, savedJuridictions);
   const checked = pick === 'JURIDICTIONS' ? checkedTypesOf(draft, groups) : [];
@@ -102,7 +100,7 @@ function completeOf(
     pick === 'JURIDICTIONS' ? (draft.targetJuridictions ?? []).filter(isOfCheckedType).toSorted() : [];
   const targetJuridictionTypes = pick === 'JURIDICTION_TYPES' ? generalAppelTypesOf(draft, form) : [];
   if (pick === 'JURIDICTION_TYPES' && targetJuridictionTypes.length === 0) return null;
-  if (pick === 'POSITIONS' && targetPositions.length === 0) return null;
+  if (pick === 'POSTES' && targetPostes.length === 0) return null;
   if (pick === 'JURIDICTIONS' && targetJuridictions.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
   const guidelinesAdaptations = targetJuridictions.filter((id) => draft.guidelinesAdaptations?.includes(id));
@@ -114,7 +112,7 @@ function completeOf(
     publishedOn: draft.publishedOn || null,
     targetJuridictions,
     targetJuridictionTypes,
-    targetPositions,
+    targetPostes,
     type,
   };
 }
@@ -319,11 +317,11 @@ function AppelACandidaturesFields(props: {
           savedJuridictions={props.savedJuridictions}
         />
       )}
-      {type?.targetPick === 'POSITIONS' && (
-        <TargetPositionsPicker
+      {type?.targetPick === 'POSTES' && (
+        <TargetPostesPicker
           form={form}
-          onChange={(targetPositions) => onChange({ targetPositions })}
-          posts={draft.targetPositions ?? []}
+          onChange={(targetPostes) => onChange({ targetPostes })}
+          postes={draft.targetPostes ?? []}
           precisionRequired={props.metadataRequired}
         />
       )}
@@ -356,16 +354,16 @@ function draftOf(appel: AppelACandidatures): Draft {
     // an appel of another type has none: a general appel picked instead starts with both checked
     targetJuridictionTypes:
       appel.targetJuridictionTypes.length > 0 ? appel.targetJuridictionTypes.map(({ id }) => id) : undefined,
-    targetPositions: appel.targetPositions.map((post) => ({
-      adaptsGuidelines: post.adaptsGuidelines,
-      chamber: post.chamber?.id ?? null,
-      id: post.id,
-      key: post.id,
-      label: post.label,
-      position: post.position.id,
-      precision: post.precision,
-      profiled: post.profiled,
-      profiledPostId: post.profiledPostId,
+    targetPostes: appel.targetPostes.map((poste) => ({
+      adaptsGuidelines: poste.adaptsGuidelines,
+      chamber: poste.chamber?.id ?? null,
+      fonction: poste.fonction.id,
+      id: poste.id,
+      key: poste.id,
+      label: poste.label,
+      posteProfileId: poste.posteProfileId,
+      precision: poste.precision,
+      profiled: poste.profiled,
     })),
     type: appel.type.id,
   };

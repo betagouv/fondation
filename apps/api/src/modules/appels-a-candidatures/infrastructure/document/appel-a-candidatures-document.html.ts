@@ -21,14 +21,14 @@ import type {
 } from '../../domain/appel-a-candidatures';
 import type { AppelACandidaturesSignatory } from '../../domain/appel-a-candidatures-document';
 import {
-  courDeCassationPostsOf,
+  courDeCassationPostesOf,
   generalAppelHeadFonctionsOf,
   generalAppelHeadOfJuridictionTitlesOf,
-  postsInSentence,
-  targetPostsOf,
-} from '../../domain/appel-a-candidatures-posts';
+  postesInSentence,
+  targetPostesOf,
+} from '../../domain/appel-a-candidatures-postes';
 import { type Recipient, recipientLinesOf } from '../../domain/appel-a-candidatures-recipients';
-import type { TargetPosition } from '../../domain/target-position';
+import type { TargetPoste } from '../../domain/target-poste';
 
 type Holder = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
 
@@ -47,7 +47,7 @@ type Context = {
   signatory: Signatory;
   targetJuridictions: readonly Juridiction[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPositions: readonly Omit<TargetPosition, 'id'>[];
+  targetPostes: readonly Omit<TargetPoste, 'id'>[];
   title: string;
 };
 
@@ -171,7 +171,7 @@ function generalContent(ctx: Context): SafeHtml {
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège
       diffusera prochainement plusieurs circulaires de transparence relatives à des propositions de nomination
       aux fonctions
-      ${postsInSentence(generalAppelHeadOfJuridictionTitlesOf(ctx.targetJuridictionTypes).map(lowerFirst))},
+      ${postesInSentence(generalAppelHeadOfJuridictionTitlesOf(ctx.targetJuridictionTypes).map(lowerFirst))},
       postes vacants ou susceptibles de le devenir.
     </p>
     <p>
@@ -183,7 +183,7 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       <strong>
         Les magistrats candidats à des postes
-        ${postsInSentence(generalAppelHeadFonctionsOf(ctx.targetJuridictionTypes))} ne doivent pas limiter
+        ${postesInSentence(generalAppelHeadFonctionsOf(ctx.targetJuridictionTypes))} ne doivent pas limiter
         leurs candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour
         l'ensemble des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point
         de départ de propositions en chaîne.
@@ -202,18 +202,18 @@ function generalContent(ctx: Context): SafeHtml {
   `;
 }
 
-/** an adaptation of the guidelines names only the posts it concerns */
+/** an adaptation of the guidelines names only the postes it concerns */
 function guidelinesAdaptation(
-  posts: readonly string[],
-  several: { movements: boolean; posts: boolean },
+  postes: readonly string[],
+  several: { movements: boolean; postes: boolean },
   place = '',
 ): SafeHtml | null {
-  if (posts.length === 0) return null;
+  if (postes.length === 0) return null;
   return html`
     <p>
       <strong>
-        Au regard du nombre limité de candidatures ${several.posts ? 'aux fonctions' : 'à la fonction'}
-        ${postsInSentence(posts)}${place}, le Conseil se réserve la possibilité, pour l'examen
+        Au regard du nombre limité de candidatures ${several.postes ? 'aux fonctions' : 'à la fonction'}
+        ${postesInSentence(postes)}${place}, le Conseil se réserve la possibilité, pour l'examen
         ${several.movements ? 'de ces mouvements' : 'de ce mouvement'}, d'adapter ses lignes directrices de
         gestion, notamment celle tenant à la durée d'affectation dans le poste actuel.
       </strong>
@@ -221,28 +221,28 @@ function guidelinesAdaptation(
   `;
 }
 
-/** the wording follows the number of posts and of juridictions: one post may open in several juridictions */
+/** the wording follows the number of postes and of juridictions: one poste may open in several juridictions */
 function specificContent(ctx: Context): SafeHtml {
-  const posts = targetPostsOf(ctx.targetJuridictions);
-  const adaptedPosts = targetPostsOf(ctx.guidelinesAdaptations);
-  const severalPosts = posts.length > 1;
+  const postes = targetPostesOf(ctx.targetJuridictions);
+  const adaptedPostes = targetPostesOf(ctx.guidelinesAdaptations);
+  const severalPostes = postes.length > 1;
   const severalJuridictions = ctx.targetJuridictions.length > 1;
   return html`
     ${opening(ctx)}
     <p>
-      <strong>Objet&nbsp;:</strong> Appel à candidatures pour ${severalPosts ? 'les postes' : 'le poste'}
+      <strong>Objet&nbsp;:</strong> Appel à candidatures pour ${severalPostes ? 'les postes' : 'le poste'}
       relevant du pouvoir de proposition du Conseil supérieur de la magistrature -
-      <strong>${conjunctionList(posts)}</strong>
+      <strong>${conjunctionList(postes)}</strong>
     </p>
     <p>
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
       prochainement établir ${severalJuridictions ? 'des propositions' : 'une proposition'} de nomination
-      ${severalPosts ? 'aux fonctions' : 'à la fonction'} ${postsInSentence(posts)},
+      ${severalPostes ? 'aux fonctions' : 'à la fonction'} ${postesInSentence(postes)},
       ${severalJuridictions ? 'postes susceptibles de devenir vacants' : 'poste susceptible de devenir vacant'}.
     </p>
-    ${guidelinesAdaptation(adaptedPosts, {
+    ${guidelinesAdaptation(adaptedPostes, {
       movements: ctx.guidelinesAdaptations.length > 1,
-      posts: adaptedPosts.length > 1,
+      postes: adaptedPostes.length > 1,
     })}
     <p>
       Aucune inscription préalable au tableau d'avancement du troisième grade n'est exigée pour candidater.
@@ -250,20 +250,20 @@ function specificContent(ctx: Context): SafeHtml {
     <p>
       <strong>
         Il appartient aux personnes souhaitant se porter candidates
-        ${severalPosts ? 'à ces fonctions' : 'à cette fonction'} de le faire avant le&nbsp;:
+        ${severalPostes ? 'à ces fonctions' : 'à cette fonction'} de le faire avant le&nbsp;:
       </strong>
     </p>
     ${closing(ctx)}
   `;
 }
 
-/** the template of a profiled appel drops the vacancy for every post of the appel: profiled or not */
+/** the template of a profiled appel drops the vacancy for every poste of the appel: profiled or not */
 function courDeCassationContent(ctx: Context): SafeHtml {
-  const posts = courDeCassationPostsOf(ctx.targetPositions);
-  const several = ctx.targetPositions.length > 1;
-  const adaptedPositions = ctx.targetPositions.filter(({ adaptsGuidelines }) => adaptsGuidelines);
-  // both grades of auditor make one post but two movements
-  const adapted = adaptedPositions.length > 1;
+  const postes = courDeCassationPostesOf(ctx.targetPostes);
+  const several = ctx.targetPostes.length > 1;
+  const adaptedPostes = ctx.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines);
+  // both grades of auditor make one poste but two movements
+  const adapted = adaptedPostes.length > 1;
   const vacancy = several
     ? ', postes susceptibles de devenir vacants'
     : ', poste susceptible de devenir vacant';
@@ -272,17 +272,17 @@ function courDeCassationContent(ctx: Context): SafeHtml {
     <p>
       <strong>Objet&nbsp;:</strong> Appel à candidatures pour ${several ? 'les postes' : 'le poste'} relevant
       du pouvoir de proposition du Conseil supérieur de la magistrature -
-      <strong>${conjunctionList(posts)} à la Cour de cassation</strong>
+      <strong>${conjunctionList(postes)} à la Cour de cassation</strong>
     </p>
     <p>
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
       prochainement établir ${several ? 'des propositions' : 'une proposition'} de nomination
-      ${several ? 'aux fonctions' : 'à la fonction'} ${postsInSentence(posts)} à la Cour de
-      cassation${ctx.targetPositions.some(({ profiled }) => profiled) ? '' : vacancy}.
+      ${several ? 'aux fonctions' : 'à la fonction'} ${postesInSentence(postes)} à la Cour de
+      cassation${ctx.targetPostes.some(({ profiled }) => profiled) ? '' : vacancy}.
     </p>
     ${guidelinesAdaptation(
-      courDeCassationPostsOf(adaptedPositions),
-      { movements: adapted, posts: adapted },
+      courDeCassationPostesOf(adaptedPostes),
+      { movements: adapted, postes: adapted },
       ' à la Cour de cassation',
     )}
     <p>

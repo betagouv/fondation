@@ -1,12 +1,12 @@
-import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fonction.enum';
 
 import {
-  courDeCassationPostsOf,
+  courDeCassationPostesOf,
   headOfJuridictionTitlesOf,
-  postsInSentence,
-  targetPostsOf,
-} from './appel-a-candidatures-posts';
-import type { TargetPosition } from './target-position';
+  postesInSentence,
+  targetPostesOf,
+} from './appel-a-candidatures-postes';
+import type { TargetPoste } from './target-poste';
 
 const juridiction = (typeJur: string, libelle: string | null, ville_jur: string | null = null) => ({
   codejur: `${typeJur}  ${ville_jur ?? 'X'}`,
@@ -15,7 +15,7 @@ const juridiction = (typeJur: string, libelle: string | null, ville_jur: string 
   ville_jur,
 });
 
-describe('targetPostsOf', () => {
+describe('targetPostesOf', () => {
   it.each([
     [juridiction('TJ', 'Tribunal judiciaire de Tarbes'), 'président du tribunal judiciaire de Tarbes'],
     [juridiction('CA', "Cour d'appel d'Agen"), "premier président de la cour d'appel d'Agen"],
@@ -28,12 +28,12 @@ describe('targetPostsOf', () => {
       'président du tribunal de première instance de Nouméa',
     ],
   ])('names the head of a single juridiction: %j', (target, expected) => {
-    expect(targetPostsOf([target])).toEqual([expected]);
+    expect(targetPostesOf([target])).toEqual([expected]);
   });
 
-  it('gathers the juridictions of one kind in a single post with "de" before each place', () => {
+  it('gathers the juridictions of one kind in a single poste with "de" before each place', () => {
     expect(
-      targetPostsOf([
+      targetPostesOf([
         juridiction('CA', "Cour d'appel de Grenoble"),
         juridiction('TJ', 'Tribunal judiciaire de Carpentras'),
         juridiction('TJ', 'Tribunal judiciaire du Mans'),
@@ -45,9 +45,9 @@ describe('targetPostsOf', () => {
     ]);
   });
 
-  it('puts the posts in the order of the kinds whatever the order of the juridictions', () => {
+  it('puts the postes in the order of the kinds whatever the order of the juridictions', () => {
     expect(
-      targetPostsOf([
+      targetPostesOf([
         juridiction('TSA', "Tribunal supérieur d'appel de Mamoudzou"),
         juridiction('CA', "Cour d'appel de Nîmes"),
       ]),
@@ -58,10 +58,10 @@ describe('targetPostsOf', () => {
   });
 
   it('reads the head from the type of the juridiction and not from its label', () => {
-    expect(targetPostsOf([juridiction('CA', 'Cour d’appel de Lyon')])).toEqual([
+    expect(targetPostesOf([juridiction('CA', 'Cour d’appel de Lyon')])).toEqual([
       "premier président de la cour d'appel de Lyon",
     ]);
-    expect(targetPostsOf([juridiction('CA', null, 'Agen')])).toEqual([
+    expect(targetPostesOf([juridiction('CA', null, 'Agen')])).toEqual([
       "premier président de la cour d'appel d'Agen",
     ]);
   });
@@ -76,24 +76,24 @@ describe('headOfJuridictionTitlesOf', () => {
   });
 });
 
-describe('postsInSentence', () => {
-  it('puts "de" before each post and elides it before a vowel', () => {
-    expect(postsInSentence(['conseiller', 'auditeur (G1)'])).toBe("de conseiller et d'auditeur (G1)");
+describe('postesInSentence', () => {
+  it('puts "de" before each poste and elides it before a vowel', () => {
+    expect(postesInSentence(['conseiller', 'auditeur (G1)'])).toBe("de conseiller et d'auditeur (G1)");
   });
 });
 
-describe('courDeCassationPostsOf', () => {
-  const post = (
-    position: CourDeCassationPosition,
-    props: Partial<Pick<TargetPosition, 'chamber' | 'precision' | 'profiled'>> = {},
-  ) => ({ chamber: null, position, precision: null, profiled: false, ...props });
+describe('courDeCassationPostesOf', () => {
+  const poste = (
+    fonction: CourDeCassationFonction,
+    props: Partial<Pick<TargetPoste, 'chamber' | 'precision' | 'profiled'>> = {},
+  ) => ({ chamber: null, fonction, precision: null, profiled: false, ...props });
 
-  it('names the posts in their order with the chamber of a chamber president', () => {
+  it('names the postes in their order with the chamber of a chamber president', () => {
     expect(
-      courDeCassationPostsOf([
-        post('FIRST_PRESIDENT'),
-        post('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
-        post('COUNSELLOR'),
+      courDeCassationPostesOf([
+        poste('FIRST_PRESIDENT'),
+        poste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        poste('COUNSELLOR'),
       ]),
     ).toEqual(['premier président', 'président de la chambre sociale', 'conseiller']);
   });
@@ -102,45 +102,48 @@ describe('courDeCassationPostsOf', () => {
     [['AUDITOR_FIRST_GRADE'], ['auditeur (G1)']],
     [['AUDITOR_SECOND_GRADE'], ['auditeur (G2)']],
     [['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'], ['auditeur (G1 et G2)']],
-  ] as const)('gives the grades of the auditors %j', (positions, posts) => {
-    expect(courDeCassationPostsOf(positions.map((position) => post(position)))).toEqual(posts);
+  ] as const)('gives the grades of the auditors %j', (fonctions, postes) => {
+    expect(courDeCassationPostesOf(fonctions.map((fonction) => poste(fonction)))).toEqual(postes);
   });
 
-  it('adds the precision of each profiled post beside the post not profiled of its position', () => {
+  it('adds the precision of each profiled poste beside the poste not profiled of its fonction', () => {
     expect(
-      courDeCassationPostsOf([
-        post('COUNSELLOR'),
-        post('COUNSELLOR', { precision: 'affecté au SRI', profiled: true }),
-        post('COUNSELLOR', { precision: 'affecté au SDER', profiled: true }),
+      courDeCassationPostesOf([
+        poste('COUNSELLOR'),
+        poste('COUNSELLOR', { precision: 'affecté au SRI', profiled: true }),
+        poste('COUNSELLOR', { precision: 'affecté au SDER', profiled: true }),
       ]),
     ).toEqual(['conseiller', 'conseiller - affecté au SRI', 'conseiller - affecté au SDER']);
   });
 
   it('keeps both grades of auditor together while they share their precision', () => {
     expect(
-      courDeCassationPostsOf([
-        post('AUDITOR_SECOND_GRADE', { precision: 'chargé de mission', profiled: true }),
-        post('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
+      courDeCassationPostesOf([
+        poste('AUDITOR_SECOND_GRADE', { precision: 'chargé de mission', profiled: true }),
+        poste('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
       ]),
     ).toEqual(['auditeur (G1 et G2) - chargé de mission']);
   });
 
   it('splits the grades of auditor once their precisions differ', () => {
     expect(
-      courDeCassationPostsOf([
-        post('AUDITOR_SECOND_GRADE'),
-        post('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
+      courDeCassationPostesOf([
+        poste('AUDITOR_SECOND_GRADE'),
+        poste('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
       ]),
     ).toEqual(['auditeur (G2)', 'auditeur (G1) - chargé de mission']);
   });
 
   it('keeps apart an auditor profiled without precision from one not profiled', () => {
     expect(
-      courDeCassationPostsOf([post('AUDITOR_FIRST_GRADE'), post('AUDITOR_FIRST_GRADE', { profiled: true })]),
+      courDeCassationPostesOf([
+        poste('AUDITOR_FIRST_GRADE'),
+        poste('AUDITOR_FIRST_GRADE', { profiled: true }),
+      ]),
     ).toEqual(['auditeur (G1)', 'auditeur (G1)']);
   });
 
-  it('names a profiled post without precision by its title alone', () => {
-    expect(courDeCassationPostsOf([post('COUNSELLOR', { profiled: true })])).toEqual(['conseiller']);
+  it('names a profiled poste without precision by its title alone', () => {
+    expect(courDeCassationPostesOf([poste('COUNSELLOR', { profiled: true })])).toEqual(['conseiller']);
   });
 });
