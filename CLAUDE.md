@@ -63,6 +63,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Représentant de la DSJ
 - Secrétariat général
 - Session
+- Synthèse
 - Transparence
 - Vivier
 

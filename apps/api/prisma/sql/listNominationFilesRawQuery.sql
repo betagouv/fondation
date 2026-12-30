@@ -63,7 +63,7 @@ SELECT
 
   TS_RANK(ddn."search", query) AS "queryRank",
 
-  summaries."summary" AS summary,
+  syntheses."synthese" AS synthese,
   membre_memo.memo AS "membreMemo",
 
   COALESCE(rapporteurs.rapporteurs, ARRAY[]::JSON[]) AS rapporteurs
@@ -99,25 +99,25 @@ FROM
   ) AS membre_memo ON TRUE
 
   LEFT JOIN LATERAL (
-    SELECT (ARRAY_AGG(sub_summaries.summary))[1] AS summary
+    SELECT (ARRAY_AGG(sub_syntheses.synthese))[1] AS synthese
     FROM (
       SELECT
         JSON_BUILD_OBJECT(
-          'authorId', summaries.author_id,
+          'authorId', syntheses.author_id,
           'readers', ARRAY_AGG(readers.user_id) FILTER (WHERE readers.user_id IS NOT NULL)
-        ) AS "summary"
+        ) AS "synthese"
 
-      FROM nominations_context.summaries
+      FROM nominations_context.syntheses
         LEFT JOIN
-          nominations_context.summary_readers AS readers
-          ON readers.summary_id = summaries.nomination_file_id
+          nominations_context.synthese_readers AS readers
+          ON readers.synthese_id = syntheses.nomination_file_id
 
       WHERE
-        summaries.nomination_file_id = ddn.id
-        AND TRIM(summaries."content") != ''
-      GROUP BY summaries.nomination_file_id
-    ) AS sub_summaries
-  ) AS summaries ON TRUE,
+        syntheses.nomination_file_id = ddn.id
+        AND TRIM(syntheses."content") != ''
+      GROUP BY syntheses.nomination_file_id
+    ) AS sub_syntheses
+  ) AS syntheses ON TRUE,
 
   TO_TSQUERY('unaccent_fr'::REGCONFIG, /* search */$11::TEXT) AS query
 

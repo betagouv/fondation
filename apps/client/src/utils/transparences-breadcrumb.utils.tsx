@@ -37,7 +37,7 @@ export function useSessionBreadcrumbRoot(
   space: SessionSpace,
 ): (session: { isArchived: boolean } | null | undefined) => BreadcrumbVM['segments'] {
   const { formatMessage } = useIntl();
-  // the secretariat's sessions live in the GDS, even on a common page such as the summary, opened in a new tab
+  // the secretariat's sessions live in the GDS, even on a common page such as the synthèse, opened in a new tab
   const sgRoot = useBreadcrumbRoot('GDS');
   const membreRoot = useMembreBreadcrumbRoot();
   const root = space === 'SG' ? sgRoot : membreRoot;

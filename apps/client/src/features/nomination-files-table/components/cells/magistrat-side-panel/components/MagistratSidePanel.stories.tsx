@@ -18,15 +18,15 @@ import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-
 import { PageStory } from '@/shared/storybook/PageStory';
 import { useSeededNominationFiles } from '@/shared/storybook/seeded-nomination-files';
 import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
-import { makeSummary } from '@/shared/storybook/summary.fixtures';
+import { makeSynthese } from '@/shared/storybook/synthese.fixtures';
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import { ROUTE_PATHS, SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
 import type {
   CreateObservationResponseDto,
-  DetailedSummaryDto,
+  DetailedSyntheseDto,
   FoundPriorFollowUpsDto,
-  ListedSummaryReadersDto,
+  ListedSyntheseReadersDto,
   ListedNominationFileAttachmentDto,
   ListedObservationsAttachmentsDto,
   ListObservationsResponseDto,
@@ -54,7 +54,7 @@ const NONE = 'none';
 const LOCKED_REASONS = [NONE, ...Object.values(NominationFileLockEnum)] as const;
 const AUDITIONS = [NONE, 'missing', 'scheduled'] as const;
 const OUTCOMES = [NONE, ...Object.values(NominationFileOutcomeEnum)] as const;
-const SUMMARIES = [NONE, 'readable', 'unavailable'] as const;
+const SYNTHESES = [NONE, 'readable', 'unavailable'] as const;
 
 type SidePanelArgs = {
   audition: (typeof AUDITIONS)[number];
@@ -68,7 +68,7 @@ type SidePanelArgs = {
   outcome: (typeof OUTCOMES)[number];
   priorFollowUpComment: string;
   priorFollowUps: ObservationFollowUpEnum[];
-  summary: (typeof SUMMARIES)[number];
+  synthese: (typeof SYNTHESES)[number];
   view: StoryView;
 };
 
@@ -214,15 +214,15 @@ const OBSERVATIONS = [
 const PERSONAL_CONTENT = {
   impersonated: {
     memo: { visibility: 'PRIVATE' },
-    summary: { canRead: false, visibility: 'PRIVATE' },
+    synthese: { canRead: false, visibility: 'PRIVATE' },
   },
   membre: {
     memo: { value: null, visibility: 'VISIBLE' },
-    summary: { canRead: true, visibility: 'VISIBLE' },
+    synthese: { canRead: true, visibility: 'VISIBLE' },
   },
   sg: {
     memo: null,
-    summary: { canRead: true, visibility: null },
+    synthese: { canRead: true, visibility: null },
   },
 } as const;
 
@@ -303,7 +303,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
       : [],
     priorities: ['ETOILE'],
     rapporteurs: RAPPORTEURS,
-    summary: args.summary === NONE ? null : { ...personalContent.summary, canWrite: isSg, id },
+    synthese: args.synthese === NONE ? null : { ...personalContent.synthese, canWrite: isSg, id },
   });
 }
 
@@ -358,8 +358,8 @@ const handlers = [
   }),
   http.put('*/api/sessions/v2/:sessionId/files/priorities', noContent),
 
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary/readers', () =>
-    HttpResponse.json<ListedSummaryReadersDto>({
+  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese/readers', () =>
+    HttpResponse.json<ListedSyntheseReadersDto>({
       items: MEMBRES.map(({ firstName, id, lastName }) => ({
         displayedRole: { id: 'MEMBRE_SIEGE' as const, label: 'Membre du siège' },
         firstName,
@@ -368,7 +368,7 @@ const handlers = [
       })),
     }),
   ),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary/readers', noContent),
+  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese/readers', noContent),
 
   http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/attachments', ({ params }) => {
     return HttpResponse.json<ListedNominationFileAttachmentDto>({
@@ -581,7 +581,7 @@ const meta = {
     outcome: NONE,
     priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
     priorFollowUps: ['REFERENCE', 'ALERT'],
-    summary: 'readable',
+    synthese: 'readable',
     view: 'sg',
   },
   argTypes: {
@@ -600,7 +600,7 @@ const meta = {
     isImpersonated: {
       control: 'boolean',
       description:
-        'an admin acting as the membre, in the membre view: the notes and the shared summary stay private',
+        'an admin acting as the membre, in the membre view: the notes and the shared synthese stay private',
     },
     lockedReason: {
       control: 'inline-radio',
@@ -623,10 +623,10 @@ const meta = {
       description: 'served as ticked: the API sends them as listed here',
       options: PRIOR_FOLLOW_UPS,
     },
-    summary: {
+    synthese: {
       control: 'inline-radio',
       description: 'written by the SG and shared with the membre, unavailable when its loading fails',
-      options: SUMMARIES,
+      options: SYNTHESES,
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
@@ -641,14 +641,14 @@ const meta = {
           })),
         }),
       ),
-      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary', () =>
-        args.summary === 'unavailable'
+      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese', () =>
+        args.synthese === 'unavailable'
           ? new HttpResponse(null, { status: 503 })
-          : HttpResponse.json<DetailedSummaryDto>(
-              makeSummary({
+          : HttpResponse.json<DetailedSyntheseDto>(
+              makeSynthese({
                 name: 'DURAND Camille',
                 position: 'Vice-présidente au tribunal judiciaire de LYON',
-                summary: { canWrite: args.view === 'sg', readers: [READER] },
+                synthese: { canWrite: args.view === 'sg', readers: [READER] },
                 targetedPosition: 'Conseillère à la cour d’appel de PARIS',
               }),
             ),

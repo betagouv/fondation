@@ -50,7 +50,7 @@ describe('timeoutFor', () => {
   });
 
   it('gives five minutes to the upload of an attachment, not to its listing nor its removal', () => {
-    const attachments = 'https://api.dev/api/sessions/v2/s1/files/f1/summary/attachments';
+    const attachments = 'https://api.dev/api/sessions/v2/s1/files/f1/synthese/attachments';
     expect(timeoutFor(new Request(attachments, { method: 'POST' }))).toBe(300_000);
     expect(
       timeoutFor(
@@ -63,7 +63,7 @@ describe('timeoutFor', () => {
 
   it.each([
     'https://api.dev/api/rapports/v2/r1/screenshots',
-    'https://api.dev/api/sessions/v2/s1/files/f1/summary/screenshots',
+    'https://api.dev/api/sessions/v2/s1/files/f1/synthese/screenshots',
     'https://api.dev/api/sessions/v2/s1/files/f1/observations/o1/membre-comments/screenshots',
   ])('gives five minutes to the upload of a screenshot pasted in a text: %s', (url) => {
     expect(timeoutFor(new Request(url, { method: 'POST' }))).toBe(300_000);

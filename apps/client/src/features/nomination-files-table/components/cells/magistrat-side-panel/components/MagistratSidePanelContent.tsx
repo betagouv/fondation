@@ -1,7 +1,7 @@
 import { useAuditionExpectation } from '../hooks/use-audition-expectation/use-audition-expectation.hook';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { Observations } from '@/features/observations/components/observations-section/Observations';
-import { SummarySection } from '@/features/summary/components/summary-section/SummarySection';
+import { SyntheseSection } from '@/features/synthese/components/synthese-section/SyntheseSection';
 import { Attachments } from '@/features/transparence/components/nomination-file-attachments/Attachments';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
@@ -66,12 +66,12 @@ export function MagistratSidePanelContent(props: {
         nominationFileId={nominationFile.id}
         sessionId={sessionId}
       />
-      <SummarySection
-        canRead={!!nominationFile.summary?.canRead}
-        hasSummary={!!nominationFile.summary}
+      <SyntheseSection
+        canRead={!!nominationFile.synthese?.canRead}
+        hasSynthese={!!nominationFile.synthese}
         nominationFileId={nominationFile.id}
         sessionId={sessionId}
-        visibility={nominationFile.summary?.visibility ?? null}
+        visibility={nominationFile.synthese?.visibility ?? null}
         withOpenLink
       />
       {isSgContext && (

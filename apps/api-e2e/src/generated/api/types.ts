@@ -720,12 +720,12 @@ export type PaginatedNominationFiles = {
             visibility: 'VISIBLE';
             value: string | null;
         } | null;
-        summary: {
+        synthese: {
             id: string;
             canRead: boolean;
             canWrite: boolean;
             /**
-             * null when the summary is not shared with the user
+             * null when the synthèse is not shared with the user
              */
             visibility: 'PRIVATE' | 'VISIBLE' | null;
         } | null;
@@ -1099,12 +1099,12 @@ export type DetailedNominationFileDto = {
         visibility: 'VISIBLE';
         value: string | null;
     } | null;
-    summary: {
+    synthese: {
         id: string;
         canRead: boolean;
         canWrite: boolean;
         /**
-         * null when the summary is not shared with the user
+         * null when the synthèse is not shared with the user
          */
         visibility: 'PRIVATE' | 'VISIBLE' | null;
     } | null;
@@ -1174,19 +1174,19 @@ export type LolfiMagistratUrlDto = {
     url: string;
 };
 
-export type CreatedSummaryDto = {
+export type CreatedSyntheseDto = {
     id: string;
 };
 
-export type AttachSummaryFilesDto = {
+export type AttachSyntheseFilesDto = {
     files: Array<Blob | File>;
 };
 
-export type IncludeFilesInSummaryContentDto = {
+export type IncludeFilesInSyntheseContentDto = {
     files: Array<Blob | File>;
 };
 
-export type IncludedFilesInSummaryContentDto = {
+export type IncludedFilesInSyntheseContentDto = {
     items: Array<{
         id: string;
         name: string;
@@ -1195,22 +1195,22 @@ export type IncludedFilesInSummaryContentDto = {
     }>;
 };
 
-export type WriteSummaryContentDto = {
+export type WriteSyntheseContentDto = {
     content: string;
 };
 
-export type UpdateSummaryReadersListDto = {
+export type UpdateSyntheseReadersListDto = {
     readerIds: Array<string>;
 };
 
-export type GeneratedSummaryAttachmentPublicUrlDto = {
+export type GeneratedSyntheseAttachmentPublicUrlDto = {
     id: string;
     name: string;
     type: string;
     url: string;
 };
 
-export type DetailedSummaryDto = {
+export type DetailedSyntheseDto = {
     isArchived: boolean;
     name: string | null;
     detectedMagistratId: string | null;
@@ -1253,7 +1253,7 @@ export type DetailedSummaryDto = {
         comment: string | null;
         status: 'FINAL' | 'PENDING';
     } | null;
-    summary: {
+    synthese: {
         /**
          * renaming or detaching the files, not adding some
          */
@@ -1290,7 +1290,7 @@ export type DetailedSummaryDto = {
     };
 };
 
-export type ListedSummaryReadersDto = {
+export type ListedSyntheseReadersDto = {
     items: Array<{
         displayedRole: {
             id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
@@ -5947,39 +5947,39 @@ export type GetLolfiMagistratUrlResponses = {
 
 export type GetLolfiMagistratUrlResponse = GetLolfiMagistratUrlResponses[keyof GetLolfiMagistratUrlResponses];
 
-export type DetailSummaryData = {
+export type DetailSyntheseData = {
     body?: never;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese';
 };
 
-export type DetailSummaryResponses = {
-    200: DetailedSummaryDto;
+export type DetailSyntheseResponses = {
+    200: DetailedSyntheseDto;
 };
 
-export type DetailSummaryResponse = DetailSummaryResponses[keyof DetailSummaryResponses];
+export type DetailSyntheseResponse = DetailSyntheseResponses[keyof DetailSyntheseResponses];
 
-export type CreateSummaryData = {
+export type CreateSyntheseData = {
     body?: never;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese';
 };
 
-export type CreateSummaryResponses = {
-    201: CreatedSummaryDto;
+export type CreateSyntheseResponses = {
+    201: CreatedSyntheseDto;
 };
 
-export type CreateSummaryResponse = CreateSummaryResponses[keyof CreateSummaryResponses];
+export type CreateSyntheseResponse = CreateSyntheseResponses[keyof CreateSyntheseResponses];
 
-export type DetachSummaryFilesData = {
+export type DetachSyntheseFilesData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5988,32 +5988,32 @@ export type DetachSummaryFilesData = {
     query?: {
         fileIds?: Array<string>;
     };
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments';
 };
 
-export type DetachSummaryFilesResponses = {
+export type DetachSyntheseFilesResponses = {
     204: void;
 };
 
-export type DetachSummaryFilesResponse = DetachSummaryFilesResponses[keyof DetachSummaryFilesResponses];
+export type DetachSyntheseFilesResponse = DetachSyntheseFilesResponses[keyof DetachSyntheseFilesResponses];
 
-export type AttachSummaryFilesData = {
-    body: AttachSummaryFilesDto;
+export type AttachSyntheseFilesData = {
+    body: AttachSyntheseFilesDto;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments';
 };
 
-export type AttachSummaryFilesResponses = {
+export type AttachSyntheseFilesResponses = {
     204: void;
 };
 
-export type AttachSummaryFilesResponse = AttachSummaryFilesResponses[keyof AttachSummaryFilesResponses];
+export type AttachSyntheseFilesResponse = AttachSyntheseFilesResponses[keyof AttachSyntheseFilesResponses];
 
-export type RenameSummaryAttachmentData = {
+export type RenameSyntheseAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         sessionId: string;
@@ -6021,78 +6021,78 @@ export type RenameSummaryAttachmentData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments/{fileId}';
 };
 
-export type RenameSummaryAttachmentResponses = {
+export type RenameSyntheseAttachmentResponses = {
     204: void;
 };
 
-export type RenameSummaryAttachmentResponse = RenameSummaryAttachmentResponses[keyof RenameSummaryAttachmentResponses];
+export type RenameSyntheseAttachmentResponse = RenameSyntheseAttachmentResponses[keyof RenameSyntheseAttachmentResponses];
 
 export type IncludeFilesInContentData = {
-    body: IncludeFilesInSummaryContentDto;
+    body: IncludeFilesInSyntheseContentDto;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/screenshots';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/screenshots';
 };
 
 export type IncludeFilesInContentResponses = {
-    200: IncludedFilesInSummaryContentDto;
+    200: IncludedFilesInSyntheseContentDto;
 };
 
 export type IncludeFilesInContentResponse = IncludeFilesInContentResponses[keyof IncludeFilesInContentResponses];
 
-export type WriteSummaryData = {
-    body: WriteSummaryContentDto;
+export type WriteSyntheseData = {
+    body: WriteSyntheseContentDto;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/content';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/content';
 };
 
-export type WriteSummaryResponses = {
+export type WriteSyntheseResponses = {
     204: void;
 };
 
-export type WriteSummaryResponse = WriteSummaryResponses[keyof WriteSummaryResponses];
+export type WriteSyntheseResponse = WriteSyntheseResponses[keyof WriteSyntheseResponses];
 
-export type ListSummaryReadersData = {
+export type ListSyntheseReadersData = {
     body?: never;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/readers';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/readers';
 };
 
-export type ListSummaryReadersResponses = {
-    200: ListedSummaryReadersDto;
+export type ListSyntheseReadersResponses = {
+    200: ListedSyntheseReadersDto;
 };
 
-export type ListSummaryReadersResponse = ListSummaryReadersResponses[keyof ListSummaryReadersResponses];
+export type ListSyntheseReadersResponse = ListSyntheseReadersResponses[keyof ListSyntheseReadersResponses];
 
-export type UpdateSummaryReadersListData = {
-    body: UpdateSummaryReadersListDto;
+export type UpdateSyntheseReadersListData = {
+    body: UpdateSyntheseReadersListDto;
     path: {
         sessionId: string;
         nominationFileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/readers';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/readers';
 };
 
-export type UpdateSummaryReadersListResponses = {
+export type UpdateSyntheseReadersListResponses = {
     204: void;
 };
 
-export type UpdateSummaryReadersListResponse = UpdateSummaryReadersListResponses[keyof UpdateSummaryReadersListResponses];
+export type UpdateSyntheseReadersListResponse = UpdateSyntheseReadersListResponses[keyof UpdateSyntheseReadersListResponses];
 
 export type GenerateAttachmentPublicUrlData = {
     body?: never;
@@ -6102,11 +6102,11 @@ export type GenerateAttachmentPublicUrlData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments/{fileId}/url';
+    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments/{fileId}/url';
 };
 
 export type GenerateAttachmentPublicUrlResponses = {
-    200: GeneratedSummaryAttachmentPublicUrlDto;
+    200: GeneratedSyntheseAttachmentPublicUrlDto;
 };
 
 export type GenerateAttachmentPublicUrlResponse = GenerateAttachmentPublicUrlResponses[keyof GenerateAttachmentPublicUrlResponses];

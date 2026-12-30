@@ -50,10 +50,10 @@ import {
 } from '../../../../shared/policies/personal-content.policies';
 import { canReadSession } from '../../../../shared/policies/session.policies';
 import {
-  canReadSummary,
-  canWriteSummary,
-  summaryVisibility,
-} from '../../../../shared/policies/summary.policies';
+  canReadSynthese,
+  canWriteSynthese,
+  syntheseVisibility,
+} from '../../../../shared/policies/synthese.policies';
 import { PriorityEnum } from '../../../../shared/priority.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-conflicts';
@@ -390,15 +390,15 @@ export class ListNominationFilesQuery {
           id,
           lastName,
         })),
-        summary: x.summary
+        synthese: x.synthese
           ? {
-              canRead: canReadSummary(
-                { authorId: x.summary.authorId, readerIds: x.summary.readers },
+              canRead: canReadSynthese(
+                { authorId: x.synthese.authorId, readerIds: x.synthese.readers },
                 query.user,
               ),
-              canWrite: canWriteSummary(x.summary, query.user),
+              canWrite: canWriteSynthese(x.synthese, query.user),
               id: x.id,
-              visibility: summaryVisibility({ readerIds: x.summary.readers }, query.user),
+              visibility: syntheseVisibility({ readerIds: x.synthese.readers }, query.user),
             }
           : null,
       };
@@ -546,7 +546,7 @@ const RawListedNominationFiles = z.array(
       .nullish()
       .transform((x) => x ?? []),
 
-    summary: z
+    synthese: z
       .object({
         authorId: z.string(),
         readers: z
@@ -625,7 +625,7 @@ const NominationFileAffectationItemSchema = z.object({
   memo: MemoSchema.nullable().meta({
     description: 'null when the user keeps no personal notes on this file',
   }),
-  summary: z
+  synthese: z
     .object({
       id: z.string(),
       canRead: z.boolean(),
@@ -633,7 +633,7 @@ const NominationFileAffectationItemSchema = z.object({
       visibility: z
         .enum(PERSONAL_CONTENT_VISIBILITIES)
         .nullable()
-        .meta({ description: 'null when the summary is not shared with the user' }),
+        .meta({ description: 'null when the synthèse is not shared with the user' }),
     })
     .nullable(),
   hasAttachment: z.boolean(),

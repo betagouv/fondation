@@ -17,12 +17,12 @@ model File {
   attachedToPositionVacancies         PositionVacancyAttachment[]
   attachedToRapports                  RapportFile[]
   attachedToSessions                  SessionAttachment[]
-  attachedToSummaries                 SummaryAttachment[]
+  attachedToSyntheses                 SyntheseAttachment[]
   appelACandidaturesDocumentPdf       AppelACandidaturesDocument?
   createdBy                           User?                                @relation("file_creator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   filePublicUrls                      FilePublicUrl[]
   includedInHelpPagesContent          HelpPageScreenshot[]
-  includedInSummariesContent          SummaryScreenshot[]
+  includedInSynthesesContent          SyntheseScreenshot[]
   ingestionJobFile                    IngestionJobFile[]
   noticeDeRestitutionPdf              NoticeDeRestitution[]                @relation("notice_de_restitution_pdf")
   ordreDuJourPdf                      OrdreDuJourVersion[]                 @relation("ordre_du_jour_pdf_file")

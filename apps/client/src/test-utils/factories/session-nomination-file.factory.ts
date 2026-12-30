@@ -55,7 +55,7 @@ export function makeSessionNominationFile(overrides: NominationFileOverrides = {
     membresDeportes: [],
     rapporteurWarnings: [],
     rapporteurs: [],
-    summary: null,
+    synthese: null,
     ...rest,
   };
 }

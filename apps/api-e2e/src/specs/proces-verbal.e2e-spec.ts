@@ -211,25 +211,25 @@ test.describe('Procès-verbal', () => {
     expect(foundByOutsider.data!.items.map(({ id }) => id)).not.toContain(sessionId);
   });
 
-  test('should freeze the summaries of the files of an archived session', async ({ agent, docs, expect, membre }) => {
+  test('should freeze the synthèses of the files of an archived session', async ({ agent, docs, expect, membre }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     await docs.procesVerbal(await docs.ordreDuJour(session), { status: 'VALIDATED' });
-    const summaryPath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-    await agent.summaries.createSummary({ path: summaryPath, throwOnError: true });
-    await agent.summaries.writeSummary({
+    const synthesePath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    await agent.syntheses.createSynthese({ path: synthesePath, throwOnError: true });
+    await agent.syntheses.writeSynthese({
       body: { content: '<p>Synthèse avant archivage</p>' },
-      path: summaryPath,
+      path: synthesePath,
       throwOnError: true,
     });
     await agent.sessions.archiveSession({ path: { sessionId: session.id }, throwOnError: true });
 
-    const frozen = await agent.summaries.writeSummary({
+    const frozen = await agent.syntheses.writeSynthese({
       body: { content: '<p>Synthèse après archivage</p>' },
-      path: summaryPath,
+      path: synthesePath,
     });
     expect(frozen.response?.status).toBe(403);
-    const summary = await agent.summaries.detailSummary({ path: summaryPath });
-    expect(summary.data?.summary.content).toBe('<p>Synthèse avant archivage</p>');
+    const synthese = await agent.syntheses.detailSynthese({ path: synthesePath });
+    expect(synthese.data?.synthese.content).toBe('<p>Synthèse avant archivage</p>');
   });
 
   test('should list an ordre du jour for a new procès-verbal with the date and times of its validated notice', async ({

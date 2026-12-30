@@ -59,8 +59,9 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `CourtOfCassation`, `CourtOfAppeal`, `JudicialCourt`                           | Cour de cassation, cour d'appel, tribunal judiciaire                                    |
 | `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
 | `CallForApplications`, `callId`                                                | Appel à candidatures                                                                    |
+| `Summary`                                                                      | Synthèse                                                                                |
 
-Les autres termes métier traduits suivront (`Summary`…).
+Les autres termes métier traduits suivront.
 
 ## Alternatives écartées
 

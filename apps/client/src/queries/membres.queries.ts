@@ -8,7 +8,7 @@ import {
 
 import * as $api from '@api/sdk';
 import type {
-  DetailedSummaryDto,
+  DetailedSyntheseDto,
   ListedMembreSessionsDto,
   ListMembresData,
   PaginatedMembreListItemDto,
@@ -21,7 +21,7 @@ import type {
 import { auditionKeys } from './auditions.queries';
 import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
 import { docsKeys } from './ordre-du-jour.queries';
-import { summaryKeys } from './summary.queries';
+import { syntheseKeys } from './synthese.queries';
 
 export type ListMembresOptions = {
   formations?: NonNullable<ListMembresData['query']>['formations'];
@@ -312,8 +312,8 @@ export function useUpdateNominationFileAuditionDateMutation() {
       );
 
       queryClient.setQueryData(
-        summaryKeys.detailsSummary({ nominationFileId, sessionId }),
-        (old: DetailedSummaryDto | undefined) => (old ? { ...old, auditionDate, auditionTime } : old),
+        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        (old: DetailedSyntheseDto | undefined) => (old ? { ...old, auditionDate, auditionTime } : old),
       );
     },
     onSettled: (_data, _error, { nominationFileId, sessionId }) =>
@@ -361,7 +361,7 @@ export function useUpdateNominationFileAuditionRequestMutation() {
           queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
         }),
         queryClient.invalidateQueries({
-          queryKey: summaryKeys.detailsSummary({ nominationFileId, sessionId }),
+          queryKey: syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
         }),
       ]),
   });
@@ -394,8 +394,8 @@ export function useUpdateNominationFileMissingEvaluationMutation() {
       );
 
       queryClient.setQueryData(
-        summaryKeys.detailsSummary({ nominationFileId, sessionId }),
-        (old: DetailedSummaryDto | undefined) => (old ? { ...old, missingEvaluation } : old),
+        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        (old: DetailedSyntheseDto | undefined) => (old ? { ...old, missingEvaluation } : old),
       );
     },
     onSettled: (_data, _error, { sessionId }) =>
