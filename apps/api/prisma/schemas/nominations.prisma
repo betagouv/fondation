@@ -52,8 +52,6 @@ model Proposition {
   id                String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt         DateTime                         @default(now()) @map("created_at") @db.Timestamp(6)
   sessionId         String                           @map("session_id") @db.Uuid
-  //// @deprecated
-  priorite          PrismaPrioriteEnum?              @ignore
   priorites        PrismaPrioriteEnum[]             @default([])
   comment           String?                          @map("comment") @db.Text
   auditionDate      DateTime?                        @map("audition_date") @db.Date
