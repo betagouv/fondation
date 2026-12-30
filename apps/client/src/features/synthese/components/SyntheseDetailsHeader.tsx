@@ -5,7 +5,7 @@ import { useIsSg } from '@/features/auth/hooks/roles.hook';
 import { useSynthese } from '@/features/synthese/context/SyntheseContext';
 import { DetailsLink } from '@/shared/components/details-link';
 import { LolfiLink } from '@/shared/components/lolfi-link';
-import { PriorityBadge } from '@/shared/components/priority-badge';
+import { PrioriteBadge } from '@/shared/components/priorite-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsHeader } from '@/shared/ui/details';
@@ -52,10 +52,10 @@ export function SyntheseDetailsHeader() {
       overline={<FormattedMessage defaultMessage="Synthèse" />}
       title={
         <TitleNameIcons name={synthese.name}>
-          {synthese.priorities.length > 0 && (
+          {synthese.priorites.length > 0 && (
             <span className="fr-ml-2v fr-mr-3v inline-flex items-center gap-2">
-              {[...new Set(synthese.priorities)].sort().map((priority) => (
-                <PriorityBadge key={priority} priority={priority} />
+              {[...new Set(synthese.priorites)].sort().map((priorite) => (
+                <PrioriteBadge key={priorite} priorite={priorite} />
               ))}
             </span>
           )}

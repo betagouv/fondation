@@ -19,7 +19,7 @@ const SYNTHESE = makeSynthese({
   auditionDate: { day: 15, month: 10, year: 2026 },
   auditionTime: { hours: 14, minutes: 30, seconds: 0 },
   observantsAnnonces: ['BERNARD Paul', 'MARTIN Léa'],
-  priorities: ['ETOILE'],
+  priorites: ['ETOILE'],
   synthese: {
     attachments: SYNTHESE_ATTACHMENTS,
     readers: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],

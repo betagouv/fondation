@@ -116,7 +116,7 @@ test.describe('Rapport E2E', () => {
     const affectRes = await agent.sessions.affectRapporteurs({
       body: {
         items: propositionsInReverseOrder.map((proposition) => ({
-          priorities: [],
+          priorites: [],
           propositionId: proposition.id,
           rapporteurIds: [membre['@user']!.id],
         })),

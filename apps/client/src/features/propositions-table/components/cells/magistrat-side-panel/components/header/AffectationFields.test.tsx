@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 
-import { PrioritySelect, RapporteurSelect } from './AffectationFields';
+import { PrioriteSelect, RapporteurSelect } from './AffectationFields';
 
 function renderWithIntl(ui: ReactNode) {
   return render(
@@ -16,11 +16,11 @@ function renderWithIntl(ui: ReactNode) {
   );
 }
 
-describe('PrioritySelect', () => {
-  it('adds a priority that is not yet selected', async () => {
+describe('PrioriteSelect', () => {
+  it('adds a priorité that is not yet selected', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    renderWithIntl(<PrioritySelect onChange={onChange} value={[]} />);
+    renderWithIntl(<PrioriteSelect onChange={onChange} value={[]} />);
 
     await user.click(screen.getByRole('button', { name: 'Définir une priorité' }));
     await user.click(await screen.findByRole('option', { name: 'Étoilé' }));
@@ -28,10 +28,10 @@ describe('PrioritySelect', () => {
     expect(onChange).toHaveBeenCalledWith([PrioriteEnum.ETOILE]);
   });
 
-  it('removes a priority that is already selected', async () => {
+  it('removes a priorité that is already selected', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    renderWithIntl(<PrioritySelect onChange={onChange} value={[PrioriteEnum.ETOILE]} />);
+    renderWithIntl(<PrioriteSelect onChange={onChange} value={[PrioriteEnum.ETOILE]} />);
 
     await user.click(screen.getByRole('button', { name: 'Définir une priorité 1 sélectionné' }));
     await user.click(await screen.findByRole('option', { name: 'Étoilé' }));

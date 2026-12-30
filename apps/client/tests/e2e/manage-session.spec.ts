@@ -83,12 +83,12 @@ test.describe('Gérer les sessions', () => {
       await page.waitFor(session.name);
 
       // Quand je sélectionne les priorités "Étoilé, Outre-mer" pour la proposition de "Pierre BOURDIEU"
-      await page.editAffectation('BOURDIEU PIERRE', { priorities: ['Outre-mer', 'Étoilé'] });
+      await page.editAffectation('BOURDIEU PIERRE', { priorites: ['Outre-mer', 'Étoilé'] });
 
       // Alors la cellule "Priorité(s)" de la ligne affectée contient "Étoilé, Outre-mer"
-      const priorities = await page.cellUnder(page.sessionRow({ name: 'BOURDIEU PIERRE' }), 'Priorité');
-      await expect(priorities).toContainText('Outre-mer');
-      await expect(priorities).toContainText('Étoilé');
+      const priorites = await page.cellUnder(page.sessionRow({ name: 'BOURDIEU PIERRE' }), 'Priorité');
+      await expect(priorites).toContainText('Outre-mer');
+      await expect(priorites).toContainText('Étoilé');
     });
 
     test(`j'exporte les dossiers au format xlsx`, async ({ app, sessions }) => {

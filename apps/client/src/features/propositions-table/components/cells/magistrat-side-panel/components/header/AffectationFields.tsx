@@ -4,25 +4,25 @@ import { FormattedMessage } from 'react-intl';
 
 import { MEMBRE_TAG } from '../membre-tag';
 import type { NonAffectableReason } from '../membres-deportes/rapporteurs-deportes';
-import { PriorityBadge } from '@/shared/components/priority-badge';
+import { PrioriteBadge } from '@/shared/components/priorite-badge';
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { Dropdown, type DropdownHandle } from '@/shared/ui/dropdown';
 import { membreFullName } from '@/utils/user.utils';
 
-const PRIORITY_ITEMS = Object.values(PrioriteEnum);
+const PRIORITE_ITEMS = Object.values(PrioriteEnum);
 
 const NO_EXCLUSION: ReadonlyMap<string, string> = new Map();
 
 const NO_RAPPORTEUR = 'none';
 
-export function PrioritySelect(props: {
+export function PrioriteSelect(props: {
   disabled?: boolean;
   onChange: (value: PrioriteEnum[]) => void;
   value: readonly PrioriteEnum[];
 }) {
-  const options = PRIORITY_ITEMS.map((priority) => ({
-    label: <PriorityBadge priority={priority} small={false} />,
-    value: priority,
+  const options = PRIORITE_ITEMS.map((priorite) => ({
+    label: <PrioriteBadge priorite={priorite} small={false} />,
+    value: priorite,
   }));
 
   return (

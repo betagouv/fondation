@@ -7,7 +7,7 @@ import { useToasts } from '@/shared/ui/toast';
 import { useMembreListQuery } from '@queries/membres.queries';
 import {
   useAffectPropositionsRapporteursMutation,
-  useUpdatePropositionsPrioritiesMutation,
+  useUpdatePropositionsPrioritesMutation,
   type SessionProposition,
 } from '@queries/nomination-sessions.queries';
 
@@ -19,7 +19,7 @@ export function useAffectation(props: {
   const { onSaved, proposition, sessionId } = props;
   const { canManage, formation } = usePropositionsTable();
 
-  const [priorities, setPriorities] = useState<PrioriteEnum[]>(() => [...proposition.priorities]);
+  const [priorites, setPriorites] = useState<PrioriteEnum[]>(() => [...proposition.priorites]);
   const [rapporteurIds, setRapporteurIds] = useState<string[]>(() =>
     proposition.rapporteurs.map((rapporteur) => rapporteur.id),
   );
@@ -56,7 +56,7 @@ export function useAffectation(props: {
     return rapporteurIds.map((id) => byId.get(id)).filter((rapporteur) => !!rapporteur);
   }, [availableRapporteurs, proposition.rapporteurs, rapporteurIds]);
 
-  const prioritiesDirty = !sameValuesIgnoringOrder(priorities, proposition.priorities);
+  const prioritesDirty = !sameValuesIgnoringOrder(priorites, proposition.priorites);
   const rapporteursDirty = !sameValuesIgnoringOrder(
     rapporteurIds,
     proposition.rapporteurs.map((rapporteur) => rapporteur.id),
@@ -65,8 +65,8 @@ export function useAffectation(props: {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const affectRapporteurs = useAffectPropositionsRapporteursMutation();
-  const updatePriorities = useUpdatePropositionsPrioritiesMutation();
-  const isPending = affectRapporteurs.isPending || updatePriorities.isPending;
+  const updatePriorites = useUpdatePropositionsPrioritesMutation();
+  const isPending = affectRapporteurs.isPending || updatePriorites.isPending;
 
   const save = useCallback(() => {
     const propositionId = proposition.id;
@@ -74,16 +74,16 @@ export function useAffectation(props: {
     void Promise.allSettled([
       rapporteursDirty &&
         affectRapporteurs.mutateAsync({ affectations: [{ propositionId, rapporteurIds }], sessionId }),
-      prioritiesDirty && updatePriorities.mutateAsync({ items: [{ priorities, propositionId }], sessionId }),
-    ]).then(([rapporteurs, priorities]) => {
+      prioritesDirty && updatePriorites.mutateAsync({ items: [{ priorites, propositionId }], sessionId }),
+    ]).then(([rapporteurs, priorites]) => {
       const rapporteursFailed = rapporteurs.status === 'rejected';
-      const prioritiesFailed = priorities.status === 'rejected';
-      if (!rapporteursFailed && !prioritiesFailed) return onSaved();
+      const prioritesFailed = priorites.status === 'rejected';
+      if (!rapporteursFailed && !prioritesFailed) return onSaved();
 
       toasts.error({
         description: formatMessage({ defaultMessage: 'Réessayez et prévenez le support si cela persiste.' }),
         title:
-          rapporteursFailed && prioritiesFailed
+          rapporteursFailed && prioritesFailed
             ? formatMessage({ defaultMessage: "Les rapporteurs et les priorités n'ont pas été enregistrés" })
             : rapporteursFailed
               ? formatMessage({ defaultMessage: "Les rapporteurs n'ont pas été enregistrés" })
@@ -94,26 +94,26 @@ export function useAffectation(props: {
     affectRapporteurs,
     formatMessage,
     onSaved,
-    priorities,
-    prioritiesDirty,
+    priorites,
+    prioritesDirty,
     proposition.id,
     rapporteurIds,
     rapporteursDirty,
     sessionId,
     toasts,
-    updatePriorities,
+    updatePriorites,
   ]);
 
   return {
     availableRapporteurs,
     isPending,
-    priorities,
-    prioritiesDirty,
+    priorites,
+    prioritesDirty,
     rapporteurIds,
     rapporteursDirty,
     save,
     selectedRapporteurs,
-    setPriorities,
+    setPriorites,
     setRapporteurIds,
   };
 }

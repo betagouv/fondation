@@ -9,7 +9,7 @@ import { type SessionIssue, usePropositionsTable } from '../context/propositions
 import { PropositionsTableProvider } from '../context/PropositionsTableProvider';
 import { useSessionPropositionsFilters } from '../hooks/useSessionPropositionsFilters';
 import { useSessionPropositionsTable } from '../hooks/useSessionPropositionsTable';
-import { PriorityBadgeList } from '@/shared/components/priority-badge';
+import { PrioriteBadgeList } from '@/shared/components/priorite-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
@@ -28,7 +28,7 @@ const h = createColumnHelper<SessionProposition>();
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
   issue: false,
   observants: false,
-  priorities: false,
+  priorites: false,
   state: false,
 };
 
@@ -80,12 +80,12 @@ function useMembreSessionPropositionsColumns() {
         size: 170,
       }),
 
-      h.accessor('priorities', {
-        id: 'priorities',
-        cell: ({ row }) => <PriorityBadgeList priorities={row.original.priorities} />,
+      h.accessor('priorites', {
+        id: 'priorites',
+        cell: ({ row }) => <PrioriteBadgeList priorites={row.original.priorites} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Priorité(s)' }),
-        meta: { filters: filters.priorities },
+        meta: { filters: filters.priorites },
         size: 110,
       }),
 

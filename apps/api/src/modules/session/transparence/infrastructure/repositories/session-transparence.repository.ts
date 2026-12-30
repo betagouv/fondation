@@ -23,7 +23,7 @@ import { Files } from '../../../../framework/files';
 import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import {
   LodamSessionTransparencePropositionsCreated,
   SessionTransparence,
@@ -51,7 +51,7 @@ import {
   SessionTransparencePropositionMembresDeportesUpdated,
   SessionTransparencePropositionMissingEvaluationCommentUpdated,
   SessionTransparencePropositionMissingEvaluationUpdated,
-  SessionTransparencePropositionPrioritiesUpdated,
+  SessionTransparencePropositionPrioritesUpdated,
   SessionTransparencePropositionRapporteursAffected,
   SessionTransparencePropositionsObservantsAnnoncesUpdated,
   SessionTransparenceUpdated,
@@ -160,13 +160,13 @@ export class SessionTransparenceRepository {
   @Transactional(Propagation.Mandatory)
   async persist(session: SessionTransparence): Promise<SessionDocInvalidation[]> {
     const invalidations: SessionDocInvalidation[] = [];
-    const prioritiesByPropositionId = new Map<string, readonly PriorityEnum[]>();
+    const prioritesByPropositionId = new Map<string, readonly PrioriteEnum[]>();
 
     for (const message of session.messages) {
       if (message instanceof SessionTransparencePropositionRapporteursAffected) {
         await this.persistSessionTransparencePropositionRapporteursAffected(message);
-      } else if (message instanceof SessionTransparencePropositionPrioritiesUpdated) {
-        prioritiesByPropositionId.set(message.propositionId, message.priorities);
+      } else if (message instanceof SessionTransparencePropositionPrioritesUpdated) {
+        prioritesByPropositionId.set(message.propositionId, message.priorites);
       } else if (message instanceof SessionTransparenceAffectationVersionPublished) {
         invalidations.push(...(await this.persistSessionTransparenceAffectationVersionPublished(message)));
       } else if (message instanceof SessionTransparenceAffectationVersionCreated) {
@@ -226,7 +226,7 @@ export class SessionTransparenceRepository {
       }
     }
 
-    await this.persistPropositionsPriorities(session.id, prioritiesByPropositionId);
+    await this.persistPropositionsPriorites(session.id, prioritesByPropositionId);
 
     const issuesDefined = session.messages.filter(
       (message) => message instanceof SessionTransparenceIssueDefined,
@@ -291,17 +291,17 @@ export class SessionTransparenceRepository {
     }
   }
 
-  // a bulk action gives many propositions the same priorities: one write per set of priorities, not per proposition
-  private async persistPropositionsPriorities(
+  // a bulk action gives many propositions the same priorités: one write per set of priorités, not per proposition
+  private async persistPropositionsPriorites(
     sessionId: string,
-    prioritiesByPropositionId: ReadonlyMap<string, readonly PriorityEnum[]>,
+    prioritesByPropositionId: ReadonlyMap<string, readonly PrioriteEnum[]>,
   ) {
-    const propositionsByPriorities = Map.groupBy(prioritiesByPropositionId, ([, priorities]) =>
-      priorities.join(','),
+    const propositionsByPriorites = Map.groupBy(prioritesByPropositionId, ([, priorites]) =>
+      priorites.join(','),
     );
-    for (const propositions of propositionsByPriorities.values()) {
+    for (const propositions of propositionsByPriorites.values()) {
       await this.db.tx.proposition.updateMany({
-        data: { priorities: [...propositions[0]![1]] },
+        data: { priorites: [...propositions[0]![1]] },
         where: { id: { in: propositions.map(([id]) => id) }, sessionId },
       });
     }
@@ -839,15 +839,15 @@ export class SessionTransparenceRepository {
     }
 
     for (const proposition of message.propositions) {
-      if (proposition.priorities.length) {
-        const statement = proposition.priorities.reduce(
-          (sql, priority) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priority}::nominations_context.priorite_enum)`,
-          Prisma.sql`"priorities"`,
+      if (proposition.priorites.length) {
+        const statement = proposition.priorites.reduce(
+          (sql, priorite) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priorite}::nominations_context.priorite_enum)`,
+          Prisma.sql`"priorites"`,
         );
 
         await this.db.tx.$executeRaw`
           UPDATE "nominations_context"."proposition"
-          SET "priorities" = ${statement}
+          SET "priorites" = ${statement}
           WHERE (
             "session_id" = ${message.sessionId}::UUID
             AND "number" = ${proposition.propositionNumber}::INT
@@ -872,7 +872,7 @@ export class SessionTransparenceRepository {
           lastRankingDate: proposition.lastRankingDate?.toDate(),
           name: proposition.name,
           number: proposition.propositionNumber,
-          priorities: proposition.priorities,
+          priorites: proposition.priorites,
           rank: proposition.rank,
           sessionId: message.sessionId,
           sortableTargetedGrade: proposition.sortableTargetedGrade,
@@ -893,7 +893,7 @@ export class SessionTransparenceRepository {
           lastRankingDate: proposition.lastRankingDate?.toDate(),
           name: proposition.name,
           number: proposition.propositionNumber,
-          priorities: { push: proposition.priorities },
+          priorites: { push: proposition.priorites },
           rank: proposition.rank,
           sortableTargetedGrade: proposition.sortableTargetedGrade,
           targetedGrade: proposition.targetedGrade,

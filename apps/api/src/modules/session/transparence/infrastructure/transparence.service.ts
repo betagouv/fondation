@@ -19,7 +19,7 @@ import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-pr
 import type { Impersonation } from '../../../shared/policies/personal-content.policies';
 import * as policies from '../../../shared/policies/proposition.policies';
 import { canReadSession } from '../../../shared/policies/session.policies';
-import { PriorityEnum } from '../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../shared/priorite.enum';
 import { PropositionAttachmentTypeEnum } from '../../../shared/proposition-attachment-type.enum';
 import type { PublicationStatus } from '../../../shared/publication-status.enum';
 import { roleToFormation, type RoleEnum } from '../../../shared/role.enum';
@@ -310,15 +310,15 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async updatePropositionsPriorities(command: {
-    items: readonly { priorities: PriorityEnum[]; propositionId: string }[];
+  async updatePropositionsPriorites(command: {
+    items: readonly { priorites: PrioriteEnum[]; propositionId: string }[];
     sessionId: string;
   }): Promise<void> {
     const session = await this.nominationSessionRepository.find(command.sessionId, {
       propositionIds: new Set(command.items.map(({ propositionId }) => propositionId)),
     });
 
-    for (const item of command.items) session.setPropositionPriority(item);
+    for (const item of command.items) session.setPropositionPriorite(item);
 
     await this.nominationSessionRepository.persist(session);
   }
@@ -327,7 +327,7 @@ export class TransparenceService {
     filters: {
       issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation: boolean | undefined;
-      priorities: readonly (PriorityEnum | null)[];
+      priorites: readonly (PrioriteEnum | null)[];
       propositionIds: readonly string[] | undefined;
       rapporteurIds: readonly (string | null)[];
       search: string | null;

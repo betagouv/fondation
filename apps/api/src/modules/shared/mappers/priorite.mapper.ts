@@ -1,8 +1,8 @@
 import { PrismaPrioriteEnum } from '../../../generated/prisma/enums';
 import { assertNever } from '../../../utils/assert-never';
-import { PriorityEnum } from '../priority.enum';
+import { PrioriteEnum } from '../priorite.enum';
 
-export function prismaPrioriteEnumToPriorityEnum(value: PrismaPrioriteEnum): PriorityEnum {
+export function prismaPrioriteEnumToPrioriteEnum(value: PrismaPrioriteEnum): PrioriteEnum {
   switch (value) {
     case 'ETOILE':
       return 'ETOILE';
@@ -15,7 +15,7 @@ export function prismaPrioriteEnumToPriorityEnum(value: PrismaPrioriteEnum): Pri
   }
 }
 
-export function priorityEnumToPrismaPrioriteEnum(value: PriorityEnum): PrismaPrioriteEnum {
+export function prioriteEnumToPrismaPrioriteEnum(value: PrioriteEnum): PrismaPrioriteEnum {
   switch (value) {
     case 'ETOILE':
       return 'ETOILE';
@@ -28,7 +28,7 @@ export function priorityEnumToPrismaPrioriteEnum(value: PriorityEnum): PrismaPri
   }
 }
 
-export const PriorityEnumLabels: Record<PriorityEnum, string> = {
+export const PrioriteEnumLabels: Record<PrioriteEnum, string> = {
   ETOILE: 'Étoilé',
   OUTRE_MER: 'Outre-mer',
   PROFILE: 'Profilé',

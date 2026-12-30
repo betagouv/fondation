@@ -81,7 +81,7 @@ const PROPOSITION: DetailedPropositionDto = {
   nonAffectableMembres: [],
   nonDeportableMembres: [],
   observations: [],
-  priorities: ['ETOILE'],
+  priorites: ['ETOILE'],
   membresDeportes: [],
   rapporteurWarnings: [],
   rapporteurs: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],

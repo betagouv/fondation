@@ -1,20 +1,20 @@
 /// One successful action of a person, read by the administrators: neither the values entered nor a proof (see the ADR
 /// of the action log). Lines older than a year are purged every night
 model ActionLog {
-  action           PrismaLoggedActionEnum
+  action         PrismaLoggedActionEnum
   /// For a continuous edit, the time of its last save of the day
-  at               DateTime                   @db.Timestamp(6)
+  at             DateTime                   @db.Timestamp(6)
   /// Only for the continuous edits: one line per person, impersonator, action, target and day in Paris
-  groupKey         String?                    @unique @map("group_key") @db.VarChar
-  id               String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupKey       String?                    @unique @map("group_key") @db.VarChar
+  id             String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The administrator who acted while logged in as `userId`
-  impersonatorId   String?                    @map("impersonator_id") @db.Uuid
+  impersonatorId String?                    @map("impersonator_id") @db.Uuid
   /// No foreign key on the target, its session and its proposition: the line outlives them
-  propositionId String?                    @map("proposition_id") @db.Uuid
-  sessionId        String?                    @map("session_id") @db.Uuid
-  targetId         String                     @map("target_id") @db.Uuid
-  targetType       PrismaActionTargetTypeEnum @map("target_type")
-  userId           String                     @map("user_id") @db.Uuid
+  propositionId  String?                    @map("proposition_id") @db.Uuid
+  sessionId      String?                    @map("session_id") @db.Uuid
+  targetId       String                     @map("target_id") @db.Uuid
+  targetType     PrismaActionTargetTypeEnum @map("target_type")
+  userId         String                     @map("user_id") @db.Uuid
 
   /// Accounts are deactivated, never deleted: every line keeps its people
   impersonator User? @relation("action_log_impersonator", fields: [impersonatorId], references: [id], onDelete: Restrict, onUpdate: NoAction)

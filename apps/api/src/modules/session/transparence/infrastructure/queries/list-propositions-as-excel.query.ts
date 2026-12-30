@@ -13,7 +13,7 @@ import {
   formationLabel,
   prismaFormationEnumToFormationEnum,
 } from '../../../../shared/mappers/formation.mapper';
-import { PriorityEnumLabels } from '../../../../shared/mappers/priorite.mapper';
+import { PrioriteEnumLabels } from '../../../../shared/mappers/priorite.mapper';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
@@ -50,7 +50,7 @@ export class ListPropositionsAsExcelQuery {
               grade: true,
               targetedGrade: true,
               targetedPoste: true,
-              priorities: true,
+              priorites: true,
 
               issue: true,
               issueComment: true,
@@ -132,7 +132,7 @@ export class ListPropositionsAsExcelQuery {
             {
               label: 'Priorité',
               type: 'text',
-              valueOf: (proposition) => proposition.priorities.map((x) => PriorityEnumLabels[x]),
+              valueOf: (proposition) => proposition.priorites.map((x) => PrioriteEnumLabels[x]),
               width: 10,
             },
             {

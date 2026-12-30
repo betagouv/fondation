@@ -38,7 +38,7 @@ export const sessionPropositions = [
       status: { value: 'DSJ_RESTITUE', dates: [{ year: 2026, month: 6, day: 8 }] },
     },
     id: 'proposition-2',
-    priorities: ['ETOILE'],
+    priorites: ['ETOILE'],
     rapporteurs: [sessionRapporteurs.bernard, sessionRapporteurs.roche],
   }),
 
@@ -54,7 +54,7 @@ export const sessionPropositions = [
       status: { value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] },
     },
     id: 'proposition-3',
-    priorities: ['OUTRE_MER'],
+    priorites: ['OUTRE_MER'],
     rapporteurs: [sessionRapporteurs.lemoine],
   }),
 
@@ -99,7 +99,7 @@ export const sessionPropositions = [
     },
     id: 'proposition-6',
     missingEvaluation: true,
-    priorities: ['PROFILE'],
+    priorites: ['PROFILE'],
     rapporteurs: [],
   }),
 ];

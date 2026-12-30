@@ -22,7 +22,7 @@ import {
   SessionTransparencePropositionMembresDeportesUpdated,
   SessionTransparencePropositionMissingEvaluationCommentUpdated,
   SessionTransparencePropositionMissingEvaluationUpdated,
-  SessionTransparencePropositionPrioritiesUpdated,
+  SessionTransparencePropositionPrioritesUpdated,
   SessionTransparencePropositionRapporteursAffected,
   SessionTransparencePropositionsObservantsAnnoncesUpdated,
   UnknownPropositions,
@@ -362,7 +362,7 @@ describe('SessionTransparence', () => {
     });
   });
 
-  it('should define a proposition priority', () => {
+  it('should define a proposition priorité', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -378,18 +378,18 @@ describe('SessionTransparence', () => {
       version: { id: 'version-id', isDraft: true, version: 3 },
     });
 
-    session.setPropositionPriority({
-      priorities: ['OUTRE_MER'],
+    session.setPropositionPriorite({
+      priorites: ['OUTRE_MER'],
       propositionId: 'proposition-id-1',
     });
 
     const { messages } = session;
     expect(messages).toEqual([
-      new SessionTransparencePropositionPrioritiesUpdated('session-id', 'proposition-id-1', ['OUTRE_MER']),
+      new SessionTransparencePropositionPrioritesUpdated('session-id', 'proposition-id-1', ['OUTRE_MER']),
     ]);
   });
 
-  it('should throw when defining a priority on a proposition already restituée', () => {
+  it('should throw when defining a priorité on a proposition already restituée', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -406,14 +406,14 @@ describe('SessionTransparence', () => {
     });
 
     expect(() =>
-      session.setPropositionPriority({
-        priorities: ['OUTRE_MER'],
+      session.setPropositionPriorite({
+        priorites: ['OUTRE_MER'],
         propositionId: 'proposition-id-1',
       }),
     ).toThrow(CantUpdatePropositions);
   });
 
-  it('should unset a proposition priority', () => {
+  it('should unset a proposition priorité', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -429,14 +429,14 @@ describe('SessionTransparence', () => {
       version: { id: 'version-id', isDraft: true, version: 3 },
     });
 
-    session.setPropositionPriority({
-      priorities: [],
+    session.setPropositionPriorite({
+      priorites: [],
       propositionId: 'proposition-id-1',
     });
 
     const { messages } = session;
     expect(messages).toEqual([
-      new SessionTransparencePropositionPrioritiesUpdated('session-id', 'proposition-id-1', []),
+      new SessionTransparencePropositionPrioritesUpdated('session-id', 'proposition-id-1', []),
     ]);
   });
 

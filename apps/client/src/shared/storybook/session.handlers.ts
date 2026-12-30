@@ -74,7 +74,7 @@ function matchesAny(values: readonly string[], selected: readonly string[]) {
 
 function matchesFilters(proposition: SessionProposition, query: URLSearchParams) {
   const search = query.get('search')?.trim().toLowerCase();
-  const priorities = query.getAll('priorities');
+  const priorites = query.getAll('priorites');
   const rapporteurIds = query.getAll('rapporteurIds');
   const issues = query.get('issues')?.split(',').filter(Boolean) ?? [];
   const propositionIds = query.getAll('propositionIds');
@@ -83,7 +83,7 @@ function matchesFilters(proposition: SessionProposition, query: URLSearchParams)
   if (propositionIds.length && !propositionIds.includes(proposition.id)) return false;
   if (query.get('missingEvaluation') === 'true' && !proposition.missingEvaluation) return false;
   if (search && !matchesSearch(proposition, search)) return false;
-  if (priorities.length && !matchesAny(proposition.priorities, priorities)) return false;
+  if (priorites.length && !matchesAny(proposition.priorites, priorites)) return false;
   if (rapporteurIds.length && !matchesAny(propositionRapporteurIds, rapporteurIds)) return false;
   if (issues.length && !issues.includes(proposition.content.issue?.value ?? NO_VALUE)) return false;
 

@@ -65,7 +65,7 @@ const bulkActionHandlers = [
   ),
   http.put('*/api/sessions/v2/:sessionId/propositions/issue', () => new HttpResponse(null, { status: 204 })),
   http.put(
-    '*/api/sessions/v2/:sessionId/propositions/priorities',
+    '*/api/sessions/v2/:sessionId/propositions/priorites',
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.put(

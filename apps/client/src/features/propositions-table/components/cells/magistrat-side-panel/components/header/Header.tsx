@@ -17,7 +17,7 @@ import { useRapporteurWarnings } from '@/features/propositions-table/context/rap
 import { useExcludedJuridictionTitles } from '@/features/propositions-table/hooks/useExcludedJuridictionTitles';
 import { DetailsLink } from '@/shared/components/details-link';
 import { LolfiLink } from '@/shared/components/lolfi-link';
-import { PriorityBadgeList } from '@/shared/components/priority-badge';
+import { PrioriteBadgeList } from '@/shared/components/priorite-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import type { DropdownHandle } from '@/shared/ui/dropdown';
 import { type FromPropositionsListState, getGdsRapportPath } from '@/utils/route-path.utils';
@@ -26,7 +26,7 @@ import { useUser } from '@queries/auth.queries';
 import type { SessionProposition } from '@queries/nomination-sessions.queries';
 import { useMyRapportQuery } from '@queries/rapports.queries';
 
-import { PrioritySelect, RapporteurSelect } from './AffectationFields';
+import { PrioriteSelect, RapporteurSelect } from './AffectationFields';
 import { MagistratPriorFollowUps } from './MagistratPriorFollowUps';
 import { MissingSecondRapporteurBanner } from './MissingSecondRapporteurBanner';
 
@@ -69,9 +69,9 @@ export function Header(props: { proposition: SessionProposition; sessionId: stri
     rapporteurSelectRef.current?.focusTrigger();
   }, [isEditing, pendingRapporteurFocus]);
 
-  const prioritiesDirty = isEditing && affectation.prioritiesDirty;
+  const prioritesDirty = isEditing && affectation.prioritesDirty;
   const rapporteursDirty = isEditing && affectation.rapporteursDirty;
-  const showWarning = useUnsavedGuard('magistrat-header', prioritiesDirty || rapporteursDirty);
+  const showWarning = useUnsavedGuard('magistrat-header', prioritesDirty || rapporteursDirty);
 
   const canEdit = canManage && proposition.canUpdate;
 
@@ -105,11 +105,11 @@ export function Header(props: { proposition: SessionProposition; sessionId: stri
         <div className="flex flex-col gap-6">
           {isEditing ? (
             <div className="flex flex-col gap-1">
-              <PrioritySelect onChange={affectation.setPriorities} value={affectation.priorities} />
-              {showWarning && prioritiesDirty && <UnsavedWarning />}
+              <PrioriteSelect onChange={affectation.setPriorites} value={affectation.priorites} />
+              {showWarning && prioritesDirty && <UnsavedWarning />}
             </div>
           ) : (
-            <PriorityBadgeList priorities={proposition.priorities} small={false} />
+            <PrioriteBadgeList priorites={proposition.priorites} small={false} />
           )}
           <div className="flex flex-col gap-2">
             <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)">

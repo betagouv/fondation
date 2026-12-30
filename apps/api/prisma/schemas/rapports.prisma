@@ -13,20 +13,20 @@ model RapportRule {
 }
 
 model Rapport {
-  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  state            PrismaRapportStateEnum @default(NOUVEAU)
-  comment          String?
-  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  state         PrismaRapportStateEnum @default(NOUVEAU)
+  comment       String?
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
   propositionId String                 @map("proposition_id") @db.Uuid
-  rapporteurId     String                 @map("rapporteur_id") @db.Uuid
-  version          Int                    @default(1)
-  sessionId        String                 @map("session_id") @db.Uuid
-  rapportRules     RapportRule[]
-  formation        PrismaFormationEnum
-  isDeleted        Boolean                @default(false) @map("is_deleted")
+  rapporteurId  String                 @map("rapporteur_id") @db.Uuid
+  version       Int                    @default(1)
+  sessionId     String                 @map("session_id") @db.Uuid
+  rapportRules  RapportRule[]
+  formation     PrismaFormationEnum
+  isDeleted     Boolean                @default(false) @map("is_deleted")
 
-  files          RapportFile[]
-  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  files       RapportFile[]
+  proposition Proposition   @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([sessionId, propositionId, rapporteurId], map: "rapports_one_active_per_rapporteur_and_proposition_key", where: raw("is_deleted = false"))
   @@index([sessionId, isDeleted])

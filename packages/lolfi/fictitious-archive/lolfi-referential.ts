@@ -27,7 +27,7 @@ export type PosteKind = {
 };
 
 const TYPES_WITHOUT_JURIDICTION = ['DET', 'SAB', '_NR'];
-/* Keep them equal to the OUTRE_MER priority in apps/api/prisma/sql/detailLolfiSessionRawQuery.sql */
+/* Keep them equal to the OUTRE_MER priorité in apps/api/prisma/sql/detailLolfiSessionRawQuery.sql */
 const OVERSEAS_POSTAL_CODE = /^9[78]\d{3}/;
 const OVERSEAS_CITIES = ['CAYENNE', 'MAMOUDZOU', 'SAINT MARTIN', 'SAINT LAURENT DU MARONI'];
 

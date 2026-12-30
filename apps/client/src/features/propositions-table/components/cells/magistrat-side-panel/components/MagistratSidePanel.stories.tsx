@@ -311,7 +311,7 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
           magistrat: { id: magistrat.id, name: magistrat.name },
         }))
       : [],
-    priorities: ['ETOILE'],
+    priorites: ['ETOILE'],
     rapporteurs: RAPPORTEURS,
     synthese: args.synthese === NONE ? null : { ...personalContent.synthese, canWrite: isSg, id },
   });
@@ -369,7 +369,7 @@ const handlers = [
       });
     },
   ),
-  http.put('*/api/sessions/v2/:sessionId/propositions/priorities', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/priorites', noContent),
 
   http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/synthese/readers', () =>
     HttpResponse.json<ListedSyntheseReadersDto>({

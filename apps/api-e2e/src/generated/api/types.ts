@@ -474,9 +474,9 @@ export type AffectRapporteursDto = {
     }>;
 };
 
-export type UpdatePropositionsPrioritiesDto = {
+export type UpdatePropositionsPrioritesDto = {
     items: Array<{
-        priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+        priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
         propositionId: string;
     }>;
 };
@@ -550,7 +550,7 @@ export type PaginatedPropositions = {
     items: Array<{
         id: string;
         isArchived: boolean;
-        priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+        priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
         content: {
             /**
              * always 2
@@ -621,7 +621,7 @@ export type PaginatedPropositions = {
         } | null;
         canScheduleAudition: boolean;
         /**
-         * updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+         * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
          */
         canUpdate: boolean;
         auditionDate: {
@@ -929,7 +929,7 @@ export type DetailedPropositionAttachmentDto = {
 export type DetailedPropositionDto = {
     id: string;
     isArchived: boolean;
-    priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
     content: {
         /**
          * always 2
@@ -1000,7 +1000,7 @@ export type DetailedPropositionDto = {
     } | null;
     canScheduleAudition: boolean;
     /**
-     * updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+     * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
      */
     canUpdate: boolean;
     auditionDate: {
@@ -1239,7 +1239,7 @@ export type DetailedSyntheseDto = {
     poste: string | null;
     targetedGrade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
     targetedPoste: string | null;
-    priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
     biography: string;
     lastPosteDate: {
         year: number;
@@ -5290,20 +5290,20 @@ export type AffectRapporteursResponses = {
 
 export type AffectRapporteursResponse = AffectRapporteursResponses[keyof AffectRapporteursResponses];
 
-export type UpdatePropositionsPrioritiesData = {
-    body: UpdatePropositionsPrioritiesDto;
+export type UpdatePropositionsPrioritesData = {
+    body: UpdatePropositionsPrioritesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/propositions/priorities';
+    url: '/api/sessions/v2/{sessionId}/propositions/priorites';
 };
 
-export type UpdatePropositionsPrioritiesResponses = {
+export type UpdatePropositionsPrioritesResponses = {
     204: void;
 };
 
-export type UpdatePropositionsPrioritiesResponse = UpdatePropositionsPrioritiesResponses[keyof UpdatePropositionsPrioritiesResponses];
+export type UpdatePropositionsPrioritesResponse = UpdatePropositionsPrioritesResponses[keyof UpdatePropositionsPrioritesResponses];
 
 export type ListPropositionsAsExcelData = {
     body?: never;
@@ -5422,7 +5422,7 @@ export type ListPropositionsData = {
     query?: {
         sortBy?: 'propositionNumber' | 'name' | 'targetedPoste' | 'targetedGrade';
         issues?: string;
-        priorities?: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE' | 'null'>;
+        priorites?: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE' | 'null'>;
         rapporteurIds?: Array<string | null>;
         propositionIds?: Array<string>;
         search?: string;

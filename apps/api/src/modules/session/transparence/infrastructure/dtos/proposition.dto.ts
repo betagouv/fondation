@@ -5,7 +5,7 @@ import { scheduleAuditionSchema } from '../../../../../utils/audition-schedule';
 import { COMMENT_MAX_LENGTH } from '../../../../../utils/comment';
 import { createSortableDto } from '../../../../framework/sorting';
 import { IssueProposition } from '../../../../shared/issue-proposition.enum';
-import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../../shared/priorite.enum';
 
 export class AffectRapporteursDto extends createZodDto(
   z.object({
@@ -13,10 +13,10 @@ export class AffectRapporteursDto extends createZodDto(
   }),
 ) {}
 
-export class UpdatePropositionsPrioritiesDto extends createZodDto(
+export class UpdatePropositionsPrioritesDto extends createZodDto(
   z.object({
     items: z
-      .array(z.object({ priorities: z.array(z.enum(PriorityEnum)), propositionId: z.uuid() }))
+      .array(z.object({ priorites: z.array(z.enum(PrioriteEnum)), propositionId: z.uuid() }))
       .nonempty(),
   }),
 ) {}
@@ -44,13 +44,13 @@ export class ListPropositionsQueryDto extends createSortableDto(
       )
       .pipe(z.array(z.enum(IssueProposition.enum).nullable())),
 
-    priorities: z
+    priorites: z
       .preprocess(
         (x) => (x === undefined ? x : ([] as unknown[]).concat(x)),
-        z.array(z.enum([...Object.values(PriorityEnum), 'null'])).optional(),
+        z.array(z.enum([...Object.values(PrioriteEnum), 'null'])).optional(),
       )
       .optional()
-      .transform((x) => (x === undefined ? x : x.map((y) => (y === 'null' ? null : (y as PriorityEnum))))),
+      .transform((x) => (x === undefined ? x : x.map((y) => (y === 'null' ? null : (y as PrioriteEnum))))),
 
     rapporteurIds: z
       .preprocess(

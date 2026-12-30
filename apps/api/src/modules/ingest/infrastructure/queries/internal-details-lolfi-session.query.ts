@@ -8,7 +8,7 @@ import { Db } from '../../../framework/database';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GradeEnum } from '../../../shared/grade.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../shared/mappers/formation.mapper';
-import { PriorityEnum } from '../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../shared/priorite.enum';
 
 @Injectable()
 export class InternalDetailsLolfiSessionQuery {
@@ -53,7 +53,7 @@ export class InternalDetailsLolfiSessionQuery {
           targetedPoste: proposition.targetedPoste,
           formation: prismaFormationEnumToFormationEnum(proposition.formation),
           rank: `(${proposition.rank} sur une liste de ${files.length})`,
-          priorities: ([] as PriorityEnum[]).concat(
+          priorites: ([] as PrioriteEnum[]).concat(
             proposition.isOutreMer ? ['OUTRE_MER'] : [],
             proposition.isProfiled ? ['PROFILE'] : [],
           ),
@@ -87,7 +87,7 @@ export type DetailedLolfiSession = {
     detectedTargetedPosteId: number | null;
     detectedTargetedFonctionId: string | null;
     detectedJuridictionId: string | null;
-    priorities: PriorityEnum[];
+    priorites: PrioriteEnum[];
     magistrat: {
       id: string;
       externalId: number;

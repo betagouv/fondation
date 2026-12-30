@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../../utils/date-only';
 import { GradeEnum } from '../../../shared/grade.enum';
-import { PriorityEnum } from '../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../shared/priorite.enum';
 
 type InternalTransparenceProposition = {
   name: string;
@@ -25,7 +25,7 @@ export type LodamTransparenceProposition = InternalTransparenceProposition & {
 export type LodamTransparencePropositionEntity = LodamTransparenceProposition & { id: string };
 
 export type TransparenceProposition = InternalTransparenceProposition & {
-  priorities: PriorityEnum[];
+  priorites: PrioriteEnum[];
   sortableTargetedGrade: number;
   detectedMagistratId: string | null;
   detectedJuridictionId: string | null;

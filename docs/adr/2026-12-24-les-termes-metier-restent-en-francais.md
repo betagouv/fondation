@@ -67,6 +67,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `SessionMeeting`                                                               | Séance                                                                                  |
 | `observers`                                                                    | Observants annoncés par la DSJ                                                          |
 | `NEW`, `IN_PROGRESS`, `READY_TO_SUPPORT`, `SUPPORTED`                          | Nouveau, en cours, prêt à soutenir, soutenu (états du rapport)                          |
+| `PriorityEnum`, `priorities`                                                   | Priorité                                                                                |
 
 `NominationFile` devait devenir "Dossier". Pour le CSM le dossier est celui du magistrat (son
 parcours et ses évaluations). La ligne d'une transparence est une proposition de nomination.

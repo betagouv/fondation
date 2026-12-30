@@ -27,7 +27,7 @@ import { PropositionsTableProvider } from '@/features/propositions-table/context
 import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
 import { useSessionPropositionsTable } from '@/features/propositions-table/hooks/useSessionPropositionsTable';
 import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
-import { PriorityBadgeList } from '@/shared/components/priority-badge';
+import { PrioriteBadgeList } from '@/shared/components/priorite-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { Checkbox, DataTable, DataTableFilters, rowCell, useSelectionColumn } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
@@ -56,8 +56,8 @@ const posteCibleCell = rowCell<SessionProposition>((proposition) => (
     <GradeAndPoste grade={proposition.content.gradeCible} poste={proposition.content.posteCible} />
   </span>
 ));
-const prioritiesCell = rowCell<SessionProposition>((proposition) => (
-  <PriorityBadgeList priorities={proposition.priorities} />
+const prioritesCell = rowCell<SessionProposition>((proposition) => (
+  <PrioriteBadgeList priorites={proposition.priorites} />
 ));
 const rapporteursCell = rowCell<SessionProposition>((proposition) => (
   <RapporteursCell proposition={proposition} />
@@ -101,11 +101,11 @@ function useOrdreDuJourPropositionsColumns() {
         sortDescFirst: true,
       }),
 
-      h.accessor('priorities', {
-        cell: prioritiesCell,
+      h.accessor('priorites', {
+        cell: prioritesCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Priorité(s)' }),
-        meta: { filters: filters.priorities },
+        meta: { filters: filters.priorites },
         size: 110,
       }),
 

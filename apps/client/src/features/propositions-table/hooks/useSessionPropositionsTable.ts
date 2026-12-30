@@ -34,7 +34,7 @@ export function useSessionPropositionsTable(options: {
     sorting: [] as
       | []
       | [{ desc: boolean; id: 'name' | 'propositionNumber' | 'targetedGrade' | 'targetedPoste' }],
-    columnFilters: [] as { id: 'priorities' | 'rapporteurs' | 'issues'; value: string[] }[],
+    columnFilters: [] as { id: 'priorites' | 'rapporteurs' | 'issues'; value: string[] }[],
   });
 
   const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isLoading } =
@@ -42,7 +42,7 @@ export function useSessionPropositionsTable(options: {
       filters: {
         issues: tableState.columnFilters.find(({ id }) => id === 'issues')
           ?.value as (IssuePropositionEnum | null)[],
-        priorities: tableState.columnFilters.find(({ id }) => id === 'priorities')?.value as PrioriteEnum[],
+        priorites: tableState.columnFilters.find(({ id }) => id === 'priorites')?.value as PrioriteEnum[],
         rapporteurIds: tableState.columnFilters.find(({ id }) => id === 'rapporteurs')?.value as string[],
         search: tableState.globalFilter,
         ...options.restrictTo,

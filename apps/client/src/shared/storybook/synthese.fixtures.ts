@@ -125,7 +125,7 @@ export function makeSynthese(
     name: 'Camille DURAND',
     observantsAnnonces: [],
     poste: 'Juge au tribunal judiciaire de Lyon',
-    priorities: [],
+    priorites: [],
     rank: '12 sur 45',
     rapporteursMissing: false,
     targetedGrade: 'HH',

@@ -22,7 +22,7 @@ import type {
   ListSessionsOfTypeGardeDesSceauxData,
   PaginatedPropositions,
   UpdatePropositionsMembresDeportesDto,
-  UpdatePropositionsPrioritiesDto,
+  UpdatePropositionsPrioritesDto,
   UploadPropositionAttachmentsDto,
 } from '@api/types';
 
@@ -125,7 +125,7 @@ function selectSessionPropositions(data: InfiniteData<PaginatedPropositions | nu
 export type SessionPropositionsFilters = {
   issues?: (IssuePropositionEnum | null)[];
   missingEvaluation?: boolean;
-  priorities?: (PrioriteEnum | 'null')[];
+  priorites?: (PrioriteEnum | 'null')[];
   propositionIds?: readonly string[];
   rapporteurIds?: string[];
   search?: string | null;
@@ -149,7 +149,7 @@ export const useInfiniteSessionPropositionsQuery = (options: {
             limit: SESSION_PROPOSITIONS_PAGE_SIZE,
             missingEvaluation: options.filters?.missingEvaluation,
             page: pageParam,
-            priorities: options.filters?.priorities,
+            priorites: options.filters?.priorites,
             propositionIds: options.filters?.propositionIds ? [...options.filters.propositionIds] : undefined,
             rapporteurIds: options.filters?.rapporteurIds,
             search: options.filters?.search?.trim() || undefined,
@@ -275,15 +275,15 @@ export function useUpdatePropositionsMembresDeportesMutation(input: { sessionId:
   });
 }
 
-export function useUpdatePropositionsPrioritiesMutation() {
+export function useUpdatePropositionsPrioritesMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      items: readonly UpdatePropositionsPrioritiesDto['items'][number][];
+      items: readonly UpdatePropositionsPrioritesDto['items'][number][];
       sessionId: string;
     }): Promise<void> => {
-      await $api.sessions.updatePropositionsPriorities({
+      await $api.sessions.updatePropositionsPriorites({
         body: { items: [...mutation.items] },
         path: { sessionId: mutation.sessionId },
       });

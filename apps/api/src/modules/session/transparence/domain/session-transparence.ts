@@ -7,7 +7,7 @@ import { FormationEnum } from '../../../shared/formation.enum';
 import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 import type { Impersonation } from '../../../shared/policies/personal-content.policies';
 import * as policies from '../../../shared/policies/proposition.policies';
-import { PriorityEnum } from '../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../shared/priorite.enum';
 import { PropositionAttachmentTypeEnum } from '../../../shared/proposition-attachment-type.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../shared/type-de-saisine.enum';
@@ -34,11 +34,11 @@ export class SessionTransparencePropositionRapporteursAffected {
   ) {}
 }
 
-export class SessionTransparencePropositionPrioritiesUpdated {
+export class SessionTransparencePropositionPrioritesUpdated {
   constructor(
     readonly sessionId: string,
     readonly propositionId: string,
-    readonly priorities: readonly PriorityEnum[],
+    readonly priorites: readonly PrioriteEnum[],
   ) {}
 }
 
@@ -299,7 +299,7 @@ type NominationSessionEvent =
   | SessionTransparencePropositionAttachmentRemoved
   | SessionTransparencePropositionAttachmentRenamed
   | SessionTransparenceCreated
-  | SessionTransparencePropositionPrioritiesUpdated
+  | SessionTransparencePropositionPrioritesUpdated
   | SessionTransparencePropositionRapporteursAffected
   | SessionTransparencePropositionsObservantsAnnoncesUpdated
   | SessionTransparenceUpdated
@@ -592,11 +592,11 @@ export class SessionTransparence {
     this.#messages.push(new SessionTransparenceLolfiPropositionsAssociated(this.id, command.propositions));
   }
 
-  setPropositionPriority(props: { priorities: PriorityEnum[]; propositionId: string }) {
+  setPropositionPriorite(props: { priorites: PrioriteEnum[]; propositionId: string }) {
     this.assertsCanUpdatePropositions(props.propositionId);
 
     this.#messages.push(
-      new SessionTransparencePropositionPrioritiesUpdated(this.id, props.propositionId, props.priorities),
+      new SessionTransparencePropositionPrioritesUpdated(this.id, props.propositionId, props.priorites),
     );
   }
 

@@ -3,8 +3,8 @@
 -- @param {Int} $3:limit
 -- @param {Int} $4:offset
 
--- @param $5:priorities?
--- @param {Boolean} $6:hasNoPriority?
+-- @param $5:priorites?
+-- @param {Boolean} $6:hasNoPriorite?
 -- @param $7:rapporteurIds?
 -- @param {Boolean} $8:hasNoRapporteur?
 -- @param $9:issues?
@@ -19,7 +19,7 @@
 
 SELECT
   p.id,
-  ARRAY_TO_JSON(p.priorities) AS "priorities",
+  ARRAY_TO_JSON(p.priorites) AS "priorites",
   p."comment",
   p.biography,
   p.birth_date AS "birthDate",
@@ -124,13 +124,13 @@ FROM
 WHERE (
   p.session_id = $14::UUID
 
-  /* -- PRIORITIES -- */
+  /* -- PRIORITES -- */
   AND (
-    (/* priorities */$5::nominations_context.priorite_enum[] IS NULL AND /* hasNoPriority */$6 = FALSE)
+    (/* priorites */$5::nominations_context.priorite_enum[] IS NULL AND /* hasNoPriorite */$6 = FALSE)
     OR (
-      ARRAY_LENGTH(/* priorities */$5::nominations_context.priorite_enum[], 1) IS NOT NULL
-      AND (p.priorities && /* priorities */$5::nominations_context.priorite_enum[])
-    ) OR (/* hasNoPriority */$6::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorities, 1) IS NULL)
+      ARRAY_LENGTH(/* priorites */$5::nominations_context.priorite_enum[], 1) IS NOT NULL
+      AND (p.priorites && /* priorites */$5::nominations_context.priorite_enum[])
+    ) OR (/* hasNoPriorite */$6::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorites, 1) IS NULL)
   )
 
   /* -- RAPPORTEURS -- */
