@@ -22,8 +22,8 @@ import { ProcesVerbal } from './domain/proces-verbal';
 import { ProcesVerbalMembre } from './domain/proces-verbal-membre';
 import { ProcesVerbalMembresList } from './domain/proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from './domain/proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from './domain/proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from './domain/proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from './domain/proces-verbal-session-meeting';
 import { ProcesVerbalVersionFinder } from './infrastructure/finders/proces-verbal-version.finder';
 import {
   CreatedProcesVerbalDto,
@@ -91,11 +91,11 @@ export class ProcesVerbauxService {
     ordreDuJourId: string;
     presidentDeSeanceId: string;
     representantDsjId: string;
+    seanceDate: DateOnlyJson;
+    seanceEndingTime: { hours: number; minutes: number; seconds: number };
+    seanceTime: { hours: number; minutes: number; seconds: number };
     secretaireDeSeanceId: string;
     sessionId: string;
-    sessionMeetingDate: DateOnlyJson;
-    sessionMeetingEndingTime: { hours: number; minutes: number; seconds: number };
-    sessionMeetingTime: { hours: number; minutes: number; seconds: number };
   }): Promise<CreatedProcesVerbalDto> {
     const session = await this.sessions.internalGetSession({ sessionId: command.sessionId });
 
@@ -141,14 +141,14 @@ export class ProcesVerbauxService {
           expectedFormation: ordreDuJour.formation,
         }),
         representantDsjId: BigInt(command.representantDsjId),
+        seance: ProcesVerbalSeance.from({
+          date: DateOnly.fromJson(command.seanceDate),
+          endTime: command.seanceEndingTime,
+          startTime: command.seanceTime,
+        }),
         secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
           ...secretaireDeSeance, // oxlint-disable-line typescript/no-misused-spread
           id: secretaireDeSeance.userId,
-        }),
-        sessionMeeting: ProcesVerbalSessionMeeting.from({
-          date: DateOnly.fromJson(command.sessionMeetingDate),
-          endTime: command.sessionMeetingEndingTime,
-          startTime: command.sessionMeetingTime,
         }),
       },
     });
@@ -166,10 +166,10 @@ export class ProcesVerbauxService {
     id: string;
     presidentDeSeanceId: string;
     representantDsjId: string;
+    seanceDate: DateOnlyJson;
+    seanceEndingTime: { hours: number; minutes: number; seconds: number };
+    seanceTime: { hours: number; minutes: number; seconds: number };
     secretaireDeSeanceId: string;
-    sessionMeetingDate: DateOnlyJson;
-    sessionMeetingEndingTime: { hours: number; minutes: number; seconds: number };
-    sessionMeetingTime: { hours: number; minutes: number; seconds: number };
   }): Promise<void> {
     await this.lockProcesVerbal(command.id);
 
@@ -238,14 +238,14 @@ export class ProcesVerbauxService {
             : [],
         ),
         representantDsjId: BigInt(command.representantDsjId),
+        seance: ProcesVerbalSeance.from({
+          date: DateOnly.fromJson(command.seanceDate),
+          endTime: command.seanceEndingTime,
+          startTime: command.seanceTime,
+        }),
         secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
           ...secretaireDeSeance, // oxlint-disable-line typescript/no-misused-spread
           id: secretaireDeSeance.userId,
-        }),
-        sessionMeeting: ProcesVerbalSessionMeeting.from({
-          date: DateOnly.fromJson(command.sessionMeetingDate),
-          endTime: command.sessionMeetingEndingTime,
-          startTime: command.sessionMeetingTime,
         }),
       },
     });

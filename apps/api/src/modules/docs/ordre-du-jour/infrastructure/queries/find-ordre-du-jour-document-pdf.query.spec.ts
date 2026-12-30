@@ -42,7 +42,7 @@ describe('FindOrdreDuJourDocumentPdfQuery', () => {
       pdf: null,
       presidentDeSeanceFirstName: 'Jeanne',
       presidentDeSeanceLastName: 'Martin',
-      sessionMeetingDate: new Date('2026-02-10'),
+      seanceDate: new Date('2026-02-10'),
     } as never);
   });
 

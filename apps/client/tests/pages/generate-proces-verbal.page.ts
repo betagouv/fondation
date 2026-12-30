@@ -50,7 +50,7 @@ export class GenerateProcesVerbalPage {
     return this.app.page.getByLabel('Secrétaire de séance');
   }
 
-  private get sessionMeetingDateInput(): Locator {
+  private get seanceDateInput(): Locator {
     return this.app.page.getByLabel('Date de la séance');
   }
 
@@ -76,16 +76,16 @@ export class GenerateProcesVerbalPage {
     endTime: string;
     ordreDuJourId: string;
     presidentDeSeance?: string;
+    seanceDate?: Date;
     secretaireDeSeance?: string;
-    sessionMeetingDate?: Date;
     startTime: string;
   }): Promise<RepresentantDsjCombobox> {
     await this.ordreDuJourSelect.selectOption(options.ordreDuJourId);
     await this.startTimeInput.fill(options.startTime);
     await this.endTimeInput.fill(options.endTime);
 
-    if (options.sessionMeetingDate) {
-      await this.sessionMeetingDateInput.fill(options.sessionMeetingDate.toISOString().split('T')[0]);
+    if (options.seanceDate) {
+      await this.seanceDateInput.fill(options.seanceDate.toISOString().split('T')[0]);
     }
 
     if (options.presidentDeSeance) {

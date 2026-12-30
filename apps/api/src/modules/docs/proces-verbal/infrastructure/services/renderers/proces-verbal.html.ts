@@ -29,8 +29,8 @@ import { Template } from '../../../../shared/infrastructure/services/renderers/t
 import type { DocBlock, ProcesVerbalPropositionNote } from '../../../domain/proces-verbal-doc-block';
 import { ProcesVerbalMembresList } from '../../../domain/proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from '../../../domain/proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from '../../../domain/proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../../../domain/proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from '../../../domain/proces-verbal-session-meeting';
 
 type PropositionId = Id<'PropositionId'>;
 
@@ -62,9 +62,9 @@ export type ProcesVerbalRenderContext = {
   propositionOrdresDuJour: ReadonlyMap<string, string>;
   propositions: readonly ProcesVerbalRenderContextProposition[];
   representantDsj: string;
+  seance: ProcesVerbalSeance;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
   session: { date: DateOnly; id: string };
-  sessionMeeting: ProcesVerbalSessionMeeting;
   userDefinedBlocks: {
     conclusion: { html: string; isOutdated: boolean } | undefined;
     intro: { html: string; isOutdated: boolean } | undefined;
@@ -89,8 +89,8 @@ export type ProcesVerbalRenderContext = {
 function header(ctx: ProcesVerbalRenderContext): SafeHtml {
   return html`
     <h1>
-      Procès-verbal de restitution de la séance du ${date(ctx.sessionMeeting.date, 'do MMMM yyyy')} tenue à
-      Paris au Conseil supérieur de la magistrature
+      Procès-verbal de restitution de la séance du ${date(ctx.seance.date, 'do MMMM yyyy')} tenue à Paris au
+      Conseil supérieur de la magistrature
     </h1>
     <p class="formation">
       ${
@@ -195,18 +195,17 @@ function displayIntroduction(
       </p>`
     : html``;
 
-  const { hours, minutes } = ctx.sessionMeeting.start;
-  const sessionMeetingTime = [hours, minutes].map((x) => x.toString().padStart(2, '0')).join(':');
+  const { hours, minutes } = ctx.seance.start;
+  const seanceTime = [hours, minutes].map((x) => x.toString().padStart(2, '0')).join(':');
   const opinions =
     ctx.ordreDuJour.propositionCount === 1
       ? html`de l'avis émis par le Conseil sur la proposition figurant`
       : html`des avis émis par le Conseil sur les propositions figurant`;
   const opening = html`<p>
-    À ${sessionMeetingTime},
-    ${fullname(ctx.presidentDeSeance)}${presidentFonction ? `, ${presidentFonction}` : ''}, déclare la séance
-    ouverte. ${ctx.presidentDeSeance.gender === 'MALE' ? 'Il' : 'Elle'} fait part ${opinions} à l'ordre du
-    jour arrêté le ${date(ctx.ordreDuJour.date, 'do MMMM yyyy')} sur la circulaire de transparence du
-    ${date(ctx.session.date, 'do MMMM yyyy')}&nbsp;:
+    À ${seanceTime}, ${fullname(ctx.presidentDeSeance)}${presidentFonction ? `, ${presidentFonction}` : ''},
+    déclare la séance ouverte. ${ctx.presidentDeSeance.gender === 'MALE' ? 'Il' : 'Elle'} fait part
+    ${opinions} à l'ordre du jour arrêté le ${date(ctx.ordreDuJour.date, 'do MMMM yyyy')} sur la circulaire de
+    transparence du ${date(ctx.session.date, 'do MMMM yyyy')}&nbsp;:
   </p>`;
 
   const attendees = html`<ul>
@@ -337,7 +336,7 @@ function displayConclusion(
   const userDefinedConclusion = ctx.userDefinedBlocks.conclusion?.html;
   if (!opts?.ignoreUserDefinedContent && userDefinedConclusion) return new SafeHtml(userDefinedConclusion);
 
-  const { hours, minutes } = ctx.sessionMeeting.end;
+  const { hours, minutes } = ctx.seance.end;
   const endTime = [hours, minutes].map((x) => x.toString().padStart(2, '0')).join(':');
 
   const presidentFonction = displayPresidentDeSeanceFonction(ctx);

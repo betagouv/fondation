@@ -69,7 +69,7 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
                   select: {
                     presidentDeSeanceFirstName: true,
                     presidentDeSeanceLastName: true,
-                    sessionMeetingDate: true,
+                    seanceDate: true,
                     status: true,
                   },
                 },
@@ -142,11 +142,11 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
             {
               ordreDuJour: {
                 id: ordreDuJourId,
-                sessionMeetingDate: DateOnly.fromUtcDate(content.sessionMeetingDate).toJson(),
                 presidentDeSeance: {
                   firstName: content.presidentDeSeanceFirstName,
                   lastName: content.presidentDeSeanceLastName,
                 },
+                seanceDate: DateOnly.fromUtcDate(content.seanceDate).toJson(),
               },
               takenBy: {
                 id: takenBy.id,
@@ -194,7 +194,7 @@ export class DetailedNoticeDeRestitutionMetadataDto extends createZodDto(
       z.object({
         ordreDuJour: z.object({
           id: z.string(),
-          sessionMeetingDate: dateOnlyJsonSchema,
+          seanceDate: dateOnlyJsonSchema,
           presidentDeSeance: presidentDeSeanceSchema,
         }),
         takenBy: z.object({

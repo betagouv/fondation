@@ -36,8 +36,8 @@ import {
 } from './infrastructure/queries/list-notices-de-restitution-restitue.query';
 import { NoticeDeRestitutionRepository } from './infrastructure/repositories/notice-de-restitution.repository';
 import {
-  removeNoticeDeRestitutionMeetingSessionEndingTime,
-  updateNoticeDeRestitutionMeetingSessionEndingTime,
+  removeNoticeDeRestitutionSeanceEndingTime,
+  updateNoticeDeRestitutionSeanceEndingTime,
   withEditedNoticeDeRestitutionContent,
 } from './infrastructure/services/renderers/notice-de-restitution.html';
 import { ValidateNoticeDeRestitutionUseCase } from './infrastructure/use-cases/validate-notice-de-restitution.use-case';
@@ -256,9 +256,9 @@ export class NoticesDeRestitutionService {
         throw new InternalServerErrorException();
       }
 
-      const updatedHtml = updateNoticeDeRestitutionMeetingSessionEndingTime({
+      const updatedHtml = updateNoticeDeRestitutionSeanceEndingTime({
         html: storedNoticeDeRestitution.html,
-        meetingSessionEndingTime: command.endTime,
+        seanceEndingTime: command.endTime,
       });
 
       await this.db.tx.noticeDeRestitution.update({
@@ -283,7 +283,7 @@ export class NoticesDeRestitutionService {
 
       await this.db.tx.noticeDeRestitution.update({
         data: {
-          html: removeNoticeDeRestitutionMeetingSessionEndingTime({
+          html: removeNoticeDeRestitutionSeanceEndingTime({
             html: assertIsDefined(html, 'a notice restituée holds the text it was read with'),
           }),
         },

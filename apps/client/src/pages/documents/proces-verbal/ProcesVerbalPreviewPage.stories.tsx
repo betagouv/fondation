@@ -47,11 +47,11 @@ function ProcesVerbalPreviewPageStory(props: {
     presidentDeSeanceId: null,
     recordedMembres: [],
     representantDsjId: null,
+    seanceDate: { day: 3, month: 3, year: 2026 },
+    seanceEndingTime: { hours: 12, minutes: 0, seconds: 0 },
+    seanceStartingTime: { hours: 9, minutes: 30, seconds: 0 },
     secretaireDeSeanceId: null,
     session: { id: STORY_SESSION_ID },
-    sessionMeetingDate: { day: 3, month: 3, year: 2026 },
-    sessionMeetingEndingTime: { hours: 12, minutes: 0, seconds: 0 },
-    sessionMeetingStartingTime: { hours: 9, minutes: 30, seconds: 0 },
   };
   storyBlocks = { blocks };
   storyMetadata = metadata;

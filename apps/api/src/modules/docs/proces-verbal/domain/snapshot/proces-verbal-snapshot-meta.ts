@@ -2,8 +2,8 @@ import { assertIsDefined } from '../../../../../utils/is-defined';
 import type { ProcesVerbalMembresList } from '../proces-verbal-membre-list';
 import type { ProcesVerbalOrdreDuJour } from '../proces-verbal-ordre-du-jour';
 import type { ProcesVerbalPresidentDeSeance } from '../proces-verbal-president-de-seance';
+import type { ProcesVerbalSeance } from '../proces-verbal-seance';
 import type { ProcesVerbalSecretaireDeSeance } from '../proces-verbal-secretaire-de-seance';
-import type { ProcesVerbalSessionMeeting } from '../proces-verbal-session-meeting';
 import type { ProcesVerbalSnapshotDiff, UpdateProcesVerbalCommand } from '../proces-verbal-types';
 
 import type {
@@ -20,7 +20,7 @@ export class ProcesVerbalSnapshotMeta {
     readonly hasRenunciation: boolean,
     readonly ordreDuJour: ProcesVerbalOrdreDuJour,
     private readonly _representantDsjId: bigint | null,
-    readonly sessionMeeting: ProcesVerbalSessionMeeting,
+    readonly seance: ProcesVerbalSeance,
     readonly presidentDeSeance: ProcesVerbalPresidentDeSeance,
     readonly secretaireDeSeance: ProcesVerbalSecretaireDeSeance,
     readonly membres: ProcesVerbalMembresList,
@@ -63,8 +63,8 @@ export class ProcesVerbalSnapshotMeta {
       this.hasRenunciation === next.hasRenunciation &&
       this._representantDsjId === next.representantDsjId &&
       this.membres.equals(next.membres) &&
-      this.sessionMeeting.scheduledOn(next.sessionMeeting.date) &&
-      this.sessionMeeting.startsAt(next.sessionMeeting.start) &&
+      this.seance.scheduledOn(next.seance.date) &&
+      this.seance.startsAt(next.seance.start) &&
       this.presidentDeSeance.id === next.presidentDeSeance.id &&
       this.secretaireDeSeance.id === next.secretaireDeSeance.id
     );
@@ -72,7 +72,7 @@ export class ProcesVerbalSnapshotMeta {
 
   private conclusionEquals(next: UpdateProcesVerbalCommand['procesVerbal']): boolean {
     return (
-      this.sessionMeeting.endsAt(next.sessionMeeting.end) &&
+      this.seance.endsAt(next.seance.end) &&
       this.secretaireDeSeance.id === next.secretaireDeSeance.id &&
       this.presidentDeSeance.id === next.presidentDeSeance.id
     );
@@ -91,7 +91,7 @@ export class ProcesVerbalSnapshotMeta {
       props.hasRenunciation,
       props.ordreDuJour,
       props.representantDsjId,
-      props.sessionMeeting,
+      props.seance,
       props.presidentDeSeance,
       props.secretaireDeSeance,
       props.membres,

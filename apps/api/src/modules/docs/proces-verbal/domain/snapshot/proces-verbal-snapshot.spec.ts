@@ -2,8 +2,8 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { ProcesVerbalMembre } from '../proces-verbal-membre';
 import { ProcesVerbalMembresList } from '../proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from '../proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from '../proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from '../proces-verbal-session-meeting';
 import * as helpers from '../proces-verbal-test-utils';
 import { UpdateProcesVerbalCommand } from '../proces-verbal-types';
 
@@ -151,16 +151,16 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.propositions).toEqual([]);
   });
 
-  it('should detect the sessionMeeting difference', () => {
+  it('should detect the séance difference', () => {
     const { snapshot, update } = makeSnapshot({
-      sessionMeeting: ProcesVerbalSessionMeeting.from({
+      seance: ProcesVerbalSeance.from({
         date: DateOnly.fromJson({ year: 2026, month: 6, day: 2 }),
         startTime: { hours: 18, minutes: 0, seconds: 0 },
         endTime: { hours: 18, minutes: 10, seconds: 0 },
       }),
     });
 
-    const updateSessionMeeting = ProcesVerbalSessionMeeting.from({
+    const updateSeance = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 7, day: 2 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -168,10 +168,10 @@ describe('ProcesVerbalSnapshot', () => {
 
     const { diff, next } = snapshot.update({
       ...update,
-      sessionMeeting: updateSessionMeeting,
+      seance: updateSeance,
     });
 
-    expect(next.sessionMeeting.equals(updateSessionMeeting)).toBe(true);
+    expect(next.seance.equals(updateSeance)).toBe(true);
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
@@ -252,7 +252,7 @@ describe('ProcesVerbalSnapshot', () => {
             date: new DateOnly(2026, 2, 20),
           },
         },
-        sessionMeeting: ProcesVerbalSessionMeeting.from({
+        seance: ProcesVerbalSeance.from({
           date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
           startTime: { hours: 18, minutes: 0, seconds: 0 },
           endTime: { hours: 18, minutes: 10, seconds: 0 },
@@ -510,8 +510,8 @@ function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}) {
     presidentDeSeance: snapshot.meta.presidentDeSeance,
     propositions: [proposition],
     representantDsjId: snapshot.meta.representantDsjId,
+    seance: snapshot.meta.seance,
     secretaireDeSeance: snapshot.meta.secretaireDeSeance,
-    sessionMeeting: snapshot.meta.sessionMeeting,
   };
 
   return { proposition, snapshot, update };

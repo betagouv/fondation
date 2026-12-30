@@ -5,8 +5,8 @@ import { type CurrentNames, NamedMembre, namesOf } from '../../../shared/domain/
 import { ProcesVerbalMembresList } from '../proces-verbal-membre-list';
 import { ProcesVerbalOrdreDuJour } from '../proces-verbal-ordre-du-jour';
 import { ProcesVerbalPresidentDeSeance } from '../proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from '../proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from '../proces-verbal-session-meeting';
 import {
   InvalidateProcesVerbalCommand,
   ProcesVerbalSnapshotDiff,
@@ -241,6 +241,6 @@ export type PlainProcesVerbalSnapshot = {
   printedDates?: null | ProcesVerbalPrintedDates;
   propositions: ReadonlyMap<string, ProcesVerbalSnapshotProposition>;
   representantDsjId: bigint | null;
+  seance: ProcesVerbalSeance;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
-  sessionMeeting: ProcesVerbalSessionMeeting;
 };

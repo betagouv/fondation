@@ -4,8 +4,8 @@ import { DateOnly } from '../../../../../../utils/date-only';
 
 import {
   noticeDeRestitutionTemplate,
-  removeNoticeDeRestitutionMeetingSessionEndingTime,
-  updateNoticeDeRestitutionMeetingSessionEndingTime,
+  removeNoticeDeRestitutionSeanceEndingTime,
+  updateNoticeDeRestitutionSeanceEndingTime,
   withEditedNoticeDeRestitutionContent,
 } from './notice-de-restitution.html';
 
@@ -126,9 +126,9 @@ describe('noticeDeRestitutionTemplate', () => {
 
   it('should add the end time', () => {
     const html = noticeDeRestitutionTemplate.render(baseCtx);
-    const result = updateNoticeDeRestitutionMeetingSessionEndingTime({
+    const result = updateNoticeDeRestitutionSeanceEndingTime({
       html,
-      meetingSessionEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
     expect(result).toContain('Heure de fin de la séance de restitution&nbsp;: 18:10');
@@ -136,12 +136,12 @@ describe('noticeDeRestitutionTemplate', () => {
 
   it('should give back the text read before the restitution once the end time is removed', () => {
     const html = noticeDeRestitutionTemplate.render(baseCtx);
-    const restitue = updateNoticeDeRestitutionMeetingSessionEndingTime({
+    const restitue = updateNoticeDeRestitutionSeanceEndingTime({
       html,
-      meetingSessionEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(removeNoticeDeRestitutionMeetingSessionEndingTime({ html: restitue })).toBe(load(html).html());
+    expect(removeNoticeDeRestitutionSeanceEndingTime({ html: restitue })).toBe(load(html).html());
   });
 });
 

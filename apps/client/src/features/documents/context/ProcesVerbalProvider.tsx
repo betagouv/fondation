@@ -43,10 +43,10 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
       ordreDuJourId: procesVerbalMetadata.ordreDuJourId,
       presidentDeSeanceId: procesVerbalMetadata.presidentDeSeanceId ?? '',
       representantDsjId: procesVerbalMetadata.representantDsjId ?? '',
+      seanceDate: procesVerbalMetadata.seanceDate,
+      seanceEndingTime: procesVerbalMetadata.seanceEndingTime,
+      seanceStartingTime: procesVerbalMetadata.seanceStartingTime,
       secretaireDeSeanceId: procesVerbalMetadata.secretaireDeSeanceId ?? '',
-      sessionMeetingDate: procesVerbalMetadata.sessionMeetingDate,
-      sessionMeetingEndingTime: procesVerbalMetadata.sessionMeetingEndingTime,
-      sessionMeetingStartingTime: procesVerbalMetadata.sessionMeetingStartingTime,
     }));
   }, [procesVerbalMetadata]);
 
@@ -89,10 +89,10 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
         ordreDuJourId: metadata.ordreDuJourId,
         presidentDeSeanceId: metadata.presidentDeSeanceId,
         representantDsjId: metadata.representantDsjId,
+        seanceDate: metadata.seanceDate,
+        seanceEndingTime: metadata.seanceEndingTime,
+        seanceTime: metadata.seanceStartingTime,
         secretaireDeSeanceId: metadata.secretaireDeSeanceId,
-        sessionMeetingDate: metadata.sessionMeetingDate,
-        sessionMeetingEndingTime: metadata.sessionMeetingEndingTime,
-        sessionMeetingTime: metadata.sessionMeetingStartingTime,
       };
 
       function onSuccess(result: { id: string } | undefined) {

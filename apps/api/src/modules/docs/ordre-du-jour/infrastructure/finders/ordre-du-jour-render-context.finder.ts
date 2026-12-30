@@ -51,7 +51,7 @@ export class OrdreDuJourRenderContextFinder {
             targetedPoste: true,
           },
         },
-        sessionMeetingDate: true,
+        seanceDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
     });
@@ -99,7 +99,7 @@ export class OrdreDuJourRenderContextFinder {
         targetedGrade: f.targetedGrade,
         targetedPoste: f.targetedPoste,
       })),
-      sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
+      seanceDate: DateOnly.fromUtcDate(ordreDuJour.seanceDate),
       userDefinedBlocks: { propositions: userDefinedPropositions },
     };
   }

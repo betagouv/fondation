@@ -76,8 +76,8 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
           date: metadata.date,
           presidentDeSeanceId: metadata.presidentDeSeanceId,
           propositionIds: [...selectedPropositionIds],
+          seanceDate: metadata.seanceDate,
           sessionId,
-          sessionMeetingDate: metadata.sessionMeetingDate,
         },
         {
           onError: async (error) => {

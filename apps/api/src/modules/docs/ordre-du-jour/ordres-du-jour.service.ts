@@ -69,8 +69,8 @@ export class OrdresDuJourService {
     date: DateOnlyJson;
     presidentDeSeanceId: string;
     propositionIds: readonly string[];
+    seanceDate: DateOnlyJson;
     sessionId: string;
-    sessionMeetingDate: DateOnlyJson;
   }): Promise<CreatedOrdreDuJourDto> {
     const presidentDeSeance = await this.membres.internalGetMembre({
       id: command.presidentDeSeanceId,
@@ -106,8 +106,8 @@ export class OrdresDuJourService {
         targetedGrade: f.targetPoste.grade,
         targetedPoste: f.targetPoste.label,
       })),
+      seanceDate: DateOnly.fromJson(command.seanceDate),
       sessionId: command.sessionId,
-      sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
       sessionPropositionIds,
     });
 
@@ -122,7 +122,7 @@ export class OrdresDuJourService {
     date: DateOnlyJson;
     ordreDuJourId: string;
     presidentDeSeanceId: string;
-    sessionMeetingDate: DateOnlyJson;
+    seanceDate: DateOnlyJson;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
@@ -134,7 +134,7 @@ export class OrdresDuJourService {
       authorId: command.authorId,
       date: DateOnly.fromJson(command.date),
       presidentDeSeanceId: command.presidentDeSeanceId,
-      sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
+      seanceDate: DateOnly.fromJson(command.seanceDate),
     });
 
     await this.ordreDuJourRepository.persist(ordreDuJour);

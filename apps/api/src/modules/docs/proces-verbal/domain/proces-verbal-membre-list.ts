@@ -23,7 +23,7 @@ export class ProcesVerbalMembresList {
     return true;
   }
 
-  /** a membre recorded at the meeting stays once no longer offered (deactivated since, or moved to another formation) */
+  /** a membre recorded at the séance stays once no longer offered (deactivated since, or moved to another formation) */
   keepingRecorded(recorded: ProcesVerbalMembresList): ProcesVerbalMembresList {
     const kept = recorded.membres.entries().filter(([id]) => !this.membres.has(id));
     return new ProcesVerbalMembresList(new Map([...this.membres, ...kept]));

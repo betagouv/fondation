@@ -34,7 +34,7 @@ export function NoticeDeRestitutionOrdreDuJourSelectionTable(props: {
   const items = useMemo(
     () =>
       [...(props.items ?? [])]
-        .sort((a, b) => compareDateOnly(a.sessionMeetingDate, b.sessionMeetingDate))
+        .sort((a, b) => compareDateOnly(a.seanceDate, b.seanceDate))
         .map((item) => ({
           ...item,
           draftNotices: item.draftNoticesDeRestitution.map((noticeDeRestitution) => ({
@@ -51,7 +51,7 @@ export function NoticeDeRestitutionOrdreDuJourSelectionTable(props: {
           name: formatMessage(
             { defaultMessage: 'ODJ - {date} - {initials}' },
             {
-              date: formatDateOnly(item.sessionMeetingDate),
+              date: formatDateOnly(item.seanceDate),
               initials: toInitials(item.presidentDeSeance),
             },
           ),

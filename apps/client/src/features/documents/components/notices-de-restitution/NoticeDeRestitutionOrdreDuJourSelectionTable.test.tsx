@@ -35,6 +35,7 @@ const VALIDATED_ORDRE_DU_JOUR: FoundOrdresDuJourDto['items'][number] = {
   noticeDeRestitution: null,
   presidentDeSeance: { firstName: 'Claire', id: 'presidentDeSeance-1', lastName: 'Dupont' },
   procesVerbalId: null,
+  seanceDate: DATE,
   session: {
     comment: null,
     date: DATE,
@@ -42,7 +43,6 @@ const VALIDATED_ORDRE_DU_JOUR: FoundOrdresDuJourDto['items'][number] = {
     name: 'Transparence PR',
     typeDeSaisine: 'TRANSPARENCE_GDS',
   },
-  sessionMeetingDate: DATE,
   validatedAt: '2026-03-02T08:00:00.000Z',
   validatedBy: { id: 'sg-1', name: 'Anne Roy' },
 };

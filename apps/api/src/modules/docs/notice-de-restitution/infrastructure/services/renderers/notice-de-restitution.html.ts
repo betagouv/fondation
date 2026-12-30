@@ -341,20 +341,18 @@ export function withEditedNoticeDeRestitutionContent(props: { edited: string; ht
   return doc.html();
 }
 
-export function updateNoticeDeRestitutionMeetingSessionEndingTime(props: {
+export function updateNoticeDeRestitutionSeanceEndingTime(props: {
   html: string;
-  meetingSessionEndingTime: TimeOnly;
+  seanceEndingTime: TimeOnly;
 }): string {
   const doc = load(props.html);
-  doc('.content ul:last-of-type').append(
-    html`<li>${endingTime(props.meetingSessionEndingTime)}</li>`.toString(),
-  );
+  doc('.content ul:last-of-type').append(html`<li>${endingTime(props.seanceEndingTime)}</li>`.toString());
 
   return doc.html();
 }
 
 /** a notice restituée cannot be edited: the ending time is still the last line its restitution added */
-export function removeNoticeDeRestitutionMeetingSessionEndingTime(props: { html: string }): string {
+export function removeNoticeDeRestitutionSeanceEndingTime(props: { html: string }): string {
   const doc = load(props.html);
   doc('.content ul:last-of-type > li:last-child').remove();
 

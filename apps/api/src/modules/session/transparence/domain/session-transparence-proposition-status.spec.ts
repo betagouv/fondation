@@ -7,14 +7,14 @@ const LATER_PROCES_VERBAL_DATE = new Date('2026-07-08T09:00:00.000Z');
 
 function makeDoc(props: {
   ordreDuJourDate?: Date;
-  procesVerbal?: { isValidated: boolean; sessionMeetingDate?: Date };
+  procesVerbal?: { isValidated: boolean; seanceDate?: Date };
 }) {
   return {
-    ordreDuJour: { sessionMeetingDate: props.ordreDuJourDate ?? ORDRE_DU_JOUR_DATE },
+    ordreDuJour: { seanceDate: props.ordreDuJourDate ?? ORDRE_DU_JOUR_DATE },
     procesVerbal: props.procesVerbal
       ? {
           isValidated: props.procesVerbal.isValidated,
-          sessionMeetingDate: props.procesVerbal.sessionMeetingDate ?? PROCES_VERBAL_DATE,
+          seanceDate: props.procesVerbal.seanceDate ?? PROCES_VERBAL_DATE,
         }
       : null,
   };
@@ -67,7 +67,7 @@ describe('transparencePropositionStatus', () => {
       makeDoc({ procesVerbal: { isValidated: true } }),
       makeDoc({
         ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
-        procesVerbal: { isValidated: true, sessionMeetingDate: LATER_PROCES_VERBAL_DATE },
+        procesVerbal: { isValidated: true, seanceDate: LATER_PROCES_VERBAL_DATE },
       }),
     ];
 
@@ -82,7 +82,7 @@ describe('transparencePropositionStatus', () => {
       makeDoc({}),
       makeDoc({
         ordreDuJourDate: LATER_ORDRE_DU_JOUR_DATE,
-        procesVerbal: { isValidated: true, sessionMeetingDate: LATER_PROCES_VERBAL_DATE },
+        procesVerbal: { isValidated: true, seanceDate: LATER_PROCES_VERBAL_DATE },
       }),
     ];
 
@@ -92,7 +92,7 @@ describe('transparencePropositionStatus', () => {
     });
   });
 
-  it('keeps one date per meeting when two ordres du jour share it', () => {
+  it('keeps one date per séance when two ordres du jour share it', () => {
     const docs = [makeDoc({}), makeDoc({})];
 
     expect(transparencePropositionStatus({ docs })).toEqual({

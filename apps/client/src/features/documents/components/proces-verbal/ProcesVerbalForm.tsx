@@ -33,43 +33,43 @@ const ProcesVerbalMetadataSchema = z
     ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
     presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
     representantDsjId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
+    seanceDate: dateOnlyCodec,
+    seanceEndingTime: formTimeOnlyCodec,
+    seanceStartingTime: formTimeOnlyCodec,
     secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
-    sessionMeetingDate: dateOnlyCodec,
-    sessionMeetingEndingTime: formTimeOnlyCodec,
-    sessionMeetingStartingTime: formTimeOnlyCodec,
   })
-  .superRefine(({ sessionMeetingStartingTime, sessionMeetingEndingTime }, ctx) => {
-    const start = timeOnlyToDate(sessionMeetingStartingTime);
+  .superRefine(({ seanceStartingTime, seanceEndingTime }, ctx) => {
+    const start = timeOnlyToDate(seanceStartingTime);
     if (!start) {
       ctx.issues.push({
-        path: ['sessionMeetingStartingTime'],
+        path: ['seanceStartingTime'],
         code: 'invalid_type',
         expected: 'string',
-        input: sessionMeetingStartingTime,
+        input: seanceStartingTime,
       });
     }
 
-    const end = timeOnlyToDate(sessionMeetingEndingTime);
+    const end = timeOnlyToDate(seanceEndingTime);
     if (!end) {
       ctx.issues.push({
-        path: ['sessionMeetingEndingTime'],
+        path: ['seanceEndingTime'],
         code: 'invalid_type',
         expected: 'string',
-        input: sessionMeetingEndingTime,
+        input: seanceEndingTime,
       });
     }
 
     if (start && end && start.getTime() > end.getTime()) {
       ctx.issues.push({
-        path: ['sessionMeetingStartingTime'],
+        path: ['seanceStartingTime'],
         code: 'custom',
-        input: sessionMeetingStartingTime,
+        input: seanceStartingTime,
         message: `L'heure de début doit être avant l'heure de fin`,
       });
       ctx.issues.push({
-        path: ['sessionMeetingEndingTime'],
+        path: ['seanceEndingTime'],
         code: 'custom',
-        input: sessionMeetingEndingTime,
+        input: seanceEndingTime,
         message: `L'heure de fin doit être après l'heure de début`,
       });
     }
@@ -115,14 +115,14 @@ export function ProcesVerbalForm() {
       ordreDuJourId: metadata?.ordreDuJourId ?? '',
       presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
       representantDsjId: metadata?.representantDsjId ?? '',
+      seanceDate: dateOnlyToIso(metadata?.seanceDate) ?? format(new Date(), 'yyyy-MM-dd'),
+      seanceEndingTime: metadata?.seanceEndingTime
+        ? (timeOnlyToString(metadata.seanceEndingTime, 'HH:mm') ?? '')
+        : '',
+      seanceStartingTime: metadata?.seanceStartingTime
+        ? (timeOnlyToString(metadata.seanceStartingTime, 'HH:mm') ?? '')
+        : '',
       secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
-      sessionMeetingDate: dateOnlyToIso(metadata?.sessionMeetingDate) ?? format(new Date(), 'yyyy-MM-dd'),
-      sessionMeetingEndingTime: metadata?.sessionMeetingEndingTime
-        ? (timeOnlyToString(metadata.sessionMeetingEndingTime, 'HH:mm') ?? '')
-        : '',
-      sessionMeetingStartingTime: metadata?.sessionMeetingStartingTime
-        ? (timeOnlyToString(metadata.sessionMeetingStartingTime, 'HH:mm') ?? '')
-        : '',
     }),
     [metadata],
   );
@@ -194,9 +194,9 @@ export function ProcesVerbalForm() {
             ...(noticeDeRestitution?.secretaireDeSeanceId
               ? { secretaireDeSeanceId: noticeDeRestitution.secretaireDeSeanceId }
               : {}),
-            sessionMeetingDate: dateOnlyToIso(noticeDeRestitution?.date ?? ordreDuJour.sessionMeetingDate),
-            ...(endTime ? { sessionMeetingEndingTime: endTime } : {}),
-            ...(startTime ? { sessionMeetingStartingTime: startTime } : {}),
+            seanceDate: dateOnlyToIso(noticeDeRestitution?.date ?? ordreDuJour.seanceDate),
+            ...(endTime ? { seanceEndingTime: endTime } : {}),
+            ...(startTime ? { seanceStartingTime: startTime } : {}),
           },
           { shouldDirty: true, shouldTouch: true, shouldValidate: true },
         );
@@ -275,7 +275,7 @@ export function ProcesVerbalForm() {
                 <FormattedMessage
                   defaultMessage={`ODJ {date} - {name} - {initials} - {formation}`}
                   values={{
-                    date: formatDateOnly(ordreDuJour.sessionMeetingDate),
+                    date: formatDateOnly(ordreDuJour.seanceDate),
                     formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
                     initials: toInitials(ordreDuJour.presidentDeSeance),
                     name: normalizeSessionName(ordreDuJour.session),
@@ -288,7 +288,7 @@ export function ProcesVerbalForm() {
       />
 
       <Controller
-        name="sessionMeetingDate"
+        name="seanceDate"
         control={control}
         render={({ field }) => (
           <Input
@@ -299,14 +299,14 @@ export function ProcesVerbalForm() {
               />
             }
             nativeInputProps={{ type: 'date', ...field }}
-            state={errors.sessionMeetingDate ? 'error' : 'default'}
-            stateRelatedMessage={errors.sessionMeetingDate?.message}
+            state={errors.seanceDate ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceDate?.message}
           />
         )}
       />
 
       <Controller
-        name="sessionMeetingStartingTime"
+        name="seanceStartingTime"
         control={control}
         render={({ field }) => (
           <Input
@@ -316,14 +316,14 @@ export function ProcesVerbalForm() {
               </RequiredLabel>
             }
             nativeInputProps={{ type: 'time', ...field }}
-            state={errors.sessionMeetingStartingTime ? 'error' : 'default'}
-            stateRelatedMessage={errors.sessionMeetingStartingTime?.message}
+            state={errors.seanceStartingTime ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceStartingTime?.message}
           />
         )}
       />
 
       <Controller
-        name="sessionMeetingEndingTime"
+        name="seanceEndingTime"
         control={control}
         render={({ field }) => (
           <Input
@@ -333,8 +333,8 @@ export function ProcesVerbalForm() {
               </RequiredLabel>
             }
             nativeInputProps={{ type: 'time', ...field }}
-            state={errors.sessionMeetingEndingTime ? 'error' : 'default'}
-            stateRelatedMessage={errors.sessionMeetingEndingTime?.message}
+            state={errors.seanceEndingTime ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceEndingTime?.message}
           />
         )}
       />

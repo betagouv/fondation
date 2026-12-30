@@ -5,8 +5,8 @@ import { NamedMembre } from '../../shared/domain/named-membre';
 import { ProcesVerbalMembresList } from './proces-verbal-membre-list';
 import { ProcesVerbalOrdreDuJour } from './proces-verbal-ordre-du-jour';
 import { ProcesVerbalPresidentDeSeance } from './proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from './proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from './proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from './proces-verbal-session-meeting';
 
 export const PROCES_VERBAL_NOTE_STATUSES = ['GENERATED', 'EDITED', 'REMOVED'] as const;
 export type ProcesVerbalNoteStatus = (typeof PROCES_VERBAL_NOTE_STATUSES)[number];
@@ -29,8 +29,8 @@ export type UpdateProcesVerbalCommand = {
       rapporteurs: readonly NamedMembre[];
     }[];
     representantDsjId: bigint;
+    seance: ProcesVerbalSeance;
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
-    sessionMeeting: ProcesVerbalSessionMeeting;
   };
 };
 

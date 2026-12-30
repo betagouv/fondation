@@ -1501,7 +1501,7 @@ export type FoundSessionDocsDto = {
         type: 'ordreDuJour';
         id: string;
         name: string;
-        meetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1583,7 +1583,7 @@ export type FoundSessionDocsDto = {
         type: 'procesVerbal';
         id: string;
         name: string;
-        meetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1625,7 +1625,7 @@ export type DocGenerationSessionReadinessDto = {
             ordreDuJourId: string;
             presidentDeSeanceInitials: string;
             propositionsCount: number;
-            meetingDate: {
+            seanceDate: {
                 year: number;
                 month: number;
                 day: number;
@@ -1655,7 +1655,7 @@ export type FoundOrdreDuJourPropositions = {
 };
 
 export type CreateOrUpdateOrdreDuJourDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1674,7 +1674,7 @@ export type CreatedOrdreDuJourDto = {
 };
 
 export type UpdateOrdreDuJourMetadataDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1736,7 +1736,7 @@ export type DetailedOrdreDuJourMetadata = {
         month: number;
         day: number;
     };
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1777,17 +1777,17 @@ export type DetailedSessionProcesVerbalDto = {
 };
 
 export type CreateProcesVerbalDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingTime: {
+    seanceTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
@@ -1812,7 +1812,7 @@ export type FoundOrdresDuJourDto = {
             month: number;
             day: number;
         };
-        sessionMeetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1896,17 +1896,17 @@ export type DetailedProcesVerbalMetadataDto = {
     session: {
         id: string;
     };
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingStartingTime: {
+    seanceStartingTime: {
         hours: number;
         minutes: number;
         seconds: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes: number;
         seconds: number;
@@ -1947,17 +1947,17 @@ export type DetailedProcesVerbalMetadataDto = {
 };
 
 export type UpdateProcesVerbalDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingTime: {
+    seanceTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
@@ -2182,7 +2182,7 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
     removedOrdresDuJour: Array<{
         ordreDuJour: {
             id: string;
-            sessionMeetingDate: {
+            seanceDate: {
                 year: number;
                 month: number;
                 day: number;

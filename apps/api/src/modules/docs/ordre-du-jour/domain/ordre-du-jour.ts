@@ -40,7 +40,7 @@ export class OrdreDuJourCreated {
       titre: string | null;
     },
     readonly date: Date,
-    readonly sessionMeetingDate: Date,
+    readonly seanceDate: Date,
     readonly propositions: readonly OrdreDuJourProposition[],
   ) {}
 }
@@ -277,7 +277,7 @@ export class OrdreDuJour {
     authorId: string;
     date: DateOnly;
     presidentDeSeanceId: string;
-    sessionMeetingDate: DateOnly;
+    seanceDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const diff = assertIsDefined(this.snapshot).diffMetadata(command);
     if (diff.hasAny) {
@@ -438,8 +438,8 @@ export class OrdreDuJour {
     /** the requested propositions: `propositions` holds only those of the session */
     propositionIds: ReadonlySet<string>;
     propositions: readonly OrdreDuJourProposition[];
+    seanceDate: DateOnly;
     sessionId: string;
-    sessionMeetingDate: DateOnly;
     sessionPropositionIds: ReadonlySet<string>;
   }): OrdreDuJour {
     const outsideSession = [...props.propositionIds].filter((id) => !props.sessionPropositionIds.has(id));
@@ -465,7 +465,7 @@ export class OrdreDuJour {
         makeId('AuthorId', props.authorId),
         { ...props.presidentDeSeance, id: makeId('PresidentDeSeanceId', props.presidentDeSeance.id) },
         props.date.toDate(),
-        props.sessionMeetingDate.toDate(),
+        props.seanceDate.toDate(),
         props.propositions,
       ),
     );

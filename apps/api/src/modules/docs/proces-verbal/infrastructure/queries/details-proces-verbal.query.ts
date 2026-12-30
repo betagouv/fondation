@@ -49,10 +49,10 @@ export class DetailsProcesVerbalQuery {
         presidentDeSeanceId: true,
         procesVerbal: { select: { id: true, ordreDuJour: { select: { id: true, sessionId: true } } } },
         representantDsjId: true,
+        seanceDate: true,
+        seanceEndingTime: true,
+        seanceStartingTime: true,
         secretaireDeSeanceId: true,
-        sessionMeetingDate: true,
-        sessionMeetingEndingTime: true,
-        sessionMeetingStartingTime: true,
         status: true,
         updatedBy: true,
       } satisfies Prisma.ProcesVerbalVersionSelect,
@@ -103,9 +103,9 @@ export class DetailsProcesVerbalQuery {
       changedSinceValidation: published?.skippedUpdates.map(({ cause }) => cause) ?? [],
       validation: traceOf(published?.validatedAt, published?.validator),
       status: procesVerbal.status,
-      sessionMeetingDate: DateOnly.fromUtcDate(procesVerbal.sessionMeetingDate).toJson(),
-      sessionMeetingStartingTime: dateToTimeOnly(procesVerbal.sessionMeetingStartingTime),
-      sessionMeetingEndingTime: dateToTimeOnly(procesVerbal.sessionMeetingEndingTime),
+      seanceDate: DateOnly.fromUtcDate(procesVerbal.seanceDate).toJson(),
+      seanceStartingTime: dateToTimeOnly(procesVerbal.seanceStartingTime),
+      seanceEndingTime: dateToTimeOnly(procesVerbal.seanceEndingTime),
     };
   }
 }
@@ -118,9 +118,9 @@ export class DetailedProcesVerbalMetadataDto extends createZodDto(
     recordedMembres: z.array(z.string()),
     ordreDuJourId: z.uuid(),
     session: z.object({ id: z.string() }),
-    sessionMeetingDate: dateOnlyJsonSchema,
-    sessionMeetingStartingTime: timeOnlySchema,
-    sessionMeetingEndingTime: timeOnlySchema,
+    seanceDate: dateOnlyJsonSchema,
+    seanceStartingTime: timeOnlySchema,
+    seanceEndingTime: timeOnlySchema,
     isManuallyEdited: z.boolean(),
     status: z.enum(['DRAFT', 'VALIDATED']),
     /** another text is proposed for at least one of its blocks, and waits for the reader's call */
@@ -132,7 +132,7 @@ export class DetailedProcesVerbalMetadataDto extends createZodDto(
     canValidate: z.boolean(),
     draftChangesBy: draftChangesBySchema,
     draft: draftTraceSchema,
-    /** what changed elsewhere since the validated version, which kept the meeting as it was held */
+    /** what changed elsewhere since the validated version, which kept the séance as it was held */
     changedSinceValidation: z.array(z.enum(DOC_SYSTEM_UPDATE_CAUSES)),
     validation: traceSchema,
     presidentDeSeanceId: z.string().nullable(),

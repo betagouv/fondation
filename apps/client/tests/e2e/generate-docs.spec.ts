@@ -54,7 +54,7 @@ test.describe('Générer un ordre du jour', () => {
     // Et que je renseigne les données de l'ordre du jour
     await ordreDuJourPage.fillMetadata({
       presidentDeSeance: presidentDeSeance.id,
-      sessionMeetingDate: new Date(),
+      seanceDate: new Date(),
     });
 
     // Et que je sélectionne les 3 dossiers, qu'un sursis exclut de la sélection par défaut
@@ -103,7 +103,7 @@ test.describe('Générer un ordre du jour', () => {
     const ordreDuJourPage = await app.pages.session.startOrdreDuJourGeneration();
     await ordreDuJourPage.fillMetadata({
       presidentDeSeance: presidentDeSeance.id,
-      sessionMeetingDate: new Date(),
+      seanceDate: new Date(),
     });
 
     // Alors aucune proposition n'est présélectionnée

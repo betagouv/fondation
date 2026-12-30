@@ -12,8 +12,8 @@ export type NominationSessionPropositionStatus = {
 };
 
 type LinkedDoc = {
-  ordreDuJour: { sessionMeetingDate: Date };
-  procesVerbal: { isValidated: boolean; sessionMeetingDate: Date } | null;
+  ordreDuJour: { seanceDate: Date };
+  procesVerbal: { isValidated: boolean; seanceDate: Date } | null;
 };
 
 /**
@@ -23,22 +23,22 @@ type LinkedDoc = {
 export function transparencePropositionStatus(proposition: {
   docs: readonly LinkedDoc[];
 }): NominationSessionPropositionStatus {
-  const latestDocs = ofLatestMeeting(proposition.docs);
+  const latestDocs = ofLatestSeance(proposition.docs);
 
   const restitue = latestDocs.flatMap((doc) =>
-    doc.procesVerbal?.isValidated ? [doc.procesVerbal.sessionMeetingDate] : [],
+    doc.procesVerbal?.isValidated ? [doc.procesVerbal.seanceDate] : [],
   );
   if (restitue.length > 0) return { dates: mostRecentFirst(restitue), value: 'DSJ_RESTITUE' };
 
-  const planned = latestDocs.map((doc) => doc.ordreDuJour.sessionMeetingDate);
+  const planned = latestDocs.map((doc) => doc.ordreDuJour.seanceDate);
   if (planned.length > 0) return { dates: mostRecentFirst(planned), value: 'DSJ_PLANNED' };
 
   return { dates: [], value: 'A_RESTITUER' };
 }
 
-function ofLatestMeeting(docs: readonly LinkedDoc[]): LinkedDoc[] {
-  const latestTime = Math.max(...docs.map((doc) => doc.ordreDuJour.sessionMeetingDate.getTime()));
-  return docs.filter((doc) => doc.ordreDuJour.sessionMeetingDate.getTime() === latestTime);
+function ofLatestSeance(docs: readonly LinkedDoc[]): LinkedDoc[] {
+  const latestTime = Math.max(...docs.map((doc) => doc.ordreDuJour.seanceDate.getTime()));
+  return docs.filter((doc) => doc.ordreDuJour.seanceDate.getTime() === latestTime);
 }
 
 function mostRecentFirst(dates: readonly Date[]): Date[] {

@@ -1,5 +1,5 @@
 import { test } from '../fixtures.ts';
-import { type CreatedOrdreDuJour, MEETING_DATE } from '../fixtures/docs.fixture.ts';
+import { type CreatedOrdreDuJour, SEANCE_DATE } from '../fixtures/docs.fixture.ts';
 import type { PaginatedPropositions } from '../generated/api/types.ts';
 import type { TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
@@ -42,7 +42,7 @@ test.describe('OrdreDuJour', () => {
         date: { day: 1, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
         propositionIds: [plannedProposition!.id],
-        sessionMeetingDate: { day: 10, month: 2, year: 2026 },
+        seanceDate: { day: 10, month: 2, year: 2026 },
       },
       path: { sessionId },
     });
@@ -62,7 +62,7 @@ test.describe('OrdreDuJour', () => {
     await docs.procesVerbal(
       { id: ordreDuJour.data!.id, sessionId },
       {
-        sessionMeetingDate: {
+        seanceDate: {
           day: todayDate.getDate(),
           month: todayDate.getMonth() + 1,
           year: todayDate.getFullYear(),
@@ -96,26 +96,26 @@ test.describe('OrdreDuJour', () => {
     };
 
     const firstOrdreDuJour = await docs.ordreDuJour(session, { propositions: [proposition!] });
-    expect(await statusOfProposition()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_PLANNED' });
+    expect(await statusOfProposition()).toEqual({ dates: [SEANCE_DATE], value: 'DSJ_PLANNED' });
 
     await docs.procesVerbal(firstOrdreDuJour, { status: 'VALIDATED' });
-    expect(await statusOfProposition()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_RESTITUE' });
+    expect(await statusOfProposition()).toEqual({ dates: [SEANCE_DATE], value: 'DSJ_RESTITUE' });
 
-    const laterMeetingDate = { day: 20, month: 2, year: 2026 };
+    const laterSeanceDate = { day: 20, month: 2, year: 2026 };
     const laterOrdreDuJour = await docs.ordreDuJour(session, {
       propositions: [proposition!],
-      sessionMeetingDate: laterMeetingDate,
+      seanceDate: laterSeanceDate,
     });
-    expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
+    expect(await statusOfProposition()).toEqual({ dates: [laterSeanceDate], value: 'DSJ_PLANNED' });
 
     await agent.sessions.defineIssueProposition({
       body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
       path: { propositionId: proposition!.id, sessionId },
     });
-    expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
+    expect(await statusOfProposition()).toEqual({ dates: [laterSeanceDate], value: 'DSJ_PLANNED' });
 
-    await docs.procesVerbal(laterOrdreDuJour, { sessionMeetingDate: laterMeetingDate, status: 'VALIDATED' });
-    expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_RESTITUE' });
+    await docs.procesVerbal(laterOrdreDuJour, { seanceDate: laterSeanceDate, status: 'VALIDATED' });
+    expect(await statusOfProposition()).toEqual({ dates: [laterSeanceDate], value: 'DSJ_RESTITUE' });
   });
 
   test('should let an ordre du jour be made from rapporteurs not yet published, and say so', async ({
@@ -145,7 +145,7 @@ test.describe('OrdreDuJour', () => {
         date: { day: 1, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
         propositionIds: [proposition!.id],
-        sessionMeetingDate: { day: 10, month: 2, year: 2026 },
+        seanceDate: { day: 10, month: 2, year: 2026 },
       },
       path: { sessionId },
     });
@@ -527,7 +527,7 @@ test.describe('OrdreDuJour', () => {
       body: {
         date: { day: 2, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId },
     });
@@ -583,7 +583,7 @@ test.describe('OrdreDuJour', () => {
       body: {
         date: { day: 2, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId },
     });
@@ -614,7 +614,7 @@ test.describe('OrdreDuJour', () => {
     expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({
       // the agent who validated the ordre du jour is the one who marks its notice as restituée
       by: beforeRestitution?.validatedBy,
-      date: MEETING_DATE,
+      date: SEANCE_DATE,
       endTime: { hours: 10, minutes: 15, seconds: 0 },
       noticeDeRestitutionId,
       status: 'RESTITUE',
@@ -646,14 +646,14 @@ test.describe('OrdreDuJour', () => {
       body: {
         date: { day: 2, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
     });
 
     expect(await listedOrdreDuJour(agent, ordreDuJour)).toMatchObject({
       draftChangesBy: 'PERSON',
-      restitution: { date: MEETING_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 }, status: 'RESTITUE' },
+      restitution: { date: SEANCE_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 }, status: 'RESTITUE' },
     });
   });
 
@@ -670,7 +670,7 @@ test.describe('OrdreDuJour', () => {
         date: { day: 1, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
         propositionIds: [session.propositions[0]!.id, otherProposition!.id],
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { sessionId: session.id },
     });

@@ -51,14 +51,14 @@ export class LoggedDocumentsFinder {
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       select: {
         id: true,
-        versions: { orderBy: { version: 'desc' }, select: { sessionMeetingDate: true }, take: 1 },
+        versions: { orderBy: { version: 'desc' }, select: { seanceDate: true }, take: 1 },
       } satisfies Prisma.OrdreDuJourSelect,
       where: { id: { in: [...query.ordreDuJourIds] } },
     });
     const procesVerbaux = await this.db.tx.procesVerbal.findMany({
       select: {
         id: true,
-        versions: { orderBy: { version: 'desc' }, select: { sessionMeetingDate: true }, take: 1 },
+        versions: { orderBy: { version: 'desc' }, select: { seanceDate: true }, take: 1 },
       } satisfies Prisma.ProcesVerbalSelect,
       where: { id: { in: [...query.procesVerbalIds] } },
     });
@@ -69,10 +69,8 @@ export class LoggedDocumentsFinder {
 
     const ofSessionDocument =
       (type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL') =>
-      ({ id, versions: [last] }: { id: string; versions: { sessionMeetingDate: Date }[] }) =>
-        last
-          ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.sessionMeetingDate), type })] as const]
-          : [];
+      ({ id, versions: [last] }: { id: string; versions: { seanceDate: Date }[] }) =>
+        last ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.seanceDate), type })] as const] : [];
 
     return new Map([
       ...ordresDuJour.flatMap(ofSessionDocument('ORDRE_DU_JOUR')),

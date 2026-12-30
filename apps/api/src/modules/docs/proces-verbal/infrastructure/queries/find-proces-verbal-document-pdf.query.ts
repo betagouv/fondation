@@ -47,7 +47,7 @@ export class FindProcesVerbalDocumentPdfQuery {
         procesVerbal: {
           select: { ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } } },
         },
-        sessionMeetingDate: true,
+        seanceDate: true,
         status: true,
       } satisfies Prisma.ProcesVerbalVersionSelect,
     });
@@ -73,7 +73,7 @@ export class FindProcesVerbalDocumentPdfQuery {
     if (!ordreDuJour) throw new NotFoundException();
 
     const name = docFileName({
-      date: DateOnly.fromUtcDate(procesVerbal.sessionMeetingDate),
+      date: DateOnly.fromUtcDate(procesVerbal.seanceDate),
       formation: ordreDuJour.formation,
       presidentDeSeance: printedPresidentDeSeanceName(procesVerbal),
       sessionName: ordreDuJour.sessionName,

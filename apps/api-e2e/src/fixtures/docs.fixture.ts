@@ -9,7 +9,7 @@ import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 import type { CreatedSession, SessionStage } from './session.fixture.ts';
 
-export const MEETING_DATE = { day: 10, month: 2, year: 2026 } as const;
+export const SEANCE_DATE = { day: 10, month: 2, year: 2026 } as const;
 
 const SESSION: LolfiArchiveContent['sessions'][number] = {
   candidates: [
@@ -93,7 +93,7 @@ export async function makeDocsFixture({
         date: { day: 1, month: 2, year: 2026 },
         presidentDeSeanceId: presidentDeSeance.id,
         propositionIds: listed.map(({ id }) => id),
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
         ...body,
       },
       path: { sessionId },
@@ -116,10 +116,10 @@ export async function makeDocsFixture({
         ordreDuJourId,
         presidentDeSeanceId: presidentDeSeance.id,
         representantDsjId: representantDsj.id,
+        seanceDate: SEANCE_DATE,
+        seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+        seanceTime: { hours: 18, minutes: 0, seconds: 0 },
         secretaireDeSeanceId: secretaireDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
-        sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-        sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
         ...body,
       },
       path: { sessionId },
@@ -148,7 +148,7 @@ export async function makeDocsFixture({
     const { data } = await agent.docs.createNoticeDeRestitution({
       body: {
         absentMembres: [],
-        date: MEETING_DATE,
+        date: SEANCE_DATE,
         hasRenunciation: true,
         ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
         presidentDeSeanceId: presidentDeSeance.id,

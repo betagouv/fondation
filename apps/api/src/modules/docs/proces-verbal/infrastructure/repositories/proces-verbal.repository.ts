@@ -65,7 +65,7 @@ import {
 import { ProcesVerbalMembre } from '../../domain/proces-verbal-membre';
 import { ProcesVerbalMembresList } from '../../domain/proces-verbal-membre-list';
 import { ProcesVerbalOrdreDuJour } from '../../domain/proces-verbal-ordre-du-jour';
-import { ProcesVerbalSessionMeeting } from '../../domain/proces-verbal-session-meeting';
+import { ProcesVerbalSeance } from '../../domain/proces-verbal-seance';
 import { ProcesVerbalSnapshot } from '../../domain/snapshot/proces-verbal-snapshot';
 import { ProcesVerbalSnapshotMeta } from '../../domain/snapshot/proces-verbal-snapshot-meta';
 import { ProcesVerbalSnapshotProposition } from '../../domain/snapshot/proces-verbal-snapshot-proposition';
@@ -128,9 +128,9 @@ export class ProcesVerbalRepository {
           },
         },
         representantDsjId: true,
-        sessionMeetingDate: true,
-        sessionMeetingEndingTime: true,
-        sessionMeetingStartingTime: true,
+        seanceDate: true,
+        seanceEndingTime: true,
+        seanceStartingTime: true,
         validatedAt: true,
       } satisfies Prisma.ProcesVerbalVersionSelect,
       where: { id: versionId },
@@ -174,10 +174,10 @@ export class ProcesVerbalRepository {
 
     const propositions = await this.findProcesVerbalPropositions({ id: query.id });
 
-    const sessionMeeting = ProcesVerbalSessionMeeting.from({
-      date: DateOnly.fromUtcDate(procesVerbal.sessionMeetingDate),
-      endTime: dateToTimeOnly(procesVerbal.sessionMeetingEndingTime),
-      startTime: dateToTimeOnly(procesVerbal.sessionMeetingStartingTime),
+    const seance = ProcesVerbalSeance.from({
+      date: DateOnly.fromUtcDate(procesVerbal.seanceDate),
+      endTime: dateToTimeOnly(procesVerbal.seanceEndingTime),
+      startTime: dateToTimeOnly(procesVerbal.seanceStartingTime),
     });
 
     // what the validated version prints, which a draft opened on it copies until it is rendered again
@@ -200,8 +200,8 @@ export class ProcesVerbalRepository {
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
       propositions,
       representantDsjId: procesVerbal.representantDsjId,
+      seance,
       secretaireDeSeance,
-      sessionMeeting,
     });
 
     const isValidated = isDefined(procesVerbal.validatedAt);
@@ -641,15 +641,15 @@ export class ProcesVerbalRepository {
       presidentDeSeanceTitre: snapshot.presidentDeSeance.titre,
       representantDsjId: representantDsj.id,
       representantDsjName: representantDsj.name,
+      seanceDate: snapshot.seance.date.toDate(),
+      seanceEndingTime: timeOnlyToDate(snapshot.seance.end),
+      seanceStartingTime: timeOnlyToDate(snapshot.seance.start),
       secretaireDeSeanceFirstName: snapshot.secretaireDeSeance.firstName,
       secretaireDeSeanceFonctionAuCsm: snapshot.secretaireDeSeance.fonctionAuCsm,
       secretaireDeSeanceGender: snapshot.secretaireDeSeance.gender,
       secretaireDeSeanceId: snapshot.secretaireDeSeance.id,
       secretaireDeSeanceLastName: snapshot.secretaireDeSeance.lastName,
       secretaireDeSeanceTitre: snapshot.secretaireDeSeance.titre,
-      sessionMeetingDate: snapshot.sessionMeeting.date.toDate(),
-      sessionMeetingEndingTime: timeOnlyToDate(snapshot.sessionMeeting.end),
-      sessionMeetingStartingTime: timeOnlyToDate(snapshot.sessionMeeting.start),
     };
   }
 

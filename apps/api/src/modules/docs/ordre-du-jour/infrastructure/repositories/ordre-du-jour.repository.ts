@@ -109,7 +109,7 @@ export class OrdreDuJourRepository {
           select: { htmlEdited: true, id: true, propositionId: true, rapporteurs: true },
           where: { propositionId: { not: null } },
         },
-        sessionMeetingDate: true,
+        seanceDate: true,
         status: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
@@ -138,7 +138,7 @@ export class OrdreDuJourRepository {
             ]
           : [],
       ),
-      sessionMeetingDate: DateOnly.fromUtcDate(foundVersion.sessionMeetingDate),
+      seanceDate: DateOnly.fromUtcDate(foundVersion.seanceDate),
     });
 
     const isValidated = foundVersion.status === 'VALIDATED';
@@ -211,7 +211,7 @@ export class OrdreDuJourRepository {
                 })),
               },
             },
-            sessionMeetingDate: message.sessionMeetingDate,
+            seanceDate: message.seanceDate,
             version: 1,
           },
         },
@@ -235,7 +235,7 @@ export class OrdreDuJourRepository {
         presidentDeSeanceId: presidentDeSeance.id,
         presidentDeSeanceLastName: presidentDeSeance.lastName,
         presidentDeSeanceTitre: presidentDeSeance.titre,
-        sessionMeetingDate: message.update.sessionMeetingDate.toDate(),
+        seanceDate: message.update.seanceDate.toDate(),
       },
       where: { id: versionId },
     });
@@ -396,7 +396,7 @@ export class OrdreDuJourRepository {
             targetedPoste: true,
           },
         },
-        sessionMeetingDate: true,
+        seanceDate: true,
         version: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { ordreDuJourId: message.ordreDuJourId, status: 'VALIDATED' },

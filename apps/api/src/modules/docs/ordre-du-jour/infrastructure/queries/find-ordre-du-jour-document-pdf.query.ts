@@ -43,7 +43,7 @@ export class FindOrdreDuJourDocumentPdfQuery {
         pdf: { select: { id: true, name: true } },
         presidentDeSeanceFirstName: true,
         presidentDeSeanceLastName: true,
-        sessionMeetingDate: true,
+        seanceDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
     });
@@ -67,7 +67,7 @@ export class FindOrdreDuJourDocumentPdfQuery {
     const buffer = await this.pdfRenderer.render(html);
 
     const name = docFileName({
-      date: DateOnly.fromUtcDate(version.sessionMeetingDate),
+      date: DateOnly.fromUtcDate(version.seanceDate),
       formation: ordreDuJour.formation,
       presidentDeSeance: {
         firstName: version.presidentDeSeanceFirstName,

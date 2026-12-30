@@ -34,7 +34,7 @@ type ProcesVerbalBlocker = {
     propositionsWithoutIssue: number;
     propositionsWithoutRapporteur: number;
     propositionsWithUnpublishedRapporteur: number;
-    meetingDate: DateOnlyJson;
+    seanceDate: DateOnlyJson;
   }[];
   reason: (typeof PROCES_VERBAL_BLOCKERS)[number];
 };
@@ -139,7 +139,7 @@ export class IsSessionReadyForDocGenerationQuery {
             presidentDeSeanceFirstName: true,
             presidentDeSeanceLastName: true,
             propositions: { select: { propositionId: true } },
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
           },
         },
@@ -151,7 +151,7 @@ export class IsSessionReadyForDocGenerationQuery {
         const published = ordreDuJourContentOf(versions);
         return published ? [{ ...ordreDuJour, published }] : [];
       })
-      .sort((a, b) => a.published.sessionMeetingDate.getTime() - b.published.sessionMeetingDate.getTime());
+      .sort((a, b) => a.published.seanceDate.getTime() - b.published.seanceDate.getTime());
 
     if (ordresDuJour.length === 0) return blocker('NO_ORDRE_DU_JOUR');
 
@@ -193,7 +193,7 @@ export class IsSessionReadyForDocGenerationQuery {
         propositionsWithoutIssue,
         propositionsWithoutRapporteur,
         propositionsWithUnpublishedRapporteur,
-        meetingDate: DateOnly.fromUtcDate(ordreDuJour.published.sessionMeetingDate).toJson(),
+        seanceDate: DateOnly.fromUtcDate(ordreDuJour.published.seanceDate).toJson(),
       };
 
       return missingCount(incomplete) > 0 ? [incomplete] : [];
@@ -245,7 +245,7 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
             ordreDuJourId: z.string(),
             presidentDeSeanceInitials: z.string(),
             propositionsCount: z.number().int(),
-            meetingDate: dateOnlyJsonSchema,
+            seanceDate: dateOnlyJsonSchema,
             propositionsWithoutIssue: z.number().int(),
             propositionsWithoutRapporteur: z.number().int(),
             propositionsWithUnpublishedRapporteur: z.number().int(),

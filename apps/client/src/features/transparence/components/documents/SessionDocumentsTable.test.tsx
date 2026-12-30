@@ -32,13 +32,13 @@ const DOCS: [OrdreDuJourDocument, ProcesVerbalDocument] = [
     draftChangesBy: null,
     draftUpdate: null,
     id: 'ordreDuJour-1',
-    meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Ordre du jour du 12 mars',
     noticesDeRestitution: [],
     outdated: false,
     procesVerbalId: null,
     procesVerbalReadiness: { status: 'READY' },
     restitution: { status: 'A_RESTITUER' },
+    seanceDate: { day: 12, month: 3, year: 2028 },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: VALIDATED_AT,
@@ -50,9 +50,9 @@ const DOCS: [OrdreDuJourDocument, ProcesVerbalDocument] = [
     draftChangesBy: null,
     draftUpdate: null,
     id: 'pv-1',
-    meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Procès-verbal du 12 mars',
     outdated: true,
+    seanceDate: { day: 12, month: 3, year: 2028 },
     status: 'VALIDATED',
     type: 'procesVerbal',
     validatedAt: '2028-03-13T11:00:00.000Z',
@@ -271,7 +271,7 @@ describe('SessionDocumentsTable', () => {
     expect(onMount.mock.calls.length).toBe(mountsAfterFirstRender);
   });
 
-  it('should show a meeting on a single row, its ordre du jour beside its procès-verbal', () => {
+  it('should show a séance on a single row, its ordre du jour beside its procès-verbal', () => {
     render(
       table([
         {
@@ -280,13 +280,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           noticesDeRestitution: [],
           outdated: false,
           procesVerbalId: 'pv-1',
           procesVerbalReadiness: null,
           restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -298,13 +298,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-orphan',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ sans PV',
           noticesDeRestitution: [],
           outdated: false,
           procesVerbalId: null,
           procesVerbalReadiness: { status: 'READY' },
           restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -316,9 +316,9 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'pv-1',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'PV du 12 mars',
           outdated: false,
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
@@ -352,21 +352,21 @@ describe('SessionDocumentsTable', () => {
     ).toBeVisible();
   });
 
-  it('should list the newest meeting first, and the oldest on demand', async () => {
+  it('should list the newest séance first, and the oldest on demand', async () => {
     const [ordreDuJour] = DOCS;
     render(
       table([
         {
           ...ordreDuJour,
           id: 'ordre-du-jour-march',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ mars',
+          seanceDate: { day: 12, month: 3, year: 2028 },
         },
         {
           ...ordreDuJour,
           id: 'ordre-du-jour-january',
-          meetingDate: { day: 8, month: 1, year: 2028 },
           name: 'ODJ janvier',
+          seanceDate: { day: 8, month: 1, year: 2028 },
         },
       ]),
     );
@@ -387,13 +387,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           noticesDeRestitution: [],
           outdated: false,
           procesVerbalId: 'pv-1',
           procesVerbalReadiness: null,
           restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -405,9 +405,9 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'pv-1',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'PV du 12 mars',
           outdated: true,
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
@@ -429,13 +429,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
           noticesDeRestitution: [],
           outdated: true,
           procesVerbalId: null,
           procesVerbalReadiness: { status: 'READY' },
           restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,

@@ -27,7 +27,7 @@ export class OrdreDuJourSnapshot {
   private constructor(
     private readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     private readonly date: DateOnly,
-    private readonly sessionMeetingDate: DateOnly,
+    private readonly seanceDate: DateOnly,
     private readonly presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance,
     private readonly propositions: Map<string, OrdreDuJourSnapshotProposition>,
   ) {}
@@ -37,12 +37,12 @@ export class OrdreDuJourSnapshot {
     ordreDuJourId: Id<'OrdreDuJourId'>;
     presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance;
     propositions: readonly OrdreDuJourSnapshotProposition[];
-    sessionMeetingDate: DateOnly;
+    seanceDate: DateOnly;
   }): OrdreDuJourSnapshot {
     return new OrdreDuJourSnapshot(
       plain.ordreDuJourId,
       plain.date,
-      plain.sessionMeetingDate,
+      plain.seanceDate,
       plain.presidentDeSeance,
       new Map(plain.propositions.map((f) => [f.propositionId, f])),
     );
@@ -59,13 +59,13 @@ export class OrdreDuJourSnapshot {
   diffMetadata(next: {
     date: DateOnly;
     presidentDeSeanceId: string;
-    sessionMeetingDate: DateOnly;
+    seanceDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const dateChanged = !this.date.equals(next.date);
-    const sessionMeetingDateChanged = !this.sessionMeetingDate.equals(next.sessionMeetingDate);
+    const seanceDateChanged = !this.seanceDate.equals(next.seanceDate);
     const presidentDeSeanceChanged = this.presidentDeSeance.id !== next.presidentDeSeanceId;
 
-    const hasAny = dateChanged || sessionMeetingDateChanged || presidentDeSeanceChanged;
+    const hasAny = dateChanged || seanceDateChanged || presidentDeSeanceChanged;
     if (!hasAny) return { hasAny: false };
 
     const procesVerbalInvalidations: DocInvalidation[] = dateChanged
@@ -146,7 +146,7 @@ export type OrdreDuJourMetadataDiff =
   | { hasAny: false }
   | {
       hasAny: true;
-      metadata: { date: DateOnly; presidentDeSeanceId: string; sessionMeetingDate: DateOnly };
+      metadata: { date: DateOnly; presidentDeSeanceId: string; seanceDate: DateOnly };
       procesVerbalInvalidations: readonly DocInvalidation[];
     };
 

@@ -28,11 +28,11 @@ import {
   InvalidPresidentDeSeanceFormation,
   InvalidPresidentDeSeanceRole,
 } from '../domain/proces-verbal-president-de-seance';
+import { ProcesVerbalSeanceEndingTimeBeforeStartingTime } from '../domain/proces-verbal-seance';
 import {
   InvalidSecretaireDeSeanceFonction,
   InvalidSecretaireDeSeanceRole,
 } from '../domain/proces-verbal-secretaire-de-seance';
-import { ProcesVerbalMeetingSessionEndingTimeBeforeStartingTime } from '../domain/proces-verbal-session-meeting';
 
 @Injectable()
 export class ProcesVerbauxFilter implements NestInterceptor {
@@ -59,7 +59,7 @@ export class ProcesVerbauxFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof ProcesVerbalMeetingSessionEndingTimeBeforeStartingTime) {
+          if (err instanceof ProcesVerbalSeanceEndingTimeBeforeStartingTime) {
             return new BadRequestException({
               validationError: `L'heure de fin de séance, doit être après l'heure de début de séance`,
             });

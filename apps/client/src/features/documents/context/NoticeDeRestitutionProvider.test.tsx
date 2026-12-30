@@ -70,7 +70,7 @@ function renderNotice(children: ReactNode) {
 }
 
 describe('NoticeDeRestitutionProvider', () => {
-  it('should let a new notice be saved right after its meeting information, sessions without comment', () => {
+  it('should let a new notice be saved right after its séance information, sessions without comment', () => {
     renderSavedNotice({ status: 'DRAFT' });
 
     expect(screen.getByRole('button', { name: 'Enregistrer la notice' })).toBeEnabled();
