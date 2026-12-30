@@ -22,7 +22,6 @@ import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import {
   LodamSessionTransparencePropositionsCreated,
@@ -113,7 +112,7 @@ export class SessionTransparenceRepository {
     });
 
     return SessionTransparence.from({
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       id,
       propositions,
       version: optionalVersion.map(({ id, status, version }) => ({
@@ -360,7 +359,7 @@ export class SessionTransparenceRepository {
       affectations: session.affectationVersions.flatMap(({ affectations }) =>
         affectations.map(({ propositionId, userId }) => ({ propositionId, rapporteurId: userId })),
       ),
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       sessionId: session.id,
     });
 

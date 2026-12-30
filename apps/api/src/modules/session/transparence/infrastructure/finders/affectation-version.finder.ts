@@ -6,7 +6,6 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../../generated/prisma/client';
 import { findPublishedAndLatestRapporteursRawQuery } from '../../../../../generated/prisma/sql';
 import { Db } from '../../../../framework/database';
-import { prismaStatutAffectationEnumToStatutAffectationEnum } from '../../../../shared/mappers/statut-affectation.mapper';
 import type { PublicationStatus } from '../../../../shared/publication-status.enum';
 import type { StatutAffectationEnum } from '../../../../shared/statut-affectation.enum';
 import { PublishableAffectations } from '../../domain/affectations-publication';
@@ -97,7 +96,7 @@ export class AffectationVersionFinder {
       version: version.version,
       author: version.user ?? null,
       publicationDate: version.datePublication?.toISOString() ?? null,
-      status: prismaStatutAffectationEnumToStatutAffectationEnum(version.statut),
+      status: version.statut,
     });
   }
 

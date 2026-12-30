@@ -6,10 +6,7 @@ import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
-import {
-  formationLabel,
-  prismaFormationEnumToFormationEnum,
-} from '../../../../shared/mappers/formation.mapper';
+import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
@@ -110,7 +107,7 @@ export class ListMissingEvaluationsAsExcelQuery {
           title: {
             context: sessionExportContext({
               date: DateOnly.fromUtcDate(session.date),
-              formation: prismaFormationEnumToFormationEnum(session.formation),
+              formation: session.formation,
               name: session.name,
             }),
             subject: 'Évaluations manquantes',

@@ -4,7 +4,6 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import { assertNever } from '../../../utils/assert-never';
 import { Db } from '../../framework/database';
-import { formationEnumToPrismaFormationEnum } from '../../shared/mappers/formation.mapper';
 import {
   RapportsCreated,
   RapportsDeleted,
@@ -57,7 +56,7 @@ export class SessionRapportsRepository {
   private persistRapportsCreated(message: RapportsCreated) {
     return this.db.tx.rapport.createMany({
       data: message.affectations.map((affectation) => ({
-        formation: formationEnumToPrismaFormationEnum(message.formation),
+        formation: message.formation,
         propositionId: affectation.propositionId,
         rapporteurId: affectation.rapporteurId,
         sessionId: message.sessionId,

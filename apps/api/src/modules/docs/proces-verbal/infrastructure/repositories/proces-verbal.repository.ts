@@ -23,7 +23,6 @@ import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
@@ -155,7 +154,7 @@ export class ProcesVerbalRepository {
       ignoreProcesVerbalId: procesVerbalId,
       ordreDuJour: {
         date: DateOnly.fromUtcDate(ordreDuJourDate),
-        formation: prismaFormationEnumToFormationEnum(rawOrdreDuJour.formation),
+        formation: rawOrdreDuJour.formation,
         id: rawOrdreDuJour.id,
         procesVerbalId: rawOrdreDuJour.procesVerbalId,
         session: { date, id: rawOrdreDuJour.sessionId },

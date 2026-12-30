@@ -17,7 +17,6 @@ import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { MembresService } from '../../../../membres';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { formationEnumToPrismaFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   currentNamesOf,
@@ -174,7 +173,7 @@ export class OrdreDuJourRepository {
     const session = sessions.get(message.sessionId);
     if (!session) throw new InternalServerErrorException();
 
-    const formation = formationEnumToPrismaFormationEnum(session.formation);
+    const formation = session.formation;
     const name = session.name;
 
     return this.db.tx.ordreDuJour.create({

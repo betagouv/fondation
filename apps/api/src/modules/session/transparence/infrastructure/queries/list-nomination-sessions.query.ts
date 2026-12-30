@@ -7,8 +7,6 @@ import { Db } from '../../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../../framework/pagination';
 import { Sortable } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { ListGdsNominationSessionsQueryDto } from '../dtos/transparence-session.dto';
 import { SessionsRestitueesFinder } from '../finders/sessions-restituees.finder';
@@ -80,10 +78,10 @@ export class ListNominationSessionsQuery {
     const items = sessions.map((s) => ({
       id: s.id,
       name: s.name,
-      formation: prismaFormationEnumToFormationEnum(s.formation),
+      formation: s.formation,
       date: DateOnly.fromUtcDate(s.date).toJson(),
       dueDate: DateOnly.fromOptionalUtcDate(s.transparenceGds?.dueDate)?.toJson() ?? null,
-      typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(s.typeDeSaisine),
+      typeDeSaisine: s.typeDeSaisine,
       status: ListNominationSessionsQuery.computeStatus(s, restitueIds),
     }));
 

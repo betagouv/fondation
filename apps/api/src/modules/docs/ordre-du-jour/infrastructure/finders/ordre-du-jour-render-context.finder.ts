@@ -6,7 +6,6 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { DateOnly } from '../../../../../utils/date-only';
 import { writerOf } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { USER_FONCTIONS_AU_CSM } from '../../../../shared/user-fonction-au-csm.enum';
 import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
@@ -77,7 +76,7 @@ export class OrdreDuJourRenderContextFinder {
 
     return {
       date: DateOnly.fromUtcDate(ordreDuJour.date),
-      formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
+      formation: ordreDuJour.ordreDuJour.formation,
       presidentDeSeance: {
         firstName: ordreDuJour.presidentDeSeanceFirstName,
         fonctionAuCsm: z

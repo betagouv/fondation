@@ -9,8 +9,6 @@ import { Db } from '../../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../../framework/pagination';
 import { Sortable } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import {
   ProposingAuthorityEnum,
   ProposingAuthorityEnumLabels,
@@ -75,13 +73,13 @@ export class ListArchivedNominationSessionsQuery {
     });
 
     const items = sessions.map((s) => {
-      const typeDeSaisine = prismaTypeDeSaisineEnumToTypeDeSaisine(s.typeDeSaisine);
+      const typeDeSaisine = s.typeDeSaisine;
       const proposingAuthority = typeDeSaisineProposingAuthority[typeDeSaisine];
 
       return {
         id: s.id,
         name: s.name,
-        formation: prismaFormationEnumToFormationEnum(s.formation),
+        formation: s.formation,
         date: DateOnly.fromUtcDate(s.date).toJson(),
         archivedAt: s.archivedAt!.toISOString(),
         proposingAuthority: {

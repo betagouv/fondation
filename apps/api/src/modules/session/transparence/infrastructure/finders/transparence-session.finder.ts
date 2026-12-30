@@ -4,8 +4,6 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { canReadSession } from '../../../../shared/policies/session.policies';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
@@ -56,11 +54,11 @@ export class NominationSessionFinder {
         session.id,
         {
           date: DateOnly.fromUtcDate(session.date),
-          formation: prismaFormationEnumToFormationEnum(session.formation),
+          formation: session.formation,
           id: session.id,
           isArchived: session.archivedAt !== null,
           name: session.name,
-          typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(session.typeDeSaisine),
+          typeDeSaisine: session.typeDeSaisine,
         },
       ]),
     );
@@ -81,7 +79,7 @@ export class NominationSessionFinder {
     });
     if (!session) throw new NotFoundException();
 
-    return prismaFormationEnumToFormationEnum(session.formation);
+    return session.formation;
   }
 
   async comments(query: { sessionIds: readonly string[] }): Promise<Map<string, string | null>> {

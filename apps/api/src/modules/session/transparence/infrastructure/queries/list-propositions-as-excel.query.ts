@@ -9,10 +9,7 @@ import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { ObservationService } from '../../../../observation/observation.service';
 import { issuePropositionLabel } from '../../../../shared/issue-proposition.enum';
-import {
-  formationLabel,
-  prismaFormationEnumToFormationEnum,
-} from '../../../../shared/mappers/formation.mapper';
+import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import { PrioriteEnumLabels } from '../../../../shared/mappers/priorite.mapper';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
@@ -80,7 +77,7 @@ export class ListPropositionsAsExcelQuery {
       throw new NotFoundException();
     }
 
-    const formation = prismaFormationEnumToFormationEnum(session.formation);
+    const formation = session.formation;
 
     return this.spreadsheet.toFile({
       fileName: ['dossiers nomination', session.name, formationLabel(session.formation)],

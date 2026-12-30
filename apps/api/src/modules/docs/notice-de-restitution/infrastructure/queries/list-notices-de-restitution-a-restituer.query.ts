@@ -9,7 +9,6 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { canRestituerNoticeDeRestitution } from '../../domain/notice-de-restitution.policies';
 import {
   noticeDeRestitutionStatusOf,
@@ -66,7 +65,7 @@ export class ListNoticesDeRestitutionARestituerQuery {
               hasRestitution: noticeDeRestitution.hasRestitution,
               isValidated: status === 'VALIDATED',
             }),
-            formation: prismaFormationEnumToFormationEnum(formation),
+            formation,
             presidentDeSeance: {
               firstName: noticeDeRestitution.presidentDeSeanceFirstName,
               lastName: noticeDeRestitution.presidentDeSeanceLastName,

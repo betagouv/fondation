@@ -27,10 +27,6 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import { IssueProposition, IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
 import {
-  prioriteEnumToPrismaPrioriteEnum,
-  prismaPrioriteEnumToPrioriteEnum,
-} from '../../../../shared/mappers/priorite.mapper';
-import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
 } from '../../../../shared/policies/auditioned-poste.policy';
@@ -375,7 +371,7 @@ export class ListPropositionsQuery {
           id: obs.id,
           magistrat: obs.magistrat,
         })),
-        priorites: x.priorites.map(prismaPrioriteEnumToPrioriteEnum),
+        priorites: x.priorites,
         membresDeportes: membresDeportes.get(x.id) ?? [],
         rapporteurWarnings: rapporteurWarnings(affectability),
         rapporteurs: x.rapporteurs.map(({ user: { id, firstName, lastName } }) => ({
@@ -432,7 +428,7 @@ export class ListPropositionsQuery {
       hasNoRapporteurs: hasNoRapporteurs.length > 0,
       issues: issues.length > 0 ? issues : null,
       missingEvaluation: filters.missingEvaluation ?? null,
-      priorites: priorites.length > 0 ? priorites.map(prioriteEnumToPrismaPrioriteEnum) : null,
+      priorites: priorites.length > 0 ? priorites : null,
       rapporteurIds: rapporteurIds.length > 0 ? rapporteurIds : null,
       search: filters.search?.trim() ? toFullTextQuery(filters.search) : null,
       versionId: lastVersion.optionalId,
@@ -493,7 +489,7 @@ const PropositionContentSchema = z.object({
 const RawListedPropositions = z.array(
   z.object({
     id: z.uuid(),
-    priorites: z.array(z.enum(PrismaPrioriteEnum)).transform((x) => x.map(prismaPrioriteEnumToPrioriteEnum)),
+    priorites: z.array(z.enum(PrismaPrioriteEnum)),
     comment: z.string().nullable(),
     biography: z.string().nullable(),
     birthDate: z.date().nullable(),

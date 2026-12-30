@@ -6,7 +6,6 @@ import z from 'zod';
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
-import { prismaRapportStateEnumToRapportState } from '../../../shared/mappers/rapport-statut.mapper';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { MembreRapportSchema } from '../dtos/rapport.dto';
 
@@ -45,7 +44,7 @@ export class ListMembreSessionRapportsQuery {
           name: proposition.name,
           number: proposition.number,
           propositionId: rapport.propositionId,
-          rapport: { id: rapport.id, state: prismaRapportStateEnumToRapportState(rapport.state) },
+          rapport: { id: rapport.id, state: rapport.state },
         },
       ];
     });

@@ -4,7 +4,6 @@ import z from 'zod';
 
 import { insertFonctionsRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
-import { formationEnumToPrismaFormationEnum } from '../../../shared/mappers/formation.mapper';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -79,9 +78,7 @@ const RawFonctionSchema = z.object({
     .union([z.literal('0'), z.literal('1'), z.literal('2')], {
       error: (iss) => `0, 1 ou 2 attendu, ${JSON.stringify(iss.input)} reçu`,
     })
-    .transform((x) =>
-      x === '0' ? null : formationEnumToPrismaFormationEnum(x === '1' ? 'SIEGE' : 'PARQUET'),
-    ),
+    .transform((x) => (x === '0' ? null : x === '1' ? 'SIEGE' : 'PARQUET')),
 
   fonction_m: z.string().trim().nonempty().nullable(),
   fonction_mp: z.string().trim().nonempty().nullable(),

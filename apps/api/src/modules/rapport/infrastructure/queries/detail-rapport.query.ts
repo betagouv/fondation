@@ -9,8 +9,6 @@ import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
-import { prismaRapportFileUsageEnumToRapportFileUsage } from '../../../shared/mappers/rapport-file-usage.mapper';
-import { prismaRapportStateEnumToRapportState } from '../../../shared/mappers/rapport-statut.mapper';
 import {
   type Impersonation,
   PERSONAL_CONTENT_VISIBILITIES,
@@ -73,7 +71,7 @@ export class DetailRapportQuery {
       name: file.name,
       path: file.path,
       size: file.sizeInBytes,
-      usage: prismaRapportFileUsageEnumToRapportFileUsage(usage),
+      usage,
     }));
 
     const attachments = rapportFiles.filter(
@@ -107,7 +105,7 @@ export class DetailRapportQuery {
         usage: f.usage,
       })),
       sessionId: rapport.sessionId,
-      state: prismaRapportStateEnumToRapportState(rapport.state),
+      state: rapport.state,
     };
   }
 

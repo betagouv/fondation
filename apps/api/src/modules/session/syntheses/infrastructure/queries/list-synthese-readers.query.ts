@@ -10,7 +10,6 @@ import {
 } from '../../../../administration/infrastructure/dto/administration.dto';
 import { Db } from '../../../../framework/database';
 import { formationToMembreRole } from '../../../../shared/formation-to-membre-role';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import {
   prismaRoleEnumToRoleEnum,
@@ -41,7 +40,7 @@ export class ListSyntheseReadersQuery {
     const synthese = session?.propositions[0]?.synthese;
     if (!session || !synthese) throw new NotFoundException();
 
-    const formation = prismaFormationEnumToFormationEnum(session.formation);
+    const formation = session.formation;
     const readerIds = synthese.readers.map(({ userId }) => userId);
 
     const users = await this.db.tx.user.findMany({

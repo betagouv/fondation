@@ -9,7 +9,6 @@ import { Db } from '../../../../framework/database';
 import { MembresService } from '../../../../membres';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
 import {
   AutoAffectationMembre,
@@ -57,7 +56,7 @@ export class AutoAffectationsFinder {
     });
 
     const date = DateOnly.fromUtcDate(session.date);
-    const formation = prismaFormationEnumToFormationEnum(session.formation);
+    const formation = session.formation;
     const membres = await this.findMembres({
       date,
       formation,
