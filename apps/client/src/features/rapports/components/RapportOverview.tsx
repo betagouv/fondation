@@ -131,7 +131,7 @@ export function RapportOverview({ id }: { id: string }) {
             isReadOnly={isReadOnly}
             name={proposition.content.nomMagistrat}
             onUpdateState={updateStatus}
-            priorities={proposition.priorities}
+            priorites={proposition.priorites}
             propositionId={retrievedRapport.propositionId}
             sessionId={retrievedRapport.sessionId}
             state={retrievedRapport.state}

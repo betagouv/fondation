@@ -46,7 +46,7 @@ import {
   UpdateCommentDto,
   UpdateMissingEvaluationCommentDto,
   UpdateMissingEvaluationDto,
-  UpdatePropositionsPrioritiesDto,
+  UpdatePropositionsPrioritesDto,
 } from './infrastructure/dtos/proposition.dto';
 import {
   CountedSessionAuditionsDto,
@@ -230,14 +230,14 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/propositions/priorities')
+  @Put('/:sessionId/propositions/priorites')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async updatePropositionsPriorities(
+  async updatePropositionsPriorites(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Body() body: UpdatePropositionsPrioritiesDto,
+    @Body() body: UpdatePropositionsPrioritesDto,
   ): Promise<void> {
-    await this.sessions.updatePropositionsPriorities({ items: body.items, sessionId });
+    await this.sessions.updatePropositionsPriorites({ items: body.items, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -337,7 +337,7 @@ export class SessionController {
       filters: {
         issues: query.issues,
         missingEvaluation: query.missingEvaluation,
-        priorities: query.priorities ?? [],
+        priorites: query.priorites ?? [],
         propositionIds: query.propositionIds,
         rapporteurIds: query.rapporteurIds ?? [],
         search: query.search || null,

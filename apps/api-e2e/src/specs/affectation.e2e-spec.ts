@@ -434,7 +434,7 @@ test.describe('Session Affectations E2E', () => {
     expect(history.data).toMatchObject({ lastPublished: { version: 1 }, pending: null, status: 'PUBLISHED' });
   });
 
-  test('updating the priorities after a publication leaves the affectations published', async ({ agent, expect }) => {
+  test('updating the priorités after a publication leaves the affectations published', async ({ agent, expect }) => {
     await agent.sessions.affectRapporteurs({
       body: { items: [{ propositionId, rapporteurIds: [membreId] }] },
       path: { sessionId },
@@ -442,8 +442,8 @@ test.describe('Session Affectations E2E', () => {
     });
     await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
 
-    await agent.sessions.updatePropositionsPriorities({
-      body: { items: [{ priorities: ['ETOILE'], propositionId }] },
+    await agent.sessions.updatePropositionsPriorites({
+      body: { items: [{ priorites: ['ETOILE'], propositionId }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -452,10 +452,10 @@ test.describe('Session Affectations E2E', () => {
     expect(history.data).toMatchObject({ lastPublished: { version: 1 }, pending: null });
 
     const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
-    expect(propositions.data!.items[0]).toMatchObject({ priorities: ['ETOILE'], rapporteurs: [{ id: membreId }] });
+    expect(propositions.data!.items[0]).toMatchObject({ priorites: ['ETOILE'], rapporteurs: [{ id: membreId }] });
   });
 
-  test('gives each proposition its own priorities in a single bulk update', async ({ agent, expect, sessions }) => {
+  test('gives each proposition its own priorités in a single bulk update', async ({ agent, expect, sessions }) => {
     const candidate = (lastName: string) => ({
       firstName: 'ETIENNE',
       lastName,
@@ -474,12 +474,12 @@ test.describe('Session Affectations E2E', () => {
     const { data } = await agent.sessions.listPropositions({ path: { sessionId: bulkSessionId } });
     const [first, second, third] = data!.items.map(({ id }) => id);
 
-    await agent.sessions.updatePropositionsPriorities({
+    await agent.sessions.updatePropositionsPriorites({
       body: {
         items: [
-          { priorities: ['ETOILE'], propositionId: first! },
-          { priorities: ['ETOILE'], propositionId: second! },
-          { priorities: ['PROFILE'], propositionId: third! },
+          { priorites: ['ETOILE'], propositionId: first! },
+          { priorites: ['ETOILE'], propositionId: second! },
+          { priorites: ['PROFILE'], propositionId: third! },
         ],
       },
       path: { sessionId: bulkSessionId },
@@ -487,7 +487,7 @@ test.describe('Session Affectations E2E', () => {
     });
 
     const propositions = await agent.sessions.listPropositions({ path: { sessionId: bulkSessionId } });
-    expect(new Map(propositions.data!.items.map(({ id, priorities }) => [id, priorities]))).toEqual(
+    expect(new Map(propositions.data!.items.map(({ id, priorites }) => [id, priorites]))).toEqual(
       new Map([
         [first, ['ETOILE']],
         [second, ['ETOILE']],

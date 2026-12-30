@@ -44,7 +44,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     });
   });
 
-  test('should define a PROFILE priority', async ({ sessions, agent, expect }) => {
+  test('should define a PROFILE priorité', async ({ sessions, agent, expect }) => {
     const session = await sessions.createOne({
       name: `Transparence annuelle (${crypto.randomUUID()})`,
       createdAt: '22/04/2026',
@@ -72,7 +72,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const sessionPropositions = await agent.sessions.listPropositions({
       path: { sessionId: session.id },
     });
-    expect(sessionPropositions.data!.items[0]!.priorities).toEqual(['PROFILE']);
+    expect(sessionPropositions.data!.items[0]!.priorites).toEqual(['PROFILE']);
   });
 
   test('should update an existing session', async ({ sessions, agent, expect }) => {

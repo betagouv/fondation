@@ -51,7 +51,7 @@ export function makeSessionProposition(overrides: PropositionOverrides = {}): Se
     nonAffectableMembres: [],
     nonDeportableMembres: [],
     observations: [],
-    priorities: [],
+    priorites: [],
     membresDeportes: [],
     rapporteurWarnings: [],
     rapporteurs: [],

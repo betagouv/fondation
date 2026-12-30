@@ -2,24 +2,26 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 
-import { PriorityBadgeList } from './PriorityBadge';
+import { PrioriteBadge } from './PrioriteBadge';
+
+const priorites = Object.values(PrioriteEnum);
 
 const meta = {
-  title: 'Shared/PriorityBadgeList',
-  component: PriorityBadgeList,
+  title: 'Shared/PrioriteBadge',
+  component: PrioriteBadge,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
     acronym: { control: 'boolean' },
-    priorities: { control: 'check', options: Object.values(PrioriteEnum) },
+    priorite: { control: 'inline-radio', options: priorites },
     small: { control: 'boolean' },
   },
   args: {
     acronym: false,
-    priorities: [PrioriteEnum.PROFILE, PrioriteEnum.ETOILE, PrioriteEnum.OUTRE_MER],
+    priorite: PrioriteEnum.ETOILE,
     small: true,
   },
-} satisfies Meta<typeof PriorityBadgeList>;
+} satisfies Meta<typeof PrioriteBadge>;
 
 export default meta;
 

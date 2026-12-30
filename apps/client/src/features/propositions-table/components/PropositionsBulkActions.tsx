@@ -18,13 +18,13 @@ import {
   useAffectPropositionsRapporteursMutation,
   useDefineIssuePropositionsMutation,
   useUpdatePropositionsMembresDeportesMutation,
-  useUpdatePropositionsPrioritiesMutation,
+  useUpdatePropositionsPrioritesMutation,
   type SessionProposition,
 } from '@queries/nomination-sessions.queries';
 
 import { issueRequiresComment } from './cells/issue-proposition/issue-proposition.utils';
 import {
-  PrioritySelect,
+  PrioriteSelect,
   RapporteurSelect,
 } from './cells/magistrat-side-panel/components/header/AffectationFields';
 import { AffectedExcludingMembresNotice } from './cells/magistrat-side-panel/components/membres-deportes/AffectedExcludingMembresNotice';
@@ -110,7 +110,7 @@ export function PropositionsBulkActions(props: {
   const affectRapporteurs = useAffectPropositionsRapporteursMutation();
   const defineIssue = useDefineIssuePropositionsMutation({ sessionId });
   const updateMembresDeportes = useUpdatePropositionsMembresDeportesMutation({ sessionId });
-  const updatePriorities = useUpdatePropositionsPrioritiesMutation();
+  const updatePriorites = useUpdatePropositionsPrioritesMutation();
 
   const { data: membres } = useMembreListQuery({
     formations: ['COMMUN', formation],
@@ -150,7 +150,7 @@ export function PropositionsBulkActions(props: {
     () => ({
       issue: sharedIssue(props.selectedPropositions),
       membresDeportes: sharedMembresDeportes(props.selectedPropositions),
-      priorities: sharedList(props.selectedPropositions, (proposition) => proposition.priorities),
+      priorites: sharedList(props.selectedPropositions, (proposition) => proposition.priorites),
       rapporteurIds: sharedList(props.selectedPropositions, (proposition) =>
         proposition.rapporteurs.map(({ id }) => id),
       ),
@@ -159,7 +159,7 @@ export function PropositionsBulkActions(props: {
   );
 
   const [rapporteurIds, setRapporteurIds] = useState(shared.rapporteurIds);
-  const [priorities, setPriorities] = useState(shared.priorities);
+  const [priorites, setPriorites] = useState(shared.priorites);
   const [membreDeporteIds, setMembreDeporteIds] = useState(shared.membresDeportes.map(({ id }) => id));
   const [issue, setIssue] = useState(shared.issue);
   const [commentedIssue, setCommentedIssue] = useState<IssuePropositionEnum | null>(null);
@@ -172,12 +172,12 @@ export function PropositionsBulkActions(props: {
     affectRapporteurs.isPending ||
     defineIssue.isPending ||
     updateMembresDeportes.isPending ||
-    updatePriorities.isPending;
+    updatePriorites.isPending;
   const isUpdateDisabled = isApplying || hasFrozenPropositions;
 
   useEffect(() => {
     setRapporteurIds(shared.rapporteurIds);
-    setPriorities(shared.priorities);
+    setPriorites(shared.priorites);
     setMembreDeporteIds(shared.membresDeportes.map(({ id }) => id));
     setIssue(shared.issue);
   }, [shared]);
@@ -281,17 +281,17 @@ export function PropositionsBulkActions(props: {
     );
   }, [affectRapporteurs, hasSelection, onFailure, props.selectedPropositions, sessionId]);
 
-  const changePriorities = useCallback(
+  const changePriorites = useCallback(
     (next: PrioriteEnum[]) => {
       if (!hasSelection) return;
 
-      const change = diff(priorities, next);
-      setPriorities(next);
+      const change = diff(priorites, next);
+      setPriorites(next);
 
-      updatePriorities.mutate(
+      updatePriorites.mutate(
         {
           items: props.selectedPropositions.map((proposition) => ({
-            priorities: applyChange(proposition.priorities, change) as PrioriteEnum[],
+            priorites: applyChange(proposition.priorites, change) as PrioriteEnum[],
             propositionId: proposition.id,
           })),
           sessionId,
@@ -299,7 +299,7 @@ export function PropositionsBulkActions(props: {
         { onError: onFailure },
       );
     },
-    [hasSelection, onFailure, priorities, props.selectedPropositions, sessionId, updatePriorities],
+    [hasSelection, onFailure, priorites, props.selectedPropositions, sessionId, updatePriorites],
   );
 
   const changeMembresDeportes = useCallback(
@@ -400,7 +400,7 @@ export function PropositionsBulkActions(props: {
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-6">
-        <PrioritySelect disabled={isUpdateDisabled} onChange={changePriorities} value={priorities} />
+        <PrioriteSelect disabled={isUpdateDisabled} onChange={changePriorites} value={priorites} />
         <RapporteurSelect
           available={availableRapporteurs}
           disabled={isUpdateDisabled}

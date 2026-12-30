@@ -10,7 +10,7 @@ import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/nomina
 
 export function useSessionPropositionsFilters(): {
   issues: TableMetaFilterEnum;
-  priorities: TableMetaFilterEnum;
+  priorites: TableMetaFilterEnum;
   rapporteurs: TableMetaFilterAsyncList;
 } {
   const { formatMessage } = useIntl();
@@ -29,9 +29,9 @@ export function useSessionPropositionsFilters(): {
           })),
         ),
       },
-      priorities: {
+      priorites: {
         emptyValue: { id: 'null', label: formatMessage({ defaultMessage: 'Aucune' }) },
-        filterId: 'priorities',
+        filterId: 'priorites',
         label: formatMessage({ defaultMessage: 'Priorité(s)' }),
         type: 'enum',
         values: Object.values(PrioriteEnum).map((priorite) => ({

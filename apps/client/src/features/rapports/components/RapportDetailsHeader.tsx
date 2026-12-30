@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 
 import { DetailsLink } from '@/shared/components/details-link';
 import { LolfiLink } from '@/shared/components/lolfi-link';
-import { PriorityBadge } from '@/shared/components/priority-badge';
+import { PrioriteBadge } from '@/shared/components/priorite-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import {
@@ -22,7 +22,7 @@ export function RapportDetailsHeader(props: {
   isReadOnly?: boolean;
   name: string;
   onUpdateState: (state: RapportStatusEnum) => void;
-  priorities: readonly PrioriteEnum[];
+  priorites: readonly PrioriteEnum[];
   propositionId: string;
   sessionId: string;
   state: RapportStatusEnum;
@@ -57,10 +57,10 @@ export function RapportDetailsHeader(props: {
       overline={<FormattedMessage defaultMessage="Rapport" />}
       title={
         <TitleNameIcons name={props.name}>
-          {props.priorities.length > 0 && (
+          {props.priorites.length > 0 && (
             <span className="fr-ml-2v fr-mr-3v inline-flex items-center gap-2">
-              {[...new Set(props.priorities)].sort().map((priority) => (
-                <PriorityBadge key={priority} priority={priority} />
+              {[...new Set(props.priorites)].sort().map((priorite) => (
+                <PrioriteBadge key={priorite} priorite={priorite} />
               ))}
             </span>
           )}

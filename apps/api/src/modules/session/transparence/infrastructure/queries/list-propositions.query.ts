@@ -27,8 +27,8 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import { IssueProposition, IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
 import {
-  priorityEnumToPrismaPrioriteEnum,
-  prismaPrioriteEnumToPriorityEnum,
+  prioriteEnumToPrismaPrioriteEnum,
+  prismaPrioriteEnumToPrioriteEnum,
 } from '../../../../shared/mappers/priorite.mapper';
 import {
   AUDITION_REQUIREMENTS,
@@ -47,7 +47,7 @@ import {
   canWriteSynthese,
   syntheseVisibility,
 } from '../../../../shared/policies/synthese.policies';
-import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import { PropositionLockEnum } from '../../../../shared/proposition-lock.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-conflicts';
@@ -100,7 +100,7 @@ export class ListPropositionsQuery {
     filters: {
       issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation: boolean | undefined;
-      priorities: readonly (PriorityEnum | null)[];
+      priorites: readonly (PrioriteEnum | null)[];
       propositionIds: readonly string[] | undefined;
       rapporteurIds: readonly (string | null)[];
       search: string | null;
@@ -117,8 +117,8 @@ export class ListPropositionsQuery {
       const [{ count: txCount } = { count: 0n }] = await this.db.tx.$queryRawTyped(
         listPropositionsCountRawQuery(
           where.versionId ?? null,
-          where.priorities,
-          where.hasNoPriorities,
+          where.priorites,
+          where.hasNoPriorites,
           where.rapporteurIds,
           where.hasNoRapporteurs,
           where.issues,
@@ -165,7 +165,7 @@ export class ListPropositionsQuery {
         sorting: { sortBy: undefined, sortDesc: false },
         user: query.user,
         where: ListPropositionsQuery.filtersToPrismaWhere(
-          { issues: [], priorities: [], rapporteurIds: [], search: null },
+          { issues: [], priorites: [], rapporteurIds: [], search: null },
           await this.lastVersion(query),
         ),
       });
@@ -207,8 +207,8 @@ export class ListPropositionsQuery {
           query.user.id,
           query.pagination.limit,
           (query.pagination.page - 1) * query.pagination.limit,
-          where.priorities,
-          where.hasNoPriorities,
+          where.priorites,
+          where.hasNoPriorites,
           where.rapporteurIds,
           where.hasNoRapporteurs,
           where.issues,
@@ -375,7 +375,7 @@ export class ListPropositionsQuery {
           id: obs.id,
           magistrat: obs.magistrat,
         })),
-        priorities: x.priorities.map(prismaPrioriteEnumToPriorityEnum),
+        priorites: x.priorites.map(prismaPrioriteEnumToPrioriteEnum),
         membresDeportes: membresDeportes.get(x.id) ?? [],
         rapporteurWarnings: rapporteurWarnings(affectability),
         rapporteurs: x.rapporteurs.map(({ user: { id, firstName, lastName } }) => ({
@@ -416,23 +416,23 @@ export class ListPropositionsQuery {
     filters: {
       issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation?: boolean | undefined;
-      priorities: readonly (PriorityEnum | null)[];
+      priorites: readonly (PrioriteEnum | null)[];
       rapporteurIds: readonly (string | null)[];
       search: string | null;
     },
     lastVersion: OptionalAffectationVersion,
   ): PropositionsWhere {
     const [hasNoRapporteurs, rapporteurIds] = partition(filters.rapporteurIds, (x) => x === null);
-    const [hasNoPriorities, priorities] = partition(filters.priorities, (x) => x === null);
+    const [hasNoPriorites, priorites] = partition(filters.priorites, (x) => x === null);
     const [hasNoIssue, issues] = partition(filters.issues, (x) => x === null);
 
     return {
       hasNoIssue: hasNoIssue.length > 0,
-      hasNoPriorities: hasNoPriorities.length > 0,
+      hasNoPriorites: hasNoPriorites.length > 0,
       hasNoRapporteurs: hasNoRapporteurs.length > 0,
       issues: issues.length > 0 ? issues : null,
       missingEvaluation: filters.missingEvaluation ?? null,
-      priorities: priorities.length > 0 ? priorities.map(priorityEnumToPrismaPrioriteEnum) : null,
+      priorites: priorites.length > 0 ? priorites.map(prioriteEnumToPrismaPrioriteEnum) : null,
       rapporteurIds: rapporteurIds.length > 0 ? rapporteurIds : null,
       search: filters.search?.trim() ? toFullTextQuery(filters.search) : null,
       versionId: lastVersion.optionalId,
@@ -442,11 +442,11 @@ export class ListPropositionsQuery {
 
 type PropositionsWhere = {
   hasNoIssue: boolean;
-  hasNoPriorities: boolean;
+  hasNoPriorites: boolean;
   hasNoRapporteurs: boolean;
   issues: IssuePropositionEnum[] | null;
   missingEvaluation: boolean | null;
-  priorities: PrismaPrioriteEnum[] | null;
+  priorites: PrismaPrioriteEnum[] | null;
   rapporteurIds: string[] | null;
   search: string | null;
   versionId: string | undefined;
@@ -493,7 +493,7 @@ const PropositionContentSchema = z.object({
 const RawListedPropositions = z.array(
   z.object({
     id: z.uuid(),
-    priorities: z.array(z.enum(PrismaPrioriteEnum)).transform((x) => x.map(prismaPrioriteEnumToPriorityEnum)),
+    priorites: z.array(z.enum(PrismaPrioriteEnum)).transform((x) => x.map(prismaPrioriteEnumToPrioriteEnum)),
     comment: z.string().nullable(),
     biography: z.string().nullable(),
     birthDate: z.date().nullable(),
@@ -559,14 +559,14 @@ const MemoSchema = z.discriminatedUnion('visibility', [
 const PropositionAffectationItemSchema = z.object({
   id: z.string(),
   isArchived: z.boolean(),
-  priorities: z.array(z.enum(PriorityEnum)),
+  priorites: z.array(z.enum(PrioriteEnum)),
   content: PropositionContentSchema,
   comment: z.string().nullable(),
   commentLastChange: lastChangeSchema.nullable(),
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
-      'updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
+      'updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),

@@ -1,7 +1,7 @@
 -- @param {String} $1:versionId?
 
--- @param $2:priorities?
--- @param {Boolean} $3:hasNoPriority?
+-- @param $2:priorites?
+-- @param {Boolean} $3:hasNoPriorite?
 -- @param $4:rapporteurIds?
 -- @param {Boolean} $5:hasNoRapporteur?
 -- @param $6:issues?
@@ -23,13 +23,13 @@ FROM
 WHERE (
   p.session_id = $9::UUID
 
-  /* -- PRIORITIES -- */
+  /* -- PRIORITES -- */
   AND (
-    (/* priorities */$2::nominations_context.priorite_enum[] IS NULL AND /* hasNoPriority */$3 = FALSE)
+    (/* priorites */$2::nominations_context.priorite_enum[] IS NULL AND /* hasNoPriorite */$3 = FALSE)
     OR (
-      ARRAY_LENGTH(/* priorities */$2::nominations_context.priorite_enum[], 1) IS NOT NULL
-      AND (p.priorities && /* priorities */$2::nominations_context.priorite_enum[])
-    ) OR (/* hasNoPriority */$3::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorities, 1) IS NULL)
+      ARRAY_LENGTH(/* priorites */$2::nominations_context.priorite_enum[], 1) IS NOT NULL
+      AND (p.priorites && /* priorites */$2::nominations_context.priorite_enum[])
+    ) OR (/* hasNoPriorite */$3::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorites, 1) IS NULL)
   )
 
   /* -- RAPPORTEURS -- */

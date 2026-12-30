@@ -58,7 +58,7 @@ const PROPOSITION = {
   },
   isArchived: false,
   missingEvaluation: false,
-  priorities: [],
+  priorites: [],
 };
 
 const SAVE_DELAY_MS = 2_000;

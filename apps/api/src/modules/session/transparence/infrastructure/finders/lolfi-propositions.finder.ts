@@ -37,7 +37,7 @@ export class LolfiTransparencePropositionsFinder {
           assertIsDefined(lolfiProposition.targetedPoste, 'Magistrat LOLFI has not targeted poste'),
         ),
 
-        priorities: lolfiProposition.priorities,
+        priorites: lolfiProposition.priorites,
 
         detectedMagistratId: lolfiProposition.magistrat.id,
         sortableTargetedGrade: lolfiProposition.sortableTargetedGrade,

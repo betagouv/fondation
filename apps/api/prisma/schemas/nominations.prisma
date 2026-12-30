@@ -54,7 +54,7 @@ model Proposition {
   sessionId         String                           @map("session_id") @db.Uuid
   //// @deprecated
   priorite          PrismaPrioriteEnum?              @ignore
-  priorities        PrismaPrioriteEnum[]             @default([])
+  priorites        PrismaPrioriteEnum[]             @default([])
   comment           String?                          @map("comment") @db.Text
   auditionDate      DateTime?                        @map("audition_date") @db.Date
   auditionTime      DateTime?                        @map("audition_time") @db.Time(0)

@@ -156,7 +156,7 @@ test.describe('Session E2E', () => {
         nonAffectableMembres: [],
         nonDeportableMembres: [{ id: expect.any(String), reason: 'RAPPORTEUR' }],
         observations: [],
-        priorities: [],
+        priorites: [],
         membresDeportes: [],
         rapporteurWarnings: [],
         rapporteurs: [
@@ -219,7 +219,7 @@ test.describe('Session E2E', () => {
           { id: expect.any(String), reason: 'RAPPORTEUR' },
         ],
         observations: [],
-        priorities: [],
+        priorites: [],
         membresDeportes: [],
         rapporteurWarnings: [],
         rapporteurs: expect.arrayContaining([

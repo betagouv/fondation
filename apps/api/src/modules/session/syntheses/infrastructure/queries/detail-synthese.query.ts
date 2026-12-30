@@ -15,7 +15,7 @@ import { GradeEnum } from '../../../../shared/grade.enum';
 import { IssueProposition, issuePropositionLabel } from '../../../../shared/issue-proposition.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
-import { prismaPrioriteEnumToPriorityEnum } from '../../../../shared/mappers/priorite.mapper';
+import { prismaPrioriteEnumToPrioriteEnum } from '../../../../shared/mappers/priorite.mapper';
 import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
@@ -23,7 +23,7 @@ import {
 import type { Impersonation } from '../../../../shared/policies/personal-content.policies';
 import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSynthese, canWriteSynthese } from '../../../../shared/policies/synthese.policies';
-import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { TransparenceService } from '../../../transparence/infrastructure/transparence.service';
 import { Synthese } from '../../domain/synthese';
@@ -80,7 +80,7 @@ export class DetailSyntheseQuery {
             missingEvaluation: true,
             name: true,
             observantsAnnonces: true,
-            priorities: true,
+            priorites: true,
             rank: true,
             synthese: {
               select: {
@@ -187,7 +187,7 @@ export class DetailSyntheseQuery {
       name: proposedMagistratName(proposition),
       observantsAnnonces: proposition.observantsAnnonces,
       poste: proposition.currentPoste,
-      priorities: proposition.priorities.map(prismaPrioriteEnumToPriorityEnum),
+      priorites: proposition.priorites.map(prismaPrioriteEnumToPrioriteEnum),
       rank: proposition.rank,
       rapporteursMissing: await this.areRapporteursMissing({
         expectedRapporteursCount: expectedRapporteursCount(auditionedPoste),
@@ -262,7 +262,7 @@ export class DetailedSyntheseDto extends createZodDto(
     poste: z.string().nullable(),
     targetedGrade: z.enum(GradeEnum).nullable(),
     targetedPoste: z.string().nullable(),
-    priorities: z.array(z.enum(PriorityEnum)),
+    priorites: z.array(z.enum(PrioriteEnum)),
     biography: z.string(),
     lastPosteDate: dateOnlyJsonSchema.nullable(),
 

@@ -17,16 +17,16 @@ const acronyms = {
   PROFILE: 'P',
 } as const satisfies Record<PrioriteEnum, string>;
 
-function InternalPriorityBadge(props: { acronym?: boolean; priority: PrioriteEnum; small?: boolean }) {
+function InternalPrioriteBadge(props: { acronym?: boolean; priorite: PrioriteEnum; small?: boolean }) {
   const { formatMessage } = useIntl();
   const small = props.small ?? true;
   const label = props.acronym
-    ? acronyms[props.priority]
-    : formatMessage(PrioriteEnumMessages[props.priority]);
+    ? acronyms[props.priorite]
+    : formatMessage(PrioriteEnumMessages[props.priorite]);
   return (
     <Badge
       as="span"
-      className={clsx('whitespace-nowrap', colorClassName[props.priority], !props.acronym && small && 'h-6')}
+      className={clsx('whitespace-nowrap', colorClassName[props.priorite], !props.acronym && small && 'h-6')}
       noIcon
       small={small}
     >
@@ -35,25 +35,25 @@ function InternalPriorityBadge(props: { acronym?: boolean; priority: PrioriteEnu
   );
 }
 
-export const PriorityBadge = React.memo(InternalPriorityBadge);
+export const PrioriteBadge = React.memo(InternalPrioriteBadge);
 
-function InternalPriorityBadgeList(props: {
+function InternalPrioriteBadgeList(props: {
   acronym?: boolean;
-  priorities: readonly PrioriteEnum[];
+  priorites: readonly PrioriteEnum[];
   small?: boolean;
 }) {
-  const priorities = React.useMemo(() => Array.from(new Set(props.priorities)).sort(), [props.priorities]);
+  const priorites = React.useMemo(() => Array.from(new Set(props.priorites)).sort(), [props.priorites]);
 
-  if (priorities.length === 0) return null;
+  if (priorites.length === 0) return null;
   return (
     <ul className="fr-m-0 fr-p-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1">
-      {priorities.map((priority) => (
-        <li className="fr-m-0 fr-p-0" key={priority}>
-          <PriorityBadge acronym={props.acronym} priority={priority} small={props.small} />
+      {priorites.map((priorite) => (
+        <li className="fr-m-0 fr-p-0" key={priorite}>
+          <PrioriteBadge acronym={props.acronym} priorite={priorite} small={props.small} />
         </li>
       ))}
     </ul>
   );
 }
 
-export const PriorityBadgeList = React.memo(InternalPriorityBadgeList);
+export const PrioriteBadgeList = React.memo(InternalPrioriteBadgeList);

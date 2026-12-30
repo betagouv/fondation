@@ -112,17 +112,14 @@ class MagistratSidePanel {
   }
 
   async editAffectation(selection: {
-    priorities?: readonly (string | RegExp)[];
+    priorites?: readonly (string | RegExp)[];
     rapporteurs?: readonly (string | RegExp)[];
   }): Promise<void> {
     await this.editAffectationButton.click();
     await this.saveAffectationButton.waitFor();
 
-    if (selection.priorities) {
-      await this.pick(
-        this.dialog.getByRole('button', { name: 'Définir une priorité' }),
-        selection.priorities,
-      );
+    if (selection.priorites) {
+      await this.pick(this.dialog.getByRole('button', { name: 'Définir une priorité' }), selection.priorites);
     }
     if (selection.rapporteurs) {
       await this.pick(
@@ -241,7 +238,7 @@ export class ManageSingleSessionPage {
 
   async editAffectation(
     magistrat: string,
-    selection: { priorities?: readonly (string | RegExp)[]; rapporteurs?: readonly (string | RegExp)[] },
+    selection: { priorites?: readonly (string | RegExp)[]; rapporteurs?: readonly (string | RegExp)[] },
   ): Promise<void> {
     const panel = await this.openMagistratDetails(magistrat);
     await panel.editAffectation(selection);

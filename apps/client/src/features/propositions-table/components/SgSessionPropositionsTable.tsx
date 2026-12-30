@@ -9,7 +9,7 @@ import { PropositionsTableProvider } from '../context/PropositionsTableProvider'
 import { useExportFailure } from '../hooks/useExportFailure';
 import { useSessionPropositionsFilters } from '../hooks/useSessionPropositionsFilters';
 import { useSessionPropositionsTable } from '../hooks/useSessionPropositionsTable';
-import { PriorityBadgeList } from '@/shared/components/priority-badge';
+import { PrioriteBadgeList } from '@/shared/components/priorite-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { PropositionLockEnumMessages } from '@/shared/enums/proposition-lock.enum';
 import { rowCell, useSelectionColumn } from '@/shared/ui/data-table';
@@ -40,7 +40,7 @@ const h = createColumnHelper<SessionProposition>();
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
   issue: false,
   observants: false,
-  priorities: false,
+  priorites: false,
   rapporteurs: false,
   select: false,
   status: false,
@@ -58,8 +58,8 @@ const posteCibleCell = rowCell<SessionProposition>((proposition) => (
 const observantsCell = rowCell<SessionProposition>((proposition) => (
   <ObservantsCell proposition={proposition} />
 ));
-const prioritiesCell = rowCell<SessionProposition>((proposition) => (
-  <PriorityBadgeList priorities={proposition.priorities} />
+const prioritesCell = rowCell<SessionProposition>((proposition) => (
+  <PrioriteBadgeList priorites={proposition.priorites} />
 ));
 const rapporteursCell = rowCell<SessionProposition>((proposition) => (
   <RapporteursCell proposition={proposition} />
@@ -111,12 +111,12 @@ function useSgSessionPropositionsColumns() {
         size: 170,
       }),
 
-      h.accessor('priorities', {
-        id: 'priorities',
-        cell: prioritiesCell,
+      h.accessor('priorites', {
+        id: 'priorites',
+        cell: prioritesCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Priorité(s)' }),
-        meta: { filters: filters.priorities },
+        meta: { filters: filters.priorites },
         size: 110,
       }),
 

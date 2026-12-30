@@ -251,17 +251,17 @@ describe('Header edition', () => {
     expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
   });
 
-  it('saves only the priorities when they alone changed, then leaves edit mode', async () => {
+  it('saves only the priorités when they alone changed, then leaves edit mode', async () => {
     const affectRapporteurs = vi.spyOn($api.sessions, 'affectRapporteurs');
-    const updatePriorities = vi
-      .spyOn($api.sessions, 'updatePropositionsPriorities')
-      .mockResolvedValue({} as Awaited<ReturnType<typeof $api.sessions.updatePropositionsPriorities>>);
+    const updatePriorites = vi
+      .spyOn($api.sessions, 'updatePropositionsPriorites')
+      .mockResolvedValue({} as Awaited<ReturnType<typeof $api.sessions.updatePropositionsPriorites>>);
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
       proposition: makeSessionProposition({
         content: { lockedReason: null },
-        priorities: [PrioriteEnum.ETOILE],
+        priorites: [PrioriteEnum.ETOILE],
         rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
@@ -271,9 +271,9 @@ describe('Header edition', () => {
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
     expect(affectRapporteurs).not.toHaveBeenCalled();
-    expect(updatePriorities).toHaveBeenCalledWith(
+    expect(updatePriorites).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: { items: [{ priorities: [], propositionId: 'proposition' }] },
+        body: { items: [{ priorites: [], propositionId: 'proposition' }] },
         path: { sessionId: SESSION_ID },
       }),
     );
@@ -284,13 +284,13 @@ describe('Header edition', () => {
 
   it('saves only the rapporteurs when they alone changed, then leaves edit mode', async () => {
     const affectRapporteurs = vi.spyOn($api.sessions, 'affectRapporteurs').mockResolvedValue({} as never);
-    const updatePriorities = vi.spyOn($api.sessions, 'updatePropositionsPriorities');
+    const updatePriorites = vi.spyOn($api.sessions, 'updatePropositionsPriorites');
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
       proposition: makeSessionProposition({
         content: { lockedReason: null },
-        priorities: [PrioriteEnum.ETOILE],
+        priorites: [PrioriteEnum.ETOILE],
         rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });
@@ -300,7 +300,7 @@ describe('Header edition', () => {
     await user.click(await screen.findByRole('option', { name: /Marie LEFEVRE/ }));
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
-    expect(updatePriorities).not.toHaveBeenCalled();
+    expect(updatePriorites).not.toHaveBeenCalled();
     expect(affectRapporteurs).toHaveBeenCalledWith(
       expect.objectContaining({
         body: { items: [{ propositionId: 'proposition', rapporteurIds: [] }] },
@@ -329,14 +329,14 @@ describe('Header edition', () => {
     expect(screen.getByRole('option', { name: 'Jean PETIT' })).toBeEnabled();
   });
 
-  it('tells the priorities were not saved and stays in edit mode', async () => {
-    vi.spyOn($api.sessions, 'updatePropositionsPriorities').mockRejectedValue(new Error('Bad Gateway'));
+  it('tells the priorités were not saved and stays in edit mode', async () => {
+    vi.spyOn($api.sessions, 'updatePropositionsPriorites').mockRejectedValue(new Error('Bad Gateway'));
     const user = userEvent.setup();
     renderHeader({
       canManage: true,
       proposition: makeSessionProposition({
         content: { lockedReason: null },
-        priorities: [PrioriteEnum.ETOILE],
+        priorites: [PrioriteEnum.ETOILE],
         rapporteurs: [OTHER_RAPPORTEUR],
       }),
     });

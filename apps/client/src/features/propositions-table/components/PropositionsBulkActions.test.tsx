@@ -20,7 +20,7 @@ const observedPropositions = vi.fn();
 let observedPropositionsStatus: 'error' | 'pending' | 'success' = 'success';
 const refetchObservedPropositions = vi.fn();
 const updateMembresDeportes = vi.fn();
-const updatePriorities = vi.fn();
+const updatePriorites = vi.fn();
 
 vi.mock('@queries/membres.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -86,7 +86,7 @@ vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
     isPending: false,
     mutate: updateMembresDeportes,
   }),
-  useUpdatePropositionsPrioritiesMutation: () => ({ isPending: false, mutate: updatePriorities }),
+  useUpdatePropositionsPrioritesMutation: () => ({ isPending: false, mutate: updatePriorites }),
 }));
 
 const ISSUES = [
@@ -107,7 +107,7 @@ function proposition(props: {
   nonAffectableMembreIds?: readonly string[];
   nonDeportableMembreIds?: readonly string[];
   numeroDeProposition?: number | null;
-  priorities?: readonly string[];
+  priorites?: readonly string[];
   rapporteurs?: readonly { id: string }[];
 }): SessionProposition {
   return {
@@ -125,7 +125,7 @@ function proposition(props: {
       ...(props.magistratExcludingIds ?? []).map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     ],
     nonDeportableMembres: (props.nonDeportableMembreIds ?? []).map((id) => ({ id, reason: 'RAPPORTEUR' })),
-    priorities: props.priorities ?? [],
+    priorites: props.priorites ?? [],
     excludedJuridictionConflicts: [],
     membresDeportes: props.membresDeportes ?? [],
     rapporteurs: props.rapporteurs ?? [],
@@ -174,7 +174,7 @@ describe('PropositionsBulkActions', () => {
     affectRapporteurs.mockReset();
     defineIssue.mockReset();
     updateMembresDeportes.mockReset();
-    updatePriorities.mockReset();
+    updatePriorites.mockReset();
   });
 
   it('should show the membres déportés shared by every selected proposition', () => {
@@ -367,20 +367,20 @@ describe('PropositionsBulkActions', () => {
     expect(screen.queryByRole('button', { name: /Membres déportés/ })).toBeNull();
   });
 
-  it('should show the rapporteurs, the priorities and the issue shared by every selected proposition', () => {
+  it('should show the rapporteurs, the priorités and the issue shared by every selected proposition', () => {
     renderActions([
       proposition({
         id: 'proposition-1',
         issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'BOURDIEU Pierre',
-        priorities: ['ETOILE'],
+        priorites: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
       proposition({
         id: 'proposition-2',
         issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'HARENDT Anna',
-        priorities: ['ETOILE'],
+        priorites: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
     ]);
@@ -396,13 +396,13 @@ describe('PropositionsBulkActions', () => {
         id: 'proposition-1',
         issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'BOURDIEU Pierre',
-        priorities: ['ETOILE'],
+        priorites: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
       proposition({
         id: 'proposition-2',
         nomMagistrat: 'HARENDT Anna',
-        priorities: ['ETOILE', 'OUTRE_MER'],
+        priorites: ['ETOILE', 'OUTRE_MER'],
         rapporteurs: [{ id: 'membre-1' }, { id: 'membre-2' }],
       }),
     ]);
@@ -412,19 +412,19 @@ describe('PropositionsBulkActions', () => {
     expect(screen.getByRole('button', { name: 'Choisir une issue Sélectionner' })).toBeVisible();
   });
 
-  it('should withdraw a shared priority from every selected proposition', async () => {
+  it('should withdraw a shared priorité from every selected proposition', async () => {
     renderActions([
-      proposition({ id: 'proposition-1', nomMagistrat: 'BOURDIEU Pierre', priorities: ['ETOILE'] }),
-      proposition({ id: 'proposition-2', nomMagistrat: 'HARENDT Anna', priorities: ['ETOILE'] }),
+      proposition({ id: 'proposition-1', nomMagistrat: 'BOURDIEU Pierre', priorites: ['ETOILE'] }),
+      proposition({ id: 'proposition-2', nomMagistrat: 'HARENDT Anna', priorites: ['ETOILE'] }),
     ]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Retirer Étoilé' }));
 
-    expect(updatePriorities).toHaveBeenCalledWith(
+    expect(updatePriorites).toHaveBeenCalledWith(
       {
         items: [
-          { priorities: [], propositionId: 'proposition-1' },
-          { priorities: [], propositionId: 'proposition-2' },
+          { priorites: [], propositionId: 'proposition-1' },
+          { priorites: [], propositionId: 'proposition-2' },
         ],
         sessionId: 'session-1',
       },
@@ -629,7 +629,7 @@ describe('PropositionsBulkActions', () => {
       proposition({
         id: 'proposition-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        priorities: ['ETOILE'],
+        priorites: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
       proposition({
@@ -654,12 +654,12 @@ describe('PropositionsBulkActions', () => {
     );
   });
 
-  it('should complete the priorities without touching the affectation', async () => {
+  it('should complete the priorités without touching the affectation', async () => {
     renderActions([
       proposition({
         id: 'proposition-1',
         nomMagistrat: 'BOURDIEU Pierre',
-        priorities: ['ETOILE'],
+        priorites: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
     ]);
@@ -667,9 +667,9 @@ describe('PropositionsBulkActions', () => {
     await openDropdown(/Définir une priorité/);
     await chooseOption('Outre-mer');
 
-    expect(updatePriorities).toHaveBeenCalledWith(
+    expect(updatePriorites).toHaveBeenCalledWith(
       {
-        items: [{ priorities: ['ETOILE', 'OUTRE_MER'], propositionId: 'proposition-1' }],
+        items: [{ priorites: ['ETOILE', 'OUTRE_MER'], propositionId: 'proposition-1' }],
         sessionId: 'session-1',
       },
       expect.anything(),

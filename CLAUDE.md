@@ -69,6 +69,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Poste profilé
 - Président de séance
 - Prêt à soutenir
+- Priorité
 - Procès-verbal
 - Proposition
 - Rapport

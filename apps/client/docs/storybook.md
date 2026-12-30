@@ -76,19 +76,19 @@ panneau **Controls** dans l'UI (un champ texte pour une `string`, une checkbox p
 `boolean`...) grâce aux types TypeScript. **Par défaut, on n'écrit rien** : l'inférence suffit.
 
 On ajoute des `argTypes` uniquement quand l'inférence est inadéquate, comme dans
-[`PriorityBadge.stories.tsx`](../src/shared/components/priority-badge/PriorityBadge.stories.tsx) :
+[`PrioriteBadge.stories.tsx`](../src/shared/components/priorite-badge/PrioriteBadge.stories.tsx) :
 
 ```tsx
 const meta = {
-  title: 'Shared/PriorityBadge',
-  component: PriorityBadge,
+  title: 'Shared/PrioriteBadge',
+  component: PrioriteBadge,
   argTypes: {
-    priority: { control: 'inline-radio', options: priorities }, // radio plutôt que champ libre
+    priorite: { control: 'inline-radio', options: priorites }, // radio plutôt que champ libre
     acronym: { control: 'boolean' },
   },
-  args: { acronym: false, priority: PrioriteEnum.ETOILE, small: true }, // args par défaut du meta
+  args: { acronym: false, priorite: PrioriteEnum.ETOILE, small: true }, // args par défaut du meta
   // ...
-} satisfies Meta<typeof PriorityBadge>;
+} satisfies Meta<typeof PrioriteBadge>;
 ```
 
 ### Quel control choisir ?
