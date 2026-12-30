@@ -58,7 +58,7 @@ const SEVEN_YEARS: HolderAlert = {
   label: 'En poste depuis plus de 7 ans à partir du 01/02/2027',
   shortLabel: '7 ans en poste le 01/02/2027',
 };
-const PROPOSAL: HolderAlert = {
+const PROPOSITION: HolderAlert = {
   id: 'PROPOSED_IN_SESSION',
   label:
     'Proposé sur le poste "Premier président CA  LYON" de la session "Transparence de décembre" du 10/12/2026',
@@ -67,7 +67,7 @@ const PROPOSAL: HolderAlert = {
 const DEADLINES_OF = new Map<HolderAlert, AlertDeadline>([
   [LATER_RETIREMENT, 'WITHIN_TWELVE_MONTHS'],
   [PAST_RETIREMENT, 'WITHIN_SIX_MONTHS'],
-  [PROPOSAL, 'WITHIN_SIX_MONTHS'],
+  [PROPOSITION, 'WITHIN_SIX_MONTHS'],
   [REACHED_RETIREMENT, 'WITHIN_SIX_MONTHS'],
   [RETIREMENT, 'WITHIN_SIX_MONTHS'],
   [SEVEN_YEARS, 'WITHIN_SIX_MONTHS'],
@@ -80,7 +80,7 @@ const SAMPLES: HolderAlert[][] = [
   [LATER_RETIREMENT],
   [],
   [SEVEN_YEARS],
-  [PROPOSAL, RETIREMENT],
+  [PROPOSITION, RETIREMENT],
 ];
 
 type StoryVacancy = Pick<PosteVacancy, 'reasonDetail' | 'startDate'> & { reason: VacancyReason };
@@ -162,7 +162,7 @@ export function storyHolderOf(
     ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSTE',
   );
   // now and then a vacancy declared by an agent with the alerts that go with it
-  if (index % 9 === 1) return { alerts: [PROPOSAL], status: DECLARED_NOMINATION.status };
+  if (index % 9 === 1) return { alerts: [PROPOSITION], status: DECLARED_NOMINATION.status };
   if (index % 9 === 4) return { alerts: [REACHED_RETIREMENT], status: DECLARED_RETIREMENT.status };
   if (index % 9 === 7) return { alerts: [], status: DECLARED_DETACHMENT.status };
   return {

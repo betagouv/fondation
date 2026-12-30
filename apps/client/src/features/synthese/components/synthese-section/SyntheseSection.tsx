@@ -20,7 +20,7 @@ type SyntheseTarget = {
   canRead: boolean;
   hasSynthese: boolean;
   headingLevel?: 2 | 3;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
   visibility: 'PRIVATE' | 'VISIBLE' | null;
   withOpenLink?: boolean;
@@ -69,8 +69,8 @@ function SyntheseContent(props: SyntheseTarget) {
 }
 
 function ReadableSynthese(props: SyntheseTarget) {
-  const { nominationFileId, sessionId } = props;
-  const { data, isFetching, isLoading, refetch } = useSyntheseQuery({ nominationFileId, sessionId });
+  const { propositionId, sessionId } = props;
+  const { data, isFetching, isLoading, refetch } = useSyntheseQuery({ propositionId, sessionId });
 
   if (isLoading) {
     return (
@@ -104,13 +104,13 @@ function ReadableSynthese(props: SyntheseTarget) {
     );
   }
 
-  const link = ROUTE_PATHS.SYNTHESE.replace(':sessionId', sessionId).replace(':fileId', nominationFileId);
+  const link = ROUTE_PATHS.SYNTHESE.replace(':sessionId', sessionId).replace(':propositionId', propositionId);
 
   return (
     <SyntheseContext
       value={{
         canWriteSynthese: data.synthese.canWrite,
-        nominationFileId,
+        propositionId,
         sessionId,
         synthese: data,
       }}
@@ -146,7 +146,7 @@ function ReadableSynthese(props: SyntheseTarget) {
         <SyntheseText
           attachments={data.synthese.attachments}
           content={data.synthese.content}
-          nominationFileId={nominationFileId}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       </SyntheseSectionLayout>
@@ -196,7 +196,7 @@ function SharedWithMention(props: { count: number }) {
 function SyntheseText(props: {
   attachments: readonly { id: string; name: string; type: string }[];
   content: string;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const text = useMemo(() => toPlainText(props.content), [props.content]);
@@ -218,7 +218,7 @@ function SyntheseText(props: {
       {props.attachments.length > 0 && (
         <SyntheseAttachments
           attachments={props.attachments}
-          nominationFileId={props.nominationFileId}
+          propositionId={props.propositionId}
           sessionId={props.sessionId}
         />
       )}
@@ -228,14 +228,14 @@ function SyntheseText(props: {
 
 function SyntheseAttachments(props: {
   attachments: readonly { id: string; name: string; type: string }[];
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const { isPending, open: openAttachment } = useOpenSyntheseAttachment();
-  const { nominationFileId, sessionId } = props;
+  const { propositionId, sessionId } = props;
   const [expanded, setExpanded] = useState(false);
   const count = props.attachments.length;
-  const panelId = `synthese-attachments-${nominationFileId}`;
+  const panelId = `synthese-attachments-${propositionId}`;
 
   return (
     <div>
@@ -262,7 +262,7 @@ function SyntheseAttachments(props: {
                 className="px-0! underline underline-offset-3 before:no-underline [&::before]:mr-1!"
                 disabled={isPending}
                 iconId="ri-file-text-line"
-                onClick={() => openAttachment({ fileId: id, name, nominationFileId, sessionId })}
+                onClick={() => openAttachment({ fileId: id, name, propositionId, sessionId })}
                 priority="tertiary no outline"
                 size="small"
               >

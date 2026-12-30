@@ -13,7 +13,7 @@ import { posteStatusOf } from '../../domain/poste-status';
 import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/poste-vacancy';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { HeldPosteFinder } from '../finders/held-poste.finder';
-import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
+import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
 import { alertJson, holderAlertSchema, posteStatusSchema, vacancyReasonSchema } from '../holder-alerts';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class FindPosteVacancyQuery {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly heldPostes: HeldPosteFinder,
-    private readonly proposals: HolderProposalsFinder,
+    private readonly propositions: HolderPropositionsFinder,
   ) {}
 
   @Transactional()
@@ -59,14 +59,14 @@ export class FindPosteVacancyQuery {
       } satisfies Prisma.PosteVacancySelect,
       where: { primaryKey: { magistratId, posteId: held.posteId } },
     });
-    const proposals = await this.proposals.byHolders({ magistratIds: [magistratId] });
+    const propositions = await this.propositions.byHolders({ magistratIds: [magistratId] });
     const today = DateOnly.fromInstantInParis(this.clock.now());
     const alerts = alertsOf(
       {
         birthDate: held.birthDate,
         civility: held.civility,
         installationDate: held.installationDate,
-        proposal: proposals.get(magistratId) ?? null,
+        proposition: propositions.get(magistratId) ?? null,
       },
       alertRulesOf(held.watched),
       today,

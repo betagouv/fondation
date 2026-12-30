@@ -217,7 +217,7 @@ describe('routes', () => {
   it.each([
     '/secretariat-general/archives/sessions',
     '/secretariat-general/restitutions/notice-1/validation',
-    '/secretariat-general/session/session-1/dossiers/file-1/observations/observation-1',
+    '/secretariat-general/session/session-1/dossiers/proposition-1/observations/observation-1',
     '/secretariat-general/sessions',
     '/secretariat-general/suivi-des-observations',
   ])('redirect the old GDS URL %s under /gds', (pathname) => {

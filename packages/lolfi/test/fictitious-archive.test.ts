@@ -325,7 +325,7 @@ describe('fictitious archive', () => {
     }
   });
 
-  it('should give dossiers every case the application treats apart', () => {
+  it('should give propositions every case the application treats apart', () => {
     const proposed = candidates.filter((c) => c.designated);
     const overseas = (postalCode?: string) => /^9[78]/.test(postalCode ?? '');
 

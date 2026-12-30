@@ -10,8 +10,8 @@ import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
   ordreDuJourContentOf,
@@ -37,7 +37,7 @@ export class NoticeDeRestitutionRepository {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly files: Files,
   ) {}
 
@@ -51,23 +51,23 @@ export class NoticeDeRestitutionRepository {
         hasRestitution: true,
         id: true,
         membres: { select: { isAbsent: true, membreId: true } },
-        nominationFiles: {
-          select: {
-            name: true,
-            nominationFileId: true,
-            number: true,
-            outcome: true,
-            outcomeComment: true,
-            targetedGrade: true,
-            targetedPoste: true,
-          },
-        },
         ordresDuJour: {
           select: { comment: true, ordreDuJour: { select: { formation: true } }, ordreDuJourId: true },
         },
         outdated: true,
         pdfId: true,
         presidentDeSeanceId: true,
+        propositions: {
+          select: {
+            name: true,
+            number: true,
+            outcome: true,
+            outcomeComment: true,
+            propositionId: true,
+            targetedGrade: true,
+            targetedPoste: true,
+          },
+        },
         representantDsjId: true,
         secretaireDeSeanceId: true,
         time: true,
@@ -77,8 +77,8 @@ export class NoticeDeRestitutionRepository {
     if (!found || found.ordresDuJour.length === 0) throw new NotFoundException();
     return NoticeDeRestitution.from({
       content: NoticeDeRestitutionContent.from(
-        found.nominationFiles.flatMap(({ nominationFileId, ...file }) =>
-          isDefined(nominationFileId) ? [{ ...file, nominationFileId }] : [],
+        found.propositions.flatMap(({ propositionId, ...proposition }) =>
+          isDefined(propositionId) ? [{ ...proposition, propositionId }] : [],
         ),
       ),
       formation: prismaFormationEnumToFormationEnum(
@@ -151,36 +151,36 @@ export class NoticeDeRestitutionRepository {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             status: true,
-            nominationFiles: {
-              select: { nominationFileId: true },
-              where: { nominationFileId: { not: null } },
+            propositions: {
+              select: { propositionId: true },
+              where: { propositionId: { not: null } },
             },
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const nominationFiles = await Promise.all(
+    const propositions = await Promise.all(
       ordresDuJour.map(async ({ id: ordreDuJourId, sessionId, sessionName, formation, versions }) => {
-        const { items } = await this.docsNominationFilesFinder.find({
+        const { items } = await this.docsPropositionsFinder.find({
           sessionId,
           formation: prismaFormationEnumToFormationEnum(formation),
-          ids: (ordreDuJourContentOf(versions)?.nominationFiles ?? []).map(
-            ({ nominationFileId }) => nominationFileId as string,
+          ids: (ordreDuJourContentOf(versions)?.propositions ?? []).map(
+            ({ propositionId }) => propositionId as string,
           ),
         });
 
         return items
-          .filter((file) => NoticeDeRestitutionRepository.hasOutcome(file))
+          .filter((proposition) => NoticeDeRestitutionRepository.hasOutcome(proposition))
           .map((f) => ({ ...f, ordreDuJourId, sessionId, sessionName }));
       }),
     ).then((result) => result.flat());
 
-    const nominationFilesCreateMany = nominationFiles.map((f) => ({
+    const propositionsCreateMany = propositions.map((f) => ({
       ordreDuJourId: f.ordreDuJourId,
+      propositionId: f.id,
       sessionId: f.sessionId,
       sessionName: f.sessionName,
-      nominationFileId: f.id,
       number: f.number,
       name: f.magistrat.name,
       grade: f.magistrat.poste.grade,
@@ -227,7 +227,7 @@ export class NoticeDeRestitutionRepository {
     });
 
     await this.db.tx.noticeDeRestitutionMembre.deleteMany({ where: { noticeDeRestitutionId: message.id } });
-    await this.db.tx.noticeDeRestitutionNominationFile.deleteMany({
+    await this.db.tx.noticeDeRestitutionProposition.deleteMany({
       where: { noticeDeRestitutionId: message.id },
     });
 
@@ -239,13 +239,13 @@ export class NoticeDeRestitutionRepository {
         membres: {
           createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
         },
+        propositions: { createMany: { data: propositionsCreateMany } },
         html: null,
         pdfId: null,
         id: message.id,
         createdBy: message.authorId,
         updatedAt: null,
         updatedBy: null,
-        nominationFiles: { createMany: { data: nominationFilesCreateMany } },
         ordresDuJour: {
           createMany: {
             data: message.state.ordresDuJour.map(({ comment, id }) => ({
@@ -260,12 +260,12 @@ export class NoticeDeRestitutionRepository {
         ...data,
         html: null,
         pdfId: null,
+        propositions: { createMany: { data: propositionsCreateMany } },
         updatedAt: this.clock.now(),
         updatedBy: message.authorId,
         membres: {
           createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
         },
-        nominationFiles: { createMany: { data: nominationFilesCreateMany } },
         ordresDuJour: {
           createMany: {
             data: message.state.ordresDuJour.map(({ comment, id }) => ({
@@ -331,7 +331,7 @@ export class NoticeDeRestitutionRepository {
     await this.db.tx.noticeDeRestitutionToOrdreDuJour.delete({
       where: { noticeDeRestitutionId_ordreDuJourId: ordreDuJour },
     });
-    await this.db.tx.noticeDeRestitutionNominationFile.deleteMany({ where: ordreDuJour });
+    await this.db.tx.noticeDeRestitutionProposition.deleteMany({ where: ordreDuJour });
 
     // a text edited by hand is kept as it reads: the removal notice tells its author what to take out
     await this.db.tx.noticeDeRestitution.updateMany({
@@ -356,8 +356,8 @@ export class NoticeDeRestitutionRepository {
   }
 
   private static hasOutcome<
-    T extends { outcome: { value: DocNominationFileOutcomeEnum; comment: string | null } | null },
-  >(file: T): file is T & { outcome: NonNullable<T['outcome']> } {
-    return isDefined(file.outcome);
+    T extends { outcome: { value: DocPropositionOutcomeEnum; comment: string | null } | null },
+  >(proposition: T): proposition is T & { outcome: NonNullable<T['outcome']> } {
+    return isDefined(proposition.outcome);
   }
 }

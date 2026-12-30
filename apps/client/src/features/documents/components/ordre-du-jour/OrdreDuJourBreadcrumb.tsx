@@ -19,7 +19,7 @@ export function OrdreDuJourBreadCrumb() {
       return formatMessage({ defaultMessage: `Données d'un ordre du jour` });
     }
 
-    if (matchPath({ path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES }, pathname)) {
+    if (matchPath({ path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_PROPOSITIONS }, pathname)) {
       return formatMessage({ defaultMessage: `Propositions d'un ordre du jour` });
     }
 

@@ -43,7 +43,7 @@ function ProcesVerbalPreviewPageStory(props: {
     isManuallyEdited: blocks.some((block) => block.edited),
     ordreDuJourId: 'ordreDuJour-1',
     outdated: props.outdated,
-    outdatedPropositions: blocks.filter((block) => block.kind === 'file' && block.outdated).length,
+    outdatedPropositions: blocks.filter((block) => block.kind === 'proposition' && block.outdated).length,
     presidentDeSeanceId: null,
     recordedMembres: [],
     representantDsjId: null,

@@ -9,7 +9,7 @@ const PRESIDENT = { movesAfterSevenYears: true, retirementAge: 67 };
 
 function holder(name: string, facts: Partial<HolderFacts>) {
   const alerts = alertsOf(
-    { birthDate: null, civility: null, installationDate: null, proposal: null, ...facts },
+    { birthDate: null, civility: null, installationDate: null, proposition: null, ...facts },
     PRESIDENT,
     TODAY,
   );
@@ -21,9 +21,9 @@ function holder(name: string, facts: Partial<HolderFacts>) {
   };
 }
 
-const IN_TEN_MONTHS_RETIREMENT = holder('retirement in ten months, proposal next month', {
+const IN_TEN_MONTHS_RETIREMENT = holder('retirement in ten months, proposition next month', {
   birthDate: new DateOnly(1960, 9, 13),
-  proposal: {
+  proposition: {
     sessionDate: new DateOnly(2026, 12, 10),
     sessionName: 'Décembre',
     stage: 'PROPOSED',

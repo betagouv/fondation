@@ -51,11 +51,11 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
   relatedPropositions: [
     {
       magistratName: 'MARTIN Léa',
-      nominationFileId: 'nomination-file-14',
       number: 14,
       observationDate: { day: 10, month: 3, year: 2026 },
       observationId: 'observation-2',
       proposedPoste: 'Conseillère à la cour d’appel de Paris',
+      propositionId: 'proposition-14',
     },
   ],
 };
@@ -78,8 +78,8 @@ function ObservationDetailsPageStory(props: {
     <PageStory
       location={getObservationDetailsPath({
         context: view === 'sg' ? 'sg' : 'membre',
-        nominationFileId: 'nomination-file-1',
         observationId: OBSERVATION.id,
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       })}
       path={PATHS[view]}
@@ -108,7 +108,7 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     const view = args.isImpersonated ? 'membre' : args.view;
     msw.use(
-      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/observations/:observationId', () =>
+      http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId', () =>
         HttpResponse.json<GetObservationDetailsResponseDto>({
           ...OBSERVATION,
           canComment: view !== 'sg',

@@ -5,7 +5,7 @@ import { lockOrdresDuJourRawQuery } from '../../../../../generated/prisma/sql';
 import { assertNever } from '../../../../../utils/assert-never';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import { namedMembresOf } from '../../../shared/infrastructure/named-membres';
 import { OrdreDuJourRepository } from '../repositories/ordre-du-jour.repository';
 
@@ -13,7 +13,7 @@ import { OrdreDuJourRepository } from '../repositories/ordre-du-jour.repository'
 export class InvalidateOrdresDuJourUseCase {
   constructor(
     private readonly db: Db,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly ordreDuJourRepository: OrdreDuJourRepository,
   ) {}
 
@@ -26,11 +26,11 @@ export class InvalidateOrdresDuJourUseCase {
         return this.followRenamedMembre(invalidation);
 
       case 'OrdreDuJourDateUpdated':
-      case 'OrdreDuJourFileBlockEdited':
-      case 'OrdreDuJourNominationFilesUpdated':
+      case 'OrdreDuJourPropositionBlockEdited':
+      case 'OrdreDuJourPropositionsUpdated':
       case 'OrdreDuJourValidated':
-      case 'NominationFilesOutcomeUpdated':
-      case 'NominationFilesDeportsUpdated':
+      case 'PropositionsOutcomeUpdated':
+      case 'PropositionsDeportsUpdated':
       case 'SessionDateUpdated':
         return;
 
@@ -44,7 +44,7 @@ export class InvalidateOrdresDuJourUseCase {
   ): Promise<void> {
     const { sessionId } = invalidation.payload;
 
-    // a draft discarded meanwhile hands back the files of its validated version: they are read after the lock
+    // a draft discarded meanwhile hands back the propositions of its validated version: they are read after the lock
     const sessionOrdresDuJour = await this.db.tx.ordreDuJour.findMany({
       select: { id: true } satisfies Prisma.OrdreDuJourSelect,
       where: { sessionId },
@@ -55,8 +55,8 @@ export class InvalidateOrdresDuJourUseCase {
       distinct: ['ordreDuJourId'],
       orderBy: { version: 'desc' },
       select: {
-        nominationFiles: { select: { nominationFileId: true } },
         ordreDuJourId: true,
+        propositions: { select: { propositionId: true } },
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { ordreDuJour: { sessionId } },
     });
@@ -81,7 +81,7 @@ export class InvalidateOrdresDuJourUseCase {
       where: {
         OR: [
           { presidentDeSeanceId: invalidation.payload.userId },
-          { nominationFiles: { some: { rapporteurs: { array_contains: membre } } } },
+          { propositions: { some: { rapporteurs: { array_contains: membre } } } },
         ],
       },
     });
@@ -89,25 +89,28 @@ export class InvalidateOrdresDuJourUseCase {
       lockOrdresDuJourRawQuery(namingOrdresDuJour.map(({ ordreDuJourId }) => ordreDuJourId)),
     );
 
-    const files = await this.db.tx.ordreDuJourNominationFile.findMany({
+    const propositions = await this.db.tx.ordreDuJourProposition.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: { select: { ordreDuJour: { select: { sessionId: true } }, ordreDuJourId: true } },
-      } satisfies Prisma.OrdreDuJourNominationFileSelect,
+      } satisfies Prisma.OrdreDuJourPropositionSelect,
       where: {
         rapporteurs: { array_contains: membre },
         version: { status: 'DRAFT' },
       },
     });
 
-    const filesPerSession = Map.groupBy(files, ({ version }) => version.ordreDuJour.sessionId);
-    for (const [sessionId, sessionFiles] of filesPerSession) {
-      const filesPerOrdreDuJour = Map.groupBy(sessionFiles, ({ version }) => version.ordreDuJourId);
+    const propositionsPerSession = Map.groupBy(propositions, ({ version }) => version.ordreDuJour.sessionId);
+    for (const [sessionId, sessionPropositions] of propositionsPerSession) {
+      const propositionsPerOrdreDuJour = Map.groupBy(
+        sessionPropositions,
+        ({ version }) => version.ordreDuJourId,
+      );
 
       await this.updateRapporteurs({
-        ordresDuJour: [...filesPerOrdreDuJour].map(([ordreDuJourId, nominationFiles]) => ({
-          nominationFiles,
+        ordresDuJour: [...propositionsPerOrdreDuJour].map(([ordreDuJourId, propositions]) => ({
           ordreDuJourId,
+          propositions,
         })),
         sessionId,
       });
@@ -144,32 +147,28 @@ export class InvalidateOrdresDuJourUseCase {
 
   private async updateRapporteurs(command: {
     ordresDuJour: readonly {
-      nominationFiles: readonly { nominationFileId: string | null }[];
       ordreDuJourId: string;
+      propositions: readonly { propositionId: string | null }[];
     }[];
     sessionId: string;
   }): Promise<void> {
-    const nominationFileIdsOf = (files: readonly { nominationFileId: string | null }[]) =>
-      files.flatMap(({ nominationFileId }) => nominationFileId ?? []);
+    const propositionIdsOf = (propositions: readonly { propositionId: string | null }[]) =>
+      propositions.flatMap(({ propositionId }) => propositionId ?? []);
 
-    const { items } = await this.docsNominationFilesFinder.find({
-      ids: [
-        ...new Set(
-          command.ordresDuJour.flatMap(({ nominationFiles }) => nominationFileIdsOf(nominationFiles)),
-        ),
-      ],
+    const { items } = await this.docsPropositionsFinder.find({
+      ids: [...new Set(command.ordresDuJour.flatMap(({ propositions }) => propositionIdsOf(propositions)))],
       sessionId: command.sessionId,
     });
-    const nominationFilesPerId = new Map(items.map((file) => [file.id, file]));
+    const propositionsPerId = new Map(items.map((proposition) => [proposition.id, proposition]));
 
-    for (const { ordreDuJourId, nominationFiles: ordreDuJourFiles } of command.ordresDuJour) {
-      const nominationFiles = nominationFileIdsOf(ordreDuJourFiles).flatMap((id) => {
-        const file = nominationFilesPerId.get(id);
-        return file ? [{ id, rapporteurs: namedMembresOf(file.rapporteurs) }] : [];
+    for (const { ordreDuJourId, propositions: ordreDuJourPropositions } of command.ordresDuJour) {
+      const propositions = propositionIdsOf(ordreDuJourPropositions).flatMap((id) => {
+        const proposition = propositionsPerId.get(id);
+        return proposition ? [{ id, rapporteurs: namedMembresOf(proposition.rapporteurs) }] : [];
       });
 
       const ordreDuJour = await this.ordreDuJourRepository.find({ actorId: null, ordreDuJourId });
-      ordreDuJour.updateFilesRapporteurs({ nominationFiles });
+      ordreDuJour.updatePropositionsRapporteurs({ propositions });
       await this.ordreDuJourRepository.persist(ordreDuJour);
     }
   }

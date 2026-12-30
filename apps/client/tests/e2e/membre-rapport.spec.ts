@@ -40,19 +40,19 @@ test.describe("Rapport d'un membre", () => {
     );
 
     // Et le dossier d'"Antoine Dupond" observé par "Michel Foucault"
-    const [observed, observant] = session.files;
-    await sessions.addObservation({ file: observed, observant, session });
+    const [observed, observant] = session.propositions;
+    await sessions.addObservation({ observant, proposition: observed, session });
 
     // Quand j'ouvre la session depuis mon accueil
     await home.goto();
     await home.affectedSessionLink(session.name).click();
 
     // Alors le dossier d'"Antoine Dupond" m'est affecté
-    const row = sessionPage.fileRow('DUPOND ANTOINE');
+    const row = sessionPage.propositionRow('DUPOND ANTOINE');
     await expect(row.getByRole('cell', { exact: true, name: 'SS' })).toBeVisible();
 
     // Quand j'ouvre le dossier puis mon rapport
-    const panel = await sessionPage.openFile('DUPOND ANTOINE');
+    const panel = await sessionPage.openProposition('DUPOND ANTOINE');
     await expect(panel.dialog).toContainText('Vous êtes rapporteur');
     await panel.openRapport();
 

@@ -50,13 +50,13 @@ function observation(props: {
     followUp: props.followUp ?? null,
     followUpComment: props.followUpComment ?? null,
     id: props.id,
-    nominationFile: {
-      id: `file-${props.id}`,
+    observant: { currentPoste: null, id: `observant-${props.observant}`, name: props.observant },
+    proposition: {
+      id: `proposition-${props.id}`,
       magistrat: { currentPoste: null, grade: null, id: null, name: 'CORVISART Blanche' },
       number: props.number,
       targeted: { grade: null, poste: null },
     },
-    observant: { currentPoste: null, id: `observant-${props.observant}`, name: props.observant },
   };
 }
 
@@ -160,7 +160,7 @@ describe('SessionObservationsTable', () => {
   it('should take the suite back from the checked observations', async () => {
     listed.items[0] = {
       ...listed.items[0]!,
-      nominationFile: { ...listed.items[0]!.nominationFile, number: null },
+      proposition: { ...listed.items[0]!.proposition, number: null },
     };
     renderTable();
 

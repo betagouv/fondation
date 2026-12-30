@@ -7,13 +7,13 @@ import type { DetailedSyntheseDto, WriteSyntheseContentDto } from '@api/types';
 import { autosaveMutationOptions } from './autosave-mutation';
 
 export const syntheseKeys = {
-  detailsSynthese: (props?: { nominationFileId: string; sessionId: string }) =>
+  detailsSynthese: (props?: { propositionId: string; sessionId: string }) =>
     ['syntheses', 'detailsSynthese', props] as const,
-  listSyntheseReaders: (props?: { nominationFileId: string; sessionId: string }) =>
+  listSyntheseReaders: (props?: { propositionId: string; sessionId: string }) =>
     ['syntheses', 'listSyntheseReaders', props] as const,
 };
 
-export const useSyntheseQuery = (options: { nominationFileId: string; sessionId: string }) =>
+export const useSyntheseQuery = (options: { propositionId: string; sessionId: string }) =>
   useQuery({
     queryFn: async () => {
       const { data } = await $api.syntheses.detailSynthese({ path: options });
@@ -31,16 +31,16 @@ export const useSyntheseQuery = (options: { nominationFileId: string; sessionId:
 export function useAttachSyntheseFilesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (mutation: { files: File[]; nominationFileId: string; sessionId: string }) => {
-      const { nominationFileId, sessionId } = mutation;
+    mutationFn: async (mutation: { files: File[]; propositionId: string; sessionId: string }) => {
+      const { propositionId, sessionId } = mutation;
       await $api.syntheses.attachSyntheseFiles({
         body: { files: mutation.files },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
     },
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       queryClient.invalidateQueries({
-        queryKey: syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
       }),
   });
 }
@@ -51,18 +51,18 @@ export function useRenameSyntheseAttachmentMutation() {
     mutationFn: async (mutation: {
       fileId: string;
       name: string;
-      nominationFileId: string;
+      propositionId: string;
       sessionId: string;
     }) => {
-      const { fileId, name, nominationFileId, sessionId } = mutation;
+      const { fileId, name, propositionId, sessionId } = mutation;
       await $api.syntheses.renameSyntheseAttachment({
         body: { name },
-        path: { fileId, nominationFileId, sessionId },
+        path: { fileId, propositionId, sessionId },
       });
     },
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       queryClient.invalidateQueries({
-        queryKey: syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
       }),
   });
 }
@@ -71,17 +71,17 @@ export function useDetachSyntheseFilesMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (mutation: { fileIds: string[]; nominationFileId: string; sessionId: string }) => {
-      const { nominationFileId, sessionId } = mutation;
+    mutationFn: async (mutation: { fileIds: string[]; propositionId: string; sessionId: string }) => {
+      const { propositionId, sessionId } = mutation;
 
       await $api.syntheses.detachSyntheseFiles({
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
         query: { fileIds: mutation.fileIds },
       });
     },
-    onSuccess: (_, { fileIds, nominationFileId, sessionId }) => {
+    onSuccess: (_, { fileIds, propositionId, sessionId }) => {
       queryClient.setQueryData(
-        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         (old: DetailedSyntheseDto | undefined) => {
           if (!old) return old;
 
@@ -102,12 +102,12 @@ export const useGenerateSyntheseAttachmentPublicUrlMutation = () =>
   useMutation({
     async mutationFn(mutation: {
       fileId: string;
-      nominationFileId: string;
+      propositionId: string;
       sessionId: string;
     }): Promise<string> {
-      const { fileId, nominationFileId, sessionId } = mutation;
+      const { fileId, propositionId, sessionId } = mutation;
       const { data } = await $api.syntheses.generateAttachmentPublicUrl({
-        path: { fileId, nominationFileId, sessionId },
+        path: { fileId, propositionId, sessionId },
         throwOnError: true,
       });
 
@@ -118,19 +118,19 @@ export const useGenerateSyntheseAttachmentPublicUrlMutation = () =>
 export function useIncludeFileInSyntheseContentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (mutation: { files: readonly File[]; nominationFileId: string; sessionId: string }) => {
-      const { files, nominationFileId, sessionId } = mutation;
+    mutationFn: async (mutation: { files: readonly File[]; propositionId: string; sessionId: string }) => {
+      const { files, propositionId, sessionId } = mutation;
       const { data } = await $api.syntheses.includeFilesInContent({
         body: { files: [...files] },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
 
       return data ?? null;
     },
 
-    onSuccess(data, { nominationFileId, sessionId }) {
+    onSuccess(data, { propositionId, sessionId }) {
       queryClient.setQueryData(
-        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         (old: DetailedSyntheseDto | undefined) => {
           if (!old || !data) return old;
 
@@ -148,10 +148,10 @@ export function useIncludeFileInSyntheseContentMutation() {
 }
 
 export const syntheseMutationKeys = {
-  write: (props: { nominationFileId: string }) => ['writeSynthese', props.nominationFileId],
+  write: (props: { propositionId: string }) => ['writeSynthese', props.propositionId],
 };
 
-export function useWriteSyntheseMutation(path: { nominationFileId: string; sessionId: string }) {
+export function useWriteSyntheseMutation(path: { propositionId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   const queryKey = syntheseKeys.detailsSynthese(path);
   return useMutation({
@@ -173,7 +173,7 @@ export function useWriteSyntheseMutation(path: { nominationFileId: string; sessi
   });
 }
 
-export const useSyntheseReadersQuery = (options: { nominationFileId: string; sessionId: string }) =>
+export const useSyntheseReadersQuery = (options: { propositionId: string; sessionId: string }) =>
   useQuery({
     queryFn: async () => {
       const { data } = await $api.syntheses.listSyntheseReaders({ path: options, throwOnError: true });
@@ -188,24 +188,24 @@ export function useUpdateSyntheseReadersMutation() {
 
   return useMutation({
     mutationFn: async (mutation: {
-      nominationFileId: string;
+      propositionId: string;
       readerIds: readonly string[];
       sessionId: string;
     }) => {
-      const { nominationFileId, readerIds, sessionId } = mutation;
+      const { propositionId, readerIds, sessionId } = mutation;
       await $api.syntheses.updateSyntheseReadersList({
         body: { readerIds: readerIds as string[] },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
     },
 
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       Promise.all([
         queryClient.invalidateQueries({
-          queryKey: syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+          queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         }),
         queryClient.invalidateQueries({
-          queryKey: syntheseKeys.listSyntheseReaders({ nominationFileId, sessionId }),
+          queryKey: syntheseKeys.listSyntheseReaders({ propositionId, sessionId }),
         }),
       ]),
   });
@@ -213,10 +213,10 @@ export function useUpdateSyntheseReadersMutation() {
 
 export function useCreateSyntheseMutation() {
   return useMutation({
-    mutationFn: async (mutation: { nominationFileId: string; sessionId: string }) => {
-      const { nominationFileId, sessionId } = mutation;
+    mutationFn: async (mutation: { propositionId: string; sessionId: string }) => {
+      const { propositionId, sessionId } = mutation;
       const { data } = await $api.syntheses.createSynthese({
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
 
       return data ?? null;

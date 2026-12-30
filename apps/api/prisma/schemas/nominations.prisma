@@ -9,7 +9,7 @@ model AffectationVersion {
   // the person whose change reopened the affectations after a publication, null when the application did
   createdBy           String?                     @map("created_by") @db.Uuid
 
-  affectations NominationFileToRapporteur[]
+  affectations PropositionToRapporteur[]
   session      Session                      @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user         User?                        @relation(fields: [auteurPublicationId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_publisher")
   author       User?                        @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_author")
@@ -19,24 +19,24 @@ model AffectationVersion {
   @@schema("nominations_context")
 }
 
-model NominationFileToRapporteur {
+model PropositionToRapporteur {
   versionId        String   @map("version_id") @db.Uuid
   userId           String   @map("user_id") @db.Uuid
-  nominationFileId String   @map("nomination_file_id") @db.Uuid
+  propositionId String   @map("proposition_id") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
 
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   version        AffectationVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([versionId, userId, nominationFileId], name: "primaryKey")
-  @@index([nominationFileId])
+  @@id([versionId, userId, propositionId], name: "primaryKey")
+  @@index([propositionId])
   @@index([userId])
-  @@map("nomination_file_to_rapporteur")
+  @@map("proposition_to_rapporteur")
   @@schema("nominations_context")
 }
 
-enum PrismaNominationFileOutcomeEnum {
+enum PrismaPropositionOutcomeEnum {
   VALIDATED
   NON_VALIDATED
   SUSPENDED
@@ -44,11 +44,11 @@ enum PrismaNominationFileOutcomeEnum {
   WITHDRAWN
   WAITING_DSJ
 
-  @@map("nomination_file_outcome_enum")
+  @@map("proposition_outcome_enum")
   @@schema("nominations_context")
 }
 
-model DossierDeNomination {
+model Proposition {
   id                String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt         DateTime                         @default(now()) @map("created_at") @db.Timestamp(6)
   sessionId         String                           @map("session_id") @db.Uuid
@@ -60,7 +60,7 @@ model DossierDeNomination {
   auditionTime      DateTime?                        @map("audition_time") @db.Time(0)
   /// the secretariat's choice, null to follow the poste: see isAuditionRequired
   auditionRequested Boolean?                         @map("audition_requested")
-  outcome           PrismaNominationFileOutcomeEnum?
+  outcome           PrismaPropositionOutcomeEnum?
   outcomeComment    String?                          @map("outcome_comment")
   missingEvaluation Boolean                          @default(false) @map("missing_evaluation")
 
@@ -100,21 +100,21 @@ model DossierDeNomination {
   detectedTargetedPosteId    Int?    @map("detected_targeted_poste_id")
 
   rapports                      Rapport[]
-  rapporteurIds                 NominationFileToRapporteur[]
+  rapporteurIds                 PropositionToRapporteur[]
   session                       Session                             @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   commentAccess                 CommentAccess[]                     @ignore
-  commentVersions               NominationFileCommentVersion[]
+  commentVersions               PropositionCommentVersion[]
   observations                  Observation[]
-  auditionVersions              NominationFileAuditionVersion[]
-  publishedAuditions            PublishedNominationFileAudition[]
+  auditionVersions              PropositionAuditionVersion[]
+  publishedAuditions            PublishedPropositionAudition[]
   membreMemos                   MembreMemo[]
   membresDeportes               MembreDeporte[]
   membreDeporteChanges          MembreDeporteChange[]
   synthese                      Synthese?
-  attachments                   NominationFileAttachment[]
-  ordreDuJourInclusions         OrdreDuJourNominationFile[]
-  noticeDeRestitutionInclusions NoticeDeRestitutionNominationFile[]
-  procesVerbalInclusions        ProcesVerbalNominationFile[]
+  attachments                   PropositionAttachment[]
+  ordreDuJourInclusions         OrdreDuJourProposition[]
+  noticeDeRestitutionInclusions NoticeDeRestitutionProposition[]
+  procesVerbalInclusions        ProcesVerbalProposition[]
 
   detectedMagistrat        Magistrat?   @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   detectedJuridiction      Juridiction? @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)
@@ -122,47 +122,47 @@ model DossierDeNomination {
   detectedTargetedPoste    Poste?       @relation(fields: [detectedTargetedPosteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([sessionId, externalId], name: "sessionExternalId")
-  // the target of the observation key, which ties an observation to the session of its file
-  @@unique([id, sessionId], map: "dossier_de_nomination_id_session_id_key")
+  // the target of the observation key, which ties an observation to the session of its proposition
+  @@unique([id, sessionId], map: "proposition_id_session_id_key")
   @@index([sessionId, sortableTargetedGrade])
-  @@index([search], map: "nomination_file_search_idx_gin", type: Gin)
-  @@map("dossier_de_nomination")
+  @@index([search], map: "proposition_search_idx_gin", type: Gin)
+  @@map("proposition")
   @@schema("nominations_context")
 }
 
-model NominationFileAttachment {
-  nominationFileId String                                 @map("nomination_file_id") @db.Uuid
+model PropositionAttachment {
+  propositionId String                                 @map("proposition_id") @db.Uuid
   fileId           String                                 @map("file_id") @db.Uuid
-  type             PrismaNominationFileAttachmentTypeEnum
+  type             PrismaPropositionAttachmentTypeEnum
   createdAt        DateTime                               @default(now()) @map("created_at")
 
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   file           File                @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([nominationFileId, fileId], name: "primaryKey")
-  @@map("nomination_file_attachment")
+  @@id([propositionId, fileId], name: "primaryKey")
+  @@map("proposition_attachment")
   @@schema("nominations_context")
 }
 
-enum PrismaNominationFileAttachmentTypeEnum {
+enum PrismaPropositionAttachmentTypeEnum {
   FICHE_DE_JURIDICTION
   NOTE_INTENTION
   AUTRE
 
-  @@map("nomination_file_attachment_type_enum")
+  @@map("proposition_attachment_type_enum")
   @@schema("nominations_context")
 }
 
 /// @deprecated
 model CommentAccess {
-  nominationFileId String   @map("nomination_file_id") @db.Uuid
+  propositionId String   @map("proposition_id") @db.Uuid
   userId           String   @map("user_id") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
 
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([nominationFileId, userId])
+  @@id([propositionId, userId])
   @@index([userId])
   @@map("comment_access")
   @@ignore
@@ -215,7 +215,7 @@ model Session {
 
   transparenceGds SessionTransparenceGds?
 
-  dossierDeNominations      DossierDeNomination[]
+  propositions      Proposition[]
   observantAuditions        ObservantAudition[]
   observantAuditionVersions ObservantAuditionVersion[]
   observationBlockTrackings ObservationBlockTracking[]
@@ -261,20 +261,20 @@ model SessionCommentVersion {
   @@schema("nominations_context")
 }
 
-model NominationFileCommentVersion {
+model PropositionCommentVersion {
   comment          String?
   /// the admin who actually wrote it while impersonating `writtenBy`
   impersonatorId   String?  @map("impersonator_id") @db.Uuid
-  nominationFileId String   @map("nomination_file_id") @db.Uuid
+  propositionId String   @map("proposition_id") @db.Uuid
   writtenAt        DateTime @map("written_at")
   writtenBy        String?  @map("written_by") @db.Uuid
 
-  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "nomination_file_comment_version_author")
-  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "nomination_file_comment_version_impersonator")
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_author")
+  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_impersonator")
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([nominationFileId, writtenAt])
-  @@map("nomination_file_comment_version")
+  @@id([propositionId, writtenAt])
+  @@map("proposition_comment_version")
   @@schema("nominations_context")
 }
 
@@ -292,27 +292,27 @@ model SessionAttachment {
 
 model MembreMemo {
   userId           String    @map("user_id") @db.Uuid
-  nominationFileId String    @map("nomination_file_id") @db.Uuid
+  propositionId String    @map("proposition_id") @db.Uuid
   memo             String
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime? @updatedAt @map("updated_at")
 
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([userId, nominationFileId], name: "primaryKey")
+  @@id([userId, propositionId], name: "primaryKey")
   @@map("membre_memo")
   @@schema("nominations_context")
 }
 
 model MembreDeporte {
-  nominationFileId String @map("nomination_file_id") @db.Uuid
+  propositionId String @map("proposition_id") @db.Uuid
   userId           String @map("user_id") @db.Uuid
 
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte")
 
-  @@id([nominationFileId, userId], name: "primaryKey")
+  @@id([propositionId, userId], name: "primaryKey")
   @@map("membre_deporte")
   @@schema("nominations_context")
 }
@@ -330,27 +330,27 @@ model MembreDeporteChange {
   action           PrismaDeportActionEnum
   changedAt        DateTime               @map("changed_at") @db.Timestamp(6)
   changedBy        String?                @map("changed_by") @db.Uuid
-  nominationFileId String                 @map("nomination_file_id") @db.Uuid
+  propositionId String                 @map("proposition_id") @db.Uuid
   userId           String                 @map("user_id") @db.Uuid
 
   author         User?               @relation(fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "membre_deporte_change_author")
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte_change")
 
-  @@id([nominationFileId, userId, changedAt], name: "primaryKey")
+  @@id([propositionId, userId, changedAt], name: "primaryKey")
   @@map("membre_deporte_change")
   @@schema("nominations_context")
 }
 
 model Synthese {
-  nominationFileId String   @id @map("nomination_file_id") @db.Uuid
+  propositionId String   @id @map("proposition_id") @db.Uuid
   authorId         String?  @map("author_id") @db.Uuid
   content          String
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
   author         User?                @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  nominationFile DossierDeNomination  @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition  @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   readers        SyntheseReader[]
   screenshots    SyntheseScreenshot[]
   attachments    SyntheseAttachment[]
@@ -364,7 +364,7 @@ model SyntheseReader {
   userId     String   @map("user_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
 
-  synthese Synthese @relation(fields: [syntheseId], references: [nominationFileId], onDelete: Cascade, onUpdate: NoAction)
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, syntheseId])
@@ -377,7 +377,7 @@ model SyntheseAttachment {
   fileId     String @map("file_id") @db.Uuid
 
   file     File     @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  synthese Synthese @relation(fields: [syntheseId], references: [nominationFileId], onDelete: Cascade, onUpdate: NoAction)
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([syntheseId, fileId])
   @@map("synthese_attachments")
@@ -390,7 +390,7 @@ model SyntheseScreenshot {
   syntheseId String    @map("synthese_id") @db.Uuid
 
   file     File     @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  synthese Synthese @relation(fields: [syntheseId], references: [nominationFileId], onDelete: Cascade, onUpdate: NoAction)
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([syntheseId, fileId])
   @@map("synthese_screenshots")
@@ -430,8 +430,8 @@ enum PrismaFormationEnum {
 }
 
 // one row per change of the audition, never updated: who scheduled, moved or removed it and when
-model NominationFileAuditionVersion {
-  nominationFileId String    @map("nomination_file_id") @db.Uuid
+model PropositionAuditionVersion {
+  propositionId String    @map("proposition_id") @db.Uuid
   writtenAt        DateTime  @map("written_at")
   writtenBy        String?   @map("written_by") @db.Uuid
   /// the admin who actually wrote it while impersonating `writtenBy`
@@ -441,12 +441,12 @@ model NominationFileAuditionVersion {
   time             DateTime? @db.Time(0)
   requested        Boolean?
 
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "nomination_file_audition_version_author")
-  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "nomination_file_audition_version_impersonator")
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_author")
+  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_impersonator")
 
-  @@id([nominationFileId, writtenAt])
-  @@map("nomination_file_audition_version")
+  @@id([propositionId, writtenAt])
+  @@map("proposition_audition_version")
   @@schema("nominations_context")
 }
 
@@ -461,7 +461,7 @@ model AuditionPublication {
   impersonatorId String?  @map("impersonator_id") @db.Uuid
 
   impersonator            User?                             @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_impersonator")
-  nominationFileAuditions PublishedNominationFileAudition[]
+  propositionAuditions PublishedPropositionAudition[]
   observantAuditions      PublishedObservantAudition[]
   publisher               User?                             @relation(fields: [publishedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_publisher")
   session                 Session                           @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -470,19 +470,19 @@ model AuditionPublication {
   @@schema("nominations_context")
 }
 
-// the audition of a proposed magistrat as published, only for the files the secretariat acted on
-model PublishedNominationFileAudition {
+// the audition of a proposed magistrat as published, only for the propositions the secretariat acted on
+model PublishedPropositionAudition {
   publicationId    String    @map("publication_id") @db.Uuid
-  nominationFileId String    @map("nomination_file_id") @db.Uuid
+  propositionId String    @map("proposition_id") @db.Uuid
   date             DateTime? @db.Date
   requested        Boolean?
   time             DateTime? @db.Time(0)
 
-  nominationFile DossierDeNomination @relation(fields: [nominationFileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   publication    AuditionPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([publicationId, nominationFileId])
-  @@map("published_nomination_file_audition")
+  @@id([publicationId, propositionId])
+  @@map("published_proposition_audition")
   @@schema("nominations_context")
 }
 

@@ -26,7 +26,7 @@ function ofAsked(asked: AskedAlerts, alert: HolderAlert): boolean {
 
 /**
  * the alert and its deadline go together: "retirement within six months" leaves out a retirement in ten
- * months even beside a proposal next month. Without an alert asked a vacant poste is due today and a vacancy
+ * months even beside a proposition next month. Without an alert asked a vacant poste is due today and a vacancy
  * declared ahead on its start date
  */
 export function alertFacetValues(

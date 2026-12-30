@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router';
 
-import { SgSessionFilesTable } from '@/features/nomination-files-table/components/SgSessionFilesTable';
+import { SgSessionPropositionsTable } from '@/features/propositions-table/components/SgSessionPropositionsTable';
 
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
 
@@ -9,7 +9,7 @@ export function TransparencePropositionsTab() {
     useOutletContext<TransparenceOutletContext>();
 
   return (
-    <SgSessionFilesTable
+    <SgSessionPropositionsTable
       canManage={!transparence.isArchived}
       filtersSlot={filtersSlot}
       formation={transparence.formation}

@@ -32,22 +32,22 @@ export class AuditionsSeenFinder {
     private readonly observations: ObservationService,
   ) {}
 
-  async findNominationFile(query: { nominationFileId: string; role: RoleEnum }): Promise<SeenAudition> {
-    const auditions = await this.findNominationFiles({
-      nominationFileIds: [query.nominationFileId],
+  async findProposition(query: { propositionId: string; role: RoleEnum }): Promise<SeenAudition> {
+    const auditions = await this.findPropositions({
+      propositionIds: [query.propositionId],
       role: query.role,
     });
-    const seen = auditions.get(query.nominationFileId);
+    const seen = auditions.get(query.propositionId);
     if (!seen) throw new NotFoundException();
 
     return seen;
   }
 
-  async findNominationFiles(query: {
-    nominationFileIds: readonly string[];
+  async findPropositions(query: {
+    propositionIds: readonly string[];
     role: RoleEnum;
   }): Promise<Map<string, SeenAudition>> {
-    const files = await this.db.tx.dossierDeNomination.findMany({
+    const propositions = await this.db.tx.proposition.findMany({
       select: {
         auditionDate: true,
         auditionRequested: true,
@@ -58,31 +58,33 @@ export class AuditionsSeenFinder {
         id: true,
         sessionId: true,
         targetedPoste: true,
-      } satisfies Prisma.DossierDeNominationSelect,
-      where: { id: { in: [...query.nominationFileIds] } },
+      } satisfies Prisma.PropositionSelect,
+      where: { id: { in: [...query.propositionIds] } },
     });
     const publications = isSecretariat(query.role)
       ? null
       : await this.publications.lastBySession({
-          sessionIds: [...new Set(files.map(({ sessionId }) => sessionId))],
+          sessionIds: [...new Set(propositions.map(({ sessionId }) => sessionId))],
         });
 
     return new Map(
-      files.map((file) => {
-        const published = publications?.get(file.sessionId)?.auditions.nominationFiles.get(file.id);
+      propositions.map((proposition) => {
+        const published = publications
+          ?.get(proposition.sessionId)
+          ?.auditions.propositions.get(proposition.id);
         const audition = !publications
-          ? toOptionalAuditionSchedule(file.auditionDate, file.auditionTime)
-          : file.auditionRequested === false
+          ? toOptionalAuditionSchedule(proposition.auditionDate, proposition.auditionTime)
+          : proposition.auditionRequested === false
             ? null
             : (published?.audition ?? null);
 
         const requirement = auditionRequirementOf({
-          ...file,
-          detectedJuridictionType: file.detectedJuridiction?.typeJur ?? null,
+          ...proposition,
+          detectedJuridictionType: proposition.detectedJuridiction?.typeJur ?? null,
         });
 
         return [
-          file.id,
+          proposition.id,
           {
             auditionDate: audition?.date ?? null,
             auditionRequired: requirement !== null,

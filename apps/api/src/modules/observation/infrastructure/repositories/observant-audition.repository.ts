@@ -24,8 +24,8 @@ export class ObservantAuditionRepository {
   ) {}
 
   async findByObservation(predicate: {
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }): Promise<ObservantAudition> {
     const observation = await this.db.tx.observation.findUnique({
@@ -33,7 +33,7 @@ export class ObservantAuditionRepository {
       where: {
         id: predicate.observationId,
         sessionId: predicate.sessionId,
-        nominationFileId: predicate.nominationFileId,
+        propositionId: predicate.propositionId,
       },
     });
     if (!observation) throw new NotFoundException();
@@ -41,15 +41,15 @@ export class ObservantAuditionRepository {
     const state = await this.transparences.internalFindSessionState({ sessionId: predicate.sessionId });
     if (state !== 'OPEN') throw new ForbiddenException();
 
-    const observedFiles = await this.db.tx.observation.findMany({
-      select: { nominationFileId: true } satisfies Prisma.ObservationSelect,
+    const observedPropositions = await this.db.tx.observation.findMany({
+      select: { propositionId: true } satisfies Prisma.ObservationSelect,
       where: { magistratId: observation.magistratId, sessionId: predicate.sessionId },
     });
 
     return ObservantAudition.from({
       magistratId: observation.magistratId,
-      observedNominationFiles: await this.transparences.internalFindAuditionStates({
-        nominationFileIds: observedFiles.map(({ nominationFileId }) => nominationFileId),
+      observedPropositions: await this.transparences.internalFindAuditionStates({
+        propositionIds: observedPropositions.map(({ propositionId }) => propositionId),
         sessionId: predicate.sessionId,
       }),
       sessionId: predicate.sessionId,

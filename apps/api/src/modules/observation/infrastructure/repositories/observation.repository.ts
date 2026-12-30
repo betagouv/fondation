@@ -47,8 +47,8 @@ export class ObservationRepository {
   ) {}
 
   async findById(predicate: {
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }): Promise<Observation> {
     const result = await this.db.tx.observation.findUnique({
@@ -56,12 +56,12 @@ export class ObservationRepository {
         dateReception: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,
       where: {
         id: predicate.observationId,
-        nominationFileId: predicate.nominationFileId,
+        propositionId: predicate.propositionId,
         sessionId: predicate.sessionId,
       },
     });
@@ -83,7 +83,7 @@ export class ObservationRepository {
         dateReception: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,
       where: { id: { in: [...ids] }, sessionId: predicate.sessionId },
@@ -406,13 +406,13 @@ export class ObservationRepository {
   }
 }
 
-// the unique index catches an observant observing the dossier in another request since the domain checked it
+// the unique index catches an observant observing the proposition in another request since the domain checked it
 function rejectObservedTwice(messages: readonly ObservationCreated[]) {
   return (err: unknown): never => {
     const [first] = messages;
     if (first && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      const nominationFileIds = messages.map(({ nominationFileId }) => nominationFileId);
-      throw new ObservationAlreadyExist(nominationFileIds, first.magistratId);
+      const propositionIds = messages.map(({ propositionId }) => propositionId);
+      throw new ObservationAlreadyExist(propositionIds, first.magistratId);
     }
     throw err;
   };
@@ -435,7 +435,7 @@ function observationRow(message: ObservationCreated) {
     description: message.description || '',
     id: message.id,
     magistratId: message.magistratId,
-    nominationFileId: message.nominationFileId,
+    propositionId: message.propositionId,
     sessionId: message.sessionId,
   } satisfies Prisma.ObservationCreateManyInput;
 }

@@ -5,7 +5,7 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { Db } from '../../../../framework/database';
 
-import { RestitueSessionsFinder } from './restitue-sessions.finder';
+import { SessionsRestitueesFinder } from './sessions-restituees.finder';
 
 // a session not validated yet is new (TO_VALIDATE), as in the sessions list
 export const SESSION_STATUSES = ['TO_VALIDATE', 'ONGOING', 'RESTITUE', 'ARCHIVED'] as const;
@@ -15,7 +15,7 @@ export type SessionStatus = (typeof SESSION_STATUSES)[number];
 export class SessionStatusesFinder {
   constructor(
     private readonly db: Db,
-    private readonly restitueSessions: RestitueSessionsFinder,
+    private readonly sessionsRestituees: SessionsRestitueesFinder,
   ) {}
 
   @Transactional()
@@ -26,7 +26,7 @@ export class SessionStatusesFinder {
       select: { archivedAt: true, id: true, validatedAt: true } satisfies Prisma.SessionSelect,
       where: { id: { in: [...query.sessionIds] } },
     });
-    const restitueIds = await this.restitueSessions.restitueSessionIds({
+    const restitueIds = await this.sessionsRestituees.sessionRestitueeIds({
       sessionIds: sessions.map(({ id }) => id),
     });
 

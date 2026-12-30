@@ -15,8 +15,8 @@ const OPTIONS = Object.values(ObservationFollowUpEnum).map((value) => ({
 
 export function ObservationFollowUpSelector(props: {
   followUp: ObservationFollowUpEnum | null;
-  nominationFileId: string;
   observationId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const { mutate: followUpOnObservation, reset, isPending } = useFollowUpOnObservationMutation();
@@ -40,9 +40,9 @@ export function ObservationFollowUpSelector(props: {
       comment = event.value;
     }
 
-    const { sessionId, nominationFileId, observationId } = props;
+    const { propositionId, sessionId, observationId } = props;
     followUpOnObservation(
-      { comment, followUp, nominationFileId, observationId, sessionId },
+      { comment, followUp, observationId, propositionId, sessionId },
       {
         // runs once the mutation's own onSettled has reloaded the details
         onSettled() {

@@ -3,42 +3,42 @@ import { ordreDuJourProgressOf } from './ordre-du-jour-progress';
 const decided = { hasAnyRapporteur: true, hasOutcome: true, isAffected: true };
 
 describe('ordreDuJourProgressOf', () => {
-  it('should be ready for a procès-verbal with an ordre du jour whose files are all decided and affected', () => {
+  it('should be ready for a procès-verbal with an ordre du jour whose propositions are all decided and affected', () => {
     expect(ordreDuJourProgressOf([decided, decided])).toEqual({
-      filesCount: 2,
-      filesWithUnpublishedRapporteur: 0,
-      filesWithoutOutcome: 0,
-      filesWithoutRapporteur: 0,
+      propositionsCount: 2,
+      propositionsWithoutOutcome: 0,
+      propositionsWithoutRapporteur: 0,
+      propositionsWithUnpublishedRapporteur: 0,
       isReadyForProcesVerbal: true,
     });
   });
 
-  it('should count a file without outcome', () => {
+  it('should count a proposition without outcome', () => {
     expect(ordreDuJourProgressOf([decided, { ...decided, hasOutcome: false }])).toMatchObject({
-      filesWithoutOutcome: 1,
       isReadyForProcesVerbal: false,
+      propositionsWithoutOutcome: 1,
     });
   });
 
-  it('should tell a file never affected from one affected in an unpublished version', () => {
+  it('should tell a proposition never affected from one affected in an unpublished version', () => {
     expect(
       ordreDuJourProgressOf([
         { hasAnyRapporteur: false, hasOutcome: true, isAffected: false },
         { hasAnyRapporteur: true, hasOutcome: true, isAffected: false },
       ]),
     ).toMatchObject({
-      filesWithUnpublishedRapporteur: 1,
-      filesWithoutRapporteur: 1,
+      propositionsWithoutRapporteur: 1,
+      propositionsWithUnpublishedRapporteur: 1,
       isReadyForProcesVerbal: false,
     });
   });
 
-  it('should not be ready for a procès-verbal with an ordre du jour holding a file taken off its session', () => {
+  it('should not be ready for a procès-verbal with an ordre du jour holding a proposition taken off its session', () => {
     expect(ordreDuJourProgressOf([decided, null])).toEqual({
-      filesCount: 1,
-      filesWithUnpublishedRapporteur: 0,
-      filesWithoutOutcome: 0,
-      filesWithoutRapporteur: 0,
+      propositionsCount: 1,
+      propositionsWithoutOutcome: 0,
+      propositionsWithoutRapporteur: 0,
+      propositionsWithUnpublishedRapporteur: 0,
       isReadyForProcesVerbal: false,
     });
   });

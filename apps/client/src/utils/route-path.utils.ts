@@ -1,6 +1,6 @@
 import { generatePath, redirect } from 'react-router';
 
-export const SIDE_PANEL_DOSSIER_PARAM = 'dossier';
+export const SIDE_PANEL_PROPOSITION_PARAM = 'dossier';
 
 export const ROUTE_PATHS = {
   ACCESSIBILITY: '/accessibilite',
@@ -25,7 +25,7 @@ export const ROUTE_PATHS = {
     MAGISTRAT_DETAILS: '/magistrats/:magistratId',
     MAGISTRAT_SEARCH: '/magistrats',
   },
-  REDIRECT_MAGISTRAT_LOLFI: '/session/:sessionId/dossier/:fileId/lolfi-magistrat',
+  REDIRECT_MAGISTRAT_LOLFI: '/session/:sessionId/dossier/:propositionId/lolfi-magistrat',
   SG: {
     CSM: {
       APPELS_A_CANDIDATURES: '/secretariat-general/csm/appels-a-candidature',
@@ -74,16 +74,16 @@ export const ROUTE_PATHS = {
       NOTICES_DE_RESTITUTION_RESTITUE: '/secretariat-general/gds/restitutions/restituees',
       NOTICES_DE_RESTITUTION_UPDATE: '/secretariat-general/gds/restitutions/:noticeDeRestitutionId',
       OBSERVATION_DETAILS:
-        '/secretariat-general/gds/session/:sessionId/dossiers/:nominationFileId/observations/:observationId',
+        '/secretariat-general/gds/session/:sessionId/dossiers/:propositionId/observations/:observationId',
       ORDRE_DU_JOUR_EDIT:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation/edition',
       ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
       ORDRE_DU_JOUR_PREVIEW:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation',
-      ORDRE_DU_JOUR_UPDATE_FILES:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
       ORDRE_DU_JOUR_UPDATE_METADATA:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
+      ORDRE_DU_JOUR_UPDATE_PROPOSITIONS:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
       PROCES_VERBAL_EDIT:
         '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId/validation/edition',
       PROCES_VERBAL_NEW: '/secretariat-general/gds/session/:sessionId/docs/pv',
@@ -104,7 +104,7 @@ export const ROUTE_PATHS = {
     MANAGE_SINGLE_MEMBRE: '/secretariat-general/membres/:userId',
   },
   SURVEY: '/avis',
-  SYNTHESE: '/session/:sessionId/dossier/:fileId/synthese',
+  SYNTHESE: '/session/:sessionId/dossier/:propositionId/synthese',
   TRANSPARENCES: {
     ARCHIVED_SESSIONS: '/transparences/archives/sessions',
     CSM: {
@@ -135,7 +135,7 @@ export const ROUTE_PATHS = {
     DETAIL_SESSION_GDS_AUDITIONS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/auditions`,
     MAGISTRAT_DETAILS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/magistrats/:magistratId',
     OBSERVATION_DETAILS:
-      '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/dossiers/:nominationFileId/observations/:observationId',
+      '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/dossiers/:propositionId/observations/:observationId',
   },
 } as const;
 
@@ -171,40 +171,40 @@ export const getGdsRapportPath = (id: string) => {
   return generatePath(ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS, { id });
 };
 
-export const openedDossierSearch = (nominationFileId: string): string =>
-  `?${new URLSearchParams({ [SIDE_PANEL_DOSSIER_PARAM]: nominationFileId })}`;
+export const openedPropositionSearch = (propositionId: string): string =>
+  `?${new URLSearchParams({ [SIDE_PANEL_PROPOSITION_PARAM]: propositionId })}`;
 
-/** the files list a rapport was opened from: going back keeps its filters */
-export type FromFilesListState = { filesListSearch: string };
+/** the propositions list a rapport was opened from: going back keeps its filters */
+export type FromPropositionsListState = { propositionsListSearch: string };
 
-function isFromFilesList(state: unknown): state is FromFilesListState {
-  return typeof (state as Partial<FromFilesListState> | null)?.filesListSearch === 'string';
+function isFromPropositionsList(state: unknown): state is FromPropositionsListState {
+  return typeof (state as Partial<FromPropositionsListState> | null)?.propositionsListSearch === 'string';
 }
 
-export const backToFilesListSearch = (state: unknown, nominationFileId: string): string => {
-  const params = new URLSearchParams(isFromFilesList(state) ? state.filesListSearch : '');
-  params.set(SIDE_PANEL_DOSSIER_PARAM, nominationFileId);
+export const backToPropositionsListSearch = (state: unknown, propositionId: string): string => {
+  const params = new URLSearchParams(isFromPropositionsList(state) ? state.propositionsListSearch : '');
+  params.set(SIDE_PANEL_PROPOSITION_PARAM, propositionId);
   return `?${params}`;
 };
 
 export const getObservationDetailsPath = (props: {
   context: 'sg' | 'membre';
-  nominationFileId: string;
   observationId: string;
+  propositionId: string;
   sessionId: string;
 }) => {
-  const { nominationFileId, observationId, sessionId } = props;
+  const { observationId, propositionId, sessionId } = props;
   if (props.context === 'membre') {
     return generatePath(ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS, {
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
     });
   }
 
   return generatePath(ROUTE_PATHS.SG.GDS.OBSERVATION_DETAILS, {
-    nominationFileId,
     observationId,
+    propositionId,
     sessionId,
   });
 };

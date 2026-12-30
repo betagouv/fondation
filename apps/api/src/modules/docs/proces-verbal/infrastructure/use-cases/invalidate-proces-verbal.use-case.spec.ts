@@ -2,9 +2,9 @@
 import { NotFoundException } from '@nestjs/common';
 import { mock, type MockProxy } from 'vitest-mock-extended';
 
-import { ProcesVerbalNominationFileDelegate } from '../../../../../generated/prisma/models';
+import { ProcesVerbalPropositionDelegate } from '../../../../../generated/prisma/models';
 import { transactionalTest } from '../../../../framework/database/transactional-test';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
 import { ProcesVerbalRepository } from '../repositories/proces-verbal.repository';
 
@@ -18,27 +18,27 @@ describe('InvalidateProcesVerbalUseCase', () => {
   const invalidateTheProcesVerbal = () =>
     run(() =>
       useCase.handle({
-        type: 'NominationFilesOutcomeUpdated',
-        payload: { files: [{ comment: null, nominationFileId: 'file-id', outcome: 'VALIDATED' }] },
+        type: 'PropositionsOutcomeUpdated',
+        payload: { propositions: [{ comment: null, outcome: 'VALIDATED', propositionId: 'proposition-id' }] },
       }),
     );
 
   beforeEach(async () => {
-    const procesVerbalNominationFile = mock<ProcesVerbalNominationFileDelegate>();
-    procesVerbalNominationFile.findMany.mockResolvedValue([
-      { nominationFileId: 'file-id', version: { procesVerbalId: 'proces-verbal-id' } },
+    const procesVerbalProposition = mock<ProcesVerbalPropositionDelegate>();
+    procesVerbalProposition.findMany.mockResolvedValue([
+      { propositionId: 'proposition-id', version: { procesVerbalId: 'proces-verbal-id' } },
     ] as never);
 
     const { db, inContext } = await transactionalTest({
       $queryRawTyped: vi.fn(),
-      procesVerbalNominationFile,
+      procesVerbalProposition,
     });
     run = inContext;
 
     repository = mock<ProcesVerbalRepository>();
     useCase = new InvalidateProcesVerbalUseCase(
       db,
-      mock<DocsNominationFilesFinder>(),
+      mock<DocsPropositionsFinder>(),
       repository,
       mock<ProcesVerbalVersionFinder>(),
     );

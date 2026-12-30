@@ -49,7 +49,7 @@ const ObservationSchema = z.object({
     .array(
       z.object({
         observationId: z.string(),
-        nominationFileId: z.string(),
+        propositionId: z.string(),
         number: z.number().nullable(),
         magistratName: z.string(),
       }),
@@ -79,12 +79,12 @@ export class ListObservationsQuery {
   ) {}
 
   async handle(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<ListObservationsResponseDto> {
     const session = await this.transparences.internalGetVisibleSession(query);
-    const isNominationFileLocked = await this.transparences.internalIsNominationFileLocked(query);
+    const isPropositionLocked = await this.transparences.internalIsPropositionLocked(query);
     const canEdit = Observation.canEdit({ isArchived: session.isArchived, role: query.role });
 
     const observations = await this.db.tx.observation.findMany({
@@ -124,7 +124,7 @@ export class ListObservationsQuery {
           },
         },
       } satisfies Prisma.ObservationSelect,
-      where: { nominationFileId: query.nominationFileId, sessionId: query.sessionId },
+      where: { propositionId: query.propositionId, sessionId: query.sessionId },
     });
 
     const magistratIds = [...new Set(observations.map((obs) => obs.magistrat.id))];
@@ -137,13 +137,13 @@ export class ListObservationsQuery {
       role: query.role,
       sessionId: query.sessionId,
     });
-    const propositionsByMagistratId = await this.observationFinder.findObservedPropositions({
+    const propositionsByMagistratId = await this.observationFinder.findObservedPropositionsByMagistrat({
       magistratIds,
       sessionId: query.sessionId,
     });
 
     return {
-      canManageAttachments: Observation.canManageAttachments({ canEdit, isNominationFileLocked }),
+      canManageAttachments: Observation.canManageAttachments({ canEdit, isPropositionLocked }),
       observations: observations.map((obs) => {
         const propositions = propositionsByMagistratId.get(obs.magistrat.id) ?? [];
 
@@ -174,9 +174,9 @@ export class ListObservationsQuery {
             .filter(({ observationId }) => observationId !== obs.id)
             .map((related) => ({
               magistratName: related.proposedMagistratName,
-              nominationFileId: related.nominationFileId,
               number: related.number,
               observationId: related.observationId,
+              propositionId: related.propositionId,
             })),
         };
       }),

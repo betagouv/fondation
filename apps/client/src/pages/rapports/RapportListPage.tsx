@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router';
 
-import { MembreSessionFilesTable } from '@/features/nomination-files-table/components/MembreSessionFilesTable';
+import { MembreSessionPropositionsTable } from '@/features/propositions-table/components/MembreSessionPropositionsTable';
 import { RapportListViewToggle } from '@/features/rapports/components/RapportListViewToggle';
 
 import type { MembreSessionOutletContext } from './membre-session-outlet-context.type';
@@ -9,7 +9,7 @@ export function RapportListPage() {
   const { filtersSlot, session, toolbarSlot } = useOutletContext<MembreSessionOutletContext>();
 
   return (
-    <MembreSessionFilesTable
+    <MembreSessionPropositionsTable
       filtersEnd={<RapportListViewToggle />}
       filtersSlot={filtersSlot}
       formation={session.formation}

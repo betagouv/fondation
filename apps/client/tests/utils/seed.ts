@@ -15,7 +15,7 @@ export const publicationDates = {
 
 /**
  * Every import overwrites the fonctions and the juridictions it names, for the sessions of the other tests too:
- * a fonction written with two formations in two archives would move their nomination files from one to the other.
+ * a fonction written with two formations in two archives would move their propositions from one to the other.
  */
 
 export const fonctions = {

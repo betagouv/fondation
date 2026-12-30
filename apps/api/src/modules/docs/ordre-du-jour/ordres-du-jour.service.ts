@@ -9,8 +9,8 @@ import { Clock } from '../../framework/clock';
 import { Db } from '../../framework/database';
 import { MembresService } from '../../membres';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
-import { ActedNominationFilesFinder } from '../shared/infrastructure/finders/acted-nomination-files.finder';
-import { DocsNominationFilesFinder } from '../shared/infrastructure/finders/docs-nomination-files.finder';
+import { ActedPropositionsFinder } from '../shared/infrastructure/finders/acted-propositions.finder';
+import { DocsPropositionsFinder } from '../shared/infrastructure/finders/docs-propositions.finder';
 import { namedMembresOf } from '../shared/infrastructure/named-membres';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
@@ -26,13 +26,13 @@ import {
   DetailsOrdreDuJourDocumentBlocksQuery,
 } from './infrastructure/queries/details-ordre-du-jour-document-blocks.query';
 import {
-  DetailedOrdreDuJourFilesDto,
-  DetailsOrdreDuJourFilesQuery,
-} from './infrastructure/queries/details-ordre-du-jour-files.query';
-import {
   DetailedOrdreDuJourMetadata,
   DetailsOrdreDuJourMetadataQuery,
 } from './infrastructure/queries/details-ordre-du-jour-metadata.query';
+import {
+  DetailedOrdreDuJourPropositionsDto,
+  DetailsOrdreDuJourPropositionsQuery,
+} from './infrastructure/queries/details-ordre-du-jour-propositions.query';
 import {
   DetailedSessionOrdreDuJour,
   DetailsSessionOrdreDuJourQuery,
@@ -46,10 +46,10 @@ export class OrdresDuJourService {
   constructor(
     private readonly ordreDuJourRepository: OrdreDuJourRepository,
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
-    private readonly actedNominationFilesFinder: ActedNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
+    private readonly actedPropositionsFinder: ActedPropositionsFinder,
     private readonly detailsOrdreDuJourMetadataQuery: DetailsOrdreDuJourMetadataQuery,
-    private readonly detailsOrdreDuJourFilesQuery: DetailsOrdreDuJourFilesQuery,
+    private readonly detailsOrdreDuJourPropositionsQuery: DetailsOrdreDuJourPropositionsQuery,
     private readonly detailsOrdreDuJourDocumentBlocksQuery: DetailsOrdreDuJourDocumentBlocksQuery,
     private readonly detailsSessionOrdreDuJourQuery: DetailsSessionOrdreDuJourQuery,
     private readonly findOrdreDuJourDocumentPdfQuery: FindOrdreDuJourDocumentPdfQuery,
@@ -67,8 +67,8 @@ export class OrdresDuJourService {
   async createOrdreDuJour(command: {
     authorId: string;
     date: DateOnlyJson;
-    nominationFileIds: readonly string[];
     presidentDeSeanceId: string;
+    propositionIds: readonly string[];
     sessionId: string;
     sessionMeetingDate: DateOnlyJson;
   }): Promise<CreatedOrdreDuJourDto> {
@@ -76,25 +76,26 @@ export class OrdresDuJourService {
       id: command.presidentDeSeanceId,
     });
 
-    const sessionNominationFileIds = await this.sessions.internalFindSessionNominationFileIds({
-      ids: command.nominationFileIds,
+    const sessionPropositionIds = await this.sessions.internalFindSessionPropositionIds({
+      ids: command.propositionIds,
       sessionId: command.sessionId,
     });
-    const { items: nominationFiles } = await this.docsNominationFilesFinder.find({
-      ids: command.nominationFileIds,
+    const { items: propositions } = await this.docsPropositionsFinder.find({
+      ids: command.propositionIds,
       sessionId: command.sessionId,
     });
 
-    const actedNominationFileIds = await this.actedNominationFilesFinder.find({
-      fileIds: new Set(nominationFiles.map(({ id }) => id)),
+    const actedPropositionIds = await this.actedPropositionsFinder.find({
+      propositionIds: new Set(propositions.map(({ id }) => id)),
     });
 
     const ordreDuJour = OrdreDuJour.create({
-      actedNominationFileIds,
+      actedPropositionIds,
       authorId: command.authorId,
       date: DateOnly.fromJson(command.date),
-      nominationFileIds: new Set(command.nominationFileIds),
-      nominationFiles: nominationFiles.map((f) => ({
+      presidentDeSeance,
+      propositionIds: new Set(command.propositionIds),
+      propositions: propositions.map((f) => ({
         currentPoste: f.magistrat.poste.label,
         grade: f.magistrat.poste.grade,
         id: f.id,
@@ -105,10 +106,9 @@ export class OrdresDuJourService {
         targetedGrade: f.targetPoste.grade,
         targetedPoste: f.targetPoste.label,
       })),
-      presidentDeSeance,
       sessionId: command.sessionId,
       sessionMeetingDate: DateOnly.fromJson(command.sessionMeetingDate),
-      sessionNominationFileIds,
+      sessionPropositionIds,
     });
 
     await this.ordreDuJourRepository.persist(ordreDuJour);
@@ -143,10 +143,10 @@ export class OrdresDuJourService {
   }
 
   @Transactional()
-  async updateOrdreDuJourFiles(command: {
+  async updateOrdreDuJourPropositions(command: {
     authorId: string;
-    nominationFileIds: readonly string[];
     ordreDuJourId: string;
+    propositionIds: readonly string[];
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
@@ -154,20 +154,20 @@ export class OrdresDuJourService {
       actorId: command.authorId,
       ordreDuJourId: command.ordreDuJourId,
     });
-    const nominationFileIds = new Set(command.nominationFileIds);
-    const actedNominationFileIds = await this.actedNominationFilesFinder.find({
-      fileIds: nominationFileIds,
+    const propositionIds = new Set(command.propositionIds);
+    const actedPropositionIds = await this.actedPropositionsFinder.find({
+      propositionIds,
     });
-    const sessionNominationFileIds = await this.sessions.internalFindSessionNominationFileIds({
-      ids: command.nominationFileIds,
+    const sessionPropositionIds = await this.sessions.internalFindSessionPropositionIds({
+      ids: command.propositionIds,
       sessionId: ordreDuJour.sessionId,
     });
 
-    const diff = ordreDuJour.updateFiles({
-      actedNominationFileIds,
+    const diff = ordreDuJour.updatePropositions({
+      actedPropositionIds,
       authorId: command.authorId,
-      nominationFileIds,
-      sessionNominationFileIds,
+      propositionIds,
+      sessionPropositionIds,
     });
 
     await this.ordreDuJourRepository.persist(ordreDuJour);
@@ -268,11 +268,11 @@ export class OrdresDuJourService {
   }
 
   @Transactional()
-  async editOrdreDuJourFileBlock(command: {
+  async editOrdreDuJourPropositionBlock(command: {
     authorId: string;
-    fileId: bigint;
     html: string;
     ordreDuJourId: string;
+    ordreDuJourPropositionId: bigint;
     outdated: boolean;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
@@ -282,10 +282,10 @@ export class OrdresDuJourService {
         actorId: command.authorId,
         ordreDuJourId: command.ordreDuJourId,
       });
-      ordreDuJour.editFileBlock({
+      ordreDuJour.editPropositionBlock({
         authorId: command.authorId,
-        fileId: command.fileId,
         html: command.html,
+        ordreDuJourPropositionId: command.ordreDuJourPropositionId,
         outdated: command.outdated,
       });
       await this.ordreDuJourRepository.persist(ordreDuJour);
@@ -293,10 +293,10 @@ export class OrdresDuJourService {
   }
 
   @Transactional()
-  async resetOrdreDuJourFileBlock(command: {
+  async resetOrdreDuJourPropositionBlock(command: {
     authorId: string;
-    fileId: bigint;
     ordreDuJourId: string;
+    ordreDuJourPropositionId: bigint;
   }): Promise<void> {
     await this.lockOrdreDuJour(command.ordreDuJourId);
 
@@ -305,7 +305,7 @@ export class OrdresDuJourService {
         actorId: command.authorId,
         ordreDuJourId: command.ordreDuJourId,
       });
-      ordreDuJour.resetFileBlock({ fileId: command.fileId });
+      ordreDuJour.resetPropositionBlock({ ordreDuJourPropositionId: command.ordreDuJourPropositionId });
       await this.ordreDuJourRepository.persist(ordreDuJour);
     });
   }
@@ -329,16 +329,16 @@ export class OrdresDuJourService {
 
     const changed = new Set([...before.keys(), ...after.keys()]).difference(
       new Set(
-        [...after].flatMap(([nominationFileId, sentence]) =>
-          before.get(nominationFileId) === sentence ? [nominationFileId] : [],
+        [...after].flatMap(([propositionId, sentence]) =>
+          before.get(propositionId) === sentence ? [propositionId] : [],
         ),
       ),
     );
 
     await this.invalidateDocsUseCase.handle(
-      [...changed].map((nominationFileId) => ({
-        payload: { nominationFileId, ordreDuJourId },
-        type: 'OrdreDuJourFileBlockEdited',
+      [...changed].map((propositionId) => ({
+        payload: { ordreDuJourId, propositionId },
+        type: 'OrdreDuJourPropositionBlockEdited',
       })),
     );
   }
@@ -362,7 +362,7 @@ export class OrdresDuJourService {
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            nominationFiles: { select: { htmlEdited: true, nominationFileId: true } },
+            propositions: { select: { htmlEdited: true, propositionId: true } },
             status: true,
           },
         },
@@ -371,14 +371,16 @@ export class OrdresDuJourService {
     });
 
     return new Map(
-      (ordreDuJourContentOf(ordreDuJour?.versions ?? [])?.nominationFiles ?? []).flatMap((file) =>
-        file.nominationFileId ? [[file.nominationFileId, file.htmlEdited ?? ''] as const] : [],
+      (ordreDuJourContentOf(ordreDuJour?.versions ?? [])?.propositions ?? []).flatMap((proposition) =>
+        proposition.propositionId ? [[proposition.propositionId, proposition.htmlEdited ?? ''] as const] : [],
       ),
     );
   }
 
-  detailsOrdreDuJourFiles(query: { ordreDuJourId: string }): Promise<DetailedOrdreDuJourFilesDto> {
-    return this.detailsOrdreDuJourFilesQuery.handle(query);
+  detailsOrdreDuJourPropositions(query: {
+    ordreDuJourId: string;
+  }): Promise<DetailedOrdreDuJourPropositionsDto> {
+    return this.detailsOrdreDuJourPropositionsQuery.handle(query);
   }
 
   detailsOrdreDuJourDocumentBlocks(query: {

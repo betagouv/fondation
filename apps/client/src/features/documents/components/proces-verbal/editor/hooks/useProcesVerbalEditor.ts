@@ -5,8 +5,8 @@ import { useDebouncedCallback } from 'use-debounce';
 
 import { ProcesVerbalBlocksModel } from '../blocks/proces-verbal-blocks.model';
 import { ProcesVerbalConclusionBlock } from '../blocks/ProcesVerbalConclusionBlock';
-import { ProcesVerbalFileBlock } from '../blocks/ProcesVerbalFileBlock';
 import { ProcesVerbalIntroBlock } from '../blocks/ProcesVerbalIntroBlock';
+import { ProcesVerbalPropositionBlock } from '../blocks/ProcesVerbalPropositionBlock';
 import { ProcesVerbalSectionIntroBlock } from '../blocks/ProcesVerbalSectionIntroBlock';
 import { ProcesVerbalSectionTitleBlock } from '../blocks/ProcesVerbalSectionTitleBlock';
 import { buildProcesVerbalExtensions } from '../proces-verbal-tiptap-extensions';
@@ -47,15 +47,17 @@ function modelToDoc(
   const sorted = blocks.toSorted((a, b) => a.weight - b.weight);
 
   const content: JSONContent[] = [];
-  let currentFileList: { type: 'fileListBlock'; content: JSONContent[] } | undefined;
+  let currentPropositionList: { type: 'propositionListBlock'; content: JSONContent[] } | undefined;
 
   for (const block of sorted) {
-    if (ProcesVerbalFileBlock.handles(block)) {
-      if (!currentFileList) {
-        currentFileList = { type: 'fileListBlock', content: [] };
+    if (ProcesVerbalPropositionBlock.handles(block)) {
+      if (!currentPropositionList) {
+        currentPropositionList = { type: 'propositionListBlock', content: [] };
       }
 
-      currentFileList.content.push(...ProcesVerbalFileBlock.map(procesVerbalId, block, extensions));
+      currentPropositionList.content.push(
+        ...ProcesVerbalPropositionBlock.map(procesVerbalId, block, extensions),
+      );
       continue;
     } else {
       if (ProcesVerbalIntroBlock.handles(block)) {
@@ -63,9 +65,9 @@ function modelToDoc(
         continue;
       }
 
-      if (currentFileList) {
-        content.push(currentFileList);
-        currentFileList = undefined;
+      if (currentPropositionList) {
+        content.push(currentPropositionList);
+        currentPropositionList = undefined;
       }
 
       if (ProcesVerbalConclusionBlock.handles(block)) {
@@ -87,7 +89,7 @@ function modelToDoc(
     return assertNever(block);
   }
 
-  if (currentFileList) content.push(currentFileList);
+  if (currentPropositionList) content.push(currentPropositionList);
 
   return { content, type: 'doc' };
 }

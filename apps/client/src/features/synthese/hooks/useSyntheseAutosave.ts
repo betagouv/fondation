@@ -13,9 +13,9 @@ const SYNTHESE_REFUSALS = defineMessages({
 });
 
 export function useSyntheseAutosave(): Autosave<{ text: string }> {
-  const { nominationFileId, sessionId, synthese } = useSynthese();
+  const { propositionId, sessionId, synthese } = useSynthese();
   const { formatMessage } = useIntl();
-  const { mutateAsync } = useWriteSyntheseMutation({ nominationFileId, sessionId });
+  const { mutateAsync } = useWriteSyntheseMutation({ propositionId, sessionId });
 
   return useAutosave({
     failureTitle: synthese.name
@@ -25,7 +25,7 @@ export function useSyntheseAutosave(): Autosave<{ text: string }> {
         )
       : formatMessage({ defaultMessage: "La synthèse n'a pas pu être enregistrée" }),
     mutateAsync,
-    mutationKey: syntheseMutationKeys.write({ nominationFileId }),
+    mutationKey: syntheseMutationKeys.write({ propositionId }),
     reasons: SYNTHESE_REFUSALS,
   });
 }

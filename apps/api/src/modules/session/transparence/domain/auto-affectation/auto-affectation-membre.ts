@@ -4,8 +4,8 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 
-import { AutoAffectationWorkload } from './auto-affectation-file-workload';
-import { AutoAffectationNominationFile } from './auto-affectation-nomination-file';
+import { AutoAffectationProposition } from './auto-affectation-proposition';
+import { AutoAffectationWorkload } from './auto-affectation-proposition-workload';
 
 export class AutoAffectationMembre {
   private constructor(
@@ -63,7 +63,7 @@ export class AutoAffectationMembre {
 
 export class AffectableMembre {
   private readonly logger: Logger;
-  private readonly files: AutoAffectationNominationFile[][] = [];
+  private readonly propositions: AutoAffectationProposition[][] = [];
 
   constructor(
     readonly take: number,
@@ -81,26 +81,26 @@ export class AffectableMembre {
 
   exchangeLastAffectationWith(
     otherMembre: AffectableMembre,
-    files: AutoAffectationNominationFile[],
+    propositions: AutoAffectationProposition[],
   ): boolean {
-    if (files.some((file) => !this.canReportOn(file))) return false;
+    if (propositions.some((proposition) => !this.canReportOn(proposition))) return false;
 
-    const lastFiles = this.files.pop();
-    if (!lastFiles || lastFiles.length === 0) return false;
-    if (lastFiles.some((file) => !otherMembre.canReportOn(file))) {
-      this.files.push(lastFiles);
+    const lastPropositions = this.propositions.pop();
+    if (!lastPropositions || lastPropositions.length === 0) return false;
+    if (lastPropositions.some((proposition) => !otherMembre.canReportOn(proposition))) {
+      this.propositions.push(lastPropositions);
       return false;
     }
 
-    this.logger.debug(`Un-Affecting ${lastFiles.length}`);
+    this.logger.debug(`Un-Affecting ${lastPropositions.length}`);
 
-    otherMembre.affect(lastFiles);
-    this.affect(files);
+    otherMembre.affect(lastPropositions);
+    this.affect(propositions);
 
     return true;
   }
 
-  canReportOn(candidate: AutoAffectationNominationFile | AutoAffectationNominationFile[]): boolean {
+  canReportOn(candidate: AutoAffectationProposition | AutoAffectationProposition[]): boolean {
     if (Array.isArray(candidate)) {
       return candidate.every((c) => this.canReportOn(c));
     }
@@ -114,15 +114,15 @@ export class AffectableMembre {
     );
   }
 
-  affect(files: AutoAffectationNominationFile[]): void {
-    this.logger.debug(`Affecting ${files.length} files`);
+  affect(propositions: AutoAffectationProposition[]): void {
+    this.logger.debug(`Affecting ${propositions.length} files`);
 
-    this.files.push(files);
+    this.propositions.push(propositions);
   }
 
-  get affectations(): { nominationFileId: string; rapporteurIds: string[] }[] {
-    return this.files.flatMap((chunk) =>
-      chunk.map((f) => ({ nominationFileId: f.id, rapporteurIds: [this.id] })),
+  get affectations(): { propositionId: string; rapporteurIds: string[] }[] {
+    return this.propositions.flatMap((chunk) =>
+      chunk.map((f) => ({ propositionId: f.id, rapporteurIds: [this.id] })),
     );
   }
 }

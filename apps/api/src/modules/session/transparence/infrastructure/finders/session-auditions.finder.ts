@@ -9,7 +9,7 @@ import { Db } from '../../../../framework/database';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { MagistratService } from '../../../../magistrat/magistrat.service';
 import { ObservationService } from '../../../../observation/observation.service';
-import { canScheduleAudition } from '../../../../shared/policies/nomination-file.policies';
+import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSession } from '../../../../shared/policies/session.policies';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 
@@ -26,12 +26,12 @@ export type SessionAudition = {
   contact: { email: string | null; phoneNumber: { label: string | null; number: string } | null } | null;
   id: string;
   magistrat: { currentPoste: string | null; id: string | null; name: string };
-  propositions: { label: string; nominationFileId: string; observationId: string | null }[];
+  propositions: { label: string; observationId: string | null; propositionId: string }[];
   rapporteurs: Rapporteur[];
   role: AuditionRole;
 };
 
-// a proposed magistrat is heard on their nomination file, an observant once for all their observations:
+// a proposed magistrat is heard on their proposition, an observant once for all their observations:
 // the same person may be heard twice in a session, in two rows. An audition leaves the list once it is past
 @Injectable()
 export class SessionAuditionsFinder {
@@ -51,7 +51,8 @@ export class SessionAuditionsFinder {
     const session = await this.db.tx.session.findFirst({
       select: {
         archivedAt: true,
-        dossierDeNominations: {
+        formation: true,
+        propositions: {
           select: {
             currentPoste: true,
             detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
@@ -64,29 +65,28 @@ export class SessionAuditionsFinder {
             targetedPoste: true,
           },
         },
-        formation: true,
       } satisfies Prisma.SessionSelect,
       where: { deletedAt: null, id: query.sessionId },
     });
     if (!session || !canReadSession(session, query)) throw new NotFoundException();
 
     const now = this.clock.now();
-    const files = new Map(session.dossierDeNominations.map((file) => [file.id, file]));
+    const propositions = new Map(session.propositions.map((proposition) => [proposition.id, proposition]));
 
-    const seen = await this.auditionsSeen.findNominationFiles({
-      nominationFileIds: [...files.keys()],
+    const seen = await this.auditionsSeen.findPropositions({
+      propositionIds: [...propositions.keys()],
       role: query.role,
     });
-    const proposedFiles = session.dossierDeNominations.flatMap((file) => {
-      const seenAudition = seen.get(file.id);
-      assert.ok(seenAudition, `no audition seen for the nomination file ${file.id}`);
+    const proposedPropositions = session.propositions.flatMap((proposition) => {
+      const seenAudition = seen.get(proposition.id);
+      assert.ok(seenAudition, `no audition seen for the proposition ${proposition.id}`);
       const { auditionDate, auditionRequired, auditionTime } = seenAudition;
       const audition = auditionDate && auditionTime ? { date: auditionDate, time: auditionTime } : null;
       const listed = audition
         ? !isPastAudition(audition, now)
-        : auditionRequired && canScheduleAudition(file, { isArchived: !!session.archivedAt });
+        : auditionRequired && canScheduleAudition(proposition, { isArchived: !!session.archivedAt });
 
-      return listed ? [{ ...file, audition }] : [];
+      return listed ? [{ ...proposition, audition }] : [];
     });
 
     const observantSchedules = await this.auditionsSeen.findObservants(query);
@@ -115,29 +115,34 @@ export class SessionAuditionsFinder {
         : null;
     const profiles = await this.magistrats.internalFindMagistratProfiles({
       magistratIds: [
-        ...proposedFiles.flatMap(({ detectedMagistratId }) => detectedMagistratId ?? []),
+        ...proposedPropositions.flatMap(({ detectedMagistratId }) => detectedMagistratId ?? []),
         ...observantAuditions.map(({ magistratId }) => magistratId),
       ],
     });
-    const propositionLabel = (fileId: string) => {
-      const file = files.get(fileId);
-      return [file?.targetedGrade, file?.targetedPoste].filter(Boolean).join(' - ');
+    const propositionLabel = (propositionId: string) => {
+      const proposition = propositions.get(propositionId);
+      return [proposition?.targetedGrade, proposition?.targetedPoste].filter(Boolean).join(' - ');
     };
 
-    const proposed = proposedFiles.map((file): SessionAudition => {
-      const profile = file.detectedMagistratId ? profiles.get(file.detectedMagistratId) : undefined;
+    const proposed = proposedPropositions.map((proposition): SessionAudition => {
+      const profile = proposition.detectedMagistratId
+        ? profiles.get(proposition.detectedMagistratId)
+        : undefined;
       return {
-        audition: file.audition,
+        audition: proposition.audition,
         contact: contactOf(profile),
-        id: `PROPOSED-${file.id}`,
+        id: `PROPOSED-${proposition.id}`,
         magistrat: {
           currentPoste:
-            profile?.currentPoste ?? ([file.grade, file.currentPoste].filter(Boolean).join(' - ') || null),
-          id: file.detectedMagistratId,
-          name: proposedMagistratName(file),
+            profile?.currentPoste ??
+            ([proposition.grade, proposition.currentPoste].filter(Boolean).join(' - ') || null),
+          id: proposition.detectedMagistratId,
+          name: proposedMagistratName(proposition),
         },
-        propositions: [{ label: propositionLabel(file.id), nominationFileId: file.id, observationId: null }],
-        rapporteurs: rapporteurs.get(file.id) ?? [],
+        propositions: [
+          { label: propositionLabel(proposition.id), observationId: null, propositionId: proposition.id },
+        ],
+        rapporteurs: rapporteurs.get(proposition.id) ?? [],
         role: 'PROPOSED',
       };
     });
@@ -147,7 +152,7 @@ export class SessionAuditionsFinder {
       if (!profile) return [];
 
       const observedRapporteurs = observant.observations.flatMap(
-        ({ nominationFileId }) => rapporteurs.get(nominationFileId) ?? [],
+        ({ propositionId }) => rapporteurs.get(propositionId) ?? [],
       );
       return [
         {
@@ -159,10 +164,10 @@ export class SessionAuditionsFinder {
             id: observant.magistratId,
             name: profile.name,
           },
-          propositions: observant.observations.map(({ nominationFileId, observationId }) => ({
-            label: propositionLabel(nominationFileId),
-            nominationFileId,
+          propositions: observant.observations.map(({ observationId, propositionId }) => ({
+            label: propositionLabel(propositionId),
             observationId,
+            propositionId,
           })),
           rapporteurs: [
             ...new Map(observedRapporteurs.map((rapporteur) => [rapporteur.id, rapporteur])).values(),
@@ -185,17 +190,17 @@ export class SessionAuditionsFinder {
       : await this.versions.lastPublished(query);
     if (version.isNone()) return new Map();
 
-    const affectations = await this.db.tx.nominationFileToRapporteur.findMany({
+    const affectations = await this.db.tx.propositionToRapporteur.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         user: { select: { firstName: true, id: true, lastName: true } },
-      } satisfies Prisma.NominationFileToRapporteurSelect,
+      } satisfies Prisma.PropositionToRapporteurSelect,
       where: { versionId: version.id },
     });
 
     const rapporteurs = new Map<string, Rapporteur[]>();
-    for (const { nominationFileId, user } of affectations) {
-      rapporteurs.set(nominationFileId, [...(rapporteurs.get(nominationFileId) ?? []), user]);
+    for (const { propositionId, user } of affectations) {
+      rapporteurs.set(propositionId, [...(rapporteurs.get(propositionId) ?? []), user]);
     }
     return rapporteurs;
   }

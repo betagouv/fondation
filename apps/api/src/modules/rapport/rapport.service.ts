@@ -23,9 +23,9 @@ import {
   ListMembreSessionRapportsQuery,
 } from './infrastructure/queries/list-membre-session-rapports.query';
 import {
-  type FoundNominationFileMembresRapportDto,
-  SearchNominationFileMembresRapportQuery,
-} from './infrastructure/queries/search-nomination-file-membres-rapport.query';
+  type FoundPropositionMembresRapportDto,
+  SearchPropositionMembresRapportQuery,
+} from './infrastructure/queries/search-proposition-membres-rapport.query';
 import { RapportRepository } from './infrastructure/rapport.repository';
 import { SessionRapportsRepository } from './infrastructure/session-rapports.repository';
 
@@ -39,7 +39,7 @@ export class RapportService {
     private readonly listMembreSessionRapportsQuery: ListMembreSessionRapportsQuery,
     private readonly membreRapportStatesFinder: MembreRapportStatesFinder,
     private readonly rapportOwnersFinder: RapportOwnersFinder,
-    private readonly searchNominationFileMembresRapportQuery: SearchNominationFileMembresRapportQuery,
+    private readonly searchPropositionMembresRapportQuery: SearchPropositionMembresRapportQuery,
     private readonly files: Files,
   ) {}
 
@@ -130,7 +130,7 @@ export class RapportService {
   /** called by session within the publication transaction, for both to succeed or fail together */
   @Transactional(Propagation.Mandatory)
   async internalSyncRapportsWithAffectations(command: {
-    affectations: readonly { nominationFileId: string; rapporteurId: string }[];
+    affectations: readonly { propositionId: string; rapporteurId: string }[];
     formation: FormationEnum;
     sessionId: string;
   }): Promise<void> {
@@ -139,10 +139,10 @@ export class RapportService {
     await this.sessionRapportsRepository.persist(sessionRapports);
   }
 
-  /** @internal the nomination file and the session of each rapport found, by its id */
+  /** @internal the proposition and the session of each rapport found, by its id */
   internalFindRapportOwners(query: {
     rapportIds: readonly string[];
-  }): Promise<Map<string, { nominationFileId: string; sessionId: string }>> {
+  }): Promise<Map<string, { propositionId: string; sessionId: string }>> {
     return this.rapportOwnersFinder.find(query);
   }
 
@@ -160,12 +160,12 @@ export class RapportService {
     return this.listMembreSessionRapportsQuery.handle(query);
   }
 
-  searchNominationFileMembresRapport(query: {
-    nominationFileId: string;
+  searchPropositionMembresRapport(query: {
+    propositionId: string;
     sessionId: string;
     userId: string;
-  }): Promise<FoundNominationFileMembresRapportDto> {
-    return this.searchNominationFileMembresRapportQuery.handle(query);
+  }): Promise<FoundPropositionMembresRapportDto> {
+    return this.searchPropositionMembresRapportQuery.handle(query);
   }
 
   @Transactional()

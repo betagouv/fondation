@@ -10,8 +10,8 @@ import type { EditProcesVerbalSectionTitleData } from '@api/types';
 
 import { type ProcesVerbalBlock } from './proces-verbal-blocks.type';
 import { ProcesVerbalConclusionBlock } from './ProcesVerbalConclusionBlock';
-import { ProcesVerbalFileBlock } from './ProcesVerbalFileBlock';
 import { ProcesVerbalIntroBlock } from './ProcesVerbalIntroBlock';
+import { ProcesVerbalPropositionBlock } from './ProcesVerbalPropositionBlock';
 import { ProcesVerbalSectionIntroBlock } from './ProcesVerbalSectionIntroBlock';
 import { ProcesVerbalSectionTitleBlock } from './ProcesVerbalSectionTitleBlock';
 
@@ -51,11 +51,11 @@ export class ProcesVerbalBlocksModel {
     return this.pending.size > 0 || this.noteDrafts.size > 0;
   }
 
-  draftNote(nominationFileId: string, html: string | null): void {
+  draftNote(propositionId: string, html: string | null): void {
     if (html === null) {
-      this.noteDrafts.delete(nominationFileId);
+      this.noteDrafts.delete(propositionId);
     } else {
-      this.noteDrafts.set(nominationFileId, html);
+      this.noteDrafts.set(propositionId, html);
     }
 
     this.onDirtyChange(this.isDirty);
@@ -93,8 +93,8 @@ export class ProcesVerbalBlocksModel {
       this.state?.set(key, change.block);
     }
 
-    for (const [nominationFileId, html] of this.noteDrafts) {
-      await this.persistor.editNote(nominationFileId, html);
+    for (const [propositionId, html] of this.noteDrafts) {
+      await this.persistor.editNote(propositionId, html);
     }
 
     this.pending.clear();
@@ -215,14 +215,14 @@ export class ProcesVerbalBlocksModel {
   }
 }
 
-type DocNominationFileOutcomeEnum = EditProcesVerbalSectionTitleData['path']['outcome'];
+type DocPropositionOutcomeEnum = EditProcesVerbalSectionTitleData['path']['outcome'];
 
 type BlockKey =
   | `intro`
   | `conclusion`
-  | `section-title:${DocNominationFileOutcomeEnum}`
-  | `section-intro:${DocNominationFileOutcomeEnum}`
-  | `file:${string}`;
+  | `section-title:${DocPropositionOutcomeEnum}`
+  | `section-intro:${DocPropositionOutcomeEnum}`
+  | `proposition:${string}`;
 
 type EditionState = {
   edited: boolean;
@@ -234,9 +234,9 @@ type EditionState = {
 export type ProcesVerbalEditionBlockState =
   | { kind: 'intro'; html: string; outdated: boolean }
   | { kind: 'conclusion'; html: string; outdated: boolean }
-  | { kind: 'section-title'; outcome: DocNominationFileOutcomeEnum; text: string }
-  | { kind: 'section-intro'; outcome: DocNominationFileOutcomeEnum; html: string }
-  | { kind: 'file'; nominationFileId: string; html: string; outdated: boolean };
+  | { kind: 'section-title'; outcome: DocPropositionOutcomeEnum; text: string }
+  | { kind: 'section-intro'; outcome: DocPropositionOutcomeEnum; html: string }
+  | { kind: 'proposition'; propositionId: string; html: string; outdated: boolean };
 
 export class ProcesVerbalEditionBlock {
   get key(): BlockKey {
@@ -285,13 +285,13 @@ export class ProcesVerbalEditionBlock {
         return 'conclusion';
 
       case ProcesVerbalSectionTitleBlock.name:
-        return `section-title:${node.attrs.outcome as DocNominationFileOutcomeEnum}`;
+        return `section-title:${node.attrs.outcome as DocPropositionOutcomeEnum}`;
 
       case ProcesVerbalSectionIntroBlock.name:
-        return `section-intro:${node.attrs.outcome as DocNominationFileOutcomeEnum}`;
+        return `section-intro:${node.attrs.outcome as DocPropositionOutcomeEnum}`;
 
-      case ProcesVerbalFileBlock.name:
-        return `file:${node.attrs.nominationFileId}`;
+      case ProcesVerbalPropositionBlock.name:
+        return `proposition:${node.attrs.propositionId}`;
 
       default:
         return null;
@@ -315,21 +315,21 @@ export class ProcesVerbalEditionBlock {
       case ProcesVerbalSectionTitleBlock.name:
         return {
           kind: 'section-title',
-          outcome: node.attrs.outcome as DocNominationFileOutcomeEnum,
+          outcome: node.attrs.outcome as DocPropositionOutcomeEnum,
           text: node.textContent,
         };
       case ProcesVerbalSectionIntroBlock.name:
         return {
           html: tipTapNodeToHtml(node, editor.schema),
           kind: 'section-intro',
-          outcome: node.attrs.outcome as DocNominationFileOutcomeEnum,
+          outcome: node.attrs.outcome as DocPropositionOutcomeEnum,
         };
-      case ProcesVerbalFileBlock.name:
+      case ProcesVerbalPropositionBlock.name:
         return {
           html: tipTapNodeToHtml(node, editor.schema),
-          kind: 'file',
-          nominationFileId: node.attrs.nominationFileId as string,
+          kind: 'proposition',
           outdated: node.attrs.outdated as boolean,
+          propositionId: node.attrs.propositionId as string,
         };
 
       default:
@@ -387,10 +387,10 @@ class ProcesVerbalEditorDiff implements Iterable<ProcesVerbalEditionBlock> {
 export class ProcesVerbalEditionBlockPersistor {
   constructor(private readonly procesVerbalId: string) {}
 
-  editNote(nominationFileId: string, html: string): Promise<unknown> {
-    return $api.docs.editProcesVerbalFileNote({
+  editNote(propositionId: string, html: string): Promise<unknown> {
+    return $api.docs.editProcesVerbalPropositionNote({
       body: { html },
-      path: { nominationFileId, procesVerbalId: this.procesVerbalId },
+      path: { procesVerbalId: this.procesVerbalId, propositionId },
     });
   }
 
@@ -402,9 +402,9 @@ export class ProcesVerbalEditionBlockPersistor {
       case 'conclusion':
         return $api.docs.resetProcesVerbalConclusion({ path: { procesVerbalId: this.procesVerbalId } });
 
-      case 'file':
-        return $api.docs.resetProcesVerbalFile({
-          path: { procesVerbalId: this.procesVerbalId, nominationFileId: block.nominationFileId },
+      case 'proposition':
+        return $api.docs.resetProcesVerbalProposition({
+          path: { procesVerbalId: this.procesVerbalId, propositionId: block.propositionId },
         });
 
       default:
@@ -436,7 +436,7 @@ export class ProcesVerbalEditionBlockPersistor {
         });
 
       // the ordre du jour holds a proposition's sentence: the procès-verbal has none of its own to send
-      case 'file':
+      case 'proposition':
         return;
 
       default:
@@ -466,7 +466,7 @@ const procesVerbalBlocks = new Map(
       ProcesVerbalIntroBlock,
       ProcesVerbalSectionTitleBlock,
       ProcesVerbalSectionIntroBlock,
-      ProcesVerbalFileBlock,
+      ProcesVerbalPropositionBlock,
       ProcesVerbalConclusionBlock,
     ] as const
   ).map((descriptor) => [descriptor.name, descriptor]),

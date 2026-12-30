@@ -22,7 +22,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
 
     // a pdf would go through Ghostscript where it is installed, which rewrites it and changes its size
@@ -50,7 +50,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
 
     const included = await agent.syntheses.includeFilesInContent({
@@ -89,7 +89,7 @@ test.describe('Synthese E2E', () => {
       createdAt: '22/04/2026',
       name: 'Transparence annuelle',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
 
     const synthese = await agent.syntheses.detailSynthese({ path });
@@ -114,7 +114,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
     await agent.syntheses.attachSyntheseFiles({ body: { files: [pdf('scan_0042.pdf')] }, path, throwOnError: true });
     const { data: before } = await agent.syntheses.detailSynthese({ path, throwOnError: true });
@@ -152,9 +152,9 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const [detached, kept] = session.files.map(({ id }) => ({ nominationFileId: id, sessionId: session.id }));
+    const [detached, kept] = session.propositions.map(({ id }) => ({ propositionId: id, sessionId: session.id }));
 
-    const attach = async (path: { nominationFileId: string; sessionId: string }, name: string) => {
+    const attach = async (path: { propositionId: string; sessionId: string }, name: string) => {
       await agent.syntheses.createSynthese({ path, throwOnError: true });
       await agent.syntheses.attachSyntheseFiles({ body: { files: [pdf(name)] }, path, throwOnError: true });
       const { data } = await agent.syntheses.detailSynthese({ path, throwOnError: true });
@@ -196,7 +196,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
 
     await agent.syntheses.createSynthese({ path, throwOnError: true });
     await agent.syntheses.attachSyntheseFiles({ body: { files: [pdf('avis.pdf')] }, path, throwOnError: true });
@@ -243,7 +243,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
     await agent.syntheses.writeSynthese({ body: { content: '<p>Synthèse</p>' }, path, throwOnError: true });
     await agent.syntheses.updateSyntheseReadersList({
@@ -254,11 +254,11 @@ test.describe('Synthese E2E', () => {
 
     const impersonator = await impersonate(membre['@user']!);
 
-    const file = await impersonator.sessions.detailNominationFile({ path, throwOnError: true });
-    expect(file.data.synthese).toEqual({
+    const proposition = await impersonator.sessions.detailProposition({ path, throwOnError: true });
+    expect(proposition.data.synthese).toEqual({
       canRead: false,
       canWrite: false,
-      id: path.nominationFileId,
+      id: path.propositionId,
       visibility: 'PRIVATE',
     });
     const read = await impersonator.syntheses.detailSynthese({ path });
@@ -284,7 +284,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path, throwOnError: true });
 
     const president = await registerUser('MEMBRE_DU_PARQUET');
@@ -342,7 +342,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     const reader = await registerUser('MEMBRE_COMMUN');
     await agent.syntheses.createSynthese({ path, throwOnError: true });
     await agent.syntheses.updateSyntheseReadersList({ body: { readerIds: [reader.id] }, path, throwOnError: true });
@@ -370,7 +370,7 @@ test.describe('Synthese E2E', () => {
       ],
       createdAt: '22/04/2026',
     });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     const leaving = await registerUser('MEMBRE_COMMUN');
     await agent.syntheses.createSynthese({ path, throwOnError: true });
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });

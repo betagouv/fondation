@@ -28,7 +28,12 @@ export class OrdreDuJourRenderContextFinder {
     const ordreDuJour = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
         date: true,
-        nominationFiles: {
+        ordreDuJour: { select: { formation: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceFonctionAuCsm: true,
+        presidentDeSeanceGender: true,
+        presidentDeSeanceLastName: true,
+        propositions: {
           orderBy: { number: 'asc' },
           select: {
             editor: { select: { firstName: true, id: true, lastName: true } },
@@ -38,19 +43,14 @@ export class OrdreDuJourRenderContextFinder {
             htmlOutdated: true,
             id: true,
             name: true,
-            nominationFileId: true,
             number: true,
             poste: true,
+            propositionId: true,
             rapporteurs: true,
             targetedGrade: true,
             targetedPoste: true,
           },
         },
-        ordreDuJour: { select: { formation: true } },
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceFonctionAuCsm: true,
-        presidentDeSeanceGender: true,
-        presidentDeSeanceLastName: true,
         sessionMeetingDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
@@ -58,8 +58,8 @@ export class OrdreDuJourRenderContextFinder {
 
     if (!ordreDuJour) throw new NotFoundException();
 
-    const userDefinedFiles = new Map(
-      ordreDuJour.nominationFiles
+    const userDefinedPropositions = new Map(
+      ordreDuJour.propositions
         .filter((f): f is typeof f & { htmlEdited: string } => Boolean(f.htmlEdited?.trim()))
         .map(
           (f) =>
@@ -78,17 +78,6 @@ export class OrdreDuJourRenderContextFinder {
     return {
       date: DateOnly.fromUtcDate(ordreDuJour.date),
       formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
-      nominationFiles: ordreDuJour.nominationFiles.map((f) => ({
-        currentGrade: f.grade,
-        currentPoste: f.poste,
-        id: f.id,
-        name: f.name,
-        nominationFileId: f.nominationFileId,
-        number: f.number,
-        rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
-        targetedGrade: f.targetedGrade,
-        targetedPoste: f.targetedPoste,
-      })),
       presidentDeSeance: {
         firstName: ordreDuJour.presidentDeSeanceFirstName,
         fonctionAuCsm: z
@@ -99,8 +88,19 @@ export class OrdreDuJourRenderContextFinder {
         gender: prismaGenderEnumToGenderEnum(ordreDuJour.presidentDeSeanceGender),
         lastName: ordreDuJour.presidentDeSeanceLastName,
       },
+      propositions: ordreDuJour.propositions.map((f) => ({
+        currentGrade: f.grade,
+        currentPoste: f.poste,
+        id: f.id,
+        name: f.name,
+        number: f.number,
+        propositionId: f.propositionId,
+        rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
+        targetedGrade: f.targetedGrade,
+        targetedPoste: f.targetedPoste,
+      })),
       sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
-      userDefinedBlocks: { files: userDefinedFiles },
+      userDefinedBlocks: { propositions: userDefinedPropositions },
     };
   }
 }

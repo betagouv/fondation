@@ -7,8 +7,8 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { attachmentFiles, FILE_MIME_TYPES } from '../../../../framework/files';
 import { createSortableDto } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { NominationFileAttachmentTypeEnum } from '../../../../shared/nomination-file-attachment-type.enum';
-import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
+import { PropositionAttachmentTypeEnum } from '../../../../shared/proposition-attachment-type.enum';
+import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 
 const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
   file: z
@@ -37,7 +37,7 @@ export class ImportNominationSessionFromLodamXlsxDto extends createZodDto(
 
 export class CreatedNominationSessionDto extends createZodDto(z.object({ id: z.string() })) {}
 
-export class UpdateNominationSessionFilesObserversDto extends createZodDto(
+export class UpdateNominationSessionPropositionsObserversDto extends createZodDto(
   z.object({
     file: z
       .file()
@@ -67,31 +67,31 @@ export class UploadSessionAttachmentsDto extends createZodDto(
   }),
 ) {}
 
-export class UploadNominationFileAttachmentsDto extends createZodDto(
+export class UploadPropositionAttachmentsDto extends createZodDto(
   z.object({
     files: z.preprocess((x) => ([] as unknown[]).concat(x), attachmentFiles()),
-    form: z.object({ type: z.enum(NominationFileAttachmentTypeEnum) }),
+    form: z.object({ type: z.enum(PropositionAttachmentTypeEnum) }),
   }),
 ) {}
 
-export class DefineNominationFileOutcomeDto extends createZodDto(
+export class DefinePropositionOutcomeDto extends createZodDto(
   z.object({
-    outcome: z.enum(NominationFileOutcome.enum).nullable(),
+    outcome: z.enum(PropositionOutcome.enum).nullable(),
     comment: z.string().trim().nonempty().nullable(),
   }),
 ) {}
 
-export class DefineNominationFilesOutcomeDto extends createZodDto(
+export class DefinePropositionsOutcomeDto extends createZodDto(
   z.object({
     items: z
       .array(
         z.object({
           comment: z.string().trim().nonempty().nullable(),
-          nominationFileId: z.uuid(),
+          propositionId: z.uuid(),
         }),
       )
       .nonempty(),
-    outcome: z.enum(NominationFileOutcome.enum).nullable(),
+    outcome: z.enum(PropositionOutcome.enum).nullable(),
   }),
 ) {}
 
@@ -117,9 +117,9 @@ export class ListArchivedSessionsQueryDto extends createSortableDto(
   ListSessionsFiltersSchema.extend({ sortBy: z.enum(['archivedAt', 'date']).optional() }),
 ) {}
 
-export class CountUnaffectedFilesQueryDto extends createZodDto(
+export class CountUnaffectedPropositionsQueryDto extends createZodDto(
   z.object({
-    nominationFileIds: z.codec(z.string().optional(), z.array(z.uuid()).optional(), {
+    propositionIds: z.codec(z.string().optional(), z.array(z.uuid()).optional(), {
       decode: (str) => str?.split(','),
       encode: (value) => value?.join(','),
     }),

@@ -47,12 +47,12 @@ magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candida
 
 Lectures des tables LOLFI hors du module ingest, au 09/10/2026 :
 
-| Module      | Requêtes SQL                                                                                                                                            | Lectures Prisma                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                         | `DetailMagistratQuery` (`poste`)                                                                |
-| membres     | `detailsMembreRawQuery`, `listMembresRawQuery`                                                                                                          | `MembreRepository`, `SearchJuridictionsQuery` (`juridiction`)                                   |
-| observation | `findMagistratsCurrentPosteRawQuery`                                                                                                                    |                                                                                                 |
-| session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJuridictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSyntheseQuery` (`detectedJuridiction`) |
+| Module      | Requêtes SQL                                                                                                                                | Lectures Prisma                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                             | `DetailMagistratQuery` (`poste`)                                                                |
+| membres     | `detailsMembreRawQuery`, `listMembresRawQuery`                                                                                              | `MembreRepository`, `SearchJuridictionsQuery` (`juridiction`)                                   |
+| observation | `findMagistratsCurrentPosteRawQuery`                                                                                                        |                                                                                                 |
+| session     | `findOrdreDuJourPropositionsRawQuery`, `findPropositionJuridictionsRawQuery`, `insertLodamPropositionsRawQuery`, `listPropositionsRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSyntheseQuery` (`detectedJuridiction`) |
 
 ## Conséquences
 

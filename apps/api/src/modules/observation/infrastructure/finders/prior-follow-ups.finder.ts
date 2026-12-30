@@ -5,7 +5,7 @@ import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { type PriorFollowUp, priorFollowUps } from '../../domain/prior-follow-ups';
 
-// the suite antérieure of the magistrat proposed in each dossier, by dossier
+// the suite antérieure of the magistrat proposed in each proposition, by proposition
 @Injectable()
 export class PriorFollowUpsFinder {
   constructor(
@@ -15,11 +15,11 @@ export class PriorFollowUpsFinder {
     private readonly sessions: TransparenceService,
   ) {}
 
-  async find(query: { nominationFileIds: readonly string[] }): Promise<Map<string, PriorFollowUp[]>> {
-    const files = await this.sessions.internalFindNominationFilesByIds(query);
+  async find(query: { propositionIds: readonly string[] }): Promise<Map<string, PriorFollowUp[]>> {
+    const propositionsById = await this.sessions.internalFindPropositionsByIds(query);
     const magistratIds = [
       ...new Set(
-        files
+        propositionsById
           .values()
           .flatMap(({ detectedMagistratId }) => (detectedMagistratId ? [detectedMagistratId] : [])),
       ),
@@ -39,14 +39,16 @@ export class PriorFollowUpsFinder {
     const sessions = await this.sessions.internalFindSessions({
       sessionIds: [
         ...new Set([
-          ...files.values().map(({ sessionId }) => sessionId),
+          ...propositionsById.values().map(({ sessionId }) => sessionId),
           ...observations.map(({ sessionId }) => sessionId),
         ]),
       ],
     });
-    const propositions = await this.sessions.internalFindMagistratsPropositions({ magistratIds });
-    const outcomes = await this.sessions.internalFindNominationFileOutcomes({
-      nominationFileIds: new Set(propositions.values().flatMap((proposed) => proposed.map(({ id }) => id))),
+    const propositionsByMagistrat = await this.sessions.internalFindMagistratsPropositions({ magistratIds });
+    const outcomes = await this.sessions.internalFindPropositionOutcomes({
+      propositionIds: new Set(
+        propositionsByMagistrat.values().flatMap((proposed) => proposed.map(({ id }) => id)),
+      ),
     });
     const observationsByMagistrat = Map.groupBy(
       observations.flatMap(({ sessionId, ...observation }) => {
@@ -57,19 +59,21 @@ export class PriorFollowUpsFinder {
     );
 
     return new Map(
-      query.nominationFileIds.map((nominationFileId) => {
-        const file = files.get(nominationFileId);
-        const session = file && sessions.get(file.sessionId);
-        if (!file?.detectedMagistratId || !session) return [nominationFileId, []];
+      query.propositionIds.map((propositionId) => {
+        const proposition = propositionsById.get(propositionId);
+        const session = proposition && sessions.get(proposition.sessionId);
+        if (!proposition?.detectedMagistratId || !session) return [propositionId, []];
 
         return [
-          nominationFileId,
+          propositionId,
           priorFollowUps({
-            observations: observationsByMagistrat.get(file.detectedMagistratId) ?? [],
-            propositions: (propositions.get(file.detectedMagistratId) ?? []).map((proposition) => ({
-              ...proposition,
-              outcome: outcomes.get(proposition.id) ?? null,
-            })),
+            observations: observationsByMagistrat.get(proposition.detectedMagistratId) ?? [],
+            propositions: (propositionsByMagistrat.get(proposition.detectedMagistratId) ?? []).map(
+              (proposition) => ({
+                ...proposition,
+                outcome: outcomes.get(proposition.id) ?? null,
+              }),
+            ),
             session,
           }),
         ];

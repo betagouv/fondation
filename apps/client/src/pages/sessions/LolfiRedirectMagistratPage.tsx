@@ -31,11 +31,11 @@ function useCountdown(time = 5_000) {
 }
 
 function LolfiRedirectMagistratInner() {
-  const { sessionId, fileId } = useParams();
+  const { sessionId, propositionId } = useParams();
   const [searchParams] = useSearchParams();
   const { data, error } = useLolfiMagistratUrlQuery({
     sessionId: sessionId!,
-    nominationFileId: fileId!,
+    propositionId: propositionId!,
   });
 
   const magistratName = React.useMemo(() => searchParams.get('name') ?? null, [searchParams]);

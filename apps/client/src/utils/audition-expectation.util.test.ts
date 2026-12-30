@@ -19,7 +19,7 @@ describe('isAuditionMissing', () => {
     expect(isAuditionMissing({ ...AUDITIONED, auditionRequired: false })).toBe(false);
   });
 
-  it('expects nothing on a file that no longer accepts an audition', () => {
+  it('expects nothing on a proposition that no longer accepts an audition', () => {
     expect(isAuditionMissing({ ...AUDITIONED, canScheduleAudition: false })).toBe(false);
   });
 });
@@ -39,7 +39,7 @@ describe('areRapporteursMissing', () => {
     );
   });
 
-  it('expects nothing on a file that no longer accepts an affectation', () => {
+  it('expects nothing on a proposition that no longer accepts an affectation', () => {
     expect(areRapporteursMissing({ ...TWO_RAPPORTEURS_EXPECTED, canAffectRapporteurs: false }, 0)).toBe(
       false,
     );

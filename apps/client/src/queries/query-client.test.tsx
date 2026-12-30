@@ -14,7 +14,7 @@ import { sessionKeys } from './nomination-sessions.queries';
 import { queryClient } from './query-client';
 import { syntheseMutationKeys, useWriteSyntheseMutation } from './synthese.queries';
 
-const SYNTHESE = { nominationFileId: 'file-1', sessionId: 'session-1' };
+const SYNTHESE = { propositionId: 'proposition-1', sessionId: 'session-1' };
 const TEXT = '<p>Parcours solide</p>';
 
 function introspectionOf(userId: string) {
@@ -91,16 +91,16 @@ describe('queryClient', () => {
     expect(queryClient.getQueryData(['veilleDesPostes'])).toBeUndefined();
   });
 
-  it('reloads the open nomination file when the API refuses a mutation', async () => {
+  it('reloads the open proposition when the API refuses a mutation', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const detailsNominationFile = vi.fn().mockResolvedValue(null);
+    const detailsProposition = vi.fn().mockResolvedValue(null);
 
     const { result } = renderHook(
       () => ({
         details: useQuery({
-          queryFn: detailsNominationFile,
-          queryKey: sessionKeys.detailSessionNominationFile({
-            nominationFileId: 'nomination-file',
+          queryFn: detailsProposition,
+          queryKey: sessionKeys.detailSessionProposition({
+            propositionId: 'proposition',
             sessionId: 'session',
           }),
         }),
@@ -116,7 +116,7 @@ describe('queryClient', () => {
 
     await act(() => result.current.mutation.mutateAsync().catch(() => undefined));
 
-    expect(detailsNominationFile).toHaveBeenCalledTimes(2);
+    expect(detailsProposition).toHaveBeenCalledTimes(2);
   });
 
   it('shows another account logged in after a log out nothing of a text the former one did not save', async () => {

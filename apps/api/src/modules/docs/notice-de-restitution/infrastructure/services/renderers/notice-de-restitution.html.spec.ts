@@ -30,7 +30,11 @@ const baseCtx = {
             `Le Conseil regrette de n'avoir été saisi que trop tard de la situation, ` +
               `particulièrement pour MME Barbara McCLINTOCK dont l'évaluation ne nous a pas été fournie.`,
           ],
-          nominationFiles: [
+          presidentDeSeance: {
+            firstName: 'irène',
+            lastName: 'joliot-curie',
+          },
+          propositions: [
             {
               name: 'MME Françoise BARRÉ-SINOUSSI',
               number: 1,
@@ -71,16 +75,12 @@ const baseCtx = {
               name: 'MME Marthe GAUTIER',
               number: 5,
               ordreDuJourId: 'a-1',
+              outcome: 'WITHDRAWN',
               outcomeComment: null,
               targetedGrade: 'G3',
               targetedPoste: `présidente à la cour d'appel de Dijon`,
-              outcome: 'WITHDRAWN',
             },
           ],
-          presidentDeSeance: {
-            firstName: 'irène',
-            lastName: 'joliot-curie',
-          },
         },
       ],
     },
@@ -111,7 +111,7 @@ describe('noticeDeRestitutionTemplate', () => {
               {
                 ...ordreDuJour,
                 comments: [comment],
-                nominationFiles: ordreDuJour.nominationFiles.map((file) => ({ ...file, name })),
+                propositions: ordreDuJour.propositions.map((proposition) => ({ ...proposition, name })),
               },
             ],
           },

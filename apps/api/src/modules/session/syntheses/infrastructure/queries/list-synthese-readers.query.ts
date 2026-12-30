@@ -24,21 +24,21 @@ export class ListSyntheseReadersQuery {
   constructor(private readonly db: Db) {}
 
   async handle(query: {
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<ListedSyntheseReadersDto> {
     const session = await this.db.tx.session.findUnique({
       select: {
-        dossierDeNominations: {
-          select: { synthese: { select: { readers: { select: { userId: true } } } } },
-          where: { id: query.nominationFileId },
-        },
         formation: true,
+        propositions: {
+          select: { synthese: { select: { readers: { select: { userId: true } } } } },
+          where: { id: query.propositionId },
+        },
       } satisfies Prisma.SessionSelect,
       where: { deletedAt: null, id: query.sessionId },
     });
-    const synthese = session?.dossierDeNominations[0]?.synthese;
+    const synthese = session?.propositions[0]?.synthese;
     if (!session || !synthese) throw new NotFoundException();
 
     const formation = prismaFormationEnumToFormationEnum(session.formation);

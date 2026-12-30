@@ -11,7 +11,7 @@ import { useCreateSyntheseMutation } from '@queries/synthese.queries';
 export function SyntheseButton(props: {
   canRead: boolean;
   hasSynthese: boolean;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const { isArchived } = useArchivedSession();
@@ -21,21 +21,24 @@ export function SyntheseButton(props: {
 
   const link = React.useMemo(
     () =>
-      ROUTE_PATHS.SYNTHESE.replace(':sessionId', props.sessionId).replace(':fileId', props.nominationFileId),
-    [props.nominationFileId, props.sessionId],
+      ROUTE_PATHS.SYNTHESE.replace(':sessionId', props.sessionId).replace(
+        ':propositionId',
+        props.propositionId,
+      ),
+    [props.propositionId, props.sessionId],
   );
 
   const canCreateSynthese = !isArchived && !props.hasSynthese && isSg;
 
   const createSynthese = React.useCallback(() => {
     mutate(
-      { sessionId: props.sessionId, nominationFileId: props.nominationFileId },
+      { sessionId: props.sessionId, propositionId: props.propositionId },
       {
         onSuccess: () => navigate(link),
         onSettled: () => reset(),
       },
     );
-  }, [link, props.nominationFileId, props.sessionId, mutate, reset, navigate]);
+  }, [link, props.propositionId, props.sessionId, mutate, reset, navigate]);
 
   if (!props.canRead && !canCreateSynthese) return null;
 

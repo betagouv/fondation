@@ -19,15 +19,15 @@ export class GetSyntheseAttachmentUrlQuery {
 
   async handle(query: {
     fileId: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }): Promise<GeneratedSyntheseAttachmentPublicUrlDto> {
     const session = await this.db.tx.session.findUnique({
       where: { id: query.sessionId, deletedAt: null },
       select: {
-        dossierDeNominations: {
-          where: { id: query.nominationFileId },
+        propositions: {
+          where: { id: query.propositionId },
           select: {
             synthese: {
               select: {
@@ -51,7 +51,7 @@ export class GetSyntheseAttachmentUrlQuery {
       } satisfies Prisma.SessionSelect,
     });
 
-    const synthese = session?.dossierDeNominations[0]?.synthese;
+    const synthese = session?.propositions[0]?.synthese;
     if (!synthese) throw new NotFoundException();
 
     const file = synthese.attachments[0]?.file;

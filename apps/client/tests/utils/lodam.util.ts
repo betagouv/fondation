@@ -3,7 +3,7 @@ import * as excel from 'xlsx';
 import { table } from './table.util';
 import { workBookToXlsxBlob, workSheetToWorkBook } from './xlsx.util';
 
-type NominationFileRow = {
+type PropositionRow = {
   number: number;
   name: string;
   targetedPoste: string;
@@ -18,7 +18,7 @@ type NominationFileRow = {
   history: string;
 };
 
-type NominationFileRows = NominationFileRow[keyof NominationFileRow];
+type PropositionRows = PropositionRow[keyof PropositionRow];
 
 function $date(date: Date): string {
   const [dd, mm, yyyy] = [
@@ -30,8 +30,8 @@ function $date(date: Date): string {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-export async function lodam(template: TemplateStringsArray, ...args: NominationFileRows[]): Promise<Blob> {
-  const objects = table<NominationFileRow>(template, ...args);
+export async function lodam(template: TemplateStringsArray, ...args: PropositionRows[]): Promise<Blob> {
+  const objects = table<PropositionRow>(template, ...args);
   const header: (string | number)[][] = [Object.keys(objects[0])];
   const rows = objects.map((object) => Object.values(object).map((v) => (v instanceof Date ? $date(v) : v)));
 

@@ -21,7 +21,7 @@ type TransparencesCurrentPageType =
     }
   | {
       name: typeof TransparencesCurrentPage.gdsRapport;
-      nominationFileName: string;
+      propositionName: string;
       session: BreadcrumbSession & { id: string };
     };
 
@@ -68,7 +68,7 @@ export function useTransparencesBreadCrumb(): (currentPage: TransparencesCurrent
 
         case TransparencesCurrentPage.gdsRapport:
           return {
-            currentPageLabel: currentPage.nominationFileName,
+            currentPageLabel: currentPage.propositionName,
             segments: [
               ...sessionRootOf(currentPage.session),
               {

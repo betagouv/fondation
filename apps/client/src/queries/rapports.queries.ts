@@ -10,28 +10,28 @@ import { membreKeys } from './membres.queries';
 
 export const rapportKeys = {
   rapportById: (props: { rapportId: string }) => ['rapport', props.rapportId],
-  myRapport: (props: { nominationFileId: string }) => ['rapport', 'mine', props.nominationFileId],
+  myRapport: (props: { propositionId: string }) => ['rapport', 'mine', props.propositionId],
 };
 
 export const useMyRapportQuery = (props: {
   enabled: boolean;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
   userId: string | undefined;
 }) =>
   useQuery({
     enabled: props.enabled && !!props.userId,
     queryFn: async () => {
-      const { data } = await $api.membres.searchNominationFileMembresRapport({
+      const { data } = await $api.membres.searchPropositionMembresRapport({
         path: {
-          nominationFileId: props.nominationFileId,
+          propositionId: props.propositionId,
           sessionId: props.sessionId,
           userId: props.userId ?? '',
         },
       });
       return data?.rapport ?? null;
     },
-    queryKey: rapportKeys.myRapport({ nominationFileId: props.nominationFileId }),
+    queryKey: rapportKeys.myRapport({ propositionId: props.propositionId }),
   });
 
 export const useGenerateRapportAttachmentUrlMutation = () =>

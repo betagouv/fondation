@@ -6,7 +6,7 @@ import type { RoleEnum } from '../shared/role.enum';
 import { AuthedUser, HasRole } from '../simple-auth';
 
 import { ListedMembreSessionRapportsDto } from './infrastructure/queries/list-membre-session-rapports.query';
-import { FoundNominationFileMembresRapportDto } from './infrastructure/queries/search-nomination-file-membres-rapport.query';
+import { FoundPropositionMembresRapportDto } from './infrastructure/queries/search-proposition-membres-rapport.query';
 import { RapportService } from './rapport.service';
 
 @ApiTags('Membres')
@@ -28,16 +28,16 @@ export class MembreRapportsController {
   }
 
   @HasRole()
-  @Get('/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/rapports')
-  @ZodResponse({ status: HttpStatus.OK, type: FoundNominationFileMembresRapportDto })
-  searchNominationFileMembresRapport(
+  @Get('/:userId/sessions/transparence/garde-des-sceaux/:sessionId/propositions/:propositionId/rapports')
+  @ZodResponse({ status: HttpStatus.OK, type: FoundPropositionMembresRapportDto })
+  searchPropositionMembresRapport(
     @Param('userId') userId: string,
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @AuthedUser() authUser: { id: string },
-  ): Promise<FoundNominationFileMembresRapportDto> {
+  ): Promise<FoundPropositionMembresRapportDto> {
     if (userId !== authUser.id) throw new ForbiddenException();
 
-    return this.rapports.searchNominationFileMembresRapport({ nominationFileId, sessionId, userId });
+    return this.rapports.searchPropositionMembresRapport({ propositionId, sessionId, userId });
   }
 }

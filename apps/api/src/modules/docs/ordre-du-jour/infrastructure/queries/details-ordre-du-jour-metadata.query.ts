@@ -35,7 +35,7 @@ export class DetailsOrdreDuJourMetadataQuery {
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
         ...DRAFT_TRACE_SELECT,
-        _count: { select: { nominationFiles: { where: { htmlOutdated: true } } } },
+        _count: { select: { propositions: { where: { htmlOutdated: true } } } },
         createdBy: true,
         date: true,
         isManuallyEdited: true,
@@ -67,7 +67,7 @@ export class DetailsOrdreDuJourMetadataQuery {
       session: { id: version.ordreDuJour.sessionId },
       status: version.status,
       outdated: version.outdated,
-      outdatedPropositions: version._count.nominationFiles,
+      outdatedPropositions: version._count.propositions,
       hasValidatedVersion,
       canDiscardDraft: canDiscardDraft({ ...changes, hasValidatedVersion }),
       canValidate: canValidateDocument({ isValidated: version.status === 'VALIDATED' }),

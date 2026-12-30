@@ -22,8 +22,8 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     TestSteps['membres'],
     | 'listMembreSessionRapports'
     | 'listMembreSessions'
-    | 'searchNominationFileMembresRapport'
-    | 'writeNominationFileMembreMemo'
+    | 'searchPropositionMembresRapport'
+    | 'writePropositionMembreMemo'
   >;
   // every reader reads the news of its space
   news: TestSteps['news'];
@@ -53,7 +53,7 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
 export type TestStepsAdmin = Omit<TestSteps, 'membres'> & {
   membres: Omit<
     (typeof api)['membres'],
-    'listMembreSessionRapports' | 'listMembreSessions' | 'writeNominationFileMembreMemo'
+    'listMembreSessionRapports' | 'listMembreSessions' | 'writePropositionMembreMemo'
   >;
 };
 

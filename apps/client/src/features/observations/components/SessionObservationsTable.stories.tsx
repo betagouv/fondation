@@ -25,13 +25,13 @@ const OBSERVATIONS: Observations = [
     followUp: 'ALERT',
     followUpComment: 'Propos à vérifier auprès du chef de juridiction',
     id: 'observation-1',
-    nominationFile: {
-      id: 'file-3',
+    observant: DURAND,
+    proposition: {
+      id: 'proposition-3',
       magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
       number: 3,
       targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
     },
-    observant: DURAND,
   },
   {
     canFollowUp: true,
@@ -39,8 +39,9 @@ const OBSERVATIONS: Observations = [
     followUp: null,
     followUpComment: null,
     id: 'observation-2',
-    nominationFile: {
-      id: 'file-7',
+    observant: DURAND,
+    proposition: {
+      id: 'proposition-7',
       // not detected in LOLFI: no link to a magistrat page
       magistrat: {
         currentPoste: 'Substitut du procureur TJ ARRAS',
@@ -51,7 +52,6 @@ const OBSERVATIONS: Observations = [
       number: 7,
       targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
     },
-    observant: DURAND,
   },
   {
     canFollowUp: true,
@@ -59,16 +59,16 @@ const OBSERVATIONS: Observations = [
     followUp: 'REFERENCE',
     followUpComment: null,
     id: 'observation-3',
-    nominationFile: {
-      id: 'file-3',
-      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
-      number: 3,
-      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
-    },
     observant: {
       currentPoste: null,
       id: 'magistrat-2',
       name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
+    },
+    proposition: {
+      id: 'proposition-3',
+      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+      number: 3,
+      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
     },
   },
 ];

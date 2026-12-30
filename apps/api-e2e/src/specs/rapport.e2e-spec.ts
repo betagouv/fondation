@@ -18,7 +18,7 @@ const CANDIDATE = {
 };
 
 test.describe('Rapport E2E', () => {
-  let nominationFileId: string;
+  let propositionId: string;
   let rapportId: string;
   let sessionId: string;
 
@@ -29,7 +29,7 @@ test.describe('Rapport E2E', () => {
       { rapporteurs: [membre['@user']!] },
     );
 
-    nominationFileId = session.files[0]!.id;
+    propositionId = session.propositions[0]!.id;
     sessionId = session.id;
 
     const rapportsRes = await membre.membres.listMembreSessionRapports({
@@ -40,29 +40,29 @@ test.describe('Rapport E2E', () => {
     rapportId = rapportsRes.data.items[0]!.rapport.id;
   });
 
-  test('should find my rapport for a nomination file', async ({ logIn, membre, expect }) => {
-    const membreRes = await membre.membres.searchNominationFileMembresRapport({
-      path: { nominationFileId, sessionId, userId: membre['@user']!.id },
+  test('should find my rapport for a proposition', async ({ logIn, membre, expect }) => {
+    const membreRes = await membre.membres.searchPropositionMembresRapport({
+      path: { propositionId, sessionId, userId: membre['@user']!.id },
     });
     expect(membreRes.response?.status).toBe(200);
     expect(membreRes.data?.rapport).toEqual({ id: rapportId, state: 'NEW' });
 
     const membreWithoutRapport = await logIn('MEMBRE_COMMUN');
-    const withoutRapportRes = await membreWithoutRapport.membres.searchNominationFileMembresRapport({
-      path: { nominationFileId, sessionId, userId: membreWithoutRapport['@user']!.id },
+    const withoutRapportRes = await membreWithoutRapport.membres.searchPropositionMembresRapport({
+      path: { propositionId, sessionId, userId: membreWithoutRapport['@user']!.id },
     });
     expect(withoutRapportRes.response?.status).toBe(200);
     expect(withoutRapportRes.data?.rapport).toBeNull();
 
-    const otherMembreRes = await membre.membres.searchNominationFileMembresRapport({
-      path: { nominationFileId, sessionId, userId: membreWithoutRapport['@user']!.id },
+    const otherMembreRes = await membre.membres.searchPropositionMembresRapport({
+      path: { propositionId, sessionId, userId: membreWithoutRapport['@user']!.id },
     });
     expect(otherMembreRes.response?.status).toBe(403);
   });
 
   test('should list my session rapports with their state', async ({ logIn, agent, membre, expect }) => {
-    const filesRes = await agent.sessions.listNominationFiles({ path: { sessionId } });
-    const file = filesRes.data!.items[0]!;
+    const propositionsRes = await agent.sessions.listPropositions({ path: { sessionId } });
+    const proposition = propositionsRes.data!.items[0]!;
 
     const membreRes = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membre['@user']!.id },
@@ -70,9 +70,9 @@ test.describe('Rapport E2E', () => {
     expect(membreRes.response?.status).toBe(200);
     expect(membreRes.data?.items).toEqual([
       {
-        name: file.content.nomMagistrat,
-        nominationFileId,
-        number: file.content.numeroDeDossier,
+        name: proposition.content.nomMagistrat,
+        number: proposition.content.numeroDeProposition,
+        propositionId,
         rapport: { id: rapportId, state: 'NEW' },
       },
     ]);
@@ -85,8 +85,8 @@ test.describe('Rapport E2E', () => {
     expect(withoutRapportRes.data?.items).toEqual([]);
   });
 
-  test('should list my session rapports ordered by file number', async ({ sessions, agent, membre, expect }) => {
-    // file numbers restart at 1 in each formation, so both candidates must stay in the same one
+  test('should list my session rapports ordered by proposition number', async ({ sessions, agent, membre, expect }) => {
+    // proposition numbers restart at 1 in each formation, so both candidates must stay in the same one
     const parquetCandidate = (firstName: string, lastName: string) => ({
       firstName,
       lastName,
@@ -108,16 +108,16 @@ test.describe('Rapport E2E', () => {
       name: 'Transparence ordre des rapports',
     });
 
-    const filesRes = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-    const filesByNumber = filesRes.data!.items;
-    expect(filesByNumber).toHaveLength(2);
+    const propositionsRes = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+    const propositionsByNumber = propositionsRes.data!.items;
+    expect(propositionsByNumber).toHaveLength(2);
 
-    const filesInReverseOrder = [...filesByNumber].reverse();
+    const propositionsInReverseOrder = [...propositionsByNumber].reverse();
     const affectRes = await agent.sessions.affectRapporteurs({
       body: {
-        items: filesInReverseOrder.map((file) => ({
-          nominationFileId: file.id,
+        items: propositionsInReverseOrder.map((proposition) => ({
           priorities: [],
+          propositionId: proposition.id,
           rapporteurIds: [membre['@user']!.id],
         })),
       },
@@ -134,7 +134,7 @@ test.describe('Rapport E2E', () => {
       path: { sessionId: session.id, userId: membre['@user']!.id },
     });
     expect(rapportsRes.data!.items.map(({ name, number }) => ({ name, number }))).toEqual(
-      filesByNumber.map(({ content }) => ({ name: content.nomMagistrat, number: content.numeroDeDossier })),
+      propositionsByNumber.map(({ content }) => ({ name: content.nomMagistrat, number: content.numeroDeProposition })),
     );
   });
 

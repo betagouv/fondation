@@ -8,8 +8,8 @@ import { Db } from '../../../../framework/database';
 import { MembresService } from '../../../../membres';
 
 /**
- * the membres who excluded the proposed magistrat of each file; observants and the other
- * candidates do not count, and a file whose magistrat is not identified excludes nobody
+ * the membres who excluded the proposed magistrat of each proposition; observants and the other
+ * candidates do not count, and a proposition whose magistrat is not identified excludes nobody
  */
 @Injectable()
 export class MagistratExcludedMembresFinder {
@@ -19,25 +19,25 @@ export class MagistratExcludedMembresFinder {
   ) {}
 
   @Transactional()
-  async findIds(query: {
-    nominationFileIds: ReadonlySet<string>;
-  }): Promise<Map<string, ReadonlySet<string>>> {
-    if (query.nominationFileIds.size === 0) return new Map();
-    assertPgParams(query.nominationFileIds);
+  async findIds(query: { propositionIds: ReadonlySet<string> }): Promise<Map<string, ReadonlySet<string>>> {
+    if (query.propositionIds.size === 0) return new Map();
+    assertPgParams(query.propositionIds);
 
-    const files = await this.db.tx.dossierDeNomination.findMany({
-      select: { detectedMagistratId: true, id: true } satisfies Prisma.DossierDeNominationSelect,
-      where: { detectedMagistratId: { not: null }, id: { in: [...query.nominationFileIds] } },
+    const propositions = await this.db.tx.proposition.findMany({
+      select: { detectedMagistratId: true, id: true } satisfies Prisma.PropositionSelect,
+      where: { detectedMagistratId: { not: null }, id: { in: [...query.propositionIds] } },
     });
     const membreIdsByMagistratId = await this.membres.internalFindExcludedMagistrats({
-      magistratIds: new Set(files.map(({ detectedMagistratId }) => detectedMagistratId).filter(isDefined)),
+      magistratIds: new Set(
+        propositions.map(({ detectedMagistratId }) => detectedMagistratId).filter(isDefined),
+      ),
     });
 
-    const membreIdsByFileId = new Map<string, ReadonlySet<string>>();
-    for (const { detectedMagistratId, id } of files) {
+    const membreIdsByPropositionId = new Map<string, ReadonlySet<string>>();
+    for (const { detectedMagistratId, id } of propositions) {
       const membreIds = detectedMagistratId && membreIdsByMagistratId.get(detectedMagistratId);
-      if (membreIds) membreIdsByFileId.set(id, membreIds);
+      if (membreIds) membreIdsByPropositionId.set(id, membreIds);
     }
-    return membreIdsByFileId;
+    return membreIdsByPropositionId;
   }
 }

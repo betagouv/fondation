@@ -1,15 +1,15 @@
 /** An ordre du jour or a procès-verbal: its routes name the document, not its session */
 export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL'; documentId: string };
 
-/** A rapport: its routes name it, not its nomination file nor its session */
+/** A rapport: its routes name it, not its proposition nor its session */
 export type RapportTarget = { type: 'RAPPORT'; rapportId: string };
 
 export type ActionTarget =
   | { type: 'APPEL_A_CANDIDATURES'; appelId: string }
-  | { type: 'NOMINATION_FILE'; nominationFileId: string; sessionId: string }
+  | { type: 'PROPOSITION'; propositionId: string; sessionId: string }
   | { type: 'NOTICE_DE_RESTITUTION'; documentId: string }
-  | { type: 'OBSERVATION'; nominationFileId: string; observationId: string; sessionId: string }
-  | (RapportTarget & { nominationFileId: string; sessionId: string })
+  | { propositionId: string; type: 'OBSERVATION'; observationId: string; sessionId: string }
+  | (RapportTarget & { propositionId: string; sessionId: string })
   | { type: 'SESSION'; sessionId: string }
   | { type: 'USER'; userId: string }
   | (SessionDocumentTarget & { sessionId: string });
@@ -17,7 +17,7 @@ export type ActionTarget =
 /** What a route tells of its target: the session of a document or a rapport is read before the line is written */
 export type RoutedTarget = ActionTarget | RapportTarget | SessionDocumentTarget;
 
-/** The targets the log links to: an observation or a rapport is shown on its nomination file */
+/** The targets the log links to: an observation or a rapport is shown on its proposition */
 export type ActionPage = Exclude<ActionTarget, { type: 'OBSERVATION' | 'RAPPORT' }>;
 
 export function isWithoutSession(target: RoutedTarget): target is RapportTarget | SessionDocumentTarget {
@@ -39,8 +39,8 @@ export function targetIdOf(target: ActionTarget): string {
     case 'PROCES_VERBAL':
     case 'NOTICE_DE_RESTITUTION':
       return target.documentId;
-    case 'NOMINATION_FILE':
-      return target.nominationFileId;
+    case 'PROPOSITION':
+      return target.propositionId;
     case 'OBSERVATION':
       return target.observationId;
     case 'SESSION':
@@ -48,36 +48,34 @@ export function targetIdOf(target: ActionTarget): string {
   }
 }
 
-/** The target of a route that names it in its path: the nomination file when it has one, its session otherwise */
+/** The target of a route that names it in its path: the proposition when it has one, its session otherwise */
 export function targetOfRoute({
-  nominationFileId,
+  propositionId,
   sessionId,
 }: {
-  nominationFileId?: string | undefined;
+  propositionId?: string | undefined;
   sessionId: string;
 }): ActionTarget {
-  return nominationFileId
-    ? { nominationFileId, sessionId, type: 'NOMINATION_FILE' }
-    : { sessionId, type: 'SESSION' };
+  return propositionId ? { propositionId, sessionId, type: 'PROPOSITION' } : { sessionId, type: 'SESSION' };
 }
 
-/** An action on several nomination files of a session is told once, on the session, like an outcome defined in bulk */
-export function targetOfNominationFiles(props: {
-  nominationFileIds: readonly string[];
+/** An action on several propositions of a session is told once, on the session, like an outcome defined in bulk */
+export function targetOfPropositions(props: {
+  propositionIds: readonly string[];
   sessionId: string;
 }): ActionTarget {
-  const [nominationFileId, ...others] = new Set(props.nominationFileIds);
+  const [propositionId, ...others] = new Set(props.propositionIds);
 
-  return nominationFileId && others.length === 0
-    ? { nominationFileId, sessionId: props.sessionId, type: 'NOMINATION_FILE' }
+  return propositionId && others.length === 0
+    ? { propositionId, sessionId: props.sessionId, type: 'PROPOSITION' }
     : { sessionId: props.sessionId, type: 'SESSION' };
 }
 
-/** What the owner of a session, a nomination file or an appel tells of it today, `deleted` when it or its session was */
+/** What the owner of a session, a proposition or an appel tells of it today, `deleted` when it or its session was */
 export type FoundTarget = { deleted: boolean; label: string };
 
 /**
- * What the owners tell of a target today: the label of its appel à candidatures, its session or nomination file,
+ * What the owners tell of a target today: the label of its appel à candidatures, its session or proposition,
  * the label of its document, the name of the magistrat who sent its observation, the name of the holder of its account
  */
 export type FoundOwners = {
@@ -103,23 +101,23 @@ export function describeTarget(
     case 'APPEL_A_CANDIDATURES':
       if (!appel) return { label: 'Appel à candidatures supprimé', page: null };
       return { label: appel.label, page: appel.deleted ? null : target };
-    case 'NOMINATION_FILE':
+    case 'PROPOSITION':
     case 'SESSION':
       return describeOwner(target, owner);
     case 'OBSERVATION':
     case 'RAPPORT': {
-      // the observations of a nomination file are told apart by their observant, one per magistrat; a deleted
-      // observation is gone from the database with its observant: only its nomination file tells it. The content of a
-      // rapport is not the log's: its nomination file tells it
-      const { nominationFileId, sessionId } = target;
-      const file = describeOwner({ nominationFileId, sessionId, type: 'NOMINATION_FILE' }, owner);
+      // the observations of a proposition are told apart by their observant, one per magistrat; a deleted
+      // observation is gone from the database with its observant: only its proposition tells it. The content of a
+      // rapport is not the log's: its proposition tells it
+      const { propositionId, sessionId } = target;
+      const proposition = describeOwner({ propositionId, sessionId, type: 'PROPOSITION' }, owner);
       const kind =
         target.type === 'RAPPORT'
           ? 'Rapport'
           : observant
             ? `Observation de ${observant}`
             : 'Observation supprimée';
-      return { label: `${kind} · ${file.label}`, page: file.page };
+      return { label: `${kind} · ${proposition.label}`, page: proposition.page };
     }
     case 'USER':
       // accounts are deactivated, never deleted
@@ -140,7 +138,7 @@ export function describeTarget(
 }
 
 function describeOwner(
-  target: Extract<ActionTarget, { type: 'NOMINATION_FILE' | 'SESSION' }>,
+  target: Extract<ActionTarget, { type: 'PROPOSITION' | 'SESSION' }>,
   found: FoundTarget | undefined,
 ): { label: string; page: ActionPage | null } {
   if (!found) return { label: 'Session supprimée', page: null };
@@ -148,7 +146,7 @@ function describeOwner(
   return { label: foundTargetLabel(target.type, found), page: found.deleted ? null : target };
 }
 
-export function foundTargetLabel(type: 'NOMINATION_FILE' | 'SESSION', found: FoundTarget): string {
+export function foundTargetLabel(type: 'PROPOSITION' | 'SESSION', found: FoundTarget): string {
   if (!found.deleted) return found.label;
 
   return type === 'SESSION' ? `${found.label} (supprimée)` : `${found.label} (session supprimée)`;

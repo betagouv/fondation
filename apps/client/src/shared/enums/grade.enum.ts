@@ -1,6 +1,6 @@
-import type { PaginatedNominationFiles } from '@api/types';
+import type { PaginatedPropositions } from '@api/types';
 
-export type GradeEnum = PaginatedNominationFiles['items'][number]['content']['gradeCible'];
+export type GradeEnum = PaginatedPropositions['items'][number]['content']['gradeCible'];
 
 export const GradeEnum = {
   I: 'I',

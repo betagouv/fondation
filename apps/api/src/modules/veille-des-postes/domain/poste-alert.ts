@@ -4,7 +4,7 @@ import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import type { Civility } from '../../magistrat/domain/magistrat-name';
 import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fonction.enum';
-import type { NominationFileOutcomeEnum } from '../../shared/nomination-file-outcome.enum';
+import type { PropositionOutcomeEnum } from '../../shared/proposition-outcome.enum';
 
 export const POSTE_ALERTS = ['RETIREMENT', 'SEVEN_YEARS_ON_POSTE', 'PROPOSED_IN_SESSION'] as const;
 export type PosteAlert = (typeof POSTE_ALERTS)[number];
@@ -52,15 +52,15 @@ export function alertRulesOf(poste: WatchedPoste): AlertRules {
   };
 }
 
-export type ProposalStage = 'NOMINATED' | 'PROPOSED';
-const PROPOSAL_VERBS: Record<ProposalStage, { man: string; woman: string }> = {
+export type PropositionStage = 'NOMINATED' | 'PROPOSED';
+const PROPOSITION_VERBS: Record<PropositionStage, { man: string; woman: string }> = {
   NOMINATED: { man: 'Nommé', woman: 'Nommée' },
   PROPOSED: { man: 'Proposé', woman: 'Proposée' },
 };
-export type HolderProposal = {
+export type HolderProposition = {
   sessionDate: DateOnly;
   sessionName: string;
-  stage: ProposalStage;
+  stage: PropositionStage;
   targetedPoste: string | null;
 };
 
@@ -69,27 +69,27 @@ export type HolderProposal = {
  * favorable one names the holder, who is leaving, until LOLFI puts them on the poste it targets. Null once
  * nothing is awaited
  */
-export function proposalStageOf(proposal: {
+export function propositionStageOf(proposition: {
   isArchived: boolean;
   isOnTargetedPoste: boolean;
   isRestitue: boolean;
-  outcome: NominationFileOutcomeEnum | null;
-}): ProposalStage | null {
-  if (proposal.isArchived) return null;
-  if (!proposal.isRestitue) return 'PROPOSED';
-  return proposal.outcome === 'VALIDATED' && !proposal.isOnTargetedPoste ? 'NOMINATED' : null;
+  outcome: PropositionOutcomeEnum | null;
+}): PropositionStage | null {
+  if (proposition.isArchived) return null;
+  if (!proposition.isRestitue) return 'PROPOSED';
+  return proposition.outcome === 'VALIDATED' && !proposition.isOnTargetedPoste ? 'NOMINATED' : null;
 }
 
 export type HolderFacts = {
   birthDate: DateOnly | null;
   civility: Civility | null;
   installationDate: DateOnly | null;
-  proposal: HolderProposal | null;
+  proposition: HolderProposition | null;
 };
 
 /** the label is the sentence of the specification, the short label fits in a table cell */
 export type HolderAlert = {
-  /** null beyond twelve months, which only a proposal for a far session can reach */
+  /** null beyond twelve months, which only a proposition for a far session can reach */
   deadline: AlertDeadline | null;
   dueDate: DateOnly;
   id: PosteAlert;
@@ -137,10 +137,10 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
       });
     }
   }
-  if (holder.proposal) {
-    const { sessionDate, sessionName, stage, targetedPoste } = holder.proposal;
+  if (holder.proposition) {
+    const { sessionDate, sessionName, stage, targetedPoste } = holder.proposition;
     const session = `la session "${sessionName}" du ${frenchDate(sessionDate)}`;
-    const verb = holder.civility === 'MME' ? PROPOSAL_VERBS[stage].woman : PROPOSAL_VERBS[stage].man;
+    const verb = holder.civility === 'MME' ? PROPOSITION_VERBS[stage].woman : PROPOSITION_VERBS[stage].man;
     alerts.push({
       dueDate: sessionDate,
       id: 'PROPOSED_IN_SESSION',

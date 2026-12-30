@@ -7,8 +7,8 @@ import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/share
 import { syntheseObservationsHandlers } from '@/shared/storybook/synthese.fixtures';
 import { getGdsRapportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
-  DetailedNominationFileDto,
   DetailedNominationSessionDto,
+  DetailedPropositionDto,
   DetailedRapportDto,
   ListedMembreSessionRapportsDto,
 } from '@api/types';
@@ -20,7 +20,7 @@ const RAPPORT: DetailedRapportDto = {
     {
       addedAt: '2026-03-02T09:15:00.000Z',
       addedBy: STORY_AUTHORS.membre,
-      id: 'file-1',
+      id: 'proposition-1',
       name: 'notes-entretien.pdf',
       size: 84_210,
       usage: 'ATTACHMENT',
@@ -31,13 +31,13 @@ const RAPPORT: DetailedRapportDto = {
     '<p>Magistrate au parcours confirmé, appréciée de ses chefs de juridiction.</p><h2>Points d’attention</h2><p>Mobilité géographique à confirmer.</p>',
   id: 'rapport-2',
   lockedReason: null,
-  nominationFileId: 'nomination-file-2',
+  propositionId: 'proposition-2',
   screenshots: [],
   sessionId: STORY_SESSION.id,
   state: 'IN_PROGRESS',
 };
 
-const NOMINATION_FILE: DetailedNominationFileDto = {
+const PROPOSITION: DetailedPropositionDto = {
   auditionDate: { day: 15, month: 10, year: 2026 },
   auditionRequired: true,
   auditionRequirement: 'POSTE',
@@ -60,7 +60,7 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
     juridictions: { current: null, targeted: null },
     lockedReason: null,
     nomMagistrat: 'DURAND Camille',
-    numeroDeDossier: 12,
+    numeroDeProposition: 12,
     observants: ['BERNARD Paul', 'MARTIN Léa'],
     outcome: null,
     posteActuel: 'Conseillère à la cour d’appel de Lyon',
@@ -72,7 +72,7 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
   excludedJuridictionConflicts: [],
   expectedRapporteursCount: 2,
   hasAttachment: false,
-  id: RAPPORT.nominationFileId,
+  id: RAPPORT.propositionId,
   isArchived: false,
   juridictionSheetRequired: false,
   memo: null,
@@ -92,20 +92,20 @@ const MEMBRE_RAPPORTS: ListedMembreSessionRapportsDto = {
   items: [
     {
       name: 'MARTIN Léa',
-      nominationFileId: 'nomination-file-1',
       number: 11,
+      propositionId: 'proposition-1',
       rapport: { id: 'rapport-1', state: 'SUPPORTED' },
     },
     {
       name: 'DURAND Camille',
-      nominationFileId: RAPPORT.nominationFileId,
       number: 12,
+      propositionId: RAPPORT.propositionId,
       rapport: { id: RAPPORT.id, state: RAPPORT.state },
     },
     {
       name: 'PETIT Hugo',
-      nominationFileId: 'nomination-file-3',
       number: 13,
+      propositionId: 'proposition-3',
       rapport: { id: 'rapport-3', state: 'NEW' },
     },
   ],
@@ -151,8 +151,8 @@ const meta = {
       http.get('*/api/sessions/v2/:sessionId', () =>
         HttpResponse.json<DetailedNominationSessionDto>(STORY_SESSION),
       ),
-      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId', () =>
-        HttpResponse.json<DetailedNominationFileDto>(NOMINATION_FILE),
+      http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId', () =>
+        HttpResponse.json<DetailedPropositionDto>(PROPOSITION),
       ),
       http.get(
         '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/rapports',

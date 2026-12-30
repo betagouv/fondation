@@ -1,50 +1,54 @@
-import { NoticeDeRestitutionContent, NoticeDeRestitutionFile } from './notice-de-restitution-content';
+import { NoticeDeRestitutionContent, NoticeDeRestitutionProposition } from './notice-de-restitution-content';
 
 describe('NoticeDeRestitutionContent', () => {
   it('should read the same as itself', () => {
     const content = NoticeDeRestitutionContent.from([
-      aFile(),
-      aFile({ nominationFileId: 'nf-2', number: 2 }),
+      aProposition(),
+      aProposition({ number: 2, propositionId: 'proposition-2' }),
     ]);
 
     expect(content.differsFrom(content)).toBe(false);
   });
 
   it('should ignore the order the propositions come in', () => {
-    const second = aFile({ nominationFileId: 'nf-2', number: 2 });
+    const second = aProposition({ number: 2, propositionId: 'proposition-2' });
 
     expect(
-      NoticeDeRestitutionContent.from([aFile(), second]).differsFrom(
-        NoticeDeRestitutionContent.from([second, aFile()]),
+      NoticeDeRestitutionContent.from([aProposition(), second]).differsFrom(
+        NoticeDeRestitutionContent.from([second, aProposition()]),
       ),
     ).toBe(false);
   });
 
   it('should differ when a proposition is added', () => {
     expect(
-      NoticeDeRestitutionContent.from([aFile()]).differsFrom(
-        NoticeDeRestitutionContent.from([aFile(), aFile({ nominationFileId: 'nf-2', number: 2 })]),
+      NoticeDeRestitutionContent.from([aProposition()]).differsFrom(
+        NoticeDeRestitutionContent.from([
+          aProposition(),
+          aProposition({ number: 2, propositionId: 'proposition-2' }),
+        ]),
       ),
     ).toBe(true);
   });
 
   it('should differ when a proposition is removed', () => {
     expect(
-      NoticeDeRestitutionContent.from([aFile(), aFile({ nominationFileId: 'nf-2', number: 2 })]).differsFrom(
-        NoticeDeRestitutionContent.from([aFile()]),
-      ),
+      NoticeDeRestitutionContent.from([
+        aProposition(),
+        aProposition({ number: 2, propositionId: 'proposition-2' }),
+      ]).differsFrom(NoticeDeRestitutionContent.from([aProposition()])),
     ).toBe(true);
   });
 
   it('should differ when a proposition is replaced by another', () => {
     expect(
-      NoticeDeRestitutionContent.from([aFile()]).differsFrom(
-        NoticeDeRestitutionContent.from([aFile({ nominationFileId: 'nf-2' })]),
+      NoticeDeRestitutionContent.from([aProposition()]).differsFrom(
+        NoticeDeRestitutionContent.from([aProposition({ propositionId: 'proposition-2' })]),
       ),
     ).toBe(true);
   });
 
-  it.each<[string, Partial<NoticeDeRestitutionFile>]>([
+  it.each<[string, Partial<NoticeDeRestitutionProposition>]>([
     ['the magistrat name', { name: 'Jean-Michel JARRE' }],
     ['the rank the propositions are read in', { number: 12 }],
     ['the outcome', { outcome: 'NON_VALIDATED' }],
@@ -53,20 +57,22 @@ describe('NoticeDeRestitutionContent', () => {
     ['the targeted poste', { targetedPoste: `Premier président de la cour d'appel de Paris` }],
   ])('should differ when %s changes', (_, change) => {
     expect(
-      NoticeDeRestitutionContent.from([aFile()]).differsFrom(
-        NoticeDeRestitutionContent.from([aFile(change)]),
+      NoticeDeRestitutionContent.from([aProposition()]).differsFrom(
+        NoticeDeRestitutionContent.from([aProposition(change)]),
       ),
     ).toBe(true);
   });
 });
 
-function aFile(overrides: Partial<NoticeDeRestitutionFile> = {}): NoticeDeRestitutionFile {
+function aProposition(
+  overrides: Partial<NoticeDeRestitutionProposition> = {},
+): NoticeDeRestitutionProposition {
   return {
     name: 'Jeanne MAS',
-    nominationFileId: 'nf-1',
     number: 1,
     outcome: 'VALIDATED',
     outcomeComment: null,
+    propositionId: 'proposition-1',
     targetedGrade: 'HH',
     targetedPoste: 'Président du tribunal judiciaire de Marseille',
     ...overrides,

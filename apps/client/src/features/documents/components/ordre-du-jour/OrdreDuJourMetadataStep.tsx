@@ -6,7 +6,7 @@ import { useOrdreDuJour } from '@/features/documents/context/OrdreDuJourContext'
 import { OrdreDuJourMetadataForm } from './OrdreDuJourMetadataForm';
 
 export function OrdreDuJourMetadataStep(props: { actionsSlot?: Element | null; className?: string }) {
-  const { goToFiles, metadata, session } = useOrdreDuJour();
+  const { goToPropositions, metadata, session } = useOrdreDuJour();
 
   return (
     <div
@@ -20,7 +20,7 @@ export function OrdreDuJourMetadataStep(props: { actionsSlot?: Element | null; c
         className="fr-p-6v bg-(--background-default-grey)"
         defaultValues={metadata}
         formation={session.formation}
-        onSubmit={goToFiles}
+        onSubmit={goToPropositions}
         submitLabel={<FormattedMessage defaultMessage="Continuer" />}
       />
     </div>

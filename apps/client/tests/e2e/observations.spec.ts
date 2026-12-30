@@ -56,8 +56,8 @@ test.describe('observations', () => {
     const session = await sessions.createOne({
       candidates: candidates({ firstName: `Michel ${crypto.randomUUID()}` }),
     });
-    const [observed, observant] = session.files;
-    await sessions.addObservation({ file: observed, observant, session });
+    const [observed, observant] = session.propositions;
+    await sessions.addObservation({ observant, proposition: observed, session });
 
     await app.pages.session.goto(session.id);
     await app.pages.session.waitFor(session.name);

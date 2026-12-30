@@ -5,7 +5,7 @@ import {
   isAuditionRequired,
 } from './auditioned-poste.policy';
 
-function file(props: {
+function proposition(props: {
   detectedJuridictionId?: string | null;
   detectedJuridictionType?: string | null;
   detectedTargetedFonctionId?: string | null;
@@ -36,7 +36,7 @@ describe('isAuditionExpected', () => {
   ])('expects an audition for the targeted fonction %s whatever the juridiction', (fonctionId) => {
     expect(
       isAuditionExpected(
-        file({
+        proposition({
           detectedJuridictionId: 'CA  LYON',
           detectedJuridictionType: 'CA',
           detectedTargetedFonctionId: fonctionId,
@@ -55,7 +55,7 @@ describe('isAuditionExpected', () => {
   ])('expects an audition for the fonction %s at %s', (fonctionId, juridictionId) => {
     expect(
       isAuditionExpected(
-        file({ detectedJuridictionId: juridictionId, detectedTargetedFonctionId: fonctionId }),
+        proposition({ detectedJuridictionId: juridictionId, detectedTargetedFonctionId: fonctionId }),
       ),
     ).toBe(true);
   });
@@ -69,7 +69,7 @@ describe('isAuditionExpected', () => {
     (fonctionId, juridictionId) => {
       expect(
         isAuditionExpected(
-          file({
+          proposition({
             detectedJuridictionId: juridictionId,
             detectedJuridictionType: juridictionId.slice(0, 2),
             detectedTargetedFonctionId: fonctionId,
@@ -82,7 +82,7 @@ describe('isAuditionExpected', () => {
   it("expects an audition for the first advocate general of any cour d'appel", () => {
     expect(
       isAuditionExpected(
-        file({
+        proposition({
           detectedJuridictionId: 'CA  LYON',
           detectedJuridictionType: 'CA',
           detectedTargetedFonctionId: '1AG',
@@ -91,22 +91,22 @@ describe('isAuditionExpected', () => {
     ).toBe(true);
   });
 
-  it('falls back on the poste label when the file predates LOLFI detection', () => {
+  it('falls back on the poste label when the proposition predates LOLFI detection', () => {
     expect(
-      isAuditionExpected(file({ targetedPoste: "Procureur Général près la cour d'appel de Lyon" })),
+      isAuditionExpected(proposition({ targetedPoste: "Procureur Général près la cour d'appel de Lyon" })),
     ).toBe(true);
   });
 
   it('does not expect an audition for a regular poste', () => {
-    expect(isAuditionExpected(file({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' }))).toBe(
-      false,
-    );
+    expect(
+      isAuditionExpected(proposition({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' })),
+    ).toBe(false);
   });
 });
 
 describe('isAuditionRequired', () => {
-  const auditionedPoste = file({ detectedTargetedFonctionId: 'PG' });
-  const regularPoste = file({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' });
+  const auditionedPoste = proposition({ detectedTargetedFonctionId: 'PG' });
+  const regularPoste = proposition({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' });
 
   it('follows the poste until the secretariat decides', () => {
     expect(isAuditionRequired({ ...auditionedPoste, auditionRequested: null })).toBe(true);
@@ -119,8 +119,8 @@ describe('isAuditionRequired', () => {
 });
 
 describe('auditionRequirementOf', () => {
-  const auditionedPoste = file({ detectedTargetedFonctionId: 'PG' });
-  const regularPoste = file({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' });
+  const auditionedPoste = proposition({ detectedTargetedFonctionId: 'PG' });
+  const regularPoste = proposition({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' });
 
   it('credits the poste whenever it requires the audition', () => {
     expect(auditionRequirementOf({ ...auditionedPoste, auditionRequested: true })).toBe('POSTE');
@@ -134,14 +134,16 @@ describe('auditionRequirementOf', () => {
 describe('expectedRapporteursCount', () => {
   it('expects two rapporteurs on an auditioned poste', () => {
     expect(
-      expectedRapporteursCount(file({ detectedJuridictionId: 'CA  LYON', detectedTargetedFonctionId: 'PG' })),
+      expectedRapporteursCount(
+        proposition({ detectedJuridictionId: 'CA  LYON', detectedTargetedFonctionId: 'PG' }),
+      ),
     ).toBe(2);
   });
 
   it('expects a single rapporteur on a referendary advocate general at the Cour de cassation', () => {
     expect(
       expectedRapporteursCount(
-        file({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFonctionId: 'AGR' }),
+        proposition({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFonctionId: 'AGR' }),
       ),
     ).toBeNull();
   });
@@ -149,7 +151,7 @@ describe('expectedRapporteursCount', () => {
   it('expects two rapporteurs on the public prosecutor of Paris', () => {
     expect(
       expectedRapporteursCount(
-        file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFonctionId: 'PR' }),
+        proposition({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFonctionId: 'PR' }),
       ),
     ).toBe(2);
   });
@@ -157,7 +159,7 @@ describe('expectedRapporteursCount', () => {
   it('expects a single rapporteur on a public prosecutor outside Paris', () => {
     expect(
       expectedRapporteursCount(
-        file({ detectedJuridictionId: 'TJ  GRASSE', detectedTargetedFonctionId: 'PR' }),
+        proposition({ detectedJuridictionId: 'TJ  GRASSE', detectedTargetedFonctionId: 'PR' }),
       ),
     ).toBeNull();
   });
@@ -167,7 +169,7 @@ describe('expectedRapporteursCount', () => {
     (fonctionId) => {
       expect(
         expectedRapporteursCount(
-          file({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFonctionId: fonctionId }),
+          proposition({ detectedJuridictionId: 'TJ  PARIS', detectedTargetedFonctionId: fonctionId }),
         ),
       ).toBe(2);
     },
@@ -175,7 +177,7 @@ describe('expectedRapporteursCount', () => {
 
   it('expects nothing in particular on a regular poste', () => {
     expect(
-      expectedRapporteursCount(file({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' })),
+      expectedRapporteursCount(proposition({ targetedPoste: 'Président de chambre CA AIX EN PROVENCE' })),
     ).toBeNull();
   });
 });

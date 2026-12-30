@@ -2,7 +2,7 @@ import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import React from 'react';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import type { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
+import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 
 import { outcomeBadge } from './outcome-badge.utils';
 
@@ -10,7 +10,7 @@ function InnerOutcomeBadge(props: {
   acronym?: boolean;
   formation: FormationEnum;
   label?: string;
-  outcome: NominationFileOutcomeEnum | null;
+  outcome: PropositionOutcomeEnum | null;
   small?: boolean;
 }) {
   if (props.outcome === null) return '-';

@@ -53,7 +53,7 @@ export function SyntheseAttachmentsCard() {
 }
 
 function SyntheseAttachmentInput() {
-  const { canWriteSynthese, nominationFileId, sessionId, synthese } = useSynthese();
+  const { canWriteSynthese, propositionId, sessionId, synthese } = useSynthese();
   const { isPending, mutate } = useAttachSyntheseFilesMutation();
   const notifyFailure = useAttachmentFailureToast();
 
@@ -61,7 +61,7 @@ function SyntheseAttachmentInput() {
 
   const attach = (files: File[]) =>
     mutate(
-      { files, nominationFileId, sessionId },
+      { files, propositionId, sessionId },
       { onError: (error) => notifyFailure('upload', files.map(({ name }) => name).join(', '), error) },
     );
 
@@ -81,15 +81,15 @@ function SyntheseAttachmentInput() {
 }
 
 function SyntheseAttachment({ attachment }: { attachment: SyntheseAttachmentDto }) {
-  const { nominationFileId, sessionId, synthese } = useSynthese();
+  const { propositionId, sessionId, synthese } = useSynthese();
   const { canManageAttachments } = synthese.synthese;
   const { formatMessage } = useIntl();
   const notifyFailure = useAttachmentFailureToast();
 
   const { isPending: isOpening, open: openAttachment } = useOpenSyntheseAttachment();
   const onOpen = useCallback(() => {
-    openAttachment({ fileId: attachment.id, name: attachment.name, nominationFileId, sessionId });
-  }, [nominationFileId, openAttachment, attachment.id, attachment.name, sessionId]);
+    openAttachment({ fileId: attachment.id, name: attachment.name, propositionId, sessionId });
+  }, [propositionId, openAttachment, attachment.id, attachment.name, sessionId]);
 
   const { isPending: isCreatingUrl, mutate: createUrl } = useGenerateSyntheseAttachmentPublicUrlMutation();
   const { isPending: isDownloading, mutate: download } = useDownloadFileMutation();
@@ -97,13 +97,13 @@ function SyntheseAttachment({ attachment }: { attachment: SyntheseAttachmentDto 
     const onError = (error: unknown) => notifyFailure('download', attachment.name, error);
 
     createUrl(
-      { fileId: attachment.id, nominationFileId, sessionId },
+      { fileId: attachment.id, propositionId, sessionId },
       {
         onError,
         onSuccess: (url) => download({ name: attachment.name, url }, { onError }),
       },
     );
-  }, [createUrl, download, notifyFailure, nominationFileId, attachment.id, attachment.name, sessionId]);
+  }, [createUrl, download, notifyFailure, propositionId, attachment.id, attachment.name, sessionId]);
 
   const { isPending: isDetaching, mutate: detach } = useDetachSyntheseFilesMutation();
   const { waitForConfirmation } = useConfirmModal();
@@ -121,12 +121,12 @@ function SyntheseAttachment({ attachment }: { attachment: SyntheseAttachmentDto 
 
     if (!isConfirmed) return;
 
-    detach({ fileIds: [attachment.id], nominationFileId, sessionId });
-  }, [detach, formatMessage, nominationFileId, attachment.id, sessionId, waitForConfirmation]);
+    detach({ fileIds: [attachment.id], propositionId, sessionId });
+  }, [detach, formatMessage, propositionId, attachment.id, sessionId, waitForConfirmation]);
 
   const { mutateAsync: renameAttachment } = useRenameSyntheseAttachmentMutation();
   const renaming = useRenameAttachmentModal((file: SyntheseAttachmentDto, name) =>
-    renameAttachment({ fileId: file.id, name, nominationFileId, sessionId }),
+    renameAttachment({ fileId: file.id, name, propositionId, sessionId }),
   );
 
   return (

@@ -1,7 +1,7 @@
 import type { AlertProps } from '@codegouvfr/react-dsfr/Alert';
 
 import type { FormationEnum } from '@/shared/enums/formation.enum';
-import type { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
+import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 
 const OUTCOME_BADGE_LABELS = {
   PARQUET: {
@@ -20,7 +20,7 @@ const OUTCOME_BADGE_LABELS = {
     WAITING_DSJ: 'complément DSJ',
     WITHDRAWN: 'désistement',
   },
-} as const satisfies Record<FormationEnum, Record<NominationFileOutcomeEnum, string>>;
+} as const satisfies Record<FormationEnum, Record<PropositionOutcomeEnum, string>>;
 
 const OUTCOME_BADGE_ACRONYM = {
   PARQUET: {
@@ -39,7 +39,7 @@ const OUTCOME_BADGE_ACRONYM = {
     WAITING_DSJ: 'DSJ',
     WITHDRAWN: 'RD',
   },
-} as const satisfies Record<FormationEnum, Record<NominationFileOutcomeEnum, string>>;
+} as const satisfies Record<FormationEnum, Record<PropositionOutcomeEnum, string>>;
 
 const OUTCOME_BADGE_SEVERITY = {
   NON_VALIDATED: 'error',
@@ -48,9 +48,9 @@ const OUTCOME_BADGE_SEVERITY = {
   VALIDATED: 'success',
   WAITING_DSJ: 'info',
   WITHDRAWN: undefined,
-} as const satisfies Record<NominationFileOutcomeEnum, AlertProps.Severity | undefined>;
+} as const satisfies Record<PropositionOutcomeEnum, AlertProps.Severity | undefined>;
 
-export function outcomeBadge(props: { formation: FormationEnum; outcome: NominationFileOutcomeEnum }) {
+export function outcomeBadge(props: { formation: FormationEnum; outcome: PropositionOutcomeEnum }) {
   return {
     acronym: OUTCOME_BADGE_ACRONYM[props.formation][props.outcome],
     badge: OUTCOME_BADGE_LABELS[props.formation][props.outcome],

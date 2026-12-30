@@ -2,7 +2,7 @@ model Observation {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
 
-  nominationFileId   String                         @map("nomination_file_id") @db.Uuid
+  propositionId   String                         @map("proposition_id") @db.Uuid
   sessionId          String                         @map("session_id") @db.Uuid
   magistratId        String                         @map("magistrat_id") @db.Uuid
   dateReception      DateTime                       @map("date_reception") @db.Date
@@ -13,14 +13,14 @@ model Observation {
   followedUpByUserId String?                        @map("followed_up_by_user_id") @db.Uuid
   description        String                         @default("")
 
-  nominationFile DossierDeNomination        @relation(fields: [nominationFileId, sessionId], references: [id, sessionId], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition        @relation(fields: [propositionId, sessionId], references: [id, sessionId], onDelete: Cascade, onUpdate: NoAction)
   magistrat      Magistrat                  @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   createdByUser  User?                      @relation(fields: [createdByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation")
   followedUpBy   User?                      @relation(fields: [followedUpByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation_follow_up")
   files          ObservationFile[]
   membreComments ObservationMembreComment[]
 
-  @@unique([nominationFileId, magistratId])
+  @@unique([propositionId, magistratId])
   @@index([magistratId])
   @@map("observation")
   @@schema("nominations_context")

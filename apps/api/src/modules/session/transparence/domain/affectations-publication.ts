@@ -1,16 +1,14 @@
 import type { Publishable } from './publication';
 
-type Affectation = { nominationFileId: string; rapporteurId: string };
+type Affectation = { propositionId: string; rapporteurId: string };
 
-// the membres read rapporteurs per file: the order or the version number of a draft changes nothing for them
+// the membres read rapporteurs per proposition: the order or the version number of a draft changes nothing for them
 export class PublishableAffectations implements Publishable<PublishableAffectations> {
   private constructor(private readonly keys: ReadonlySet<string>) {}
 
   static from(affectations: readonly Affectation[]): PublishableAffectations {
     return new PublishableAffectations(
-      new Set(
-        affectations.map(({ nominationFileId, rapporteurId }) => `${nominationFileId}/${rapporteurId}`),
-      ),
+      new Set(affectations.map(({ propositionId, rapporteurId }) => `${propositionId}/${rapporteurId}`)),
     );
   }
 

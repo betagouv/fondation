@@ -147,11 +147,11 @@ describe('ActionLogInterceptor', () => {
       params: { rapportId: 'rapport-1' },
     };
 
-    it('keeps the nomination file and the session of the rapport the route names', async () => {
+    it('keeps the proposition and the session of the rapport the route names', async () => {
       const repository = mock<ActionLogRepository>();
       const rapports = mock<RapportService>();
       rapports.internalFindRapportOwners.mockResolvedValue(
-        new Map([['rapport-1', { nominationFileId: 'file-1', sessionId: 'session-1' }]]),
+        new Map([['rapport-1', { propositionId: 'proposition-1', sessionId: 'session-1' }]]),
       );
 
       await firstValueFrom(
@@ -164,7 +164,7 @@ describe('ActionLogInterceptor', () => {
       expect(repository.record).toHaveBeenCalledExactlyOnceWith([
         expect.objectContaining({
           target: {
-            nominationFileId: 'file-1',
+            propositionId: 'proposition-1',
             rapportId: 'rapport-1',
             sessionId: 'session-1',
             type: 'RAPPORT',

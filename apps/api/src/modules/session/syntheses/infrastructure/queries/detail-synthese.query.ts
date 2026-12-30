@@ -16,17 +16,14 @@ import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/f
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
 import { prismaPrioriteEnumToPriorityEnum } from '../../../../shared/mappers/priorite.mapper';
 import {
-  NominationFileOutcome,
-  nominationFileOutcomeLabel,
-} from '../../../../shared/nomination-file-outcome.enum';
-import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
 } from '../../../../shared/policies/auditioned-poste.policy';
-import { canScheduleAudition } from '../../../../shared/policies/nomination-file.policies';
 import type { Impersonation } from '../../../../shared/policies/personal-content.policies';
+import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSynthese, canWriteSynthese } from '../../../../shared/policies/synthese.policies';
 import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PropositionOutcome, propositionOutcomeLabel } from '../../../../shared/proposition-outcome.enum';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { TransparenceService } from '../../../transparence/infrastructure/transparence.service';
 import { Synthese } from '../../domain/synthese';
@@ -46,7 +43,7 @@ export class DetailSyntheseQuery {
   private async areRapporteursMissing(query: {
     expectedRapporteursCount: number | null;
     isArchived: boolean;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
   }): Promise<boolean> {
     if (query.expectedRapporteursCount === null || query.isArchived) return false;
@@ -57,7 +54,7 @@ export class DetailSyntheseQuery {
 
   async handle(query: {
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
     userId: string;
@@ -65,7 +62,8 @@ export class DetailSyntheseQuery {
     const session = await this.db.tx.session.findUnique({
       select: {
         archivedAt: true,
-        dossierDeNominations: {
+        formation: true,
+        propositions: {
           select: {
             biography: true,
             birthDate: true,
@@ -125,21 +123,20 @@ export class DetailSyntheseQuery {
             targetedGrade: true,
             targetedPoste: true,
           },
-          where: { id: query.nominationFileId },
+          where: { id: query.propositionId },
         },
-        formation: true,
       } satisfies Prisma.SessionSelect,
       where: { deletedAt: null, id: query.sessionId },
     });
 
-    if (!session || !session.dossierDeNominations || !session.dossierDeNominations.length) {
+    if (!session || !session.propositions || !session.propositions.length) {
       throw new NotFoundException();
     }
 
-    const [nominationFile] = session.dossierDeNominations;
-    if (!nominationFile) throw new NotFoundException();
+    const [proposition] = session.propositions;
+    if (!proposition) throw new NotFoundException();
 
-    const synthese = nominationFile.synthese;
+    const synthese = proposition.synthese;
     if (!synthese) throw new NotFoundException();
 
     const user = { id: query.userId, impersonation: query.impersonation, role: query.role };
@@ -148,57 +145,54 @@ export class DetailSyntheseQuery {
       user,
     );
     if (!readable) {
-      this.logger.error(
-        `Unauthorized access attempt from ${query.userId} to ${query.nominationFileId}`,
-        query,
-      );
+      this.logger.error(`Unauthorized access attempt from ${query.userId} to ${query.propositionId}`, query);
       throw new NotFoundException();
     }
 
-    const audition = await this.transparences.internalFindSeenNominationFileAudition({
-      nominationFileId: query.nominationFileId,
+    const audition = await this.transparences.internalFindSeenPropositionAudition({
+      propositionId: query.propositionId,
       role: query.role,
     });
     const auditionedPoste = {
-      ...nominationFile,
-      detectedJuridictionType: nominationFile.detectedJuridiction?.typeJur ?? null,
+      ...proposition,
+      detectedJuridictionType: proposition.detectedJuridiction?.typeJur ?? null,
     };
     const canWrite = canWriteSynthese({ authorId: synthese.author?.id ?? null }, user);
-    const isNominationFileLocked = await this.transparences.internalIsNominationFileLocked(query);
+    const isPropositionLocked = await this.transparences.internalIsPropositionLocked(query);
 
     return {
       ...audition,
-      biography: nominationFile.biography ?? '',
-      birthDate: DateOnly.fromOptionalUtcDate(nominationFile.birthDate)?.toJson() ?? null,
-      canScheduleAudition: canScheduleAudition(nominationFile, { isArchived: !!session.archivedAt }),
-      detectedMagistratId: nominationFile.detectedMagistratId,
-      grade: isGrade(nominationFile.grade) ? nominationFile.grade : null,
+      biography: proposition.biography ?? '',
+      birthDate: DateOnly.fromOptionalUtcDate(proposition.birthDate)?.toJson() ?? null,
+      canScheduleAudition: canScheduleAudition(proposition, { isArchived: !!session.archivedAt }),
+      detectedMagistratId: proposition.detectedMagistratId,
+      grade: isGrade(proposition.grade) ? proposition.grade : null,
       isArchived: !!session.archivedAt,
-      lastPosteDate: DateOnly.fromOptionalUtcDate(nominationFile.lastPosteDate)?.toJson() ?? null,
-      missingEvaluation: nominationFile.missingEvaluation,
-      name: proposedMagistratName(nominationFile),
-      observers: nominationFile.observers,
-      outcome: nominationFile.outcome
+      lastPosteDate: DateOnly.fromOptionalUtcDate(proposition.lastPosteDate)?.toJson() ?? null,
+      missingEvaluation: proposition.missingEvaluation,
+      name: proposedMagistratName(proposition),
+      observers: proposition.observers,
+      outcome: proposition.outcome
         ? {
-            comment: NominationFileOutcome.commentSeenBy({
-              comment: nominationFile.outcomeComment,
+            comment: PropositionOutcome.commentSeenBy({
+              comment: proposition.outcomeComment,
               role: query.role,
             }),
-            label: nominationFileOutcomeLabel({
+            label: propositionOutcomeLabel({
               formation: prismaFormationEnumToFormationEnum(session.formation),
-              outcome: nominationFile.outcome,
+              outcome: proposition.outcome,
             }),
-            status: NominationFileOutcome.statusOf(nominationFile.outcome),
-            value: nominationFile.outcome,
+            status: PropositionOutcome.statusOf(proposition.outcome),
+            value: proposition.outcome,
           }
         : null,
-      poste: nominationFile.currentPoste,
-      priorities: nominationFile.priorities.map(prismaPrioriteEnumToPriorityEnum),
-      rank: nominationFile.rank,
+      poste: proposition.currentPoste,
+      priorities: proposition.priorities.map(prismaPrioriteEnumToPriorityEnum),
+      rank: proposition.rank,
       rapporteursMissing: await this.areRapporteursMissing({
         expectedRapporteursCount: expectedRapporteursCount(auditionedPoste),
         isArchived: !!session.archivedAt,
-        nominationFileId: query.nominationFileId,
+        propositionId: query.propositionId,
         sessionId: query.sessionId,
       }),
       synthese: {
@@ -217,7 +211,7 @@ export class DetailSyntheseQuery {
               lastName: synthese.author.lastName,
             }
           : null,
-        canManageAttachments: Synthese.canManageAttachments({ canWrite, isNominationFileLocked }),
+        canManageAttachments: Synthese.canManageAttachments({ canWrite, isPropositionLocked }),
         canWrite,
         content: synthese.content,
         readers: synthese.readers.map(({ user }) => ({
@@ -244,8 +238,8 @@ export class DetailSyntheseQuery {
               .filter(isDefined);
           }),
       },
-      targetedGrade: isGrade(nominationFile.targetedGrade) ? nominationFile.targetedGrade : null,
-      targetedPoste: nominationFile.targetedPoste,
+      targetedGrade: isGrade(proposition.targetedGrade) ? proposition.targetedGrade : null,
+      targetedPoste: proposition.targetedPoste,
     };
   }
 }
@@ -276,10 +270,10 @@ export class DetailedSyntheseDto extends createZodDto(
 
     outcome: z
       .object({
-        value: z.enum(NominationFileOutcome.enum),
+        value: z.enum(PropositionOutcome.enum),
         label: z.string(),
         comment: z.string().nullable(),
-        status: z.enum(NominationFileOutcome.statuses),
+        status: z.enum(PropositionOutcome.statuses),
       })
       .nullable(),
 

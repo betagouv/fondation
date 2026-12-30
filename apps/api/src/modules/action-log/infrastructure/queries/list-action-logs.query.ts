@@ -67,7 +67,7 @@ export class ListActionLogsQuery {
         at: true,
         id: true,
         impersonator: { select: PERSON_SELECT },
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
         targetId: true,
         targetType: true,
@@ -88,10 +88,8 @@ export class ListActionLogsQuery {
           : [],
       ),
     });
-    const nominationFiles = await this.transparence.internalFindNominationFileLabels({
-      nominationFileIds: targets.flatMap((target) =>
-        'nominationFileId' in target ? [target.nominationFileId] : [],
-      ),
+    const propositions = await this.transparence.internalFindPropositionLabels({
+      propositionIds: targets.flatMap((target) => ('propositionId' in target ? [target.propositionId] : [])),
     });
     const documents = await this.docs.internalFindDocumentLabels({
       noticeDeRestitutionIds: idsOf(['NOTICE_DE_RESTITUTION']),
@@ -117,8 +115,8 @@ export class ListActionLogsQuery {
           document: documents.get(line.targetId),
           observant: observants.get(line.targetId),
           owner:
-            'nominationFileId' in target
-              ? nominationFiles.get(target.nominationFileId)
+            'propositionId' in target
+              ? propositions.get(target.propositionId)
               : 'sessionId' in target
                 ? sessions.get(target.sessionId)
                 : undefined,
@@ -144,14 +142,14 @@ function personOf(user: { firstName: string; id: string; lastName: string }) {
 }
 
 function targetOf(line: {
-  nominationFileId: string | null;
+  propositionId: string | null;
   sessionId: string | null;
   targetId: string;
   targetType: ActionTarget['type'];
 }): ActionTarget {
   const sessionId = () => assertIsDefined(line.sessionId, `the action on ${line.targetId} has no session`);
-  const nominationFileId = () =>
-    assertIsDefined(line.nominationFileId, `the action on ${line.targetId} has no nomination file`);
+  const propositionId = () =>
+    assertIsDefined(line.propositionId, `the action on ${line.targetId} has no proposition`);
 
   switch (line.targetType) {
     case 'ORDRE_DU_JOUR':
@@ -159,20 +157,20 @@ function targetOf(line: {
       return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
     case 'APPEL_A_CANDIDATURES':
       return { appelId: line.targetId, type: 'APPEL_A_CANDIDATURES' };
-    case 'NOMINATION_FILE':
-      return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
+    case 'PROPOSITION':
+      return { propositionId: line.targetId, sessionId: sessionId(), type: 'PROPOSITION' };
     case 'NOTICE_DE_RESTITUTION':
       return { documentId: line.targetId, type: 'NOTICE_DE_RESTITUTION' };
     case 'OBSERVATION':
       return {
-        nominationFileId: nominationFileId(),
         observationId: line.targetId,
+        propositionId: propositionId(),
         sessionId: sessionId(),
         type: 'OBSERVATION',
       };
     case 'RAPPORT':
       return {
-        nominationFileId: nominationFileId(),
+        propositionId: propositionId(),
         rapportId: line.targetId,
         sessionId: sessionId(),
         type: 'RAPPORT',

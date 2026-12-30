@@ -7,7 +7,7 @@ import { unaccent } from '../../../../utils/unaccent';
 import { Db } from '../../../framework/database';
 import type { MagistratProfile } from '../../../magistrat/infrastructure/finders/magistrat-profiles.finder';
 import { MagistratService } from '../../../magistrat/magistrat.service';
-import type { MagistratProposition } from '../../../session/transparence/infrastructure/finders/hydrated-nomination-files.finder';
+import type { MagistratProposition } from '../../../session/transparence/infrastructure/finders/hydrated-propositions.finder';
 import type { SessionStatus } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
 import type { FoundNominationSession } from '../../../session/transparence/infrastructure/finders/transparence-session.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
@@ -37,8 +37,8 @@ export type FollowedUpObservation = {
   followUpComment: string | null;
   id: string;
   magistratId: string;
-  nominationFileId: string;
   observant: MagistratProfile;
+  propositionId: string;
   session: FoundNominationSession & { status: SessionStatus };
   sessionId: string;
   // shared by every observation of the bloc d'observations
@@ -74,7 +74,7 @@ export class FollowedUpObservationsFinder {
         followUpComment: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,
       where: { followUp: { not: null } },
@@ -126,24 +126,24 @@ export class FollowedUpObservationsFinder {
       return [{ ...observation, followUp, observant, session: { ...session, status }, tracking }];
     });
 
-    const sortedFileIds = await this.sessions.internalSortNominationFiles({
-      nominationFileIds: [...new Set(matching.map(({ nominationFileId }) => nominationFileId))],
+    const sortedPropositionIds = await this.sessions.internalSortPropositions({
+      propositionIds: [...new Set(matching.map(({ propositionId }) => propositionId))],
     });
-    const fileRanks = new Map(sortedFileIds.map((id, rank) => [id, rank]));
+    const propositionRanks = new Map(sortedPropositionIds.map((id, rank) => [id, rank]));
     // most recent first unless the reception date is explicitly sorted ascending
     return sortBySessionThenObservationBlock(
       matching.map((observation) => ({
         ...observation,
-        fileRank: fileRanks.get(observation.nominationFileId) ?? sortedFileIds.length,
         observantId: observation.magistratId,
         observantName: observation.observant.name,
+        propositionRank: propositionRanks.get(observation.propositionId) ?? sortedPropositionIds.length,
         sessionDate: observation.session.date.toDate(),
       })),
       query.sortBy === 'dateReception' && !query.sortDesc ? 'asc' : 'desc',
     );
   }
 
-  // the files where each observant is proposed in a session published after their bloc, by observation id
+  // the propositions where each observant is proposed in a session published after their bloc, by observation id
   async findLaterPropositions(query: {
     observationIds: readonly string[];
   }): Promise<Map<string, MagistratProposition[]>> {

@@ -17,7 +17,7 @@ function renderReadOnly(content: string) {
           <SyntheseContext
             value={{
               canWriteSynthese: false,
-              nominationFileId: 'nomination-file-1',
+              propositionId: 'proposition-1',
               sessionId: 'session-1',
               synthese: makeSynthese({ synthese: { content } }),
             }}

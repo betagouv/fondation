@@ -1,4 +1,4 @@
-import type { SessionOutcome } from '@/features/nomination-files-table/context/files-table.context';
+import type { SessionOutcome } from '@/features/propositions-table/context/propositions-table.context';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 
@@ -16,8 +16,8 @@ export type OrdreDuJourMetadata = {
 export type OrdreDuJourContextType = {
   cancel(): void;
   error: string | null;
-  goToFiles(metadata: OrdreDuJourMetadata): void;
   goToMetadata(): void;
+  goToPropositions(metadata: OrdreDuJourMetadata): void;
   isSubmitting: boolean;
   metadata: OrdreDuJourMetadata | null;
   session: {
@@ -27,5 +27,5 @@ export type OrdreDuJourContextType = {
     outcomes: readonly SessionOutcome[];
   };
   step: OrdreDuJourStep;
-  submit(nominationFileIds: readonly string[]): unknown;
+  submit(propositionIds: readonly string[]): unknown;
 };

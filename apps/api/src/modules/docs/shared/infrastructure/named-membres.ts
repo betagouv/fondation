@@ -10,9 +10,9 @@ export function parseNamedMembres(json: Prisma.JsonValue): NamedMembre[] {
   return NAMED_MEMBRES.parse(json);
 }
 
-/** how the membres of these files are printed today */
+/** how the membres of these propositions are printed today */
 export function currentNamesOf(
-  files: readonly {
+  propositions: readonly {
     membresDeportes: readonly { fullTitledName: string; id: string }[];
     rapporteurs: readonly { fullTitledName: string; id: string }[];
   }[],
@@ -21,8 +21,8 @@ export function currentNamesOf(
     membres.map(({ fullTitledName, id }) => [id, fullTitledName] as const);
 
   return {
-    membresDeportes: new Map(files.flatMap(({ membresDeportes }) => namesOf(membresDeportes))),
-    rapporteurs: new Map(files.flatMap(({ rapporteurs }) => namesOf(rapporteurs))),
+    membresDeportes: new Map(propositions.flatMap(({ membresDeportes }) => namesOf(membresDeportes))),
+    rapporteurs: new Map(propositions.flatMap(({ rapporteurs }) => namesOf(rapporteurs))),
   };
 }
 

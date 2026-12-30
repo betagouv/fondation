@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 
 import type { TestMembreApp } from '../test-membre-app';
 
-class MembreFilePanel {
+class MembrePropositionPanel {
   constructor(
     private readonly app: TestMembreApp,
     private readonly magistrat: string,
@@ -27,17 +27,17 @@ class MembreFilePanel {
 export class MembreSessionPage {
   constructor(private readonly app: TestMembreApp) {}
 
-  fileRow(magistrat: string): Locator {
+  propositionRow(magistrat: string): Locator {
     return this.app.page.getByRole('row', { name: magistrat });
   }
 
-  filePanel(magistrat: string): MembreFilePanel {
-    return new MembreFilePanel(this.app, magistrat);
+  propositionPanel(magistrat: string): MembrePropositionPanel {
+    return new MembrePropositionPanel(this.app, magistrat);
   }
 
-  async openFile(magistrat: string): Promise<MembreFilePanel> {
-    await this.fileRow(magistrat).getByRole('button', { name: magistrat }).click();
+  async openProposition(magistrat: string): Promise<MembrePropositionPanel> {
+    await this.propositionRow(magistrat).getByRole('button', { name: magistrat }).click();
 
-    return this.filePanel(magistrat);
+    return this.propositionPanel(magistrat);
   }
 }

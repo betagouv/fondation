@@ -8,21 +8,21 @@ import {
 
 const auditionDateTime = { date: new DateOnly(2028, 12, 12), time: { hours: 12, minutes: 30, seconds: 0 } };
 const AUTHOR = { impersonatorId: null, userId: 'user-1' };
-const OPEN_FILE = { allowsAudition: true, isLocked: false };
-const CLOSED_FILE = { allowsAudition: false, isLocked: false };
-const LOCKED_FILE = { allowsAudition: true, isLocked: true };
+const OPEN_PROPOSITION = { allowsAudition: true, isLocked: false };
+const CLOSED_PROPOSITION = { allowsAudition: false, isLocked: false };
+const LOCKED_PROPOSITION = { allowsAudition: true, isLocked: true };
 
-function audition(observedNominationFiles: readonly { allowsAudition: boolean; isLocked: boolean }[]) {
+function audition(observedPropositions: readonly { allowsAudition: boolean; isLocked: boolean }[]) {
   return ObservantAudition.from({
     magistratId: 'magistrat-1',
-    observedNominationFiles,
+    observedPropositions,
     sessionId: 'session-1',
   });
 }
 
 describe('ObservantAudition', () => {
-  it('schedules the audition while one observed nomination file is still being processed', () => {
-    const observantAudition = audition([CLOSED_FILE, OPEN_FILE]);
+  it('schedules the audition while one observed proposition is still being processed', () => {
+    const observantAudition = audition([CLOSED_PROPOSITION, OPEN_PROPOSITION]);
 
     observantAudition.schedule({ auditionDateTime, ...AUTHOR });
 
@@ -32,19 +32,19 @@ describe('ObservantAudition', () => {
   });
 
   it.each([
-    { files: [CLOSED_FILE], reason: 'FINAL_OUTCOME' },
-    { files: [LOCKED_FILE], reason: 'LOCKED' },
-    { files: [CLOSED_FILE, LOCKED_FILE], reason: 'NOT_IN_PROGRESS' },
-  ])('refuses the audition with the reason $reason', ({ files, reason }) => {
-    const observantAudition = audition(files);
+    { propositions: [CLOSED_PROPOSITION], reason: 'FINAL_OUTCOME' },
+    { propositions: [LOCKED_PROPOSITION], reason: 'LOCKED' },
+    { propositions: [CLOSED_PROPOSITION, LOCKED_PROPOSITION], reason: 'NOT_IN_PROGRESS' },
+  ])('refuses the audition with the reason $reason', ({ propositions, reason }) => {
+    const observantAudition = audition(propositions);
 
     expect(() => observantAudition.schedule({ auditionDateTime, ...AUTHOR })).toThrow(
       expect.objectContaining({ magistratId: 'magistrat-1', reason }),
     );
   });
 
-  it('unschedules the audition whatever the observed nomination files', () => {
-    const observantAudition = audition([CLOSED_FILE]);
+  it('unschedules the audition whatever the observed propositions', () => {
+    const observantAudition = audition([CLOSED_PROPOSITION]);
 
     observantAudition.unschedule(AUTHOR);
 

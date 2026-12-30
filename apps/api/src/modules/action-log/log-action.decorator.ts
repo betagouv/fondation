@@ -10,11 +10,11 @@ export type ActionTargets = (request: ExpressRequest, responseBody: unknown) => 
 
 export type DeclaredAction = { action: LoggedAction; removesTarget: boolean; targets: ActionTargets };
 
-/** By default, the nomination file or the session the path names */
+/** By default, the proposition or the session the path names */
 const targetOfPath: ActionTargets = (request) => [
   targetOfRoute({
-    nominationFileId:
-      request.params.nominationFileId === undefined ? undefined : pathParam(request, 'nominationFileId'),
+    propositionId:
+      request.params.propositionId === undefined ? undefined : pathParam(request, 'propositionId'),
     sessionId: pathParam(request, 'sessionId'),
   }),
 ];
@@ -52,11 +52,11 @@ export function when(
 /** The observation the path names, or the one the route created */
 export const observationOfRoute: ActionTargets = (request, responseBody) => [
   {
-    nominationFileId: pathParam(request, 'nominationFileId'),
     observationId:
       request.params.observationId === undefined
         ? createdId(responseBody)
         : pathParam(request, 'observationId'),
+    propositionId: pathParam(request, 'propositionId'),
     sessionId: pathParam(request, 'sessionId'),
     type: 'OBSERVATION',
   },
@@ -85,7 +85,7 @@ export function createdDocument(
   };
 }
 
-/** The rapport the path names: its nomination file and its session are read before writing the line */
+/** The rapport the path names: its proposition and its session are read before writing the line */
 export const rapportOfRoute: ActionTargets = (request) => [
   { rapportId: pathParam(request, 'rapportId'), type: 'RAPPORT' },
 ];

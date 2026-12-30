@@ -58,11 +58,9 @@ export function magistratDocumentName(magistrat: MagistratNames & { civility: st
   return withCivility(magistrat.civility, name);
 }
 
-export function proposedMagistratName(nominationFile: {
+export function proposedMagistratName(proposition: {
   detectedMagistrat: MagistratNames | null;
   name: string;
 }): string {
-  return nominationFile.detectedMagistrat
-    ? magistratFullName(nominationFile.detectedMagistrat)
-    : nominationFile.name;
+  return proposition.detectedMagistrat ? magistratFullName(proposition.detectedMagistrat) : proposition.name;
 }

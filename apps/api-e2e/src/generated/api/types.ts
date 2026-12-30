@@ -267,8 +267,8 @@ export type RotatedApiClientSecretDto = {
 export type ListedMembreSessionRapportsDto = {
     items: Array<{
         name: string;
-        nominationFileId: string;
         number: number | null;
+        propositionId: string;
         rapport: {
             id: string;
             state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
@@ -276,7 +276,7 @@ export type ListedMembreSessionRapportsDto = {
     }>;
 };
 
-export type FoundNominationFileMembresRapportDto = {
+export type FoundPropositionMembresRapportDto = {
     rapport: {
         id: string;
         state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
@@ -308,7 +308,7 @@ export type GeneratedRapportAttachmentUrlDto = {
 export type DetailedRapportDto = {
     id: string;
     sessionId: string;
-    nominationFileId: string;
+    propositionId: string;
     comment: string | null;
     state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
     lockedReason: 'CLOSED_SESSION' | 'IMPERSONATION' | null;
@@ -376,12 +376,12 @@ export type ListedArchivedNominationSessionsDto = {
 
 export type ListedMembreSessionsDto = {
     items: Array<{
+        assignedPropositionCount: number;
         date: {
             year: number;
             month: number;
             day: number;
         };
-        fileCount: number;
         formation: 'SIEGE' | 'PARQUET';
         id: string;
         isAffected: boolean;
@@ -396,7 +396,7 @@ export type ListedMembreSessionsDto = {
     }>;
 };
 
-export type WriteNominationFileMembreMemoDto = {
+export type WritePropositionMembreMemoDto = {
     memo: string;
 };
 
@@ -463,21 +463,21 @@ export type CreatedNominationSessionDto = {
     id: string;
 };
 
-export type UpdateNominationSessionFilesObserversDto = {
+export type UpdateNominationSessionPropositionsObserversDto = {
     file: Blob | File;
 };
 
 export type AffectRapporteursDto = {
     items: Array<{
-        nominationFileId: string;
+        propositionId: string;
         rapporteurIds: Array<string>;
     }>;
 };
 
-export type UpdateNominationFilesPrioritiesDto = {
+export type UpdatePropositionsPrioritiesDto = {
     items: Array<{
-        nominationFileId: string;
         priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+        propositionId: string;
     }>;
 };
 
@@ -526,8 +526,8 @@ export type ListedSessionAuditionsDto = {
         };
         propositions: Array<{
             label: string;
-            nominationFileId: string;
             observationId: string | null;
+            propositionId: string;
         }>;
         rapporteurs: Array<{
             firstName: string;
@@ -546,7 +546,7 @@ export type ListedSessionAuditionsDto = {
     };
 };
 
-export type PaginatedNominationFiles = {
+export type PaginatedPropositions = {
     items: Array<{
         id: string;
         isArchived: boolean;
@@ -557,7 +557,7 @@ export type PaginatedNominationFiles = {
              */
             version: number;
             nomMagistrat: string;
-            numeroDeDossier: number | null;
+            numeroDeProposition: number | null;
             dateEchéance: {
                 year: number;
                 month: number;
@@ -765,11 +765,11 @@ export type DetailedAffectationHistoryDto = {
     status: 'NEVER_PUBLISHED' | 'NOTHING_TO_PUBLISH' | 'PUBLISHED' | 'UNPUBLISHED_CHANGES';
 };
 
-export type CountedUnaffectedFilesDto = {
+export type CountedUnaffectedPropositionsDto = {
     count: number;
 };
 
-export type NominationFilesStatusCountDto = {
+export type PropositionsStatusCountDto = {
     unaffected: number;
     inProgress: number;
     withOutcome: number;
@@ -787,7 +787,7 @@ export type ListedCurrentlyAffectedRapporteursDto = {
 };
 
 export type AutoAffectationDto = {
-    nominationFileIds?: Array<string>;
+    propositionIds?: Array<string>;
     excludedMembreIds?: Array<string>;
 };
 
@@ -818,14 +818,14 @@ export type UpdatedMembresDeportesDto = {
     }>;
 };
 
-export type UpdateNominationFilesMembresDeportesDto = {
+export type UpdatePropositionsMembresDeportesDto = {
     items: Array<{
         membreIds: Array<string>;
-        nominationFileId: string;
+        propositionId: string;
     }>;
 };
 
-export type DetailedNominationFileAuditionHistoryDto = {
+export type DetailedPropositionAuditionHistoryDto = {
     scheduled: {
         at: string;
         by: {
@@ -852,15 +852,15 @@ export type UpdateAuditionDateDto = {
     } | null;
 };
 
-export type DefineNominationFilesOutcomeDto = {
+export type DefinePropositionsOutcomeDto = {
     items: Array<{
         comment: string | null;
-        nominationFileId: string;
+        propositionId: string;
     }>;
     outcome: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ' | null;
 };
 
-export type DefineNominationFileOutcomeDto = {
+export type DefinePropositionOutcomeDto = {
     outcome: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ' | null;
     comment: string | null;
 };
@@ -895,16 +895,16 @@ export type DetailedNominationSessionAttachmentDto = {
     url: string;
 };
 
-export type UploadNominationFileAttachmentsDto = {
+export type UploadPropositionAttachmentsDto = {
     files?: Array<Blob | File>;
     form: {
         type: 'AUTRE' | 'FICHE_DE_JURIDICTION' | 'NOTE_INTENTION';
     };
 };
 
-export type ListedNominationFileAttachmentDto = {
+export type ListedPropositionAttachmentDto = {
     /**
-     * adding, renaming or detaching the files: a locked dossier takes none, unlike its synthèse
+     * adding, renaming or detaching the files: a locked proposition takes none, unlike its synthèse
      */
     canManageAttachments: boolean;
     items: Array<{
@@ -920,13 +920,13 @@ export type ListedNominationFileAttachmentDto = {
     }>;
 };
 
-export type DetailedNominationFileAttachmentDto = {
+export type DetailedPropositionAttachmentDto = {
     id: string;
     name: string;
     url: string;
 };
 
-export type DetailedNominationFileDto = {
+export type DetailedPropositionDto = {
     id: string;
     isArchived: boolean;
     priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
@@ -936,7 +936,7 @@ export type DetailedNominationFileDto = {
          */
         version: number;
         nomMagistrat: string;
-        numeroDeDossier: number | null;
+        numeroDeProposition: number | null;
         dateEchéance: {
             year: number;
             month: number;
@@ -1510,9 +1510,9 @@ export type FoundSessionDocsDto = {
             status: 'NEVER_PUBLISHED';
         } | {
             status: 'INCOMPLETE';
-            filesWithoutOutcome: number;
-            filesWithoutRapporteur: number;
-            filesWithUnpublishedRapporteur: number;
+            propositionsWithoutOutcome: number;
+            propositionsWithoutRapporteur: number;
+            propositionsWithUnpublishedRapporteur: number;
         } | null;
         noticesDeRestitution: Array<{
             id: string;
@@ -1614,27 +1614,27 @@ export type DocGenerationSessionReadinessDto = {
     isReady: boolean;
     canCreateOrdreDuJour: boolean;
     canCreateProcesVerbal: boolean;
-    ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_IN_NOTICE' | null;
+    ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_PROPOSITIONS_IN_NOTICE' | null;
     ordreDuJourWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
     procesVerbalBlocker: {
         reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
         ordresDuJour: Array<{
             ordreDuJourId: string;
             presidentDeSeanceInitials: string;
-            filesCount: number;
+            propositionsCount: number;
             meetingDate: {
                 year: number;
                 month: number;
                 day: number;
             };
-            filesWithoutOutcome: number;
-            filesWithoutRapporteur: number;
-            filesWithUnpublishedRapporteur: number;
+            propositionsWithoutOutcome: number;
+            propositionsWithoutRapporteur: number;
+            propositionsWithUnpublishedRapporteur: number;
         }>;
     } | null;
 };
 
-export type FoundOrdreDuJourNominationFiles = {
+export type FoundOrdreDuJourPropositions = {
     items: Array<{
         id: string;
         number: number;
@@ -1663,7 +1663,7 @@ export type CreateOrUpdateOrdreDuJourDto = {
         day: number;
     };
     presidentDeSeanceId: string;
-    nominationFileIds: Array<string>;
+    propositionIds: Array<string>;
 };
 
 export type CreatedOrdreDuJourDto = {
@@ -1684,8 +1684,8 @@ export type UpdateOrdreDuJourMetadataDto = {
     presidentDeSeanceId: string;
 };
 
-export type UpdateOrdreDuJourFilesDto = {
-    nominationFileIds: Array<string>;
+export type UpdateOrdreDuJourPropositionsDto = {
+    propositionIds: Array<string>;
 };
 
 export type DetailedSessionOrdreDuJour = {
@@ -1740,15 +1740,15 @@ export type DetailedOrdreDuJourMetadata = {
     };
 };
 
-export type DetailedOrdreDuJourFilesDto = {
+export type DetailedOrdreDuJourPropositionsDto = {
     items: Array<string>;
 };
 
 export type DetailedOrdreDuJourDocumentBlocksDto = {
     blocks: Array<{
-        kind: 'file';
+        kind: 'proposition';
         weight: number;
-        nominationFileId: string | null;
+        propositionId: string | null;
         edited: boolean;
         editedAt: string | null;
         editedBy: {
@@ -1763,7 +1763,7 @@ export type DetailedOrdreDuJourDocumentBlocksDto = {
     }>;
 };
 
-export type EditOrdreDuJourFileBlockDto = {
+export type EditOrdreDuJourPropositionBlockDto = {
     html: string;
     outdated: boolean;
 };
@@ -1996,8 +1996,8 @@ export type DetailedProcesVerbalDocumentDto = {
         outdated: boolean;
         generatedHtml?: string;
         html: string;
-        kind: 'file';
-        nominationFileId: string | null;
+        kind: 'proposition';
+        propositionId: string | null;
         ordreDuJourHtml: string | null;
         ordreDuJourId: string | null;
         ordreDuJourEditedAt: string | null;
@@ -2045,11 +2045,11 @@ export type EditProcesVerbalSectionIntroBlockDto = {
     html: string;
 };
 
-export type EditProcesVerbalFileNoteDto = {
+export type EditProcesVerbalPropositionNoteDto = {
     html: string;
 };
 
-export type EditedProcesVerbalFileNoteDto = {
+export type EditedProcesVerbalPropositionNoteDto = {
     editedAt: string | null;
     editedBy: {
         id: string;
@@ -2508,7 +2508,7 @@ export type ListedFollowedUpObservationsDto = {
                 name: string;
                 currentPoste: string | null;
             };
-            nominationFile: {
+            proposition: {
                 id: string;
                 number: number | null;
                 magistrat: {
@@ -2568,19 +2568,6 @@ export type ListedFollowedUpObservationsDto = {
 export type ListedFollowedUpObservationSessionYearsDto = {
     items: Array<{
         year: number;
-    }>;
-};
-
-export type FoundPriorFollowUpsDto = {
-    /**
-     * the follow-ups given to the latest observations of the proposed magistrat, in display order; empty once they were proposed in between without a sursis à statuer
-     */
-    followUps: Array<{
-        /**
-         * the distinct comments given with this follow-up, in the order the observations were received
-         */
-        comments: Array<string>;
-        value: 'REFERENCE' | 'ALERT' | 'INTERESTING';
     }>;
 };
 
@@ -2657,7 +2644,7 @@ export type ListObservationsResponseDto = {
          */
         relatedPropositions: Array<{
             observationId: string;
-            nominationFileId: string;
+            propositionId: string;
             number: number | null;
             magistratName: string;
         }>;
@@ -2717,7 +2704,7 @@ export type GetObservationDetailsResponseDto = {
     }>;
     relatedPropositions: Array<{
         observationId: string;
-        nominationFileId: string;
+        propositionId: string;
         number: number | null;
         magistratName: string;
         proposedPoste: string | null;
@@ -2794,6 +2781,19 @@ export type FollowUpOnObservationDto = {
     comment: string | null;
 };
 
+export type FoundPriorFollowUpsDto = {
+    /**
+     * the follow-ups given to the latest observations of the proposed magistrat, in display order; empty once they were proposed in between without a sursis à statuer
+     */
+    followUps: Array<{
+        /**
+         * the distinct comments given with this follow-up, in the order the observations were received
+         */
+        comments: Array<string>;
+        value: 'REFERENCE' | 'ALERT' | 'INTERESTING';
+    }>;
+};
+
 export type ListedSessionObservationsDto = {
     items: Array<{
         id: string;
@@ -2808,7 +2808,7 @@ export type ListedSessionObservationsDto = {
             name: string;
             currentPoste: string | null;
         };
-        nominationFile: {
+        proposition: {
             id: string;
             number: number | null;
             magistrat: {
@@ -2847,7 +2847,7 @@ export type ListedObservationsAttachmentsDto = {
     }>;
 };
 
-export type ListedObservedNominationFilesDto = {
+export type ListedObservedPropositionsDto = {
     items: Array<{
         id: string;
         number: number | null;
@@ -2864,7 +2864,7 @@ export type CreateObservationsDto = {
             observationId: string;
             fileId: string;
         }>;
-        nominationFileIds: Array<string>;
+        propositionIds: Array<string>;
     };
 };
 
@@ -4200,7 +4200,7 @@ export type SendAttachmentRefusedDto = {
     error: 'FILE_TOO_LARGE' | 'UNSUPPORTED_FORMAT';
 };
 
-export type ListedMagistratNominationFilesDto = {
+export type ListedMagistratPropositionsDto = {
     items: Array<{
         id: string;
         name: string;
@@ -4259,7 +4259,7 @@ export type ListedMagistratObservationsDto = {
             month: number;
             day: number;
         };
-        nominationFile: {
+        proposition: {
             id: string;
             name: string;
             number: number | null;
@@ -4585,7 +4585,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
         target: {
@@ -4594,9 +4594,9 @@ export type ListedActionLogsDto = {
                 type: 'SESSION';
                 sessionId: string;
             } | {
-                type: 'NOMINATION_FILE';
+                type: 'PROPOSITION';
                 sessionId: string;
-                nominationFileId: string;
+                propositionId: string;
             } | {
                 type: 'ORDRE_DU_JOUR';
                 sessionId: string;
@@ -4629,7 +4629,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -4969,22 +4969,22 @@ export type ListMembreSessionRapportsResponses = {
 
 export type ListMembreSessionRapportsResponse = ListMembreSessionRapportsResponses[keyof ListMembreSessionRapportsResponses];
 
-export type SearchNominationFileMembresRapportData = {
+export type SearchPropositionMembresRapportData = {
     body?: never;
     path: {
         userId: string;
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/rapports';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/propositions/{propositionId}/rapports';
 };
 
-export type SearchNominationFileMembresRapportResponses = {
-    200: FoundNominationFileMembresRapportDto;
+export type SearchPropositionMembresRapportResponses = {
+    200: FoundPropositionMembresRapportDto;
 };
 
-export type SearchNominationFileMembresRapportResponse = SearchNominationFileMembresRapportResponses[keyof SearchNominationFileMembresRapportResponses];
+export type SearchPropositionMembresRapportResponse = SearchPropositionMembresRapportResponses[keyof SearchPropositionMembresRapportResponses];
 
 export type AttachFilesData = {
     body: AttachRapportFileDto;
@@ -5134,22 +5134,22 @@ export type ListMembreSessionsResponses = {
 
 export type ListMembreSessionsResponse = ListMembreSessionsResponses[keyof ListMembreSessionsResponses];
 
-export type WriteNominationFileMembreMemoData = {
-    body: WriteNominationFileMembreMemoDto;
+export type WritePropositionMembreMemoData = {
+    body: WritePropositionMembreMemoDto;
     path: {
         userId: string;
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/files/{nominationFileId}/memo';
+    url: '/api/membres/v1/{userId}/sessions/transparence/garde-des-sceaux/{sessionId}/propositions/{propositionId}/memo';
 };
 
-export type WriteNominationFileMembreMemoResponses = {
+export type WritePropositionMembreMemoResponses = {
     204: void;
 };
 
-export type WriteNominationFileMembreMemoResponse = WriteNominationFileMembreMemoResponses[keyof WriteNominationFileMembreMemoResponses];
+export type WritePropositionMembreMemoResponse = WritePropositionMembreMemoResponses[keyof WritePropositionMembreMemoResponses];
 
 export type ListSessionsOfTypeGardeDesSceauxData = {
     body?: never;
@@ -5261,7 +5261,7 @@ export type CreateSessionFromLodamResponses = {
 export type CreateSessionFromLodamResponse = CreateSessionFromLodamResponses[keyof CreateSessionFromLodamResponses];
 
 export type UpdateSessionObserversData = {
-    body: UpdateNominationSessionFilesObserversDto;
+    body: UpdateNominationSessionPropositionsObserversDto;
     path: {
         sessionId: string;
     };
@@ -5281,7 +5281,7 @@ export type AffectRapporteursData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/rapporteurs';
+    url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs';
 };
 
 export type AffectRapporteursResponses = {
@@ -5290,31 +5290,31 @@ export type AffectRapporteursResponses = {
 
 export type AffectRapporteursResponse = AffectRapporteursResponses[keyof AffectRapporteursResponses];
 
-export type UpdateNominationFilesPrioritiesData = {
-    body: UpdateNominationFilesPrioritiesDto;
+export type UpdatePropositionsPrioritiesData = {
+    body: UpdatePropositionsPrioritiesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/priorities';
+    url: '/api/sessions/v2/{sessionId}/propositions/priorities';
 };
 
-export type UpdateNominationFilesPrioritiesResponses = {
+export type UpdatePropositionsPrioritiesResponses = {
     204: void;
 };
 
-export type UpdateNominationFilesPrioritiesResponse = UpdateNominationFilesPrioritiesResponses[keyof UpdateNominationFilesPrioritiesResponses];
+export type UpdatePropositionsPrioritiesResponse = UpdatePropositionsPrioritiesResponses[keyof UpdatePropositionsPrioritiesResponses];
 
-export type ListNominationFilesAsExcelData = {
+export type ListPropositionsAsExcelData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files.xlsx';
+    url: '/api/sessions/v2/{sessionId}/propositions.xlsx';
 };
 
-export type ListNominationFilesAsExcelResponses = {
+export type ListPropositionsAsExcelResponses = {
     200: unknown;
 };
 
@@ -5407,24 +5407,24 @@ export type ListMissingEvaluationsAsExcelData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx';
+    url: '/api/sessions/v2/{sessionId}/propositions/missing-evaluations.xlsx';
 };
 
 export type ListMissingEvaluationsAsExcelResponses = {
     200: unknown;
 };
 
-export type ListNominationFilesData = {
+export type ListPropositionsData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: {
-        sortBy?: 'fileNumber' | 'name' | 'targetedPoste' | 'targetedGrade';
+        sortBy?: 'propositionNumber' | 'name' | 'targetedPoste' | 'targetedGrade';
         outcomes?: string;
         priorities?: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE' | 'null'>;
         rapporteurIds?: Array<string | null>;
-        nominationFileIds?: Array<string>;
+        propositionIds?: Array<string>;
         search?: string;
         missingEvaluation?: string | boolean;
         /**
@@ -5434,14 +5434,14 @@ export type ListNominationFilesData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/sessions/v2/{sessionId}/files';
+    url: '/api/sessions/v2/{sessionId}/propositions';
 };
 
-export type ListNominationFilesResponses = {
-    200: PaginatedNominationFiles;
+export type ListPropositionsResponses = {
+    200: PaginatedPropositions;
 };
 
-export type ListNominationFilesResponse = ListNominationFilesResponses[keyof ListNominationFilesResponses];
+export type ListPropositionsResponse = ListPropositionsResponses[keyof ListPropositionsResponses];
 
 export type DetailAffectationHistoryData = {
     body?: never;
@@ -5449,7 +5449,7 @@ export type DetailAffectationHistoryData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/rapporteurs/versions/history';
+    url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs/versions/history';
 };
 
 export type DetailAffectationHistoryResponses = {
@@ -5458,37 +5458,37 @@ export type DetailAffectationHistoryResponses = {
 
 export type DetailAffectationHistoryResponse = DetailAffectationHistoryResponses[keyof DetailAffectationHistoryResponses];
 
-export type CountUnaffectedNominationFilesData = {
+export type CountUnaffectedPropositionsData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: {
-        nominationFileIds?: string;
+        propositionIds?: string;
     };
-    url: '/api/sessions/v2/{sessionId}/files/rapporteurs/versions/last/unaffected-count';
+    url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs/versions/last/unaffected-count';
 };
 
-export type CountUnaffectedNominationFilesResponses = {
-    200: CountedUnaffectedFilesDto;
+export type CountUnaffectedPropositionsResponses = {
+    200: CountedUnaffectedPropositionsDto;
 };
 
-export type CountUnaffectedNominationFilesResponse = CountUnaffectedNominationFilesResponses[keyof CountUnaffectedNominationFilesResponses];
+export type CountUnaffectedPropositionsResponse = CountUnaffectedPropositionsResponses[keyof CountUnaffectedPropositionsResponses];
 
-export type CountNominationFilesByStatusData = {
+export type CountPropositionsByStatusData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/status-counts';
+    url: '/api/sessions/v2/{sessionId}/propositions/status-counts';
 };
 
-export type CountNominationFilesByStatusResponses = {
-    200: NominationFilesStatusCountDto;
+export type CountPropositionsByStatusResponses = {
+    200: PropositionsStatusCountDto;
 };
 
-export type CountNominationFilesByStatusResponse = CountNominationFilesByStatusResponses[keyof CountNominationFilesByStatusResponses];
+export type CountPropositionsByStatusResponse = CountPropositionsByStatusResponses[keyof CountPropositionsByStatusResponses];
 
 export type ListCurrentlyAffectedRapporteursData = {
     body?: never;
@@ -5496,7 +5496,7 @@ export type ListCurrentlyAffectedRapporteursData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/rapporteurs/versions/last/membres';
+    url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs/versions/last/membres';
 };
 
 export type ListCurrentlyAffectedRapporteursResponses = {
@@ -5511,7 +5511,7 @@ export type PublishNominationSessionAffectationsVersionData = {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/rapporteurs/versions';
+    url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs/versions';
 };
 
 export type PublishNominationSessionAffectationsVersionResponses = {
@@ -5535,62 +5535,62 @@ export type AutoAffectationResponses = {
 
 export type AutoAffectationResponse = AutoAffectationResponses[keyof AutoAffectationResponses];
 
-export type UpdateNominationFileCommentData = {
+export type UpdatePropositionCommentData = {
     body: UpdateCommentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/comment';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/comment';
 };
 
-export type UpdateNominationFileCommentResponses = {
+export type UpdatePropositionCommentResponses = {
     204: void;
 };
 
-export type UpdateNominationFileCommentResponse = UpdateNominationFileCommentResponses[keyof UpdateNominationFileCommentResponses];
+export type UpdatePropositionCommentResponse = UpdatePropositionCommentResponses[keyof UpdatePropositionCommentResponses];
 
-export type UpdateNominationFileMissingEvaluationData = {
+export type UpdatePropositionMissingEvaluationData = {
     body: UpdateMissingEvaluationDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/missing-evaluation';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/missing-evaluation';
 };
 
-export type UpdateNominationFileMissingEvaluationResponses = {
+export type UpdatePropositionMissingEvaluationResponses = {
     204: void;
 };
 
-export type UpdateNominationFileMissingEvaluationResponse = UpdateNominationFileMissingEvaluationResponses[keyof UpdateNominationFileMissingEvaluationResponses];
+export type UpdatePropositionMissingEvaluationResponse = UpdatePropositionMissingEvaluationResponses[keyof UpdatePropositionMissingEvaluationResponses];
 
-export type UpdateNominationFileMissingEvaluationCommentData = {
+export type UpdatePropositionMissingEvaluationCommentData = {
     body: UpdateMissingEvaluationCommentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/missing-evaluation/comment';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/missing-evaluation/comment';
 };
 
-export type UpdateNominationFileMissingEvaluationCommentResponses = {
+export type UpdatePropositionMissingEvaluationCommentResponses = {
     204: void;
 };
 
-export type UpdateNominationFileMissingEvaluationCommentResponse = UpdateNominationFileMissingEvaluationCommentResponses[keyof UpdateNominationFileMissingEvaluationCommentResponses];
+export type UpdatePropositionMissingEvaluationCommentResponse = UpdatePropositionMissingEvaluationCommentResponses[keyof UpdatePropositionMissingEvaluationCommentResponses];
 
 export type UpdateMembresDeportesData = {
     body: UpdateMembresDeportesDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/membres-deportes';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/membres-deportes';
 };
 
 export type UpdateMembresDeportesResponses = {
@@ -5599,115 +5599,115 @@ export type UpdateMembresDeportesResponses = {
 
 export type UpdateMembresDeportesResponse = UpdateMembresDeportesResponses[keyof UpdateMembresDeportesResponses];
 
-export type UpdateNominationFilesMembresDeportesData = {
-    body: UpdateNominationFilesMembresDeportesDto;
+export type UpdatePropositionsMembresDeportesData = {
+    body: UpdatePropositionsMembresDeportesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/membres-deportes';
+    url: '/api/sessions/v2/{sessionId}/propositions/membres-deportes';
 };
 
-export type UpdateNominationFilesMembresDeportesResponses = {
+export type UpdatePropositionsMembresDeportesResponses = {
     204: void;
 };
 
-export type UpdateNominationFilesMembresDeportesResponse = UpdateNominationFilesMembresDeportesResponses[keyof UpdateNominationFilesMembresDeportesResponses];
+export type UpdatePropositionsMembresDeportesResponse = UpdatePropositionsMembresDeportesResponses[keyof UpdatePropositionsMembresDeportesResponses];
 
-export type DetailNominationFileAuditionHistoryData = {
+export type DetailPropositionAuditionHistoryData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/audition/history';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/audition/history';
 };
 
-export type DetailNominationFileAuditionHistoryResponses = {
-    200: DetailedNominationFileAuditionHistoryDto;
+export type DetailPropositionAuditionHistoryResponses = {
+    200: DetailedPropositionAuditionHistoryDto;
 };
 
-export type DetailNominationFileAuditionHistoryResponse = DetailNominationFileAuditionHistoryResponses[keyof DetailNominationFileAuditionHistoryResponses];
+export type DetailPropositionAuditionHistoryResponse = DetailPropositionAuditionHistoryResponses[keyof DetailPropositionAuditionHistoryResponses];
 
-export type UpdateNominationFileAuditionRequestData = {
+export type UpdatePropositionAuditionRequestData = {
     body: UpdateAuditionRequestDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/audition/request';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/audition/request';
 };
 
-export type UpdateNominationFileAuditionRequestResponses = {
+export type UpdatePropositionAuditionRequestResponses = {
     204: void;
 };
 
-export type UpdateNominationFileAuditionRequestResponse = UpdateNominationFileAuditionRequestResponses[keyof UpdateNominationFileAuditionRequestResponses];
+export type UpdatePropositionAuditionRequestResponse = UpdatePropositionAuditionRequestResponses[keyof UpdatePropositionAuditionRequestResponses];
 
-export type UpdateNominationFileAuditionDateData = {
+export type UpdatePropositionAuditionDateData = {
     body: UpdateAuditionDateDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/audition/schedule';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/audition/schedule';
 };
 
-export type UpdateNominationFileAuditionDateResponses = {
+export type UpdatePropositionAuditionDateResponses = {
     204: void;
 };
 
-export type UpdateNominationFileAuditionDateResponse = UpdateNominationFileAuditionDateResponses[keyof UpdateNominationFileAuditionDateResponses];
+export type UpdatePropositionAuditionDateResponse = UpdatePropositionAuditionDateResponses[keyof UpdatePropositionAuditionDateResponses];
 
-export type DefineNominationFilesOutcomeData = {
-    body: DefineNominationFilesOutcomeDto;
+export type DefinePropositionsOutcomeData = {
+    body: DefinePropositionsOutcomeDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/outcome';
+    url: '/api/sessions/v2/{sessionId}/propositions/outcome';
 };
 
-export type DefineNominationFilesOutcomeResponses = {
+export type DefinePropositionsOutcomeResponses = {
     204: void;
 };
 
-export type DefineNominationFilesOutcomeResponse = DefineNominationFilesOutcomeResponses[keyof DefineNominationFilesOutcomeResponses];
+export type DefinePropositionsOutcomeResponse = DefinePropositionsOutcomeResponses[keyof DefinePropositionsOutcomeResponses];
 
-export type DefineNominationFileOutcomeData = {
-    body: DefineNominationFileOutcomeDto;
+export type DefinePropositionOutcomeData = {
+    body: DefinePropositionOutcomeDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/outcome';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/outcome';
 };
 
-export type DefineNominationFileOutcomeResponses = {
+export type DefinePropositionOutcomeResponses = {
     204: void;
 };
 
-export type DefineNominationFileOutcomeResponse = DefineNominationFileOutcomeResponses[keyof DefineNominationFileOutcomeResponses];
+export type DefinePropositionOutcomeResponse = DefinePropositionOutcomeResponses[keyof DefinePropositionOutcomeResponses];
 
-export type HideNominationFileAlertData = {
+export type HidePropositionAlertData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/file/{nominationFileId}/alert';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/alert';
 };
 
-export type HideNominationFileAlertResponses = {
+export type HidePropositionAlertResponses = {
     204: void;
 };
 
-export type HideNominationFileAlertResponse = HideNominationFileAlertResponses[keyof HideNominationFileAlertResponses];
+export type HidePropositionAlertResponse = HidePropositionAlertResponses[keyof HidePropositionAlertResponses];
 
 export type UploadSessionAttachmentsData = {
     body: UploadSessionAttachmentsDto;
@@ -5787,104 +5787,104 @@ export type ListNominationSessionAttachmentsResponses = {
 
 export type ListNominationSessionAttachmentsResponse = ListNominationSessionAttachmentsResponses[keyof ListNominationSessionAttachmentsResponses];
 
-export type ListNominationFileAttachmentsData = {
+export type ListPropositionAttachmentsData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments';
 };
 
-export type ListNominationFileAttachmentsResponses = {
-    200: ListedNominationFileAttachmentDto;
+export type ListPropositionAttachmentsResponses = {
+    200: ListedPropositionAttachmentDto;
 };
 
-export type ListNominationFileAttachmentsResponse = ListNominationFileAttachmentsResponses[keyof ListNominationFileAttachmentsResponses];
+export type ListPropositionAttachmentsResponse = ListPropositionAttachmentsResponses[keyof ListPropositionAttachmentsResponses];
 
-export type UploadNominationFileAttachmentsData = {
-    body: UploadNominationFileAttachmentsDto;
+export type UploadPropositionAttachmentsData = {
+    body: UploadPropositionAttachmentsDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments';
 };
 
-export type UploadNominationFileAttachmentsResponses = {
+export type UploadPropositionAttachmentsResponses = {
     204: void;
 };
 
-export type UploadNominationFileAttachmentsResponse = UploadNominationFileAttachmentsResponses[keyof UploadNominationFileAttachmentsResponses];
+export type UploadPropositionAttachmentsResponse = UploadPropositionAttachmentsResponses[keyof UploadPropositionAttachmentsResponses];
 
-export type RemoveNominationFileAttachmentData = {
+export type RemovePropositionAttachmentData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments/{fileId}';
 };
 
-export type RemoveNominationFileAttachmentResponses = {
+export type RemovePropositionAttachmentResponses = {
     204: void;
 };
 
-export type RemoveNominationFileAttachmentResponse = RemoveNominationFileAttachmentResponses[keyof RemoveNominationFileAttachmentResponses];
+export type RemovePropositionAttachmentResponse = RemovePropositionAttachmentResponses[keyof RemovePropositionAttachmentResponses];
 
-export type CreateNominationFileAttachmentUrlData = {
+export type CreatePropositionAttachmentUrlData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments/{fileId}';
 };
 
-export type CreateNominationFileAttachmentUrlResponses = {
-    200: DetailedNominationFileAttachmentDto;
+export type CreatePropositionAttachmentUrlResponses = {
+    200: DetailedPropositionAttachmentDto;
 };
 
-export type CreateNominationFileAttachmentUrlResponse = CreateNominationFileAttachmentUrlResponses[keyof CreateNominationFileAttachmentUrlResponses];
+export type CreatePropositionAttachmentUrlResponse = CreatePropositionAttachmentUrlResponses[keyof CreatePropositionAttachmentUrlResponses];
 
-export type RenameNominationFileAttachmentData = {
+export type RenamePropositionAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments/{fileId}';
 };
 
-export type RenameNominationFileAttachmentResponses = {
+export type RenamePropositionAttachmentResponses = {
     204: void;
 };
 
-export type RenameNominationFileAttachmentResponse = RenameNominationFileAttachmentResponses[keyof RenameNominationFileAttachmentResponses];
+export type RenamePropositionAttachmentResponse = RenamePropositionAttachmentResponses[keyof RenamePropositionAttachmentResponses];
 
-export type DetailNominationFileData = {
+export type DetailPropositionData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}';
 };
 
-export type DetailNominationFileResponses = {
-    200: DetailedNominationFileDto;
+export type DetailPropositionResponses = {
+    200: DetailedPropositionDto;
 };
 
-export type DetailNominationFileResponse = DetailNominationFileResponses[keyof DetailNominationFileResponses];
+export type DetailPropositionResponse = DetailPropositionResponses[keyof DetailPropositionResponses];
 
 export type DeleteNominationSessionData = {
     body?: never;
@@ -5935,10 +5935,10 @@ export type GetLolfiMagistratUrlData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/lolfi-url';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/lolfi-url';
 };
 
 export type GetLolfiMagistratUrlResponses = {
@@ -5951,10 +5951,10 @@ export type DetailSyntheseData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese';
 };
 
 export type DetailSyntheseResponses = {
@@ -5967,10 +5967,10 @@ export type CreateSyntheseData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese';
 };
 
 export type CreateSyntheseResponses = {
@@ -5983,12 +5983,12 @@ export type DetachSyntheseFilesData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: {
         fileIds?: Array<string>;
     };
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments';
 };
 
 export type DetachSyntheseFilesResponses = {
@@ -6001,10 +6001,10 @@ export type AttachSyntheseFilesData = {
     body: AttachSyntheseFilesDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments';
 };
 
 export type AttachSyntheseFilesResponses = {
@@ -6017,11 +6017,11 @@ export type RenameSyntheseAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments/{fileId}';
 };
 
 export type RenameSyntheseAttachmentResponses = {
@@ -6034,10 +6034,10 @@ export type IncludeFilesInContentData = {
     body: IncludeFilesInSyntheseContentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/screenshots';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/screenshots';
 };
 
 export type IncludeFilesInContentResponses = {
@@ -6050,10 +6050,10 @@ export type WriteSyntheseData = {
     body: WriteSyntheseContentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/content';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/content';
 };
 
 export type WriteSyntheseResponses = {
@@ -6066,10 +6066,10 @@ export type ListSyntheseReadersData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/readers';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/readers';
 };
 
 export type ListSyntheseReadersResponses = {
@@ -6082,10 +6082,10 @@ export type UpdateSyntheseReadersListData = {
     body: UpdateSyntheseReadersListDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/readers';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/readers';
 };
 
 export type UpdateSyntheseReadersListResponses = {
@@ -6098,11 +6098,11 @@ export type GenerateAttachmentPublicUrlData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments/{fileId}/url';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments/{fileId}/url';
 };
 
 export type GenerateAttachmentPublicUrlResponses = {
@@ -6345,20 +6345,20 @@ export type IsSessionReadyForDocGenerationResponses = {
 
 export type IsSessionReadyForDocGenerationResponse = IsSessionReadyForDocGenerationResponses[keyof IsSessionReadyForDocGenerationResponses];
 
-export type FindOrdreDuJourNominationFilesData = {
+export type FindOrdreDuJourPropositionsData = {
     body?: never;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/sessions/{sessionId}/files';
+    url: '/api/docs/v1/sessions/{sessionId}/propositions';
 };
 
-export type FindOrdreDuJourNominationFilesResponses = {
-    200: FoundOrdreDuJourNominationFiles;
+export type FindOrdreDuJourPropositionsResponses = {
+    200: FoundOrdreDuJourPropositions;
 };
 
-export type FindOrdreDuJourNominationFilesResponse = FindOrdreDuJourNominationFilesResponses[keyof FindOrdreDuJourNominationFilesResponses];
+export type FindOrdreDuJourPropositionsResponse = FindOrdreDuJourPropositionsResponses[keyof FindOrdreDuJourPropositionsResponses];
 
 export type CreateOrdreDuJourData = {
     body: CreateOrUpdateOrdreDuJourDto;
@@ -6390,35 +6390,35 @@ export type UpdateOrdreDuJourMetadataResponses = {
 
 export type UpdateOrdreDuJourMetadataResponse = UpdateOrdreDuJourMetadataResponses[keyof UpdateOrdreDuJourMetadataResponses];
 
-export type DetailsOrdreDuJourFilesData = {
+export type DetailsOrdreDuJourPropositionsData = {
     body?: never;
     path: {
         ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/files';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/propositions';
 };
 
-export type DetailsOrdreDuJourFilesResponses = {
-    200: DetailedOrdreDuJourFilesDto;
+export type DetailsOrdreDuJourPropositionsResponses = {
+    200: DetailedOrdreDuJourPropositionsDto;
 };
 
-export type DetailsOrdreDuJourFilesResponse = DetailsOrdreDuJourFilesResponses[keyof DetailsOrdreDuJourFilesResponses];
+export type DetailsOrdreDuJourPropositionsResponse = DetailsOrdreDuJourPropositionsResponses[keyof DetailsOrdreDuJourPropositionsResponses];
 
-export type UpdateOrdreDuJourFilesData = {
-    body: UpdateOrdreDuJourFilesDto;
+export type UpdateOrdreDuJourPropositionsData = {
+    body: UpdateOrdreDuJourPropositionsDto;
     path: {
         ordreDuJourId: string;
     };
     query?: never;
-    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/files';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/propositions';
 };
 
-export type UpdateOrdreDuJourFilesResponses = {
+export type UpdateOrdreDuJourPropositionsResponses = {
     204: void;
 };
 
-export type UpdateOrdreDuJourFilesResponse = UpdateOrdreDuJourFilesResponses[keyof UpdateOrdreDuJourFilesResponses];
+export type UpdateOrdreDuJourPropositionsResponse = UpdateOrdreDuJourPropositionsResponses[keyof UpdateOrdreDuJourPropositionsResponses];
 
 export type DetailsSessionOrdreDuJourData = {
     body?: never;
@@ -6509,37 +6509,37 @@ export type DetailsOrdreDuJourDocumentBlocksResponses = {
 
 export type DetailsOrdreDuJourDocumentBlocksResponse = DetailsOrdreDuJourDocumentBlocksResponses[keyof DetailsOrdreDuJourDocumentBlocksResponses];
 
-export type ResetOrdreDuJourFileBlockData = {
+export type ResetOrdreDuJourPropositionBlockData = {
     body?: never;
     path: {
         ordreDuJourId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/propositions/{propositionId}';
 };
 
-export type ResetOrdreDuJourFileBlockResponses = {
+export type ResetOrdreDuJourPropositionBlockResponses = {
     204: void;
 };
 
-export type ResetOrdreDuJourFileBlockResponse = ResetOrdreDuJourFileBlockResponses[keyof ResetOrdreDuJourFileBlockResponses];
+export type ResetOrdreDuJourPropositionBlockResponse = ResetOrdreDuJourPropositionBlockResponses[keyof ResetOrdreDuJourPropositionBlockResponses];
 
-export type EditOrdreDuJourFileBlockData = {
-    body: EditOrdreDuJourFileBlockDto;
+export type EditOrdreDuJourPropositionBlockData = {
+    body: EditOrdreDuJourPropositionBlockDto;
     path: {
         ordreDuJourId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}/blocks/propositions/{propositionId}';
 };
 
-export type EditOrdreDuJourFileBlockResponses = {
+export type EditOrdreDuJourPropositionBlockResponses = {
     204: void;
 };
 
-export type EditOrdreDuJourFileBlockResponse = EditOrdreDuJourFileBlockResponses[keyof EditOrdreDuJourFileBlockResponses];
+export type EditOrdreDuJourPropositionBlockResponse = EditOrdreDuJourPropositionBlockResponses[keyof EditOrdreDuJourPropositionBlockResponses];
 
 export type ValidateOrdreDuJourData = {
     body?: never;
@@ -6861,69 +6861,69 @@ export type EditProcesVerbalSectionIntroResponses = {
 
 export type EditProcesVerbalSectionIntroResponse = EditProcesVerbalSectionIntroResponses[keyof EditProcesVerbalSectionIntroResponses];
 
-export type ResetProcesVerbalFileData = {
+export type ResetProcesVerbalPropositionData = {
     body?: never;
     path: {
         procesVerbalId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/propositions/{propositionId}';
 };
 
-export type ResetProcesVerbalFileResponses = {
+export type ResetProcesVerbalPropositionResponses = {
     204: void;
 };
 
-export type ResetProcesVerbalFileResponse = ResetProcesVerbalFileResponses[keyof ResetProcesVerbalFileResponses];
+export type ResetProcesVerbalPropositionResponse = ResetProcesVerbalPropositionResponses[keyof ResetProcesVerbalPropositionResponses];
 
-export type DeleteProcesVerbalFileNoteData = {
+export type DeleteProcesVerbalPropositionNoteData = {
     body?: never;
     path: {
         procesVerbalId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/propositions/{propositionId}/note';
 };
 
-export type DeleteProcesVerbalFileNoteResponses = {
+export type DeleteProcesVerbalPropositionNoteResponses = {
     204: void;
 };
 
-export type DeleteProcesVerbalFileNoteResponse = DeleteProcesVerbalFileNoteResponses[keyof DeleteProcesVerbalFileNoteResponses];
+export type DeleteProcesVerbalPropositionNoteResponse = DeleteProcesVerbalPropositionNoteResponses[keyof DeleteProcesVerbalPropositionNoteResponses];
 
-export type EditProcesVerbalFileNoteData = {
-    body: EditProcesVerbalFileNoteDto;
+export type EditProcesVerbalPropositionNoteData = {
+    body: EditProcesVerbalPropositionNoteDto;
     path: {
         procesVerbalId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/propositions/{propositionId}/note';
 };
 
-export type EditProcesVerbalFileNoteResponses = {
-    200: EditedProcesVerbalFileNoteDto;
+export type EditProcesVerbalPropositionNoteResponses = {
+    200: EditedProcesVerbalPropositionNoteDto;
 };
 
-export type EditProcesVerbalFileNoteResponse = EditProcesVerbalFileNoteResponses[keyof EditProcesVerbalFileNoteResponses];
+export type EditProcesVerbalPropositionNoteResponse = EditProcesVerbalPropositionNoteResponses[keyof EditProcesVerbalPropositionNoteResponses];
 
-export type ResetProcesVerbalFileNoteData = {
+export type ResetProcesVerbalPropositionNoteData = {
     body?: never;
     path: {
         procesVerbalId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/files/{nominationFileId}/note/edition';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/propositions/{propositionId}/note/edition';
 };
 
-export type ResetProcesVerbalFileNoteResponses = {
+export type ResetProcesVerbalPropositionNoteResponses = {
     204: void;
 };
 
-export type ResetProcesVerbalFileNoteResponse = ResetProcesVerbalFileNoteResponses[keyof ResetProcesVerbalFileNoteResponses];
+export type ResetProcesVerbalPropositionNoteResponse = ResetProcesVerbalPropositionNoteResponses[keyof ResetProcesVerbalPropositionNoteResponses];
 
 export type ListNoticeDeRestitutionOrdresDuJourData = {
     body?: never;
@@ -7443,22 +7443,6 @@ export type ListFollowedUpObservationSessionYearsResponses = {
 
 export type ListFollowedUpObservationSessionYearsResponse = ListFollowedUpObservationSessionYearsResponses[keyof ListFollowedUpObservationSessionYearsResponses];
 
-export type FindPriorFollowUpsData = {
-    body?: never;
-    path: {
-        sessionId: string;
-        nominationFileId: string;
-    };
-    query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/prior-follow-ups';
-};
-
-export type FindPriorFollowUpsResponses = {
-    200: FoundPriorFollowUpsDto;
-};
-
-export type FindPriorFollowUpsResponse = FindPriorFollowUpsResponses[keyof FindPriorFollowUpsResponses];
-
 export type UpdateObservationBlockTrackingData = {
     body: UpdateObservationBlockTrackingDto;
     path: {
@@ -7479,10 +7463,10 @@ export type ListObservationsData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations';
 };
 
 export type ListObservationsResponses = {
@@ -7495,10 +7479,10 @@ export type CreateObservationData = {
     body: CreateObservationDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations';
 };
 
 export type CreateObservationResponses = {
@@ -7511,11 +7495,11 @@ export type DeleteObservationData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}';
 };
 
 export type DeleteObservationResponses = {
@@ -7528,11 +7512,11 @@ export type GetObservationDetailsData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}';
 };
 
 export type GetObservationDetailsResponses = {
@@ -7545,11 +7529,11 @@ export type UpdateObservationData = {
     body: UpdateObservationDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}';
 };
 
 export type UpdateObservationResponses = {
@@ -7562,12 +7546,12 @@ export type GetObservationFileUrlData = {
     body?: never;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/files/{fileId}/url';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/files/{fileId}/url';
 };
 
 export type GetObservationFileUrlResponses = {
@@ -7580,12 +7564,12 @@ export type RenameObservationFileData = {
     body: RenameAttachmentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/files/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/files/{fileId}';
 };
 
 export type RenameObservationFileResponses = {
@@ -7598,11 +7582,11 @@ export type AttachMembreCommentScreenshotsData = {
     body: AttachMembreCommentScreenshotsDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments/screenshots';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/membre-comments/screenshots';
 };
 
 export type AttachMembreCommentScreenshotsResponses = {
@@ -7615,11 +7599,11 @@ export type WriteMembreCommentData = {
     body: WriteMembreCommentDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/membre-comments';
 };
 
 export type WriteMembreCommentResponses = {
@@ -7632,11 +7616,11 @@ export type ScheduleObservantAuditionData = {
     body: ScheduleObservantAuditionDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/audition/schedule';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/audition/schedule';
 };
 
 export type ScheduleObservantAuditionResponses = {
@@ -7649,11 +7633,11 @@ export type FollowUpOnObservationData = {
     body: FollowUpOnObservationDto;
     path: {
         sessionId: string;
-        nominationFileId: string;
+        propositionId: string;
         observationId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/follow-up';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/follow-up';
 };
 
 export type FollowUpOnObservationResponses = {
@@ -7661,6 +7645,22 @@ export type FollowUpOnObservationResponses = {
 };
 
 export type FollowUpOnObservationResponse = FollowUpOnObservationResponses[keyof FollowUpOnObservationResponses];
+
+export type FindPriorFollowUpsData = {
+    body?: never;
+    path: {
+        sessionId: string;
+        propositionId: string;
+    };
+    query?: never;
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/prior-follow-ups';
+};
+
+export type FindPriorFollowUpsResponses = {
+    200: FoundPriorFollowUpsDto;
+};
+
+export type FindPriorFollowUpsResponse = FindPriorFollowUpsResponses[keyof FindPriorFollowUpsResponses];
 
 export type ListSessionObservationsData = {
     body?: never;
@@ -7735,7 +7735,7 @@ export type ListObservationsAttachmentsResponses = {
 
 export type ListObservationsAttachmentsResponse = ListObservationsAttachmentsResponses[keyof ListObservationsAttachmentsResponses];
 
-export type ListObservedNominationFilesData = {
+export type ListObservedPropositionsData = {
     body?: never;
     path: {
         sessionId: string;
@@ -7743,14 +7743,14 @@ export type ListObservedNominationFilesData = {
     query: {
         magistratId: string;
     };
-    url: '/api/sessions/v2/{sessionId}/observations/observed-nomination-files';
+    url: '/api/sessions/v2/{sessionId}/observations/observed-propositions';
 };
 
-export type ListObservedNominationFilesResponses = {
-    200: ListedObservedNominationFilesDto;
+export type ListObservedPropositionsResponses = {
+    200: ListedObservedPropositionsDto;
 };
 
-export type ListObservedNominationFilesResponse = ListObservedNominationFilesResponses[keyof ListObservedNominationFilesResponses];
+export type ListObservedPropositionsResponse = ListObservedPropositionsResponses[keyof ListObservedPropositionsResponses];
 
 export type FollowUpOnObservationsData = {
     body: FollowUpOnObservationsDto;
@@ -8719,7 +8719,7 @@ export type SendAttachmentResponses = {
 
 export type SendAttachmentResponse = SendAttachmentResponses[keyof SendAttachmentResponses];
 
-export type ListMagistratNominationFilesData = {
+export type ListMagistratPropositionsData = {
     body?: never;
     path: {
         magistratId: string;
@@ -8728,14 +8728,14 @@ export type ListMagistratNominationFilesData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/magistrats/v1/{magistratId}/nomination-files';
+    url: '/api/magistrats/v1/{magistratId}/propositions';
 };
 
-export type ListMagistratNominationFilesResponses = {
-    200: ListedMagistratNominationFilesDto;
+export type ListMagistratPropositionsResponses = {
+    200: ListedMagistratPropositionsDto;
 };
 
-export type ListMagistratNominationFilesResponse = ListMagistratNominationFilesResponses[keyof ListMagistratNominationFilesResponses];
+export type ListMagistratPropositionsResponse = ListMagistratPropositionsResponses[keyof ListMagistratPropositionsResponses];
 
 export type ListMagistratObservationsData = {
     body?: never;
@@ -9181,7 +9181,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'NOMINATION_FILE_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'NOMINATION_FILE_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_FILES_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

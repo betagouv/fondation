@@ -9,22 +9,22 @@ import { sessionKeys, useArchiveNominationSessionMutation } from './nomination-s
 describe('useArchiveNominationSessionMutation', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the session archived once settled, then reloads its files, whose capabilities depend on it', async () => {
+  it('shows the session archived once settled, then reloads its propositions, whose capabilities depend on it', async () => {
     vi.spyOn($api.sessions, 'archiveSession').mockResolvedValue({} as never);
     const detailSession = vi
       .fn()
       .mockResolvedValueOnce({ isArchived: false })
       .mockResolvedValue({ isArchived: true });
-    const listFiles = vi.fn().mockResolvedValue(null);
+    const listPropositions = vi.fn().mockResolvedValue(null);
     const client = new QueryClient({
       defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
     });
     const { result } = renderHook(
       () => ({
         archive: useArchiveNominationSessionMutation({ sessionId: 'session' }),
-        files: useQuery({
-          queryFn: listFiles,
-          queryKey: sessionKeys.listSessionNominationFiles({ sessionId: 'session' }),
+        propositions: useQuery({
+          queryFn: listPropositions,
+          queryKey: sessionKeys.listSessionPropositions({ sessionId: 'session' }),
         }),
         session: useQuery({
           queryFn: detailSession,
@@ -34,7 +34,7 @@ describe('useArchiveNominationSessionMutation', () => {
       { wrapper: (props) => <QueryClientProvider client={client}>{props.children}</QueryClientProvider> },
     );
     await waitFor(() =>
-      expect(result.current.files.isSuccess && result.current.session.isSuccess).toBe(true),
+      expect(result.current.propositions.isSuccess && result.current.session.isSuccess).toBe(true),
     );
 
     await act(() => result.current.archive.mutateAsync());
@@ -42,6 +42,6 @@ describe('useArchiveNominationSessionMutation', () => {
     expect(client.getQueryData(sessionKeys.detailSession({ sessionId: 'session' }))).toEqual({
       isArchived: true,
     });
-    await waitFor(() => expect(listFiles).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(listPropositions).toHaveBeenCalledTimes(2));
   });
 });

@@ -1,5 +1,5 @@
 import type { DateOnly } from '../../../utils/date-only';
-import type { NominationFileOutcomeEnum } from '../../shared/nomination-file-outcome.enum';
+import type { PropositionOutcomeEnum } from '../../shared/proposition-outcome.enum';
 
 import { laterPropositions } from './observation-block';
 import { ObservationFollowUp, type ObservationFollowUpEnum } from './observation-follow-up';
@@ -9,7 +9,7 @@ type Session = { date: DateOnly; id: string };
 export type PriorFollowUp = { comments: string[]; value: ObservationFollowUpEnum };
 
 // the suite antérieure of a proposed magistrat: the follow-ups given to their blocs d'observations made in a session
-// published before the session of the dossier, since their last nomination
+// published before the session of the proposition, since their last nomination
 export function priorFollowUps(props: {
   observations: readonly {
     dateReception: Date;
@@ -17,7 +17,7 @@ export function priorFollowUps(props: {
     followUpComment: string | null;
     session: Session;
   }[];
-  propositions: readonly { outcome: NominationFileOutcomeEnum | null; session: Session }[];
+  propositions: readonly { outcome: PropositionOutcomeEnum | null; session: Session }[];
   session: Session;
 }): PriorFollowUp[] {
   // only an avis favorable or conforme nominates the magistrat: a retrait, an avis défavorable or a proposition

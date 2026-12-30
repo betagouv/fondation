@@ -128,8 +128,8 @@ ligne s'écrit avec, en `request.id`, le `request_id` de la ligne du routeur.
   dans l'erreur de la requête pour Scalingo et OpenID.
 - **Des identifiants seulement** : utilisateur, rôle, usurpateur, statut, route, durée, `error.type`,
   `error.cause.type` (la règle du domaine qu'enveloppe une erreur, `RapporteurDeporte` dans un 400),
-  et les identifiants de la route (`:sessionId` devient `fondation.session.id`, `:nominationFileId`
-  `fondation.nomination_file.id`), lus dans `req.params` à l'émission sans rien ajouter dans chaque
+  et les identifiants de la route (`:sessionId` devient `fondation.session.id`, `:propositionId`
+  `fondation.proposition.id`), lus dans `req.params` à l'émission sans rien ajouter dans chaque
   module. Seule l'API publique ajoute ce que la route ne dit pas, par `WideEvent.set` : le client
   (`api_client.id`, depuis `ApiClientsService`, `/auth` compris, qui n'a pas de garde) et, pour les
   routes magistrat, l'identifiant trouvé et la réponse (`fondation.magistrat.status`), jamais l'adresse

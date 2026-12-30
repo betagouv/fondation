@@ -26,21 +26,21 @@ describe('LolfiLink', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
-  it('should go through the nomination file redirect with the magistrat name', () => {
-    renderLink({ name: 'DUPONT Marie', nominationFileId: 'dossier-1', sessionId: 'session-1' });
+  it('should go through the proposition redirect with the magistrat name', () => {
+    renderLink({ name: 'DUPONT Marie', propositionId: 'proposition-1', sessionId: 'session-1' });
 
     expect(screen.getByRole('link', { name: 'Vers LOLFI' })).toHaveAttribute(
       'href',
-      '/session/session-1/dossier/dossier-1/lolfi-magistrat?name=DUPONT+Marie',
+      '/session/session-1/dossier/proposition-1/lolfi-magistrat?name=DUPONT+Marie',
     );
   });
 
   it('should omit the magistrat name when missing', () => {
-    renderLink({ nominationFileId: 'dossier-1', sessionId: 'session-1' });
+    renderLink({ propositionId: 'proposition-1', sessionId: 'session-1' });
 
     expect(screen.getByRole('link', { name: 'Vers LOLFI' })).toHaveAttribute(
       'href',
-      '/session/session-1/dossier/dossier-1/lolfi-magistrat',
+      '/session/session-1/dossier/proposition-1/lolfi-magistrat',
     );
   });
 

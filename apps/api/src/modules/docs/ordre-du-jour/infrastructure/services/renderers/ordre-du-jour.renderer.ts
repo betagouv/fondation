@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { OrdreDuJourBlockFile } from '../../../domain/ordre-du-jour-doc-block';
+import { OrdreDuJourBlockProposition } from '../../../domain/ordre-du-jour-doc-block';
 import { OrdreDuJourRenderContextFinder } from '../../finders/ordre-du-jour-render-context.finder';
 
 import { ordreDuJourBlocks, ordreDuJourTemplate, type OrdreDuJourRenderContext } from './ordre-du-jour.html';
@@ -17,7 +17,7 @@ export class OrdreDuJourRenderer {
     return ordreDuJourTemplate.render(ctx);
   }
 
-  async blocks(query: { ordreDuJourId: string }): Promise<OrdreDuJourBlockFile[]> {
+  async blocks(query: { ordreDuJourId: string }): Promise<OrdreDuJourBlockProposition[]> {
     const ctx = await this.contextFinder.find(query);
 
     return Array.from(ordreDuJourBlocks(ctx));

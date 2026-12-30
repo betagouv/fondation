@@ -38,9 +38,9 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     });
 
     expect(session).toEqual({
-      files: [{ id: expect.any(String), magistratId: expect.any(String) }],
       id: expect.any(String),
       name: expect.stringMatching(/^Transparence annuelle \(\d+\)$/),
+      propositions: [{ id: expect.any(String), magistratId: expect.any(String) }],
     });
   });
 
@@ -69,10 +69,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       ],
     });
 
-    const sessionFiles = await agent.sessions.listNominationFiles({
+    const sessionPropositions = await agent.sessions.listPropositions({
       path: { sessionId: session.id },
     });
-    expect(sessionFiles.data!.items[0]!.priorities).toEqual(['PROFILE']);
+    expect(sessionPropositions.data!.items[0]!.priorities).toEqual(['PROFILE']);
   });
 
   test('should update an existing session', async ({ sessions, agent, expect }) => {
@@ -124,13 +124,13 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     // Re-ingesting the same session alongside a new one must update it, not duplicate it
     const [, next] = await sessions.createMany([initialSession, nextSession]);
 
-    const initialFiles = await agent.sessions.listNominationFiles({
+    const initialPropositions = await agent.sessions.listPropositions({
       path: { sessionId: initial.id },
     });
-    expect(initialFiles.data!.totalCount).toBe(1);
+    expect(initialPropositions.data!.totalCount).toBe(1);
 
-    const nextFiles = await agent.sessions.listNominationFiles({ path: { sessionId: next!.id } });
-    expect(nextFiles.data!.totalCount).toBe(1);
+    const nextPropositions = await agent.sessions.listPropositions({ path: { sessionId: next!.id } });
+    expect(nextPropositions.data!.totalCount).toBe(1);
   });
 
   test('should keep ingesting a formation once the other one was deleted', async ({ agent, expect, lolfi }) => {
@@ -211,8 +211,8 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     });
 
     await waitFor(async () => {
-      const parquetFiles = await agent.sessions.listNominationFiles({ path: { sessionId: parquet.id } });
-      assert.equal(parquetFiles.data!.totalCount, 2, 'the parquet session was not ingested again');
+      const parquetPropositions = await agent.sessions.listPropositions({ path: { sessionId: parquet.id } });
+      assert.equal(parquetPropositions.data!.totalCount, 2, 'the parquet session was not ingested again');
     });
 
     expect(await findSession('SIEGE')).toBeUndefined();
@@ -325,10 +325,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const sessionId = await findSessionId(admin, `${unchangedSession.name} (${unchangedSession.id})`);
 
     const totalCount = await waitFor(async () => {
-      const files = await admin.sessions.listNominationFiles({ path: { sessionId } });
-      assert.equal(files.data!.totalCount, 2);
+      const propositions = await admin.sessions.listPropositions({ path: { sessionId } });
+      assert.equal(propositions.data!.totalCount, 2);
 
-      return files.data!.totalCount;
+      return propositions.data!.totalCount;
     });
 
     expect(totalCount).toBe(2);

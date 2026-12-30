@@ -17,7 +17,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { TransparencesCurrentPage, useTransparencesBreadCrumb } from '@/utils/transparences-breadcrumb.utils';
 import {
   useDetailedNominationSessionQuery,
-  useSessionNominationFileQuery,
+  useSessionPropositionQuery,
 } from '@queries/nomination-sessions.queries';
 import {
   useAttachRapportFilesMutation,
@@ -41,21 +41,21 @@ export function RapportOverview({ id }: { id: string }) {
   const isSg = useIsSg();
 
   const { data: retrievedRapport, error, isPending } = useRapportQuery(id);
-  const nominationFileQuery = useSessionNominationFileQuery({
+  const propositionQuery = useSessionPropositionQuery({
     enabled: !!retrievedRapport,
-    nominationFileId: retrievedRapport?.nominationFileId,
+    propositionId: retrievedRapport?.propositionId,
     sessionId: retrievedRapport?.sessionId,
   });
   const sessionQuery = useDetailedNominationSessionQuery({ sessionId: retrievedRapport?.sessionId });
   const { mutate: attachRapportFiles } = useAttachRapportFilesMutation();
   const { mutate: detachRapportAttachment } = useDetachRapportAttachmentMutation();
   const { commentSaveStatus, retryComment, unsavedComment, updateComment, updateStatus } = useRapportUpdate({
-    magistratName: nominationFileQuery.data?.content.nomMagistrat,
+    magistratName: propositionQuery.data?.content.nomMagistrat,
     rapportId: id,
   });
   const notifyFailure = useAttachmentFailureToast(ATTACHMENT_FAILURES);
 
-  if (isPending || (retrievedRapport && (nominationFileQuery.isPending || sessionQuery.isPending))) {
+  if (isPending || (retrievedRapport && (propositionQuery.isPending || sessionQuery.isPending))) {
     return (
       <div className="fr-container fr-py-6v">
         <p>
@@ -70,16 +70,16 @@ export function RapportOverview({ id }: { id: string }) {
     return <Navigate replace to={ROUTE_PATHS.TRANSPARENCES.DASHBOARD} />;
   }
 
-  const nominationFile = nominationFileQuery.data;
+  const proposition = propositionQuery.data;
   const session = sessionQuery.data;
   // a rapport that fails to load again stays on screen, with the text being written: only one with nothing to show leaves
-  if (!retrievedRapport || !nominationFile || !session) {
-    throw error ?? nominationFileQuery.error ?? sessionQuery.error;
+  if (!retrievedRapport || !proposition || !session) {
+    throw error ?? propositionQuery.error ?? sessionQuery.error;
   }
 
   const breadcrumb = breadCrumbOf({
     name: TransparencesCurrentPage.gdsRapport,
-    nominationFileName: nominationFile.content.nomMagistrat,
+    propositionName: proposition.content.nomMagistrat,
     session,
   });
   const isReadOnly = !!retrievedRapport.lockedReason;
@@ -94,7 +94,7 @@ export function RapportOverview({ id }: { id: string }) {
   const onAttachedFileDeleted = (fileId: string) => detachRapportAttachment({ fileId, rapportId: id });
 
   return (
-    <ArchiveBannerPortal isArchived={nominationFile.isArchived}>
+    <ArchiveBannerPortal isArchived={proposition.isArchived}>
       <DetailsPageLayout
         alerts={
           <>
@@ -108,11 +108,11 @@ export function RapportOverview({ id }: { id: string }) {
                 tone="neutral"
               />
             )}
-            {!isSg && isAuditionMissing(nominationFile) && <AuditionAnnouncedBanner fullWidth />}
+            {!isSg && isAuditionMissing(proposition) && <AuditionAnnouncedBanner fullWidth />}
             <AuditionScheduledBanner
-              date={nominationFile.auditionDate}
+              date={proposition.auditionDate}
               fullWidth
-              time={nominationFile.auditionTime}
+              time={proposition.auditionTime}
             />
           </>
         }
@@ -127,12 +127,12 @@ export function RapportOverview({ id }: { id: string }) {
                 id="rapport-breadcrumb"
               />
             }
-            detectedMagistratId={nominationFile.content.detectedMagistratId}
+            detectedMagistratId={proposition.content.detectedMagistratId}
             isReadOnly={isReadOnly}
-            name={nominationFile.content.nomMagistrat}
-            nominationFileId={retrievedRapport.nominationFileId}
+            name={proposition.content.nomMagistrat}
             onUpdateState={updateStatus}
-            priorities={nominationFile.priorities}
+            priorities={proposition.priorities}
+            propositionId={retrievedRapport.propositionId}
             sessionId={retrievedRapport.sessionId}
             state={retrievedRapport.state}
           />
@@ -141,21 +141,21 @@ export function RapportOverview({ id }: { id: string }) {
           <>
             <RapportMagistratCard
               rapport={{
-                biography: nominationFile.content.historique,
-                birthDate: nominationFile.content.dateDeNaissance,
-                currentPoste: nominationFile.content.posteActuel,
-                grade: nominationFile.content.grade,
-                missingEvaluation: nominationFile.missingEvaluation,
-                posteStartDate: nominationFile.content.datePriseDeFonctionPosteActuel,
-                rank: nominationFile.content.rang,
-                targetedGrade: nominationFile.content.gradeCible,
-                targetedPoste: nominationFile.content.posteCible,
+                biography: proposition.content.historique,
+                birthDate: proposition.content.dateDeNaissance,
+                currentPoste: proposition.content.posteActuel,
+                grade: proposition.content.grade,
+                missingEvaluation: proposition.missingEvaluation,
+                posteStartDate: proposition.content.datePriseDeFonctionPosteActuel,
+                rank: proposition.content.rang,
+                targetedGrade: proposition.content.gradeCible,
+                targetedPoste: proposition.content.posteCible,
               }}
             />
             <ObservationsCard
-              magistratName={nominationFile.content.nomMagistrat}
-              nominationFileId={retrievedRapport.nominationFileId}
-              observers={nominationFile.content.observants}
+              magistratName={proposition.content.nomMagistrat}
+              observers={proposition.content.observants}
+              propositionId={retrievedRapport.propositionId}
               sessionId={retrievedRapport.sessionId}
             />
           </>

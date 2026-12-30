@@ -32,13 +32,13 @@ const RAPPORT: DetailedRapportDto = {
   comment: '<p>Avis</p>',
   id: 'rapport-1',
   lockedReason: null,
-  nominationFileId: 'file-1',
+  propositionId: 'proposition-1',
   screenshots: [],
   sessionId: 'session-1',
   state: 'IN_PROGRESS',
 };
 
-const NOMINATION_FILE = {
+const PROPOSITION = {
   auditionDate: null,
   auditionRequired: false,
   auditionRequirement: null,
@@ -66,7 +66,7 @@ const NOT_SAVED = "Le rapport sur DURAND Camille n'a pas pu être enregistré";
 
 function mountRapport(failingQuery?: () => MockInstance) {
   vi.spyOn($api.rapports, 'detailRapport').mockResolvedValue({ data: RAPPORT } as never);
-  vi.spyOn($api.sessions, 'detailNominationFile').mockResolvedValue({ data: NOMINATION_FILE } as never);
+  vi.spyOn($api.sessions, 'detailProposition').mockResolvedValue({ data: PROPOSITION } as never);
   vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({
     data: { id: 'session-1', name: 'Transparence' },
   } as never);
@@ -396,7 +396,7 @@ describe('RapportOverview', () => {
 
   it.each([
     ['rapport', () => vi.spyOn($api.rapports, 'detailRapport')],
-    ['nomination file', () => vi.spyOn($api.sessions, 'detailNominationFile')],
+    ['proposition', () => vi.spyOn($api.sessions, 'detailProposition')],
     ['session', () => vi.spyOn($api.sessions, 'detailsNominationSession')],
   ])('leaves to the error page a %s that fails to load, with nothing to show', async (_, spyOnQuery) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});

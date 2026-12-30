@@ -30,27 +30,27 @@ export class ListMembreSessionRapportsQuery {
     });
 
     const rapports = await this.db.tx.rapport.findMany({
-      select: { id: true, nominationFileId: true, state: true } satisfies Prisma.RapportSelect,
+      select: { id: true, propositionId: true, state: true } satisfies Prisma.RapportSelect,
       where: { isDeleted: false, rapporteurId: query.user.id, sessionId: query.sessionId },
     });
-    const nominationFileIds = rapports.map(({ nominationFileId }) => nominationFileId);
-    const files = await this.sessions.internalFindNominationFilesByIds({ nominationFileIds });
+    const propositionIds = rapports.map(({ propositionId }) => propositionId);
+    const propositions = await this.sessions.internalFindPropositionsByIds({ propositionIds });
 
     const items = rapports.flatMap((rapport) => {
-      const file = files.get(rapport.nominationFileId);
-      if (!file) return [];
+      const proposition = propositions.get(rapport.propositionId);
+      if (!proposition) return [];
 
       return [
         {
-          name: file.name,
-          nominationFileId: rapport.nominationFileId,
-          number: file.number,
+          name: proposition.name,
+          number: proposition.number,
+          propositionId: rapport.propositionId,
           rapport: { id: rapport.id, state: prismaRapportStateEnumToRapportState(rapport.state) },
         },
       ];
     });
 
-    // a membre reports on a few dozen files at most: the order is set here, numbered files first
+    // a membre reports on a few dozen propositions at most: the order is set here, numbered propositions first
     return {
       items: items.toSorted(
         (a, b) =>
@@ -66,8 +66,8 @@ export class ListedMembreSessionRapportsDto extends createZodDto(
     items: z.array(
       z.object({
         name: z.string(),
-        nominationFileId: z.uuid(),
         number: z.number().int().nullable(),
+        propositionId: z.uuid(),
         rapport: MembreRapportSchema,
       }),
     ),

@@ -14,8 +14,8 @@ import { MembreHomePage } from './MembreHomePage';
 
 const SESSIONS: ListedMembreSessionsDto['items'] = [
   {
+    assignedPropositionCount: 20,
     date: { day: 20, month: 2, year: 2028 },
-    fileCount: 20,
     formation: 'PARQUET',
     id: 'abc',
     isAffected: true,
@@ -24,8 +24,8 @@ const SESSIONS: ListedMembreSessionsDto['items'] = [
     rapportCounts: { IN_PROGRESS: 0, NEW: 20, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
   },
   {
+    assignedPropositionCount: 0,
     date: { day: 20, month: 2, year: 2028 },
-    fileCount: 0,
     formation: 'SIEGE',
     id: 'xyz',
     isAffected: false,
@@ -34,8 +34,8 @@ const SESSIONS: ListedMembreSessionsDto['items'] = [
     rapportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
   },
   {
+    assignedPropositionCount: 2,
     date: { day: 12, month: 2, year: 2028 },
-    fileCount: 2,
     formation: 'SIEGE',
     id: 'auditeurs',
     isAffected: true,

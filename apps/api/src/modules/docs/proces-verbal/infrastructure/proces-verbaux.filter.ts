@@ -13,7 +13,7 @@ import {
   ProcesVerbalAlreadyValidated,
   ProcesVerbalDocumentNotStored,
   ProcesVerbalDraftChangedByTheApplication,
-  ProcesVerbalFileNotHeld,
+  ProcesVerbalPropositionNotHeld,
   ProcesVerbalWithoutValidatedVersion,
 } from '../domain/proces-verbal';
 import {
@@ -103,7 +103,7 @@ export class ProcesVerbauxFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof ProcesVerbalFileNotHeld) return new NotFoundException();
+          if (err instanceof ProcesVerbalPropositionNotHeld) return new NotFoundException();
 
           if (err instanceof EmptyMembresList) {
             return new BadRequestException({

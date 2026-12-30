@@ -78,21 +78,21 @@ export async function makeDocsFixture({
   }
 
   async function ordreDuJour(
-    { files, id: sessionId }: CreatedSession,
+    { id: sessionId, propositions }: CreatedSession,
     {
-      files: listed = files,
+      propositions: listed = propositions,
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateOrdreDuJourDto, 'nominationFileIds'>> & {
-      files?: readonly { id: string }[];
+    }: Partial<Omit<CreateOrUpdateOrdreDuJourDto, 'propositionIds'>> & {
+      propositions?: readonly { id: string }[];
       status?: DocStatus;
     } = {},
   ): Promise<CreatedOrdreDuJour> {
     const { data } = await agent.docs.createOrdreDuJour({
       body: {
         date: { day: 1, month: 2, year: 2026 },
-        nominationFileIds: listed.map(({ id }) => id),
         presidentDeSeanceId: presidentDeSeance.id,
+        propositionIds: listed.map(({ id }) => id),
         sessionMeetingDate: MEETING_DATE,
         ...body,
       },

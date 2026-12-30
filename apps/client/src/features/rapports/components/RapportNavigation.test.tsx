@@ -21,8 +21,8 @@ function makeRapport(
 ): ListedMembreSessionRapportsDto['items'][number] {
   return {
     name: 'KOFFI Aminata',
-    nominationFileId: 'dossier-1',
     number: 1,
+    propositionId: 'proposition-1',
     rapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
     ...overrides,
   };
@@ -44,14 +44,14 @@ describe('RapportNavigation', () => {
       makeRapport({}),
       makeRapport({
         name: 'AUBRY Gaspard',
-        nominationFileId: 'dossier-3',
         number: 3,
+        propositionId: 'proposition-3',
         rapport: { id: 'rapport-2', state: 'IN_PROGRESS' },
       }),
       makeRapport({
         name: 'BENALI Sofia',
-        nominationFileId: 'dossier-4',
         number: 4,
+        propositionId: 'proposition-4',
         rapport: { id: 'rapport-3', state: 'SUPPORTED' },
       }),
     ];
@@ -84,7 +84,7 @@ describe('RapportNavigation', () => {
     expect(screen.queryByRole('link', { name: /Suivant/ })).not.toBeInTheDocument();
   });
 
-  it('names a rapport without a file number by the magistrat alone', () => {
+  it('names a rapport without a proposition number by the magistrat alone', () => {
     items = [
       items[0],
       makeRapport({ name: 'PEREIRA Lucas', number: null, rapport: { id: 'rapport-9', state: 'NEW' } }),

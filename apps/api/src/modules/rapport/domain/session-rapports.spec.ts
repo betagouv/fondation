@@ -6,7 +6,7 @@ import {
   SessionRapports,
 } from './session-rapports';
 
-const affectation = { nominationFileId: 'file-1', rapporteurId: 'rapporteur-1' };
+const affectation = { propositionId: 'proposition-1', rapporteurId: 'rapporteur-1' };
 
 function rapport(props: { createdAt?: string; hasContent?: boolean; id: string; isDeleted: boolean }) {
   return {
@@ -29,7 +29,7 @@ describe('SessionRapports', () => {
     expect(sync([])).toEqual([new RapportsCreated('session-1', 'PARQUET', [affectation])]);
   });
 
-  it('should delete the rapport of a rapporteur taken off a file', () => {
+  it('should delete the rapport of a rapporteur taken off a proposition', () => {
     expect(sync([rapport({ id: 'rapport-1', isDeleted: false })], [])).toEqual([
       new RapportsDeleted(['rapport-1']),
     ]);
@@ -45,7 +45,7 @@ describe('SessionRapports', () => {
     expect(
       sync([
         rapport({ id: 'rapport-1', isDeleted: false }),
-        { ...rapport({ id: 'rapport-2', isDeleted: true }), nominationFileId: 'file-2' },
+        { ...rapport({ id: 'rapport-2', isDeleted: true }), propositionId: 'proposition-2' },
       ]),
     ).toEqual([]);
   });

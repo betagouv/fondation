@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { OrdreDuJourBlocksModel } from '../blocks/ordre-du-jour-blocks.model';
-import { OrdreDuJourFileBlock } from '../blocks/OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from '../blocks/OrdreDuJourPropositionBlock';
 import { ordreDuJourInlineExtensions, buildOrdreDuJourExtensions } from '../ordre-du-jour-tiptap-extensions';
 
 export function useOrdreDuJourEditor(model: OrdreDuJourBlocksModel) {
@@ -39,7 +39,7 @@ function modelToDoc({ ordreDuJourId, blocks }: OrdreDuJourBlocksModel): JSONCont
   const sorted = blocks.toSorted((a, b) => a.weight - b.weight);
 
   const content = sorted.flatMap((block) =>
-    OrdreDuJourFileBlock.map(ordreDuJourId, block, ordreDuJourInlineExtensions),
+    OrdreDuJourPropositionBlock.map(ordreDuJourId, block, ordreDuJourInlineExtensions),
   );
 
   return { content, type: 'doc' };

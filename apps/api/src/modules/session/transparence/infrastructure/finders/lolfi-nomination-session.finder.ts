@@ -6,7 +6,7 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { SessionTransparence } from '../../domain/session-transparence';
 import { SessionTransparenceRepository } from '../repositories/session-transparence.repository';
 
-import { LolfiTransparenceFilesFinder } from './lolfi-nomination-files.finder';
+import { LolfiTransparencePropositionsFinder } from './lolfi-propositions.finder';
 
 @Injectable()
 export class LolfiNominationSessionFinder {
@@ -14,7 +14,7 @@ export class LolfiNominationSessionFinder {
 
   constructor(
     private readonly sessions: SessionTransparenceRepository,
-    private readonly lolfiTransparenceFiles: LolfiTransparenceFilesFinder,
+    private readonly lolfiTransparencePropositions: LolfiTransparencePropositionsFinder,
   ) {}
 
   async find(props: {
@@ -23,7 +23,7 @@ export class LolfiNominationSessionFinder {
     creationDate: DateOnly;
   }): Promise<SessionTransparence[]> {
     const sessions = await this.sessions.findByLolfiSessionId(props.id);
-    const nominationFiles = await this.lolfiTransparenceFiles.find(props.id);
+    const propositions = await this.lolfiTransparencePropositions.find(props.id);
 
     const output: SessionTransparence[] = [];
     for (const formation of Object.values(FormationEnum)) {
@@ -50,9 +50,9 @@ export class LolfiNominationSessionFinder {
           observationClosingDate: null,
         });
 
-      if (nominationFiles[formation].items.length === 0) continue;
-      session.associateLolfiFiles({
-        files: nominationFiles[formation].items,
+      if (propositions[formation].items.length === 0) continue;
+      session.associateLolfiPropositions({
+        propositions: propositions[formation].items,
       });
 
       output.push(session);

@@ -11,7 +11,7 @@ const NO_FILTER = { alert: [], deadline: [] };
 function poste(name: string, facts: Partial<HolderFacts> | null, vacancyStartDate: DateOnly | null = null) {
   const alerts = facts
     ? alertsOf(
-        { birthDate: null, civility: null, installationDate: null, proposal: null, ...facts },
+        { birthDate: null, civility: null, installationDate: null, proposition: null, ...facts },
         PRESIDENT,
         TODAY,
       )
@@ -33,9 +33,9 @@ function poste(name: string, facts: Partial<HolderFacts> | null, vacancyStartDat
   };
 }
 
-const LATER_RETIREMENT = poste('retirement in ten months, proposal next month', {
+const LATER_RETIREMENT = poste('retirement in ten months, proposition next month', {
   birthDate: new DateOnly(1960, 9, 13),
-  proposal: {
+  proposition: {
     sessionDate: new DateOnly(2026, 12, 10),
     sessionName: 'Décembre',
     stage: 'PROPOSED',
@@ -89,7 +89,7 @@ describe('sortedByUrgency', () => {
   it('keeps the occupied postes last in the other direction', () => {
     expect(sortedByUrgency(postes, NO_FILTER, true).map(({ name }) => name)).toEqual([
       'retirement in three months',
-      'retirement in ten months, proposal next month',
+      'retirement in ten months, proposition next month',
       'vacant',
       'occupied without alert',
     ]);
@@ -98,7 +98,7 @@ describe('sortedByUrgency', () => {
   it('puts the vacancies first, then the earliest alerts, and the occupied postes last', () => {
     expect(sortedByUrgency(postes, NO_FILTER, false).map(({ name }) => name)).toEqual([
       'vacant',
-      'retirement in ten months, proposal next month',
+      'retirement in ten months, proposition next month',
       'retirement in three months',
       'occupied without alert',
     ]);
@@ -110,7 +110,7 @@ describe('sortedByUrgency', () => {
         ({ name }) => name,
       ),
     ).toEqual([
-      'retirement in ten months, proposal next month',
+      'retirement in ten months, proposition next month',
       'vacancy declared in two months',
       'retirement in three months',
       'occupied without alert',
@@ -124,6 +124,6 @@ describe('sortedByUrgency', () => {
         { alert: ['RETIREMENT'], deadline: [] },
         false,
       ).map(({ name }) => name),
-    ).toEqual(['retirement in three months', 'retirement in ten months, proposal next month']);
+    ).toEqual(['retirement in three months', 'retirement in ten months, proposition next month']);
   });
 });

@@ -7,7 +7,7 @@ import { sessionKeys } from './nomination-sessions.queries';
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),
-  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenNominationFile }),
+  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenProposition }),
   defaultOptions: {
     mutations: { retry: false },
     queries: { retry: false },
@@ -18,9 +18,9 @@ export const queryClient = new QueryClient({
 let expiredUserId: string | null = null;
 
 /** the list patches never reach this query and it is only active while an out-of-list panel is open */
-function refreshOpenNominationFile(): Promise<void> {
+function refreshOpenProposition(): Promise<void> {
   return queryClient.invalidateQueries({
-    queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId: undefined, sessionId: undefined }),
+    queryKey: sessionKeys.detailSessionProposition({ propositionId: undefined, sessionId: undefined }),
   });
 }
 

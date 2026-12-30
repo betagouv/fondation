@@ -31,7 +31,7 @@ vi.mock('@queries/observations.queries', () => ({
   }),
   useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
   useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
-  useObservedNominationFilesQuery: () => ({ data: undefined }),
+  useObservedPropositionsQuery: () => ({ data: undefined }),
 }));
 let canManageAttachments = true;
 let updateError: Error | null = null;
@@ -100,7 +100,7 @@ function renderForm(observation?: Observation, onFormStateChange?: (state: FormS
           onFormStateChange={onFormStateChange}
           onPending={vi.fn()}
           sessionId="session-1"
-          target={{ kind: 'nominationFile', nominationFileId: 'nomination-file', observation }}
+          target={{ kind: 'proposition', observation, propositionId: 'proposition' }}
         />
         <button form="observation-form" type="submit">
           Envoyer
@@ -332,7 +332,7 @@ describe('ObservationForm', () => {
     );
   });
 
-  it('keeps the files of an observation in a dossier figé', () => {
+  it('keeps the files of an observation in a proposition figée', () => {
     canManageAttachments = false;
     renderForm(OBSERVATION);
 

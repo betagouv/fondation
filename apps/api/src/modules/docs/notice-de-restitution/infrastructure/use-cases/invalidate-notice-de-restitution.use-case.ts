@@ -5,7 +5,7 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import { NoticeDeRestitutionContent } from '../../domain/notice-de-restitution-content';
 import { NoticeDeRestitutionRepository } from '../repositories/notice-de-restitution.repository';
 
@@ -13,29 +13,29 @@ import { NoticeDeRestitutionRepository } from '../repositories/notice-de-restitu
 export class InvalidateNoticeDeRestitutionUseCase {
   constructor(
     private readonly db: Db,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly noticeDeRestitutionRepository: NoticeDeRestitutionRepository,
   ) {}
 
   async handle(invalidation: DocInvalidation): Promise<void> {
     switch (invalidation.type) {
-      case 'OrdreDuJourNominationFilesUpdated':
+      case 'OrdreDuJourPropositionsUpdated':
       case 'OrdreDuJourValidated':
         return this.checkContentOf(
           await this.noticeDeRestitutionIdsOfOrdreDuJour(invalidation.payload.ordreDuJourId),
         );
 
-      case 'NominationFilesOutcomeUpdated':
+      case 'PropositionsOutcomeUpdated':
         return this.checkContentOf(
-          await this.noticeDeRestitutionIdsOfNominationFiles(
-            invalidation.payload.files.map(({ nominationFileId }) => nominationFileId),
+          await this.noticeDeRestitutionIdsOfPropositions(
+            invalidation.payload.propositions.map(({ propositionId }) => propositionId),
           ),
         );
 
       case 'OrdreDuJourDateUpdated':
-      case 'OrdreDuJourFileBlockEdited':
+      case 'OrdreDuJourPropositionBlockEdited':
       case 'MembreRenamed':
-      case 'NominationFilesDeportsUpdated':
+      case 'PropositionsDeportsUpdated':
       case 'SessionAffectationVersionPublished':
       case 'SessionDateUpdated':
         return;
@@ -54,16 +54,14 @@ export class InvalidateNoticeDeRestitutionUseCase {
     return links.map(({ noticeDeRestitutionId }) => noticeDeRestitutionId);
   }
 
-  private async noticeDeRestitutionIdsOfNominationFiles(
-    nominationFileIds: readonly string[],
-  ): Promise<string[]> {
-    const files = await this.db.tx.noticeDeRestitutionNominationFile.findMany({
-      where: { nominationFileId: { in: [...nominationFileIds] } },
+  private async noticeDeRestitutionIdsOfPropositions(propositionIds: readonly string[]): Promise<string[]> {
+    const rows = await this.db.tx.noticeDeRestitutionProposition.findMany({
+      where: { propositionId: { in: [...propositionIds] } },
       distinct: ['noticeDeRestitutionId'],
-      select: { noticeDeRestitutionId: true } satisfies Prisma.NoticeDeRestitutionNominationFileSelect,
+      select: { noticeDeRestitutionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
     });
 
-    return files.map(({ noticeDeRestitutionId }) => noticeDeRestitutionId);
+    return rows.map(({ noticeDeRestitutionId }) => noticeDeRestitutionId);
   }
 
   private async checkContentOf(noticeDeRestitutionIds: readonly string[]): Promise<void> {
@@ -71,23 +69,23 @@ export class InvalidateNoticeDeRestitutionUseCase {
       const noticeDeRestitution = await this.noticeDeRestitutionRepository.find({
         id: noticeDeRestitutionId,
       });
-      const { items } = await this.docsNominationFilesFinder.findByOrdreDuJourIds({
+      const { items } = await this.docsPropositionsFinder.findByOrdreDuJourIds({
         ordreDuJourIds: new Set(noticeDeRestitution.ordreDuJourIds),
       });
 
       noticeDeRestitution.checkContent({
         current: NoticeDeRestitutionContent.from(
-          items.flatMap((file) =>
-            isDefined(file.outcome)
+          items.flatMap((proposition) =>
+            isDefined(proposition.outcome)
               ? [
                   {
-                    name: file.magistrat.name,
-                    nominationFileId: file.id,
-                    number: file.number,
-                    outcome: file.outcome.value,
-                    outcomeComment: file.outcome.comment,
-                    targetedGrade: file.targetPoste.grade,
-                    targetedPoste: file.targetPoste.label,
+                    name: proposition.magistrat.name,
+                    number: proposition.number,
+                    outcome: proposition.outcome.value,
+                    outcomeComment: proposition.outcome.comment,
+                    propositionId: proposition.id,
+                    targetedGrade: proposition.targetPoste.grade,
+                    targetedPoste: proposition.targetPoste.label,
                   },
                 ]
               : [],

@@ -7,17 +7,17 @@ import { Observations } from './observations-section/Observations';
 
 export function ObservationsCard({
   magistratName,
-  nominationFileId,
   observers,
+  propositionId,
   sessionId,
 }: {
   magistratName: string;
-  nominationFileId: string;
   observers: string[] | null;
+  propositionId: string;
   sessionId: string;
 }) {
   const isSg = useIsSg();
-  const { data } = useObservationsQuery({ nominationFileId, sessionId });
+  const { data } = useObservationsQuery({ propositionId, sessionId });
 
   if (!observers?.length && !data?.observations.length) return null;
 
@@ -28,8 +28,8 @@ export function ObservationsCard({
           context={isSg ? 'sg' : 'membre'}
           headingLevel={2}
           magistratName={magistratName}
-          nominationFileId={nominationFileId}
           observers={observers}
+          propositionId={propositionId}
           readOnly
           sessionId={sessionId}
         />

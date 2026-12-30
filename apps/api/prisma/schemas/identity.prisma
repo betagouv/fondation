@@ -62,8 +62,8 @@ model User {
   authorOfJuridictionComments                  JuridictionComment[]
   authorOfPosteComments                        PosteComment[]
   authorOfPosteVacancies                       PosteVacancy[]
-  authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]         @relation("nomination_file_audition_version_author")
-  authorOfNominationFileCommentVersions        NominationFileCommentVersion[]          @relation("nomination_file_comment_version_author")
+  authorOfPropositionAuditionVersions       PropositionAuditionVersion[]         @relation("proposition_audition_version_author")
+  authorOfPropositionCommentVersions        PropositionCommentVersion[]          @relation("proposition_comment_version_author")
   authorOfNoticesDeRestitution                 NoticeDeRestitution[]                   @relation("notice_de_restitution_author")
   authorOfObservantAuditionVersions            ObservantAuditionVersion[]              @relation("observant_audition_version_author")
   authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_author")
@@ -85,10 +85,10 @@ model User {
   deletorOfSessions                            Session[]                               @relation("session_deletion_author")
   editorOfHelpPages                            HelpPage[]
   editorOfNoticesDeRestitution                 NoticeDeRestitution[]                   @relation("notice_de_restitution_editor")
-  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]             @relation("ordre_du_jour_block_editor")
+  editorOfOrdreDuJourBlocks                    OrdreDuJourProposition[]             @relation("ordre_du_jour_block_editor")
   editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_editor")
-  editorOfProcesVerbalBlocks                   ProcesVerbalNominationFile[]            @relation("proces_verbal_block_editor")
-  editorOfProcesVerbalNotes                    ProcesVerbalNominationFile[]            @relation("proces_verbal_note_editor")
+  editorOfProcesVerbalBlocks                   ProcesVerbalProposition[]            @relation("proces_verbal_block_editor")
+  editorOfProcesVerbalNotes                    ProcesVerbalProposition[]            @relation("proces_verbal_note_editor")
   editorOfProcesVerbalVersions                 ProcesVerbalVersion[]                   @relation("proces_verbal_version_editor")
   excludedJuridictionIds                       ExcludedJuridiction[]
   excludedMagistrats                           ExcludedMagistrat[]
@@ -96,8 +96,8 @@ model User {
   followedUpObservations                       Observation[]                           @relation("user_to_observation_follow_up")
   impersonatedInFeedbacks                      Feedback[]                              @relation("feedback_impersonated")
   impersonatorOfAuditionPublications           AuditionPublication[]                   @relation("audition_publication_impersonator")
-  impersonatorOfNominationFileAuditionVersions NominationFileAuditionVersion[]         @relation("nomination_file_audition_version_impersonator")
-  impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]          @relation("nomination_file_comment_version_impersonator")
+  impersonatorOfPropositionAuditionVersions PropositionAuditionVersion[]         @relation("proposition_audition_version_impersonator")
+  impersonatorOfPropositionCommentVersions  PropositionCommentVersion[]          @relation("proposition_comment_version_impersonator")
   impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]              @relation("observant_audition_version_impersonator")
   impersonatorOfSessionCommentVersions         SessionCommentVersion[]                 @relation("session_comment_version_impersonator")
   memos                                        MembreMemo[]
@@ -106,7 +106,7 @@ model User {
   ordresDuJourAuthor                           OrdreDuJour[]                           @relation("ordre_du_jour_author")
   publishedVersions                            AffectationVersion[]                    @relation("affectation_version_publisher")
   publisherOfAuditionPublications              AuditionPublication[]                   @relation("audition_publication_publisher")
-  rapporteurOnNominationFileIds                NominationFileToRapporteur[]
+  rapporteurOnPropositionIds                PropositionToRapporteur[]
   readerOfSyntheses                            SyntheseReader[]
   removerOfNoticeDeRestitutionOrdresDuJour     NoticeDeRestitutionRemovedOrdreDuJour[] @relation("notice_de_restitution_ordre_du_jour_remover")
   restitutionAuthorOfNoticesDeRestitution      NoticeDeRestitution[]                   @relation("notice_de_restitution_restitution_author")

@@ -11,9 +11,9 @@ import {
 } from '../../../../../shared/admin-user-role.enum';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import {
-  DocNominationFileOutcomeEnum,
-  docNominationFileOutcomeSectionTitle,
-} from '../../../../shared/domain/doc-nomination-file-outcome';
+  DocPropositionOutcomeEnum,
+  docPropositionOutcomeSectionTitle,
+} from '../../../../shared/domain/doc-proposition-outcome';
 import {
   commonDocumentCss,
   documentLayout,
@@ -26,49 +26,55 @@ import {
 } from '../../../../shared/infrastructure/services/renderers/helpers';
 import { html, SafeHtml } from '../../../../shared/infrastructure/services/renderers/safe-html';
 import { Template } from '../../../../shared/infrastructure/services/renderers/templates.types';
-import type { DocBlock, ProcesVerbalFileNote } from '../../../domain/proces-verbal-doc-block';
+import type { DocBlock, ProcesVerbalPropositionNote } from '../../../domain/proces-verbal-doc-block';
 import { ProcesVerbalMembresList } from '../../../domain/proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from '../../../domain/proces-verbal-president-de-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../../../domain/proces-verbal-secretaire-de-seance';
 import { ProcesVerbalSessionMeeting } from '../../../domain/proces-verbal-session-meeting';
 
-type NominationFileId = Id<'NominationFileId'>;
+type PropositionId = Id<'PropositionId'>;
 
-type ProcesVerbalRenderContextNominationFile = {
+type ProcesVerbalRenderContextProposition = {
   currentGrade: string;
   currentPoste: string | null;
   id: bigint;
   name: string;
-  nominationFileId: NominationFileId | null;
-  note: ProcesVerbalFileNote;
+  note: ProcesVerbalPropositionNote;
   number: number;
-  outcome: DocNominationFileOutcomeEnum;
+  outcome: DocPropositionOutcomeEnum;
+  propositionId: PropositionId | null;
   rapporteurs: readonly string[];
   targetedGrade: string;
   targetedPoste: string;
 };
 
 export type ProcesVerbalRenderContext = {
-  /** the ordre du jour each proposition comes from, where its sentence is written */
-  fileOrdresDuJour: ReadonlyMap<string, string>;
-  files: readonly ProcesVerbalRenderContextNominationFile[];
   hasRenouncement: boolean;
   membres: ProcesVerbalMembresList;
   ordreDuJour: { date: DateOnly; formation: FormationEnum; id: string; propositionCount: number };
-  /** the sentence the ordre du jour carries for a file: what the procès-verbal's block is offered when they part ways */
-  ordreDuJourProposals: ReadonlyMap<
+  /** the sentence the ordre du jour carries for a proposition: what the procès-verbal's block is offered when they part ways */
+  ordreDuJourPropositionTexts: ReadonlyMap<
     string,
     { at: Date | null; by: { id: string; name: string } | null; html: string }
   >;
   presidentDeSeance: ProcesVerbalPresidentDeSeance;
+  /** the ordre du jour each proposition comes from, where its sentence is written */
+  propositionOrdresDuJour: ReadonlyMap<string, string>;
+  propositions: readonly ProcesVerbalRenderContextProposition[];
   representantDsj: string;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
   session: { date: DateOnly; id: string };
   sessionMeeting: ProcesVerbalSessionMeeting;
   userDefinedBlocks: {
     conclusion: { html: string; isOutdated: boolean } | undefined;
-    files: Record<
-      NominationFileId,
+    intro: { html: string; isOutdated: boolean } | undefined;
+    outcomes: {
+      [K in DocPropositionOutcomeEnum]?: {
+        [KK in 'intro' | 'title']?: { html: string; isOutdated: boolean };
+      };
+    };
+    propositions: Record<
+      PropositionId,
       {
         editedAt: Date | null;
         editedBy: { id: string; name: string } | null;
@@ -77,12 +83,6 @@ export type ProcesVerbalRenderContext = {
         isOutdated: boolean;
       }
     >;
-    intro: { html: string; isOutdated: boolean } | undefined;
-    outcomes: {
-      [K in DocNominationFileOutcomeEnum]?: {
-        [KK in 'title' | 'intro']?: { html: string; isOutdated: boolean };
-      };
-    };
   };
 };
 
@@ -102,28 +102,31 @@ function header(ctx: ProcesVerbalRenderContext): SafeHtml {
   `;
 }
 
-function displayFileContent(ctx: {
-  file: ProcesVerbalRenderContextNominationFile;
+function displayPropositionContent(ctx: {
   ignoreUserDefinedContent?: true;
+  proposition: ProcesVerbalRenderContextProposition;
   root: ProcesVerbalRenderContext;
 }): SafeHtml {
-  const userDefinedFileContent = ctx.file.nominationFileId
-    ? ctx.root.userDefinedBlocks.files[ctx.file.nominationFileId]?.html
+  const userDefinedPropositionContent = ctx.proposition.propositionId
+    ? ctx.root.userDefinedBlocks.propositions[ctx.proposition.propositionId]?.html
     : undefined;
-  if (!ctx.ignoreUserDefinedContent && userDefinedFileContent) return new SafeHtml(userDefinedFileContent);
+  if (!ctx.ignoreUserDefinedContent && userDefinedPropositionContent)
+    return new SafeHtml(userDefinedPropositionContent);
 
-  const currentPoste = ctx.file.currentPoste
-    ? `, actuellement ${ctx.file.currentPoste} (${ctx.file.currentGrade})`
+  const currentPoste = ctx.proposition.currentPoste
+    ? `, actuellement ${ctx.proposition.currentPoste} (${ctx.proposition.currentGrade})`
     : '';
 
-  const targetedPoste = ctx.file.targetedPoste
-    ? `, au poste ${requiresElision(ctx.file.targetedPoste) ? `d'` : 'de '}${ctx.file.targetedPoste} (${ctx.file.targetedGrade})`
+  const targetedPoste = ctx.proposition.targetedPoste
+    ? `, au poste ${requiresElision(ctx.proposition.targetedPoste) ? `d'` : 'de '}${ctx.proposition.targetedPoste} (${ctx.proposition.targetedGrade})`
     : '';
 
   const rapporteurs =
-    ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
+    ctx.proposition.rapporteurs.length > 0
+      ? `, au rapport de ${conjunctionList(ctx.proposition.rapporteurs)}`
+      : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPoste}${targetedPoste}${rapporteurs}.`;
+  return html`<strong>${ctx.proposition.name}</strong>${currentPoste}${targetedPoste}${rapporteurs}.`;
 }
 
 function presidentDeSeanceRole(
@@ -221,19 +224,22 @@ function displayIntroduction(
   ]);
 }
 
-const OUTCOME_ORDER = new Map<DocNominationFileOutcomeEnum, number>([
+const OUTCOME_ORDER = new Map<DocPropositionOutcomeEnum, number>([
   ['WITHDRAWN', 1_000],
   ['SUSPENDED', 2_000],
   ['NON_VALIDATED', 3_000],
   ['VALIDATED', 4_000],
 ] as const);
 
-function groupFilesByOutcome(
+function groupPropositionsByOutcome(
   ctx: ProcesVerbalRenderContext,
-): { files: readonly ProcesVerbalRenderContextNominationFile[]; outcome: DocNominationFileOutcomeEnum }[] {
-  return Map.groupBy(ctx.files, (file) => file.outcome)
+): { outcome: DocPropositionOutcomeEnum; propositions: readonly ProcesVerbalRenderContextProposition[] }[] {
+  return Map.groupBy(ctx.propositions, (proposition) => proposition.outcome)
     .entries()
-    .map(([outcome, files]) => ({ files: files.sort((a, b) => a.number - b.number), outcome }))
+    .map(([outcome, propositions]) => ({
+      outcome,
+      propositions: propositions.sort((a, b) => a.number - b.number),
+    }))
     .toArray()
     .sort((a, b) => (OUTCOME_ORDER.get(a.outcome) ?? 10) - (OUTCOME_ORDER.get(b.outcome) ?? 10));
 }
@@ -241,7 +247,7 @@ function groupFilesByOutcome(
 function displaySectionTitle(
   ctx: {
     count: number;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
     root: ProcesVerbalRenderContext;
   },
   opts?: { ignoreUserDefinedContent?: true },
@@ -250,7 +256,7 @@ function displaySectionTitle(
     (opts?.ignoreUserDefinedContent
       ? undefined
       : ctx.root.userDefinedBlocks.outcomes[ctx.outcome]?.title?.html) ??
-    docNominationFileOutcomeSectionTitle({
+    docPropositionOutcomeSectionTitle({
       count: ctx.count,
       formation: ctx.root.ordreDuJour.formation,
       outcome: ctx.outcome,
@@ -261,7 +267,7 @@ function displaySectionTitle(
 function displaySectionIntro(
   ctx: {
     count: number;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
     root: ProcesVerbalRenderContext;
   },
   opts?: { ignoreUserDefinedContent?: true },
@@ -278,7 +284,7 @@ function displaySectionIntro(
   switch (ctx.outcome) {
     case 'VALIDATED':
     case 'NON_VALIDATED': {
-      const outcome = docNominationFileOutcomeSectionTitle({
+      const outcome = docPropositionOutcomeSectionTitle({
         count: 1,
         formation: ctx.root.ordreDuJour.formation,
         outcome: ctx.outcome,
@@ -303,15 +309,15 @@ function content(ctx: ProcesVerbalRenderContext): SafeHtml {
   const introContent = displayIntroduction(ctx);
 
   const sections = SafeHtml.join(
-    groupFilesByOutcome(ctx).map(
-      ({ files, outcome }) => html`
-        <h2>${displaySectionTitle({ count: files.length, outcome, root: ctx })}</h2>
-        ${displaySectionIntro({ count: files.length, outcome, root: ctx })}
+    groupPropositionsByOutcome(ctx).map(
+      ({ outcome, propositions }) => html`
+        <h2>${displaySectionTitle({ count: propositions.length, outcome, root: ctx })}</h2>
+        ${displaySectionIntro({ count: propositions.length, outcome, root: ctx })}
         <ol>
           ${SafeHtml.join(
-            files.map((file) => {
-              const note = file.note.html ? new SafeHtml(file.note.html) : '';
-              return html`<li>${displayFileContent({ file, root: ctx })}${note}</li>`;
+            propositions.map((proposition) => {
+              const note = proposition.note.html ? new SafeHtml(proposition.note.html) : '';
+              return html`<li>${displayPropositionContent({ proposition, root: ctx })}${note}</li>`;
             }),
             '\n',
           )}
@@ -471,11 +477,11 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
     weight: 0,
   };
 
-  for (const { files, outcome } of groupFilesByOutcome(ctx)) {
+  for (const { outcome, propositions } of groupPropositionsByOutcome(ctx)) {
     let outcomeWeight = OUTCOME_ORDER.get(outcome);
     if (!isDefined(outcomeWeight)) continue;
 
-    const section = { count: files.length, outcome, root: ctx };
+    const section = { count: propositions.length, outcome, root: ctx };
     const title = displaySectionTitle(section);
     const storedTitle = ctx.userDefinedBlocks.outcomes[outcome]?.title?.html;
     yield {
@@ -505,36 +511,41 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
       weight: outcomeWeight++,
     };
 
-    for (const file of files) {
-      const userDefinedFile = file.nominationFileId
-        ? ctx.userDefinedBlocks.files[file.nominationFileId]
+    for (const proposition of propositions) {
+      const userDefinedProposition = proposition.propositionId
+        ? ctx.userDefinedBlocks.propositions[proposition.propositionId]
         : undefined;
-      const templateFile = displayFileContent({ file, ignoreUserDefinedContent: true, root: ctx }).toString();
-      const fileContent = displayFileContent({ file, root: ctx }).toString();
-      const editedFile = Boolean(userDefinedFile?.html) && !readsTheSame(fileContent, templateFile);
+      const templateProposition = displayPropositionContent({
+        ignoreUserDefinedContent: true,
+        proposition,
+        root: ctx,
+      }).toString();
+      const propositionContent = displayPropositionContent({ proposition, root: ctx }).toString();
+      const editedProposition =
+        Boolean(userDefinedProposition?.html) && !readsTheSame(propositionContent, templateProposition);
 
-      const ordreDuJourProposal = file.nominationFileId
-        ? ctx.ordreDuJourProposals.get(file.nominationFileId)
+      const ordreDuJourPropositionText = proposition.propositionId
+        ? ctx.ordreDuJourPropositionTexts.get(proposition.propositionId)
         : undefined;
 
       yield {
-        ordreDuJourEditedAt: ordreDuJourProposal?.at?.toISOString() ?? null,
-        ordreDuJourEditedBy: ordreDuJourProposal?.by ?? null,
-        ordreDuJourHtml: ordreDuJourProposal?.html ?? null,
-        ordreDuJourId: file.nominationFileId
-          ? (ctx.fileOrdresDuJour.get(file.nominationFileId) ?? null)
+        ordreDuJourEditedAt: ordreDuJourPropositionText?.at?.toISOString() ?? null,
+        ordreDuJourEditedBy: ordreDuJourPropositionText?.by ?? null,
+        ordreDuJourHtml: ordreDuJourPropositionText?.html ?? null,
+        ordreDuJourId: proposition.propositionId
+          ? (ctx.propositionOrdresDuJour.get(proposition.propositionId) ?? null)
           : null,
-        edited: editedFile,
-        editedAt: editedFile ? (userDefinedFile?.editedAt?.toISOString() ?? null) : null,
-        editedBy: editedFile ? (userDefinedFile?.editedBy ?? null) : null,
-        fromOrdreDuJour: editedFile && Boolean(userDefinedFile?.fromOrdreDuJour),
-        generatedHtml: templateFile,
-        html: fileContent,
-        kind: 'file',
-        name: file.name,
-        nominationFileId: file.nominationFileId,
-        note: file.note,
-        outdated: Boolean(userDefinedFile?.isOutdated),
+        propositionId: proposition.propositionId,
+        edited: editedProposition,
+        editedAt: editedProposition ? (userDefinedProposition?.editedAt?.toISOString() ?? null) : null,
+        editedBy: editedProposition ? (userDefinedProposition?.editedBy ?? null) : null,
+        fromOrdreDuJour: editedProposition && Boolean(userDefinedProposition?.fromOrdreDuJour),
+        generatedHtml: templateProposition,
+        html: propositionContent,
+        kind: 'proposition',
+        name: proposition.name,
+        note: proposition.note,
+        outdated: Boolean(userDefinedProposition?.isOutdated),
         weight: outcomeWeight++,
       };
     }

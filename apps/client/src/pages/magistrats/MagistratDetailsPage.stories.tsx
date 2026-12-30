@@ -7,9 +7,9 @@ import { getMagistratDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedMagistratDto,
   ListedMagistratEmailsDto,
-  ListedMagistratNominationFilesDto,
   ListedMagistratObservationsDto,
   ListedMagistratPhoneNumbersDto,
+  ListedMagistratPropositionsDto,
 } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 
@@ -43,15 +43,15 @@ const MAGISTRAT: DetailedMagistratDto = {
 const RESPONSES = [200, 404] as const;
 const STATUSES = ['ACTIVE', 'INACTIVE'] as const satisfies readonly DetailedMagistratDto['status'][];
 
-type MagistratNominationFile = ListedMagistratNominationFilesDto['items'][number];
+type MagistratProposition = ListedMagistratPropositionsDto['items'][number];
 
-const NOMINATION_FILES: MagistratNominationFile[] = [
+const PROPOSITIONS: MagistratProposition[] = [
   {
     auditionDate: { day: 17, month: 11, year: 2026 },
     auditionRequired: true,
     auditionTime: { hours: 14, minutes: 30, seconds: 0 },
     canScheduleAudition: true,
-    id: 'dossier-1',
+    id: 'proposition-1',
     name: 'VASSEUR Nathalie',
     number: 12,
     outcome: null,
@@ -75,7 +75,7 @@ const NOMINATION_FILES: MagistratNominationFile[] = [
     auditionRequired: false,
     auditionTime: null,
     canScheduleAudition: false,
-    id: 'dossier-2',
+    id: 'proposition-2',
     name: 'VASSEUR Nathalie',
     number: 4,
     outcome: { comment: null, value: 'VALIDATED' },
@@ -98,7 +98,7 @@ const OBSERVATIONS: ListedMagistratObservationsDto['items'] = [
     dateReception: { day: 10, month: 3, year: 2026 },
     id: 'observation-1',
     // the observations a magistrat made, on someone else's proposition
-    nominationFile: { ...NOMINATION_FILES[0]!, id: 'dossier-3', name: 'MARTIN Léa', number: 7 },
+    proposition: { ...PROPOSITIONS[0]!, id: 'proposition-3', name: 'MARTIN Léa', number: 7 },
   },
 ];
 
@@ -151,11 +151,11 @@ function page<T>(items: T[]) {
 }
 
 const magistratHandlers = [
-  http.get('*/api/magistrats/v1/:magistratId/nomination-files', () =>
-    HttpResponse.json<ListedMagistratNominationFilesDto>(page(NOMINATION_FILES)),
-  ),
   http.get('*/api/magistrats/v1/:magistratId/observations', () =>
     HttpResponse.json<ListedMagistratObservationsDto>(page(OBSERVATIONS)),
+  ),
+  http.get('*/api/magistrats/v1/:magistratId/propositions', () =>
+    HttpResponse.json<ListedMagistratPropositionsDto>(page(PROPOSITIONS)),
   ),
   http.get('*/api/magistrats/v1/:magistratId/phone-numbers', () =>
     HttpResponse.json<ListedMagistratPhoneNumbersDto>({ items: PHONE_NUMBERS }),

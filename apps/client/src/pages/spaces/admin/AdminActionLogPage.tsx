@@ -18,7 +18,7 @@ import {
   useDataTableUrlState,
 } from '@/shared/ui/data-table';
 import { stringValues } from '@/utils/known-values.utils';
-import { openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { openedPropositionSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedActionLogFiltersDto, ListedActionLogsDto } from '@api/types';
 import {
   actionLogFiltersQuery,
@@ -74,8 +74,8 @@ function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
         ordreDuJourId: page.documentId,
         sessionId: page.sessionId,
       });
-    case 'NOMINATION_FILE':
-      return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedDossierSearch(page.nominationFileId)}`;
+    case 'PROPOSITION':
+      return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedPropositionSearch(page.propositionId)}`;
     case 'PROCES_VERBAL':
       return generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW, {
         procesVerbalId: page.documentId,

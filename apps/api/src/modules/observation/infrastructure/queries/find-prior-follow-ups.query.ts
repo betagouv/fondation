@@ -38,19 +38,19 @@ export class FindPriorFollowUpsQuery {
   ) {}
 
   handle(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<FoundPriorFollowUpsDto> {
     return this.db.withTransaction(async () => {
       await this.sessions.internalGetVisibleSession(query);
-      const files = await this.sessions.internalFindNominationFilesByIds({
-        nominationFileIds: [query.nominationFileId],
+      const propositions = await this.sessions.internalFindPropositionsByIds({
+        propositionIds: [query.propositionId],
       });
-      if (files.get(query.nominationFileId)?.sessionId !== query.sessionId) throw new NotFoundException();
+      if (propositions.get(query.propositionId)?.sessionId !== query.sessionId) throw new NotFoundException();
 
-      const followUps = await this.priorFollowUps.find({ nominationFileIds: [query.nominationFileId] });
-      return { followUps: followUps.get(query.nominationFileId) ?? [] };
+      const followUps = await this.priorFollowUps.find({ propositionIds: [query.propositionId] });
+      return { followUps: followUps.get(query.propositionId) ?? [] };
     });
   }
 }

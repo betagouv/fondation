@@ -14,7 +14,7 @@ import { ProcesVerbalPresidentDeSeance } from './proces-verbal-president-de-sean
 import { ProcesVerbalSecretaireDeSeance } from './proces-verbal-secretaire-de-seance';
 import { ProcesVerbalSessionMeeting } from './proces-verbal-session-meeting';
 import type { PlainProcesVerbalSnapshot } from './snapshot/proces-verbal-snapshot';
-import { ProcesVerbalSnapshotFile } from './snapshot/proces-verbal-snapshot-file';
+import { ProcesVerbalSnapshotProposition } from './snapshot/proces-verbal-snapshot-proposition';
 
 export const JOHN_DOE = { id: 'membre-doe', name: 'M. John DOE' };
 
@@ -73,36 +73,36 @@ export function makePresidentDeSeance(
 
 export function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}): PlainProcesVerbalSnapshot {
   return {
-    files: new Map([
-      [
-        'file-1',
-        ProcesVerbalSnapshotFile.from({
-          nominationFileId: 'file-1',
-          hasManuallyEditedHtml: false,
-          note: { html: null, outdatedBy: null, status: 'GENERATED' },
-          membresDeportes: [],
-          rapporteurs: [JOHN_DOE],
-          outcome: { value: 'VALIDATED', comment: null },
-        }),
-      ],
-    ]),
     hasRenunciation: true,
     manuallyEditedPart: { conclusion: false, intro: false },
     membres: ProcesVerbalMembresList.from(
       [0, 1, 2].map((id) => ProcesVerbalMembre.from(makeMembre({ id: `membre-${id}` }))),
     ),
-
     ordreDuJour: ProcesVerbalOrdreDuJour.from({
       ignoreProcesVerbalId: makeId('ProcesVerbalId', 'or-1'),
       ordreDuJour: {
-        id: 'ordreDuJour-1',
-        formation: 'PARQUET',
-        procesVerbalId: null,
         date: new DateOnly(2026, 3, 1),
-        session: { id: 'session-1', date: new DateOnly(2026, 2, 20) },
+        formation: 'PARQUET',
+        id: 'ordreDuJour-1',
+        procesVerbalId: null,
+        session: { date: new DateOnly(2026, 2, 20), id: 'session-1' },
       },
     }),
+
     presidentDeSeance: ProcesVerbalPresidentDeSeance.from(makePresidentDeSeance()),
+    propositions: new Map([
+      [
+        'proposition-1',
+        ProcesVerbalSnapshotProposition.from({
+          hasManuallyEditedHtml: false,
+          membresDeportes: [],
+          note: { html: null, outdatedBy: null, status: 'GENERATED' },
+          outcome: { value: 'VALIDATED', comment: null },
+          propositionId: 'proposition-1',
+          rapporteurs: [JOHN_DOE],
+        }),
+      ],
+    ]),
 
     representantDsjId: 1000n,
 

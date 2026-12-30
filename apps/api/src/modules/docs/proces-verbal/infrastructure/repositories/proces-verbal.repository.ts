@@ -10,7 +10,7 @@ import {
 
 import {
   Prisma,
-  PrismaDocsFileOutcomeEnum,
+  PrismaDocsPropositionOutcomeEnum,
   PrismaProcesVerbalNoteOutdatedByEnum,
   PrismaProcesVerbalNoteStatusEnum,
 } from '../../../../../generated/prisma/client';
@@ -25,8 +25,8 @@ import { Files } from '../../../../framework/files';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
-import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   currentNamesOf,
   namedMembresOf,
@@ -42,12 +42,12 @@ import {
   ProcesVerbalConclusionReset,
   ProcesVerbalCreated,
   ProcesVerbalDeleted,
-  ProcesVerbalFileNoteDeleted,
-  ProcesVerbalFileNoteEdited,
-  ProcesVerbalFileNoteReset,
-  ProcesVerbalFileReset,
   ProcesVerbalIntroEdited,
   ProcesVerbalIntroReset,
+  ProcesVerbalPropositionNoteDeleted,
+  ProcesVerbalPropositionNoteEdited,
+  ProcesVerbalPropositionNoteReset,
+  ProcesVerbalPropositionReset,
   ProcesVerbalDraftDiscarded,
   ProcesVerbalDraftEdited,
   ProcesVerbalDraftOpened,
@@ -67,8 +67,8 @@ import { ProcesVerbalMembresList } from '../../domain/proces-verbal-membre-list'
 import { ProcesVerbalOrdreDuJour } from '../../domain/proces-verbal-ordre-du-jour';
 import { ProcesVerbalSessionMeeting } from '../../domain/proces-verbal-session-meeting';
 import { ProcesVerbalSnapshot } from '../../domain/snapshot/proces-verbal-snapshot';
-import { ProcesVerbalSnapshotFile } from '../../domain/snapshot/proces-verbal-snapshot-file';
 import { ProcesVerbalSnapshotMeta } from '../../domain/snapshot/proces-verbal-snapshot-meta';
+import { ProcesVerbalSnapshotProposition } from '../../domain/snapshot/proces-verbal-snapshot-proposition';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
@@ -79,7 +79,7 @@ export class ProcesVerbalRepository {
   constructor(
     private readonly db: Db,
     private readonly clock: Clock,
-    private readonly nominationFilesFinder: DocsNominationFilesFinder,
+    private readonly propositionsFinder: DocsPropositionsFinder,
     private readonly files: Files,
     private readonly procesVerbalVersionFinder: ProcesVerbalVersionFinder,
 
@@ -172,7 +172,7 @@ export class ProcesVerbalRepository {
 
     const { presidentDeSeance, secretaireDeSeance } = recordedSignatories(procesVerbal);
 
-    const files = await this.findProcesVerbalFiles({ id: query.id });
+    const propositions = await this.findProcesVerbalPropositions({ id: query.id });
 
     const sessionMeeting = ProcesVerbalSessionMeeting.from({
       date: DateOnly.fromUtcDate(procesVerbal.sessionMeetingDate),
@@ -189,7 +189,6 @@ export class ProcesVerbalRepository {
     const printed = published && recordedPrint(published);
 
     const snapshot = ProcesVerbalSnapshot.from({
-      files,
       hasRenunciation: procesVerbal.hasRenunciation,
       manuallyEditedPart: {
         conclusion: isDefined(procesVerbal.conclusionHtml?.trim() || undefined),
@@ -199,6 +198,7 @@ export class ProcesVerbalRepository {
       ordreDuJour,
       presidentDeSeance,
       printedDates: printed && { ordreDuJour: printed.ordreDuJourDate, session: printed.sessionDate },
+      propositions,
       representantDsjId: procesVerbal.representantDsjId,
       secretaireDeSeance,
       sessionMeeting,
@@ -209,8 +209,8 @@ export class ProcesVerbalRepository {
     const currentNames = isValidated
       ? currentNamesOf(
           (
-            await this.nominationFilesFinder.find({
-              ids: [...files.keys()],
+            await this.propositionsFinder.find({
+              ids: [...propositions.keys()],
               sessionId: rawOrdreDuJour.sessionId,
             })
           ).items,
@@ -228,29 +228,31 @@ export class ProcesVerbalRepository {
   }
 
   /**
-   * Streaming the files to compute their projected version as {@link PlainProcesVerbalSnapshotFile}.
+   * Streaming the propositions to compute their projected version as {@link PlainProcesVerbalSnapshotProposition}.
    *
    * This is intended as a memory-efficient process, since we don't need the whole object.
    * Especially `editedHtml` which is potentially large)
    */
-  private async findProcesVerbalFiles(query: { id: string }): Promise<Map<string, ProcesVerbalSnapshotFile>> {
-    const map = new Map<string, ProcesVerbalSnapshotFile>();
+  private async findProcesVerbalPropositions(query: {
+    id: string;
+  }): Promise<Map<string, ProcesVerbalSnapshotProposition>> {
+    const map = new Map<string, ProcesVerbalSnapshotProposition>();
     let cursor: bigint | undefined = undefined;
 
     do {
-      const files: {
+      const propositions: {
         htmlEdited: string | null;
         htmlFromOrdreDuJour: boolean;
         id: bigint;
         membresDeportes: Prisma.JsonValue;
-        nominationFileId: string | null;
         note: string | null;
         noteOutdatedBy: PrismaProcesVerbalNoteOutdatedByEnum | null;
         noteStatus: PrismaProcesVerbalNoteStatusEnum;
-        outcome: PrismaDocsFileOutcomeEnum;
+        outcome: PrismaDocsPropositionOutcomeEnum;
         outcomeComment: string | null;
+        propositionId: string | null;
         rapporteurs: Prisma.JsonValue;
-      }[] = await this.db.tx.procesVerbalNominationFile.findMany({
+      }[] = await this.db.tx.procesVerbalProposition.findMany({
         cursor: isDefined(cursor) ? { id: cursor } : undefined,
         orderBy: { id: 'asc' },
         select: {
@@ -258,34 +260,39 @@ export class ProcesVerbalRepository {
           htmlFromOrdreDuJour: true,
           id: true,
           membresDeportes: true,
-          nominationFileId: true,
           note: true,
           noteOutdatedBy: true,
           noteStatus: true,
           outcome: true,
           outcomeComment: true,
+          propositionId: true,
           rapporteurs: true,
-        } satisfies Prisma.ProcesVerbalNominationFileSelect,
+        } satisfies Prisma.ProcesVerbalPropositionSelect,
         skip: isDefined(cursor) ? 1 : 0,
         take: 25,
         where: { versionId: await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id }) },
       });
 
-      cursor = files.at(-1)?.id;
+      cursor = propositions.at(-1)?.id;
 
-      for (const file of files) {
-        if (!file.nominationFileId) continue;
+      for (const proposition of propositions) {
+        if (!proposition.propositionId) continue;
 
         map.set(
-          file.nominationFileId,
-          ProcesVerbalSnapshotFile.from({
+          proposition.propositionId,
+          ProcesVerbalSnapshotProposition.from({
             // a sentence taken from the ordre du jour is the ordre du jour's to keep up to date, not the procès-verbal's
-            hasManuallyEditedHtml: !file.htmlFromOrdreDuJour && (file.htmlEdited ?? '').trim().length > 0,
-            membresDeportes: parseNamedMembres(file.membresDeportes),
-            nominationFileId: file.nominationFileId,
-            note: { html: file.note, outdatedBy: file.noteOutdatedBy, status: file.noteStatus },
-            outcome: { comment: file.outcomeComment, value: file.outcome },
-            rapporteurs: parseNamedMembres(file.rapporteurs),
+            hasManuallyEditedHtml:
+              !proposition.htmlFromOrdreDuJour && (proposition.htmlEdited ?? '').trim().length > 0,
+            membresDeportes: parseNamedMembres(proposition.membresDeportes),
+            note: {
+              html: proposition.note,
+              outdatedBy: proposition.noteOutdatedBy,
+              status: proposition.noteStatus,
+            },
+            outcome: { comment: proposition.outcomeComment, value: proposition.outcome },
+            propositionId: proposition.propositionId,
+            rapporteurs: parseNamedMembres(proposition.rapporteurs),
           }),
         );
       }
@@ -311,14 +318,14 @@ export class ProcesVerbalRepository {
         await this.persistProcesVerbalConclusionEdited(message);
       } else if (message instanceof ProcesVerbalConclusionReset) {
         await this.persistProcesVerbalConclusionReset(message);
-      } else if (message instanceof ProcesVerbalFileReset) {
-        await this.persistProcesVerbalFileReset(message);
-      } else if (message instanceof ProcesVerbalFileNoteEdited) {
-        await this.persistProcesVerbalFileNoteEdited(message);
-      } else if (message instanceof ProcesVerbalFileNoteDeleted) {
-        await this.persistProcesVerbalFileNoteDeleted(message);
-      } else if (message instanceof ProcesVerbalFileNoteReset) {
-        await this.persistProcesVerbalFileNoteReset(message);
+      } else if (message instanceof ProcesVerbalPropositionReset) {
+        await this.persistProcesVerbalPropositionReset(message);
+      } else if (message instanceof ProcesVerbalPropositionNoteEdited) {
+        await this.persistProcesVerbalPropositionNoteEdited(message);
+      } else if (message instanceof ProcesVerbalPropositionNoteDeleted) {
+        await this.persistProcesVerbalPropositionNoteDeleted(message);
+      } else if (message instanceof ProcesVerbalPropositionNoteReset) {
+        await this.persistProcesVerbalPropositionNoteReset(message);
       } else if (message instanceof ProcesVerbalSectionTitleEdited) {
         await this.persistProcesVerbalSectionTitleEdited(message);
       } else if (message instanceof ProcesVerbalSectionTitleReset) {
@@ -351,7 +358,7 @@ export class ProcesVerbalRepository {
 
   private async persistProcesVerbalCreated(message: ProcesVerbalCreated) {
     const representantDsj = await this.resolveRepresentantDsj(message.snapshot.meta.representantDsjId);
-    const nominationFiles = await this.resolveOrdreDuJourNominationFiles(message);
+    const propositions = await this.resolveOrdreDuJourPropositions(message);
 
     await this.db.tx.procesVerbal.create({
       data: {
@@ -364,7 +371,7 @@ export class ProcesVerbalRepository {
             createdBy: message.authorId,
             id: makeId('ProcesVerbalVersionId'),
             membres: { createMany: { data: this.membreData(message.snapshot.meta) } },
-            nominationFiles: { createMany: { data: nominationFiles } },
+            propositions: { createMany: { data: propositions } },
             version: 1,
           },
         },
@@ -389,11 +396,11 @@ export class ProcesVerbalRepository {
   }
 
   private async persistProcesVerbalInvalidated(message: ProcesVerbalInvalidated) {
-    const filesToCreate = message.diff.files
-      .filter((file) => file.action === 'create')
-      .map((file) => file.nominationFileId);
+    const propositionsToCreate = message.diff.propositions
+      .filter((proposition) => proposition.action === 'create')
+      .map((proposition) => proposition.propositionId);
 
-    if (filesToCreate.length > 0) {
+    if (propositionsToCreate.length > 0) {
       const self = await this.db.tx.procesVerbal.findUniqueOrThrow({
         select: {
           ordreDuJour: {
@@ -402,14 +409,14 @@ export class ProcesVerbalRepository {
               versions: {
                 ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
                 select: {
-                  nominationFiles: {
+                  propositions: {
                     select: {
                       htmlEdited: true,
                       htmlEditedAt: true,
                       htmlEditedBy: true,
-                      nominationFileId: true,
+                      propositionId: true,
                     },
-                    where: { htmlEdited: { not: null }, nominationFileId: { in: filesToCreate } },
+                    where: { htmlEdited: { not: null }, propositionId: { in: propositionsToCreate } },
                   },
                   status: true,
                 },
@@ -422,16 +429,20 @@ export class ProcesVerbalRepository {
       const rawOrdreDuJour = assertIsDefined(self.ordreDuJour);
       const { sessionId } = rawOrdreDuJour;
       const versionId = await this.procesVerbalVersionFinder.latest(message);
-      const files = await this.resolveNominationFiles({
-        ids: filesToCreate,
-        // a file joining the procès-verbal late takes the ordre du jour block as it stands, like the others did
+      const propositions = await this.resolvePropositions({
+        ids: propositionsToCreate,
+        // a proposition joining the procès-verbal late takes the ordre du jour block as it stands, like the others did
         ordreDuJourEditions: new Map(
-          ordreDuJourContentOf(rawOrdreDuJour.versions)?.nominationFiles.flatMap((file) =>
-            file.nominationFileId && file.htmlEdited
+          ordreDuJourContentOf(rawOrdreDuJour.versions)?.propositions.flatMap((proposition) =>
+            proposition.propositionId && proposition.htmlEdited
               ? [
                   [
-                    file.nominationFileId,
-                    { at: file.htmlEditedAt, by: file.htmlEditedBy, html: file.htmlEdited },
+                    proposition.propositionId,
+                    {
+                      at: proposition.htmlEditedAt,
+                      by: proposition.htmlEditedBy,
+                      html: proposition.htmlEdited,
+                    },
                   ] as const,
                 ]
               : [],
@@ -440,52 +451,58 @@ export class ProcesVerbalRepository {
         sessionId,
       });
 
-      await this.db.tx.procesVerbalNominationFile.createMany({
-        data: files.map((file) => ({ ...file, versionId })),
+      await this.db.tx.procesVerbalProposition.createMany({
+        data: propositions.map((proposition) => ({ ...proposition, versionId })),
       });
     }
 
     const editedVersionId = await this.procesVerbalVersionFinder.latest(message);
 
-    const filesToUpdate = message.diff.files.filter(
-      (file): file is typeof file & { action: 'outdate' | 'rename' | 'update' } =>
-        file.action === 'outdate' || file.action === 'rename' || file.action === 'update',
+    const propositionsToUpdate = message.diff.propositions.filter(
+      (proposition): proposition is typeof proposition & { action: 'outdate' | 'rename' | 'update' } =>
+        proposition.action === 'outdate' ||
+        proposition.action === 'rename' ||
+        proposition.action === 'update',
     );
     // the snapshot was read before the draft was opened, so its row ids name the version being
     // replaced: the proposition is what the write follows from one version to the next
-    for (const file of filesToUpdate) {
-      await this.db.tx.procesVerbalNominationFile.updateMany({
+    for (const proposition of propositionsToUpdate) {
+      await this.db.tx.procesVerbalProposition.updateMany({
         data: {
-          htmlOutdated: file.action === 'rename' ? undefined : file.action === 'outdate',
-          outcome: file.outcome,
-          outcomeComment: file.outcomeComment,
-          rapporteurs: file.rapporteurs && [...file.rapporteurs],
+          htmlOutdated: proposition.action === 'rename' ? undefined : proposition.action === 'outdate',
+          outcome: proposition.outcome,
+          outcomeComment: proposition.outcomeComment,
+          rapporteurs: proposition.rapporteurs && [...proposition.rapporteurs],
         },
-        where: { nominationFileId: file.nominationFileId, versionId: editedVersionId },
+        where: { propositionId: proposition.propositionId, versionId: editedVersionId },
       });
     }
 
-    for (const file of message.diff.files) {
-      if (file.action !== 'updateDeports') continue;
+    for (const proposition of message.diff.propositions) {
+      if (proposition.action !== 'updateDeports') continue;
 
-      await this.db.tx.procesVerbalNominationFile.updateMany({
+      await this.db.tx.procesVerbalProposition.updateMany({
         data: {
-          membresDeportes: [...file.membresDeportes],
+          membresDeportes: [...proposition.membresDeportes],
           noteOutdatedBy:
-            file.note === 'outdate' ? file.outdatedBy : file.note === 'generate' ? null : undefined,
-          noteStatus: file.note === 'generate' ? 'GENERATED' : undefined,
+            proposition.note === 'outdate'
+              ? proposition.outdatedBy
+              : proposition.note === 'generate'
+                ? null
+                : undefined,
+          noteStatus: proposition.note === 'generate' ? 'GENERATED' : undefined,
         },
-        where: { nominationFileId: file.nominationFileId, versionId: editedVersionId },
+        where: { propositionId: proposition.propositionId, versionId: editedVersionId },
       });
     }
 
-    const filesToDelete = message.diff.files
-      .filter((file) => file.action === 'delete')
-      .map((file) => file.nominationFileId);
+    const propositionsToDelete = message.diff.propositions
+      .filter((proposition) => proposition.action === 'delete')
+      .map((proposition) => proposition.propositionId);
 
-    if (filesToDelete.length > 0) {
-      await this.db.tx.procesVerbalNominationFile.deleteMany({
-        where: { nominationFileId: { in: filesToDelete }, versionId: editedVersionId },
+    if (propositionsToDelete.length > 0) {
+      await this.db.tx.procesVerbalProposition.deleteMany({
+        where: { propositionId: { in: propositionsToDelete }, versionId: editedVersionId },
       });
     }
 
@@ -519,18 +536,18 @@ export class ProcesVerbalRepository {
     return representantDsj;
   }
 
-  private async resolveOrdreDuJourNominationFiles(
+  private async resolveOrdreDuJourPropositions(
     message: ProcesVerbalCreated | ProcesVerbalUpdated,
-  ): Promise<Prisma.ProcesVerbalNominationFileUncheckedCreateWithoutVersionInput[]> {
+  ): Promise<Prisma.ProcesVerbalPropositionUncheckedCreateWithoutVersionInput[]> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findUnique({
       select: {
         sessionId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            nominationFiles: {
-              select: { htmlEdited: true, htmlEditedAt: true, htmlEditedBy: true, nominationFileId: true },
-              where: { nominationFileId: { not: null } },
+            propositions: {
+              select: { htmlEdited: true, htmlEditedAt: true, htmlEditedBy: true, propositionId: true },
+              where: { propositionId: { not: null } },
             },
             status: true,
           },
@@ -549,42 +566,42 @@ export class ProcesVerbalRepository {
     const published = ordreDuJourContentOf(ordreDuJour.versions);
     if (!published) return [];
 
-    // the two documents write the very same sentence for a file, so a block the ordre du jour carries by
+    // the two documents write the very same sentence for a proposition, so a block the ordre du jour carries by
     // hand is taken as is. From then on the procès-verbal owns its copy: later ordre du jour editions leave it be.
     const ordreDuJourEditions = new Map(
-      published.nominationFiles.flatMap((file) =>
-        file.nominationFileId && file.htmlEdited
+      published.propositions.flatMap((proposition) =>
+        proposition.propositionId && proposition.htmlEdited
           ? [
               [
-                file.nominationFileId,
-                { at: file.htmlEditedAt, by: file.htmlEditedBy, html: file.htmlEdited },
+                proposition.propositionId,
+                { at: proposition.htmlEditedAt, by: proposition.htmlEditedBy, html: proposition.htmlEdited },
               ] as const,
             ]
           : [],
       ),
     );
 
-    return this.resolveNominationFiles({
-      ids: published.nominationFiles.flatMap((file) =>
-        file.nominationFileId ? [file.nominationFileId] : [],
+    return this.resolvePropositions({
+      ids: published.propositions.flatMap((proposition) =>
+        proposition.propositionId ? [proposition.propositionId] : [],
       ),
       ordreDuJourEditions,
       sessionId: ordreDuJour.sessionId,
     });
   }
 
-  private async resolveNominationFiles(query: {
+  private async resolvePropositions(query: {
     ids: readonly string[];
     ordreDuJourEditions?: ReadonlyMap<string, { at: Date | null; by: string | null; html: string }>;
     sessionId: string;
   }) {
-    const { items } = await this.nominationFilesFinder.find({
+    const { items } = await this.propositionsFinder.find({
       ids: query.ids,
       sessionId: query.sessionId,
     });
 
     return items
-      .filter((file) => ProcesVerbalRepository.hasOutcome(file))
+      .filter((proposition) => ProcesVerbalRepository.hasOutcome(proposition))
       .map((f) => {
         const fromOrdreDuJour = query.ordreDuJourEditions?.get(f.id);
 
@@ -596,11 +613,11 @@ export class ProcesVerbalRepository {
           htmlFromOrdreDuJour: isDefined(fromOrdreDuJour),
           membresDeportes: namedMembresOf(f.membresDeportes),
           name: f.magistrat.name,
-          nominationFileId: f.id,
           number: f.number,
           outcome: f.outcome.value,
           outcomeComment: f.outcome.comment,
           poste: f.magistrat.poste.label,
+          propositionId: f.id,
           rapporteurs: namedMembresOf(f.rapporteurs),
           targetedGrade: f.targetPoste.grade,
           targetedPoste: f.targetPoste.label,
@@ -697,27 +714,27 @@ export class ProcesVerbalRepository {
   }
 
   /** a block is given back to the ordre du jour's sentence when the ordre du jour wrote one, not to the template */
-  private async persistProcesVerbalFileReset(message: ProcesVerbalFileReset) {
+  private async persistProcesVerbalPropositionReset(message: ProcesVerbalPropositionReset) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
-    const proposal = await this.ordreDuJourProposalOf(message);
+    const propositionText = await this.ordreDuJourPropositionTextOf(message);
 
-    await this.db.tx.procesVerbalNominationFile.updateMany({
+    await this.db.tx.procesVerbalProposition.updateMany({
       data: {
-        htmlEdited: proposal?.html ?? null,
-        htmlEditedAt: proposal?.at ?? null,
-        htmlEditedBy: proposal?.by ?? null,
-        htmlFromOrdreDuJour: isDefined(proposal),
+        htmlEdited: propositionText?.html ?? null,
+        htmlEditedAt: propositionText?.at ?? null,
+        htmlEditedBy: propositionText?.by ?? null,
+        htmlFromOrdreDuJour: isDefined(propositionText),
         htmlOutdated: false,
       },
-      where: { nominationFileId: message.nominationFileId, versionId },
+      where: { propositionId: message.propositionId, versionId },
     });
 
     await this.recomputeState(versionId);
   }
 
-  private async persistProcesVerbalFileNoteEdited(message: ProcesVerbalFileNoteEdited) {
+  private async persistProcesVerbalPropositionNoteEdited(message: ProcesVerbalPropositionNoteEdited) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
-    await this.db.tx.procesVerbalNominationFile.updateMany({
+    await this.db.tx.procesVerbalProposition.updateMany({
       data: {
         note: message.html,
         noteEditedAt: this.clock.now(),
@@ -725,28 +742,28 @@ export class ProcesVerbalRepository {
         noteOutdatedBy: null,
         noteStatus: 'EDITED',
       },
-      where: { nominationFileId: message.nominationFileId, versionId },
+      where: { propositionId: message.propositionId, versionId },
     });
 
     await this.recomputeState(versionId);
   }
 
-  private async persistProcesVerbalFileNoteDeleted(message: ProcesVerbalFileNoteDeleted) {
-    await this.emptyFileNote(message);
+  private async persistProcesVerbalPropositionNoteDeleted(message: ProcesVerbalPropositionNoteDeleted) {
+    await this.emptyPropositionNote(message);
   }
 
-  private async persistProcesVerbalFileNoteReset(message: ProcesVerbalFileNoteReset) {
-    const { nominationFileId, procesVerbalId } = message;
-    await this.emptyFileNote({ nominationFileId, procesVerbalId, status: 'GENERATED' });
+  private async persistProcesVerbalPropositionNoteReset(message: ProcesVerbalPropositionNoteReset) {
+    const { procesVerbalId, propositionId } = message;
+    await this.emptyPropositionNote({ procesVerbalId, propositionId, status: 'GENERATED' });
   }
 
-  private async emptyFileNote(message: {
-    nominationFileId: string;
+  private async emptyPropositionNote(message: {
     procesVerbalId: string;
+    propositionId: string;
     status: PrismaProcesVerbalNoteStatusEnum;
   }) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
-    await this.db.tx.procesVerbalNominationFile.updateMany({
+    await this.db.tx.procesVerbalProposition.updateMany({
       data: {
         note: null,
         noteEditedAt: null,
@@ -754,23 +771,23 @@ export class ProcesVerbalRepository {
         noteOutdatedBy: null,
         noteStatus: message.status,
       },
-      where: { nominationFileId: message.nominationFileId, versionId },
+      where: { propositionId: message.propositionId, versionId },
     });
 
     await this.recomputeState(versionId);
   }
 
-  private async ordreDuJourProposalOf(
-    message: ProcesVerbalFileReset,
+  private async ordreDuJourPropositionTextOf(
+    message: ProcesVerbalPropositionReset,
   ): Promise<{ at: Date | null; by: string | null; html: string } | undefined> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
       select: {
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            nominationFiles: {
+            propositions: {
               select: { htmlEdited: true, htmlEditedAt: true, htmlEditedBy: true },
-              where: { htmlEdited: { not: null }, nominationFileId: message.nominationFileId },
+              where: { htmlEdited: { not: null }, propositionId: message.propositionId },
             },
             status: true,
           },
@@ -779,9 +796,9 @@ export class ProcesVerbalRepository {
       where: { procesVerbalId: message.procesVerbalId.toString() },
     });
 
-    const file = ordreDuJourContentOf(ordreDuJour?.versions ?? [])?.nominationFiles[0];
-    return file?.htmlEdited
-      ? { at: file.htmlEditedAt, by: file.htmlEditedBy, html: file.htmlEdited }
+    const proposition = ordreDuJourContentOf(ordreDuJour?.versions ?? [])?.propositions[0];
+    return proposition?.htmlEdited
+      ? { at: proposition.htmlEditedAt, by: proposition.htmlEditedBy, html: proposition.htmlEdited }
       : undefined;
   }
 
@@ -949,8 +966,8 @@ export class ProcesVerbalRepository {
     const validated = await this.db.tx.procesVerbalVersion.findFirst({
       include: {
         membres: { omit: { id: true, versionId: true } },
-        nominationFiles: { omit: { createdAt: true, id: true, updatedAt: true, versionId: true } },
         procesVerbal: { select: { ordreDuJour: { select: { sessionId: true } } } },
+        propositions: { omit: { createdAt: true, id: true, updatedAt: true, versionId: true } },
         sectionIntros: { omit: { createdAt: true, updatedAt: true, versionId: true } },
         sectionTitles: { omit: { versionId: true } },
       } satisfies Prisma.ProcesVerbalVersionInclude,
@@ -970,13 +987,13 @@ export class ProcesVerbalRepository {
     });
 
     if (!validated) throw new NotFoundException();
-    const { membres, nominationFiles, procesVerbal, sectionIntros, sectionTitles, version, ...content } =
+    const { membres, procesVerbal, propositions, sectionIntros, sectionTitles, version, ...content } =
       validated;
 
     // like its membres, the draft names the magistrats as they are today; a hand-written block keeps its text
     const names = procesVerbal.ordreDuJour
-      ? await this.nominationFilesFinder.magistratNames({
-          ids: nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
+      ? await this.propositionsFinder.magistratNames({
+          ids: propositions.flatMap(({ propositionId }) => propositionId ?? []),
           sessionId: procesVerbal.ordreDuJour.sessionId,
         })
       : new Map<string, string>();
@@ -989,17 +1006,17 @@ export class ProcesVerbalRepository {
         html: null,
         id: makeId('ProcesVerbalVersionId'),
         membres: { createMany: { data: membres } },
-        nominationFiles: {
+        pdfId: null,
+        propositions: {
           createMany: {
-            data: nominationFiles.map((file) => ({
-              ...file,
-              membresDeportes: parseNamedMembres(file.membresDeportes),
-              name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              rapporteurs: parseNamedMembres(file.rapporteurs),
+            data: propositions.map((proposition) => ({
+              ...proposition,
+              membresDeportes: parseNamedMembres(proposition.membresDeportes),
+              name: (proposition.propositionId && names.get(proposition.propositionId)) ?? proposition.name,
+              rapporteurs: parseNamedMembres(proposition.rapporteurs),
             })),
           },
         },
-        pdfId: null,
         sectionIntros: { createMany: { data: sectionIntros } },
         sectionTitles: { createMany: { data: sectionTitles } },
         status: 'DRAFT',
@@ -1067,8 +1084,8 @@ export class ProcesVerbalRepository {
         OR: [
           { introHtml: { not: null } },
           { conclusionHtml: { not: null } },
-          { nominationFiles: { some: { htmlEdited: { not: null } } } },
-          { nominationFiles: { some: { noteStatus: { not: 'GENERATED' } } } },
+          { propositions: { some: { htmlEdited: { not: null } } } },
+          { propositions: { some: { noteStatus: { not: 'GENERATED' } } } },
           { sectionIntros: { some: {} } },
           { sectionTitles: { some: { title: { not: null } } } },
         ],
@@ -1089,8 +1106,8 @@ export class ProcesVerbalRepository {
         OR: [
           { introOutdated: true },
           { conclusionOutdated: true },
-          { nominationFiles: { some: { htmlOutdated: true } } },
-          { nominationFiles: { some: { noteOutdatedBy: { not: null } } } },
+          { propositions: { some: { htmlOutdated: true } } },
+          { propositions: { some: { noteOutdatedBy: { not: null } } } },
         ],
       },
     });
@@ -1124,8 +1141,8 @@ export class ProcesVerbalRepository {
   }
 
   private static hasOutcome<
-    T extends { outcome: { comment: string | null; value: DocNominationFileOutcomeEnum } | null },
-  >(file: T): file is T & { outcome: NonNullable<T['outcome']> } {
-    return isDefined(file.outcome);
+    T extends { outcome: { comment: string | null; value: DocPropositionOutcomeEnum } | null },
+  >(proposition: T): proposition is T & { outcome: NonNullable<T['outcome']> } {
+    return isDefined(proposition.outcome);
   }
 }

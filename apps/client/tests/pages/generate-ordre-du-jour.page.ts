@@ -13,7 +13,7 @@ export class GenerateOrdreDuJourPage {
     return this;
   }
 
-  get selectAllFilesCheckbox(): Locator {
+  get selectAllPropositionsCheckbox(): Locator {
     return this.app.page.getByRole('checkbox', { name: /toutes les propositions( éligibles)?$/ });
   }
 
@@ -25,7 +25,7 @@ export class GenerateOrdreDuJourPage {
     return this.app.page.getByLabel('Président de séance');
   }
 
-  selectFile(selector: { name: string }): Promise<void> {
+  selectProposition(selector: { name: string }): Promise<void> {
     return this.app.page.getByRole('row', { name: selector.name }).getByRole('checkbox').click();
   }
 

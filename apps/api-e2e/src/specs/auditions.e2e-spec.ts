@@ -51,7 +51,12 @@ const SIEGE_SESSION: LolfiArchiveContent['sessions'][number] = {
 const test = base.extend('session', async ({ sessions }) => {
   const session = await sessions.createOne(SESSION);
 
-  return { id: session.id, montferrand: session.files[1]!, name: session.name, valrose: session.files[0]! };
+  return {
+    id: session.id,
+    montferrand: session.propositions[1]!,
+    name: session.name,
+    valrose: session.propositions[0]!,
+  };
 });
 
 test.describe('Auditions E2E', () => {
@@ -65,7 +70,7 @@ test.describe('Auditions E2E', () => {
       expect.arrayContaining([
         expect.objectContaining({
           audition: null,
-          propositions: [expect.objectContaining({ nominationFileId: session.montferrand.id })],
+          propositions: [expect.objectContaining({ propositionId: session.montferrand.id })],
           role: 'PROPOSED',
         }),
       ]),
@@ -74,11 +79,11 @@ test.describe('Auditions E2E', () => {
 
   test('should list a proposition once the secretariat requests its audition', async ({ agent, expect, sessions }) => {
     const siege = await sessions.createOne(SIEGE_SESSION);
-    const file = siege.files[0]!;
+    const proposition = siege.propositions[0]!;
 
-    await agent.sessions.updateNominationFileAuditionRequest({
+    await agent.sessions.updatePropositionAuditionRequest({
       body: { requested: true },
-      path: { nominationFileId: file.id, sessionId: siege.id },
+      path: { propositionId: proposition.id, sessionId: siege.id },
       throwOnError: true,
     });
 
@@ -87,7 +92,9 @@ test.describe('Auditions E2E', () => {
       throwOnError: true,
     });
 
-    expect(auditions.data!.items).toMatchObject([{ audition: null, propositions: [{ nominationFileId: file.id }] }]);
+    expect(auditions.data!.items).toMatchObject([
+      { audition: null, propositions: [{ propositionId: proposition.id }] },
+    ]);
   });
 
   test('should no longer list a proposition whose scheduled audition the secretariat dismisses', async ({
@@ -96,16 +103,16 @@ test.describe('Auditions E2E', () => {
     sessions,
   }) => {
     const siege = await sessions.createOne(SIEGE_SESSION);
-    const file = siege.files[0]!;
-    const path = { nominationFileId: file.id, sessionId: siege.id };
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: true }, path, throwOnError: true });
-    await agent.sessions.updateNominationFileAuditionDate({
+    const proposition = siege.propositions[0]!;
+    const path = { propositionId: proposition.id, sessionId: siege.id };
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: true }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionDate({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
       path,
       throwOnError: true,
     });
 
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: false }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: false }, path, throwOnError: true });
     const auditions = await agent.sessions.listSessionAuditions({
       path: { sessionId: siege.id },
       throwOnError: true,
@@ -115,9 +122,9 @@ test.describe('Auditions E2E', () => {
   });
 
   test('should list a proposed magistrat and an observant heard in the session', async ({ agent, expect, session }) => {
-    await agent.sessions.updateNominationFileAuditionDate({
+    await agent.sessions.updatePropositionAuditionDate({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
-      path: { nominationFileId: session.montferrand.id, sessionId: session.id },
+      path: { propositionId: session.montferrand.id, sessionId: session.id },
       throwOnError: true,
     });
     const observationId = await agent.observations
@@ -128,13 +135,13 @@ test.describe('Auditions E2E', () => {
             magistratId: session.valrose.magistratId,
           }),
         },
-        path: { nominationFileId: session.montferrand.id, sessionId: session.id },
+        path: { propositionId: session.montferrand.id, sessionId: session.id },
         throwOnError: true,
       })
       .then(({ data }) => data!.id);
     await agent.observations.scheduleObservantAudition({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 10, minutes: 30 } },
-      path: { nominationFileId: session.montferrand.id, observationId, sessionId: session.id },
+      path: { observationId, propositionId: session.montferrand.id, sessionId: session.id },
       throwOnError: true,
     });
 
@@ -146,13 +153,13 @@ test.describe('Auditions E2E', () => {
     expect(auditions.data!.items.filter(({ audition }) => audition)).toMatchObject([
       {
         audition: { time: { hours: 9, minutes: 30 } },
-        propositions: [{ nominationFileId: session.montferrand.id, observationId: null }],
+        propositions: [{ observationId: null, propositionId: session.montferrand.id }],
         role: 'PROPOSED',
       },
       {
         audition: { time: { hours: 10, minutes: 30 } },
         magistrat: { id: session.valrose.magistratId },
-        propositions: [{ nominationFileId: session.montferrand.id, observationId }],
+        propositions: [{ observationId, propositionId: session.montferrand.id }],
         role: 'OBSERVANT',
       },
     ]);
@@ -183,9 +190,9 @@ test.describe('Auditions E2E', () => {
 
   test('should tell the auditions changed since their publication', async ({ agent, expect, session }) => {
     await agent.sessions.publishSessionAuditions({ path: { sessionId: session.id }, throwOnError: true });
-    await agent.sessions.updateNominationFileAuditionDate({
+    await agent.sessions.updatePropositionAuditionDate({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
-      path: { nominationFileId: session.montferrand.id, sessionId: session.id },
+      path: { propositionId: session.montferrand.id, sessionId: session.id },
       throwOnError: true,
     });
 
@@ -214,7 +221,7 @@ test.describe('Auditions E2E', () => {
     expect(auditions.data!.items).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          propositions: [expect.objectContaining({ nominationFileId: session.montferrand.id })],
+          propositions: [expect.objectContaining({ propositionId: session.montferrand.id })],
         }),
       ]),
     );
@@ -227,14 +234,14 @@ test.describe('Auditions E2E', () => {
     sessions,
   }) => {
     const siege = await sessions.createOne(SIEGE_SESSION);
-    const path = { nominationFileId: siege.files[0]!.id, sessionId: siege.id };
+    const path = { propositionId: siege.propositions[0]!.id, sessionId: siege.id };
     const listMembreAuditions = () =>
       api.sessions
         .listSessionAuditions({ client: membre['@client'], path: { sessionId: siege.id }, throwOnError: true })
         .then(({ data }) => data!.items.map(({ audition }) => audition));
 
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: true }, path, throwOnError: true });
-    await agent.sessions.updateNominationFileAuditionDate({
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: true }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionDate({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
       path,
       throwOnError: true,
@@ -290,9 +297,9 @@ test.describe('Auditions E2E', () => {
     expect,
     session,
   }) => {
-    await agent.sessions.updateNominationFileAuditionDate({
+    await agent.sessions.updatePropositionAuditionDate({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
-      path: { nominationFileId: session.montferrand.id, sessionId: session.id },
+      path: { propositionId: session.montferrand.id, sessionId: session.id },
       throwOnError: true,
     });
 

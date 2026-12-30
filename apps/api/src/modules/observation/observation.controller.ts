@@ -43,9 +43,9 @@ import { ObservationService } from './observation.service';
 
 @ApiTags('Observations')
 @ApiParam({ format: 'uuid', name: 'sessionId', type: 'string' })
-@ApiParam({ format: 'uuid', name: 'nominationFileId', type: 'string' })
+@ApiParam({ format: 'uuid', name: 'propositionId', type: 'string' })
 @UseInterceptors(ObservationsFilter)
-@Controller('/api/sessions/v2/:sessionId/files/:nominationFileId/observations')
+@Controller('/api/sessions/v2/:sessionId/propositions/:propositionId/observations')
 export class ObservationController {
   constructor(private readonly observations: ObservationService) {}
 
@@ -53,7 +53,7 @@ export class ObservationController {
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
+      `sessions/${request.params.sessionId}/observations/${request.params.propositionId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: CreateObservationDto,
   })
   @UsePipes(ZodValidationPipe)
@@ -65,7 +65,7 @@ export class ObservationController {
   async createObservation(
     @AuthedUserId() userId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() { files, form }: Multipart<typeof CreateObservationDto>,
   ): Promise<{ id: string }> {
     return this.observations.createObservation({
@@ -74,7 +74,7 @@ export class ObservationController {
       files: files ?? [],
       linkedAttachments: form.linkedObservationsAttachments,
       magistratId: form.magistratId,
-      nominationFileId,
+      propositionId,
       sessionId,
       userId,
     });
@@ -89,10 +89,10 @@ export class ObservationController {
   async listObservations(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
   ): Promise<ListObservationsResponseDto> {
     return this.observations.listObservations({
-      nominationFileId,
+      propositionId,
       role: user.role,
       sessionId,
     });
@@ -107,13 +107,13 @@ export class ObservationController {
   async getObservationDetails(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
   ): Promise<GetObservationDetailsResponseDto> {
     return this.observations.getObservationDetails({
       impersonation: user.impersonation,
-      nominationFileId,
       observationId,
+      propositionId,
       role: user.role,
       sessionId,
       userId: user.id,
@@ -129,14 +129,14 @@ export class ObservationController {
   async getObservationFileUrl(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
   ): Promise<GetObservationFileUrlResponseDto> {
     return this.observations.getObservationFileUrl({
       fileId,
-      nominationFileId,
       observationId,
+      propositionId,
       role: user.role,
       sessionId,
     });
@@ -148,14 +148,14 @@ export class ObservationController {
   @LogAction('OBSERVATION_DELETED', observationOfRoute)
   async deleteObservation(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
   ): Promise<void> {
     await this.observations.deleteObservation({
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
@@ -165,7 +165,7 @@ export class ObservationController {
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
+      `sessions/${request.params.sessionId}/observations/${request.params.propositionId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: UpdateObservationDto,
   })
   @UsePipes(ZodValidationPipe)
@@ -174,7 +174,7 @@ export class ObservationController {
   async updateObservation(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Body() { form, files }: Multipart<typeof UpdateObservationDto>,
   ): Promise<void> {
@@ -186,8 +186,8 @@ export class ObservationController {
       impersonatorId: user.impersonation?.impersonatorId ?? null,
       linkedFiles: form.linkedObservationsAttachments,
       magistratId: form.magistratId,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
@@ -200,7 +200,7 @@ export class ObservationController {
   @LogAction('OBSERVATION_UPDATED', observationOfRoute)
   async renameObservationFile(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Body() { name }: RenameAttachmentDto,
@@ -208,8 +208,8 @@ export class ObservationController {
     await this.observations.renameObservationFile({
       fileId,
       name,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
     });
   }
@@ -218,7 +218,7 @@ export class ObservationController {
   @HasRole(...MEMBRE_ROLES)
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/observations/${request.params.nominationFileId}/membre-comments/${id}.${FILE_EXTENSIONS[mimetype]}`,
+      `sessions/${request.params.sessionId}/observations/${request.params.propositionId}/membre-comments/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: AttachMembreCommentScreenshotsDto,
   })
   @UsePipes(ZodValidationPipe)
@@ -229,15 +229,15 @@ export class ObservationController {
   async attachMembreCommentScreenshots(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Body() { files }: Multipart<typeof AttachMembreCommentScreenshotsDto>,
   ): Promise<AttachedMembreCommentScreenshotsDto> {
     return this.observations.attachMembreCommentScreenshots({
       files,
       impersonation: user.impersonation,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
@@ -250,15 +250,15 @@ export class ObservationController {
   async writeMembreComment(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Body() { comment }: WriteMembreCommentDto,
   ): Promise<void> {
     await this.observations.writeMembreComment({
       comment,
       impersonation: user.impersonation,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
@@ -272,7 +272,7 @@ export class ObservationController {
   async scheduleObservantAudition(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Body() { auditionDate, auditionTime }: ScheduleObservantAuditionDto,
   ): Promise<void> {
@@ -280,8 +280,8 @@ export class ObservationController {
       auditionDateTime:
         auditionDate && auditionTime ? { date: DateOnly.fromJson(auditionDate), time: auditionTime } : null,
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
@@ -296,15 +296,15 @@ export class ObservationController {
   async followUpOnObservation(
     @AuthedUser() user: { id: string },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Body() { followUp, comment }: FollowUpOnObservationDto,
   ) {
     await this.observations.followUpWith({
       comment,
       followUp,
-      nominationFileId,
       observationId,
+      propositionId,
       sessionId,
       userId: user.id,
     });

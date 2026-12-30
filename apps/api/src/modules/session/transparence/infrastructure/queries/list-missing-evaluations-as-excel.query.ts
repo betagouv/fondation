@@ -31,7 +31,7 @@ export class ListMissingEvaluationsAsExcelQuery {
           date: true,
           formation: true,
           name: true,
-          dossierDeNominations: {
+          propositions: {
             where: { missingEvaluation: true },
             orderBy: { number: 'asc' },
             select: {
@@ -63,35 +63,50 @@ export class ListMissingEvaluationsAsExcelQuery {
       sheets: [
         Spreadsheet.sheet({
           columns: [
-            { label: 'N°', type: 'number', valueOf: (nf) => nf.number, width: 6 },
+            { label: 'N°', type: 'number', valueOf: (proposition) => proposition.number, width: 6 },
             {
               label: 'Magistrat',
               required: true,
               type: 'longText',
-              valueOf: (nf) => proposedMagistratName(nf),
+              valueOf: (proposition) => proposedMagistratName(proposition),
               width: 25,
             },
-            { label: 'Grade actuel', type: 'text', valueOf: (nf) => nf.grade, width: 8 },
-            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPoste, width: 35 },
-            { label: 'Grade cible', type: 'text', valueOf: (nf) => nf.targetedGrade, width: 8 },
-            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPoste, width: 35 },
+            { label: 'Grade actuel', type: 'text', valueOf: (proposition) => proposition.grade, width: 8 },
+            {
+              label: 'Poste actuel',
+              type: 'longText',
+              valueOf: (proposition) => proposition.currentPoste,
+              width: 35,
+            },
+            {
+              label: 'Grade cible',
+              type: 'text',
+              valueOf: (proposition) => proposition.targetedGrade,
+              width: 8,
+            },
+            {
+              label: 'Poste cible',
+              type: 'longText',
+              valueOf: (proposition) => proposition.targetedPoste,
+              width: 35,
+            },
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (nf) => nf.rapporteurIds.map(({ user }) => lastNameFirst(user)),
+              valueOf: (proposition) => proposition.rapporteurIds.map(({ user }) => lastNameFirst(user)),
               width: 30,
             },
             {
               label: 'Commentaire',
               type: 'longText',
-              valueOf: (nf) => nf.missingEvaluationComment,
+              valueOf: (proposition) => proposition.missingEvaluationComment,
               width: 35,
             },
           ],
           count: { one: 'dossier', other: 'dossiers' },
           emptyText: 'Aucune évaluation manquante dans cette session',
           name: 'Évaluations manquantes',
-          rows: session.dossierDeNominations,
+          rows: session.propositions,
           title: {
             context: sessionExportContext({
               date: DateOnly.fromUtcDate(session.date),

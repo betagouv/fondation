@@ -33,7 +33,7 @@ import { sortedByUrgency } from '../../domain/poste-urgency';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
-import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
+import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
 import {
   alertJson,
   countedStatusAndAlertFacets,
@@ -49,7 +49,7 @@ export class ListCourDeCassationHoldersQuery {
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly proposals: HolderProposalsFinder,
+    private readonly propositions: HolderPropositionsFinder,
   ) {}
 
   @Transactional()
@@ -78,7 +78,7 @@ export class ListCourDeCassationHoldersQuery {
         query.sorting.sortDesc,
       ),
     );
-    const proposals = await this.proposals.byHolders({ magistratIds: holders.map(({ id }) => id) });
+    const propositions = await this.propositions.byHolders({ magistratIds: holders.map(({ id }) => id) });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
@@ -99,7 +99,7 @@ export class ListCourDeCassationHoldersQuery {
           birthDate: DateOnly.fromOptionalUtcDate(holder.birthDate),
           civility: civilityOf(holder.civility),
           installationDate,
-          proposal: proposals.get(holder.id) ?? null,
+          proposition: propositions.get(holder.id) ?? null,
         },
         alertRulesOf(fonction),
         today,

@@ -1,4 +1,4 @@
-export type OrdreDuJourFileProgress = {
+export type OrdreDuJourPropositionProgress = {
   /** a rapporteur in any version of the affectations, published or not */
   hasAnyRapporteur: boolean;
   hasOutcome: boolean;
@@ -7,27 +7,28 @@ export type OrdreDuJourFileProgress = {
 };
 
 export type OrdreDuJourProgress = {
-  filesCount: number;
-  filesWithUnpublishedRapporteur: number;
-  filesWithoutOutcome: number;
-  filesWithoutRapporteur: number;
+  propositionsCount: number;
+  propositionsWithoutOutcome: number;
+  propositionsWithoutRapporteur: number;
+  propositionsWithUnpublishedRapporteur: number;
   isReadyForProcesVerbal: boolean;
 };
 
-/** a file taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer get its procès-verbal */
+/** a proposition taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer get its procès-verbal */
 export function ordreDuJourProgressOf(
-  files: readonly (OrdreDuJourFileProgress | null)[],
+  propositions: readonly (OrdreDuJourPropositionProgress | null)[],
 ): OrdreDuJourProgress {
-  const listed = files.filter((file) => file !== null);
+  const listed = propositions.filter((proposition) => proposition !== null);
   const unaffected = listed.filter(({ isAffected }) => !isAffected);
 
   return {
-    filesCount: listed.length,
-    filesWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur).length,
-    filesWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
-    filesWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
+    propositionsCount: listed.length,
+    propositionsWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
+    propositionsWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
+    propositionsWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur)
+      .length,
     isReadyForProcesVerbal:
-      listed.length === files.length &&
+      listed.length === propositions.length &&
       listed.every(({ hasOutcome, isAffected }) => hasOutcome && isAffected),
   };
 }

@@ -92,7 +92,7 @@ export class ListedFollowedUpObservationsDto extends createPaginatedZodDto(
     }),
     // shared by every observation of the bloc d'observations
     tracking: ObservationBlockTrackingSchema,
-    // the files where the observant is proposed in a session published after the bloc
+    // the propositions where the observant is proposed in a session published after the bloc
     laterPropositions: z.array(
       z.object({
         id: z.string(),

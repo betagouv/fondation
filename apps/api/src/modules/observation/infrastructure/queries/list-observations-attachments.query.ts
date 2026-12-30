@@ -38,7 +38,7 @@ export class ListObservationsAttachmentsQuery {
           },
         },
         id: true,
-        nominationFileId: true,
+        propositionId: true,
       } satisfies Prisma.ObservationSelect,
       where: {
         id: { not: query.excludeObservationId },
@@ -49,9 +49,9 @@ export class ListObservationsAttachmentsQuery {
 
     const keptPerFile = new Map<string, number>();
     const items = observations.flatMap((observation) => {
-      const kept = keptPerFile.get(observation.nominationFileId) ?? 0;
+      const kept = keptPerFile.get(observation.propositionId) ?? 0;
       if (kept === OBSERVATIONS_PER_FILE) return [];
-      keptPerFile.set(observation.nominationFileId, kept + 1);
+      keptPerFile.set(observation.propositionId, kept + 1);
 
       return observation.files.map(({ file }) => ({
         fileId: file.id,

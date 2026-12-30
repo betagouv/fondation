@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  backToFilesListSearch,
+  backToPropositionsListSearch,
   redirectToGdsPath,
   redirectToMembreMagistratDetails,
 } from './route-path.utils';
@@ -18,26 +18,31 @@ describe('redirectToMembreMagistratDetails', () => {
 });
 
 describe('redirectToGdsPath', () => {
-  it('moves an old GDS URL under /gds and keeps the opened file', () => {
+  it('moves an old GDS URL under /gds and keeps the opened proposition', () => {
     const response = redirectToGdsPath({
-      request: new Request('http://localhost/secretariat-general/session/session-1/documents?dossier=file-1'),
+      request: new Request(
+        'http://localhost/secretariat-general/session/session-1/documents?dossier=proposition-1',
+      ),
     });
 
     expect(response.status).toBe(302);
     expect(response.headers.get('Location')).toBe(
-      '/secretariat-general/gds/session/session-1/documents?dossier=file-1',
+      '/secretariat-general/gds/session/session-1/documents?dossier=proposition-1',
     );
   });
 });
 
-describe('backToFilesListSearch', () => {
+describe('backToPropositionsListSearch', () => {
   it('keeps the filters of the list the rapport was opened from', () => {
     expect(
-      backToFilesListSearch({ filesListSearch: '?filters=rapporteurs:user-1&dossier=file-1' }, 'file-2'),
-    ).toBe('?filters=rapporteurs%3Auser-1&dossier=file-2');
+      backToPropositionsListSearch(
+        { propositionsListSearch: '?filters=rapporteurs:user-1&dossier=proposition-1' },
+        'proposition-2',
+      ),
+    ).toBe('?filters=rapporteurs%3Auser-1&dossier=proposition-2');
   });
 
-  it('only opens the file when the rapport was reached otherwise', () => {
-    expect(backToFilesListSearch(null, 'file-2')).toBe('?dossier=file-2');
+  it('only opens the proposition when the rapport was reached otherwise', () => {
+    expect(backToPropositionsListSearch(null, 'proposition-2')).toBe('?dossier=proposition-2');
   });
 });

@@ -30,7 +30,7 @@ export class ListSessionAuditionsQuery {
     sortBy: 'auditionDate' | null;
     sortDesc: boolean;
   }): Promise<ListedSessionAuditionsDto> {
-    // filtering and paging in memory is assumed: a session of 707 files lists its auditions in about 15 ms
+    // filtering and paging in memory is assumed: a session of 707 propositions lists its auditions in about 15 ms
     const auditions = await this.db.withTransaction(() => this.sessionAuditions.find(query));
 
     const search = unaccent(query.filters.search ?? '').toLowerCase();

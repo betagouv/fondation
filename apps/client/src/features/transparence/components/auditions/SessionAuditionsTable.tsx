@@ -8,11 +8,11 @@ import { Link } from 'react-router';
 
 import {
   type SessionOutcome,
-  useNominationFilesTable,
-} from '@/features/nomination-files-table/context/files-table.context';
-import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
-import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
-import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
+  usePropositionsTable,
+} from '@/features/propositions-table/context/propositions-table.context';
+import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
+import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
+import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
 import { AuditionRoleBadge } from '@/shared/components/audition-role-badge';
 import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
@@ -29,7 +29,7 @@ import {
   getMagistratDetailsPath,
   getObservationDetailsPath,
   getSessionPath,
-  openedDossierSearch,
+  openedPropositionSearch,
 } from '@/utils/route-path.utils';
 import { formatPhoneNumber } from '@/utils/string.utils';
 import { toScheduledDate } from '@/utils/time-only.util';
@@ -55,7 +55,7 @@ export function SessionAuditionsTable(props: {
   toolbarSlot: Element | null;
 }) {
   return (
-    <NominationFilesTableProvider
+    <PropositionsTableProvider
       canManage={props.canManage}
       formation={props.formation}
       outcomes={props.outcomes}
@@ -67,7 +67,7 @@ export function SessionAuditionsTable(props: {
         sessionId={props.sessionId}
         toolbarSlot={props.toolbarSlot}
       />
-    </NominationFilesTableProvider>
+    </PropositionsTableProvider>
   );
 }
 
@@ -78,7 +78,7 @@ function SessionAuditionsContent(props: {
   toolbarSlot: Element | null;
 }) {
   const intl = useIntl();
-  const filters = useSessionFilesFilters();
+  const filters = useSessionPropositionsFilters();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     columnFilters: [] as { id: 'rapporteurs'; value: string[] }[],
     globalFilter: '',
@@ -96,7 +96,7 @@ function SessionAuditionsContent(props: {
       sessionId: props.sessionId,
     });
   const { data: counts } = useSessionAuditionsCountsQuery({ sessionId: props.sessionId });
-  const { canManage } = useNominationFilesTable();
+  const { canManage } = usePropositionsTable();
   const exportAsExcel = useListSessionAuditionsAsExcelMutation();
   const onExportFailure = useExportFailure();
 
@@ -266,7 +266,7 @@ function AuditionPropositions(props: { audition: SessionAudition; context: Audit
       {props.audition.propositions.map((proposition) => (
         <li
           className="fr-p-0 flex flex-col items-start gap-1 leading-7"
-          key={proposition.observationId ?? proposition.nominationFileId}
+          key={proposition.observationId ?? proposition.propositionId}
         >
           <AuditionRoleBadge role={props.audition.role} />
           <PropositionLink context={props.context} proposition={proposition} />
@@ -280,13 +280,13 @@ function PropositionLink(props: {
   context: AuditionsContext;
   proposition: SessionAudition['propositions'][number];
 }) {
-  const { nominationFileId, observationId } = props.proposition;
-  const { sessionId } = useNominationFilesTable();
+  const { observationId, propositionId } = props.proposition;
+  const { sessionId } = usePropositionsTable();
   const to = observationId
-    ? getObservationDetailsPath({ context: props.context, nominationFileId, observationId, sessionId })
+    ? getObservationDetailsPath({ context: props.context, observationId, propositionId, sessionId })
     : {
         pathname: getSessionPath({ context: props.context, sessionId }),
-        search: openedDossierSearch(nominationFileId),
+        search: openedPropositionSearch(propositionId),
       };
 
   return (

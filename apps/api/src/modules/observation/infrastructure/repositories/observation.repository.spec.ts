@@ -44,11 +44,11 @@ describe('ObservationRepository', () => {
     persistAll = (observations) => inTransaction(() => repository.persistAll(observations));
   });
 
-  it('refuses an observation its observant made on the dossier at the same time', async () => {
+  it('refuses an observation its observant made on the proposition at the same time', async () => {
     prisma.observation.create.mockRejectedValue(UNIQUE_VIOLATION);
     const observation = Observation.create({
       ...CREATION,
-      nominationFile: { id: 'file-1', observations: [] },
+      proposition: { id: 'proposition-1', observations: [] },
     });
 
     await expect(persist(observation)).rejects.toBeInstanceOf(ObservationAlreadyExist);
@@ -58,9 +58,9 @@ describe('ObservationRepository', () => {
     prisma.observation.createMany.mockRejectedValue(UNIQUE_VIOLATION);
     const observations = Observation.createOnEach({
       ...CREATION,
-      nominationFiles: [
-        { id: 'file-1', observations: [] },
-        { id: 'file-2', observations: [] },
+      propositions: [
+        { id: 'proposition-1', observations: [] },
+        { id: 'proposition-2', observations: [] },
       ],
     });
 

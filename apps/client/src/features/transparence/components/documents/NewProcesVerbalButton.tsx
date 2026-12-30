@@ -20,25 +20,25 @@ function MissingForProcesVerbal(props: { readiness: Exclude<Readiness, { status:
   }
 
   const missing = [
-    readiness.filesWithoutOutcome > 0 &&
+    readiness.propositionsWithoutOutcome > 0 &&
       formatMessage(
         {
           defaultMessage: `renseigner l'issue de {count, plural,
             one {1 proposition}
             other {{count, number} propositions}}`,
         },
-        { count: readiness.filesWithoutOutcome },
+        { count: readiness.propositionsWithoutOutcome },
       ),
-    readiness.filesWithoutRapporteur > 0 &&
+    readiness.propositionsWithoutRapporteur > 0 &&
       formatMessage(
         {
           defaultMessage: `affecter un rapporteur à {count, plural,
             one {1 proposition}
             other {{count, number} propositions}}`,
         },
-        { count: readiness.filesWithoutRapporteur },
+        { count: readiness.propositionsWithoutRapporteur },
       ),
-    readiness.filesWithUnpublishedRapporteur > 0 &&
+    readiness.propositionsWithUnpublishedRapporteur > 0 &&
       formatMessage({ defaultMessage: 'publier la transparence aux membres' }),
   ].filter((label) => typeof label === 'string');
 

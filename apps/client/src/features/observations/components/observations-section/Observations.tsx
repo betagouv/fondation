@@ -9,7 +9,7 @@ import { ObservationFollowUpTag } from '../ObservationFollowUpTag';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import {
   useObservationsModal,
-  type ActiveFile,
+  type ActiveProposition,
 } from '@/features/observations/context/ObservationsModalContext';
 import { useObservationFileActions } from '@/features/observations/hooks/useObservationFileActions';
 import { splitLodamObservers } from '@/features/observations/utils/split-lodam-observers';
@@ -31,14 +31,14 @@ function ObservationCard({
   canManage,
   canManageAttachments,
   context,
-  file,
   observation,
+  proposition,
 }: {
   canManage: boolean;
   canManageAttachments: boolean;
   context: 'sg' | 'membre';
-  file: ActiveFile;
   observation: Observation;
+  proposition: ActiveProposition;
 }) {
   const intl = useIntl();
   const { edit, requestDelete } = useObservationsModal();
@@ -54,9 +54,9 @@ function ObservationCard({
     description: observation.description,
     id: observation.id,
     magistratId: observation.magistrat.id,
-    nominationFileId: file.id,
+    propositionId: proposition.id,
     receptionDate: dateOnlyFromIso(observation.dateReception),
-    sessionId: file.sessionId,
+    sessionId: proposition.sessionId,
   });
   const isLoadingFile = isDownloading || isLoadingUrl || isUpdating;
   const [expanded, setExpanded] = useState(false);
@@ -95,9 +95,9 @@ function ObservationCard({
     getFileUrl(
       {
         fileId: attachment.id,
-        nominationFileId: file.id,
         observationId: observation.id,
-        sessionId: file.sessionId,
+        propositionId: proposition.id,
+        sessionId: proposition.sessionId,
       },
       {
         onError: (error) => {
@@ -113,9 +113,9 @@ function ObservationCard({
     getFileUrl(
       {
         fileId: attachment.id,
-        nominationFileId: file.id,
         observationId: observation.id,
-        sessionId: file.sessionId,
+        propositionId: proposition.id,
+        sessionId: proposition.sessionId,
       },
       {
         onError: (error) => notifyFailure('download', attachment.name, error),
@@ -129,9 +129,9 @@ function ObservationCard({
 
   const detailPath = getObservationDetailsPath({
     context,
-    nominationFileId: file.id,
     observationId: observation.id,
-    sessionId: file.sessionId,
+    propositionId: proposition.id,
+    sessionId: proposition.sessionId,
   });
   const detailTitle = intl.formatMessage({
     defaultMessage: "Voir le détail de l'observation",
@@ -165,22 +165,22 @@ function ObservationCard({
                   defaultMessage="Autres propositions observées : {propositions}"
                   values={{
                     propositions: intl.formatList(
-                      observation.relatedPropositions.map((proposition) => (
+                      observation.relatedPropositions.map((related) => (
                         <Link
-                          key={proposition.observationId}
+                          key={related.observationId}
                           to={getObservationDetailsPath({
                             context,
-                            nominationFileId: proposition.nominationFileId,
-                            observationId: proposition.observationId,
-                            sessionId: file.sessionId,
+                            observationId: related.observationId,
+                            propositionId: related.propositionId,
+                            sessionId: proposition.sessionId,
                           })}
                         >
-                          {proposition.number === null ? (
-                            proposition.magistratName
+                          {related.number === null ? (
+                            related.magistratName
                           ) : (
                             <FormattedMessage
                               defaultMessage="n° {number}"
-                              values={{ number: proposition.number }}
+                              values={{ number: related.number }}
                             />
                           )}
                         </Link>
@@ -196,14 +196,14 @@ function ObservationCard({
             <div className="-mr-2 flex shrink-0 gap-1">
               <Button
                 iconId="ri-edit-line"
-                onClick={() => edit(observation, file)}
+                onClick={() => edit(observation, proposition)}
                 priority="tertiary no outline"
                 size="small"
                 title={intl.formatMessage({ defaultMessage: "Éditer l'observation" })}
               />
               <Button
                 iconId="ri-delete-bin-line"
-                onClick={() => requestDelete(observation, file)}
+                onClick={() => requestDelete(observation, proposition)}
                 priority="tertiary no outline"
                 size="small"
                 title={intl.formatMessage({ defaultMessage: "Supprimer l'observation" })}
@@ -290,12 +290,12 @@ export function Observations(props: {
   context?: 'sg' | 'membre';
   headingLevel?: 2 | 3;
   magistratName: string;
-  nominationFileId: string;
   observers: string[] | null;
+  propositionId: string;
   readOnly?: boolean;
   sessionId: string;
 }) {
-  const { magistratName, nominationFileId, observers, sessionId } = props;
+  const { magistratName, observers, propositionId, sessionId } = props;
   const intl = useIntl();
   const isSgNavigation = useIsSgNavigation();
   const context = props.context ?? (isSgNavigation ? 'sg' : 'membre');
@@ -306,14 +306,14 @@ export function Observations(props: {
 
   const [showAll, setShowAll] = useState(false);
   const { data } = useObservationsQuery({
-    nominationFileId,
+    propositionId,
     sessionId,
   });
   const observations = data?.observations ?? [];
   const visibleObservations = showAll ? observations : observations.slice(0, VISIBLE_OBSERVATIONS);
   const hiddenCount = observations.length - visibleObservations.length;
 
-  const file: ActiveFile = { id: nominationFileId, name: magistratName, sessionId };
+  const proposition: ActiveProposition = { id: propositionId, name: magistratName, sessionId };
   const formattedObservers = observers ? splitLodamObservers(observers) : null;
   const announcedObserversId = useId();
   const observationsCount = observations.length;
@@ -332,7 +332,7 @@ export function Observations(props: {
         {canManage && (
           <Button
             className="btn-compact"
-            onClick={() => open(file, 'create')}
+            onClick={() => open(proposition, 'create')}
             priority="secondary"
             size="small"
           >
@@ -366,9 +366,9 @@ export function Observations(props: {
               canManage={canManage}
               canManageAttachments={canManage && !!data?.canManageAttachments}
               context={context}
-              file={file}
               key={observation.id}
               observation={observation}
+              proposition={proposition}
             />
           ))}
         </ul>

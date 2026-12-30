@@ -14,75 +14,6 @@ const EMPTY_NOTE = { editedAt: null, editedBy: null, generatedHtml: null, html: 
 
 describe('procesVerbalTemplate', () => {
   const baseContext = {
-    fileOrdresDuJour: new Map<string, string>(),
-    files: [
-      {
-        currentGrade: 'G3',
-        currentPoste: "présidente à la cour d'Appel de Lyon",
-        id: 0n,
-        name: 'MME Françoise BARRÉ-SINOUSSI',
-        nominationFileId: makeId('NominationFileId', 'nf-0'),
-        note: EMPTY_NOTE,
-        number: 100_0,
-        outcome: 'VALIDATED',
-        rapporteurs: ['MME Marguerite PEREY'],
-        targetedGrade: 'G3',
-        targetedPoste: `présidente à la cour d'appel de Grenoble`,
-      },
-      {
-        currentGrade: 'G3',
-        currentPoste: "présidente à la cour d'Appel de Amiens",
-        id: 1n,
-        name: 'MME Jacqueline FERRAND',
-        nominationFileId: makeId('NominationFileId', 'nf-1'),
-        note: EMPTY_NOTE,
-        number: 100_1,
-        outcome: 'NON_VALIDATED',
-        rapporteurs: ['MME Sophie GERMAIN'],
-        targetedGrade: 'G3',
-        targetedPoste: `présidente à la cour d'appel de Reims`,
-      },
-      {
-        currentGrade: 'G3',
-        currentPoste: "président à la cour d'Appel de Valence",
-        id: 2n,
-        name: 'MME Barbara McCLINTOCK',
-        nominationFileId: makeId('NominationFileId', 'nf-2'),
-        note: EMPTY_NOTE,
-        number: 100_2,
-        outcome: 'NON_VALIDATED',
-        rapporteurs: ['MME Marguerite PEREY'],
-        targetedGrade: 'G3',
-        targetedPoste: `président à la cour d'appel de Riom`,
-      },
-      {
-        currentGrade: 'G3',
-        currentPoste: "présidente à la cour d'Appel de Lille",
-        id: 3n,
-        name: 'MME Marthe GAUTIER',
-        nominationFileId: makeId('NominationFileId', 'nf-3'),
-        note: EMPTY_NOTE,
-        number: 100_3,
-        outcome: 'SUSPENDED',
-        rapporteurs: ['MME Irène JOLIOT-CURIE'],
-        targetedGrade: 'G3',
-        targetedPoste: `présidente à la cour d'appel de Marseille`,
-      },
-      {
-        currentGrade: 'G3',
-        currentPoste: "présidente à la cour d'Appel de Strasbourg",
-        id: 4n,
-        name: 'MME Marthe GAUTIER',
-        nominationFileId: makeId('NominationFileId', 'nf-4'),
-        note: EMPTY_NOTE,
-        number: 100_4,
-        outcome: 'WITHDRAWN',
-        rapporteurs: ['MME Sophie GERMAIN'],
-        targetedGrade: 'G3',
-        targetedPoste: `présidente à la cour d'appel de Dijon`,
-      },
-    ],
-
     hasRenouncement: true,
     membres: ProcesVerbalMembresList.from([
       ProcesVerbalMembre.from({
@@ -110,14 +41,14 @@ describe('procesVerbalTemplate', () => {
         titre: null,
       }),
     ]),
+
     ordreDuJour: {
       date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
       formation: 'SIEGE',
       id: makeId('OrdreDuJourId'),
       propositionCount: 5,
     },
-
-    ordreDuJourProposals: new Map<
+    ordreDuJourPropositionTexts: new Map<
       string,
       { at: Date | null; by: { id: string; name: string } | null; html: string }
     >(),
@@ -132,6 +63,75 @@ describe('procesVerbalTemplate', () => {
       sort: 0,
       titre: 'co-fondatrice du réseau Action PTT',
     }),
+
+    propositionOrdresDuJour: new Map<string, string>(),
+    propositions: [
+      {
+        currentGrade: 'G3',
+        currentPoste: "présidente à la cour d'Appel de Lyon",
+        id: 0n,
+        name: 'MME Françoise BARRÉ-SINOUSSI',
+        note: EMPTY_NOTE,
+        number: 100_0,
+        outcome: 'VALIDATED',
+        propositionId: makeId('PropositionId', 'proposition-0'),
+        rapporteurs: ['MME Marguerite PEREY'],
+        targetedGrade: 'G3',
+        targetedPoste: `présidente à la cour d'appel de Grenoble`,
+      },
+      {
+        currentGrade: 'G3',
+        currentPoste: "présidente à la cour d'Appel de Amiens",
+        id: 1n,
+        name: 'MME Jacqueline FERRAND',
+        note: EMPTY_NOTE,
+        number: 100_1,
+        outcome: 'NON_VALIDATED',
+        propositionId: makeId('PropositionId', 'proposition-1'),
+        rapporteurs: ['MME Sophie GERMAIN'],
+        targetedGrade: 'G3',
+        targetedPoste: `présidente à la cour d'appel de Reims`,
+      },
+      {
+        currentGrade: 'G3',
+        currentPoste: "président à la cour d'Appel de Valence",
+        id: 2n,
+        name: 'MME Barbara McCLINTOCK',
+        note: EMPTY_NOTE,
+        number: 100_2,
+        outcome: 'NON_VALIDATED',
+        propositionId: makeId('PropositionId', 'proposition-2'),
+        rapporteurs: ['MME Marguerite PEREY'],
+        targetedGrade: 'G3',
+        targetedPoste: `président à la cour d'appel de Riom`,
+      },
+      {
+        currentGrade: 'G3',
+        currentPoste: "présidente à la cour d'Appel de Lille",
+        id: 3n,
+        name: 'MME Marthe GAUTIER',
+        note: EMPTY_NOTE,
+        number: 100_3,
+        outcome: 'SUSPENDED',
+        propositionId: makeId('PropositionId', 'proposition-3'),
+        rapporteurs: ['MME Irène JOLIOT-CURIE'],
+        targetedGrade: 'G3',
+        targetedPoste: `présidente à la cour d'appel de Marseille`,
+      },
+      {
+        currentGrade: 'G3',
+        currentPoste: "présidente à la cour d'Appel de Strasbourg",
+        id: 4n,
+        name: 'MME Marthe GAUTIER',
+        note: EMPTY_NOTE,
+        number: 100_4,
+        outcome: 'WITHDRAWN',
+        propositionId: makeId('PropositionId', 'proposition-4'),
+        rapporteurs: ['MME Sophie GERMAIN'],
+        targetedGrade: 'G3',
+        targetedPoste: `présidente à la cour d'appel de Dijon`,
+      },
+    ],
     representantDsj: 'MME Marie CURIE, représentante de la DSJ',
 
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
@@ -152,8 +152,8 @@ describe('procesVerbalTemplate', () => {
     }),
 
     userDefinedBlocks: {
-      files: {},
       outcomes: {},
+      propositions: {},
       intro: undefined,
       conclusion: undefined,
     },
@@ -169,7 +169,7 @@ describe('procesVerbalTemplate', () => {
     const $ = load(
       procesVerbalTemplate.render({
         ...baseContext,
-        files: baseContext.files.map((file) => ({ ...file, name })),
+        propositions: baseContext.propositions.map((proposition) => ({ ...proposition, name })),
       }),
     );
 
@@ -239,8 +239,8 @@ describe('procesVerbalTemplate', () => {
         ...baseContext,
         userDefinedBlocks: {
           ...baseContext.userDefinedBlocks,
-          files: {
-            [makeId('NominationFileId', 'nf-4')]: {
+          propositions: {
+            [makeId('PropositionId', 'proposition-4')]: {
               html: /* html */ `<p><strong>MME Marthe GAUTIER</strong>, a vu son paragraphe subir une modification</p>`,
               isOutdated: false,
               editedAt: null,
@@ -266,7 +266,10 @@ describe('procesVerbalTemplate', () => {
     const $ = load(
       procesVerbalTemplate.render({
         ...baseContext,
-        files: baseContext.files.map((file, index) => ({ ...file, note: index === 0 ? note : EMPTY_NOTE })),
+        propositions: baseContext.propositions.map((proposition, index) => ({
+          ...proposition,
+          note: index === 0 ? note : EMPTY_NOTE,
+        })),
       }),
     );
 
@@ -277,19 +280,19 @@ describe('procesVerbalTemplate', () => {
   });
 
   it('should not credit the reader for a block reading as the procès-verbal proposes', () => {
-    const [file] = baseContext.files;
+    const [proposition] = baseContext.propositions;
     const proposed = Array.from(procesVerbalBlocks(baseContext)).find(
-      (block) => block.kind === 'file' && block.nominationFileId === file.nominationFileId,
+      (block) => block.kind === 'proposition' && block.propositionId === proposition.propositionId,
     );
-    if (proposed?.kind !== 'file') throw new Error(`${file.nominationFileId} has no block`);
+    if (proposed?.kind !== 'proposition') throw new Error(`${proposition.propositionId} has no block`);
 
     const blocks = Array.from(
       procesVerbalBlocks({
         ...baseContext,
         userDefinedBlocks: {
           ...baseContext.userDefinedBlocks,
-          files: {
-            [file.nominationFileId!]: {
+          propositions: {
+            [proposition.propositionId!]: {
               // the editor gives the text back wrapped and spaced its own way
               html: `<p>${proposed.html}</p>`,
               isOutdated: false,
@@ -303,7 +306,7 @@ describe('procesVerbalTemplate', () => {
     );
 
     const stored = blocks.find(
-      (block) => block.kind === 'file' && block.nominationFileId === file.nominationFileId,
+      (block) => block.kind === 'proposition' && block.propositionId === proposition.propositionId,
     );
 
     expect(stored).toMatchObject({ edited: false, editedAt: null, fromOrdreDuJour: false });
@@ -332,20 +335,20 @@ describe('procesVerbalTemplate', () => {
     expect(withdrawn).toMatchObject([{ edited: true }, { edited: true }]);
   });
 
-  it('should order files', () => {
+  it('should order propositions', () => {
     const blocks = Array.from(
       procesVerbalBlocks({
         ...baseContext,
-        files: [1, 2, 0].map((x) => ({ ...baseContext.files[x]!, outcome: 'VALIDATED' })),
+        propositions: [1, 2, 0].map((x) => ({ ...baseContext.propositions[x]!, outcome: 'VALIDATED' })),
       }),
     );
 
     expect(
-      blocks.filter((block) => block.kind === 'file').map(({ nominationFileId }) => nominationFileId),
+      blocks.filter((block) => block.kind === 'proposition').map(({ propositionId }) => propositionId),
     ).toEqual([
-      baseContext.files[0].nominationFileId,
-      baseContext.files[1].nominationFileId,
-      baseContext.files[2].nominationFileId,
+      baseContext.propositions[0].propositionId,
+      baseContext.propositions[1].propositionId,
+      baseContext.propositions[2].propositionId,
     ]);
   });
 });

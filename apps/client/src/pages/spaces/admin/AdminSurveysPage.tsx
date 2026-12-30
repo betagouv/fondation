@@ -1,7 +1,7 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
+import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
 import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { useListSurveysAsExcelMutation } from '@queries/survey.queries';

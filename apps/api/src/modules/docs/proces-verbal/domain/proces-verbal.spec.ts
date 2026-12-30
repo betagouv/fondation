@@ -11,12 +11,12 @@ import {
   ProcesVerbalDraftEdited,
   ProcesVerbalDraftOpened,
   ProcesVerbalDraftUpdatedBySystem,
-  ProcesVerbalFileNoteDeleted,
-  ProcesVerbalFileNoteEdited,
-  ProcesVerbalFileNoteReset,
-  ProcesVerbalFileNotHeld,
-  ProcesVerbalFileReset,
   ProcesVerbalIntroEdited,
+  ProcesVerbalPropositionNoteDeleted,
+  ProcesVerbalPropositionNoteEdited,
+  ProcesVerbalPropositionNoteReset,
+  ProcesVerbalPropositionNotHeld,
+  ProcesVerbalPropositionReset,
   ProcesVerbalSkippedUpdateSettled,
   ProcesVerbalUpdateSkipped,
   ProcesVerbalValidated,
@@ -29,9 +29,9 @@ import * as helpers from './proces-verbal-test-utils';
 import type { UpdateProcesVerbalCommand } from './proces-verbal-types';
 import { type PlainProcesVerbalSnapshot, ProcesVerbalSnapshot } from './snapshot/proces-verbal-snapshot';
 import {
-  type PlainProcesVerbalSnapshotFile,
-  ProcesVerbalSnapshotFile,
-} from './snapshot/proces-verbal-snapshot-file';
+  type PlainProcesVerbalSnapshotProposition,
+  ProcesVerbalSnapshotProposition,
+} from './snapshot/proces-verbal-snapshot-proposition';
 
 const AUTHOR = 'author-1';
 const VALIDATED_AT = new Date('2026-06-08T09:00:00.000Z');
@@ -55,23 +55,23 @@ function makeProcesVerbal(
   });
 }
 
-/** the form sent back as the procès-verbal already knows it, files included since they come from the ordre du jour */
+/** the form sent back as the procès-verbal already knows it, propositions included since they come from the ordre du jour */
 function sameMetadataOf(procesVerbal: ProcesVerbal): UpdateProcesVerbalCommand['procesVerbal'] {
   const { meta } = procesVerbal.snapshot;
 
   return {
-    files: [
-      {
-        membresDeportes: [],
-        nominationFileId: 'file-1',
-        outcome: { comment: null, value: 'VALIDATED' },
-        rapporteurs: [helpers.JOHN_DOE],
-      },
-    ],
     hasRenunciation: meta.hasRenunciation,
     membres: meta.membres,
     ordreDuJour: meta.ordreDuJour,
     presidentDeSeance: meta.presidentDeSeance,
+    propositions: [
+      {
+        membresDeportes: [],
+        outcome: { comment: null, value: 'VALIDATED' },
+        propositionId: 'proposition-1',
+        rapporteurs: [helpers.JOHN_DOE],
+      },
+    ],
     representantDsjId: meta.representantDsjId,
     secretaireDeSeance: meta.secretaireDeSeance,
     sessionMeeting: meta.sessionMeeting,
@@ -142,28 +142,28 @@ describe('ProcesVerbal', () => {
   });
 
   describe('when the ordre du jour rewrites a proposition', () => {
-    const ordreDuJourFileBlockEdited = (procesVerbal: ProcesVerbal, nominationFileId: string) =>
+    const ordreDuJourPropositionBlockEdited = (procesVerbal: ProcesVerbal, propositionId: string) =>
       procesVerbal.invalidate({
         id: procesVerbal.id,
-        payload: { nominationFileId },
-        type: 'OrdreDuJourFileBlockEdited',
+        payload: { propositionId },
+        type: 'OrdreDuJourPropositionBlockEdited',
       });
 
     it('should take the ordre du jour sentence without asking', () => {
       const procesVerbal = makeProcesVerbal({ actorId: null });
 
-      ordreDuJourFileBlockEdited(procesVerbal, 'file-1');
+      ordreDuJourPropositionBlockEdited(procesVerbal, 'proposition-1');
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalDraftUpdatedBySystem(procesVerbal.id, 'ORDRE_DU_JOUR_TEXT'),
-        new ProcesVerbalFileReset(procesVerbal.id, 'file-1'),
+        new ProcesVerbalPropositionReset(procesVerbal.id, 'proposition-1'),
       ]);
     });
 
     it('should leave a validated procès-verbal as it is and only say so', () => {
       const procesVerbal = makeProcesVerbal({ actorId: null, isValidated: true });
 
-      ordreDuJourFileBlockEdited(procesVerbal, 'file-1');
+      ordreDuJourPropositionBlockEdited(procesVerbal, 'proposition-1');
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalUpdateSkipped(procesVerbal.id, 'ORDRE_DU_JOUR_TEXT'),
@@ -173,28 +173,28 @@ describe('ProcesVerbal', () => {
     it('should ignore a proposition it does not carry', () => {
       const procesVerbal = makeProcesVerbal({ actorId: null });
 
-      ordreDuJourFileBlockEdited(procesVerbal, 'file-unknown');
+      ordreDuJourPropositionBlockEdited(procesVerbal, 'proposition-unknown');
 
       expect(procesVerbal.messages).toEqual([]);
     });
   });
 
   describe('a note under a proposition', () => {
-    const withFile = (
+    const withProposition = (
       state: { actorId?: string | null; currentNames?: CurrentNames; isValidated?: boolean },
-      file: Pick<PlainProcesVerbalSnapshotFile, 'membresDeportes' | 'note'>,
+      proposition: Pick<PlainProcesVerbalSnapshotProposition, 'membresDeportes' | 'note'>,
     ) =>
       makeProcesVerbal({
         ...state,
         snapshot: {
-          files: new Map([
+          propositions: new Map([
             [
-              'file-1',
-              ProcesVerbalSnapshotFile.from({
-                ...file,
+              'proposition-1',
+              ProcesVerbalSnapshotProposition.from({
+                ...proposition,
                 hasManuallyEditedHtml: false,
-                nominationFileId: 'file-1',
                 outcome: { comment: null, value: 'VALIDATED' },
+                propositionId: 'proposition-1',
                 rapporteurs: [helpers.JOHN_DOE],
               }),
             ],
@@ -202,12 +202,12 @@ describe('ProcesVerbal', () => {
         },
       });
     const withNote = (state: { isValidated?: boolean } = {}) =>
-      withFile(state, {
+      withProposition(state, {
         membresDeportes: [],
         note: { html: '<p>note</p>', outdatedBy: null, status: 'EDITED' },
       });
     const withDeport = (state: { actorId?: string | null; isValidated?: boolean } = {}) =>
-      withFile(state, {
+      withProposition(state, {
         membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }],
         note: { html: null, outdatedBy: null, status: 'GENERATED' },
       });
@@ -215,18 +215,26 @@ describe('ProcesVerbal', () => {
     it('should be written by the person who edits the procès-verbal', () => {
       const procesVerbal = makeProcesVerbal({ isValidated: true });
 
-      procesVerbal.editFileNote({ authorId: AUTHOR, html: '<p>note</p>', nominationFileId: 'file-1' });
+      procesVerbal.editPropositionNote({
+        authorId: AUTHOR,
+        html: '<p>note</p>',
+        propositionId: 'proposition-1',
+      });
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalDraftOpened(procesVerbal.id, AUTHOR),
-        new ProcesVerbalFileNoteEdited(procesVerbal.id, 'file-1', '<p>note</p>', AUTHOR),
+        new ProcesVerbalPropositionNoteEdited(procesVerbal.id, 'proposition-1', '<p>note</p>', AUTHOR),
       ]);
     });
 
     it('should leave a validated procès-verbal as it is when the same note is written again', () => {
       const procesVerbal = withNote({ isValidated: true });
 
-      procesVerbal.editFileNote({ authorId: AUTHOR, html: '<p>note</p>', nominationFileId: 'file-1' });
+      procesVerbal.editPropositionNote({
+        authorId: AUTHOR,
+        html: '<p>note</p>',
+        propositionId: 'proposition-1',
+      });
 
       expect(procesVerbal.messages).toEqual([]);
     });
@@ -234,40 +242,40 @@ describe('ProcesVerbal', () => {
     it('should be deleted', () => {
       const procesVerbal = withNote();
 
-      procesVerbal.deleteFileNote({ nominationFileId: 'file-1' });
+      procesVerbal.deletePropositionNote({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalDraftEdited(procesVerbal.id, AUTHOR),
-        new ProcesVerbalFileNoteDeleted(procesVerbal.id, 'file-1', 'GENERATED'),
+        new ProcesVerbalPropositionNoteDeleted(procesVerbal.id, 'proposition-1', 'GENERATED'),
       ]);
     });
 
     it('should remove the déport mention from the procès-verbal only', () => {
       const procesVerbal = withDeport();
 
-      procesVerbal.deleteFileNote({ nominationFileId: 'file-1' });
+      procesVerbal.deletePropositionNote({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalDraftEdited(procesVerbal.id, AUTHOR),
-        new ProcesVerbalFileNoteDeleted(procesVerbal.id, 'file-1', 'REMOVED'),
+        new ProcesVerbalPropositionNoteDeleted(procesVerbal.id, 'proposition-1', 'REMOVED'),
       ]);
     });
 
     it('should give the slot back to the déport sentence', () => {
       const procesVerbal = withNote();
 
-      procesVerbal.resetFileNote({ nominationFileId: 'file-1' });
+      procesVerbal.resetPropositionNote({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages).toEqual([
         new ProcesVerbalDraftEdited(procesVerbal.id, AUTHOR),
-        new ProcesVerbalFileNoteReset(procesVerbal.id, 'file-1'),
+        new ProcesVerbalPropositionNoteReset(procesVerbal.id, 'proposition-1'),
       ]);
     });
 
     it('should leave a slot that already follows the déport as it is', () => {
       const procesVerbal = withDeport({ isValidated: true });
 
-      procesVerbal.resetFileNote({ nominationFileId: 'file-1' });
+      procesVerbal.resetPropositionNote({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages).toEqual([]);
     });
@@ -277,8 +285,8 @@ describe('ProcesVerbal', () => {
 
       procesVerbal.invalidate({
         id: procesVerbal.id,
-        payload: { files: [{ membresDeportes: [], nominationFileId: 'file-1' }] },
-        type: 'NominationFilesDeportsUpdated',
+        payload: { propositions: [{ membresDeportes: [], propositionId: 'proposition-1' }] },
+        type: 'PropositionsDeportsUpdated',
       });
 
       expect(procesVerbal.messages).toEqual([new ProcesVerbalUpdateSkipped(procesVerbal.id, 'DEPORT')]);
@@ -289,10 +297,10 @@ describe('ProcesVerbal', () => {
         procesVerbal.invalidate({
           id: procesVerbal.id,
           payload: {
-            files: [
+            propositions: [
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
-                nominationFileId: 'file-1',
+                propositionId: 'proposition-1',
                 rapporteurs: [helpers.JOHN_DOE],
               },
             ],
@@ -308,7 +316,7 @@ describe('ProcesVerbal', () => {
       ) =>
         procesVerbal.invalidate({
           id: procesVerbal.id,
-          payload: { change, files: [], userId },
+          payload: { change, propositions: [], userId },
           type: 'MembreRenamed',
         });
       const chairedBy = (id: string) => ({
@@ -382,14 +390,14 @@ describe('ProcesVerbal', () => {
           new ProcesVerbalDraftUpdatedBySystem(procesVerbal.id, 'DESIGNATION'),
           expect.objectContaining({
             diff: expect.objectContaining({
-              files: [expect.objectContaining({ action: 'updateDeports', note: 'follow' })],
+              propositions: [expect.objectContaining({ action: 'updateDeports', note: 'follow' })],
             }),
           }),
         ]);
       });
 
       it('should let the names behind a removed mention follow, without telling the draft changed', () => {
-        const procesVerbal = withFile(
+        const procesVerbal = withProposition(
           { actorId: null },
           {
             membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }],
@@ -403,7 +411,7 @@ describe('ProcesVerbal', () => {
           expect.objectContaining({
             changesDocument: false,
             diff: expect.objectContaining({
-              files: [expect.objectContaining({ action: 'updateDeports', note: 'keep' })],
+              propositions: [expect.objectContaining({ action: 'updateDeports', note: 'keep' })],
             }),
           }),
         ]);
@@ -416,10 +424,10 @@ describe('ProcesVerbal', () => {
         procesVerbal.invalidate({
           id: procesVerbal.id,
           payload: {
-            files: [
+            propositions: [
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }, other],
-                nominationFileId: 'file-1',
+                propositionId: 'proposition-1',
                 rapporteurs: [other],
               },
             ],
@@ -441,7 +449,7 @@ describe('ProcesVerbal', () => {
       });
 
       it('should name the membres as they are today in a draft someone opens, flagging a note written by hand', () => {
-        const procesVerbal = withFile(
+        const procesVerbal = withProposition(
           {
             currentNames: {
               membresDeportes: new Map([['membre-forget', 'M. le Bâtonnier FORGET']]),
@@ -462,7 +470,7 @@ describe('ProcesVerbal', () => {
           expect.objectContaining({
             changesDocument: true,
             diff: expect.objectContaining({
-              files: [
+              propositions: [
                 expect.objectContaining({
                   action: 'updateDeports',
                   membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
@@ -482,7 +490,7 @@ describe('ProcesVerbal', () => {
     it('should leave a validated procès-verbal as it is when there is no note to delete', () => {
       const procesVerbal = makeProcesVerbal({ isValidated: true });
 
-      procesVerbal.deleteFileNote({ nominationFileId: 'file-1' });
+      procesVerbal.deletePropositionNote({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages).toEqual([]);
     });
@@ -491,14 +499,14 @@ describe('ProcesVerbal', () => {
       const procesVerbal = makeProcesVerbal();
 
       expect(() =>
-        procesVerbal.editFileNote({
+        procesVerbal.editPropositionNote({
           authorId: AUTHOR,
           html: '<p>note</p>',
-          nominationFileId: 'file-unknown',
+          propositionId: 'proposition-unknown',
         }),
-      ).toThrow(ProcesVerbalFileNotHeld);
-      expect(() => procesVerbal.deleteFileNote({ nominationFileId: 'file-unknown' })).toThrow(
-        ProcesVerbalFileNotHeld,
+      ).toThrow(ProcesVerbalPropositionNotHeld);
+      expect(() => procesVerbal.deletePropositionNote({ propositionId: 'proposition-unknown' })).toThrow(
+        ProcesVerbalPropositionNotHeld,
       );
       expect(procesVerbal.messages).toEqual([]);
     });
@@ -523,7 +531,7 @@ describe('ProcesVerbal', () => {
 
       procesVerbal.editIntro({ html: '<p>first</p>', outdated: false });
       procesVerbal.editConclusion({ html: '<p>second</p>', outdated: false });
-      procesVerbal.resetFile({ nominationFileId: 'nf-1' });
+      procesVerbal.resetProposition({ propositionId: 'proposition-1' });
 
       expect(procesVerbal.messages.filter((m) => m instanceof ProcesVerbalDraftOpened)).toHaveLength(1);
     });
@@ -640,15 +648,15 @@ describe('ProcesVerbal', () => {
         actorId: null,
         isValidated: true,
         snapshot: {
-          files: new Map([
+          propositions: new Map([
             [
-              'file-1',
-              ProcesVerbalSnapshotFile.from({
+              'proposition-1',
+              ProcesVerbalSnapshotProposition.from({
                 hasManuallyEditedHtml: false,
                 membresDeportes: [],
-                nominationFileId: 'file-1',
                 note: { html: null, outdatedBy: null, status: 'GENERATED' },
                 outcome: { comment: null, value: 'SUSPENDED' },
+                propositionId: 'proposition-1',
                 rapporteurs: [helpers.JOHN_DOE],
               }),
             ],
@@ -659,9 +667,9 @@ describe('ProcesVerbal', () => {
       procesVerbal.invalidate({
         id: procesVerbal.id,
         payload: {
-          files: [{ nominationFileId: 'file-1', outcome: { comment: null, value: 'VALIDATED' } }],
+          propositions: [{ outcome: { comment: null, value: 'VALIDATED' }, propositionId: 'proposition-1' }],
         },
-        type: 'NominationFilesOutcomeUpdated',
+        type: 'PropositionsOutcomeUpdated',
       });
 
       expect(procesVerbal.messages).toEqual([new ProcesVerbalUpdateSkipped(procesVerbal.id, 'OUTCOME')]);
@@ -673,39 +681,39 @@ describe('ProcesVerbal', () => {
           actorId: null,
           isValidated: true,
           snapshot: {
-            files: new Map([
+            propositions: new Map([
               [
-                'file-1',
-                ProcesVerbalSnapshotFile.from({
+                'proposition-1',
+                ProcesVerbalSnapshotProposition.from({
                   hasManuallyEditedHtml: false,
                   membresDeportes: [],
-                  nominationFileId: 'file-1',
                   note: { html: null, outdatedBy: null, status: 'GENERATED' },
                   outcome: { comment: null, value: 'VALIDATED' },
+                  propositionId: 'proposition-1',
                   rapporteurs: [helpers.JOHN_DOE],
                 }),
               ],
             ]),
           },
         });
-      const ordreDuJourValidated = (procesVerbal: ProcesVerbal, nominationFileIds: readonly string[]) =>
+      const ordreDuJourValidated = (procesVerbal: ProcesVerbal, propositionIds: readonly string[]) =>
         procesVerbal.invalidate({
           id: procesVerbal.id,
           payload: {
-            files: nominationFileIds.map((nominationFileId) => ({
+            propositions: propositionIds.map((propositionId) => ({
               membresDeportes: [],
-              nominationFileId,
               outcome: { comment: null, value: 'VALIDATED' },
+              propositionId,
               rapporteurs: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
             })),
           },
-          type: 'OrdreDuJourNominationFilesUpdated',
+          type: 'OrdreDuJourPropositionsUpdated',
         });
 
       it('should say its propositions changed when the ordre du jour adds one', () => {
         const procesVerbal = withProposition();
 
-        ordreDuJourValidated(procesVerbal, ['file-1', 'file-2']);
+        ordreDuJourValidated(procesVerbal, ['proposition-1', 'proposition-2']);
 
         expect(procesVerbal.messages).toEqual([
           new ProcesVerbalUpdateSkipped(procesVerbal.id, 'ORDRE_DU_JOUR_PROPOSITIONS'),
@@ -715,7 +723,7 @@ describe('ProcesVerbal', () => {
       it('should not say its propositions changed when only a rapporteur was renamed', () => {
         const procesVerbal = withProposition();
 
-        ordreDuJourValidated(procesVerbal, ['file-1']);
+        ordreDuJourValidated(procesVerbal, ['proposition-1']);
 
         expect(procesVerbal.messages).toEqual([]);
       });

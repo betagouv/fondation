@@ -35,7 +35,7 @@ export class ProcesVerbalSnapshotMeta {
       conclusion,
       hasAny: intro === 'OUTDATED' || conclusion === 'OUTDATED',
 
-      files: [],
+      propositions: [],
     };
   }
 
@@ -86,7 +86,7 @@ export class ProcesVerbalSnapshotMeta {
     return this.manuallyEditedParts.conclusion && !this.conclusionEquals(next);
   }
 
-  static from(props: Omit<PlainProcesVerbalSnapshot, 'files'>) {
+  static from(props: Omit<PlainProcesVerbalSnapshot, 'propositions'>) {
     return new ProcesVerbalSnapshotMeta(
       props.hasRenunciation,
       props.ordreDuJour,

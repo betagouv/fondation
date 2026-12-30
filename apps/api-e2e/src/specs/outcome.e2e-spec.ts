@@ -23,7 +23,7 @@ function candidate(firstName: string, lastName: string): LolfiArchiveContent['se
 
 test.describe('Session Outcomes E2E', () => {
   let sessionId: string;
-  let fileIds: string[];
+  let propositionIds: string[];
 
   test.beforeEach(async ({ sessions }) => {
     const session = await sessions.createOne({
@@ -32,73 +32,73 @@ test.describe('Session Outcomes E2E', () => {
       candidates: [candidate('ETIENNE', 'TREVOUX'), candidate('CAMILLE', 'BERNARD'), candidate('SOPHIE', 'MARTIN')],
     });
     sessionId = session.id;
-    fileIds = session.files.map(({ id }) => id);
+    propositionIds = session.propositions.map(({ id }) => id);
   });
 
-  function outcomesByFileId(agent: TestStepsAgent) {
+  function outcomesByPropositionId(agent: TestStepsAgent) {
     return agent.sessions
-      .listNominationFiles({ path: { sessionId } })
-      .then(({ data }) => new Map(data!.items.map((file) => [file.id, file.content.outcome])));
+      .listPropositions({ path: { sessionId } })
+      .then(({ data }) => new Map(data!.items.map((proposition) => [proposition.id, proposition.content.outcome])));
   }
 
-  test('applies one outcome to several files at once', async ({ agent, expect }) => {
-    const response = await agent.sessions.defineNominationFilesOutcome({
+  test('applies one outcome to several propositions at once', async ({ agent, expect }) => {
+    const response = await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: {
         items: [
-          { comment: null, nominationFileId: fileIds[0]! },
-          { comment: null, nominationFileId: fileIds[1]! },
+          { comment: null, propositionId: propositionIds[0]! },
+          { comment: null, propositionId: propositionIds[1]! },
         ],
         outcome: 'VALIDATED',
       },
     });
     expect(response.response?.status).toBe(204);
 
-    const outcomes = await outcomesByFileId(agent);
-    expect(outcomes.get(fileIds[0]!)?.value).toBe('VALIDATED');
-    expect(outcomes.get(fileIds[1]!)?.value).toBe('VALIDATED');
-    expect(outcomes.get(fileIds[2]!)).toBeNull();
+    const outcomes = await outcomesByPropositionId(agent);
+    expect(outcomes.get(propositionIds[0]!)?.value).toBe('VALIDATED');
+    expect(outcomes.get(propositionIds[1]!)?.value).toBe('VALIDATED');
+    expect(outcomes.get(propositionIds[2]!)).toBeNull();
   });
 
-  test('keeps one comment per file for the same outcome', async ({ agent, expect }) => {
-    await agent.sessions.defineNominationFilesOutcome({
+  test('keeps one comment per proposition for the same outcome', async ({ agent, expect }) => {
+    await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: {
         items: [
-          { comment: 'Sursis pour TREVOUX', nominationFileId: fileIds[0]! },
-          { comment: 'Sursis pour BERNARD', nominationFileId: fileIds[1]! },
+          { comment: 'Sursis pour TREVOUX', propositionId: propositionIds[0]! },
+          { comment: 'Sursis pour BERNARD', propositionId: propositionIds[1]! },
         ],
         outcome: 'SUSPENDED',
       },
       throwOnError: true,
     });
 
-    const outcomes = await outcomesByFileId(agent);
-    expect(outcomes.get(fileIds[0]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour TREVOUX' });
-    expect(outcomes.get(fileIds[1]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour BERNARD' });
+    const outcomes = await outcomesByPropositionId(agent);
+    expect(outcomes.get(propositionIds[0]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour TREVOUX' });
+    expect(outcomes.get(propositionIds[1]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour BERNARD' });
   });
 
-  test('clears the outcome of every listed file', async ({ agent, expect }) => {
-    const items = fileIds.map((nominationFileId) => ({ comment: null, nominationFileId }));
+  test('clears the outcome of every listed proposition', async ({ agent, expect }) => {
+    const items = propositionIds.map((propositionId) => ({ comment: null, propositionId }));
 
-    await agent.sessions.defineNominationFilesOutcome({
+    await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: { items, outcome: 'VALIDATED' },
       throwOnError: true,
     });
 
-    await agent.sessions.defineNominationFilesOutcome({
+    await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: { items, outcome: null },
       throwOnError: true,
     });
 
-    const outcomes = await outcomesByFileId(agent);
-    for (const fileId of fileIds) expect(outcomes.get(fileId)).toBeNull();
+    const outcomes = await outcomesByPropositionId(agent);
+    for (const propositionId of propositionIds) expect(outcomes.get(propositionId)).toBeNull();
   });
 
-  test('refuses a batch without any file', async ({ agent, expect }) => {
-    const response = await agent.sessions.defineNominationFilesOutcome({
+  test('refuses a batch without any proposition', async ({ agent, expect }) => {
+    const response = await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: { items: [], outcome: 'VALIDATED' },
     });
@@ -106,13 +106,13 @@ test.describe('Session Outcomes E2E', () => {
     expect(response.response?.status).toBe(400);
   });
 
-  test('refuses an outcome that requires a comment when one file has none', async ({ agent, expect }) => {
-    const response = await agent.sessions.defineNominationFilesOutcome({
+  test('refuses an outcome that requires a comment when one proposition has none', async ({ agent, expect }) => {
+    const response = await agent.sessions.definePropositionsOutcome({
       path: { sessionId },
       body: {
         items: [
-          { comment: 'Motif du premier', nominationFileId: fileIds[0]! },
-          { comment: null, nominationFileId: fileIds[1]! },
+          { comment: 'Motif du premier', propositionId: propositionIds[0]! },
+          { comment: null, propositionId: propositionIds[1]! },
         ],
         outcome: 'NON_VALIDATED',
       },
@@ -120,7 +120,7 @@ test.describe('Session Outcomes E2E', () => {
 
     expect(response.response?.status).toBe(400);
 
-    const outcomes = await outcomesByFileId(agent);
-    for (const fileId of fileIds) expect(outcomes.get(fileId)).toBeNull();
+    const outcomes = await outcomesByPropositionId(agent);
+    for (const propositionId of propositionIds) expect(outcomes.get(propositionId)).toBeNull();
   });
 });

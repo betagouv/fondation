@@ -17,6 +17,6 @@
   }
 }
 
-li.node-fileBlock::marker {
+li.node-propositionBlock::marker {
   content: '';
 }

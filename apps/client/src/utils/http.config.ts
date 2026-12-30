@@ -16,8 +16,8 @@ export const LONG_RUNNING_ROUTES = [
   '/api/docs/v1/sessions/{sessionId}/ordres-du-jour/{ordreDuJourId}',
   '/api/docs/v1/sessions/{sessionId}/proces-verbaux/{procesVerbalId}',
   '/api/observations/v1/export.xlsx',
-  '/api/sessions/v2/{sessionId}/files.xlsx',
-  '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx',
+  '/api/sessions/v2/{sessionId}/propositions.xlsx',
+  '/api/sessions/v2/{sessionId}/propositions/missing-evaluations.xlsx',
 ] as const;
 
 export function routeToPattern(route: string): RegExp {
@@ -34,13 +34,13 @@ export const UPLOAD_ROUTES = [
   '/api/help/v1/pages/{page}/screenshots',
   '/api/rapports/v2/{rapportId}/files',
   '/api/rapports/v2/{rapportId}/screenshots',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments/screenshots',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/screenshots',
   '/api/sessions/v2/{sessionId}/multiattachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/membre-comments/screenshots',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/screenshots',
 ] as const;
 
 /** the timeout also aborts the reading of the body: a large file takes minutes on a slow line */

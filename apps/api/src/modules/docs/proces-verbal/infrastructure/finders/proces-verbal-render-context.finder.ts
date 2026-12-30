@@ -13,7 +13,7 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.mapper';
-import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
+import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
 import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import { ProcesVerbalMembre } from '../../domain/proces-verbal-membre';
@@ -23,7 +23,7 @@ import { ProcesVerbalSecretaireDeSeance } from '../../domain/proces-verbal-secre
 import { ProcesVerbalSessionMeeting } from '../../domain/proces-verbal-session-meeting';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
-import { procesVerbalFileNote } from '../services/renderers/proces-verbal-note.html';
+import { procesVerbalPropositionNote } from '../services/renderers/proces-verbal-note.html';
 import type { ProcesVerbalRenderContext } from '../services/renderers/proces-verbal.renderer';
 
 import { ProcesVerbalVersionFinder } from './proces-verbal-version.finder';
@@ -72,32 +72,6 @@ export class ProcesVerbalRenderContextFinder {
             titre: true,
           },
         },
-        nominationFiles: {
-          orderBy: { number: 'asc' },
-          select: {
-            editor: { select: { firstName: true, id: true, lastName: true } },
-            grade: true,
-            htmlEdited: true,
-            htmlEditedAt: true,
-            htmlFromOrdreDuJour: true,
-            htmlOutdated: true,
-            id: true,
-            membresDeportes: true,
-            name: true,
-            nominationFileId: true,
-            note: true,
-            noteEditedAt: true,
-            noteEditor: { select: { firstName: true, id: true, lastName: true } },
-            noteOutdatedBy: true,
-            noteStatus: true,
-            number: true,
-            outcome: true,
-            poste: true,
-            rapporteurs: true,
-            targetedGrade: true,
-            targetedPoste: true,
-          },
-        },
         presidentDeSeance: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
         procesVerbal: {
           select: {
@@ -109,14 +83,14 @@ export class ProcesVerbalRenderContextFinder {
                 versions: {
                   orderBy: { version: 'desc' },
                   select: {
-                    _count: { select: { nominationFiles: true } },
+                    _count: { select: { propositions: true } },
                     date: true,
-                    nominationFiles: {
+                    propositions: {
                       select: {
                         editor: { select: { firstName: true, id: true, lastName: true } },
                         htmlEdited: true,
                         htmlEditedAt: true,
-                        nominationFileId: true,
+                        propositionId: true,
                       },
                       where: { htmlEdited: { not: null } },
                     },
@@ -126,6 +100,32 @@ export class ProcesVerbalRenderContextFinder {
                 },
               },
             },
+          },
+        },
+        propositions: {
+          orderBy: { number: 'asc' },
+          select: {
+            editor: { select: { firstName: true, id: true, lastName: true } },
+            grade: true,
+            htmlEdited: true,
+            htmlEditedAt: true,
+            htmlFromOrdreDuJour: true,
+            htmlOutdated: true,
+            id: true,
+            membresDeportes: true,
+            name: true,
+            note: true,
+            noteEditedAt: true,
+            noteEditor: { select: { firstName: true, id: true, lastName: true } },
+            noteOutdatedBy: true,
+            noteStatus: true,
+            number: true,
+            outcome: true,
+            poste: true,
+            propositionId: true,
+            rapporteurs: true,
+            targetedGrade: true,
+            targetedPoste: true,
           },
         },
         representantDsjName: true,
@@ -141,20 +141,20 @@ export class ProcesVerbalRenderContextFinder {
 
     if (!procesVerbal) throw new NotFoundException();
 
-    const ordreDuJourFiles = await this.db.tx.ordreDuJourNominationFile.findMany({
-      distinct: ['nominationFileId'],
+    const ordreDuJourPropositions = await this.db.tx.ordreDuJourProposition.findMany({
+      distinct: ['propositionId'],
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: { select: { ordreDuJourId: true } },
-      } satisfies Prisma.OrdreDuJourNominationFileSelect,
+      } satisfies Prisma.OrdreDuJourPropositionSelect,
       where: {
-        nominationFileId: { not: null },
+        propositionId: { not: null },
         version: { ordreDuJour: { procesVerbalId: query.procesVerbalId } },
       },
     });
-    const fileOrdresDuJour = new Map(
-      ordreDuJourFiles.flatMap(({ nominationFileId, version }) =>
-        nominationFileId ? [[nominationFileId, version.ordreDuJourId] as const] : [],
+    const propositionOrdresDuJour = new Map(
+      ordreDuJourPropositions.flatMap(({ propositionId, version }) =>
+        propositionId ? [[propositionId, version.ordreDuJourId] as const] : [],
       ),
     );
 
@@ -164,13 +164,17 @@ export class ProcesVerbalRenderContextFinder {
     const ordreDuJourContent = ordreDuJourContentOf(ordreDuJour?.versions ?? []);
     if (!ordreDuJour || !ordreDuJourContent) throw new NotFoundException();
 
-    const ordreDuJourProposals = new Map(
-      ordreDuJourContent.nominationFiles.flatMap((file) =>
-        file.nominationFileId && file.htmlEdited
+    const ordreDuJourPropositionTexts = new Map(
+      ordreDuJourContent.propositions.flatMap((proposition) =>
+        proposition.propositionId && proposition.htmlEdited
           ? [
               [
-                file.nominationFileId,
-                { at: file.htmlEditedAt, by: writerOf(file.editor), html: file.htmlEdited },
+                proposition.propositionId,
+                {
+                  at: proposition.htmlEditedAt,
+                  by: writerOf(proposition.editor),
+                  html: proposition.htmlEdited,
+                },
               ] as const,
             ]
           : [],
@@ -184,7 +188,7 @@ export class ProcesVerbalRenderContextFinder {
     // a draft, or a version whose render recorded nothing, reads today's values
     const printed = recordedPrint(procesVerbal) ?? {
       ordreDuJourDate: DateOnly.fromUtcDate(ordreDuJourContent.date),
-      propositionCount: ordreDuJourContent._count.nominationFiles,
+      propositionCount: ordreDuJourContent._count.propositions,
       sessionDate: (await this.sessions.internalGetSession({ sessionId: ordreDuJour.sessionId })).date,
     };
     const { presidentDeSeance, secretaireDeSeance } = isValidated
@@ -238,7 +242,7 @@ export class ProcesVerbalRenderContextFinder {
         },
       }),
       {} as {
-        [K in DocNominationFileOutcomeEnum]?: {
+        [K in DocPropositionOutcomeEnum]?: {
           [KK in 'title' | 'intro']?: { html: string; isOutdated: boolean };
         };
       },
@@ -246,13 +250,13 @@ export class ProcesVerbalRenderContextFinder {
 
     // a block the procès-verbal never rewrote still goes stale when the ordre du jour writes its own sentence,
     // so the flag travels even with no text of its own
-    const userDefinedFiles = Object.fromEntries(
-      procesVerbal.nominationFiles
-        .filter((f) => f.nominationFileId && (f.htmlEdited?.trim() || f.htmlOutdated))
+    const userDefinedPropositions = Object.fromEntries(
+      procesVerbal.propositions
+        .filter((f) => f.propositionId && (f.htmlEdited?.trim() || f.htmlOutdated))
         .map(
           (f) =>
             [
-              f.nominationFileId,
+              f.propositionId,
               {
                 editedAt: f.htmlEditedAt,
                 editedBy: writerOf(f.editor),
@@ -271,22 +275,6 @@ export class ProcesVerbalRenderContextFinder {
     });
 
     return {
-      fileOrdresDuJour,
-      files: procesVerbal.nominationFiles.map((f) => ({
-        currentGrade: f.grade,
-        currentPoste: f.poste,
-        id: f.id,
-        name: f.name,
-        nominationFileId: isDefined(f.nominationFileId)
-          ? makeId('NominationFileId', f.nominationFileId)
-          : null,
-        note: procesVerbalFileNote(f),
-        number: f.number,
-        outcome: f.outcome,
-        rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
-        targetedGrade: f.targetedGrade,
-        targetedPoste: f.targetedPoste ?? '',
-      })),
       hasRenouncement: procesVerbal.hasRenunciation,
       membres: membresList,
       ordreDuJour: {
@@ -295,17 +283,31 @@ export class ProcesVerbalRenderContextFinder {
         id: ordreDuJour.id,
         propositionCount: printed.propositionCount,
       },
-      ordreDuJourProposals,
+      ordreDuJourPropositionTexts,
       presidentDeSeance,
+      propositionOrdresDuJour,
+      propositions: procesVerbal.propositions.map((f) => ({
+        currentGrade: f.grade,
+        currentPoste: f.poste,
+        id: f.id,
+        name: f.name,
+        note: procesVerbalPropositionNote(f),
+        number: f.number,
+        outcome: f.outcome,
+        propositionId: isDefined(f.propositionId) ? makeId('PropositionId', f.propositionId) : null,
+        rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
+        targetedGrade: f.targetedGrade,
+        targetedPoste: f.targetedPoste ?? '',
+      })),
       representantDsj: procesVerbal.representantDsjName,
       secretaireDeSeance,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
       sessionMeeting,
       userDefinedBlocks: {
         conclusion: userDefinedConclusion,
-        files: userDefinedFiles,
         intro: userDefinedInto,
         outcomes: userDefinedOutcomes,
+        propositions: userDefinedPropositions,
       },
     } satisfies ProcesVerbalRenderContext;
   }

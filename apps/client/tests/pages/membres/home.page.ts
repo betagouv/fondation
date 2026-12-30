@@ -12,19 +12,19 @@ export class MembreHomePage {
 
   affectedSessionLink(sessionName: string): Locator {
     return this.sessionCard(sessionName)
-      .filter({ has: this.filesByState })
+      .filter({ has: this.propositionsByState })
       .getByRole('heading', { level: 3 })
       .getByRole('link');
   }
 
   nonAffectedSessionLink(sessionName: string): Locator {
     return this.sessionCard(sessionName)
-      .filter({ hasNot: this.filesByState })
+      .filter({ hasNot: this.propositionsByState })
       .getByRole('heading', { level: 3 })
       .getByRole('link');
   }
 
-  private get filesByState(): Locator {
+  private get propositionsByState(): Locator {
     return this.app.page.getByRole('list', { name: 'Vos dossiers par état' });
   }
 

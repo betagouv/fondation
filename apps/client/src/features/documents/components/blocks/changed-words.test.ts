@@ -4,11 +4,11 @@ import { DecorationSet } from '@tiptap/pm/view';
 import { describe, expect, it } from 'vitest';
 
 import type { OrdreDuJourBlocksModel } from '../ordre-du-jour/editor/blocks/ordre-du-jour-blocks.model';
-import { OrdreDuJourFileBlock } from '../ordre-du-jour/editor/blocks/OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from '../ordre-du-jour/editor/blocks/OrdreDuJourPropositionBlock';
 import { buildOrdreDuJourExtensions } from '../ordre-du-jour/editor/ordre-du-jour-tiptap-extensions';
 import type { ProcesVerbalBlocksModel } from '../proces-verbal/editor/blocks/proces-verbal-blocks.model';
-import { ProcesVerbalFileBlock } from '../proces-verbal/editor/blocks/ProcesVerbalFileBlock';
 import { ProcesVerbalIntroBlock } from '../proces-verbal/editor/blocks/ProcesVerbalIntroBlock';
+import { ProcesVerbalPropositionBlock } from '../proces-verbal/editor/blocks/ProcesVerbalPropositionBlock';
 import { buildProcesVerbalExtensions } from '../proces-verbal/editor/proces-verbal-tiptap-extensions';
 
 import { changedWordsOf } from './changed-words';
@@ -28,7 +28,7 @@ function ordreDuJourDoc(text: string, options: { outdated?: boolean } = {}): PMN
       {
         attrs: { generatedHtml: PROPOSED, outdated: options.outdated ?? false },
         content: [{ text, type: 'text' }],
-        type: OrdreDuJourFileBlock.name,
+        type: OrdreDuJourPropositionBlock.name,
       },
     ],
     type: 'doc',
@@ -49,10 +49,10 @@ function procesVerbalDoc(paragraphs: readonly string[], ordreDuJourHtml?: string
               content: [{ text, type: 'text' }],
               type: 'paragraph',
             })),
-            type: ProcesVerbalFileBlock.name,
+            type: ProcesVerbalPropositionBlock.name,
           },
         ],
-        type: 'fileListBlock',
+        type: 'propositionListBlock',
       },
     ],
     type: 'doc',
@@ -68,13 +68,13 @@ describe('changedWordsOf', () => {
   it('should mark nothing on a block reading as the document proposes', () => {
     const doc = ordreDuJourDoc(PROPOSED);
 
-    expect(changedWordsOf(doc, new Set([OrdreDuJourFileBlock.name]))).toEqual([]);
+    expect(changedWordsOf(doc, new Set([OrdreDuJourPropositionBlock.name]))).toEqual([]);
   });
 
   it('should mark the rewritten word where it is read', () => {
     const doc = ordreDuJourDoc('Mme GAMBIN Audrey au poste de juge');
 
-    const [changed] = wordsOf(doc, new Set([OrdreDuJourFileBlock.name]));
+    const [changed] = wordsOf(doc, new Set([OrdreDuJourPropositionBlock.name]));
 
     expect(doc.textBetween(changed!.from, changed!.to)).toBe('juge');
   });
@@ -82,13 +82,13 @@ describe('changedWordsOf', () => {
   it('should mark nothing on a block written against a proposal that has since moved', () => {
     const doc = ordreDuJourDoc('Mme GAMBIN Audrey au poste de juge', { outdated: true });
 
-    expect(changedWordsOf(doc, new Set([OrdreDuJourFileBlock.name]))).toEqual([]);
+    expect(changedWordsOf(doc, new Set([OrdreDuJourPropositionBlock.name]))).toEqual([]);
   });
 
   it('should mark the rewritten word across the paragraphs of a procès-verbal block', () => {
     const doc = procesVerbalDoc(['Mme GAMBIN Audrey', 'au poste de juge']);
 
-    const [changed] = wordsOf(doc, new Set([ProcesVerbalFileBlock.name]));
+    const [changed] = wordsOf(doc, new Set([ProcesVerbalPropositionBlock.name]));
 
     expect(doc.textBetween(changed!.from, changed!.to)).toBe('juge');
   });
@@ -97,7 +97,7 @@ describe('changedWordsOf', () => {
     const doc = ordreDuJourDoc('Mme GAMBIN Audrey au poste de juge');
     const block = doc.firstChild!;
 
-    const [rule] = changedWordsOf(doc, new Set([OrdreDuJourFileBlock.name])).filter(
+    const [rule] = changedWordsOf(doc, new Set([OrdreDuJourPropositionBlock.name])).filter(
       (decoration) => decoration.spec?.blockRule,
     );
 
@@ -127,7 +127,7 @@ describe('changedWordsOf', () => {
     const carried = `${PROPOSED} ajouté dans l'ordre du jour`;
     const doc = procesVerbalDoc([`${carried} et ici`], carried);
 
-    const own = changedWordsOf(doc, new Set([ProcesVerbalFileBlock.name]))
+    const own = changedWordsOf(doc, new Set([ProcesVerbalPropositionBlock.name]))
       .filter((decoration) => !decoration.spec?.blockRule)
       .filter((decoration) => decoration.spec?.writtenHere)
       .map((decoration) => doc.textBetween(decoration.from, decoration.to));
@@ -139,7 +139,7 @@ describe('changedWordsOf', () => {
   it('should place every decoration inside the document', () => {
     const doc = procesVerbalDoc(['Mme GAMBIN', 'au poste de juge']);
 
-    const decorations = changedWordsOf(doc, new Set([ProcesVerbalFileBlock.name]));
+    const decorations = changedWordsOf(doc, new Set([ProcesVerbalPropositionBlock.name]));
 
     expect(decorations.length).toBeGreaterThan(0);
     expect(() => DecorationSet.create(doc, decorations)).not.toThrow();

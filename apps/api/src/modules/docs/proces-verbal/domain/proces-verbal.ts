@@ -1,7 +1,7 @@
 import { makeId, type Id } from '../../../../utils/id';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import type { FormationEnum } from '../../../shared/formation.enum';
-import { type DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
+import { type DocPropositionOutcomeEnum } from '../../shared/domain/doc-proposition-outcome';
 import {
   CAUSES_EACH_DRAFT_FOLLOWS,
   type DocSystemUpdateCause,
@@ -17,8 +17,8 @@ import {
   UpdateProcesVerbalCommand,
 } from './proces-verbal-types';
 import { PlainProcesVerbalSnapshot, ProcesVerbalSnapshot } from './snapshot/proces-verbal-snapshot';
-import { type ProcesVerbalSnapshotFile } from './snapshot/proces-verbal-snapshot-file';
 import { ProcesVerbalSnapshotMeta } from './snapshot/proces-verbal-snapshot-meta';
+import { type ProcesVerbalSnapshotProposition } from './snapshot/proces-verbal-snapshot-proposition';
 
 export class ProcesVerbalCreated {
   constructor(
@@ -65,42 +65,42 @@ export class ProcesVerbalConclusionReset {
   constructor(readonly procesVerbalId: Id<'ProcesVerbalId'>) {}
 }
 
-export class ProcesVerbalFileReset {
+export class ProcesVerbalPropositionReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
   ) {}
 }
 
-export class ProcesVerbalFileNoteEdited {
+export class ProcesVerbalPropositionNoteEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly html: string,
     readonly authorId: string,
   ) {}
 }
 
-export class ProcesVerbalFileNoteDeleted {
+export class ProcesVerbalPropositionNoteDeleted {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly status: Exclude<ProcesVerbalNoteStatus, 'EDITED'>,
   ) {}
 }
 
 /** the slot goes back to the sentence the déport gives */
-export class ProcesVerbalFileNoteReset {
+export class ProcesVerbalPropositionNoteReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
   ) {}
 }
 
 export class ProcesVerbalSectionTitleEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocNominationFileOutcomeEnum,
+    readonly outcome: DocPropositionOutcomeEnum,
     readonly text: string,
   ) {}
 }
@@ -108,14 +108,14 @@ export class ProcesVerbalSectionTitleEdited {
 export class ProcesVerbalSectionTitleReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocNominationFileOutcomeEnum,
+    readonly outcome: DocPropositionOutcomeEnum,
   ) {}
 }
 
 export class ProcesVerbalSectionIntroEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocNominationFileOutcomeEnum,
+    readonly outcome: DocPropositionOutcomeEnum,
     readonly html: string,
   ) {}
 }
@@ -123,7 +123,7 @@ export class ProcesVerbalSectionIntroEdited {
 export class ProcesVerbalSectionIntroReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocNominationFileOutcomeEnum,
+    readonly outcome: DocPropositionOutcomeEnum,
   ) {}
 }
 
@@ -192,10 +192,10 @@ export type ProcesVerbalEvent =
   | ProcesVerbalIntroReset
   | ProcesVerbalConclusionEdited
   | ProcesVerbalConclusionReset
-  | ProcesVerbalFileReset
-  | ProcesVerbalFileNoteEdited
-  | ProcesVerbalFileNoteDeleted
-  | ProcesVerbalFileNoteReset
+  | ProcesVerbalPropositionReset
+  | ProcesVerbalPropositionNoteEdited
+  | ProcesVerbalPropositionNoteDeleted
+  | ProcesVerbalPropositionNoteReset
   | ProcesVerbalSectionTitleEdited
   | ProcesVerbalSectionTitleReset
   | ProcesVerbalSectionIntroEdited
@@ -211,14 +211,14 @@ export type ProcesVerbalEvent =
 
 const INVALIDATION_CAUSES = {
   MembreRenamed: 'DESIGNATION',
-  NominationFilesDeportsUpdated: 'DEPORT',
-  NominationFilesOutcomeUpdated: 'OUTCOME',
-  NominationFilesRapporteursUpdated: 'RAPPORTEURS',
   OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
-  OrdreDuJourNominationFilesUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
+  OrdreDuJourPropositionsUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
+  PropositionsDeportsUpdated: 'DEPORT',
+  PropositionsOutcomeUpdated: 'OUTCOME',
+  PropositionsRapporteursUpdated: 'RAPPORTEURS',
   SessionDateUpdated: 'SESSION_DATE',
 } as const satisfies Record<
-  Exclude<InvalidateProcesVerbalCommand['type'], 'OrdreDuJourFileBlockEdited'>,
+  Exclude<InvalidateProcesVerbalCommand['type'], 'OrdreDuJourPropositionBlockEdited'>,
   DocSystemUpdateCause
 >;
 
@@ -230,11 +230,11 @@ function changesDocument(diff: ProcesVerbalSnapshotDiff): boolean {
   return (
     diff.intro !== 'NOOP' ||
     diff.conclusion !== 'NOOP' ||
-    diff.files.some(
-      (file) =>
-        file.action !== 'noop' &&
-        file.action !== 'rename' &&
-        !(file.action === 'updateDeports' && file.note === 'keep'),
+    diff.propositions.some(
+      (proposition) =>
+        proposition.action !== 'noop' &&
+        proposition.action !== 'rename' &&
+        !(proposition.action === 'updateDeports' && proposition.note === 'keep'),
     )
   );
 }
@@ -246,7 +246,7 @@ export class ProcesVerbalAlreadyValidated extends Error {}
 export class ProcesVerbalWithoutValidatedVersion extends Error {}
 export class ProcesVerbalDraftChangedByTheApplication extends Error {}
 
-export class ProcesVerbalFileNotHeld extends Error {}
+export class ProcesVerbalPropositionNotHeld extends Error {}
 
 type ProcesVerbalState = { isDocumentStored: boolean; isValidated: boolean };
 
@@ -296,14 +296,14 @@ export class ProcesVerbal {
 
   static create(command: {
     authorId: string;
-    snapshot: Omit<PlainProcesVerbalSnapshot, 'files' | 'manuallyEditedPart'>;
+    snapshot: Omit<PlainProcesVerbalSnapshot, 'manuallyEditedPart' | 'propositions'>;
   }): ProcesVerbal {
     const procesVerbal = new ProcesVerbal(
       makeId('ProcesVerbalId'),
       ProcesVerbalSnapshot.from({
         ...command.snapshot,
-        files: new Map(),
         manuallyEditedPart: { conclusion: false, intro: false },
+        propositions: new Map(),
       }),
       { isDocumentStored: false, isValidated: false },
     );
@@ -371,11 +371,11 @@ export class ProcesVerbal {
     if (this.state.isValidated) return this.skipUpdate(command);
 
     // the procès-verbal follows the ordre du jour's sentence on its own: the reader was never asked to choose
-    if (command.type === 'OrdreDuJourFileBlockEdited') {
-      if (!this.snapshot.holdsFile(command.payload.nominationFileId)) return;
+    if (command.type === 'OrdreDuJourPropositionBlockEdited') {
+      if (!this.snapshot.holdsProposition(command.payload.propositionId)) return;
 
       this.openDraft('ORDRE_DU_JOUR_TEXT');
-      this.#messages.push(new ProcesVerbalFileReset(this.id, command.payload.nominationFileId));
+      this.#messages.push(new ProcesVerbalPropositionReset(this.id, command.payload.propositionId));
       return;
     }
 
@@ -395,8 +395,8 @@ export class ProcesVerbal {
 
   /** a validated procès-verbal tells its meeting as it was held: the application only says what changed since */
   private skipUpdate(command: InvalidateProcesVerbalCommand): void {
-    if (command.type === 'OrdreDuJourFileBlockEdited') {
-      if (this.snapshot.holdsFile(command.payload.nominationFileId)) {
+    if (command.type === 'OrdreDuJourPropositionBlockEdited') {
+      if (this.snapshot.holdsProposition(command.payload.propositionId)) {
         this.#messages.push(new ProcesVerbalUpdateSkipped(this.id, 'ORDRE_DU_JOUR_TEXT'));
       }
       return;
@@ -447,60 +447,60 @@ export class ProcesVerbal {
     this.#messages.push(new ProcesVerbalConclusionReset(this.id));
   }
 
-  resetFile(command: { nominationFileId: string }): void {
+  resetProposition(command: { propositionId: string }): void {
     this.openDraft();
-    this.#messages.push(new ProcesVerbalFileReset(this.id, command.nominationFileId));
+    this.#messages.push(new ProcesVerbalPropositionReset(this.id, command.propositionId));
   }
 
   /** writing the text the slot already reads keeps it, and settles a déport changed since */
-  editFileNote(command: { authorId: string; html: string; nominationFileId: string }): void {
-    if (this.heldFile(command).readsNote(command.html)) return;
+  editPropositionNote(command: { authorId: string; html: string; propositionId: string }): void {
+    if (this.heldProposition(command).readsNote(command.html)) return;
 
     this.openDraft();
     this.#messages.push(
-      new ProcesVerbalFileNoteEdited(this.id, command.nominationFileId, command.html, command.authorId),
+      new ProcesVerbalPropositionNoteEdited(this.id, command.propositionId, command.html, command.authorId),
     );
   }
 
-  /** the mention leaves the procès-verbal only: the membres stay déporté on the file */
-  deleteFileNote(command: { nominationFileId: string }): void {
-    const status = this.heldFile(command).noteStatusOnRemoval();
+  /** the mention leaves the procès-verbal only: the membres stay déporté on the proposition */
+  deletePropositionNote(command: { propositionId: string }): void {
+    const status = this.heldProposition(command).noteStatusOnRemoval();
     if (!status) return;
 
     this.openDraft();
-    this.#messages.push(new ProcesVerbalFileNoteDeleted(this.id, command.nominationFileId, status));
+    this.#messages.push(new ProcesVerbalPropositionNoteDeleted(this.id, command.propositionId, status));
   }
 
-  resetFileNote(command: { nominationFileId: string }): void {
-    if (this.heldFile(command).isNoteGenerated()) return;
+  resetPropositionNote(command: { propositionId: string }): void {
+    if (this.heldProposition(command).isNoteGenerated()) return;
 
     this.openDraft();
-    this.#messages.push(new ProcesVerbalFileNoteReset(this.id, command.nominationFileId));
+    this.#messages.push(new ProcesVerbalPropositionNoteReset(this.id, command.propositionId));
   }
 
-  private heldFile(command: { nominationFileId: string }): ProcesVerbalSnapshotFile {
-    const file = this.snapshot.fileOf(command.nominationFileId);
-    if (!file) throw new ProcesVerbalFileNotHeld();
+  private heldProposition(command: { propositionId: string }): ProcesVerbalSnapshotProposition {
+    const proposition = this.snapshot.propositionOf(command.propositionId);
+    if (!proposition) throw new ProcesVerbalPropositionNotHeld();
 
-    return file;
+    return proposition;
   }
 
-  editSectionTitle(command: { outcome: DocNominationFileOutcomeEnum; text: string }): void {
+  editSectionTitle(command: { outcome: DocPropositionOutcomeEnum; text: string }): void {
     this.openDraft();
     this.#messages.push(new ProcesVerbalSectionTitleEdited(this.id, command.outcome, command.text));
   }
 
-  resetSectionTitle(command: { outcome: DocNominationFileOutcomeEnum }): void {
+  resetSectionTitle(command: { outcome: DocPropositionOutcomeEnum }): void {
     this.openDraft();
     this.#messages.push(new ProcesVerbalSectionTitleReset(this.id, command.outcome));
   }
 
-  editSectionIntro(command: { html: string; outcome: DocNominationFileOutcomeEnum }): void {
+  editSectionIntro(command: { html: string; outcome: DocPropositionOutcomeEnum }): void {
     this.openDraft();
     this.#messages.push(new ProcesVerbalSectionIntroEdited(this.id, command.outcome, command.html));
   }
 
-  resetSectionIntro(command: { outcome: DocNominationFileOutcomeEnum }): void {
+  resetSectionIntro(command: { outcome: DocPropositionOutcomeEnum }): void {
     this.openDraft();
     this.#messages.push(new ProcesVerbalSectionIntroReset(this.id, command.outcome));
   }

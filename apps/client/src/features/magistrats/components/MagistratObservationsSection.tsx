@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { useMagistratObservationsQuery } from '@queries/magistrats.queries';
 
-import { MagistratNominationFilesTable } from './MagistratNominationFilesTable';
+import { MagistratPropositionsTable } from './MagistratPropositionsTable';
 
 export function MagistratObservationsSection(props: { context: 'sg' | 'membre'; magistratId: string }) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useMagistratObservationsQuery({
@@ -33,13 +33,13 @@ export function MagistratObservationsSection(props: { context: 'sg' | 'membre'; 
 
   return (
     <>
-      <MagistratNominationFilesTable
+      <MagistratPropositionsTable
         context={props.context}
-        nominationFiles={observations.map(({ id, nominationFile }) => ({
-          ...nominationFile,
+        onEndReached={fetchMore}
+        propositions={observations.map(({ id, proposition }) => ({
+          ...proposition,
           observationId: id,
         }))}
-        onEndReached={fetchMore}
         showAuditionDate={false}
       />
     </>

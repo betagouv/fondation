@@ -42,7 +42,7 @@ const ListedSessionAuditionSchema = z.object({
     name: z.string(),
   }),
   propositions: z.array(
-    z.object({ label: z.string(), nominationFileId: z.string(), observationId: z.string().nullable() }),
+    z.object({ label: z.string(), observationId: z.string().nullable(), propositionId: z.string() }),
   ),
   rapporteurs: z.array(z.object({ firstName: z.string(), id: z.string(), lastName: z.string() })),
   role: z.enum(['OBSERVANT', 'PROPOSED']),

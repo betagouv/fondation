@@ -1,10 +1,10 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { alertRulesOf, alertsOf, deadlinesOf, isHeadOfJuridiction, proposalStageOf } from './poste-alert';
+import { alertRulesOf, alertsOf, deadlinesOf, isHeadOfJuridiction, propositionStageOf } from './poste-alert';
 
 const TODAY = new DateOnly(2026, 11, 13);
 const PRESIDENT = { movesAfterSevenYears: true, retirementAge: 67 };
-const NO_DATES = { birthDate: null, civility: null, installationDate: null, proposal: null };
+const NO_DATES = { birthDate: null, civility: null, installationDate: null, proposition: null };
 
 describe('alertsOf', () => {
   it('warns of the retirement twelve months before the age limit, not a day earlier', () => {
@@ -69,13 +69,13 @@ describe('alertsOf', () => {
     expect(alertsOf(holder, { movesAfterSevenYears: false, retirementAge: 67 }, TODAY)).toEqual([]);
   });
 
-  it('warns of a proposal in a session, the most urgent alert first', () => {
+  it('warns of a proposition in a session, the most urgent alert first', () => {
     const alerts = alertsOf(
       {
         birthDate: new DateOnly(1960, 2, 1),
         civility: null,
         installationDate: null,
-        proposal: {
+        proposition: {
           sessionDate: new DateOnly(2026, 12, 10),
           sessionName: 'Transparence de décembre',
           stage: 'PROPOSED',
@@ -96,12 +96,12 @@ describe('alertsOf', () => {
   });
 });
 
-describe('a proposal for a session beyond twelve months', () => {
+describe('a proposition for a session beyond twelve months', () => {
   it('answers no deadline', () => {
     const [alert] = alertsOf(
       {
         ...NO_DATES,
-        proposal: {
+        proposition: {
           sessionDate: new DateOnly(2028, 1, 1),
           sessionName: 'Session lointaine',
           stage: 'PROPOSED',
@@ -139,35 +139,35 @@ describe('alertRulesOf', () => {
   });
 });
 
-describe('proposalStageOf', () => {
+describe('propositionStageOf', () => {
   const NOT_RESTITUE = { isArchived: false, isOnTargetedPoste: false, isRestitue: false, outcome: null };
 
-  it('leaves a proposal proposed until a validated procès-verbal gives it a final outcome', () => {
-    expect(proposalStageOf(NOT_RESTITUE)).toBe('PROPOSED');
+  it('leaves a proposition proposed until a validated procès-verbal gives it a final outcome', () => {
+    expect(propositionStageOf(NOT_RESTITUE)).toBe('PROPOSED');
   });
 
-  it('awaits nothing more of a proposal restituée with an outcome other than favorable', () => {
-    expect(proposalStageOf({ ...NOT_RESTITUE, isRestitue: true, outcome: 'NON_VALIDATED' })).toBeNull();
+  it('awaits nothing more of a proposition restituée with an outcome other than favorable', () => {
+    expect(propositionStageOf({ ...NOT_RESTITUE, isRestitue: true, outcome: 'NON_VALIDATED' })).toBeNull();
   });
 
-  it('names the holder of a proposal restituée as favorable until they are on the poste it targets', () => {
+  it('names the holder of a proposition restituée as favorable until they are on the poste it targets', () => {
     const favorable = { ...NOT_RESTITUE, isRestitue: true, outcome: 'VALIDATED' } as const;
 
-    expect(proposalStageOf(favorable)).toBe('NOMINATED');
-    expect(proposalStageOf({ ...favorable, isOnTargetedPoste: true })).toBeNull();
+    expect(propositionStageOf(favorable)).toBe('NOMINATED');
+    expect(propositionStageOf({ ...favorable, isOnTargetedPoste: true })).toBeNull();
   });
 
   it('awaits nothing of an archived session', () => {
-    expect(proposalStageOf({ ...NOT_RESTITUE, isArchived: true })).toBeNull();
+    expect(propositionStageOf({ ...NOT_RESTITUE, isArchived: true })).toBeNull();
   });
 });
 
-describe('the alert of a favorable proposal', () => {
+describe('the alert of a favorable proposition', () => {
   it('names the holder in the session', () => {
     const [alert] = alertsOf(
       {
         ...NO_DATES,
-        proposal: {
+        proposition: {
           sessionDate: new DateOnly(2026, 10, 16),
           sessionName: 'Transparence Automne 2026',
           stage: 'NOMINATED',
@@ -186,18 +186,18 @@ describe('the alert of a favorable proposal', () => {
   });
 });
 
-describe('the alert of a proposal for a woman', () => {
+describe('the alert of a proposition for a woman', () => {
   it('agrees with her civility', () => {
-    const proposal = {
+    const proposition = {
       sessionDate: new DateOnly(2026, 10, 16),
       sessionName: 'Transparence Automne 2026',
       stage: 'PROPOSED',
       targetedPoste: null,
     } as const;
 
-    const [proposed] = alertsOf({ ...NO_DATES, civility: 'MME', proposal }, PRESIDENT, TODAY);
+    const [proposed] = alertsOf({ ...NO_DATES, civility: 'MME', proposition }, PRESIDENT, TODAY);
     const [nominated] = alertsOf(
-      { ...NO_DATES, civility: 'MME', proposal: { ...proposal, stage: 'NOMINATED' } },
+      { ...NO_DATES, civility: 'MME', proposition: { ...proposition, stage: 'NOMINATED' } },
       PRESIDENT,
       TODAY,
     );

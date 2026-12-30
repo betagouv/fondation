@@ -36,8 +36,8 @@ export class ListMembreSessionsQuery {
     });
 
     const items = sessions.map((session) => ({
+      assignedPropositionCount: Number(session.assignedPropositionCount ?? 0),
       date: DateOnly.fromUtcDate(session.date).toJson(),
-      fileCount: Number(session.fileCount ?? 0),
       formation: prismaFormationEnumToFormationEnum(session.formation),
       id: session.id,
       isAffected: (session.rapporteurIds ?? []).length > 0,
@@ -54,8 +54,8 @@ export class ListedMembreSessionsDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
+        assignedPropositionCount: z.number(),
         date: dateOnlyJsonSchema,
-        fileCount: z.number(),
         formation: z.enum(FormationEnum),
         id: z.string(),
         isAffected: z.boolean(),

@@ -7,14 +7,15 @@ import { parse } from 'node-xlsx';
 import { DateOnly } from '../../../../utils/date-only';
 import { GradeEnum } from '../../../shared/grade.enum';
 
-import { LodamTransparenceFile } from './transparence-file';
+import { LodamTransparenceProposition } from './transparence-proposition';
 
 const logger = new Logger('lodamXlsxToNominationSession');
-export function lodamXlsxToNominationFiles(input: {
+export function lodamXlsxToPropositions(input: {
   form?: { date: DateOnly };
   file: Buffer;
 }): Promise<
-  { success: false; errors: LineResultFailure['error'][] } | { success: true; files: LodamTransparenceFile[] }
+  | { success: false; errors: LineResultFailure['error'][] }
+  | { success: true; propositions: LodamTransparenceProposition[] }
 > {
   const [result] = parse<RawLodamLine>(input.file, {
     raw: false,
@@ -24,19 +25,20 @@ export function lodamXlsxToNominationFiles(input: {
   });
 
   const lines = result?.data ?? [];
-  return lodamToNominationFiles(lines, input.form?.date.toDate() ?? new Date());
+  return lodamToPropositions(lines, input.form?.date.toDate() ?? new Date());
 }
 
 /** @internal */
-export async function lodamToNominationFiles(
+export async function lodamToPropositions(
   rawLines: readonly RawLodamLine[],
   date: Date,
 ): Promise<
-  { success: false; errors: LineResultFailure['error'][] } | { success: true; files: LodamTransparenceFile[] }
+  | { success: false; errors: LineResultFailure['error'][] }
+  | { success: true; propositions: LodamTransparenceProposition[] }
 > {
   const lineResults: LineResult[] = [];
   let parsedLinesCount = 0;
-  const fileNumbers = new Map<number, number>();
+  const propositionNumbers = new Map<number, number>();
 
   for await (const linesChunk of toAsyncChunkedData({
     input: rawLines,
@@ -44,7 +46,7 @@ export async function lodamToNominationFiles(
     const chunkLineResults = linesChunk.map((line, index) => {
       const lineNumber = parsedLinesCount + index + 1;
       try {
-        return parseLodamXlsxLine(date, line, lineNumber, fileNumbers);
+        return parseLodamXlsxLine(date, line, lineNumber, propositionNumbers);
       } catch (e) {
         logger.warn(`failed parsing LODAM line ${lineNumber}: ${inspect(e)}`);
         return {
@@ -70,7 +72,7 @@ export async function lodamToNominationFiles(
 
   return {
     success: true,
-    files: lineResults.filter((result) => result.success).map((result) => result.value),
+    propositions: lineResults.filter((result) => result.success).map((result) => result.value),
   };
 }
 
@@ -79,15 +81,15 @@ export function parseLodamXlsxLine(
   date: Date,
   line: RawLodamLine,
   lineNumber: number,
-  fileNumbers: Map<number, number>,
+  propositionNumbers: Map<number, number>,
 ): LineResult {
-  const fileNumber = Number(line.fileNumber);
-  if (!Number.isFinite(fileNumber) || fileNumber <= 0) {
+  const propositionNumber = Number(line.propositionNumber);
+  if (!Number.isFinite(propositionNumber) || propositionNumber <= 0) {
     return {
       success: false,
       error: {
         lineNumber,
-        messages: [`Le numéro de proposition est inexploitable: "${line.fileNumber}"`],
+        messages: [`Le numéro de proposition est inexploitable: "${line.propositionNumber}"`],
       },
     } satisfies LineResultFailure;
   }
@@ -96,14 +98,14 @@ export function parseLodamXlsxLine(
   const output = new Map<
     FieldName | 'rank' | 'grade' | 'targetedGrade',
     number | string[] | string | DateOnly | null
-  >([['fileNumber', fileNumber]]);
+  >([['propositionNumber', propositionNumber]]);
 
-  if (fileNumbers.has(fileNumber)) {
+  if (propositionNumbers.has(propositionNumber)) {
     errors.push(
-      `l.${lineNumber} un dossier n°${fileNumber} est déjà défini l.${fileNumbers.get(fileNumber)!}`,
+      `l.${lineNumber} un dossier n°${propositionNumber} est déjà défini l.${propositionNumbers.get(propositionNumber)!}`,
     );
   } else {
-    fileNumbers.set(fileNumber, lineNumber);
+    propositionNumbers.set(propositionNumber, lineNumber);
   }
 
   const [name, rank] = (line.name ?? '').split('\n').map((x) => x.trim());
@@ -204,7 +206,7 @@ export function parseLodamXlsxLine(
   if (errors.length > 0) {
     return {
       success: false,
-      error: { fileNumber: fileNumber, messages: errors },
+      error: { messages: errors, propositionNumber },
     } satisfies LineResultFailure;
   }
 
@@ -218,7 +220,7 @@ export function parseLodamXlsxLine(
 }
 
 const RAW_LODAM_HEADERS = [
-  'fileNumber',
+  'propositionNumber',
   'name',
   'targetedPoste',
   'birthDate',
@@ -271,12 +273,12 @@ export type RawLodamLine = Record<LodamHeader, string | undefined>;
 
 type LineResultSuccess = {
   success: true;
-  value: LodamTransparenceFile;
+  value: LodamTransparenceProposition;
 };
 
 type LineResultFailure = {
   success: false;
-  error: { lineNumber: number; messages: string[] } | { fileNumber: number; messages: string[] };
+  error: { lineNumber: number; messages: string[] } | { messages: string[]; propositionNumber: number };
 };
 
 type LineResult = LineResultSuccess | LineResultFailure;

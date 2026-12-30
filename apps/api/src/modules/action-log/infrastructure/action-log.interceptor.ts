@@ -112,7 +112,7 @@ export class ActionLogInterceptor implements NestInterceptor {
 
   /**
    * The routes of an ordre du jour, a procès-verbal or a rapport name it only: its line keeps its session, and the
-   * nomination file of a rapport
+   * proposition of a rapport
    */
   private async withSessions(targets: readonly RoutedTarget[]): Promise<ActionTarget[]> {
     const withoutSession = targets.filter(isWithoutSession);

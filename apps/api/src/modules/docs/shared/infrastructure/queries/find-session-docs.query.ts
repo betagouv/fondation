@@ -93,7 +93,7 @@ export class FindSessionDocsQuery {
       } satisfies Prisma.OrdreDuJourSelect,
     });
 
-    const ordreDuJourFiles = ordresDuJour.flatMap(({ author, versions, ...ordreDuJour }) => {
+    const ordreDuJourDocs = ordresDuJour.flatMap(({ author, versions, ...ordreDuJour }) => {
       const published = versions.find(({ status }) => status === 'VALIDATED');
       const draft = versions.find(({ status }) => status === 'DRAFT');
       const shown = published ?? versions[0];
@@ -151,7 +151,7 @@ export class FindSessionDocsQuery {
       } satisfies Prisma.ProcesVerbalSelect,
     });
 
-    const procesVerbalFiles = procesVerbaux.flatMap(({ author, versions, ...procesVerbal }) => {
+    const procesVerbalDocs = procesVerbaux.flatMap(({ author, versions, ...procesVerbal }) => {
       const published = versions.find(({ status }) => status === 'VALIDATED');
       const draft = versions.find(({ status }) => status === 'DRAFT');
       const shown = published ?? versions[0];
@@ -176,14 +176,14 @@ export class FindSessionDocsQuery {
 
     const { typeDeSaisine } = session;
     const documents = [
-      ...ordreDuJourFiles.map((file) => ({
-        id: file.id,
+      ...ordreDuJourDocs.map((doc) => ({
+        id: doc.id,
         type: 'ordreDuJour' as const,
-        date: file.sessionMeetingDate,
-        meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
-        procesVerbalId: file.procesVerbalId,
-        procesVerbalReadiness: procesVerbalReadiness.get(file.id) ?? null,
-        noticesDeRestitution: file.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
+        date: doc.sessionMeetingDate,
+        meetingDate: DateOnly.fromUtcDate(doc.sessionMeetingDate).toJson(),
+        procesVerbalId: doc.procesVerbalId,
+        procesVerbalReadiness: procesVerbalReadiness.get(doc.id) ?? null,
+        noticesDeRestitution: doc.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
           id: noticeDeRestitution.id,
           date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
           time: dateToTimeOnly(noticeDeRestitution.time),
@@ -195,58 +195,58 @@ export class FindSessionDocsQuery {
           hasRestitution: noticeDeRestitution.hasRestitution,
           otherOrdresDuJourCount: noticeDeRestitution._count.ordresDuJour - 1,
         })),
-        restitution: file.restitution,
-        outdated: file.outdated,
-        status: file.status,
-        draftChangesBy: file.draftChangesBy,
-        draftUpdate: file.draftChange
+        restitution: doc.restitution,
+        outdated: doc.outdated,
+        status: doc.status,
+        draftChangesBy: doc.draftChangesBy,
+        draftUpdate: doc.draftChange
           ? {
-              at: file.draftChange.at.toISOString(),
-              by: writerOf(file.draftChange.by),
-              causes: file.draftChange.causes,
-              origin: file.draftChange.origin,
+              at: doc.draftChange.at.toISOString(),
+              by: writerOf(doc.draftChange.by),
+              causes: doc.draftChange.causes,
+              origin: doc.draftChange.origin,
             }
           : null,
-        createdAt: file.createdAt.toISOString(),
-        createdBy: writerOf(file.creator),
-        validatedAt: file.validatedAt?.toISOString() ?? null,
-        validatedBy: writerOf(file.validator),
+        createdAt: doc.createdAt.toISOString(),
+        createdBy: writerOf(doc.creator),
+        validatedAt: doc.validatedAt?.toISOString() ?? null,
+        validatedBy: writerOf(doc.validator),
         name: docFileName({
-          date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          date: DateOnly.fromUtcDate(doc.sessionMeetingDate),
           formation: null,
           presidentDeSeance: {
-            firstName: file.presidentDeSeanceFirstName,
-            lastName: file.presidentDeSeanceLastName,
+            firstName: doc.presidentDeSeanceFirstName,
+            lastName: doc.presidentDeSeanceLastName,
           },
           sessionName: null,
           type: 'ORDRE_DU_JOUR',
           typeDeSaisine,
         }),
       })),
-      ...procesVerbalFiles.map((file) => ({
-        id: file.id,
-        outdated: file.outdated,
-        date: file.sessionMeetingDate,
-        meetingDate: DateOnly.fromUtcDate(file.sessionMeetingDate).toJson(),
+      ...procesVerbalDocs.map((doc) => ({
+        id: doc.id,
+        outdated: doc.outdated,
+        date: doc.sessionMeetingDate,
+        meetingDate: DateOnly.fromUtcDate(doc.sessionMeetingDate).toJson(),
         type: 'procesVerbal' as const,
-        status: file.status,
-        draftChangesBy: file.draftChangesBy,
-        draftUpdate: file.draftChange
+        status: doc.status,
+        draftChangesBy: doc.draftChangesBy,
+        draftUpdate: doc.draftChange
           ? {
-              at: file.draftChange.at.toISOString(),
-              by: writerOf(file.draftChange.by),
-              causes: file.draftChange.causes,
-              origin: file.draftChange.origin,
+              at: doc.draftChange.at.toISOString(),
+              by: writerOf(doc.draftChange.by),
+              causes: doc.draftChange.causes,
+              origin: doc.draftChange.origin,
             }
           : null,
-        createdAt: file.createdAt.toISOString(),
-        createdBy: writerOf(file.creator),
-        validatedAt: file.validatedAt?.toISOString() ?? null,
-        validatedBy: writerOf(file.validator),
+        createdAt: doc.createdAt.toISOString(),
+        createdBy: writerOf(doc.creator),
+        validatedAt: doc.validatedAt?.toISOString() ?? null,
+        validatedBy: writerOf(doc.validator),
         name: docFileName({
-          date: DateOnly.fromUtcDate(file.sessionMeetingDate),
+          date: DateOnly.fromUtcDate(doc.sessionMeetingDate),
           formation: null,
-          presidentDeSeance: printedPresidentDeSeanceName(file),
+          presidentDeSeance: printedPresidentDeSeanceName(doc),
           sessionName: null,
           type: 'PROCES_VERBAL',
           typeDeSaisine,

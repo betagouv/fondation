@@ -2,13 +2,13 @@ import { ObservationsCard } from '@/features/observations/components/Observation
 import { useSynthese } from '@/features/synthese/context/SyntheseContext';
 
 export function SyntheseObservationsCard() {
-  const { nominationFileId, sessionId, synthese } = useSynthese();
+  const { propositionId, sessionId, synthese } = useSynthese();
 
   return (
     <ObservationsCard
       magistratName={synthese.name ?? ''}
-      nominationFileId={nominationFileId}
       observers={synthese.observers}
+      propositionId={propositionId}
       sessionId={sessionId}
     />
   );

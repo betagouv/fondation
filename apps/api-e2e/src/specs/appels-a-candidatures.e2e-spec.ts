@@ -3,7 +3,7 @@ import * as crypto from 'node:crypto';
 import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import { applications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
-import { attachmentForm } from '../utils/nomination-file-attachment.ts';
+import { attachmentForm } from '../utils/proposition-attachment.ts';
 import { juridictions } from '../utils/seed.ts';
 
 /** the day in Paris, which the API gives as the creation date */

@@ -1,4 +1,4 @@
-import { procesVerbalFileNote, deportMention } from './proces-verbal-note.html';
+import { procesVerbalPropositionNote, deportMention } from './proces-verbal-note.html';
 
 const STORED = {
   membresDeportes: [],
@@ -41,16 +41,16 @@ describe('deportMention', () => {
   });
 });
 
-describe('procesVerbalFileNote', () => {
+describe('procesVerbalPropositionNote', () => {
   it('prints the déport sentence while nobody wrote in the slot', () => {
-    const note = procesVerbalFileNote({ ...STORED, membresDeportes: [named('M. Paul FORGET')] });
+    const note = procesVerbalPropositionNote({ ...STORED, membresDeportes: [named('M. Paul FORGET')] });
 
     expect(note.html).toBe(note.generatedHtml);
     expect(note.editedAt).toBeNull();
   });
 
   it('prints the text written in the procès-verbal', () => {
-    const note = procesVerbalFileNote({
+    const note = procesVerbalPropositionNote({
       ...STORED,
       membresDeportes: [named('M. Paul FORGET')],
       note: '<p>Texte</p>',
@@ -67,7 +67,7 @@ describe('procesVerbalFileNote', () => {
   });
 
   it('prints nothing once the mention is removed, and still offers it', () => {
-    const note = procesVerbalFileNote({
+    const note = procesVerbalPropositionNote({
       ...STORED,
       membresDeportes: [named('M. Paul FORGET')],
       noteOutdatedBy: 'DEPORT',

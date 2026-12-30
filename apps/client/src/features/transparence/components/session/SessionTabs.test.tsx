@@ -18,8 +18,8 @@ vi.mock('@queries/ordre-du-jour.queries', async (importOriginal) => ({
 
 vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useListNominationSessionAttachmentsQuery: () => ({ data: { items: [{ id: 'file-1' }] } }),
-  useNominationFilesStatusCountsQuery: () => ({ data: { missingEvaluation: 3, total: 12 } }),
+  useListNominationSessionAttachmentsQuery: () => ({ data: { items: [{ id: 'proposition-1' }] } }),
+  usePropositionsStatusCountsQuery: () => ({ data: { missingEvaluation: 3, total: 12 } }),
 }));
 
 const TRANSPARENCE = {
@@ -29,12 +29,15 @@ const TRANSPARENCE = {
   isArchived: false,
 } as DetailedNominationSessionDto;
 
-function renderTabs(children: ReactNode, initialPath: string, openedDossier?: string) {
+function renderTabs(children: ReactNode, initialPath: string, openedProposition?: string) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <QueryClientProvider client={new QueryClient()}>
         <IntlProvider defaultLocale="fr" locale="fr">
-          <NuqsTestingAdapter hasMemory searchParams={openedDossier ? `?dossier=${openedDossier}` : ''}>
+          <NuqsTestingAdapter
+            hasMemory
+            searchParams={openedProposition ? `?dossier=${openedProposition}` : ''}
+          >
             <ArchivedSessionContext value={{ isArchived: false, setIsArchived: vi.fn() }}>
               {children}
             </ArchivedSessionContext>
@@ -45,14 +48,14 @@ function renderTabs(children: ReactNode, initialPath: string, openedDossier?: st
   );
 }
 
-function renderBar(initialPath = '/secretariat-general/gds/session/session-1', openedDossier?: string) {
-  return renderTabs(<SessionTabsBar transparence={TRANSPARENCE} />, initialPath, openedDossier);
+function renderBar(initialPath = '/secretariat-general/gds/session/session-1', openedProposition?: string) {
+  return renderTabs(<SessionTabsBar transparence={TRANSPARENCE} />, initialPath, openedProposition);
 }
 
 const MEMBRE_SESSION_PATH = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1';
 
-function renderMembreBar(initialPath = MEMBRE_SESSION_PATH, openedDossier?: string) {
-  return renderTabs(<MembreSessionTabsBar sessionId="session-1" />, initialPath, openedDossier);
+function renderMembreBar(initialPath = MEMBRE_SESSION_PATH, openedProposition?: string) {
+  return renderTabs(<MembreSessionTabsBar sessionId="session-1" />, initialPath, openedProposition);
 }
 
 describe('SessionTabsBar', () => {
@@ -91,8 +94,8 @@ describe('SessionTabsBar', () => {
     expect(screen.getByRole('link', { name: 'Propositions 12' })).not.toHaveAttribute('aria-current');
   });
 
-  it('should disable every section but the propositions while a dossier panel is open', () => {
-    renderBar('/secretariat-general/gds/session/session-1', 'dossier-1');
+  it('should disable every section but the propositions while a proposition panel is open', () => {
+    renderBar('/secretariat-general/gds/session/session-1', 'proposition-1');
 
     expect(screen.getByRole('link', { name: 'Propositions 12' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Évaluations manquantes 3' })).toBeNull();
@@ -122,8 +125,8 @@ describe('MembreSessionTabsBar', () => {
     expect(screen.getByRole('link', { name: 'Propositions' })).not.toHaveAttribute('aria-current');
   });
 
-  it('should disable the attachments while a dossier panel is open', () => {
-    renderMembreBar(MEMBRE_SESSION_PATH, 'dossier-1');
+  it('should disable the attachments while a proposition panel is open', () => {
+    renderMembreBar(MEMBRE_SESSION_PATH, 'proposition-1');
 
     expect(screen.getByRole('link', { name: 'Propositions' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Pièces jointes 1' })).toBeNull();

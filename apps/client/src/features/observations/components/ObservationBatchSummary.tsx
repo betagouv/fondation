@@ -3,7 +3,7 @@ import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
 import type { ActivePropositions } from '../context/ObservationsModalContext';
-import type { ListedObservedNominationFilesDto } from '@api/types';
+import type { ListedObservedPropositionsDto } from '@api/types';
 import type { Observant } from '@queries/observations.queries';
 
 type Proposition = ActivePropositions['items'][number];
@@ -12,10 +12,10 @@ type ObservedProposition = Proposition & { number: number | null };
 /** the API tells which propositions the observant already observed: the selection is only matched against it */
 export function splitObservedPropositions(
   propositions: readonly Proposition[],
-  observedNominationFiles: ListedObservedNominationFilesDto['items'],
+  observedPropositions: ListedObservedPropositionsDto['items'],
 ): { observed: ObservedProposition[]; remaining: Proposition[] } {
   const selected = new Map(propositions.map((proposition) => [proposition.id, proposition]));
-  const observed = observedNominationFiles.flatMap(({ id, number }) => {
+  const observed = observedPropositions.flatMap(({ id, number }) => {
     const proposition = selected.get(id);
     return proposition ? [{ ...proposition, number }] : [];
   });

@@ -8,7 +8,7 @@ export const ACTION_ICONS = {
   download: 'fr-icon-download-line',
   edit: 'fr-icon-edit-fill',
   history: 'ri-history-fill',
-  ordreDuJourFiles: 'ri-file-copy-2-line',
   ordreDuJourMetadata: 'ri-calendar-event-line',
+  ordreDuJourPropositions: 'ri-file-copy-2-line',
   publish: 'ri-megaphone-fill',
 } as const satisfies Record<string, IconClassName>;

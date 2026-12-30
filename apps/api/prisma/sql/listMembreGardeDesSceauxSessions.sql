@@ -27,20 +27,20 @@ SELECT
   s.formation,
   s.id,
   s."name",
-  COUNT(nfr.user_id) FILTER (WHERE nfr.user_id = $1::UUID) AS "fileCount",
+  COUNT(pr.user_id) FILTER (WHERE pr.user_id = $1::UUID) AS "assignedPropositionCount",
   (
     SELECT COUNT(*)
-    FROM nominations_context.dossier_de_nomination AS d
+    FROM nominations_context.proposition AS d
     WHERE d.session_id = s.id
   ) AS "propositionCount",
   COALESCE(
-    ARRAY_AGG(DISTINCT nfr.user_id) FILTER (WHERE nfr.user_id = $1::UUID)::UUID[],
+    ARRAY_AGG(DISTINCT pr.user_id) FILTER (WHERE pr.user_id = $1::UUID)::UUID[],
     ARRAY[]::UUID[]
   ) AS "rapporteurIds"
 
 FROM nominations_context."session" AS s
   INNER JOIN last_published_affectation AS lpa ON lpa.session_id = s.id
-  LEFT JOIN nominations_context.nomination_file_to_rapporteur AS nfr ON nfr.version_id = lpa.id
+  LEFT JOIN nominations_context.proposition_to_rapporteur AS pr ON pr.version_id = lpa.id
 
 WHERE (
   s.deleted_at IS NULL

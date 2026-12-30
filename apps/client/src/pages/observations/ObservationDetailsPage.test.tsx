@@ -54,8 +54,8 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
 
 const PATH = getObservationDetailsPath({
   context: 'membre',
-  nominationFileId: 'file-1',
   observationId: 'observation-1',
+  propositionId: 'proposition-1',
   sessionId: 'session-1',
 });
 const SAVE_DELAY_MS = 2_000;
@@ -177,7 +177,7 @@ describe('ObservationDetailsPage', () => {
 
     expect(writeMembreComment).toHaveBeenCalledExactlyOnceWith({
       body: { comment: expect.stringContaining('Argument recevable') },
-      path: { nominationFileId: 'file-1', observationId: 'observation-1', sessionId: 'session-1' },
+      path: { observationId: 'observation-1', propositionId: 'proposition-1', sessionId: 'session-1' },
     });
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });

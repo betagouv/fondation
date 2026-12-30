@@ -7,8 +7,8 @@ import type { GetObservationDetailsResponseDto } from '@api/types';
 import { useUpdateObservationMutation } from '@queries/observations.queries';
 
 export function ObservationDescription(props: {
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
+  propositionId: string;
   sessionId: string;
 }) {
   const { formatMessage } = useIntl();
@@ -35,8 +35,8 @@ export function ObservationDescription(props: {
             description,
             linkedObservationsAttachments: [],
             magistratId: props.observation.observant.id,
-            nominationFileId: props.nominationFileId,
             observationId: props.observation.id,
+            propositionId: props.propositionId,
             sessionId: props.sessionId,
           })
         }

@@ -42,7 +42,7 @@ export const ListedSessionObservationSchema = z.object({
     name: z.string(),
     currentPoste: z.string().nullable(),
   }),
-  nominationFile: z.object({
+  proposition: z.object({
     id: z.string(),
     number: z.number().int().nullable(),
     magistrat: z.object({
@@ -66,9 +66,9 @@ export class ListedSessionObservationsDto extends createPaginatedZodDto(
 
 export class CountedSessionObservationsDto extends createZodDto(z.object({ total: z.number().int() })) {}
 
-export class ListObservedNominationFilesQueryDto extends createZodDto(z.object({ magistratId: z.uuid() })) {}
+export class ListObservedPropositionsQueryDto extends createZodDto(z.object({ magistratId: z.uuid() })) {}
 
-// the propositions an observant cannot receive a new observation on, by file number
-export class ListedObservedNominationFilesDto extends createZodDto(
+// the propositions an observant cannot receive a new observation on, by proposition number
+export class ListedObservedPropositionsDto extends createZodDto(
   z.object({ items: z.array(z.object({ id: z.string(), number: z.number().int().nullable() })) }),
 ) {}

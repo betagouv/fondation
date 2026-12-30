@@ -14,16 +14,16 @@ import {
   RapportStatusEnumMessages,
 } from '@/shared/enums/rapport-status.enum';
 import { DetailsHeader } from '@/shared/ui/details';
-import { backToFilesListSearch, getSessionPath } from '@/utils/route-path.utils';
+import { backToPropositionsListSearch, getSessionPath } from '@/utils/route-path.utils';
 
 export function RapportDetailsHeader(props: {
   breadcrumb?: ReactNode;
   detectedMagistratId: string | null;
   isReadOnly?: boolean;
   name: string;
-  nominationFileId: string;
   onUpdateState: (state: RapportStatusEnum) => void;
   priorities: readonly PrioriteEnum[];
+  propositionId: string;
   sessionId: string;
   state: RapportStatusEnum;
 }) {
@@ -51,7 +51,7 @@ export function RapportDetailsHeader(props: {
       }
       backTo={{
         pathname: getSessionPath({ context: 'membre', sessionId: props.sessionId }),
-        search: backToFilesListSearch(location.state, props.nominationFileId),
+        search: backToPropositionsListSearch(location.state, props.propositionId),
       }}
       breadcrumb={props.breadcrumb}
       overline={<FormattedMessage defaultMessage="Rapport" />}
@@ -67,7 +67,7 @@ export function RapportDetailsHeader(props: {
           <DetailsLink context="membre" magistratId={props.detectedMagistratId} small />
           <LolfiLink
             name={props.name}
-            nominationFileId={props.nominationFileId}
+            propositionId={props.propositionId}
             sessionId={props.sessionId}
             small
           />

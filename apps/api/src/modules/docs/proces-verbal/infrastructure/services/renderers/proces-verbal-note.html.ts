@@ -4,7 +4,7 @@ import type { NamedMembre } from '../../../../shared/domain/named-membre';
 import { parseNamedMembres } from '../../../../shared/infrastructure/named-membres';
 import { conjunctionList } from '../../../../shared/infrastructure/services/renderers/helpers';
 import { escapeHtml } from '../../../../shared/infrastructure/services/renderers/safe-html';
-import type { ProcesVerbalFileNote } from '../../../domain/proces-verbal-doc-block';
+import type { ProcesVerbalPropositionNote } from '../../../domain/proces-verbal-doc-block';
 import type { ProcesVerbalNoteOutdatedBy, ProcesVerbalNoteStatus } from '../../../domain/proces-verbal-types';
 
 export type ProcesVerbalStoredNote = {
@@ -25,7 +25,7 @@ export function deportMention(membresDeportes: readonly NamedMembre[]): string |
   return `<p><em>Étant précisé que ${membres} ${verb} pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>`;
 }
 
-export function procesVerbalFileNote(stored: ProcesVerbalStoredNote): ProcesVerbalFileNote {
+export function procesVerbalPropositionNote(stored: ProcesVerbalStoredNote): ProcesVerbalPropositionNote {
   const generatedHtml = deportMention(parseNamedMembres(stored.membresDeportes));
   const isEdited = stored.noteStatus === 'EDITED';
 

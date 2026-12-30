@@ -27,7 +27,7 @@ export class CreateObservationDto extends createZodDto(
 export class CreateObservationsDto extends createZodDto(
   z.object({
     files: attachmentFiles().optional(),
-    form: createObservationFormSchema.extend({ nominationFileIds: z.array(z.uuid()).min(1).max(500) }),
+    form: createObservationFormSchema.extend({ propositionIds: z.array(z.uuid()).min(1).max(500) }),
   }),
 ) {}
 
@@ -35,7 +35,7 @@ export class CreateObservationResponseDto extends createZodDto(z.object({ id: z.
 
 export class ListObservationsQueryDto extends createZodDto(
   z.object({
-    nominationFileId: z.uuid().optional(),
+    propositionId: z.uuid().optional(),
   }),
 ) {}
 

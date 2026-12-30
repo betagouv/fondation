@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { timeOnlySchema } from '../../../../utils/time-only';
 import { editedHtml } from '../../shared/infrastructure/edited-html';
-import { DocBlockSchema, ProcesVerbalFileNoteSchema } from '../domain/proces-verbal-doc-block';
+import { DocBlockSchema, ProcesVerbalPropositionNoteSchema } from '../domain/proces-verbal-doc-block';
 
 export class CreatedProcesVerbalDto extends createZodDto(z.object({ id: z.uuid() })) {}
 
@@ -44,8 +44,8 @@ export class EditProcesVerbalSectionTitleDto extends createZodDto(z.object({ tex
 
 export class EditProcesVerbalSectionIntroBlockDto extends createZodDto(z.object({ html: editedHtml })) {}
 
-export class EditProcesVerbalFileNoteDto extends createZodDto(
+export class EditProcesVerbalPropositionNoteDto extends createZodDto(
   z.object({ html: editedHtml.refine((html) => load(html, null, false).text().trim() !== '') }),
 ) {}
 
-export class EditedProcesVerbalFileNoteDto extends createZodDto(ProcesVerbalFileNoteSchema) {}
+export class EditedProcesVerbalPropositionNoteDto extends createZodDto(ProcesVerbalPropositionNoteSchema) {}

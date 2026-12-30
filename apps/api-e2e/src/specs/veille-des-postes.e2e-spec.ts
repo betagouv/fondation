@@ -108,7 +108,7 @@ test.describe('Veille des postes E2E', () => {
       { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  NARBONNE'] },
       { fonction: seed.fonctions.PP, grade: 'G3sup' as const, juridiction: seed.juridictions['CA  TOULOUSE'] },
     ];
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: postes.map((poste) => ({
         birthDate: YOUNG_BIRTH_DATE,
         firstName: 'ZOE',
@@ -120,7 +120,7 @@ test.describe('Veille des postes E2E', () => {
       createdAt: '22/04/2026',
       name: `Transparence ${lastName}`,
     });
-    for (const { magistratId } of files)
+    for (const { magistratId } of propositions)
       await agent.veilleDesPostes.declarePosteVacancy({
         body: {
           files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
@@ -129,7 +129,7 @@ test.describe('Veille des postes E2E', () => {
         path: { magistratId },
         throwOnError: true,
       });
-    const { magistratId } = files[0]!;
+    const { magistratId } = propositions[0]!;
     await agent.veilleDesPostes.writePosteComment({
       body: { comment: 'Souhaite partir en 2027' },
       path: { magistratId },
@@ -182,7 +182,7 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  GRASSE'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         {
           birthDate: YOUNG_BIRTH_DATE,
@@ -193,7 +193,7 @@ test.describe('Veille des postes E2E', () => {
           targetPoste: president,
         },
       ],
-      // a session beyond twelve months gives the proposal no deadline: only the vacancy answers the filter
+      // a session beyond twelve months gives the proposition no deadline: only the vacancy answers the filter
       createdAt: lolfiDateIn({ months: 0, years: 2 }),
       name: `Transparence ${lastName}`,
     });
@@ -204,7 +204,7 @@ test.describe('Veille des postes E2E', () => {
           startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })),
         }),
       },
-      path: { magistratId: files[0]!.magistratId },
+      path: { magistratId: propositions[0]!.magistratId },
       throwOnError: true,
     });
     const listedWithin = async (deadline: 'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS') => {
@@ -215,7 +215,7 @@ test.describe('Veille des postes E2E', () => {
       return data.items.map(({ magistrat }) => magistrat?.id);
     };
 
-    expect(await listedWithin('WITHIN_TWELVE_MONTHS')).toEqual([files[0]!.magistratId]);
+    expect(await listedWithin('WITHIN_TWELVE_MONTHS')).toEqual([propositions[0]!.magistratId]);
     expect(await listedWithin('WITHIN_SIX_MONTHS')).toEqual([]);
   });
 
@@ -230,12 +230,12 @@ test.describe('Veille des postes E2E', () => {
     };
     const grasse = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  GRASSE'] };
     const lyon = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  LYON'] };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [{ ...holder, poste: grasse, targetPoste: grasse }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Grasse`,
     });
-    const { magistratId } = files[0]!;
+    const { magistratId } = propositions[0]!;
     await agent.veilleDesPostes.declarePosteVacancy({
       body: {
         files: [makeFile({ name: 'acte.pdf', type: 'application/pdf' })],
@@ -245,7 +245,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { files: moved } = await sessions.createOne({
+    const { propositions: moved } = await sessions.createOne({
       candidates: [{ ...holder, poste: lyon, targetPoste: lyon }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Lyon`,
@@ -385,7 +385,7 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  TOULON'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName, poste: president, targetPoste: president },
       ],
@@ -399,7 +399,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     const { data } = await agent.veilleDesPostes.findPosteComment({
-      path: { magistratId: files[0]!.magistratId },
+      path: { magistratId: propositions[0]!.magistratId },
       throwOnError: true,
     });
 
@@ -454,7 +454,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should leave out the favorable proposal of a holder LOLFI already put on the poste it targets', async ({
+  test('should leave out the favorable proposition of a holder LOLFI already put on the poste it targets', async ({
     admin,
     agent,
     docs,
@@ -497,7 +497,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toEqual([expect.objectContaining({ alerts: [] })]);
   });
 
-  test('should leave out the proposal of a holder once a validated procès-verbal gives it an unfavorable outcome', async ({
+  test('should leave out the proposition of a holder once a validated procès-verbal gives it an unfavorable outcome', async ({
     admin,
     agent,
     docs,
@@ -523,7 +523,10 @@ test.describe('Veille des postes E2E', () => {
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
-    const ordreDuJour = await docs.ordreDuJour(session, { files: [session.files[0]!], presidentDeSeanceId });
+    const ordreDuJour = await docs.ordreDuJour(session, {
+      presidentDeSeanceId,
+      propositions: [session.propositions[0]!],
+    });
     await docs.procesVerbal(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
     const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
@@ -531,7 +534,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    // the other file keeps the session from being restituée as a whole
+    // the other proposition keeps the session from being restituée as a whole
     expect(data.items).toEqual([
       expect.objectContaining({ alerts: [], juridiction: expect.objectContaining({ id: 'TJ  GRASSE' }) }),
       expect.objectContaining({
@@ -874,7 +877,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should name the holder of a proposal a validated procès-verbal gives a favorable outcome', async ({
+  test('should name the holder of a proposition a validated procès-verbal gives a favorable outcome', async ({
     admin,
     agent,
     docs,
@@ -936,7 +939,7 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  GRASSE'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         {
           birthDate: YOUNG_BIRTH_DATE,
@@ -950,7 +953,7 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName}`,
     });
 
-    const path = { magistratId: files[0]!.magistratId };
+    const path = { magistratId: propositions[0]!.magistratId };
 
     const vacancy = await agent.veilleDesPostes.findPosteVacancy({ path });
     const comment = await agent.veilleDesPostes.findPosteComment({ path });
@@ -966,14 +969,14 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  GRASSE'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName, poste: president, targetPoste: president },
       ],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName}`,
     });
-    const { magistratId } = files[0]!;
+    const { magistratId } = propositions[0]!;
     await agent.veilleDesPostes.declarePosteVacancy({
       body: {
         files: [makeFile({ name: 'arrete.pdf', type: 'application/pdf' })],
@@ -1016,7 +1019,7 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CA  MONTPELLIER'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         {
           birthDate: YOUNG_BIRTH_DATE,
@@ -1034,7 +1037,7 @@ test.describe('Veille des postes E2E', () => {
       body: {
         form: vacancyForm({ reason: 'TRANSPARENCE_GDS_NOMINATION', startDate: '2026-01-05' }),
       },
-      path: { magistratId: files[0]!.magistratId },
+      path: { magistratId: propositions[0]!.magistratId },
       throwOnError: true,
     });
     await agent.veilleDesPostes.writeJuridictionComment({
@@ -1068,7 +1071,7 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CC  PARIS'],
     };
-    const { files } = await sessions.createOne({
+    const { propositions } = await sessions.createOne({
       candidates: [
         { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName, poste: counsellor, targetPoste: counsellor },
       ],
@@ -1078,7 +1081,7 @@ test.describe('Veille des postes E2E', () => {
 
     await agent.veilleDesPostes.writePosteComment({
       body: { comment: 'Souhaite partir en 2027' },
-      path: { magistratId: files[0]!.magistratId },
+      path: { magistratId: propositions[0]!.magistratId },
       throwOnError: true,
     });
 

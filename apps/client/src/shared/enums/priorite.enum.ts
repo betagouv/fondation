@@ -1,8 +1,8 @@
 import { defineMessages } from 'react-intl';
 
-import type { UpdateNominationFilesPrioritiesDto } from '@api/types';
+import type { UpdatePropositionsPrioritiesDto } from '@api/types';
 
-export type PrioriteEnum = UpdateNominationFilesPrioritiesDto['items'][number]['priorities'][number];
+export type PrioriteEnum = UpdatePropositionsPrioritiesDto['items'][number]['priorities'][number];
 
 export const PrioriteEnum = {
   ETOILE: 'ETOILE',

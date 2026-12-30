@@ -9,7 +9,7 @@ const mutate = vi.fn();
 const waitForConfirmation = vi.fn();
 
 vi.mock('@queries/membres.queries', () => ({
-  useUpdateNominationFileMissingEvaluationMutation: () => ({ mutate, isPending: false }),
+  useUpdatePropositionMissingEvaluationMutation: () => ({ mutate, isPending: false }),
 }));
 
 vi.mock('@/shared/context/confirm-modal', () => ({
@@ -22,7 +22,7 @@ function renderButton(disabled = false) {
       <MissingEvaluationDoneButton
         disabled={disabled}
         magistrat="DUPONT Marie"
-        nominationFileId="dossier-1"
+        propositionId="proposition-1"
         sessionId="session-1"
       />
     </IntlProvider>,
@@ -43,7 +43,7 @@ describe('MissingEvaluationDoneButton', () => {
 
     expect(mutate).toHaveBeenCalledWith({
       missingEvaluation: false,
-      nominationFileId: 'dossier-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
   });
@@ -57,7 +57,7 @@ describe('MissingEvaluationDoneButton', () => {
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it('should not offer the action on a file that can no longer be updated', () => {
+  it('should not offer the action on a proposition that can no longer be updated', () => {
     renderButton(true);
 
     expect(screen.getByRole('button', { name: /Marquer comme ajoutée/ })).toBeDisabled();

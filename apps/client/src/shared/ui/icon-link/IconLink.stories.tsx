@@ -39,7 +39,7 @@ const USAGES: (ComponentProps<typeof IconLink> & { title: string })[] = [
     to: '/documents/1',
   },
   {
-    iconId: ACTION_ICONS.ordreDuJourFiles,
+    iconId: ACTION_ICONS.ordreDuJourPropositions,
     label: "Sélectionner les propositions de l'ordre du jour",
     title: "Propositions de l'ordre du jour",
     to: '/ordres-du-jour/1/propositions',

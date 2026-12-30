@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 
 import { AffectableMembre, AutoAffectationMembre } from './auto-affectation-membre';
-import { AutoAffectationNominationFile } from './auto-affectation-nomination-file';
+import { AutoAffectationProposition } from './auto-affectation-proposition';
 
 /** sorted list of AutoAffectationMembre */
 export class AutoAffectationMembreCollection {
@@ -15,27 +15,29 @@ export class AutoAffectationMembreCollection {
   }
 
   affect(
-    gradedFiles: readonly AutoAffectationNominationFile[],
-  ): { nominationFileId: string; rapporteurIds: string[] }[] {
+    gradedPropositions: readonly AutoAffectationProposition[],
+  ): { propositionId: string; rapporteurIds: string[] }[] {
     this.logger.debug(`Got ${this.membres.length} membres in formation ${this.membres[0]?.formation}`);
 
-    const membres = this.prepareMembers(gradedFiles);
+    const membres = this.prepareMembers(gradedPropositions);
 
-    const files = gradedFiles.filter((file) => membres.some((membre) => membre.canReportOn(file)));
-    if (gradedFiles.length !== files.length) {
-      this.logger.warn(`Excluded ${gradedFiles.length - files.length} files`);
+    const propositions = gradedPropositions.filter((proposition) =>
+      membres.some((membre) => membre.canReportOn(proposition)),
+    );
+    if (gradedPropositions.length !== propositions.length) {
+      this.logger.warn(`Excluded ${gradedPropositions.length - propositions.length} files`);
     }
 
     for (
       let i = 0, attempts = 0;
-      i < membres.length && files.length > 0 && attempts < 3;
+      i < membres.length && propositions.length > 0 && attempts < 3;
       (i = (i + 1) % membres.length) || (++attempts && this.logger.debug(`${attempts}th files pass`))
     ) {
       const membre = membres[i];
       /* istanbul ignore next */
       if (!membre) continue;
 
-      const chunk = files.splice(0, membre.take);
+      const chunk = propositions.splice(0, membre.take);
 
       if (membre.canReportOn(chunk)) {
         membre.affect(chunk);
@@ -53,7 +55,7 @@ export class AutoAffectationMembreCollection {
       );
 
       if (!exchanged) {
-        files.push(...chunk);
+        propositions.push(...chunk);
         this.logger.warn(`did not find another membre to exchange files with`);
       }
     }
@@ -61,13 +63,15 @@ export class AutoAffectationMembreCollection {
     return membres.flatMap((membre) => membre.affectations);
   }
 
-  private prepareMembers(gradedFiles: readonly AutoAffectationNominationFile[]): readonly AffectableMembre[] {
+  private prepareMembers(
+    gradedPropositions: readonly AutoAffectationProposition[],
+  ): readonly AffectableMembre[] {
     const builders = this.membres
       .toSorted(AutoAffectationMembre.fromLeastToMostWorkload)
-      .map((membre) => membre.prepare(Math.floor(gradedFiles.length / this.membres.length)));
+      .map((membre) => membre.prepare(Math.floor(gradedPropositions.length / this.membres.length)));
 
     let total = builders.reduce((sum, b) => sum + b.take, 0);
-    for (let i = 0; total < gradedFiles.length; i = (i + 1) % builders.length) {
+    for (let i = 0; total < gradedPropositions.length; i = (i + 1) % builders.length) {
       const builder = builders[i];
       if (builder) {
         builder?.increaseTake();

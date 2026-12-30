@@ -11,8 +11,8 @@ import type { GetObservationDetailsResponseDto } from '@api/types';
 
 export function ObservationIdentityCard(props: {
   context: 'sg' | 'membre';
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
+  propositionId: string;
   sessionId: string;
 }) {
   const { observant, observedMagistrat, receptionDate } = props.observation;
@@ -37,7 +37,7 @@ export function ObservationIdentityCard(props: {
             <LolfiLink
               className="-my-1"
               name={observedMagistrat.name}
-              nominationFileId={props.nominationFileId}
+              propositionId={props.propositionId}
               sessionId={props.sessionId}
               small
             />

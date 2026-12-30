@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   CreatedSyntheseDto,
-  DetailedNominationFileAttachmentDto,
+  DetailedPropositionAttachmentDto,
   DetailedSessionOrdreDuJour,
   DetailedSessionProcesVerbalDto,
   DetailedUserResponseDto,
@@ -11,7 +11,7 @@ import type {
   GetObservationFileUrlResponseDto,
   ListedNewsEditionsDto,
   ListedObservationsAttachmentsDto,
-  ListedObservedNominationFilesDto,
+  ListedObservedPropositionsDto,
   SearchMagistratsResponseDto,
 } from '@api/types';
 import type { SessionUser } from '@queries/auth.queries';
@@ -95,32 +95,32 @@ export const sessionDocsHandlers = [
 ];
 
 export const sidePanelHandlers = [
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/history', () =>
+  http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/history', () =>
     HttpResponse.json({ scheduled: null }),
   ),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/request', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/schedule', noContent),
-  http.patch('*/api/sessions/v2/:sessionId/files/:nominationFileId/comment', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/missing-evaluation', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/outcome', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/request', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/schedule', noContent),
+  http.patch('*/api/sessions/v2/:sessionId/propositions/:propositionId/comment', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/missing-evaluation', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/outcome', noContent),
   http.put(
-    '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/memo',
+    '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/propositions/:propositionId/memo',
     noContent,
   ),
 
-  http.post('*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese', () =>
+  http.post('*/api/sessions/v2/:sessionId/propositions/:propositionId/synthese', () =>
     HttpResponse.json<CreatedSyntheseDto>({ id: 'synthese-1' }, { status: 201 }),
   ),
 
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/attachments/:fileId', ({ params }) =>
-    HttpResponse.json<DetailedNominationFileAttachmentDto>({
+  http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/attachments/:fileId', ({ params }) =>
+    HttpResponse.json<DetailedPropositionAttachmentDto>({
       id: String(params.fileId),
       name: 'document.pdf',
       url: FILE_URL,
     }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/observations/:observationId/files/:fileId/url',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId/files/:fileId/url',
     ({ params }) =>
       HttpResponse.json<GetObservationFileUrlResponseDto>({
         id: String(params.fileId),
@@ -129,7 +129,7 @@ export const sidePanelHandlers = [
       }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments/:fileId/url',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/synthese/attachments/:fileId/url',
     ({ params }) =>
       HttpResponse.json<GeneratedSyntheseAttachmentPublicUrlDto>({
         id: String(params.fileId),
@@ -169,8 +169,8 @@ export const observationsBatchHandlers = [
       items: [{ fileId: 'file-courrier', name: 'courrier.pdf', observationId: 'observation-earlier' }],
     }),
   ),
-  http.get('*/api/sessions/v2/:sessionId/observations/observed-nomination-files', () =>
-    HttpResponse.json<ListedObservedNominationFilesDto>({ items: [{ id: 'dossier-3', number: 3 }] }),
+  http.get('*/api/sessions/v2/:sessionId/observations/observed-propositions', () =>
+    HttpResponse.json<ListedObservedPropositionsDto>({ items: [{ id: 'proposition-3', number: 3 }] }),
   ),
   http.post('*/api/sessions/v2/:sessionId/observations', noContent),
 ];

@@ -15,14 +15,14 @@ import {
 } from './blocks/proces-verbal-blocks.model';
 import type { ProcesVerbalBlock } from './blocks/proces-verbal-blocks.type';
 import { ProcesVerbalConclusionBlock } from './blocks/ProcesVerbalConclusionBlock';
-import { ProcesVerbalFileBlock } from './blocks/ProcesVerbalFileBlock';
 import { ProcesVerbalIntroBlock } from './blocks/ProcesVerbalIntroBlock';
+import { ProcesVerbalPropositionBlock } from './blocks/ProcesVerbalPropositionBlock';
 import { useProcesVerbalEditor } from './hooks/useProcesVerbalEditor';
 
 const EMPTIED_PART: Record<ProcesVerbalEditionBlockState['kind'], MessageDescriptor> = {
   conclusion: defineMessage({ defaultMessage: 'La conclusion est vide' }),
-  file: defineMessage({ defaultMessage: 'Une proposition est vide' }),
   intro: defineMessage({ defaultMessage: "L'introduction est vide" }),
+  proposition: defineMessage({ defaultMessage: 'Une proposition est vide' }),
   'section-intro': defineMessage({ defaultMessage: "Le texte d'une section est vide" }),
   'section-title': defineMessage({ defaultMessage: 'Un titre de section est vide' }),
 };
@@ -40,9 +40,9 @@ function emptiedPartOf(
 ): string {
   const { emptied } = error;
 
-  if (emptied.kind === 'file') {
+  if (emptied.kind === 'proposition') {
     const held = stored.find(
-      (block) => block.kind === 'file' && block.nominationFileId === emptied.nominationFileId,
+      (block) => block.kind === 'proposition' && block.propositionId === emptied.propositionId,
     );
     const sentence = held && 'html' in held ? plainText(held.html).trim() : '';
 
@@ -140,7 +140,7 @@ export function ProcesVerbalDocumentEditor(props: {
   return (
     <DocumentBlocksEditor
       otherBlockNames={OTHER_DRIFTING_BLOCKS}
-      propositionBlockName={ProcesVerbalFileBlock.name}
+      propositionBlockName={ProcesVerbalPropositionBlock.name}
       editor={editor}
       onPendingRevalidationChange={props.onPendingRevalidationChange}
       onPreview={onPreview}

@@ -13,15 +13,15 @@ import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
 import { FoundDocsMembresDto } from './shared/infrastructure/docs.dto';
 import {
-  DocsNominationFilesFinder,
-  FoundOrdreDuJourNominationFiles,
-} from './shared/infrastructure/finders/docs-nomination-files.finder';
-import { FilesInProcesVerbalFinder } from './shared/infrastructure/finders/files-in-proces-verbal.finder';
+  DocsPropositionsFinder,
+  FoundOrdreDuJourPropositions,
+} from './shared/infrastructure/finders/docs-propositions.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
+import { PropositionsInProcesVerbalFinder } from './shared/infrastructure/finders/propositions-in-proces-verbal.finder';
 import {
-  NominationFileLinkedDoc,
-  NominationFilesLinkedDocsFinder,
-} from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
+  PropositionLinkedDoc,
+  PropositionsLinkedDocsFinder,
+} from './shared/infrastructure/finders/propositions-linked-docs.finder';
 import {
   FindRepresentantsDsjQuery,
   FoundRepresentantsDsjDto,
@@ -49,15 +49,15 @@ export class DocsService {
     readonly procesVerbaux: ProcesVerbauxService,
     readonly noticesDeRestitution: NoticesDeRestitutionService,
 
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly loggedDocumentsFinder: LoggedDocumentsFinder,
 
     private readonly findRepresentantsDsjQuery: FindRepresentantsDsjQuery,
     private readonly findSessionDocsQuery: FindSessionDocsQuery,
     private readonly invalidateDocsUseCase: InvalidateDocsUseCase,
     private readonly isSessionReadyForDocGenerationQuery: IsSessionReadyForDocGenerationQuery,
-    private readonly nominationFilesLinkedDocsFinder: NominationFilesLinkedDocsFinder,
-    private readonly filesInProcesVerbalFinder: FilesInProcesVerbalFinder,
+    private readonly propositionsLinkedDocsFinder: PropositionsLinkedDocsFinder,
+    private readonly propositionsInProcesVerbalFinder: PropositionsInProcesVerbalFinder,
     private readonly listSecretairesDeSeanceQuery: ListSecretairesDeSeanceQuery,
     private readonly db: Db,
 
@@ -106,14 +106,14 @@ export class DocsService {
     };
   }
 
-  findDocsNominationFiles(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
-    return this.docsNominationFilesFinder.findForOrdreDuJour(query);
+  findDocsPropositions(query: { sessionId: string }): Promise<FoundOrdreDuJourPropositions> {
+    return this.docsPropositionsFinder.findForOrdreDuJour(query);
   }
 
-  internalFindNominationFilesLinkedDocs(query: {
-    nominationFileIds: Set<string>;
-  }): Promise<Map<string, NominationFileLinkedDoc[]>> {
-    return this.nominationFilesLinkedDocsFinder.find(query);
+  internalFindPropositionsLinkedDocs(query: {
+    propositionIds: Set<string>;
+  }): Promise<Map<string, PropositionLinkedDoc[]>> {
+    return this.propositionsLinkedDocsFinder.find(query);
   }
 
   @Transactional(Propagation.Mandatory)
@@ -133,8 +133,8 @@ export class DocsService {
     return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MembreRenamed' }]);
   }
 
-  internalFindFilesInProcesVerbal(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {
-    return this.filesInProcesVerbalFinder.find({ fileIds: query.nominationFileIds });
+  internalFindPropositionsInProcesVerbal(query: { propositionIds: Set<string> }): Promise<Set<string>> {
+    return this.propositionsInProcesVerbalFinder.find({ propositionIds: query.propositionIds });
   }
 
   /** @internal the session of each ordre du jour and procès-verbal found, by its id */
