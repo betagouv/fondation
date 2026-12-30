@@ -12,7 +12,7 @@ export const NEWS_CATEGORY_LABELS: Record<NewsCategory, string> = {
 };
 
 export type NewsEdition = {
-  /** the edition before it among those of the reader, null for the oldest */
+  /** null for the oldest edition the reader sees */
   previousEdition: { publishedOn: DateOnly } | null;
   publishedOn: DateOnly;
   sections: { category: NewsCategory; news: (News & { id: string })[] }[];

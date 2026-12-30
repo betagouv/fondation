@@ -36,11 +36,10 @@ const BlockSectionIntroSchema = z.object({
 export const ProcesVerbalPropositionNoteSchema = z.object({
   editedAt: z.iso.datetime().nullable(),
   editedBy: writerSchema,
-  /** the sentence the proposition's déport gives today, null without déport */
+  /** null without déport */
   generatedHtml: z.string().nullable(),
-  /** what the procès-verbal prints under the proposition, null when nothing */
+  /** null when nothing is printed */
   html: z.string().nullable(),
-  /** what changed since the slot was written or emptied by hand, null when nothing did */
   outdatedBy: z.enum(PROCES_VERBAL_NOTE_OUTDATED_BY).nullable(),
 });
 
@@ -52,7 +51,7 @@ const BlockPropositionSchema = z.object({
   propositionId: z.string().nullable(),
   /** the sentence the ordre du jour carries today, offered when the two documents part ways */
   ordreDuJourHtml: z.string().nullable(),
-  /** the ordre du jour the proposition comes from, the one place its sentence is written */
+  /** the one place its sentence is written */
   ordreDuJourId: z.string().nullable(),
   ordreDuJourEditedAt: z.iso.datetime().nullable(),
   ordreDuJourEditedBy: writerSchema,

@@ -1,6 +1,5 @@
 /// A partner system that calls the public API, such as the website of the CSM
 model ApiClient {
-  /// How many tokens it may ask for in a minute
   authLimitPerMinute      Int       @map("auth_limit_per_minute")
   createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   /// The `client_id` handed to the partner
@@ -66,7 +65,6 @@ model ApiClientAllowedIp {
   @@schema("identity_and_access_context")
 }
 
-/// A route of the public API that the client may call, and how many times in a minute
 model ApiClientScope {
   clientId       String @map("client_id") @db.Uuid
   limitPerMinute Int    @map("limit_per_minute")

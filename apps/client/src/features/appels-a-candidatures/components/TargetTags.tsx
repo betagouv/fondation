@@ -13,10 +13,8 @@ import { PosteProfileBadge, ProfiledBadge } from './PosteProfileBadge';
 type Target = {
   badge: ReactNode;
   id: string;
-  /** the full name the lists read: "Conseiller (profilé)" */
   label: string;
   shortLabel?: string;
-  /** what the tag shows beside its badges: "Conseiller" */
   title?: string;
 };
 
@@ -24,7 +22,6 @@ export function targetsShownOf(appel: Pick<AppelACandidatures, 'targetJuridictio
   return appel.targetJuridictions.length > 0 ? 10 : 5;
 }
 
-/** a general appel targets whole types of juridiction: its label stands for them */
 export function appelTargetsOf(
   appel: Pick<
     AppelACandidatures,

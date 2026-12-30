@@ -15,12 +15,9 @@ function omitEmptyFilters(filters: readonly { id: string; value: unknown }[]) {
 }
 
 /**
- * keeps the filters, the sorting and the search of a table in the address, so a link reopens the same
- * list, with [nuqs](https://nuqs.dev):
- * ```
- * ?sortBy=firstName&desc=true&filters=formations:["COMMUN"]&q=Pierre+Bourdieu
- * ```
- * Any other part of the state stays in memory.
+ * keeps the filters, the sorting and the search in the address with [nuqs](https://nuqs.dev):
+ * `?sortBy=firstName&desc=true&filters=formations:["COMMUN"]&q=Pierre+Bourdieu`. The rest of the state stays in
+ * memory
  */
 export function useDataTableUrlState<State extends Partial<DataTableState<string>>>(
   initialState: State = {} as State,

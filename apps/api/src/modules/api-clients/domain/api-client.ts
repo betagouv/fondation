@@ -11,7 +11,6 @@ export const API_SCOPES = [
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
-/** What a new client gets */
 export const DEFAULT_LIMITS_PER_MINUTE = {
   'applications:write': 60,
   auth: 10,
@@ -80,7 +79,6 @@ export const API_CLIENT_CHANGES = [
 ] as const;
 export type ApiClientChange = (typeof API_CLIENT_CHANGES)[number];
 
-/** Where a client may call from, what for and how often */
 export type ApiClientConfiguration = {
   allowedIps: readonly string[];
   authLimitPerMinute: number;
@@ -213,7 +211,6 @@ export class ApiClient {
     return !this.props.revokedAt;
   }
 
-  /** A revoked client no longer serves anybody */
   canUpdate(): boolean {
     return !this.props.revokedAt;
   }

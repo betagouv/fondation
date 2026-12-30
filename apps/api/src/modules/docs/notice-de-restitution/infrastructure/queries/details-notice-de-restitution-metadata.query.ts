@@ -176,7 +176,6 @@ export class DetailedNoticeDeRestitutionMetadataDto extends createZodDto(
     canValidate: z.boolean(),
     draft: draftTraceSchema,
     validation: traceSchema,
-    /** null while the notice is not restituée */
     restitution: restitutionTraceSchema.nullable(),
     isManuallyEdited: z.boolean(),
     formation: z.enum(FormationEnum),

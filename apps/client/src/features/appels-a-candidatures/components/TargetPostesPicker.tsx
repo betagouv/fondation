@@ -15,7 +15,6 @@ type TargetPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[numb
 type Form = Pick<FoundAppelACandidaturesFormDto, 'postePrecisionMaxLength' | 'targetPostes'>;
 type PosteOption = Form['targetPostes'][number];
 
-/** a poste of the form: its key tells apart the new ones that have no id yet */
 export type DraftPoste = TargetPoste & { key: string; label: string };
 
 function isPosteOf(
@@ -29,7 +28,6 @@ function isPosteOf(
   );
 }
 
-/** the postes in the order the form offers them and in the order of the clicks within one option */
 export function sortedPostes<T extends Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>>(
   postes: readonly T[],
   options: readonly PosteOption[],
@@ -41,7 +39,6 @@ export function sortedPostes<T extends Pick<TargetPoste, 'chamber' | 'fonction' 
 function TargetPosteFields(props: {
   form: Form;
   isTaken: (option: PosteOption) => boolean;
-  /** "Conseiller (profilé) n° 2" among several postes of the same name */
   name: string;
   namedPosteProfileIds: readonly string[];
   onChange: (
@@ -49,7 +46,6 @@ function TargetPosteFields(props: {
   ) => void;
   onPick: (option: PosteOption) => void;
   onRemove: () => void;
-  /** null until the list picks its poste */
   poste: DraftPoste | null;
   precisionRequired: boolean;
 }) {
@@ -132,14 +128,12 @@ export function TargetPostesPicker(props: {
   form: Form;
   onChange: (postes: DraftPoste[]) => void;
   postes: readonly DraftPoste[];
-  /** the document of the appel prints each precision */
   precisionRequired: boolean;
 }) {
   const { formatMessage } = useIntl();
   const { form, onChange, postes } = props;
   // a poste removed takes the focus with it: it goes to the button that adds one
   const addButton = useRef<HTMLButtonElement>(null);
-  // the lists that have not picked their poste yet: the appel does not hold them
   const [blanks, setBlanks] = useState<string[]>(() => (postes.length === 0 ? [crypto.randomUUID()] : []));
   const isTaken = (option: PosteOption) =>
     !option.repeatable && postes.some((poste) => isPosteOf(option, poste));

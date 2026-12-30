@@ -49,7 +49,7 @@ export async function startApi(
       process.kill(-server.pid, signal); // whole group
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ESRCH') throw err;
-      // group already gone — fall back to the direct child if it's still around
+      // the group is already gone: the direct child may still run
       try {
         server.kill(signal);
       } catch {

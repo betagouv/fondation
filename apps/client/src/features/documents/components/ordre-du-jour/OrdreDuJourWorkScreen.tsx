@@ -6,7 +6,6 @@ import { useSecondBreadcrumbLinkOffset } from '@/shared/hooks/useSecondBreadcrum
 
 import { OrdreDuJourBreadCrumb } from './OrdreDuJourBreadcrumb';
 
-/** creating an ordre du jour and editing it show the same form and the same table, so they pin the same way */
 export function OrdreDuJourWorkScreen(props: {
   actionsRef: (node: HTMLDivElement | null) => void;
   /** only the creation flow needs one: the edition screens already leave through their cancel button */

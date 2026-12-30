@@ -47,7 +47,6 @@ const PAST_RETIREMENT: HolderAlert = {
   label: 'Âge limite de départ en retraite de 67 ans atteint le 07/10/2024',
   shortLabel: 'Âge limite atteint le 07/10/2024',
 };
-/** the date of the vacancy declared for this retirement */
 const REACHED_RETIREMENT: HolderAlert = {
   id: 'RETIREMENT',
   label: 'Âge limite de départ en retraite de 67 ans atteint le 05/01/2026',
@@ -96,7 +95,6 @@ const REASONS: FoundPosteVacancyDto['reasons'] = [
   { detailRequired: true, id: 'OTHER', label: 'Autre' },
 ];
 
-/** the vacancies the stories start with: the side panel finds them by the status of their row */
 const DECLARED_RETIREMENT = {
   attachmentCount: 2,
   status: {
@@ -142,7 +140,6 @@ const LONG_COMMENT = Array.from(
     `${index + 1}. Entretien avec le secrétariat général : souhaite rester sur son poste jusqu'à la fin de la réorganisation de la chambre puis rejoindre une juridiction du sud de la France, où réside sa famille.`,
 ).join('\n');
 
-/** now and then a comment and once in a while one too long for its bubble */
 export function storyCommentPreviewOf(index: number): CommentPreview | null {
   if (index % 10 === 3) return { isCut: true, text: `${LONG_COMMENT.slice(0, 300)}…` };
   return index % 5 === 1 ? { isCut: false, text: 'Souhaite partir en 2027' } : null;
@@ -161,7 +158,6 @@ export function storyHolderOf(
   const alerts = SAMPLES[index % SAMPLES.length]!.filter(
     ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSTE',
   );
-  // now and then a vacancy declared by an agent with the alerts that go with it
   if (index % 9 === 1) return { alerts: [PROPOSITION], status: DECLARED_NOMINATION.status };
   if (index % 9 === 4) return { alerts: [REACHED_RETIREMENT], status: DECLARED_RETIREMENT.status };
   if (index % 9 === 7) return { alerts: [], status: DECLARED_DETACHMENT.status };
@@ -199,7 +195,6 @@ function deadlinesOf(alert: HolderAlert): AlertDeadline[] {
     : ['WITHIN_TWELVE_MONTHS'];
 }
 
-/** the three tables without their rows for the card that only adds up their statuses */
 export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
   return [
     { counts: [21, 12, 3], path: 'cours-d-appel' },

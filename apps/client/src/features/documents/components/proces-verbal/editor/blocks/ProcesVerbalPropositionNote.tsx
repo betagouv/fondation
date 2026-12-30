@@ -264,10 +264,6 @@ function ProcesVerbalPropositionNoteEditor(props: {
   );
 }
 
-/**
- * the déport, or only how a membre déporté is named, changed since the slot was written or emptied:
- * the reader keeps it or takes the mention
- */
 function ProcesVerbalPropositionNoteDriftBanner(props: {
   generatedHtml: string | null;
   hasFailed: boolean;

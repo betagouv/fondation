@@ -45,21 +45,18 @@ describe('OpenIdConfig', () => {
 
     const config = await makeConfig({ get });
 
-    // Nest will make this check
+    // Nest only calls the hook if it finds it
     expect('onApplicationBootstrap' in config).toBe(true);
     await (config as any).onApplicationBootstrap();
 
-    // CONVENTIONAL
     expect(config.urls.postLogout.toString()).toBe(`https://front.fondation.test/`);
     expect(config.urls.redirect.toString()).toBe(
       `https://api.fondation.test/api/auth/v2/openid/proConnect/callback`,
     );
 
-    // USER PROVIDED
     expect(config.id).toBe('proConnect');
     expect(config.issuer).toBe(ISSUER);
 
-    // DISCOVERED
     expect(config.keys).toEqual([{ kty: 'RSA', kid: 'key-1' }]);
     expect(config.endpoints.authorization.toString()).toBe(`${ISSUER}/authorize`);
     expect(config.endpoints.token.toString()).toBe(`${ISSUER}/token`);

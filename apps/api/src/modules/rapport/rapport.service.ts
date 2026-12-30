@@ -139,7 +139,7 @@ export class RapportService {
     await this.sessionRapportsRepository.persist(sessionRapports);
   }
 
-  /** @internal the proposition and the session of each rapport found, by its id */
+  /** @internal */
   internalFindRapportOwners(query: {
     rapportIds: readonly string[];
   }): Promise<Map<string, { propositionId: string; sessionId: string }>> {

@@ -62,7 +62,6 @@ export const observationOfRoute: ActionTargets = (request, responseBody) => [
   },
 ];
 
-/** The ordre du jour or the procès-verbal the path names: its session is read before writing the line */
 export function documentOfRoute(type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL', param: string): ActionTargets {
   return (request) => [{ documentId: pathParam(request, param), type }];
 }
@@ -85,27 +84,22 @@ export function createdDocument(
   };
 }
 
-/** The rapport the path names: its proposition and its session are read before writing the line */
 export const rapportOfRoute: ActionTargets = (request) => [
   { rapportId: pathParam(request, 'rapportId'), type: 'RAPPORT' },
 ];
 
-/** The appel à candidatures the path names */
 export const appelOfRoute: ActionTargets = (request) => [
   { appelId: pathParam(request, 'appelId'), type: 'APPEL_A_CANDIDATURES' },
 ];
 
-/** The appel à candidatures the route created */
 export const createdAppel: ActionTargets = (_request, responseBody) => [
   { appelId: createdId(responseBody), type: 'APPEL_A_CANDIDATURES' },
 ];
 
-/** The account the path names */
 export const accountOfRoute: ActionTargets = (request) => [
   { type: 'USER', userId: pathParam(request, 'userId') },
 ];
 
-/** The account the route created */
 export const createdAccount: ActionTargets = (_request, responseBody) => [
   { type: 'USER', userId: createdId(responseBody) },
 ];
@@ -114,7 +108,6 @@ export const createdAccount: ActionTargets = (_request, responseBody) => [
 export const ownAccount: ActionTargets = ({ user }) =>
   user?.type === 'human' && !user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
 
-/** The account an administrator is logged in as, when they are */
 export const impersonatedAccount: ActionTargets = ({ user }) =>
   user?.type === 'human' && user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
 

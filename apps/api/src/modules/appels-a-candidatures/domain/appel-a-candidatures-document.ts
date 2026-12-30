@@ -47,10 +47,8 @@ export const APPEL_A_CANDIDATURES_DOCUMENT_STATUSES = ['DRAFT', 'VALIDATED', 'SI
 export type AppelACandidaturesDocumentStatus = (typeof APPEL_A_CANDIDATURES_DOCUMENT_STATUSES)[number];
 
 /**
- * signed once the version signed by the president is attached (even before the SG validated it or without any document
- * generated) then published with its appel: only the status of the appel is stored. A published appel that changed what
- * its signed version prints has its generated document signed again while the former version stays online. Without a
- * generated document the outdated version stays its document until the next one replaces it
+ * signed as soon as its signed version is attached, even without a validation or a generated document. An outdated
+ * signed version gives way to the generated document, which is signed again: without one, it stays the document
  */
 export function documentStatusOf(
   appel: { signedVersionOutdated: boolean; status: AppelACandidaturesStatus },
@@ -133,7 +131,6 @@ type JournaledChange = {
   fields: readonly { field: AppelACandidaturesField; fieldChange: AppelACandidaturesFieldChange }[];
 };
 
-/** what a change did to the signed version (null when it left it) */
 function signatureChangeOf(change: JournaledChange): AppelACandidaturesFieldChange | null {
   return change.fields.find(({ field }) => field === 'DOCUMENT_SIGNED')?.fieldChange ?? null;
 }
@@ -162,7 +159,6 @@ function draftSinceOf<Change extends JournaledChange>(changesLatestFirst: readon
   return since;
 }
 
-/** the change of the journal (latest first) from which the document holds its status */
 export function documentStatusSinceOf<Change extends JournaledChange>(
   status: AppelACandidaturesDocumentStatus,
   changesLatestFirst: readonly Change[],
@@ -210,8 +206,8 @@ export function canGenerateDocument(
 }
 
 /**
- * the signed version is removed first: it would no longer match the text. Once its appel is published only an
- * administrator edits it: a change has it signed again
+ * the signed version is removed first: it would no longer match the text. Once the appel is published, only an
+ * administrator edits it
  */
 export function canEditDocument(
   appel: Pick<Appel, 'status'>,
@@ -221,15 +217,12 @@ export function canEditDocument(
   return !!document && document.status !== 'SIGNED' && canChange({ status: appel.status }, actor);
 }
 
-/**
- * an outdated document stays validatable, as a notice whose ordres du jour changed: its banner tells the SG, who may
- * validate the text as it was rewritten or update it first
- */
+/** an outdated document stays validatable: its banner tells the SG, who may accept the text as it was rewritten */
 export function canValidateDocument(document: DocumentState, actor: Omit<DocumentActor, 'id'>): boolean {
   return document?.status === 'DRAFT' && (actor.isAdmin || isSecretaireGeneralOrAdjoint(actor.fonctionAuCsm));
 }
 
-/** the website of the CSM lists its signed version: a change has it signed again */
+/** its signed version is online: a change has it signed again */
 export function documentEditNeedsConfirmation(document: DocumentState): boolean {
   return document?.status === 'PUBLISHED';
 }
@@ -280,14 +273,13 @@ export class DocumentAlreadyGenerated extends Error {}
 export class AppelAlreadySigned extends Error {}
 export class DocumentChangedWhileValidated extends Error {}
 export class DocumentLocked extends Error {}
-/** the website of the CSM lists a published appel with its document */
 export class PublishedDocumentKept extends Error {}
 export class DocumentValidationRefused extends Error {}
 export class MissingDocument extends Error {}
 export class PastAppelDocument extends Error {}
 export class SignatoryRefused extends Error {}
 
-/** a null signatory is the president and a profiled poste without a precision typed keeps its own */
+/** a null signatory is the president and a precision left out keeps the one of the line */
 type Metadata = {
   date: DateOnly;
   deadline: DateOnly | null;
@@ -343,7 +335,6 @@ const METADATA_FIELDS = {
 } as const satisfies Record<string, AppelACandidaturesField>;
 export const DOCUMENT_METADATA = Object.keys(METADATA_FIELDS) as (keyof typeof METADATA_FIELDS)[];
 
-/** the metadata the template of each type prints, which a text rewritten by hand gives way to */
 export function printedMetadataOf(type: AppelACandidaturesType): readonly (keyof typeof METADATA_FIELDS)[] {
   return DOCUMENT_METADATA.filter((metadata) => printedFieldsOf(type).includes(METADATA_FIELDS[metadata]));
 }
@@ -392,7 +383,6 @@ export class AppelACandidaturesDocumentUpdated {
     readonly id: string,
     readonly metadata: DocumentMetadata,
     readonly precisions: readonly PrecisionChange[],
-    /** the signed version stays online until the next one replaces it */
     readonly signedVersionOutdated: boolean,
     /** only those changed so that another document keeps proposing its own */
     readonly changedRecipients: readonly Recipient[] = [],
@@ -426,7 +416,6 @@ export class AppelACandidaturesDocument {
   private constructor(
     private readonly appel: Appel,
     private readonly document: Document | null,
-    /** the civilities changed last on a document */
     private readonly proposedRecipients: readonly Recipient[],
   ) {}
 
@@ -442,7 +431,6 @@ export class AppelACandidaturesDocument {
     return new AppelACandidaturesDocument(props.appel, props.document, props.proposedRecipients);
   }
 
-  /** the dates and the precisions of the appel are confirmed at once */
   generate(command: Metadata & KnownPostesProfiles & { actor: DocumentActor; today: DateOnly }): void {
     if (this.document) throw new DocumentAlreadyGenerated();
     if (this.appel.status === 'PUBLISHED') throw new PublishedAppelLocked();
@@ -452,7 +440,6 @@ export class AppelACandidaturesDocument {
       recipients: this.proposedRecipients,
       targetPostes: precisionsOf(this.appel, command.precisions, command.knownPostesProfiles),
     };
-    // the deadline confirmed rather than the one saved
     if (!canGenerateDocument({ ...this.appel, deadline: metadata.deadline }, this.document, command.today))
       throw new PastAppelDocument();
 
@@ -506,7 +493,6 @@ export class AppelACandidaturesDocument {
     this.record(command.actor, this.metadataOf(document), [], command.html, []);
   }
 
-  /** a change of what the template prints replaces a rewritten text with a generated one */
   changeRecipients(command: { actor: DocumentActor; recipients: readonly Recipient[] }): void {
     const document = this.editable(command.actor);
     const recipients = recipientsOf(document.recipients, command.recipients);
@@ -545,7 +531,6 @@ export class AppelACandidaturesDocument {
     this.#messages.push(new AppelACandidaturesDocumentDeleted(actor.id, this.appel.id));
   }
 
-  /** undefined keeps the text and null generates it again */
   private record(
     actor: DocumentActor,
     metadata: DocumentMetadata,

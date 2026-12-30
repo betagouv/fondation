@@ -18,7 +18,6 @@ export class ApiClientRateLimited extends Error {
 export class RateWindow {
   private static readonly SIZE_MS = time.MINUTES;
 
-  /** The minute the calls are counted under */
   readonly start: Date;
 
   constructor(readonly now: Date) {

@@ -108,7 +108,7 @@ export class HydratedPropositionsFinder {
     );
   }
 
-  /** the propositions where each magistrat is proposed, by magistrat; propositions of deleted sessions are left out */
+  /** propositions of deleted sessions are left out */
   @Transactional()
   async byProposedMagistrats(query: {
     magistratIds: readonly string[];

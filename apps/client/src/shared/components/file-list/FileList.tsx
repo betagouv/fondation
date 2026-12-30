@@ -14,9 +14,8 @@ const CurrentUserIdContext = createContext<string | undefined>(undefined);
 const DISABLED_LOOK = 'aria-disabled:cursor-not-allowed aria-disabled:text-(--text-disabled-grey)';
 
 /**
- * the focus would fall to the top of the page with the file removed: it goes to the next file, else to the previous
- * one, else to the first control of the closest block still shown. A confirmation still open gives the focus back to
- * the removed button once closed, so the focus is moved after it
+ * the focus goes to the next file, else to the previous one, else to the first control of the closest block still
+ * shown. It moves after a confirmation still open, which gives the focus back to the removed button
  */
 function useFocusKeptOnRemoval(item: RefObject<HTMLLIElement | null>) {
   useLayoutEffect(() => {

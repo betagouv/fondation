@@ -60,7 +60,6 @@ export class FindCandidatureQuery {
         submittedAt: true,
         ...CANDIDATURE_TARGET_POSTE_SELECT,
       } satisfies Prisma.CandidatureSelect,
-      // a candidature of another appel is not found, as if the address were typed by hand
       where: { appelId: query.appelId, id: query.candidatureId },
     });
     if (!candidature) throw new NotFoundException();
@@ -109,38 +108,29 @@ export class FindCandidatureQuery {
   }
 }
 
-/** the last version of a candidature, as the magistrat typed it on the CSM website */
 export class FoundCandidatureDto extends createZodDto(
   z.object({
     magistrat: z.object({ ...candidatureMagistratGradeAndPosteSchema.shape, name: z.string() }),
     magistratStatus: candidatureMagistratStatusSchema,
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the last change of a deposited candidature, null while it is as Fondation first received it */
+    /** null while the candidature is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** the day of the withdrawal of a withdrawn candidature, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
-    /**
-     * the nomination of the magistrat, in the last LOLFI extraction, that closed the candidature: after the day of its
-     * deposit and before today. Null otherwise, a nomination still to come included
-     */
+    /** null for a nomination still to come, today included */
     closedOn: dateOnlyJsonSchema.nullable(),
     /** typed at the deposit: they can differ from those Fondation knows */
     contact: z.object({ email: z.string(), phone: z.string() }),
     spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),
-    /** in the order the magistrat typed them */
     relatedMagistrats: z.array(
       z.object({ firstName: z.string(), lastName: z.string(), relationship: z.string() }),
     ),
     priorProfession: z
       .object({ profession: z.string(), workplace: z.string(), endedOn: dateOnlyJsonSchema })
       .nullable(),
-    /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
     comment: z.string().nullable(),
-    /** the vivier of a poste shows it: its candidatures come from several appels */
     appel: candidatureAppelSchema,
-    /** the vivier of a fonction of the Cour de cassation shows it: its candidatures target several postes */
     targetPoste: candidatureTargetPosteSchema,
   }),
 ) {}

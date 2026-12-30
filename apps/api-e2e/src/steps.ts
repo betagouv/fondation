@@ -25,7 +25,6 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     | 'searchPropositionMembresRapport'
     | 'writePropositionMembreMemo'
   >;
-  // every reader reads the news of its space
   news: TestSteps['news'];
   observations: Pick<
     TestSteps['observations'],
@@ -68,7 +67,6 @@ export type TestStepsAgent = Omit<
     'callback' | 'impersonate' | 'listOpenIdProviders' | 'login' | 'prepareOpenIdRequest'
   >;
   feedbacks: TestStepsMembre['feedbacks'];
-  // the secretariat also opens the attachments it serves
   files: TestSteps['files'];
   help: TestStepsMembre['help'];
   magistrats: Omit<
@@ -79,12 +77,9 @@ export type TestStepsAgent = Omit<
     | 'listUnrecognisedMagistratEmails'
   >;
   news: TestStepsMembre['news'];
-  // the secretariat also reads the observations it receives
   observations: TestSteps['observations'];
-  // the secretariat also reads the synthèses it writes
   syntheses: Pick<TestSteps['syntheses'], 'detailSynthese'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
-  // the secretariat also reads the veille des postes it edits
   veilleDesPostes: TestSteps['veilleDesPostes'];
   ['@user']: TestSteps['@user'];
 };

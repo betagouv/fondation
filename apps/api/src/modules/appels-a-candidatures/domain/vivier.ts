@@ -15,7 +15,6 @@ import { stateOf } from './listed-candidature';
 import { headsChamber, posteTitleOf, targetPosteLabelOf } from './target-poste';
 
 type VivierItem = {
-  /** the nomination_date of its magistrat in the last LOLFI extraction */
   magistratNominatedOn: DateOnly | null;
   posteProfiled: boolean | null;
   status: CandidatureStatus;
@@ -23,9 +22,8 @@ type VivierItem = {
 };
 
 /**
- * the vivier of a poste: its candidatures still in the running whatever their appel. A withdrawn candidature leaves it and
- * so does one closed by the nomination of its magistrat. The CSM keeps a profiled poste apart from the other postes of its
- * fonction: its candidatures stay out of the vivier of the fonction
+ * The CSM keeps a profiled poste apart from the other postes of its fonction: its candidatures stay out of the vivier
+ * of the fonction
  *
  * @param on the day the vivier is read, today in Paris
  */
@@ -36,7 +34,7 @@ export function vivierAmong<Candidature extends VivierItem>(
   return candidatures.filter((candidature) => !candidature.posteProfiled && isInTheRunning(candidature, on));
 }
 
-/** the vivier of each profiled poste by its id: a candidature follows the poste of its line from one appel to the next */
+/** a candidature follows the poste of its line from one appel to the next */
 export function viviersOfPostesProfiles<Candidature extends VivierItem & { posteProfileId: string | null }>(
   candidatures: readonly Candidature[],
   on: DateOnly,
@@ -59,15 +57,10 @@ export type CourDeCassationVivierPoste = {
   fonction: CourDeCassationFonction;
 };
 
-/** the chamber presidents have one vivier per chamber and the other fonctions one vivier each */
 export function hasVivier(poste: CourDeCassationVivierPoste): boolean {
   return headsChamber(poste.fonction) === (poste.chamber !== null);
 }
 
-/**
- * "Conseillers de la Cour de cassation" for a fonction named like its tab in the veille des postes or
- * "Président de la chambre sociale de la Cour de cassation" for a chamber
- */
 export function fonctionVivierLabelOf(poste: CourDeCassationVivierPoste): string {
   return poste.chamber
     ? `${posteTitleOf(poste)} de la Cour de cassation`
@@ -91,11 +84,7 @@ export type CourDeCassationVivier = {
   posteProfile: { id: string; precision: string } | null;
 };
 
-/**
- * each fonction with its viviers: those of its chambers or its own then those of its profiled postes with candidatures
- *
- * @param postes the poste of each candidature: one that several candidatures target comes back as many times
- */
+/** @param postes one per candidature: a poste several candidatures target comes back as many times */
 export function courDeCassationViviersOf(
   postes: readonly CourDeCassationVivierPoste[],
   profiledViviers: readonly { candidatureCount: number; poste: PosteProfile }[],

@@ -8,7 +8,7 @@ import { OrdreDuJourRenderer } from '../services/renderers/ordre-du-jour.rendere
 const OrdreDuJourBlockPropositionDtoSchema = z.object({
   kind: z.literal('proposition'),
   weight: z.number().int().gte(0),
-  /** the proposition the block stands for: removing the block drops that proposition */
+  /** removing the block drops this proposition */
   propositionId: z.string().nullable(),
   edited: z.boolean(),
   editedAt: z.iso.datetime().nullable(),

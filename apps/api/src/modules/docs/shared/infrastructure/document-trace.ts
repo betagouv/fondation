@@ -6,7 +6,7 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { DOC_SYSTEM_UPDATE_CAUSES, type DocSystemUpdateCause } from '../domain/doc-system-update-cause';
 
-/** who opened the draft and when, and who last worked on it: nobody named means the application */
+/** nobody named means the application */
 export const draftTraceSchema = z
   .object({
     openedAt: z.iso.datetime(),
@@ -50,7 +50,6 @@ export function draftTrace(version: {
   };
 }
 
-/** when a document was validated, and by whom */
 export const traceSchema = z.object({ at: z.iso.datetime(), by: writerSchema }).nullable();
 
 export const VALIDATION_TRACE_SELECT = {

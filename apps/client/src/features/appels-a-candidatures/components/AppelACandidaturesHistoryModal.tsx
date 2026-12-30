@@ -29,7 +29,6 @@ function ChangeLabel(props: { change: Change }) {
   );
 }
 
-/** the changes in the order the API serves them: the API has already grouped the fields under their verb */
 function ChangesSentence(props: { changes: readonly Change[] }) {
   const { formatList } = useIntl();
 
@@ -42,7 +41,6 @@ function ChangesSentence(props: { changes: readonly Change[] }) {
   );
 }
 
-/** what was done to the appel, by whom and when, the latest first */
 export function AppelACandidaturesHistoryModal(props: {
   history: AppelACandidatures['history'];
   onClose: () => void;

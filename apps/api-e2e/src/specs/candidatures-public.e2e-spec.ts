@@ -23,7 +23,6 @@ async function* tooLargePdf() {
   yield Buffer.alloc(1);
 }
 
-// the attachment and its file, which a refusal leaves out of the database
 function recorded(sql: Sql, id: string) {
   return sql`
     select id from nominations_context.candidature_attachment where id = ${id}

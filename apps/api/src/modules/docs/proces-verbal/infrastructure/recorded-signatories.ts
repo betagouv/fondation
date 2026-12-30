@@ -35,7 +35,6 @@ export function printedPresidentDeSeanceName(version: {
   return version.status === 'VALIDATED' ? recorded : (version.presidentDeSeance ?? recorded);
 }
 
-/** the président de séance and the secrétaire de séance as the version copied them */
 export function recordedSignatories(
   version: Prisma.ProcesVerbalVersionGetPayload<{ select: typeof RECORDED_SIGNATORIES }>,
 ): {

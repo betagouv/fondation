@@ -13,7 +13,6 @@ class PaginationQueryDto extends createZodDto(
   }),
 ) {}
 
-/** exposes the right openapi schema for the query pagination */
 export function ApiPaginated(): MethodDecorator {
   return ApiQuery({ type: PaginationQueryDto });
 }

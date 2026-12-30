@@ -58,7 +58,6 @@ function signature({ holder }: Signatory): string {
 
 const FORMATION = "de la formation compétente à l'égard des magistrats du siège";
 
-/** the président suppléant gives their own titre before the fonction au CSM they hold for the appel */
 function sender({ fonctionAuCsm, holder }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
   const female = holder?.gender === 'FEMALE';
   if (fonctionAuCsm === 'PRESIDENT_SIEGE')
@@ -202,7 +201,6 @@ function generalContent(ctx: Context): SafeHtml {
   `;
 }
 
-/** an adaptation of the guidelines names only the postes it concerns */
 function guidelinesAdaptation(
   postes: readonly string[],
   several: { movements: boolean; postes: boolean },
@@ -221,7 +219,7 @@ function guidelinesAdaptation(
   `;
 }
 
-/** the wording follows the number of postes and of juridictions: one poste may open in several juridictions */
+/** one poste may open in several juridictions */
 function specificContent(ctx: Context): SafeHtml {
   const postes = targetPostesOf(ctx.targetJuridictions);
   const adaptedPostes = targetPostesOf(ctx.guidelinesAdaptations);
@@ -306,7 +304,6 @@ const LETTER_HEADINGS = [
   { label: 'Signature', level: 3 },
 ] as const;
 
-/** the headings each template styles on its own so that an agent can set them back in the editor */
 export const APPEL_A_CANDIDATURES_DOCUMENT_HEADINGS: Record<
   AppelACandidaturesType,
   readonly { label: string; level: 2 | 3 }[]
@@ -327,7 +324,6 @@ export function appelACandidaturesDocumentHtml(
   return doc.html();
 }
 
-/** null without a text to keep */
 export function editedContentOf(page: string): string | null {
   const content = load(page)('[data-editable-content]');
   if (content.length === 0) return null;

@@ -46,7 +46,6 @@ export function AppelACandidaturesDocumentModal(props: {
   onClosed: () => void;
   onSaved: () => void;
   open: boolean;
-  /** a choice only with several */
   signatories: Signatories;
 }) {
   const { formatMessage } = useIntl();

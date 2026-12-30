@@ -123,7 +123,7 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
         absentMembreIds: [...options.absentMembreIds],
       }));
 
-      /** the séance informations are enough to hold a notice, so its draft exists from this step on */
+      // the séance informations are enough to hold a notice: its draft exists from this step on
       if (noticeDeRestitutionId || isCreating) return;
 
       create(

@@ -176,8 +176,7 @@ export class CandidaturesPublicController {
       this.wideEvent.set({ 'fondation.attachment.outcome': outcome });
     } catch (error) {
       if (!request.complete) {
-        // The site went away in the middle of the file, as it does past its 120 s: nobody is left to answer, and it is
-        // no failure of Fondation. The request event tells it already (fondation.request.interrupted)
+        // The site went away in the middle of the file: nobody is left to answer and it is no failure of Fondation
         if (request.res?.destroyed) return;
         // answered before the end of the body: Node would otherwise wait for the rest on this connection
         request.res?.setHeader('Connection', 'close');

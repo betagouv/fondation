@@ -11,7 +11,6 @@ function propositionNumber(proposition: SessionProposition): string {
     : `n° ${proposition.content.numeroDeProposition}`;
 }
 
-/** each membre with the numbers of the propositions concerned */
 export function MembrePropositionsList(props: { membres: readonly MembrePropositions[] }) {
   const { formatList } = useIntl();
 

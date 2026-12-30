@@ -45,7 +45,6 @@ export const useInfiniteActionLogsQuery = (options: { filters: ActionLogsFilters
     select: selectActionLogs,
   });
 
-/** the filter options of the action log, shared by the filters of the table */
 export const actionLogFiltersQuery = {
   queryFn: () => $api.actionLogs.listActionLogFilters({ throwOnError: true }).then(({ data }) => data),
   queryKey: actionLogKeys.listActionLogFilters(),

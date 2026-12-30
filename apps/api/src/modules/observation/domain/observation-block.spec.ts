@@ -167,7 +167,6 @@ describe('sortByObservedMagistrat', () => {
     props: {
       date?: string;
       firstName?: string;
-      // without a last name, no magistrat is detected on the proposition
       imported?: string;
       lastName?: string;
       observantId?: string;

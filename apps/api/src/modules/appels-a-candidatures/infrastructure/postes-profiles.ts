@@ -14,7 +14,6 @@ import { suggestionOrderOf, type TargetPoste } from '../domain/target-poste';
 type OfferedPosteProfile = { fonction: CourDeCassationFonction; id: string; precision: string };
 type SuggestedPosteProfile = OfferedPosteProfile & { lastAppelPublishedOn: DateOnly | null };
 
-/** the profiled postes of the Cour de cassation an appel picks again or adds with the precision of a line */
 @Injectable()
 export class PostesProfiles {
   constructor(
@@ -98,7 +97,6 @@ export class PostesProfiles {
     }));
   }
 
-  /** before the lines of an appel are written: each poste they pick exists for their fonction */
   @Transactional(Propagation.Mandatory)
   async ensureKnown(lines: readonly TargetPoste[]): Promise<void> {
     const picked = lines.flatMap(({ fonction, posteProfileId }) =>
@@ -110,9 +108,9 @@ export class PostesProfiles {
   }
 
   /**
-   * after each write of the lines of an appel: a line still without poste adds one and the candidatures follow their line
+   * a line still without poste adds one and the candidatures follow their line
    *
-   * @param found the postes lines found by their precision, which come back in the suggestions
+   * @param found the postes found by their precision, which come back in the suggestions
    */
   @Transactional(Propagation.Mandatory)
   async link(

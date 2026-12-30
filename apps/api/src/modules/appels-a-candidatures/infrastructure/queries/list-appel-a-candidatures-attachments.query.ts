@@ -94,7 +94,6 @@ const attachmentTypeSchema = z.object({
 const attachmentSchema = z.object({
   addedAt: z.iso.datetime(),
   addedBy: writerSchema,
-  /** the signed version of a published appel is replaced, never removed */
   canRemove: z.boolean(),
   id: z.uuid(),
   name: z.string(),
@@ -104,17 +103,13 @@ const attachmentSchema = z.object({
 
 export class ListedAppelACandidaturesAttachmentsDto extends createZodDto(
   z.object({
-    /** the annexes, without the signed document */
     items: z.array(attachmentSchema),
     signedDocument: attachmentSchema.nullable(),
-    /** the types a new attachment may take */
     types: z.array(
       z.object({
-        /** why no file of this type can be added yet */
         additionRefusal: z.string().nullable(),
         multiple: z.boolean(),
         pdfOnly: z.boolean(),
-        /** the file a new one of this type replaces */
         replaces: z.object({ id: z.uuid(), name: z.string() }).nullable(),
         type: attachmentTypeSchema,
       }),

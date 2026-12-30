@@ -5,11 +5,9 @@ import { useBlocker } from 'react-router';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 
 /**
- * holds back every way out of an edition screen while changes are not saved: the browser back,
- * the breadcrumb, the tab closing.
+ * holds back the browser back, the links and the tab closing while changes are not saved
  *
- * @warning the flag is mirrored in a ref because saving then leaving happens in the same tick,
- * before React re-renders: a blocker reading the state would still see the stale one and hold on.
+ * @warning the flag is mirrored in a ref: saving then leaving happens in the same tick, before React renders again
  */
 export function useUnsavedChangesGuard(props: { onSave: () => Promise<void> }) {
   const { formatMessage } = useIntl();

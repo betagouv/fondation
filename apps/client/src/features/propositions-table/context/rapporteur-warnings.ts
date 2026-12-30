@@ -4,8 +4,8 @@ import { membreFullName } from '@/utils/user.utils';
 import type { SessionProposition } from '@queries/sessions.queries';
 
 /**
- * the warning on each rapporteur's tag: the excluded juridictions, and the proposed magistrat when the
- * rapporteur in place excluded them since, which the API serves to the secretariat only
+ * the excluded juridictions, and the proposed magistrat when the rapporteur in place excluded them since: the API
+ * serves the latter to the secretariat only
  */
 export function useRapporteurWarnings(
   proposition: SessionProposition,

@@ -17,7 +17,6 @@ function archivedSession(props: Pick<ArchivedSession, 'archivedAt' | 'date' | 'f
   } satisfies ArchivedSession;
 }
 
-// already in the order of the API: the most recently archived first
 const ARCHIVED_SESSIONS = [
   archivedSession({
     archivedAt: '2026-09-18T14:30:00.000Z',

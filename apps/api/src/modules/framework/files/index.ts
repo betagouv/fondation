@@ -10,7 +10,6 @@ export {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
   filenameToMimeType,
-  hasMimeType,
   isMimeType,
   type FileMimeType,
 } from './mime-type';

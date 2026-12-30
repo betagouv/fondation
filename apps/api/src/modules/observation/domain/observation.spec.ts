@@ -277,7 +277,6 @@ describe('Observation', () => {
     expect(() => observation.renameAttachment({ fileId: 'f-1', isPropositionLocked, name: 'Avis' })).toThrow(
       ObservationAttachmentsLocked,
     );
-    // an update that detaches nothing goes through
     observation.removeAttachments({ fileIds: [], isPropositionLocked });
     expect(observation.messages).toEqual([]);
   });

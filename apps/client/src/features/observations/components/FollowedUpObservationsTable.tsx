@@ -47,8 +47,7 @@ import { FollowUpCell, ObservantCell, ObservedCell, TargetedCell } from './Obser
 
 const h = createColumnHelper<FollowedUpObservation>();
 
-// the sessions never move: the reception date only orders the blocs inside each one, most recent first
-// as the API does without a sort
+// the reception date only orders the blocs inside each session, most recent first as the API does without a sort
 const DEFAULT_SORTING: FollowedUpObservationsSorting = [{ desc: true, id: 'dateReception' }];
 const SESSION_STATUSES = new Set<string>([
   'ARCHIVED',
@@ -59,10 +58,7 @@ const SESSION_STATUSES = new Set<string>([
 const SORTABLE_COLUMNS = new Set<string>(['dateReception']);
 const YEAR = /^\d{4}$/;
 
-/**
- * the page above holds the title, the filters and the tabs: the table writes its count, its export button and
- * its filters there
- */
+/** the table writes its count, its export button and its filters in the slots of the page above */
 export function FollowedUpObservationsTable(props: {
   exportSlot: HTMLDivElement | null;
   filtersSlot: HTMLDivElement | null;
@@ -72,9 +68,8 @@ export function FollowedUpObservationsTable(props: {
   const { formation } = props;
   const intl = useIntl();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
-    // opens on the observations still to track. Once the toggle and every filter are unchecked, the link
-    // holds an empty `filters=`, which a reload or a shared link keeps: only a link without it opens
-    // filtered again
+    // opens on the observations still to track. Once every filter is unchecked the link holds an empty `filters=`,
+    // which a reload keeps: only a link without it opens filtered again
     columnFilters: [{ id: 'trackingStatuses', value: ['IN_PROGRESS'] }] as (
       | { id: 'followUps'; value: string[] }
       | { id: 'sessionStatuses'; value: SessionStatus[] }
@@ -88,8 +83,7 @@ export function FollowedUpObservationsTable(props: {
   // a saved link can carry a sort the API does not accept
   const [sort] = tableState.sorting;
   const sorting = sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : DEFAULT_SORTING;
-  // a link edited by hand holds any JSON: only its strings are kept as checked years, and only the years go
-  // to the API
+  // a link edited by hand holds any JSON: only its strings stay as checked years, and only the years go to the API
   const checkedYears = tableState.columnFilters
     .flatMap((filter) => (filter.id === 'sessionYears' && Array.isArray(filter.value) ? filter.value : []))
     .filter((year): year is string => typeof year === 'string');
@@ -106,7 +100,6 @@ export function FollowedUpObservationsTable(props: {
         .filter(({ id }) => id !== 'trackingStatuses')
         .concat(checked ? [{ id: 'trackingStatuses', value: ['IN_PROGRESS'] }] : []),
     );
-  // the list and its export filtered alike
   const filters: FollowedUpObservationsTableState = {
     followUps: tableState.columnFilters.flatMap((filter) => (filter.id === 'followUps' ? filter.value : [])),
     search: tableState.globalFilter ?? '',

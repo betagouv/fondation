@@ -127,23 +127,18 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
     canEdit: z.boolean(),
     canValidate: z.boolean(),
     date: dateOnlyJsonSchema,
-    /** once published its signed version is online: a change has it signed again */
     editNeedsConfirmation: z.boolean(),
-    /** the headings the template styles that the editor offers */
     headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
     isEdited: z.boolean(),
     isOutdated: z.boolean(),
     pdfUrl: z.url().nullable(),
     /** changing one of them replaces a text rewritten by hand */
     printedFields: z.array(z.enum(DOCUMENT_METADATA)),
-    /** the offices it is sent to in the order of the header with the civility it prints */
     recipients: z.array(
       z.object({
         civility: z.enum(GenderEnum),
-        /** in the order to offer them */
         civilities: z.array(z.object({ id: z.enum(GenderEnum), label: z.string(), line: z.string() })),
         id: z.enum(RECIPIENT_OFFICES),
-        /** whatever its holder */
         name: z.string(),
       }),
     ),

@@ -1,7 +1,7 @@
-/** An ordre du jour or a procès-verbal: its routes name the document, not its session */
+/** Their routes name the document, not its session */
 export type SessionDocumentTarget = { type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL'; documentId: string };
 
-/** A rapport: its routes name it, not its proposition nor its session */
+/** Its routes name it, not its proposition nor its session */
 export type RapportTarget = { type: 'RAPPORT'; rapportId: string };
 
 export type ActionTarget =
@@ -48,7 +48,6 @@ export function targetIdOf(target: ActionTarget): string {
   }
 }
 
-/** The target of a route that names it in its path: the proposition when it has one, its session otherwise */
 export function targetOfRoute({
   propositionId,
   sessionId,
@@ -71,13 +70,9 @@ export function targetOfPropositions(props: {
     : { sessionId: props.sessionId, type: 'SESSION' };
 }
 
-/** What the owner of a session, a proposition or an appel tells of it today, `deleted` when it or its session was */
+/** `deleted` when the target or its session was */
 export type FoundTarget = { deleted: boolean; label: string };
 
-/**
- * What the owners tell of a target today: the label of its appel à candidatures, its session or proposition,
- * the label of its document, the name of the magistrat who sent its observation, the name of the holder of its account
- */
 export type FoundOwners = {
   account?: string | undefined;
   appel?: FoundTarget | undefined;
@@ -106,9 +101,8 @@ export function describeTarget(
       return describeOwner(target, owner);
     case 'OBSERVATION':
     case 'RAPPORT': {
-      // the observations of a proposition are told apart by their observant, one per magistrat; a deleted
-      // observation is gone from the database with its observant: only its proposition tells it. The content of a
-      // rapport is not the log's: its proposition tells it
+      // a deleted observation is gone from the database with its observant: only its proposition tells it. The
+      // content of a rapport is not the log's: its proposition tells it
       const { propositionId, sessionId } = target;
       const proposition = describeOwner({ propositionId, sessionId, type: 'PROPOSITION' }, owner);
       const kind =

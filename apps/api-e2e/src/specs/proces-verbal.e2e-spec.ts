@@ -18,7 +18,6 @@ async function filesOfValidatedVersionsReading(sql: Sql, html: string): Promise<
   return Number(row?.count ?? 0);
 }
 
-/** moves the session to a date, its other fields as they are, and returns the date it had */
 async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: string): Promise<string> {
   const { data: details } = await agent.sessions.detailsSession({ path: { sessionId }, throwOnError: true });
   await agent.sessions.updateSession({
@@ -919,7 +918,6 @@ test.describe('Procès-verbal', () => {
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id }, throwOnError: true });
     await agent.docs.validateProcesVerbal({ path: { procesVerbalId }, throwOnError: true });
 
-    // the screen of a validated procès-verbal reads what its PDF prints
     const { data } = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
     const intro = data!.blocks.find(({ kind }) => kind === 'intro');
     expect(intro).toMatchObject({ html: expect.stringContaining('sur la proposition figurant') });
@@ -1202,7 +1200,6 @@ test.describe('Procès-verbal', () => {
       status: 'VALIDATED',
     });
 
-    // the person reopening it to set things right still needs to know why
     await agent.docs.updateProcesVerbal({
       body: { ...metadata, hasRenunciation: false },
       path: { procesVerbalId },

@@ -148,7 +148,6 @@ const meta = {
     lifecycle: { control: 'inline-radio', options: Object.keys(LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },
   },
-  // a save or a return to the generated text reads the notice again
   beforeEach: ({ msw }) => {
     msw.use(
       http.get(`*/api/docs/v1/notices-de-restitution/${NOTICE_DE_RESTITUTION_ID}`, () =>

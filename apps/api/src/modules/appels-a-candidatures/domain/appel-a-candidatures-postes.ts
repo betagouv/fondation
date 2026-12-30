@@ -12,7 +12,6 @@ const HEAD_FONCTION_LABELS: Record<HeadFonction, string> = {
   PRESIDENT: 'Président',
 };
 
-/** the juridictions a specific appel targets by their LOLFI type: a first president heads only a cour d'appel */
 const JURIDICTION_KINDS = [
   {
     head: 'FIRST_PRESIDENT',
@@ -61,13 +60,12 @@ function titleOf(kind: JuridictionKind): string {
   return `${HEAD_FONCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
 }
 
-/** the selectors of the postes of a general appel, one per head fonction: a president also heads a TSA or a TPI */
+/** a president also heads a TSA or a TPI */
 export const HEAD_FONCTION_GROUP_LABELS = {
   FIRST_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
   PRESIDENT: `${HEAD_FONCTION_LABELS.PRESIDENT} de tribunal`,
 } as const satisfies Record<HeadFonction, string>;
 
-/** a general appel targets no juridiction but the heads of the cours d'appel or of the tribunaux judiciaires, or both */
 const GENERAL_APPEL_HEADS = {
   COUR_D_APPEL: { kind: JURIDICTION_KINDS[0], ofMany: "Premiers présidents de cour d'appel" },
   TRIBUNAL_JUDICIAIRE: { kind: JURIDICTION_KINDS[2], ofMany: 'Présidents de tribunal judiciaire' },
@@ -81,12 +79,10 @@ export function generalAppelHeadOfJuridictionTitlesOf(types: readonly TargetJuri
   return types.map((type) => titleOf(GENERAL_APPEL_HEADS[type].kind));
 }
 
-/** "premier président", "président" */
 export function generalAppelHeadFonctionsOf(types: readonly TargetJuridictionType[]): string[] {
   return types.map((type) => lowerFirst(HEAD_FONCTION_LABELS[GENERAL_APPEL_HEADS[type].kind.head]));
 }
 
-/** each head once in the order of the kinds */
 export function headOfJuridictionTitlesOf(juridictions: readonly Pick<Juridiction, 'typeJur'>[]): string[] {
   return JURIDICTION_KINDS.filter((kind) => juridictions.some(({ typeJur }) => kindOf(typeJur) === kind)).map(
     titleOf,
@@ -111,7 +107,6 @@ function posteOf(kind: JuridictionKind, places: readonly string[]): string {
     : `${head} ${kind.ofMany} ${list.format(places)}`;
 }
 
-/** a poste is the head of one kind of juridiction with the places of the juridictions targeted in their order */
 export function targetPostesOf(juridictions: readonly Juridiction[]): string[] {
   return JURIDICTION_KINDS.flatMap((kind) => {
     const places = juridictions
@@ -137,8 +132,7 @@ function isAuditor(fonction: CourDeCassationFonction): fonction is Auditor {
 type Line = Pick<TargetPoste, 'chamber' | 'fonction' | 'precision' | 'profiled'>;
 
 /**
- * a poste per line with its precision in the order of the lines: the two grades of auditor make one poste
- * "auditeur (G1 et G2)" while they share their profiling and their precision
+ * the two grades of auditor make one poste "auditeur (G1 et G2)" while they share their profiling and their precision
  */
 export function courDeCassationPostesOf(lines: readonly Line[]): string[] {
   const withPrecision = (poste: string, precision: string | null) =>

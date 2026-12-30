@@ -75,7 +75,6 @@ function useAppelsACandidaturesColumns(props: {
         header: formatMessage({ defaultMessage: "Type d'appel" }),
         id: 'type',
         size: 140,
-        // the filters follow the columns: the year, spanning the whole period of an appel, comes first
         meta: {
           filters: [
             {
@@ -193,7 +192,6 @@ const KNOWN_TYPES: Record<AppelACandidaturesType, true> = { CCASS: true, GENERAL
 const NO_VALUES: FilterValues = [];
 
 export function AppelsACandidaturesTable(props: {
-  /** the place of the page header where the filters go, as in the veille des postes */
   filtersSlot: HTMLDivElement | null;
   period: AppelsACandidaturesPeriod;
 }) {

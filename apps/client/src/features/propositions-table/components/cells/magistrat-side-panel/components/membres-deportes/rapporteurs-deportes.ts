@@ -26,10 +26,7 @@ export function isNonAffectableOn(proposition: SessionProposition, membreId: str
   return !!nonAffectableReasonOn(proposition, membreId);
 }
 
-/**
- * the added membres the API refuses, with the propositions concerned, by isNonDeportableOn or isNonAffectableOn;
- * a non-deportable rapporteur may be a published one, missing from the proposition rapporteurs
- */
+/** a non-deportable rapporteur may be a published one, missing from the proposition rapporteurs */
 export function blockedMembres(
   propositions: readonly SessionProposition[],
   addedMembreIds: readonly string[],

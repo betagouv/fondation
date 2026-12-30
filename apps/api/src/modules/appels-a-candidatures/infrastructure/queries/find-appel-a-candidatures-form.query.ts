@@ -89,10 +89,8 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
   z.object({
     commentMaxLength: z.number().int(),
     dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
-    /** the heads a general appel may target, one per type of juridiction: both checked on a new appel */
     generalAppelHeads: z.array(targetJuridictionTypeSchema),
     postePrecisionMaxLength: z.number().int(),
-    /** the juridictions a specific appel may target grouped by type */
     targetJuridictionTypes: z.array(
       z.object({
         juridictions: z.array(targetJuridictionSchema),
@@ -100,14 +98,11 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
         typeInSentence: z.string(),
       }),
     ),
-    /** the postes of the Cour de cassation an appel may target in the order of the hierarchy */
     targetPostes: z.array(
       z.object({
         chamber: courDeCassationChamberSchema.nullable(),
         fonction: targetFonctionSchema,
-        /** "Président de la chambre sociale", "Conseiller (profilé)" */
         label: z.string(),
-        /** the profiled postes an appel or a candidature still names from the appel published last and without those withdrawn */
         postesProfiles: z.array(
           z.object({
             id: z.uuid(),
@@ -117,13 +112,10 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
           }),
         ),
         profiled: z.boolean(),
-        /** an appel may target the poste several times with a precision each: only a profiled poste */
         repeatable: z.boolean(),
-        /** "conseiller" in "L'appel vise un conseiller chargé de mission" */
         titleInSentence: z.string(),
       }),
     ),
-    /** each type with the hint shown under the field and what the agent picks as its target */
     types: z.array(
       z.object({ scope: z.string(), targetPick: z.enum(TARGET_PICKS), type: appelACandidaturesTypeSchema }),
     ),

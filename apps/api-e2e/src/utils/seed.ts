@@ -1,9 +1,5 @@
 import { LolfiFonction, LolfiJuridiction } from 'lolfi';
 
-/**
- * @warning this is the test seed data, and should be preferred in tests.
- */
-
 export const fonctions = {
   C: {
     formation: 'SIEGE',

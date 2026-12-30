@@ -42,7 +42,6 @@ export function useFocusOpenButtonOnClose(openedId: string | null) {
 
 export function OpenCandidatureButton(props: {
   appel?: Pick<FoundCandidatureDto['appel'], 'label' | 'publishedOn'>;
-  /** the vivier of a poste lists a magistrat once per appel: the appel tells their rows apart */
   candidatureId: string;
   magistratName: string;
   onClick: () => void;
@@ -74,13 +73,11 @@ export function OpenCandidatureButton(props: {
   );
 }
 
-/** what the magistrat typed on the website of the CSM, as they typed it */
 export function CandidatureSidePanel(props: {
   appelId: string;
   candidatureId: string | null;
   navigation?: { onNext: (() => void) | undefined; onPrevious: (() => void) | undefined };
   onClose: () => void;
-  /** where the candidatures of several appels meet, such as the vivier of a poste */
   withAppel?: boolean;
 }) {
   return (

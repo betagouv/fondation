@@ -7,7 +7,6 @@ export class NewsRead {
 
 export type NewsReaderEvent = NewsRead;
 
-/** a user before the news of its space */
 export class NewsReader {
   readonly #messages: NewsReaderEvent[] = [];
 
@@ -47,7 +46,7 @@ export class NewsReader {
     this.#messages.push(new NewsRead(this.userId, unreadUpTo));
   }
 
-  /** the publication the user would have read up to, null when none came out since its reading */
+  /** null when none came out since the last reading */
   private get unreadUpTo(): Date | null {
     return this.lastPublishedAt && this.lastPublishedAt > this.readUpTo ? this.lastPublishedAt : null;
   }

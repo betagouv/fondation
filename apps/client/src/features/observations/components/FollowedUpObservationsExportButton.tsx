@@ -10,7 +10,6 @@ import {
   useListFollowedUpObservationsAsExcelMutation,
 } from '@queries/observations.queries';
 
-/** exports both formations or one, every observation with a suite or those of the table as it is filtered */
 export function FollowedUpObservationsExportButton(props: { tableState: FollowedUpObservationsTableState }) {
   const [isChoosing, setIsChoosing] = useState(false);
 

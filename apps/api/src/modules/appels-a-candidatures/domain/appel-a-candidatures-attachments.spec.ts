@@ -33,7 +33,6 @@ function filesOf(...ids: string[]) {
 
 const TODAY = new DateOnly(2026, 12, 22);
 
-/** an appel with the dates and the precisions its document prints */
 const READY: DocumentMetadata = {
   deadline: new DateOnly(2027, 1, 15),
   publishedOn: new DateOnly(2026, 12, 7),

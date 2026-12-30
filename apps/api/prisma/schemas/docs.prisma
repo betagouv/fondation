@@ -105,7 +105,7 @@ model OrdreDuJourVersion {
 
   html             String?
   outdated         Boolean @default(false) @map("html_outdated")
-  // computed value from all OrdreDuJourProposition.htmlEdited columns
+  // computed from the htmlEdited of its propositions
   isManuallyEdited Boolean @default(false) @map("is_manually_edited")
   pdfFileId        String? @map("pdf_file_id") @db.Uuid
 
@@ -113,10 +113,9 @@ model OrdreDuJourVersion {
   createdBy       String?   @map("created_by") @db.Uuid
   validatedAt     DateTime? @map("validated_at")
   validatedBy     String?   @map("validated_by") @db.Uuid
-  // written by the gestures a person makes on the draft, never by the application updating it on its own
+  // what a person changes, never what the application updates on its own
   updatedAt       DateTime? @map("updated_at")
   updatedBy       String?   @map("updated_by") @db.Uuid
-  // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
   propositions      OrdreDuJourProposition[]
@@ -146,12 +145,12 @@ model OrdreDuJourProposition {
   targetedGrade String                          @map("targeted_grade")
   issue         PrismaDocsIssuePropositionEnum?
   issueComment  String?                         @map("issue_comment")
-  // `{ id, name }[]`, like the procès-verbal's
+  // `{ id, name }[]`
   rapporteurs   Json                            @db.JsonB
 
   htmlEdited   String?   @map("html_edited")
   htmlOutdated Boolean   @default(false) @map("html_outdated")
-  // when the block was last rewritten by hand, untouched by the upstream data changes
+  // by hand only: the upstream data changes leave it
   htmlEditedAt DateTime? @map("html_edited_at")
   htmlEditedBy String?   @map("html_edited_by") @db.Uuid
 
@@ -232,10 +231,9 @@ model ProcesVerbalVersion {
   createdBy       String?   @map("created_by") @db.Uuid
   validatedAt     DateTime? @map("validated_at")
   validatedBy     String?   @map("validated_by") @db.Uuid
-  // written by the gestures a person makes on the draft, never by the application updating it on its own
+  // what a person changes, never what the application updates on its own
   updatedAt       DateTime? @map("updated_at")
   updatedBy       String?   @map("updated_by") @db.Uuid
-  // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
   membres            ProcesVerbalMembre[]
@@ -291,12 +289,12 @@ model ProcesVerbalProposition {
   targetedGrade String                         @map("targeted_grade")
   issue         PrismaDocsIssuePropositionEnum
   issueComment  String?                        @map("issue_comment")
-  // `{ id, name }[]`, like `membresDeportes`
+  // `{ id, name }[]`
   rapporteurs   Json                           @db.JsonB
 
   htmlEdited          String?   @map("html_edited")
   htmlOutdated        Boolean   @default(false) @map("html_outdated")
-  // when the block was last rewritten by hand, untouched by the upstream data changes
+  // by hand only: the upstream data changes leave it
   htmlEditedAt        DateTime? @map("html_edited_at")
   // the text was written in the ordre du jour and taken as is, so the procès-verbal is not the one to credit
   htmlFromOrdreDuJour Boolean   @default(false) @map("html_from_ordre_du_jour")
@@ -307,7 +305,6 @@ model ProcesVerbalProposition {
   membresDeportes Json                                  @default("[]") @map("membres_deportes") @db.JsonB
   note            String?
   noteStatus      PrismaProcesVerbalNoteStatusEnum      @default(GENERATED) @map("note_status")
-  // what changed since the slot was written or emptied by hand, null when nothing did
   noteOutdatedBy  PrismaProcesVerbalNoteOutdatedByEnum? @map("note_outdated_by")
   noteEditedAt    DateTime?                             @map("note_edited_at")
   noteEditedBy    String?                               @map("note_edited_by") @db.Uuid
@@ -367,7 +364,7 @@ model NoticeDeRestitution {
 
   createdAt     DateTime  @default(now()) @map("created_at")
   createdBy     String?   @map("created_by") @db.Uuid
-  // written by the gestures a person makes, never by the html and pdf the application caches on its own
+  // what a person changes, never the html and pdf the application caches on its own
   updatedAt     DateTime? @map("updated_at")
   updatedBy     String?   @map("updated_by") @db.Uuid
   // null on the notices restituées before the application kept that trace
@@ -491,7 +488,6 @@ model NoticeDeRestitutionMembre {
 
 // #endregion NoticeDeRestitution
 
-/// each reason the application changed an ordre du jour draft on its own, with the last time it did
 model OrdreDuJourVersionSystemUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum
@@ -504,7 +500,6 @@ model OrdreDuJourVersionSystemUpdate {
   @@schema("docs")
 }
 
-/// each reason the application changed a procès-verbal draft on its own, with the last time it did
 model ProcesVerbalVersionSystemUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum

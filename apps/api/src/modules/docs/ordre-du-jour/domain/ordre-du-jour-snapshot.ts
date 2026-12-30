@@ -85,8 +85,8 @@ export class OrdreDuJourSnapshot {
   }
 
   /**
-   * the row id only names a block inside one version, since opening a draft copies every row under
-   * fresh ids. The proposition it stands for is what survives, so every write is addressed by it.
+   * the row id names a block inside one version only: a draft copies every row under a fresh id. The proposition
+   * survives, so every write is addressed by it
    */
   propositionIdOf(ordreDuJourPropositionId: bigint): string | null {
     for (const proposition of this.propositions.values()) {
@@ -112,7 +112,6 @@ export class OrdreDuJourSnapshot {
     return { added, hasAny, procesVerbalInvalidations, removed };
   }
 
-  /** the propositions whose rapporteurs bear another name today */
   diffNames(names: CurrentNames): OrdreDuJourPropositionsRapporteursDiff {
     return this.diffRapporteurs({
       propositions: [...this.propositions].map(([id, { rapporteurs }]) => ({
@@ -122,7 +121,7 @@ export class OrdreDuJourSnapshot {
     });
   }
 
-  /** the propositions whose rapporteurs changed, telling a membre who joined or left apart from one only named anew */
+  /** tells a membre who joined or left from one only renamed */
   diffRapporteurs(next: {
     propositions: readonly { id: string; rapporteurs: readonly NamedMembre[] }[];
   }): OrdreDuJourPropositionsRapporteursDiff {
@@ -167,7 +166,6 @@ export type OrdreDuJourPropositionsRapporteursDiff =
         isManuallyEdited: boolean;
         propositionId: string;
         rapporteurs: readonly NamedMembre[];
-        /** a membre joined or left the proposition's rapporteurs, rather than only being named anew */
         whoChanged: boolean;
       }[];
     };

@@ -72,7 +72,6 @@ function vivierOf(candidatureCount: number): VivierItem[] {
     appel: APPELS[index % 2]!,
     id: `candidature-${index}`,
     magistrat: {
-      // now and then a magistrat whose grade and fonction LOLFI does not give
       currentPoste:
         Math.floor(index / 2) % 4 === 3
           ? null
@@ -97,7 +96,6 @@ type StoryArgs = {
   poste: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
 };
 
-/** what the API answers for vivierOf: the fourth of each seven unverified */
 const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['candidatureCount'], number>;
 
 function VivierPageStory(props: StoryArgs) {

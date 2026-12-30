@@ -12,22 +12,18 @@ import {
   courDeCassationChamberOf,
 } from './cour-de-cassation-chamber';
 
-/** a poste of the Cour de cassation an appel targets (one line of its form): the candidatures name it by its id */
 export type TargetPoste = {
   /** the appel may waive for it the time on the current poste the management guidelines ask */
   adaptsGuidelines: boolean;
-  /** the chamber a chamber president heads (null for another fonction) */
   chamber: CourDeCassationChamber | null;
   fonction: CourDeCassationFonction;
   id: string;
-  /** the profiled poste the line names from one appel to the next: null for a line not profiled or without precision yet */
+  /** null for a line not profiled or without precision yet */
   posteProfileId: string | null;
-  /** the duties of a profiled poste: its document requires them */
   precision: string | null;
   profiled: boolean;
 };
 
-/** neither the case nor the spaces tell apart two profiled postes of a fonction */
 export function precisionKeyOf(precision: string): string {
   return precision.replace(/\s+/g, ' ').trim().toLocaleLowerCase('fr');
 }
@@ -56,13 +52,12 @@ export function suggestionOrderOf<T extends { lastAppelPublishedOn: DateOnly | n
   });
 }
 
-/** the profiled postes a line may name again from the oldest: an appel or a candidature still names them */
 export type KnownPosteProfile = { fonction: CourDeCassationFonction; id: string; precision: string };
 export type KnownPostesProfiles = { knownPostesProfiles: readonly KnownPosteProfile[] };
 
 /**
- * a profiled line without poste names the known poste of its fonction its precision names whatever its case: the oldest
- * of two and never one another line of the appel names since an appel names a profiled poste once
+ * a precision names a known poste of its fonction whatever its case: the oldest of two and never one another line of
+ * the appel names
  */
 export function withKnownPostesProfiles<Line extends TargetPoste>(
   lines: readonly Line[],
@@ -82,7 +77,6 @@ export function withKnownPostesProfiles<Line extends TargetPoste>(
   });
 }
 
-/** a line as the form sends it: a new one has no id yet */
 export type RequestedTargetPoste = Omit<TargetPoste, 'id' | 'posteProfileId'> & {
   id: string | null;
   /** absent keeps the poste of the line: a page loaded before the list of the profiled postes does not send it */
@@ -98,17 +92,14 @@ const PROFILABLE_FONCTIONS: readonly CourDeCassationFonction[] = [
   'REFERENDARY_COUNSELLOR',
 ];
 
-/** a profiled poste details the duties it covers */
 export function isProfilable(fonction: CourDeCassationFonction): boolean {
   return PROFILABLE_FONCTIONS.includes(fonction);
 }
 
-/** a chamber president heads one chamber */
 export function headsChamber(fonction: CourDeCassationFonction): boolean {
   return fonction === 'CHAMBER_PRESIDENT';
 }
 
-/** the hierarchy then the order of the chambers with a poste not profiled before the profiled ones of its fonction */
 export function sortedTargetPostes<T extends Poste>(lines: readonly T[]): T[] {
   const chamberRank = (line: T) => (line.chamber ? COUR_DE_CASSATION_CHAMBERS.indexOf(line.chamber) : -1);
   return lines.toSorted(
@@ -119,28 +110,23 @@ export function sortedTargetPostes<T extends Poste>(lines: readonly T[]): T[] {
   );
 }
 
-/** "Président de la chambre sociale", "Conseiller" */
 export function posteTitleOf(line: Pick<TargetPoste, 'chamber' | 'fonction'>): string {
   return line.chamber
     ? `Président de la ${lowerFirst(courDeCassationChamberOf(line.chamber).label)}`
     : COUR_DE_CASSATION_FONCTION_TITLES[line.fonction].man;
 }
 
-/** "Président de la chambre sociale", "Conseiller (profilé)" */
 export function targetPosteLabelOf(line: Poste): string {
   return line.profiled ? `${posteTitleOf(line)} (profilé)` : posteTitleOf(line);
 }
 
-/** "Conseiller (profilé) - chargé de mission": two profiled postes of a fonction differ only by their precision */
+/** two profiled postes of a fonction differ only by their precision */
 export function preciseTargetPosteLabelOf(line: Poste & Pick<TargetPoste, 'precision'>): string {
   const label = targetPosteLabelOf(line);
   return line.precision ? `${label} - ${line.precision}` : label;
 }
 
-/**
- * the postes the form offers to add in the order of the hierarchy: one per chamber for a chamber president and a profiled
- * poste after the one not profiled of a fonction. Only a profiled poste repeats since the others differ by their chamber
- */
+/** only a profiled poste repeats: the others differ by their chamber */
 export function targetPosteOptions() {
   return COUR_DE_CASSATION_FONCTIONS.flatMap((fonction): Poste[] => {
     if (headsChamber(fonction))

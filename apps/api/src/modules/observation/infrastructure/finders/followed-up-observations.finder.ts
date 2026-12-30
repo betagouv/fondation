@@ -23,7 +23,7 @@ import type { ObservationFollowUpEnum } from '../../domain/observation-follow-up
 
 export type FollowedUpObservationsFilters = {
   followUps: readonly (ObservationFollowUpEnum | null)[];
-  // the formation of the session; null keeps both
+  // of the session: null keeps both
   formation: FormationEnum | null;
   search: string | null;
   sessionStatuses: readonly SessionStatus[];
@@ -41,15 +41,13 @@ export type FollowedUpObservation = {
   propositionId: string;
   session: FoundSession & { status: SessionStatus };
   sessionId: string;
-  // shared by every observation of the bloc d'observations
   tracking: { comment: string | null; status: ObservationBlockTrackingStatus };
 };
 
 const blockKey = ({ magistratId, sessionId }: { magistratId: string; sessionId: string }) =>
   `${sessionId}:${magistratId}`;
 
-// the observations with a suite, in the order of the tracking table: the table pages them, the export writes
-// them all
+// in the order of the tracking table: the table pages them, the export writes them all
 @Injectable()
 export class FollowedUpObservationsFinder {
   constructor(
@@ -143,7 +141,7 @@ export class FollowedUpObservationsFinder {
     );
   }
 
-  // the propositions where each observant is proposed in a session published after their bloc, by observation id
+  // by observation id
   async findLaterPropositions(query: {
     observationIds: readonly string[];
   }): Promise<Map<string, MagistratProposition[]>> {

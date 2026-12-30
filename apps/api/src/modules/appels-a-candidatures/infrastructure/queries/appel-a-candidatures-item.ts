@@ -140,7 +140,6 @@ function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems 
   return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
 }
 
-/** the juridictions or the fonctions a change journaled for the field (none for another field) */
 function changedItemsOf(
   field: AppelACandidaturesField,
   change: {
@@ -175,7 +174,6 @@ function changedItemsOf(
   ]);
 }
 
-/** the dates and the targets in the order the domain sorts and filters them */
 export function appelOf({ _count, attachments, ...row }: AppelRow) {
   const documentStatus = documentStatusOf(row, row.document, attachments);
   const juridictions = sortedJuridictions(
@@ -193,7 +191,6 @@ export function appelOf({ _count, attachments, ...row }: AppelRow) {
     guidelinesAdaptations: juridictions
       .filter(({ adaptsGuidelines }) => adaptsGuidelines)
       .map(targetJuridictionOf),
-    // a withdrawn one included
     hasCandidatures: _count.candidatures > 0,
     /** with their LOLFI type for the postes they head: never served as is */
     juridictions,
@@ -214,7 +211,6 @@ export function appelDtoOf(command: {
   activeCandidatureCount: number;
   actor: { isAdmin: boolean };
   appel: ReturnType<typeof appelOf>;
-  /** its changes the latest first */
   changes: readonly ChangeRow[];
   isDocumentEdited: boolean;
   today: DateOnly;

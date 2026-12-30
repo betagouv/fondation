@@ -11,8 +11,8 @@ type ChamberCount = {
 };
 
 /**
- * counts the candidatures in progress for the fonction of the current tab whatever their appel. The chamber presidents have
- * one vivier per chamber and each profiled poste keeps its own apart from the vivier of the fonction
+ * whatever their appel. The chamber presidents have one vivier per chamber, and each profiled poste keeps its own
+ * apart from the vivier of the fonction
  */
 export function CourDeCassationViviersBanner(props: {
   posteProfileVivierPathOf: (posteProfileId: string) => string;

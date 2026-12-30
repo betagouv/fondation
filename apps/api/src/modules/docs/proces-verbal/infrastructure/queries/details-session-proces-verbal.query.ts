@@ -24,7 +24,6 @@ export class DetailsSessionProcesVerbalQuery {
 
     const version = await this.db.withTransaction(() =>
       this.db.tx.procesVerbalVersion.findUnique({
-        // a procès-verbal belongs to the session of its ordre du jour
         where: { id: publishedVersionId, procesVerbal: { ordreDuJour: { sessionId: query.sessionId } } },
         select: {
           pdf: { select: { id: true } },

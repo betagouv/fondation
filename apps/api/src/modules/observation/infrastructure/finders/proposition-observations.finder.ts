@@ -13,7 +13,6 @@ export type PropositionObservation = {
   dateReception: Date;
   description: string;
   followUp: ObservationFollowUpEnum | null;
-  /** whether the membre asking wrote a comment on it */
   hasUserComment: boolean;
   id: string;
   magistrat: Observant;
@@ -89,7 +88,6 @@ export class PropositionObservationsFinder {
     return byPropositionId;
   }
 
-  /** The name of the magistrat who sent each observation found */
   async observantNames(query: { observationIds: readonly string[] }): Promise<Map<string, string>> {
     assertPgParams(query.observationIds);
 

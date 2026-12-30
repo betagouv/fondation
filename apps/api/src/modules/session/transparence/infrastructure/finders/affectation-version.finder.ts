@@ -100,7 +100,6 @@ export class AffectationVersionFinder {
     });
   }
 
-  /** the rapporteurs of each proposition in the last published version of its session */
   @Transactional()
   async findPublishedRapporteurs(query: {
     propositionIds: readonly string[];
@@ -140,7 +139,6 @@ export class AffectationVersionFinder {
     return byPropositionId;
   }
 
-  /** the rapporteurs of each proposition in the last published version and in the latest version of its session */
   @Transactional()
   async findPublishedAndLatestRapporteurs(query: {
     propositionIds: readonly string[];

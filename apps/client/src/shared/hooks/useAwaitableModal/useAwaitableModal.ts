@@ -6,8 +6,8 @@ export type AwaitableModalState<TQuestion, TAnswer> =
   | { status: 'idle' };
 
 /**
- * Turns a modal into an awaitable question: `ask` resolves once the caller answers.
- * `unanswered` settles a question that a new one supersedes, so nobody awaits forever.
+ * `ask` resolves once the caller answers. `unanswered` settles a question that a new one supersedes, so nobody awaits
+ * forever
  */
 export function useAwaitableModal<TQuestion, TAnswer>(unanswered: TAnswer) {
   const [state, setState] = useState<AwaitableModalState<TQuestion, TAnswer>>({ status: 'idle' });
@@ -43,8 +43,8 @@ export function useAwaitableModal<TQuestion, TAnswer>(unanswered: TAnswer) {
   );
 
   /**
-   * The modal finished fading out: nothing is left to render. A question asked while it was
-   * still fading survives, its `ask` having landed before React ran the fade timer's cleanup.
+   * the modal finished fading out. A question asked during the fade survives: its `ask` landed before React ran the
+   * cleanup of the fade timer
    */
   const forget = useCallback(
     () => setState((current) => (current.status === 'answered' ? { status: 'idle' } : current)),

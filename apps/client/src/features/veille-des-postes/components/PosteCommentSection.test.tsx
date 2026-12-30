@@ -16,7 +16,6 @@ import { PosteCommentSection } from './PosteCommentSection';
 
 const ME = { firstName: 'Anne', id: 'me', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
 
-/** what the client of the API answers as the component reads it */
 function found(comment: string | null): never {
   const lastChange =
     comment === null ? null : { at: new Date().toISOString(), by: { id: ME.id, name: 'Anne ROY' } };

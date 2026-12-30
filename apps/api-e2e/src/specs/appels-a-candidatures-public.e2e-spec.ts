@@ -12,7 +12,6 @@ const publicTest = test
       () =>
         callsForApplications.listPublishedCallsForApplications({ client: site.http, throwOnError: true }),
   )
-  /** follows the url the list gives, as the site does */
   .extend(
     'download',
     ({ baseUrl, site }) =>
@@ -282,7 +281,6 @@ publicTest.describe('public appels à candidatures routes', () => {
       const appel = before.items.find((item) => item.id === id);
       const [, replaced] = appel?.documents ?? [];
 
-      // a replacement is a removal, then an addition
       await admin.appelsACandidatures.removeAppelACandidaturesAttachment({
         path: { appelId: id, fileId: replaced?.id ?? '' },
         throwOnError: true,

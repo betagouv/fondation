@@ -109,20 +109,16 @@ export class ListedAppelACandidaturesPostesDto extends createZodDto(
       .array(
         z.object({
           id: z.enum(APPEL_POSTE_GROUPS),
-          /** "Premier président de cour d'appel" for the heads of juridictions or "Poste" for the Cour de cassation */
           label: z.string(),
           postes: z
             .array(
               z.object({
-                /** without the withdrawn and closed candidatures */
                 activeCandidatureCount: z.number().int(),
                 /** withdrawn and closed candidatures included */
                 hasCandidatures: z.boolean(),
                 /** the code of a juridiction or the id of a poste of the Cour de cassation */
                 id: z.string(),
-                /** "Président - Tribunal judiciaire de Grasse" or "Conseiller (profilé)" */
                 label: z.string(),
-                /** under the label of its group: "Tribunal judiciaire de Grasse" */
                 shortLabel: z.string(),
               }),
             )

@@ -9,7 +9,6 @@ import {
   useUpdateObservationMutation,
 } from '@queries/observations.queries';
 
-/** adds, detaches and renames the attachments of an observation, from its page as from the side panel */
 export function useObservationAttachmentActions(observation: {
   description: string | null;
   id: string;

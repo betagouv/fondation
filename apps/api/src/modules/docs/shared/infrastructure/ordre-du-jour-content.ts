@@ -1,7 +1,6 @@
 /**
- * the ordre du jour content the other documents speak of: its validated version, or its draft while the
- * ordre du jour has never been validated, which is the one case where nothing else exists to speak of.
- * Reading only the validated one would hide every ordre du jour awaiting its first validation.
+ * the other documents speak of the validated version, or of the draft while the ordre du jour has never been
+ * validated: reading only the validated one would hide every ordre du jour awaiting its first validation
  */
 export const ORDRE_DU_JOUR_CONTENT_VERSIONS = { orderBy: { version: 'desc' }, take: 2 } as const;
 

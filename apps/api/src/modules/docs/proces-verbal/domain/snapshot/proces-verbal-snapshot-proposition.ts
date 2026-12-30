@@ -65,7 +65,6 @@ export class ProcesVerbalSnapshotProposition {
     return [this.blockDiff(next), this.deportDiff(next)].filter(({ action }) => action !== 'noop');
   }
 
-  /** the same membres under the names they bear today */
   diffNames(propositionId: string, names: CurrentNames): ProcesVerbalSnapshotDiff['propositions'] {
     return this.diff({
       membresDeportes: namedToday(this.membresDeportes, names.membresDeportes),
@@ -74,7 +73,6 @@ export class ProcesVerbalSnapshotProposition {
     });
   }
 
-  /** the slot already reads this text, so writing it again changes nothing */
   readsNote(html: string): boolean {
     return this.note.status === 'EDITED' && this.note.html === html && this.note.outdatedBy === null;
   }

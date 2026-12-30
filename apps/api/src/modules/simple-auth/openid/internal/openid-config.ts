@@ -100,7 +100,6 @@ export class UnsupportedOpenIdCodeChallenge extends Error {}
 
 /** @internal user provided options for each provider */
 const InternalOpenIdProviderOptionsSchema = z.object({
-  /** the unique id of the provider */
   id: z.string().trim().nonempty(),
   /** usually in the form <base_url>/.well-known/openid-configuration */
   wellKnown: z.url(),

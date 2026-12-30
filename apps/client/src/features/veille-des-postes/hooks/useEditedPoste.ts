@@ -7,10 +7,10 @@ import { usePrefetchedPostePanels } from '@queries/veille-des-postes.queries';
 import { useVeilleDesPostesSpace } from './useVeilleDesPostesSpace';
 
 /**
- * the poste whose status or comment the side panel edits among the rows loaded: read again from them
- * once a change refreshed them or kept as it was once a filter left it out. toEdited must keep its identity:
- * the columns are built with open. While the form tells what it lacks to be saved the panel stays on its
- * poste
+ * read again from the rows loaded once a change refreshed them, or kept as it was once a filter left it out. While
+ * the form tells what it lacks to be saved, the panel stays on its poste
+ *
+ * @warning toEdited must keep its identity: the columns are built with open
  */
 export function useEditedPoste<Row>(
   rows: readonly Row[],

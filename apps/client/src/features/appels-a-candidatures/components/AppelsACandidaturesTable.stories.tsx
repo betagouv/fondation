@@ -91,7 +91,6 @@ const GENERAL = { id: 'GENERAL', label: 'Général' } as const;
 const PUBLISHED = { id: 'PUBLISHED', label: 'Publié' } as const;
 const UNPUBLISHED = { id: 'UNPUBLISHED', label: 'Non publié' } as const;
 
-/** an appel as the API lists it: general and without a target by default */
 function appel(
   listed: Omit<
     ListedAppel,
@@ -146,10 +145,8 @@ function appel(
   };
 }
 
-/** the profiled poste the form offers again and that an appel of the table already names */
 const SRI_POSTE_PROFILE_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
-/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
@@ -706,7 +703,6 @@ function AppelsACandidaturesTableStory(props: {
   );
 }
 
-/** the answer of a failed creation or update (none when it succeeds) */
 function saveFailure(args: { deadlineRefused: boolean; saveFails: boolean }) {
   if (args.deadlineRefused)
     return HttpResponse.json(

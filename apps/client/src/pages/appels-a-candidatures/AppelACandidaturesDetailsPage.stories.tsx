@@ -313,10 +313,8 @@ const MANY_JURIDICTIONS = [
   },
 ] as const;
 
-/** the profiled poste the form offers again and that the appel already names */
 const SRI_POSTE_PROFILE_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
-/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
 function poste(
   target: Pick<Appel['targetPostes'][number], 'fonction' | 'id'> & Partial<Appel['targetPostes'][number]>,
 ): Appel['targetPostes'][number] {
@@ -961,7 +959,6 @@ const meta = {
   beforeEach: ({ args, msw }) => {
     const appelGroups =
       POSTE_GROUPS[args.singlePoste ? 'SINGLE_POSTE' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
-    // every poste that received candidatures lists the same ones
     const candidatures = CANDIDATURES[args.candidatures];
     const groups = appelGroups.map((group) => ({
       ...group,

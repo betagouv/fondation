@@ -13,9 +13,8 @@ import {
 
 const FIRST_OF_JUNE = { day: 1, month: 6, year: 2026 };
 
-// Where our users sit. The footprint spans UTC-10 to UTC+12: the four negative ones read the
-// day before on anything anchored to UTC midnight. Marquesas lands on a half hour and Miquelon
-// is the only overseas territory observing DST
+// Where our users sit, from UTC-10 to UTC+12: the four negative zones read the day before on anything anchored to UTC
+// midnight. Marquesas lands on a half hour and Miquelon is the only overseas territory observing DST
 const FRENCH_TIME_ZONES = [
   'Pacific/Tahiti',
   'Pacific/Marquesas',

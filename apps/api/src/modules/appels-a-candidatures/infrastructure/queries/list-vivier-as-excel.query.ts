@@ -123,7 +123,6 @@ function appliedFilters(query: VivierQuery): { label: string; value: string }[] 
   ];
 }
 
-/** the appel and its dates as the table writes them */
 function appelLinesOf(appel: {
   deadline: Date | null;
   publishedOn: Date | null;

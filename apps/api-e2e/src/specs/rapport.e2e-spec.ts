@@ -259,7 +259,6 @@ test.describe('Rapport E2E', () => {
     expect(data.screenshots.map(({ id }) => id)).toEqual([screenshot!.id]);
   });
 
-  // an id that is not a uuid used to reach the database, which failed with a 500
   test('should refuse a rapport id that is not a uuid', async ({ membre, expect }) => {
     const { response } = await membre.rapports.updateRapport({
       body: { comment: '<p>Avis</p>' },

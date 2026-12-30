@@ -239,10 +239,7 @@ const EMPTY_PLACEHOLDERS = {
   rapporteurs: 'SANS AFFECTATION',
 } as const;
 
-/**
- * this method tries to decrease the pressure on the event loop while parsing a large number
- * of data by chunking said data, and waiting for some time between yields.
- */
+/** spares the event loop on a large file: the data comes in chunks, with a pause between them */
 async function* toAsyncChunkedData<T>(options: {
   input: readonly T[];
   timeout?: number;

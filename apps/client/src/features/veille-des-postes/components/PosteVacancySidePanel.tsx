@@ -30,7 +30,6 @@ export const POSTE_VACANCY_SIDE_PANEL_ID = 'poste-vacancy-side-panel';
 export type EditedPoste = {
   alerts: HolderAlert[];
   commented: CommentedPoste;
-  /** the id of its row in the table */
   id: string;
   installationDate: PlainDateOnly | null;
   status: HolderStatus;

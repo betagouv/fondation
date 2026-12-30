@@ -15,7 +15,6 @@ import {
   observantSearchSchema,
 } from './session-observation.dto';
 
-// the filters and the sort of the tracking table, shared by its list and its export
 const followedUpObservationsQuerySchema = z.object({
   followUps: followUpsFilterSchema,
   search: observantSearchSchema,
@@ -92,7 +91,7 @@ export class ListedFollowedUpObservationsDto extends createPaginatedZodDto(
     }),
     // shared by every observation of the bloc d'observations
     tracking: ObservationBlockTrackingSchema,
-    // the propositions where the observant is proposed in a session published after the bloc
+    // in a session published after the bloc
     laterPropositions: z.array(
       z.object({
         id: z.string(),

@@ -54,7 +54,6 @@ test.describe('api clients', () => {
       expect,
       teamMember,
     }) => {
-      // the token was issued from an allowed IP, which is then replaced by another one
       const moved = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
       await teamMember.apiClients.updateApiClient({
         body: {
@@ -246,7 +245,6 @@ test.describe('api clients', () => {
   });
 });
 
-/** @returns the new secret, shown once in the response */
 async function rotateSecret(teamMember: TestStepsAdmin, clientId: string): Promise<string> {
   const { data } = await teamMember.apiClients.rotateApiClientSecret({
     body: {},

@@ -122,7 +122,6 @@ export function ComboboxItem({ className, ...props }: ComboboxItemProps) {
       {...props}
       className={clsx(
         `fr-p-3v text-base leading-4 outline-hidden`,
-        // `grid cursor-default select-none grid-cols-[0.75rem_1fr] items-center gap-2 fr-py-2v fr-pl-4v fr-pr-8v`,
         `data-highlighted:relative data-highlighted:z-0`,
         `data-highlighted:before:absolute data-highlighted:before:inset-0`,
         `cursor-pointer data-highlighted:before:content-[""]`,

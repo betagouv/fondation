@@ -44,7 +44,6 @@ async function exportOf(surveys: MembreSurvey[]) {
 
   return {
     disposition: file.getHeaders().disposition,
-    // under the title and the subtitle, cells as displayed
     sheets: parse<string[]>(workbook, { range: 2, raw: false }),
     titles: parse<string[]>(workbook, { raw: false }).map(({ data }) => data[0]?.[0]),
   };

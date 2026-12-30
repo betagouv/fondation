@@ -10,7 +10,7 @@ export const CANDIDATURE_TARGET_POSTE_SELECT = {
   posteProfiled: true,
 } satisfies Prisma.CandidatureSelect;
 
-/** the poste of the Cour de cassation the candidature targets, null for the head of a juridiction */
+/** null for the head of a juridiction */
 export const candidatureTargetPosteSchema = z.object({ label: z.string() }).nullable();
 
 export function candidatureTargetPosteOf(

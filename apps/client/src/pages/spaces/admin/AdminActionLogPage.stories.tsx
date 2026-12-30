@@ -73,7 +73,6 @@ const LINES: ListedActionLog[] = [
 ];
 
 const FILTERS: ListedActionLogFiltersDto = {
-  // in the order of their label, as the API sends them
   actions: [
     { id: 'RAPPORTEURS_AUTO_AFFECTED', label: 'Affectation automatique des rapporteurs' },
     { id: 'RAPPORTEURS_AFFECTED', label: "Affectation ou changement d'affectation d'un rapporteur" },

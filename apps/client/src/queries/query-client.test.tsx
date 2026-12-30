@@ -31,7 +31,6 @@ function introspectionOf(userId: string) {
   } as never;
 }
 
-/** a synthèse written by `userId`, with the means to log out and to log in again by password */
 async function renderSyntheseWrittenBy(userId: string) {
   vi.spyOn($api.auth, 'introspectSession').mockResolvedValue(introspectionOf(userId));
   vi.spyOn($api.auth, 'login').mockResolvedValue({} as never);
@@ -158,7 +157,6 @@ describe('queryClient', () => {
       act(() => result.current.synthese.retry?.());
 
       await waitFor(() => expect(result.current.synthese.status).toBe('saved'));
-      // the save that met the expired session, then the one sent again
       expect(writeSynthese).toHaveBeenCalledTimes(2);
     });
 

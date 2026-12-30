@@ -46,7 +46,6 @@ const DRAFT: FoundAppelACandidaturesDocumentDto = {
   trace: { generated: null, updated: null, validated: null },
 };
 
-/** what the client of the API throws on a 404 */
 function notFound(): unknown {
   try {
     httpAssert(new Response(null, { status: 404 }));
@@ -55,7 +54,6 @@ function notFound(): unknown {
   }
 }
 
-/** what the error page of the router shows */
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 

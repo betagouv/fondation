@@ -192,7 +192,6 @@ test.describe('Candidatures E2E', () => {
       candidatureId: accented,
       magistrat: { id: zola.id },
     });
-    // the same file, cited by another candidature under another name
     await sendCandidature({
       ...grasse,
       attachment: { id: attachmentId, name: 'CV' },

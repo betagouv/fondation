@@ -38,11 +38,6 @@ function headOf(juridiction: LolfiJuridiction) {
   };
 }
 
-/**
- * the postes a candidate may apply to: the head of each juridiction still open of the types a general appel picks, of each
- * juridiction picked for a specific appel, or a poste of the Cour de cassation picked for an appel of the Cour de cassation:
- * several postes of a fonction are told apart by their chamber or their precision
- */
 export function targetedPostesOf(appel: TargetingAppel, openJuridictions: readonly LolfiJuridiction[]) {
   const pick = targetPickOf(appel.type);
   const juridictions: readonly TargetedJuridiction[] =
@@ -75,10 +70,7 @@ export function targetedPostesOf(appel: TargetingAppel, openJuridictions: readon
   };
 }
 
-/**
- * each poste an appel received candidatures for, whether it still targets it or not, with its active candidatures: none
- * when all were withdrawn
- */
+/** whether the appel still targets them or not, and even once all their candidatures were withdrawn */
 export type AppliedPostes = {
   juridictions: readonly (LolfiJuridiction & { activeCandidatureCount: number })[];
   /** a poste removed from the appel keeps what the candidature recorded of it */
@@ -87,7 +79,6 @@ export type AppliedPostes = {
   })[];
 };
 
-/** a candidature with what it recorded of its poste */
 type PosteCandidature = {
   fonction: TargetPoste['fonction'] | null;
   juridictionId: null | string;
@@ -173,7 +164,6 @@ const APPEL_POSTE_GROUP_LABELS = {
 
 type AppelPoste = Poste & { activeCandidatureCount: number; hasCandidatures: boolean };
 
-/** the postes with an active candidature first, each part in its own order */
 function appliedFirst(postes: readonly AppelPoste[]): AppelPoste[] {
   return [
     ...postes.filter(({ activeCandidatureCount }) => activeCandidatureCount > 0),

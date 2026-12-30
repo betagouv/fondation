@@ -88,8 +88,8 @@ export class PropositionsLinkedDocsFinder {
 }
 
 /**
- * a document holding a draft on top of its validated version carries the proposition twice, once per
- * version. Only one of them speaks for the document, and it is the validated one.
+ * a document with a draft on top of its validated version carries the proposition twice: the validated version speaks
+ * for it
  */
 function speakingVersions<T extends { version: { status: 'DRAFT' | 'VALIDATED' } }>(
   inclusions: readonly T[],

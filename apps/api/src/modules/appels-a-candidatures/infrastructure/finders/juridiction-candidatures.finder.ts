@@ -21,7 +21,7 @@ export class JuridictionCandidaturesFinder {
   ) {}
 
   /**
-   * the candidatures of the vivier of each juridiction asked, by its code: a juridiction without any is left out
+   * a juridiction without any is left out
    *
    * @param query.on the day the caller reads, so that one response does not mix two days around midnight
    */

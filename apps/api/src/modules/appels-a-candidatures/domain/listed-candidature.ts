@@ -2,10 +2,6 @@ import { DateOnly } from '../../../utils/date-only';
 
 import { type CandidatureMagistratStatus, type CandidatureStatus, closedOn } from './candidature';
 
-/**
- * what the agents read of the status of a candidature: a withdrawn one stays listed, inactive, and one the nomination
- * of its magistrat closed, closed
- */
 export const CANDIDATURE_STATES = ['ACTIVE', 'INACTIVE', 'CLOSED'] as const;
 export type CandidatureState = (typeof CANDIDATURE_STATES)[number];
 
@@ -69,7 +65,7 @@ export function candidatureStateOf(
   on: DateOnly,
 ): {
   closedOn: DateOnly | null;
-  /** the day of the last change of a deposited candidature, none while it is as Fondation first received it */
+  /** null while the candidature is as Fondation first received it */
   modifiedOn: DateOnly | null;
   status: { id: CandidatureState; label: string };
   withdrawnOn: DateOnly | null;
@@ -111,8 +107,8 @@ export type CandidatureSorting = {
 };
 
 /**
- * the order of the SFD by default: the latest day of deposit in Paris first, then by last name and first name. The
- * other key breaks the ties of the one asked, then the id keeps the order the same from one page to the next
+ * by default the order of the SFD: the latest day of deposit in Paris, then the last name and the first name. The id
+ * keeps the order the same from one page to the next
  */
 export function sortedCandidatures<Candidature extends SortedCandidature>(
   candidatures: readonly Candidature[],

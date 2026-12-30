@@ -23,7 +23,6 @@ export class ListFollowedUpObservationsQuery {
   ) {}
 
   async handle(query: {
-    // each tab of the tracking lists one formation
     filters: FollowedUpObservationsFilters & { formation: FormationEnum };
     pagination: Pagination;
     sortBy: 'dateReception' | null;

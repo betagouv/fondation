@@ -15,7 +15,6 @@ import { changedWordsOf } from './changed-words';
 
 const PROPOSED = 'Mme GAMBIN Audrey au poste de substitute';
 
-/** an introduction as the procès-verbal writes it: paragraphs, lists, and whitespace between the two */
 const INTRO =
   "<p>Sous la présidence de Paul PARQUET, en présence des membres du Conseil supérieur de la magistrature suivants&nbsp;:</p><ul> <li>Mme Camille COMMUN</li> </ul><p><strong>En présence de&nbsp;:</strong></p><ul> <li>M.&nbsp;Serge GÉNÉRAL, secrétaire général adjoint</li> <li>Marie Dupont</li> </ul><p> Marie Dupont, indique renoncer au délai de convocation de huit jours prévus par l'article 35 du décret n°94-199 du 9&nbsp;mars&nbsp;1994 relatif au Conseil supérieur de la magistrature. </p><p> À 09:39, Paul PARQUET, déclare la séance ouverte. </p> ";
 

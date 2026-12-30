@@ -80,7 +80,6 @@ export function useAppelsACandidaturesCountQuery(period: AppelsACandidaturesPeri
 // the postes and their candidatures sit under the details of their appel: a change of its targets changes its postes
 const appelsACandidaturesKeys = {
   attachmentsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId, 'attachments'] as const,
-  /** a prefix: the status listed completes it */
   candidatureOf: (appelId: string, candidatureId: string) =>
     ['appelsACandidatures', 'details', appelId, 'candidature', candidatureId] as const,
   candidaturesOf: (appelId: string, posteId: string) =>
@@ -110,7 +109,6 @@ function selectAppelsACandidatures(data: InfiniteData<ListedAppelsACandidaturesD
 export function useAppelsACandidaturesQuery(props: AppelsACandidaturesList) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    // the rows stay while a filter changes rather than giving way to the loader
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
       const { data } = await $api.appelsACandidatures.listAppelsACandidatures({
@@ -283,7 +281,6 @@ export function useDownloadCandidatureAttachmentMutation() {
       // the name of the file sent, which a newer version of the candidature may have replaced since the panel opened
       saveBlob(data as Blob, fileNameFromResponse(response, options.name));
     },
-    // a new version of the candidature may have replaced or removed the attachment meanwhile
     onSettled: (_data, _error, options) =>
       queryClient.invalidateQueries({
         queryKey: appelsACandidaturesKeys.candidatureOf(options.appelId, options.candidatureId),
@@ -438,7 +435,6 @@ export function useChangeAppelACandidaturesDocumentRecipientsMutation(appelId: s
   });
 }
 
-/** null follows the appel again */
 export function useUpdateAppelACandidaturesDocumentTextMutation(appelId: string) {
   return useMutation({
     mutationFn: (html: string | null) =>

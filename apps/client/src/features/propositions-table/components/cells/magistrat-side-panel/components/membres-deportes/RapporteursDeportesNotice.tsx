@@ -3,7 +3,6 @@ import { FormattedMessage } from 'react-intl';
 import { MembrePropositionsList } from './MembrePropositionsList';
 import type { MembrePropositions } from './rapporteurs-deportes';
 
-/** the membres who report selected propositions, on which they cannot take a déport */
 export function RapporteursDeportesNotice(props: { rapporteurs: readonly MembrePropositions[] }) {
   const count = props.rapporteurs.length;
 

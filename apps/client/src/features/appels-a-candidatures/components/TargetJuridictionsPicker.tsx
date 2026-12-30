@@ -11,12 +11,10 @@ import type { FoundAppelACandidaturesFormDto } from '@api/types';
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
 import { TargetTags } from './TargetTags';
 
-/** the juridictions of one type that a specific appel targets: a search narrows a list of more than a hundred */
 export function TargetJuridictionsPicker(props: {
   guidelinesAdaptations: readonly string[];
   checked: readonly string[];
   juridictionGroup: FoundAppelACandidaturesFormDto['targetJuridictionTypes'][number];
-  /** the type is checked without any juridiction: the form stays incomplete */
   isEmpty: boolean;
   onGuidelinesAdaptationsChange: (guidelinesAdaptations: string[]) => void;
   onChange: (checked: string[]) => void;
@@ -97,7 +95,6 @@ export function TargetJuridictionsPicker(props: {
                   >
                     <Tag
                       nativeButtonProps={{
-                        // a button in a form submits it by default
                         type: 'button',
                         onClick: () =>
                           props.onGuidelinesAdaptationsChange(

@@ -176,7 +176,7 @@ export const ProcesVerbalPropositionBlockNode = Node.create({
   addNodeView: () => ReactNodeViewRenderer(PropositionBlockView, { selectedOnTextSelection: true, as: 'li' }),
 });
 
-/** Ordered container for the proposition blocks — a valid `propositionBlock+` parent so undo/redo stay schema-valid. */
+/** a valid `propositionBlock+` parent: undo and redo stay valid for the schema */
 export const ProcesVerbalPropositionListNode = Node.create({
   name: 'propositionListBlock',
   group: 'block',

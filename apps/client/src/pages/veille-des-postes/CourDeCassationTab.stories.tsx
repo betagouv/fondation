@@ -32,7 +32,6 @@ const POSTES = [
   { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeurs 1er grade' },
 ] as const satisfies readonly { id: CourDeCassationFonction; label: string }[];
 
-/** one holder of each fonction titled like the API does */
 const HOLDER_TITLES = [
   'Premier président à la Cour de cassation',
   'Président de chambre à la Cour de cassation',
@@ -97,7 +96,6 @@ const HOLDERS: Holder[] = HOLDERS_PER_FONCTION.flatMap((count, rank) =>
   })).toSorted((a, b) => a.magistrat.name.localeCompare(b.magistrat.name)),
 );
 
-/** by rank: none for the first president to show a fonction without candidature and by chamber for their presidents */
 const CANDIDATURE_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
 
 const CHAMBERS = [

@@ -6,7 +6,6 @@ import { attachmentFiles, FILE_MIME_TYPES } from '../../../framework/files';
 import { RapportFileUsageEnum } from '../../../shared/rapport-file-usage.enum';
 import { RapportStateEnum } from '../../../shared/rapport-state.enum';
 
-/** a rapport as its rapporteur sees it */
 export const MembreRapportSchema = z.object({ id: z.uuid(), state: z.enum(RapportStateEnum) });
 
 export class AttachRapportFileDto extends createZodDto(z.object({ files: attachmentFiles() })) {}

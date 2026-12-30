@@ -5,8 +5,7 @@ import { useLocation } from 'react-router';
 import { PINNED_GAP, useFoldWithScroll, usePinnedBar } from '@/shared/hooks/usePinnedBar';
 
 /**
- * pins a screen's bar under the banner once the page scrolls past it: the content keeps the room the bar
- * leaves, and a table header or an editor toolbar scrolling with the page sticks under the bar through
+ * the content keeps the room the bar leaves, and a table header or an editor toolbar sticks under the bar through
  * `--fondation-table-header-top`. Rows marked `data-collapse-natural` in the bar fold with the scroll
  */
 export function PinnedHeader(props: {

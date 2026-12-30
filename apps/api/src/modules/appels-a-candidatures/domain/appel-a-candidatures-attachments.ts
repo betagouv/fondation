@@ -34,10 +34,7 @@ export function takesOnlyPdf(type: AppelACandidaturesAttachmentType): boolean {
   return type !== 'OTHER';
 }
 
-/**
- * the website of the CSM publishes the signed version of a published appel: from then on a new one replaces it, none
- * removes it
- */
+/** once the appel is published, its signed version is online: a new one replaces it, none removes it */
 export function canRemove(
   appel: { status: AppelACandidaturesStatus },
   actor: { isAdmin: boolean },
@@ -59,10 +56,7 @@ const SIGNATURE_REFUSALS = {
   REPLACEMENT_PAST_DEADLINE: PUBLICATION_DEADLINE_PASSED,
 } as const;
 
-/**
- * the version signed by the president prints the dates and the precisions of its appel as a generated document does. An
- * unpublished appel past its deadline can no longer generate its document: it cannot be signed either
- */
+/** an unpublished appel past its deadline can no longer generate its document: it cannot be signed either */
 export function additionRefusalOf(
   appel: DocumentMetadata & { signed: boolean; status: AppelACandidaturesStatus },
   type: AppelACandidaturesAttachmentType,
@@ -75,7 +69,7 @@ export function additionRefusalOf(
   return appel.signed ? SIGNATURE_REFUSALS.REPLACEMENT_PAST_DEADLINE : SIGNATURE_REFUSALS.PAST_DEADLINE;
 }
 
-/** the signed document has its own line in the history: the status of the document depends on it */
+/** its own line in the history: the status of the document depends on it */
 export function journaledFieldOf(type: AppelACandidaturesAttachmentType): AppelACandidaturesField {
   return signsDocument(type) ? 'DOCUMENT_SIGNED' : 'ATTACHMENT';
 }
@@ -208,10 +202,8 @@ export class AppelACandidaturesAttachments {
   }
 
   /**
-   * removing the signed version brings the document back to the status it had, or leaves the appel without any when none
-   * was generated
-   *
-   * @param command.signed whether the signed version is removed: it is never removed as an attachment, nor an attachment as it
+   * @param command.signed what the caller means to remove: the signed version is never removed as an attachment nor
+   * the reverse
    */
   remove(command: { actor: Actor; fileId: string; signed: boolean }): void {
     const attachment = this.#attachmentToChange(command);

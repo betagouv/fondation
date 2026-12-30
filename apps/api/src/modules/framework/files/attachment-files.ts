@@ -21,7 +21,6 @@ const ATTACHMENT_MIME_TYPES = [
   FILE_MIME_TYPES.xlsx,
 ];
 
-/** The files a user attaches, wherever the app offers to add attachments */
 export function attachmentFiles() {
   // like the other file DTOs, the pipe keeps the content types out of the input schema the client is generated from
   return z.array(z.file().max(ATTACHMENT_MAX_BYTES)).pipe(z.array(z.file().mime(ATTACHMENT_MIME_TYPES)));

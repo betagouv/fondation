@@ -61,7 +61,6 @@ export const useRapportQuery = (rapportId: string) =>
     },
   });
 
-/** the rapport's text, or its status, which shares its request */
 export type RapportSave = TextSave & Pick<UpdateRapportDto, 'status'>;
 
 export const rapportMutationKeys = {

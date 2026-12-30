@@ -1,4 +1,4 @@
-/** the fonctions of the Cour de cassation from the highest to the lowest */
+/** from the highest to the lowest */
 export const COUR_DE_CASSATION_FONCTIONS = [
   'FIRST_PRESIDENT',
   'CHAMBER_PRESIDENT',
@@ -19,7 +19,7 @@ export const COUR_DE_CASSATION_FONCTION_HOLDERS: Record<CourDeCassationFonction,
   REFERENDARY_COUNSELLOR: 'Conseillers référendaires',
 };
 
-/** the title of a holder of each fonction: the masculine one also names the fonction */
+/** the masculine title also names the fonction */
 export const COUR_DE_CASSATION_FONCTION_TITLES: Record<
   CourDeCassationFonction,
   { man: string; woman: string }
