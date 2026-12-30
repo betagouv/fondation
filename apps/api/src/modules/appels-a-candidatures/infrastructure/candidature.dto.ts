@@ -8,8 +8,8 @@ import { CANDIDATURE_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/can
 import { CANDIDATURE_STATES } from '../domain/listed-candidature';
 
 /**
- * Trimmed and bounded. The site already checked the format of what the magistrat typed. A line break counts as one
- * character as in a textarea of the site. Only the NUL byte is refused because Postgres cannot store it
+ * A line break counts as one character as in a textarea of the site. Only the NUL byte is refused: Postgres cannot
+ * store it
  */
 const text = (max: number) =>
   z
@@ -201,12 +201,10 @@ export class InvalidApplicationDto extends createZodDto(
 export class ListCandidaturesDto extends createZodDto(
   z.object({
     /**
-     * the `id` of a poste of the appel, as `/postes` serves it: the code of a juridiction for its head, or a fonction of the Cour
-     * de cassation, targeted by the appel or not (a candidature stays on a poste removed from the appel since). A poste
-     * without candidatures lists none
+     * the `id` of `/postes`: the code of a juridiction or the id of a poste of the Cour de cassation, still targeted
+     * by the appel or not
      */
     posteId: z.string().min(1).max(100),
-    /** every state when left out */
     status: z.enum(CANDIDATURE_STATES).optional(),
   }),
 ) {}

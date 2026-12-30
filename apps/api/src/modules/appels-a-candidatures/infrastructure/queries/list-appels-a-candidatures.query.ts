@@ -127,7 +127,6 @@ export class ListedAppelsACandidaturesDto extends createPaginatedZodDto(
   z.object({
     statuses: z.array(appelACandidaturesStatusSchema),
     types: z.array(appelACandidaturesTypeSchema),
-    /** the years with an appel in the period, the most recent first */
     years: z.array(z.number().int()),
   }),
 ) {}

@@ -92,7 +92,6 @@ export function AppelACandidaturesDocumentTextPage() {
 
     try {
       await updateText.mutateAsync(null);
-      // the preview shows the generated text once back
       await html.refetch();
     } catch (error: unknown) {
       return toasts.error({

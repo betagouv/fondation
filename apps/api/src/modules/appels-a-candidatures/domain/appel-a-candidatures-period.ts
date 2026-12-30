@@ -11,7 +11,7 @@ export function appelACandidaturesPeriodOf(id: AppelACandidaturesPeriod) {
   return { id, label: PERIOD_LABELS[id] };
 }
 
-/** candidates see a published appel from its publication day: an appel published ahead enters on that day, without any task */
+/** an appel published ahead shows on its publication day, without any task */
 export function isVisibleToCandidates(
   appel: { publishedOn: DateOnly | null; status: AppelACandidaturesStatus },
   today: DateOnly,
@@ -23,7 +23,7 @@ export function isVisibleToCandidates(
 
 type DatedAppel = { createdOn: DateOnly; deadline: DateOnly | null; publishedOn: DateOnly | null };
 
-/** an appel is past once its deadline is over: on the deadline itself, candidates can still apply */
+/** on the deadline itself, candidates can still apply */
 export function periodOf(appel: Pick<DatedAppel, 'deadline'>, today: DateOnly): AppelACandidaturesPeriod {
   return appel.deadline && appel.deadline.toDate() < today.toDate() ? 'PAST' : 'ONGOING';
 }
@@ -36,10 +36,7 @@ export function expiredBeforePublication(
   return appel.status === 'UNPUBLISHED' && periodOf(appel, today) === 'PAST';
 }
 
-/**
- * from the earliest of its creation and publication to the latest of its publication and deadline. Without deadline it
- * runs until today since it is still open
- */
+/** without deadline it is still open: it runs until today */
 export function yearsOf(
   appel: Pick<DatedAppel, 'createdOn' | 'deadline' | 'publishedOn'>,
   today: DateOnly,

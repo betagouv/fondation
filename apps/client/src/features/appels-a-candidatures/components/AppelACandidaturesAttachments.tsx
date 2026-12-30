@@ -152,7 +152,7 @@ function PublishedAppelNotice(props: { appel: AppelACandidatures }) {
 function Attachment(props: {
   appel: AppelACandidatures;
   attachment: AppelACandidaturesAttachment;
-  /** its removal takes Validé Pdt off the appel */
+  /** its removal takes the status "Validé Pdt" off the document */
   signed?: boolean;
   typed?: boolean;
 }) {

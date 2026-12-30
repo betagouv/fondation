@@ -114,7 +114,6 @@ export class CandidatureRepository {
 
 type ReceivedCandidature = CandidatureReceived['candidature'];
 
-/** the columns a later sending replaces */
 function columnsOf(candidature: ReceivedCandidature) {
   const { attachment, priorProfession, spouse } = candidature;
   return {

@@ -17,7 +17,6 @@ export class AppelForCandidatesFinder {
     private readonly db: Db,
   ) {}
 
-  /** the appel a candidature names, with the juridiction it targets for a general appel, and whether its magistrat exists */
   @Transactional(Propagation.Mandatory)
   async find(candidature: {
     appelId: string;

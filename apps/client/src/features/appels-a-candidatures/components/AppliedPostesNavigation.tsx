@@ -5,7 +5,6 @@ import type { AppelACandidaturesPosteGroup } from '@queries/appels-a-candidature
 
 import { ActiveCandidatureCountBadge } from './CandidatureBadges';
 
-/** a poste whose candidatures were all withdrawn or closed stays listed */
 export function AppliedPostesNavigation(props: {
   className?: string;
   groups: AppelACandidaturesPosteGroup[];

@@ -38,7 +38,6 @@ type Appel = Pick<
 
 type Change = { at: string; by: { id: string; name: string } | null };
 
-/** a person since gone keeps only the date */
 function DocumentTrace(props: { change: Change; gesture: 'GENERATED' | 'UPDATED' | 'VALIDATED' }) {
   const dateAndTime = useDateAndTime();
   const { user } = useUser();
@@ -178,7 +177,6 @@ function DocumentWarning(props: { children: ReactNode }) {
   );
 }
 
-/** the appel was signed without a generated document: its signed version lives among the attachments */
 function AppelACandidaturesSignedOnlyRow(props: {
   publicationRefusal: string | null;
   signedVersionOutdated: boolean;

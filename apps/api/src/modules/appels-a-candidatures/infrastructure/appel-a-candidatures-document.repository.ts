@@ -204,7 +204,7 @@ export class AppelACandidaturesDocumentRepository {
     await this.journal('DOCUMENT_VALIDATED', message);
   }
 
-  /** the next generation proposes the civilities changed last: inserted once then updated in place since two saves may cross */
+  /** inserted once then updated in place since two saves may cross */
   private async proposeRecipients(recipients: readonly Recipient[]) {
     await this.db.tx.appelACandidaturesRecipient.createMany({ data: [...recipients], skipDuplicates: true });
     for (const gender of ['FEMALE', 'MALE'] as const)

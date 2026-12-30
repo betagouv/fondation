@@ -18,9 +18,8 @@ const PUBLISHED_ATTACHMENT_TYPES: Partial<Record<AppelACandidaturesAttachmentTyp
 };
 
 /**
- * the files of an appel the CSM website lists and downloads: the version the president signed first, never the pdf the
- * Secrétariat général validated, then the annexes in the order the attachments come. The other attachments stay
- * internal. The list and the download share it, so that a file the list leaves out cannot be downloaded
+ * The list and the download share this rule: a file the list leaves out cannot be downloaded. The pdf the Secrétariat
+ * général validated is never among them
  */
 export function publishedDocumentsOf<File extends { id: string }>(appel: {
   attachments: readonly { file: File; type: AppelACandidaturesAttachmentType }[];

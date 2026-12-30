@@ -24,7 +24,6 @@ import { CANDIDATURE_APPEL_SELECT } from '../candidature-appel';
 import { CANDIDATURE_MAGISTRAT_SELECT } from '../candidature-magistrat';
 import { PostesProfiles } from '../postes-profiles';
 
-/** the head of a juridiction by its code or a poste of the Cour de cassation */
 export type VivierPoste =
   | { juridictionId: string }
   | CourDeCassationVivierPoste
@@ -36,7 +35,6 @@ export type VivierQuery = {
   sorting: CandidatureSorting;
 };
 
-/** the short label leaves out the precision of a profiled poste */
 type FoundVivierPoste = { id: string; label: string; shortLabel: string };
 
 @Injectable()
@@ -118,10 +116,7 @@ export class VivierFinder {
     return { id: juridiction.codejur, label, shortLabel: label };
   }
 
-  /**
-   * a profiled poste of the fonction as the veille des postes lists it: none for a poste that no appel or
-   * candidature names anymore
-   */
+  /** none for a poste that no appel or candidature names anymore */
   private async posteProfile(
     poste: Pick<PosteProfile, 'fonction'> & { posteProfileId: string },
   ): Promise<FoundVivierPoste> {
@@ -137,7 +132,6 @@ export class VivierFinder {
     };
   }
 
-  /** searches the names and the address of the magistrats like the veille des postes */
   private async searched<Candidature extends { magistratId: string }>(
     vivier: Candidature[],
     search: string | undefined,

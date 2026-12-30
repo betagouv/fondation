@@ -95,11 +95,8 @@ export class FoundAppelACandidaturesDto extends createZodDto(
     appel: appelACandidaturesSchema,
     candidatureCount: z.number().int(),
     heading: z.string(),
-    /** in progress until the day after its deadline */
     period: appelACandidaturesPeriodSchema,
-    /** who may sign its document with the president first: only an appel of the Cour de cassation offers a choice */
     signatories: z.array(z.object({ id: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES), label: z.string() })),
-    /** the fonctions the appel targets */
     title: z.string(),
   }),
 ) {}

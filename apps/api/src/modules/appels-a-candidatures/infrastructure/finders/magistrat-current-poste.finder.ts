@@ -9,7 +9,7 @@ import type { CandidatureMagistratPoste } from '../candidature-magistrat';
 export class MagistratCurrentPosteFinder {
   constructor(private readonly db: Db) {}
 
-  /** keyed by the current fonction id as LOLFI sends it and read in one query for a whole page */
+  /** keyed by the current fonction id as LOLFI sends it */
   async among(
     currentPosteIds: readonly (string | null)[],
   ): Promise<ReadonlyMap<string, CandidatureMagistratPoste>> {

@@ -122,14 +122,14 @@ export class AppelsACandidaturesService {
     private readonly validateAppelACandidaturesDocumentUseCase: ValidateAppelACandidaturesDocumentUseCase,
   ) {}
 
-  /** @internal the label of each appel the action log names, by its id */
+  /** @internal */
   internalFindAppelLabels(query: {
     appelIds: readonly string[];
   }): Promise<Map<string, { deleted: boolean; label: string }>> {
     return this.loggedAppels.labels(query);
   }
 
-  /** @internal the candidatures of the vivier of each juridiction of a page of the veille des postes, by its code */
+  /** @internal */
   internalCountJuridictionCandidatures(query: {
     juridictionIds: readonly string[];
     on: DateOnly;
@@ -137,21 +137,21 @@ export class AppelsACandidaturesService {
     return this.juridictionCandidatures.countsByJuridiction(query);
   }
 
-  /** @internal the viviers the veille des postes counts for each fonction of the Cour de cassation */
+  /** @internal */
   internalCourDeCassationViviers(query: {
     on: DateOnly;
   }): Promise<Map<CourDeCassationFonction, CourDeCassationVivier[]>> {
     return this.juridictionCandidatures.courDeCassationViviers(query);
   }
 
-  /** @internal the vivier the veille des postes shows for the head of a juridiction or a fonction of the Cour de cassation */
+  /** @internal */
   internalListVivier(
     query: VivierQuery & { pagination: Pagination; poste: VivierPoste },
   ): Promise<ListedVivierDto> {
     return this.listVivierQuery.handle(query);
   }
 
-  /** @internal the same vivier as a file (whole or under the filters of its table) */
+  /** @internal */
   internalListVivierAsExcel(query: VivierQuery & { poste: VivierPoste }): Promise<StreamableFile> {
     return this.listVivierAsExcelQuery.handle(query);
   }
@@ -365,9 +365,8 @@ export class AppelsACandidaturesService {
   }
 
   /**
-   * Streams the attachment to the storage outside any transaction, then records it: of two sendings of the same
-   * attachment at the same time, the one recorded second deletes its own copy. Whether it was stored or ignored is for
-   * the request event
+   * Stored outside any transaction, then recorded: of two sendings of the same attachment at the same time, the one
+   * recorded second deletes its own copy
    */
   async receiveAttachment(sent: {
     content: Readable;
@@ -396,8 +395,7 @@ export class AppelsACandidaturesService {
             name: `${sent.id}.${format}`,
           },
         ],
-        // one part of 5 MiB in memory at a time, rather than 4: twenty sendings at once hold about 100 MiB, not 400
-        // (slower: the next part waits for the previous one)
+        // one part of 5 MiB in memory at a time instead of 4: twenty sendings at once hold about 100 MiB, not 400
         { queueSize: 1 },
       )
       .catch((error: unknown) => {
@@ -417,7 +415,6 @@ export class AppelsACandidaturesService {
     return 'IGNORED';
   }
 
-  /** whether the candidature was stored or ignored, for the request event */
   @Transactional()
   async sendCandidature(sent: SentCandidature): Promise<'IGNORED' | 'STORED'> {
     // before reading the candidature: of two sendings close together, the second one reads what the first stored
@@ -527,8 +524,7 @@ export class AppelsACandidaturesService {
     return this.attachments.add(attachment);
   }
 
-  // The object first, then its row, outside any transaction since none recorded it: when the storage fails, the row
-  // stays with it, and the nightly cleanup of the unused files deletes both
+  // The object first: when the storage fails, its row stays and the nightly cleanup of the unused files deletes both
   private async deleteUnrecorded(file: { id: string; path: readonly string[] }): Promise<void> {
     await this.files.deleteNow([file]).catch(noop);
   }

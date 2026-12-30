@@ -50,7 +50,6 @@ export class ListCandidaturesQuery {
             status: true,
             submittedAt: true,
           },
-          // the poste is the head of a juridiction or a poste of the Cour de cassation: an unknown one matches nothing
           where: isTargetPoste ? { targetPosteId: query.posteId } : { juridictionId: query.posteId },
         },
       } satisfies Prisma.AppelACandidaturesSelect,
@@ -94,20 +93,16 @@ export class ListCandidaturesQuery {
 /** one row per candidature: a magistrat who withdraws then deposits again has two */
 export class ListedCandidaturesDto extends createPaginatedZodDto(
   z.object({
-    /**
-     * the nomination of the magistrat, in the last LOLFI extraction, that closed the candidature: after the day of its
-     * deposit and before today. Null otherwise, a nomination still to come included
-     */
+    /** null for a nomination still to come, today included */
     closedOn: dateOnlyJsonSchema.nullable(),
     id: z.uuid(),
     magistrat: candidatureMagistratSchema,
     magistratStatus: candidatureMagistratStatusSchema,
-    /** the day of the last change of a deposited candidature, null while it is as Fondation first received it */
+    /** null while the candidature is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
-    /** a withdrawn candidature stays listed, inactive; a withdrawal outweighs a nomination */
+    /** a withdrawal outweighs a nomination */
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,
-    /** the day of the withdrawal of a withdrawn candidature, null for a deposited one, closed or not */
     withdrawnOn: dateOnlyJsonSchema.nullable(),
   }),
   z.object({

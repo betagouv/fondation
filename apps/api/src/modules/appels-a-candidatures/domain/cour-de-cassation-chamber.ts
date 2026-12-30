@@ -1,4 +1,4 @@
-/** the chambers of the Cour de cassation in their protocol order */
+/** in their protocol order */
 export const COUR_DE_CASSATION_CHAMBERS = [
   'FIRST_CIVIL',
   'SECOND_CIVIL',

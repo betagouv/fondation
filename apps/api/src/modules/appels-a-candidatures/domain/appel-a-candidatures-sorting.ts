@@ -17,7 +17,7 @@ export const APPEL_A_CANDIDATURES_SORTABLE_COLUMNS = [
 export type AppelACandidaturesSortableColumn = (typeof APPEL_A_CANDIDATURES_SORTABLE_COLUMNS)[number];
 
 type SortedAppel = {
-  /** the hour of creation from the history tells apart two appels created the same day */
+  /** tells apart two appels created the same day */
   createdAt: Date;
   deadline: DateOnly | null;
   id: string;
@@ -42,9 +42,8 @@ function sortValueOf(appel: SortedAppel, column: AppelACandidaturesSortableColum
 }
 
 /**
- * without a column picked the latest created comes first so that a new appel shows on top. With one an appel without
- * value comes last whatever the direction and ties go to the latest created then to the id: the order stays the same
- * from one page to the next
+ * an appel without value comes last whatever the direction. Ties go to the latest created then to the id: the order
+ * stays the same from one page to the next
  */
 export function sortedAppels<Appel extends SortedAppel>(
   appels: readonly Appel[],

@@ -22,12 +22,10 @@ const FIELD_CHANGE_LABELS: Record<AppelACandidaturesFieldChange, string> = {
   REMOVED: 'retiré',
 };
 
-/** the same label whatever the change */
 function always(label: string): Record<AppelACandidaturesFieldChange, string> {
   return { ADDED: label, CHANGED: label, REMOVED: label };
 }
 
-/** an added comment takes an indefinite article: "ajouté un commentaire" */
 const FIELD_LABELS: Record<AppelACandidaturesField, Record<AppelACandidaturesFieldChange, string>> = {
   ATTACHMENT: always('une pièce jointe'),
   COMMENT: { ADDED: 'un commentaire', CHANGED: 'le commentaire', REMOVED: 'le commentaire' },
@@ -48,7 +46,6 @@ const FIELD_LABELS: Record<AppelACandidaturesField, Record<AppelACandidaturesFie
   TYPE: always("le type d'appel"),
 };
 
-/** the values journaled with the field (none for a change journaled before they were) */
 function valuesOf(changed: AppelACandidaturesChangedField): string {
   const { dateAfter, dateBefore, typeAfter, typeBefore } = changed;
   if (dateBefore && dateAfter) return ` du ${frenchDate(dateBefore)} au ${frenchDate(dateAfter)}`;
@@ -59,7 +56,7 @@ function valuesOf(changed: AppelACandidaturesChangedField): string {
   return '';
 }
 
-/** beyond this count the history names the juridictions or the fonctions in a tooltip rather than in its sentence */
+/** beyond, a tooltip names them rather than the sentence */
 const NAMED_ITEMS_MAX = 3;
 
 /** the words of a list field once its items are named ("aux juridictions cibles") or counted ("5 juridictions cibles") */
@@ -80,10 +77,8 @@ const LIST_WORDS: Partial<
   TARGET_POSTES: { added: 'aux postes cibles', counted: 'cibles', removed: 'des postes cibles' },
 };
 
-/** a counted list names what it counts */
 const COUNTED_NOUNS = { JURIDICTION: 'juridictions', POSTE: 'postes' } as const;
 
-/** a juridiction or a fonction the change journaled */
 export type ChangedItem = { kind: keyof typeof COUNTED_NOUNS; label: string };
 
 /** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a cour d'appel is the only feminine) */
@@ -114,14 +109,12 @@ function postesCounted(label: string, count: number): string {
   return `${count} postes ${requiresElision(label) ? "d'" : 'de '}${lowerFirst(label)}`;
 }
 
-/** "le conseiller (profilé)" or "2 postes de conseiller (profilé)" */
 function namedItems(items: readonly ChangedItem[]): string[] {
   return [...Map.groupBy(items, ({ label }) => label)].map(([, same]) =>
     same.length > 1 ? postesCounted(same[0]!.label, same.length) : inSentence(same[0]!),
   );
 }
 
-/** "du conseiller" or "de 2 postes de conseiller" */
 function ofPostes(items: readonly ChangedItem[]): string[] {
   return [...Map.groupBy(items, ({ label }) => label)].map(([label, { length }]) => {
     if (length > 1) return `de ${postesCounted(label, length)}`;
@@ -130,8 +123,8 @@ function ofPostes(items: readonly ChangedItem[]): string[] {
 }
 
 /**
- * a change of the document counts when it moves the dates of the appel but not when it touches only its own date or its
- * text. Once the appel is published only the updates since count: the publication tells the rest
+ * a change of the document counts when it moves the dates of the appel, not when it only touches its own date or
+ * text. Once the appel is published, only the updates since count
  */
 export function lastUpdateOf<
   Change extends { action: AppelACandidaturesAction; fields: readonly { field: string }[] },
@@ -146,7 +139,6 @@ export function lastUpdateOf<
 type HistoryEntry = {
   change: { id: AppelACandidaturesFieldChange; label: string };
   label: string;
-  /** the juridictions or the fonctions too many to name in the sentence */
   targets: { label: string }[] | null;
 };
 
@@ -161,8 +153,10 @@ type Pending = {
   targets: { label: string }[] | null;
 };
 
-/** the changes of an update as the history reads them: each gesture on a list stands alone so that its items stay
- * with their verb and the other fields share theirs ("modifié la date limite et le commentaire") */
+/**
+ * each gesture on a list stands alone so that its items stay with their verb, the other fields share theirs ("modifié
+ * la date limite et le commentaire")
+ */
 export function appelACandidaturesHistoryChangesOf(fields: readonly ChangedFieldWithItems[]): HistoryEntry[] {
   const pending: Pending[] = [];
   const listsWithItems = fields.filter(

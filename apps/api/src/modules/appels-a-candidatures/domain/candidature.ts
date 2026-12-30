@@ -13,16 +13,13 @@ import { type TargetedJuridiction, targetedPostesOf } from './targeted-postes';
 export const CANDIDATURE_STATUSES = ['SUBMITTED', 'WITHDRAWN'] as const;
 export type CandidatureStatus = (typeof CANDIDATURE_STATUSES)[number];
 
-/** whether the site checked the status of the magistrat when it was deposited */
 export const CANDIDATURE_MAGISTRAT_STATUSES = ['VERIFIED', 'UNVERIFIED'] as const;
 export type CandidatureMagistratStatus = (typeof CANDIDATURE_MAGISTRAT_STATUSES)[number];
 
 export type RelatedMagistrat = { firstName: string; lastName: string; relationship: string };
 
-/** a file the site sent before, under the name it carries in this version of the candidature */
 export type CitedAttachment = { id: string; name: string };
 
-/** what the site sends at each deposit, change or withdrawal of a candidature, the poste as the site names it */
 export type SentCandidature = {
   appelId: string;
   attachment: CitedAttachment | null;
@@ -41,10 +38,7 @@ export type SentCandidature = {
   targetId: string;
 };
 
-/**
- * the poste of a candidature: the head of a juridiction or a poste of the Cour de cassation that keeps what it was should
- * the appel remove it
- */
+/** a poste of the Cour de cassation keeps what it was should the appel remove it */
 export type CandidatureTarget =
   | {
       id: string;
@@ -53,7 +47,6 @@ export type CandidatureTarget =
     }
   | { id: string; type: 'JURIDICTION' };
 
-/** the appel a candidature names, as the candidates see it */
 export type AppelForCandidates = {
   deadline: DateOnly | null;
   /** for a general appel, the juridiction the candidature targets while it is open, none otherwise */
@@ -66,36 +59,29 @@ export type AppelForCandidates = {
   type: AppelACandidaturesType;
 };
 
-/** the last version of a candidature Fondation has, what a later sending must not change */
 export type StoredCandidature = {
   appelId: string;
   attachment: CitedAttachment | null;
   changedAt: Date;
   magistratId: string;
-  /** the nomination_date of its magistrat in the last LOLFI extraction */
+  /** from the last LOLFI extraction */
   magistratNominatedOn: DateOnly | null;
   status: CandidatureStatus;
-  /** when it was deposited, as the latest sending Fondation took dates it */
   submittedAt: Date;
   target: CandidatureTarget;
 };
 
-/** what Fondation knows when a candidature comes in */
 export type CandidatureReception = {
-  /** whether Fondation has the attachment the sending cites, if any */
   appel: AppelForCandidates | null;
   attachmentReceived: boolean;
   magistratKnown: boolean;
   today: DateOnly;
 };
 
-/** the appel is not in the list the site reads */
 export class UnknownAppel extends Error {}
 export class UnknownMagistrat extends Error {}
-/** the poste is not among those the appel targets */
 export class UnknownTarget extends Error {}
 export class DeadlinePassed extends Error {}
-/** a later sending names another appel, poste or magistrat than the stored candidature */
 export class CandidatureMismatch extends Error {}
 /** a withdrawal is final: a new deposit takes a new identifier */
 export class CandidatureWithdrawn extends Error {}
@@ -108,7 +94,6 @@ export class CandidatureReceived {
   constructor(readonly candidature: Omit<SentCandidature, 'targetId'> & { target: CandidatureTarget }) {}
 }
 
-/** a later sending of a stored candidature, which takes its place whole */
 export class CandidatureReplaced {
   constructor(readonly candidature: CandidatureReceived['candidature']) {}
 }
@@ -124,7 +109,6 @@ export class Candidature {
     return this.#messages;
   }
 
-  /** null for a candidature Fondation does not have */
   static from(stored: StoredCandidature | null): Candidature {
     return new Candidature(stored);
   }
@@ -143,9 +127,8 @@ export class Candidature {
         // withdrawn already: the first withdrawal keeps its date
         return;
       }
-      // whatever became of the appel since the deposit, its deadline included: the magistrat can step back until the day
-      // of their nomination. On the deposit Fondation has, never on the one the sending carries, and on the day the site
-      // took the withdrawal, which it may resend once the nomination is known
+      // The magistrat can step back until the day of their nomination, whatever became of the appel. Read on the day
+      // the site took the withdrawal: it may resend it once the nomination is known
       if (sent.status === 'WITHDRAWN') {
         if (closedOn(stored, stored.magistratNominatedOn, DateOnly.fromInstantInParis(sent.changedAt)))
           throw new CandidatureClosed();
@@ -171,8 +154,8 @@ export class Candidature {
   }
 
   /**
-   * A withdrawal is never refused for its attachment, the magistrat can always step back: citing one Fondation has not
-   * received, it keeps the one the candidature has, if any
+   * A withdrawal is never refused for its attachment: citing one Fondation has not received, it keeps the one the
+   * candidature has
    */
   private attachmentOf(sent: SentCandidature, reception: CandidatureReception): CitedAttachment | null {
     if (!sent.attachment || reception.attachmentReceived) return sent.attachment;
@@ -183,9 +166,8 @@ export class Candidature {
 }
 
 /**
- * The day a candidature closed, as of the day `on`: the nomination of its magistrat, read from the last LOLFI
- * extraction, after the day of its deposit and before `on`. A nomination the same day as the deposit or before leaves it
- * open, one still to come or falling on `on` too, and a withdrawal stays one
+ * A nomination on the day of the deposit or before leaves the candidature open, and so does one on the day `on` or
+ * still to come
  */
 export function closedOn(
   candidature: { status: CandidatureStatus; submittedAt: Date },
@@ -197,7 +179,6 @@ export function closedOn(
   return nominatedOn.isAfter(deposited) && on.isAfter(nominatedOn) ? nominatedOn : null;
 }
 
-/** the poste among those the appel targets (none when it targets no such poste) */
 function targetOf(targetId: string, appel: AppelForCandidates): CandidatureTarget | undefined {
   const postes = targetedPostesOf(appel, appel.openJuridictions);
   if (postes.juridictions.some(({ id }) => id === targetId)) return { id: targetId, type: 'JURIDICTION' };

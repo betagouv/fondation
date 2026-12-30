@@ -72,7 +72,6 @@ export function PosteCandidatures(props: { appelId: string }) {
     [selectedId, setCandidatureId, setPosteId],
   );
 
-  // the candidature opened may not have the status chosen
   const changeStatus = useCallback(
     (next: ListedCandidatureStatus) => {
       void setStatus(next);
@@ -110,7 +109,6 @@ export function PosteCandidatures(props: { appelId: string }) {
     <div
       className={clsx(
         'grid w-full grid-cols-[minmax(0,1fr)] items-start gap-x-6 transition-[width] duration-300 ease-out',
-        // the side panel covers the rest
         isPanelOpen && 'md:w-[52%]',
         isNavigationShown &&
           'lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[24rem_minmax(0,1fr)]',
@@ -134,7 +132,6 @@ export function PosteCandidatures(props: { appelId: string }) {
       {postes.length === 1 && <p className="fr-mb-3v font-bold text-(--text-title-grey)">{selected.label}</p>}
       <PosteCandidaturesTable
         appelId={props.appelId}
-        // the padding lines the tabs up with the field
         className={clsx(isNavigationShown && 'lg:col-start-2 lg:row-[1/span_2] lg:pt-8')}
         onOpenCandidature={openCandidature}
         onStatusChange={changeStatus}

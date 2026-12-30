@@ -19,7 +19,6 @@ const candidatureMagistratPosteSchema = PosteSchema.pick({ fonction: true, jurid
 
 export type CandidatureMagistratPoste = z.infer<typeof candidatureMagistratPosteSchema>;
 
-/** the grade and the current fonction as the card of the magistrat shows them */
 export const candidatureMagistratGradeAndPosteSchema = z.object({
   currentPoste: candidatureMagistratPosteSchema.nullable(),
   grade: z.string().nullable(),

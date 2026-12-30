@@ -41,14 +41,12 @@ const TYPE_LABELS: Record<AppelACandidaturesType, string> = {
   SPECIFIC: 'Spécifique',
 };
 
-/** what each type of appel targets: a general appel targets the head of every juridiction of the types it picks */
 const TYPE_SCOPES: Record<AppelACandidaturesType, string> = {
   CCASS: 'Vise les postes de la Cour de cassation choisis',
   GENERAL: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
   SPECIFIC: 'Vise la présidence des juridictions choisies',
 };
 
-/** what the agent picks as the target of an appel */
 export const TARGET_PICKS = ['JURIDICTION_TYPES', 'JURIDICTIONS', 'POSTES'] as const;
 export type TargetPick = (typeof TARGET_PICKS)[number];
 
@@ -62,7 +60,6 @@ export function targetPickOf(type: AppelACandidaturesType): TargetPick {
   return TYPE_TARGET_PICKS[type];
 }
 
-/** a specific appel targets the head of a cour d'appel or of a tribunal judiciaire, a general appel of all those of a type */
 export const TARGET_JURIDICTION_TYPES = ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'] as const;
 export type TargetJuridictionType = (typeof TARGET_JURIDICTION_TYPES)[number];
 
@@ -87,7 +84,7 @@ export function targetJuridictionTypeOptionOf(id: TargetJuridictionType) {
   return { id, label: TARGET_JURIDICTION_TYPE_LABELS[id] };
 }
 
-/** the type of a juridiction that a specific appel may target (any other juridiction counts as a tribunal judiciaire) */
+/** any other juridiction counts as a tribunal judiciaire */
 export function targetJuridictionTypeOf(typeJur: string): TargetJuridictionType {
   return COUR_D_APPEL_TYPE_IDS.includes(typeJur) ? 'COUR_D_APPEL' : 'TRIBUNAL_JUDICIAIRE';
 }
@@ -99,7 +96,6 @@ export type LolfiJuridiction = {
   ville_jur: string | null;
 };
 
-/** the cours d'appel first then the tribunaux judiciaires with each group by city (then by id) */
 export function sortedJuridictions<T extends LolfiJuridiction>(juridictions: readonly T[]): T[] {
   const rank = (juridiction: T) =>
     TARGET_JURIDICTION_TYPES.indexOf(targetJuridictionTypeOf(juridiction.typeJur));
@@ -137,7 +133,7 @@ export function targetJuridictionOf(juridiction: LolfiJuridiction) {
   };
 }
 
-/** each fonction once from the highest to the lowest since the base returns them in any order */
+/** the base returns them in any order */
 export function sortedByHierarchy(postes: readonly CourDeCassationFonction[]): CourDeCassationFonction[] {
   return COUR_DE_CASSATION_FONCTIONS.filter((fonction) => postes.includes(fonction));
 }
@@ -148,7 +144,6 @@ export function targetFonctionOf(id: CourDeCassationFonction) {
 
 export const POSTE_PRECISION_MAX_LENGTH = 500;
 
-/** "Précision du poste profilé de conseiller" with a number among several profiled postes of the fonction */
 export function postePrecisionLabelOf(
   line: Pick<TargetPoste, 'fonction' | 'id'>,
   lines: readonly Pick<TargetPoste, 'fonction' | 'id' | 'profiled'>[],
@@ -159,12 +154,11 @@ export function postePrecisionLabelOf(
   return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}${rank}`;
 }
 
-/** what a typed precision changes: the line it details */
 export type PostePrecision = { id: string; precision: string | null };
 
 const NAMED_TARGETS_MAX = 3;
 
-/** a few names then the count of the others: "A, B, C et 37 autres" */
+/** "A, B, C et 37 autres" */
 function shortList(labels: readonly string[]): string {
   // a single other is named rather than counted: "et 1 autres" would read wrong
   const named = labels.length > NAMED_TARGETS_MAX + 1 ? labels.slice(0, NAMED_TARGETS_MAX) : labels;
@@ -178,7 +172,6 @@ const TYPES_IN_SENTENCE: Record<AppelACandidaturesType, string> = {
   SPECIFIC: 'spécifique',
 };
 
-/** the type after "l'appel à candidatures" in a sentence */
 export function appelACandidaturesTypeInSentenceOf(type: AppelACandidaturesType): string {
   return TYPES_IN_SENTENCE[type];
 }
@@ -193,7 +186,7 @@ const parisTime = new Intl.DateTimeFormat('fr', {
   timeZone: 'Europe/Paris',
 });
 
-/** an appel has no name of its own: the action log tells two appels apart by the time of their creation */
+/** an appel has no name of its own: the time of its creation tells it apart in the action log */
 export function appelACandidaturesLogLabelOf(appel: {
   createdAt: Date;
   type: AppelACandidaturesType;
@@ -201,7 +194,6 @@ export function appelACandidaturesLogLabelOf(appel: {
   return `${appelACandidaturesHeadingOf(appel.type)} ${creationOf(appel.createdAt)}`;
 }
 
-/** its history outlives it, but not its type */
 export function deletedAppelACandidaturesLogLabelOf(appel: { createdAt: Date }): string {
   return `Appel à candidatures ${creationOf(appel.createdAt)} (supprimé)`;
 }
@@ -210,7 +202,6 @@ function creationOf(createdAt: Date): string {
   return `créé le ${frenchDate(DateOnly.fromInstantInParis(createdAt))} à ${parisTime.format(createdAt)}`;
 }
 
-/** the fonctions an appel targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
 export function appelACandidaturesTitleOf(appel: {
   juridictions: readonly { typeJur: string }[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
@@ -229,7 +220,6 @@ export function appelACandidaturesTitleOf(appel: {
   );
 }
 
-/** "Cours d'appel et tribunaux judiciaires" */
 function juridictionTypesLabelOf(types: readonly TargetJuridictionType[]): string {
   return new Intl.ListFormat('fr').format(
     types.map((type, index) =>
@@ -271,7 +261,7 @@ export const APPEL_A_CANDIDATURES_ACTIONS = [
 ] as const;
 export type AppelACandidaturesAction = (typeof APPEL_A_CANDIDATURES_ACTIONS)[number];
 
-/** in the order of the form: the history lists them so */
+/** in the order of the form: the history follows it */
 export const APPEL_A_CANDIDATURES_FIELDS = [
   'PUBLISHED_ON',
   'DEADLINE',
@@ -293,7 +283,6 @@ export const APPEL_A_CANDIDATURES_FIELDS = [
 ] as const;
 export type AppelACandidaturesField = (typeof APPEL_A_CANDIDATURES_FIELDS)[number];
 
-/** every template opens on its recipients and ends on the deadline then the date and the signatory */
 const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
   'TYPE',
   'DOCUMENT_RECIPIENTS',
@@ -303,8 +292,8 @@ const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
 ];
 
 /**
- * what the template of each type prints: from the appel a change of one outdates a text rewritten by hand and sends a
- * validated document back to draft while from the document it generates the text again
+ * from the appel, a change of one outdates a rewritten text and sends a validated document back to draft. From the
+ * document, it generates the text again
  */
 const PRINTED_FIELDS: Record<AppelACandidaturesType, readonly AppelACandidaturesField[]> = {
   CCASS: [...LETTER_FIELDS, 'TARGET_POSTES', 'POSTES_PROFILES', 'POSTE_PRECISION', 'GUIDELINES_ADAPTATION'],
@@ -331,11 +320,10 @@ export function outdatesSignedVersion(
   return printed && document?.status === 'PUBLISHED';
 }
 
-/** what an update did to a field: the ones changed before this distinction read as CHANGED */
+/** the changes journaled before ADDED and REMOVED existed read as CHANGED */
 export const APPEL_A_CANDIDATURES_FIELD_CHANGES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 export type AppelACandidaturesFieldChange = (typeof APPEL_A_CANDIDATURES_FIELD_CHANGES)[number];
 
-/** the dates or the types before and after a change (none for the other fields) */
 type ChangedValues = {
   dateAfter: DateOnly | null;
   dateBefore: DateOnly | null;
@@ -343,13 +331,11 @@ type ChangedValues = {
   typeBefore: AppelACandidaturesType | null;
 };
 
-/** a field an update changed as the journal keeps it */
 export type AppelACandidaturesChangedField = ChangedValues & {
   change: AppelACandidaturesFieldChange;
   field: AppelACandidaturesField;
 };
 
-/** the items of a list that an update added and removed */
 export type AddedAndRemoved<T> = { added: readonly T[]; removed: readonly T[] };
 
 export function addedAndRemoved<T>(before: readonly T[], after: readonly T[]): AddedAndRemoved<T> {
@@ -372,27 +358,22 @@ export function appelACandidaturesStatusOf(id: AppelACandidaturesStatus) {
 }
 
 export class AppelAlreadyPublished extends Error {}
-/** a withdrawn candidature counts: the appel stays the trace of what the magistrats applied to */
+/** a withdrawn candidature counts: the appel is the trace of what the magistrats applied to */
 export class AppelHasCandidatures extends Error {}
 export class DeadlineBeforePublication extends Error {}
-/** the document of an appel prints both its dates */
 export class DocumentDatesRequired extends Error {}
-/** two profiled postes of a fonction carry the same precision */
 export class PrecisionRepeated extends Error {}
 export class PosteProfileRepeated extends Error {}
 /** a profiled poste that does not exist or belongs to another fonction */
 export class UnknownPosteProfile extends Error {}
-/** the document of an appel prints the precision of each profiled fonction */
 export class PrecisionRequired extends Error {}
 export class MissingTargetJuridiction extends Error {}
 export class MissingTargetJuridictionType extends Error {}
 export class MissingTargetPoste extends Error {}
 export class ChamberRequired extends Error {}
-/** the first president, a chamber or a poste not profiled of a fonction appears once */
 export class TargetPosteRepeated extends Error {}
 export class OnlineAppelPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
-/** carries the refusal the appel shows: the mutation tells what the query told */
 export class PublicationRefused extends Error {
   constructor(readonly refusal: string) {
     super();
@@ -412,12 +393,10 @@ type DocumentState = { isEdited: boolean; isGenerated: boolean; status: AppelACa
 type Metadata = {
   comment: string | null;
   deadline: DateOnly | null;
-  /** the targeted juridictions for which a specific appel waives the time on the current poste the management guidelines ask */
+  /** the juridictions for which the appel waives the time on the current poste the management guidelines ask */
   guidelinesAdaptations: readonly string[];
   publishedOn: DateOnly | null;
-  /** the ids of the juridictions in the referential */
   targetJuridictions: readonly string[];
-  /** the types of juridictions whose heads a general appel targets */
   targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPostes: readonly TargetPoste[];
   type: AppelACandidaturesType;
@@ -427,10 +406,8 @@ type RequestedMetadata = Omit<Metadata, 'targetPostes'> & {
   targetPostes: readonly RequestedTargetPoste[];
 };
 
-/** a juridiction of the referential with its type and whether an appel may target it now */
 export type KnownJuridiction = { targetable: boolean; type: TargetJuridictionType };
 
-/** the juridictions of the referential among those requested (a juridiction of another type is left out) */
 type KnownJuridictions = { knownJuridictions: ReadonlyMap<string, KnownJuridiction> };
 
 export function publicationOf<Change extends { action: AppelACandidaturesAction }>(
@@ -449,12 +426,10 @@ export function ensureStaysOnline(
     throw new OnlineAppelPostponed();
 }
 
-/** a published appel is already read by the magistrats */
 export function changeNeedsConfirmation(appel: { status: AppelACandidaturesStatus }): boolean {
   return appel.status === 'PUBLISHED';
 }
 
-/** a document prints the dates of its appel and the precision of each profiled fonction */
 export function documentMetadataRequired(appel: { document: Pick<DocumentState, 'status'> | null }): boolean {
   return appel.document !== null;
 }
@@ -465,14 +440,12 @@ export type DocumentMetadata = {
   targetPostes: readonly Pick<TargetPoste, 'precision' | 'profiled'>[];
 };
 
-/** what an appel lacks for a document to print it: the dates first */
 export function documentMetadataMissing(appel: DocumentMetadata): 'DATES' | 'PRECISION' | null {
   if (!appel.deadline || !appel.publishedOn) return 'DATES';
   if (appel.targetPostes.some(({ precision, profiled }) => profiled && !precision)) return 'PRECISION';
   return null;
 }
 
-/** an appel that may adapt the guidelines but adapts none is checked before its document is generated */
 export function guidelinesAdaptationCheckRequired(appel: {
   guidelinesAdaptations: readonly unknown[];
   targetPostes: readonly Pick<TargetPoste, 'adaptsGuidelines'>[];
@@ -485,7 +458,6 @@ export function guidelinesAdaptationCheckRequired(appel: {
   );
 }
 
-/** once published, only an administrator may still change or delete an appel */
 export function canChange(appel: { status: AppelACandidaturesStatus }, actor: { isAdmin: boolean }): boolean {
   return appel.status === 'UNPUBLISHED' || actor.isAdmin;
 }
@@ -497,7 +469,6 @@ function reachedCandidates(appel: Reach): boolean {
   return appel.status === 'PUBLISHED' || appel.hasCandidatures;
 }
 
-/** the website of the CSM sends candidatures to a published appel only: one it holds stays listed */
 export function canListCandidatures(appel: Reach): boolean {
   return reachedCandidates(appel);
 }
@@ -509,7 +480,6 @@ export function canChangeType(appel: Reach): boolean {
 
 export const TYPE_KEPT = "Le type d'un appel publié ne peut plus être changé";
 
-/** the reason shown beside the disabled type (null when it may still change) */
 export function typeChangeRefusalOf(appel: Reach): string | null {
   return canChangeType(appel) ? null : TYPE_KEPT;
 }
@@ -526,12 +496,10 @@ type DeletableAppel = {
   status: AppelACandidaturesStatus;
 };
 
-/** why the actor may not delete the appel (null when they may) */
 function deletionErrorOf(appel: DeletableAppel, actor: { isAdmin: boolean }): Error | null {
   // before the publication rule: an administrator could not delete it either, so the agent learns the real reason
   if (appel.hasCandidatures) return new AppelHasCandidatures();
   if (!canChange(appel, actor)) return new PublishedAppelLocked();
-  // an administrator withdraws any appel without candidatures: a published one leaves the website of the CSM
   if (actor.isAdmin) return null;
   if (appel.documentStatus !== null && appel.documentStatus !== 'DRAFT') return new ValidatedDocumentLocked();
   return null;
@@ -547,7 +515,6 @@ type PublishableAppel = {
 export const PUBLICATION_DEADLINE_PASSED =
   "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel";
 
-/** its deadline stays locked while the signed version prints it */
 export function publicationRefusalOf(appel: PublishableAppel, today: DateOnly): string | null {
   return appel.documentStatus === 'SIGNED' && expiredBeforePublication(appel, today)
     ? PUBLICATION_DEADLINE_PASSED
@@ -579,16 +546,15 @@ export function deletionRefusalOf(appel: DeletableAppel, actor: { isAdmin: boole
   return null;
 }
 
-/** each juridiction once in a stable order: the order of the ids alone does not change an appel */
+/** the order of the ids alone does not change an appel */
 function uniqueJuridictions(juridictions: readonly string[]): string[] {
   return [...new Set(juridictions)].toSorted();
 }
 
 /**
- * A line keeps the id its candidatures name as long as it stays the same poste. A poste not profiled appears once in an appel:
- * added again it is the same poste whatever the id sent. A profiled poste repeats: only its id tells it, so a profiled poste
- * added again is another poste. Another chamber or a poste profiled or no longer makes another poste and its candidatures
- * stay on the former one. Only a profiled poste keeps a precision
+ * The candidatures name the id of a line: it is kept while the line stays the same poste. A profiled poste may
+ * repeat: only its id tells it apart. The others appear once: added again they are the same poste, whatever the id
+ * sent
  */
 function targetPostesOf(
   requested: readonly RequestedTargetPoste[],
@@ -650,7 +616,6 @@ export function ensureDistinctPrecisions(
   if (new Set(postes).size < postes.length) throw new PrecisionRepeated();
 }
 
-/** the deadline cannot precede the publication and an appel keeps only the target of its type (one at least) */
 function validated(
   metadata: RequestedMetadata,
   known: KnownJuridictions & KnownPostesProfiles,
@@ -695,7 +660,6 @@ function validated(
   };
 }
 
-/** a value filled or emptied (null when it stays the same) */
 export function valueChangeOf<T>(
   before: T | null,
   after: T | null,
@@ -706,7 +670,6 @@ export function valueChangeOf<T>(
   return same(before, after) ? null : 'CHANGED';
 }
 
-/** what the agent did to a list: only added or only removed items or both (null when it stays the same) */
 function listChangeOf<T>({ added, removed }: AddedAndRemoved<T>): AppelACandidaturesFieldChange | null {
   if (added.length === 0) return removed.length === 0 ? null : 'REMOVED';
   return removed.length === 0 ? 'ADDED' : 'CHANGED';
@@ -730,7 +693,7 @@ export function precisionChangesOf(
     });
 }
 
-/** the lines kept profiled that name another profiled poste: their candidatures follow it */
+/** the candidatures of these lines follow them to another profiled poste */
 export function posteProfileChangesOf(
   before: readonly TargetPoste[],
   after: readonly TargetPoste[],
@@ -745,7 +708,6 @@ export function posteProfileChangesOf(
   );
 }
 
-/** the lines an update added and removed: a line kept keeps its id */
 export function linesAddedAndRemoved(
   before: readonly TargetPoste[],
   after: readonly TargetPoste[],
@@ -781,7 +743,6 @@ function changedFields(
     AppelACandidaturesField,
     ChangedValues & { change: AppelACandidaturesFieldChange | null }
   > = {
-    // the form of the appel does not attach files
     ATTACHMENT: { ...NO_VALUE, change: null },
     COMMENT: { ...NO_VALUE, change: valueChangeOf(before.comment, after.comment, isSame) },
     DEADLINE: dates(before.deadline, after.deadline),
@@ -866,11 +827,8 @@ export class AppelACandidaturesUpdated {
     readonly adaptations: AddedAndRemoved<string>,
     readonly adaptedPostes: AddedAndRemoved<TargetPoste>,
     readonly authorId: string,
-    /** the juridictions added and removed */
     readonly juridictions: AddedAndRemoved<string>,
-    /** its pdf no longer matches the appel */
     readonly documentBackToDraft: boolean,
-    /** what becomes of its text edited by hand */
     readonly editedText: EditedTextFate,
     readonly fields: readonly AppelACandidaturesChangedField[],
     readonly foundPosteProfileIds: readonly string[],
@@ -878,9 +836,7 @@ export class AppelACandidaturesUpdated {
     readonly metadata: Metadata,
     readonly postes: AddedAndRemoved<TargetPoste>,
     readonly precisions: readonly PrecisionChange[],
-    /** the lines kept that name another profiled poste */
     readonly postesProfiles: readonly TargetPoste[],
-    /** the signed version stays online until the next one replaces it */
     readonly signedVersionOutdated: boolean,
   ) {}
 }
@@ -946,7 +902,6 @@ export class AppelACandidatures {
     );
   }
 
-  /** createdOn is the day it is saved in Fondation: the agent does not pick it */
   static create(
     command: RequestedMetadata &
       KnownJuridictions &
@@ -968,7 +923,6 @@ export class AppelACandidatures {
     return appel;
   }
 
-  /** every field is replaced: only the ones that changed go to the history (nothing when none did) */
   update(
     command: RequestedMetadata &
       KnownJuridictions &

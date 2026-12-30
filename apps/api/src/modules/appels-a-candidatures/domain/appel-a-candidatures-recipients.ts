@@ -1,6 +1,5 @@
 import type { GenderEnum } from '../../shared/gender.enum';
 
-/** the offices of the header whose holder changes */
 const OFFICES = {
   PROSECUTOR_GENERAL: {
     FEMALE: 'Madame la procureure générale',
@@ -42,7 +41,6 @@ const OFFICES = {
 
 export type RecipientOffice = keyof typeof OFFICES;
 
-/** in the order of the header */
 export const RECIPIENT_OFFICES = Object.keys(OFFICES) as RecipientOffice[];
 
 export type Recipient = { gender: GenderEnum; office: RecipientOffice };
@@ -70,7 +68,7 @@ function recipientLineOf({ gender, office }: Recipient): string {
   return `${OFFICES[office][gender]} ${OFFICES[office].of}`;
 }
 
-/** the lines of the header: the heads of the cours d'appel stand between the inspection and the TSA */
+/** the heads of the cours d'appel stand between the inspection and the TSA */
 export function recipientLinesOf(recipients: readonly Recipient[]): string[] {
   const lineOf = (office: RecipientOffice) => {
     const recipient = recipients.find((candidate) => candidate.office === office);
@@ -89,7 +87,6 @@ export function recipientLinesOf(recipients: readonly Recipient[]): string[] {
   ];
 }
 
-/** a civility chosen replaces the one proposed office by office: the document always prints all of them */
 export function recipientsOf(proposed: readonly Recipient[], chosen: readonly Recipient[]): Recipient[] {
   return RECIPIENT_OFFICES.flatMap((office) => {
     const recipient =
@@ -99,7 +96,6 @@ export function recipientsOf(proposed: readonly Recipient[], chosen: readonly Re
   });
 }
 
-/** the header the template printed before its civilities could change */
 const TEMPLATE_RECIPIENTS: readonly Recipient[] = [
   { gender: 'MALE', office: 'PROSECUTOR_GENERAL' },
   { gender: 'MALE', office: 'INSPECTION_HEAD' },
@@ -109,7 +105,7 @@ const TEMPLATE_RECIPIENTS: readonly Recipient[] = [
   { gender: 'FEMALE', office: 'ENG_DIRECTOR' },
 ];
 
-/** the civilities changed last over those of the template: an emptied database still proposes a whole header */
+/** an emptied database still proposes a whole header: the one of the template */
 export function proposedRecipientsOf(changedLast: readonly Recipient[]): Recipient[] {
   return recipientsOf(TEMPLATE_RECIPIENTS, changedLast);
 }

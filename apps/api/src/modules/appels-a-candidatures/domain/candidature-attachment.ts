@@ -3,13 +3,12 @@ import { FILE_MIME_TYPES } from '../../framework/files';
 /** 100 Mio, the limit the contract gives in bytes */
 export const CANDIDATURE_ATTACHMENT_MAX_BYTES = 100 * 1_024 * 1_024;
 
-/** the formats of the attachment of a candidature, named as their extension */
 export const CANDIDATURE_ATTACHMENT_FORMATS = ['doc', 'docx', 'pdf', 'txt'] as const;
 export type CandidatureAttachmentFormat = (typeof CANDIDATURE_ATTACHMENT_FORMATS)[number];
 
 /**
- * the first bytes that tell the format of a file: a PDF has its header among them, as its readers accept, and a text
- * no NUL byte, unless a UTF-16 byte order mark starts it
+ * a PDF has its header among these bytes, as its readers accept, and a text no NUL byte unless a UTF-16 byte order
+ * mark starts it
  */
 export const SIGNATURE_BYTES = 1_024;
 const SIGNATURES = {
@@ -22,7 +21,6 @@ const UTF_16_BYTE_ORDER_MARKS = [Buffer.from('fffe', 'hex'), Buffer.from('feff',
 export class FileTooLarge extends Error {}
 export class UnsupportedFormat extends Error {}
 
-/** the format a `Content-Type` names, its parameters (a charset) and its case aside */
 export function formatOf(contentType: string | undefined): CandidatureAttachmentFormat {
   const mimeType = contentType?.split(';')[0]?.trim().toLowerCase();
   const format = CANDIDATURE_ATTACHMENT_FORMATS.find((f) => FILE_MIME_TYPES[f] === mimeType);
@@ -31,7 +29,6 @@ export function formatOf(contentType: string | undefined): CandidatureAttachment
   return format;
 }
 
-/** whether a file starts as its `Content-Type` says, from its first bytes: an empty file is of no format */
 export function hasSignatureOf(format: CandidatureAttachmentFormat, head: Buffer): boolean {
   if (head.byteLength === 0) return false;
 

@@ -14,7 +14,6 @@ export const CANDIDATURE_APPEL_SELECT = {
 export const candidatureAppelSchema = z.object({
   deadline: dateOnlyJsonSchema.nullable(),
   id: z.uuid(),
-  /** « Appel à candidatures général »: the dates tell apart two appels of the same type */
   label: z.string(),
   publishedOn: dateOnlyJsonSchema.nullable(),
 });

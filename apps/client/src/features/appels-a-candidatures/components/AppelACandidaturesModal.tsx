@@ -49,7 +49,6 @@ function juridictionGroupsOf(
   }));
 }
 
-/** the types of an edited appel are those of its juridictions */
 function checkedTypesOf(draft: Draft, groups: readonly JuridictionGroup[]): JuridictionType[] {
   return (
     draft.checkedJuridictionTypes ??
@@ -63,13 +62,11 @@ function isEmptyGroup(draft: Draft, group: JuridictionGroup): boolean {
   return !group.juridictions.some(({ id }) => draft.targetJuridictions?.includes(id));
 }
 
-/** a new general appel targets the heads of both types of juridictions, in the order of the form whatever the order of the clicks */
 function generalAppelTypesOf(draft: Draft, form: FoundAppelACandidaturesFormDto): JuridictionType[] {
   const ids = form.generalAppelHeads.map(({ id }) => id);
   return draft.targetJuridictionTypes ? ids.filter((id) => draft.targetJuridictionTypes?.includes(id)) : ids;
 }
 
-/** null while the type is missing or nothing is picked as the target its type requires (a juridiction in each type checked) */
 function completeOf(
   draft: Draft,
   form: FoundAppelACandidaturesFormDto | undefined,
@@ -215,7 +212,6 @@ function AppelACandidaturesFields(props: {
   draft: Draft;
   discardsText: boolean;
   form: FoundAppelACandidaturesFormDto;
-  /** the document of the appel prints its dates and its precisions */
   metadataRequired: boolean;
   onChange: (changes: Draft) => void;
   savedJuridictions: AppelACandidatures['targetJuridictions'];
@@ -369,7 +365,6 @@ function draftOf(appel: AppelACandidatures): Draft {
   };
 }
 
-/** creates an appel, or updates the one given: every field is then replaced, without going back */
 export function AppelACandidaturesModal(props: {
   edited: AppelACandidatures | null;
   onClose: () => void;
@@ -390,7 +385,6 @@ export function AppelACandidaturesModal(props: {
   const shown = canChangeType ? (draft ?? initial) : { ...(draft ?? initial), type: initial.type };
   const savedJuridictions = props.edited?.targetJuridictions ?? [];
   const complete = completeOf(shown, form.data, savedJuridictions);
-  // nothing to save while the form still holds the values saved
   const isUnchanged =
     !!props.edited &&
     JSON.stringify(complete) === JSON.stringify(completeOf(initial, form.data, savedJuridictions));
