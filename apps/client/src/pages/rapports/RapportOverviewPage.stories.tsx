@@ -62,7 +62,7 @@ const PROPOSITION: DetailedPropositionDto = {
     lockedReason: null,
     nomMagistrat: 'DURAND Camille',
     numeroDeProposition: 12,
-    observants: ['BERNARD Paul', 'MARTIN Léa'],
+    observantsAnnonces: ['BERNARD Paul', 'MARTIN Léa'],
     posteActuel: 'Conseillère à la cour d’appel de Lyon',
     posteCible: 'Présidente de chambre à la cour d’appel de Paris',
     rang: '12 sur 45',

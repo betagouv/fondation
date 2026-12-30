@@ -48,7 +48,7 @@ export function MagistratSidePanelContent(props: { proposition: SessionPropositi
       <Biography historique={historique} />
       <Observations
         magistratName={proposition.content.nomMagistrat}
-        observers={proposition.content.observants ?? null}
+        observantsAnnonces={proposition.content.observantsAnnonces ?? null}
         propositionId={proposition.id}
         sessionId={sessionId}
       />

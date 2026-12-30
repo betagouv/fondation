@@ -127,8 +127,8 @@ export function parseLodamXlsxLine(
   );
 
   output.set(
-    'observers',
-    (line.observers ?? '')
+    'observantsAnnonces',
+    (line.observantsAnnonces ?? '')
       .split('\n')
       .map((x) => x.trim())
       .filter(Boolean),
@@ -228,7 +228,7 @@ const RAW_LODAM_HEADERS = [
   'lastPosteDate',
   'lastRankingDate',
   '_eqav',
-  'observers',
+  'observantsAnnonces',
   'rapporteurs',
   'careerInformation',
   'biography',

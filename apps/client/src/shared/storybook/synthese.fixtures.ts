@@ -123,7 +123,7 @@ export function makeSynthese(
     lastPosteDate: { day: 1, month: 9, year: 2021 },
     missingEvaluation: false,
     name: 'Camille DURAND',
-    observers: [],
+    observantsAnnonces: [],
     poste: 'Juge au tribunal judiciaire de Lyon',
     priorities: [],
     rank: '12 sur 45',

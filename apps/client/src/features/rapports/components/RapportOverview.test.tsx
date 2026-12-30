@@ -51,7 +51,7 @@ const PROPOSITION = {
     gradeCible: 'HH',
     historique: null,
     nomMagistrat: 'DURAND Camille',
-    observants: [],
+    observantsAnnonces: [],
     posteActuel: 'Juge',
     posteCible: 'Vice-présidente',
     rang: '1 sur 2',

@@ -20,7 +20,7 @@ bronze_lodam_propositions AS (
     lnf ->> 'targetedGrade' AS "targeted_grade",
     lnf ->> 'targetedPoste' AS "targeted_poste",
     lnf ->> 'currentPoste' AS "current_poste",
-    ARRAY[]::TEXT[] AS "observers",
+    ARRAY[]::TEXT[] AS "observants_annonces",
     lnf ->> 'rapporteurs' AS "rapporteurs",
     lnf ->> 'biography' AS "biography",
     lnf ->> 'careerInformation' AS "career_information"
@@ -34,7 +34,7 @@ silver_propositions AS (
     bl."number",
     bl."rank",
 
-    bl."observers",
+    bl."observants_annonces",
     bl."rapporteurs",
     bl."career_information",
 
@@ -131,7 +131,7 @@ INSERT INTO nominations_context.proposition (
  "rank",
  "targeted_grade",
  "targeted_poste",
- "observers",
+ "observants_annonces",
  "career_information",
  "sortable_targeted_grade",
  "detected_magistrat_id",
@@ -154,7 +154,7 @@ SELECT DISTINCT ON (snl.number)
   snl."rank",
   snl."targeted_grade",
   snl."targeted_poste",
-  snl."observers",
+  snl."observants_annonces",
   snl."career_information",
   snl."sortable_targeted_grade",
   snl."detected_magistrat_id",

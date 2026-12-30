@@ -53,7 +53,7 @@ import {
   SessionTransparencePropositionMissingEvaluationUpdated,
   SessionTransparencePropositionPrioritiesUpdated,
   SessionTransparencePropositionRapporteursAffected,
-  SessionTransparencePropositionsObserversUpdated,
+  SessionTransparencePropositionsObservantsAnnoncesUpdated,
   SessionTransparenceUpdated,
   SessionTransparenceValidated,
 } from '../../domain/session-transparence';
@@ -175,8 +175,8 @@ export class SessionTransparenceRepository {
         await this.persistSessionTransparenceCreated(message);
       } else if (message instanceof LodamSessionTransparencePropositionsCreated) {
         await this.persistLodamSessionTransparencePropositionsCreated(message);
-      } else if (message instanceof SessionTransparencePropositionsObserversUpdated) {
-        await this.persistSessionTransparencePropositionsObserversUpdated(message);
+      } else if (message instanceof SessionTransparencePropositionsObservantsAnnoncesUpdated) {
+        await this.persistSessionTransparencePropositionsObservantsAnnoncesUpdated(message);
       } else if (message instanceof SessionTransparenceAttachmentAdded) {
         await this.persistSessionTransparenceAttachmentAdded(message);
       } else if (message instanceof SessionTransparenceAttachmentRemoved) {
@@ -483,12 +483,12 @@ export class SessionTransparenceRepository {
     );
   }
 
-  private async persistSessionTransparencePropositionsObserversUpdated(
-    message: SessionTransparencePropositionsObserversUpdated,
+  private async persistSessionTransparencePropositionsObservantsAnnoncesUpdated(
+    message: SessionTransparencePropositionsObservantsAnnoncesUpdated,
   ) {
-    for (const x of message.propositionObservers) {
+    for (const x of message.propositionObservantsAnnonces) {
       await this.db.tx.proposition.update({
-        data: { observers: x.observers as string[] },
+        data: { observantsAnnonces: x.observantsAnnonces as string[] },
         where: { id: x.id },
       });
     }

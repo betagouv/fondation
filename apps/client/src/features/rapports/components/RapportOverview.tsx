@@ -154,7 +154,7 @@ export function RapportOverview({ id }: { id: string }) {
             />
             <ObservationsCard
               magistratName={proposition.content.nomMagistrat}
-              observers={proposition.content.observants}
+              observantsAnnonces={proposition.content.observantsAnnonces}
               propositionId={retrievedRapport.propositionId}
               sessionId={retrievedRapport.sessionId}
             />

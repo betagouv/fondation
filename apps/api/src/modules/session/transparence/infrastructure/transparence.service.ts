@@ -592,7 +592,7 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async updateSessionPropositionObservers(command: {
+  async updateSessionPropositionObservantsAnnonces(command: {
     propositions: readonly LodamTransparenceProposition[];
     sessionId: string;
   }): Promise<void> {
@@ -605,7 +605,7 @@ export class TransparenceService {
       propositionIds: new Set(existingPropositions.map(({ id }) => id)),
     });
 
-    session.updatePropositionObservers({
+    session.updatePropositionObservantsAnnonces({
       existingPropositions,
       propositions: command.propositions,
     });

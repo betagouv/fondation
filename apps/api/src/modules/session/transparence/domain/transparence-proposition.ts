@@ -18,7 +18,7 @@ type InternalTransparenceProposition = {
 };
 
 export type LodamTransparenceProposition = InternalTransparenceProposition & {
-  observers: string[];
+  observantsAnnonces: string[];
   rapporteurs: string[];
 };
 

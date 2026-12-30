@@ -12,7 +12,7 @@ type PropositionRow = {
   lastPosteDate: Date;
   lastRankingDate: Date;
   movementType: 'A' | 'E';
-  observers: string;
+  observantsAnnonces: string;
   rapporteurs: string;
   career: string;
   history: string;

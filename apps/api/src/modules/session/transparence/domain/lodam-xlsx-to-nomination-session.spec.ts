@@ -38,7 +38,7 @@ describe('lodamXlsxToNominationSession', () => {
               "value": 2010-12-17T00:00:00.000Z,
             },
             "name": "ROSELIN PIORIER",
-            "observers": [],
+            "observantsAnnonces": [],
             "propositionNumber": 1,
             "rank": "(10 sur une liste de 12)",
             "rapporteurs": [
@@ -62,7 +62,7 @@ describe('lodamXlsxToNominationSession', () => {
               "value": 2008-08-27T00:00:00.000Z,
             },
             "name": "AZELINE NOEL",
-            "observers": [
+            "observantsAnnonces": [
               "LAZARE JACQUET",
             ],
             "propositionNumber": 2,
@@ -98,7 +98,7 @@ describe('lodamXlsxToNominationSession', () => {
       lastPosteDate: undefined,
       lastRankingDate: undefined,
       name: faker.person.fullName().toUpperCase() + '\n(1 sur une liste 12)',
-      observers: undefined,
+      observantsAnnonces: undefined,
       propositionNumber: (index++).toString(10),
       rapporteurs: undefined,
       targetedPoste: 'TJ RENNES - II',
@@ -193,18 +193,18 @@ describe('lodamXlsxToNominationSession', () => {
       expect(result).toMatchObject({ success: true });
     });
 
-    it('should parse a list of observers', async () => {
+    it('should parse a list of announced observants', async () => {
       const result = await lodamToPropositions(
         [
           lodamLine({
-            observers: 'BOURDIEU Pierre  \n  GRAMSCI Antonio  ',
+            observantsAnnonces: 'BOURDIEU Pierre  \n  GRAMSCI Antonio  ',
           }),
         ],
         new Date('2025-12-05T00:00:00Z'),
       );
 
       assert.ok(result.success);
-      expect(result.propositions[0]?.observers).toEqual(['BOURDIEU Pierre', 'GRAMSCI Antonio']);
+      expect(result.propositions[0]?.observantsAnnonces).toEqual(['BOURDIEU Pierre', 'GRAMSCI Antonio']);
     });
 
     it('should parse a list of rapporteurs', async () => {

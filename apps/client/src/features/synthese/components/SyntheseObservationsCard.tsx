@@ -7,7 +7,7 @@ export function SyntheseObservationsCard() {
   return (
     <ObservationsCard
       magistratName={synthese.name ?? ''}
-      observers={synthese.observers}
+      observantsAnnonces={synthese.observantsAnnonces}
       propositionId={propositionId}
       sessionId={sessionId}
     />

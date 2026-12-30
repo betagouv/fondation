@@ -79,7 +79,7 @@ export class DetailSyntheseQuery {
             lastPosteDate: true,
             missingEvaluation: true,
             name: true,
-            observers: true,
+            observantsAnnonces: true,
             priorities: true,
             rank: true,
             synthese: {
@@ -185,7 +185,7 @@ export class DetailSyntheseQuery {
       lastPosteDate: DateOnly.fromOptionalUtcDate(proposition.lastPosteDate)?.toJson() ?? null,
       missingEvaluation: proposition.missingEvaluation,
       name: proposedMagistratName(proposition),
-      observers: proposition.observers,
+      observantsAnnonces: proposition.observantsAnnonces,
       poste: proposition.currentPoste,
       priorities: proposition.priorities.map(prismaPrioriteEnumToPriorityEnum),
       rank: proposition.rank,
@@ -266,7 +266,7 @@ export class DetailedSyntheseDto extends createZodDto(
     biography: z.string(),
     lastPosteDate: dateOnlyJsonSchema.nullable(),
 
-    observers: z.array(z.string()),
+    observantsAnnonces: z.array(z.string()),
 
     issue: z
       .object({

@@ -68,13 +68,13 @@ vi.mock('@queries/observations.queries', () => ({
   useUpdateObservationMutation: () => ({ isPending: false, mutate: updateObservation }),
 }));
 
-function renderObservations(content: { observants?: string[] | null; readOnly?: boolean } = {}) {
+function renderObservations(content: { observantsAnnonces?: string[] | null; readOnly?: boolean } = {}) {
   return render(
     <MemoryRouter>
       <IntlProvider defaultLocale="fr" locale="fr">
         <Observations
           magistratName="RAVEL Maurice"
-          observers={content.observants ?? null}
+          observantsAnnonces={content.observantsAnnonces ?? null}
           propositionId="proposition-1"
           readOnly={content.readOnly}
           sessionId="session-1"
@@ -125,7 +125,7 @@ describe('Observations', () => {
     );
   });
 
-  it('shows the empty state when there is neither observer nor observation', () => {
+  it('shows the empty state when there is neither announced observant nor observation', () => {
     renderObservations();
 
     expect(screen.getByText('Aucun observant sur cette proposition')).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe('Observations', () => {
 
   it('uses the singular heading without the count for a single observation', () => {
     observations = [makeObservation('obs-1')];
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.getByRole('heading', { name: 'Observant' })).toBeInTheDocument();
     expect(screen.getByText('Tribunal de Lyon')).toBeInTheDocument();
@@ -141,13 +141,13 @@ describe('Observations', () => {
 
   it('uses the plural heading with the count for several observations', () => {
     observations = [makeObservation('obs-1'), makeObservation('obs-2')];
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.getByRole('heading', { name: 'Observants (2)' })).toBeInTheDocument();
   });
 
   it('uses the plural heading without count when no observation is received yet', () => {
-    renderObservations({ observants: ['Tribunal de Lyon', 'Cour de Paris'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon', 'Cour de Paris'] });
 
     expect(screen.getByRole('heading', { name: 'Observants' })).toBeInTheDocument();
   });
@@ -165,14 +165,14 @@ describe('Observations', () => {
   });
 
   it('hides the add button from an SG when read only', () => {
-    renderObservations({ observants: ['Tribunal de Lyon'], readOnly: true });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'], readOnly: true });
 
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument();
   });
 
   it('hides the add button from a membre', () => {
     isSg.mockReturnValue(false);
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe('Observations', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('renders nothing for a membre when there is neither observer nor observation', () => {
+  it('renders nothing for a membre when there is neither announced observant nor observation', () => {
     isSg.mockReturnValue(false);
     renderObservations();
 

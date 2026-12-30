@@ -463,7 +463,7 @@ export type CreatedNominationSessionDto = {
     id: string;
 };
 
-export type UpdateNominationSessionPropositionsObserversDto = {
+export type UpdateNominationSessionPropositionsObservantsAnnoncesDto = {
     file: Blob | File;
 };
 
@@ -574,7 +574,7 @@ export type PaginatedPropositions = {
                 day: number;
             } | null;
             historique: string | null;
-            observants: Array<string> | null;
+            observantsAnnonces: Array<string> | null;
             datePassageAuGrade: {
                 year: number;
                 month: number;
@@ -953,7 +953,7 @@ export type DetailedPropositionDto = {
             day: number;
         } | null;
         historique: string | null;
-        observants: Array<string> | null;
+        observantsAnnonces: Array<string> | null;
         datePassageAuGrade: {
             year: number;
             month: number;
@@ -1246,7 +1246,7 @@ export type DetailedSyntheseDto = {
         month: number;
         day: number;
     } | null;
-    observers: Array<string>;
+    observantsAnnonces: Array<string>;
     issue: {
         value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
         label: string;
@@ -5260,20 +5260,20 @@ export type CreateSessionFromLodamResponses = {
 
 export type CreateSessionFromLodamResponse = CreateSessionFromLodamResponses[keyof CreateSessionFromLodamResponses];
 
-export type UpdateSessionObserversData = {
-    body: UpdateNominationSessionPropositionsObserversDto;
+export type UpdateSessionObservantsAnnoncesData = {
+    body: UpdateNominationSessionPropositionsObservantsAnnoncesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/lodam/{sessionId}/observers';
+    url: '/api/sessions/v2/lodam/{sessionId}/observants-annonces';
 };
 
-export type UpdateSessionObserversResponses = {
+export type UpdateSessionObservantsAnnoncesResponses = {
     204: void;
 };
 
-export type UpdateSessionObserversResponse = UpdateSessionObserversResponses[keyof UpdateSessionObserversResponses];
+export type UpdateSessionObservantsAnnoncesResponse = UpdateSessionObservantsAnnoncesResponses[keyof UpdateSessionObservantsAnnoncesResponses];
 
 export type AffectRapporteursData = {
     body: AffectRapporteursDto;

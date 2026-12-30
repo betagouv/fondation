@@ -103,7 +103,7 @@ function useSgSessionPropositionsColumns() {
         sortDescFirst: true,
       }),
 
-      h.accessor('content.observants', {
+      h.accessor('content.observantsAnnonces', {
         id: 'observants',
         cell: observantsCell,
         enableSorting: false,

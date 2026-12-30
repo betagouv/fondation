@@ -58,9 +58,9 @@ const SYNTHESES = [NONE, 'readable', 'unavailable'] as const;
 
 type SidePanelArgs = {
   audition: (typeof AUDITIONS)[number];
-  hasAnnouncedObservers: boolean;
   hasAttachments: boolean;
   hasMembresDeportes: boolean;
+  hasObservantsAnnonces: boolean;
   hasObservations: boolean;
   isImpersonated: boolean;
   issue: (typeof ISSUES)[number];
@@ -280,8 +280,8 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
       lockedReason,
       nomMagistrat: 'DURAND Camille',
       numeroDeProposition: 12,
-      // the DSJ announces observers in its LODAM file: one of them has no observation recorded yet
-      observants: args.hasAnnouncedObservers ? [MARTIN.name, 'ROY Anne'] : null,
+      // the DSJ announces observants in its LODAM file: one of them has no observation recorded yet
+      observantsAnnonces: args.hasObservantsAnnonces ? [MARTIN.name, 'ROY Anne'] : null,
       posteActuel: 'Vice-présidente au tribunal judiciaire de LYON',
       posteCible: 'Conseillère à la cour d’appel de PARIS',
       rang: '(12 sur 45)',
@@ -589,9 +589,9 @@ function MagistratSidePanelStory(controls: SidePanelArgs) {
 const meta = {
   args: {
     audition: 'missing',
-    hasAnnouncedObservers: false,
     hasAttachments: true,
     hasMembresDeportes: true,
+    hasObservantsAnnonces: false,
     hasObservations: true,
     isImpersonated: false,
     issue: NONE,
@@ -608,12 +608,12 @@ const meta = {
       description: 'missing and scheduled describe a poste that requires an audition, and 2 rapporteurs',
       options: AUDITIONS,
     },
-    hasAnnouncedObservers: { control: 'boolean' },
     hasAttachments: { control: 'boolean' },
     hasMembresDeportes: {
       control: 'boolean',
       description: 'edited by the SG beside the issue, listed to a membre under the rapporteurs',
     },
+    hasObservantsAnnonces: { control: 'boolean' },
     hasObservations: { control: 'boolean' },
     isImpersonated: {
       control: 'boolean',

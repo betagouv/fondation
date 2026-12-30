@@ -48,7 +48,7 @@ export const sessionPropositions = [
       gradeCible: 'I',
       nomMagistrat: 'AUBRY Gaspard',
       numeroDeProposition: 3,
-      observants: ['CSM'],
+      observantsAnnonces: ['CSM'],
       posteActuel: 'Juge au tribunal judiciaire de Poitiers',
       posteCible: 'Juge au tribunal judiciaire de BORDEAUX',
       status: { value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] },
