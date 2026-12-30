@@ -89,7 +89,6 @@ const FOUND: FoundAppelACandidaturesDto = {
   title: 'Président de tribunal judiciaire',
 };
 
-/** what the client of the API throws on a 404 */
 function notFound(): unknown {
   try {
     httpAssert(new Response(null, { status: 404 }));
@@ -98,7 +97,6 @@ function notFound(): unknown {
   }
 }
 
-/** what the client of the API throws on a refusal the API explains */
 function refused(validationError: string): unknown {
   try {
     httpAssert(new Response(JSON.stringify({ validationError }), { status: 409 }));
@@ -113,7 +111,6 @@ function CurrentPath() {
   return <p data-testid="location">{useLocation().pathname}</p>;
 }
 
-/** what the error page of the router shows */
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 

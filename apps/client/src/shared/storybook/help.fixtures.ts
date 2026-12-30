@@ -67,7 +67,6 @@ function makeHelpPage(page: HelpPageEnum, state: HelpPageState): DetailedHelpPag
   };
 }
 
-// the pages live for the story: what is saved is read back on the next load, as with the API
 export function helpPageHandlers(state: HelpPageState, readerPage: HelpPageEnum) {
   const pages: Record<HelpPageEnum, DetailedHelpPageDto> = {
     MEMBRE: makeHelpPage('MEMBRE', state),

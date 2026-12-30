@@ -73,7 +73,6 @@ const slowRequest = { answer: Promise.withResolvers<string>(), received: Promise
 class TestController {
   constructor(private readonly wideEvent: WideEvent) {}
 
-  // Two calls to the same service, the first failing
   @Get('pdf')
   async pdf(): Promise<string> {
     await this.wideEvent
@@ -82,7 +81,6 @@ class TestController {
     return this.wideEvent.timeCall('gotenberg', () => Promise.resolve('pdf'));
   }
 
-  // A file the storage no longer has, which it answers rightly
   @Get('missing-file')
   async missingFile(): Promise<string> {
     await this.wideEvent

@@ -11,7 +11,6 @@ import { waitFor } from '../utils/wait-for.ts';
 
 type EndedJob = { id: number; status: 'FAILED' | 'SUCCEEDED' };
 
-/** sends an archive as lolfi does, then waits for its job to end */
 export interface LolfiFixture {
   ingest(sessions: LolfiArchiveContent['sessions'], options?: { as: 'ADMIN' | 'MACHINE' }): Promise<EndedJob>;
   /** for an archive sent again byte for byte: generating it twice draws other random fields */

@@ -74,7 +74,6 @@ const OBSERVATIONS: Observations = [
 ];
 
 const sessions: Record<string, Observations> = {
-  // an archived session: no observation is followed up any more
   archived: OBSERVATIONS.map((observation) => ({ ...observation, canFollowUp: false })),
   blocs: OBSERVATIONS,
   empty: [],

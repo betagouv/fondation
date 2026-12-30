@@ -72,7 +72,6 @@ const metadata = {
 } as const;
 const TODAY = new DateOnly(2026, 11, 23);
 
-/** a poste of the Cour de cassation named by its fonction unless told otherwise: a form sends it back as the appel has it */
 function poste(fonction: CourDeCassationFonction, props: Partial<TargetPoste> = {}): TargetPoste {
   return {
     adaptsGuidelines: false,
@@ -86,7 +85,7 @@ function poste(fonction: CourDeCassationFonction, props: Partial<TargetPoste> = 
   };
 }
 const NOTHING_KNOWN = { knownJuridictions: new Map<string, KnownJuridiction>(), knownPostesProfiles: [] };
-/** the referential as the finder serves it: a removed juridiction stays known but no longer targetable */
+/** a removed juridiction stays known but can no longer be targeted */
 const KNOWN_JURIDICTIONS = new Map<string, KnownJuridiction>([
   ['CA  AGEN', { targetable: true, type: 'COUR_D_APPEL' }],
   ['TJ  AUCH', { targetable: true, type: 'TRIBUNAL_JUDICIAIRE' }],

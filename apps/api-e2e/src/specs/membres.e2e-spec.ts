@@ -10,7 +10,7 @@ test.describe('Membres E2E', () => {
     let juridictionIds: string[];
     let magistratId: string;
 
-    // Juridictions are populated by importing a LODAM session
+    // the import of a session brings the juridictions
     test.beforeEach(async ({ agent, sessions, registerUser, expect }) => {
       const session = await sessions.createOne({
         name: `Setup (${randomUUID()})`,

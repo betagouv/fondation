@@ -54,7 +54,6 @@ export class SessionFixture {
     return { id, name, propositions };
   }
 
-  /** received today */
   async addObservation({
     observant,
     proposition,

@@ -38,7 +38,6 @@ function ordreDuJourBlock(
     html: props.rewritten ? props.html : props.generatedHtml,
     id: props.id,
     kind: 'proposition',
-    // the rapporteurs changed since the rewrite
     outdated: props.rewritten && props.outdated,
     propositionId: `proposition-${props.id}`,
     rapporteurs: props.rapporteurs,

@@ -53,7 +53,6 @@ export function uniquePrecision(precision: string): string {
   return `${precision} ${crypto.randomUUID()}`;
 }
 
-/** a poste of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
 export function targetPoste(fonction: TargetPoste['fonction'], props: Partial<TargetPoste> = {}): TargetPoste {
   return { adaptsGuidelines: false, fonction, profiled: false, ...props };
 }
@@ -93,8 +92,8 @@ export const test = base
   .extend('apiClients', ({ baseUrl, sql }) => makeApiClientFixture({ baseUrl, sql }))
   .extend('lolfi', ({ admin, baseUrl }) => makeLolfiFixture({ admin, baseUrl }))
   /**
-   * magistrats LOLFI knows, who can apply to an appel, in the order of their names. One archive for all: each import
-   * resyncs every session the run created, a few in a row slow the test down
+   * one archive for all the magistrats: each import resyncs every session the run created, a few in a row slow the
+   * test down
    */
   .extend(
     'knownMagistrats',
@@ -131,7 +130,6 @@ export const test = base
     'magistratId',
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
-  /** the CSM website sends a candidature: what the test leaves out is that of a plain deposit */
   .extend('sendCandidature', async ({ apiClients }) => {
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
 
@@ -167,10 +165,7 @@ export const test = base
     const { data } = await agent.appelsACandidatures.createAppelACandidatures({ body, throwOnError: true });
     return data.id;
   })
-  /**
-   * the postes of an appel of the Cour de cassation by their label as its form sends them back: an update keeps a poste by
-   * the id its candidatures name
-   */
+  /** by label, as the form sends them back: an update keeps a poste by the id its candidatures name */
   .extend('postesOf', ({ agent }) => async (appelId: string) => {
     const { data } = await agent.appelsACandidatures.findAppelACandidatures({
       path: { appelId },

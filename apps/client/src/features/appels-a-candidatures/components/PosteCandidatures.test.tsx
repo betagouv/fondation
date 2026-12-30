@@ -377,7 +377,6 @@ describe('PosteCandidatures', () => {
     const user = userEvent.setup();
 
     const inactive = (await screen.findByText('Retirée')).closest('[tabindex="0"]');
-    // the tabs then the link to the magistrat come first
     await user.tab();
     await user.tab();
     await user.tab();

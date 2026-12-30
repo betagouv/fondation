@@ -20,7 +20,6 @@ function renderPanel(props: { open?: boolean; onClose?: () => void } = {}) {
   return { onClose, view };
 }
 
-/** a table that hides the column of its last button beside the panel */
 function TableWithPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const opener = (name: string) => (

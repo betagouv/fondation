@@ -18,7 +18,6 @@ type AuthenticatedApiClient = { http: Client; id: string; secret: string; token:
 /** registers an API client in SQL, with limits the administration does not set */
 export interface ApiClientFixture {
   register(options?: ApiClientOptions): Promise<{ id: string; secret: string }>;
-  /** a newly registered API client, with an http client holding its fresh token */
   authenticated(options?: ApiClientOptions): Promise<AuthenticatedApiClient>;
 }
 

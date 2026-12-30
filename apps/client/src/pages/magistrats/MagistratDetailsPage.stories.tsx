@@ -97,7 +97,6 @@ const OBSERVATIONS: ListedMagistratObservationsDto['items'] = [
   {
     dateReception: { day: 10, month: 3, year: 2026 },
     id: 'observation-1',
-    // the observations a magistrat made, on someone else's proposition
     proposition: { ...PROPOSITIONS[0]!, id: 'proposition-3', name: 'MARTIN Léa', number: 7 },
   },
 ];

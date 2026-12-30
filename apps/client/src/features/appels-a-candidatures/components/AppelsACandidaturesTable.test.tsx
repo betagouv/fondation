@@ -36,7 +36,6 @@ function listed(items: ListedAppelsACandidaturesDto['items'] = []): never {
 
 type TargetPoste = ListedAppelsACandidaturesDto['items'][number]['targetPostes'][number];
 
-/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,

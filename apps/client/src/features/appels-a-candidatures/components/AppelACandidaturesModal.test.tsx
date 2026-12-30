@@ -183,7 +183,6 @@ const SAVED = {
 type SavedPoste = AppelACandidatures['targetPostes'][number];
 type SentPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number];
 
-/** a poste the appel targets as the API serves it */
 function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPoste>): SavedPoste {
   return {
     adaptsGuidelines: false,
@@ -200,7 +199,6 @@ function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPo
   };
 }
 
-/** a poste as the form sends it: a new one has no id yet */
 function sentPoste(poste: Pick<SentPoste, 'fonction'> & Partial<SentPoste>): SentPoste {
   return {
     adaptsGuidelines: false,
@@ -213,7 +211,6 @@ function sentPoste(poste: Pick<SentPoste, 'fonction'> & Partial<SentPoste>): Sen
   };
 }
 
-/** picks the poste in the list left blank or else in a new one */
 async function addPoste(user: UserEvent, poste: string) {
   const blank = () =>
     screen
@@ -258,7 +255,6 @@ function adaptationOf(juridiction: string): string {
   return `Adapter les lignes directrices de gestion sur la durée d'affectation du poste actuel pour ${juridiction}`;
 }
 
-/** what the client of the API throws on a 400 or a 409 naming what to fix */
 function refusal(validationError: string, status: 400 | 409 = 400): unknown {
   try {
     httpAssert(Response.json({ validationError }, { status }));
@@ -283,7 +279,6 @@ function renderModal(edited: AppelACandidatures | null = null) {
   );
   const { rerender } = render(modal(edited));
 
-  /** the appel loaded again while the modal stays open, as after a refusal */
   const reload = (appel: AppelACandidatures) => rerender(modal(appel));
   return { onClose, reload };
 }

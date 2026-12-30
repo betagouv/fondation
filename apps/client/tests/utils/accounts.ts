@@ -7,9 +7,8 @@ import type { RegisterUserDto } from '../../src/generated/api/types';
 import type { RegisteredUser } from '../fixtures/auth.fixture';
 
 /**
- * One user per role, registered and logged in once by auth.setup.ts, then shared by the tests of every worker:
- * a test that changes a user registers its own. The names give initials without ambiguity, and no title is given
- * since only one user can hold each.
+ * One user per role, registered and logged in once by auth.setup.ts, then shared by the tests of every worker: a test
+ * that changes a user registers its own. No title is given since only one user can hold each
  */
 export const accounts = {
   admin: { firstName: 'alice', isAdmin: true, lastName: 'admin', role: 'SECRETARIAT_GENERAL' },

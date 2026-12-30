@@ -30,14 +30,11 @@ test.describe('Affectations', () => {
       await app.pages.session.goto(session.id);
       await app.pages.session.waitFor(session.name);
 
-      // Quand je publie les affectations
       await app.pages.session.publishAffectations();
       await expect(app.pages.session.publishedAffectationsToast).toBeVisible();
 
-      // Et qu'un membre du siège ouvre son accueil
       await siegeMembreApp.pages.home.goto();
 
-      // Alors la transparence apparaît dans toutes les sessions
       await expect(siegeMembreApp.pages.home.nonAffectedSessionLink(session.name)).toBeVisible();
     });
 
@@ -53,7 +50,6 @@ test.describe('Affectations', () => {
 
       const page = app.pages.session;
 
-      // Quand j'affecte le membre du siège "Sabine Siege" à un dossier depuis son panneau
       const { firstName, lastName } = siegeMembreApp.membre;
       await page.editAffectation('DUPOND ANTOINE', {
         rapporteurs: [new RegExp(`${firstName} ${lastName}`, 'i')],
@@ -64,14 +60,11 @@ test.describe('Affectations', () => {
         .getByRole('cell', { exact: true, name: 'SS' })
         .waitFor();
 
-      // Et que je publie les affectations
       await page.publishAffectations();
       await expect(page.publishedAffectationsToast).toBeVisible();
 
-      // Et que le membre ouvre son accueil
       await siegeMembreApp.pages.home.goto();
 
-      // Alors la transparence apparaît dans les sessions affectées
       await expect(siegeMembreApp.pages.home.affectedSessionLink(session.name)).toBeVisible();
     });
   });

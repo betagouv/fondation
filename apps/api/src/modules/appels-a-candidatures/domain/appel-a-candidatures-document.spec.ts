@@ -59,7 +59,6 @@ type Appel = {
   type: AppelACandidaturesType;
 };
 
-/** a counsellor profiled with its precision beside a referendary counsellor the document leaves as it is */
 function profiled(precision: string | null): TargetPoste[] {
   return [
     {

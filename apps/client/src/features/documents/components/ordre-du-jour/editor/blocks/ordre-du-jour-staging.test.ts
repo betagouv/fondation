@@ -28,8 +28,8 @@ function ordreDuJourBlock(props: { edited?: boolean; id: number; text: string })
 }
 
 /**
- * the model reads a document and a schema, never a rendered editor: this stands in for one so the
- * real diff and the real html serialisation run, without a browser or a node view.
+ * the model only reads a document and a schema: this stands in for a rendered editor, with the real diff and the real
+ * html serialisation
  */
 function editorHolding(blocks: readonly OrdreDuJourBlock[]): Editor {
   const schema = getSchema(buildOrdreDuJourExtensions({} as OrdreDuJourBlocksModel));

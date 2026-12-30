@@ -297,7 +297,6 @@ test.describe('Observation', () => {
     expect(attached.response?.status).toBe(200);
 
     const read = await membre.observations.getObservationDetails({ path: observationPath });
-    // the screenshots land on the comment already written, without wiping it nor its sanitizing
     expect(read.data!.membreComment).toEqual({
       comment: '<p>À rapprocher du dossier de 2024<img></p>',
       screenshots: [expect.objectContaining({ name: 'capture.png', url: expect.any(String) })],
@@ -417,7 +416,6 @@ test.describe('Observation', () => {
     ]);
   });
 
-  // the rule of the domain used to reach the client as a 500
   test("should refuse the suite « Digne d'intérêt » without a comment", async ({ agent, expect, sessions }) => {
     const session = await sessions.createOne(SESSION);
     const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
@@ -588,8 +586,8 @@ test.describe('Observation', () => {
     const numberOf = (proposition: { id: string }) =>
       propositions.items.find(({ id }) => id === proposition.id)?.content.numeroDeProposition ?? Infinity;
     const [lowProposition, highProposition] = [first!, second!].toSorted((a, b) => numberOf(a) - numberOf(b));
-    // the first observant wrote the two earliest observations, the second one the latest; inside the bloc,
-    // the rows follow their reception date in the requested order, against the order of the proposition numbers
+    // the first observant wrote the two earliest observations, the second one the latest. Inside the bloc the rows
+    // follow their reception date, against the order of the proposition numbers
     const onHighProposition = await observe(highProposition!, first!.magistratId, '2026-05-01');
     const onLowProposition = await observe(lowProposition!, first!.magistratId, '2026-05-03');
     const latest = await observe(first!, second!.magistratId, '2026-05-05');
@@ -635,7 +633,6 @@ test.describe('Observation', () => {
   }) => {
     const session = await sessions.createOne(SESSION);
     const [first, second] = session.propositions;
-    // each candidate observes the proposition of the other one
     const alreadyFollowedUp = await observeWithSuite(
       agent,
       { propositionId: first!.id, sessionId: session.id },
@@ -864,7 +861,6 @@ test.describe('Observation', () => {
     });
     const numberOf = (id: string) =>
       propositions.items.find((proposition) => proposition.id === id)?.content.numeroDeProposition;
-    // by proposition number, whatever the order the observations came in
     expect(data.items).toStrictEqual(
       [corvisartProposition!, fourcroyProposition!]
         .map(({ id }) => ({ id, number: numberOf(id) }))
@@ -977,7 +973,6 @@ test.describe('Observation', () => {
       });
       return data.id;
     };
-    // the two observants share Corvisart's proposition: its rows follow each other, against the blocs of observant
     const onDaubenton = await observe(daubenton!, corvisart!.magistratId, '2026-05-05');
     const earlyOnCorvisart = await observe(corvisart!, corvisart!.magistratId, '2026-05-01');
     const lateOnCorvisart = await observe(corvisart!, daubenton!.magistratId, '2026-05-03');
@@ -1028,7 +1023,6 @@ test.describe('Observation', () => {
       }
       return data.id;
     };
-    // the same observant writes in both sessions: two blocs
     const inMarch = await observe(march!, march!.propositions[1]!, marchObservant!, '2026-03-10', 'ALERT');
     const inJune = await observe(june!, june!.propositions[0]!, marchObservant!, '2026-06-05', 'ALERT');
     const latest = await observe(june!, june!.propositions[1]!, juneObservant!, '2026-06-10', 'REFERENCE');
@@ -1227,8 +1221,8 @@ test.describe('Observation', () => {
   });
 
   test('should list the later propositions of an observant', async ({ agent, expect, sessions }) => {
-    // the same LOLFI id makes Daubenton one magistrat in both sessions, ingested one after the other since
-    // an archive keeps one candidacy per magistrat: he observes in March, then is proposed again in June
+    // the same LOLFI id makes Daubenton one magistrat in both sessions, ingested one after the other since an archive
+    // keeps one candidature per magistrat
     const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
     const candidates = [SESSION.candidates[0]!, daubenton];
     const march = await sessions.createOne({
@@ -1388,7 +1382,6 @@ test.describe('Observation', () => {
         'Date de la session': '22/04/2026',
         'Date de réception': '01/05/2026',
         'Poste cible': 'G3 - Procureur de la république CA  REIMS',
-        // the fixture names each session after its own number
         Session: expect.stringMatching(/^Transparence annuelle/),
         'Statut de suivi': 'Terminé',
         Suite: 'Signalement',
@@ -1425,7 +1418,6 @@ test.describe('Observation', () => {
         formation: 'PARQUET',
         search: observant.lastName,
         sessionStatuses: 'TO_VALIDATE,ONGOING',
-        // the session sits on 22/04/2026 and its bloc is in progress
         sessionYears: '2025,2026',
         sortBy: 'dateReception',
         sortDesc: 'false',
@@ -1439,13 +1431,11 @@ test.describe('Observation', () => {
     );
     const sheets = sheetsOf(data);
     expect(sheets.map(({ name }) => name)).toEqual(['Parquet']);
-    // the sort is left out
     expect(sheets[0]!.subtitle).toMatch(
       new RegExp(
         ` · Recherche : ${observant.lastName} · Suites : Signalement · Statuts de session : Nouvelles sessions, Sessions en cours · Années : 2025, 2026 · Statuts de suivi : En cours$`,
       ),
     );
-    // the tracking of the bloc on each of its observations, in the order of the table
     expect(rowsOf(sheets[0]!, observant).map((row) => [row['Date de réception'], row['Commentaire de suivi']])).toEqual(
       [
         ['01/05/2026', 'Signalement transmis'],
@@ -1455,7 +1445,6 @@ test.describe('Observation', () => {
   });
 });
 
-// the rows of the observant among those of the other scenarios
 function rowsOf(sheet: ExportedSheet, observant: { lastName: string }) {
   return sheet.rows.filter((row) => row['Observant']?.includes(observant.lastName));
 }
@@ -1497,8 +1486,8 @@ async function observeWithSuite(
   return data.id;
 }
 
-// Daubenton observes in March, is proposed in April with the given issue, then again in June: the same LOLFI id
-// makes him one magistrat in the three sessions, ingested one after the other. Returns his proposition of June
+// the same LOLFI id makes Daubenton one magistrat in the three sessions, ingested one after the other. Returns the
+// proposition of June
 async function proposedInBetween(
   agent: TestStepsAgent,
   sessions: ReturnType<typeof makeCreateSessionFixture>,

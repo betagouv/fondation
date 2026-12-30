@@ -6,7 +6,6 @@ import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
 import { juridictions } from '../utils/seed.ts';
 
-/** the day in Paris, which the API gives as the creation date */
 function todayInParis() {
   const [year, month, day] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' })
     .format(new Date())
@@ -15,7 +14,6 @@ function todayInParis() {
   return { day, month, year };
 }
 
-/** the day in Paris as the summaries of a document read it */
 function todayInFrench() {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' }).format(new Date());
 }

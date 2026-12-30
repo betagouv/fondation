@@ -60,7 +60,6 @@ function observation(props: {
   };
 }
 
-// the bulk actions go to the header of the page, as there
 function TableWithSlots() {
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
@@ -145,7 +144,6 @@ describe('SessionObservationsTable', () => {
     expect(summary.getByText(/Vous donnez la suite/)).toHaveTextContent(
       "Vous donnez la suite Digne d'intérêt à 3 observations.",
     );
-    // the third one keeps the same suite and the same comment: nothing of it is replaced
     expect(summary.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
       'DAUBENTON Lucien, dossier n° 12 : Signalement, commentaire remplacé',
     ]);
@@ -169,7 +167,6 @@ describe('SessionObservationsTable', () => {
     await chooseFollowUp('Aucune suite');
 
     const summary = within(await screen.findByRole('dialog', { name: 'Qualifier les observations' }));
-    // the second one has no suite to take back
     expect(summary.getByText(/Vous retirez la suite/)).toHaveTextContent(
       "Vous retirez la suite d'une observation.",
     );

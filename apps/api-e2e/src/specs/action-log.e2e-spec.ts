@@ -14,7 +14,6 @@ const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] =
   targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
 };
 
-/** The action of each line and the account it is about */
 const onAccounts = (items: readonly { action: { id: string }; target: { page: unknown } }[]) =>
   items.map(({ action, target }) => ({ action: action.id, page: target.page }));
 const onAccount = (action: string, userId: string) => ({ action, page: { type: 'USER', userId } });
@@ -35,7 +34,6 @@ test.describe('Action log E2E', () => {
         impersonator: null,
         person: expect.objectContaining({ id: agent['@user']!.id }),
         target: {
-          // the fixture suffixes the name of the session
           label: expect.stringMatching(/^T 23\/04\/2026 \(Journal /),
           page: { sessionId: session.id, type: 'SESSION' },
         },
@@ -53,8 +51,8 @@ test.describe('Action log E2E', () => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '24/04/2026', name: 'Journal' });
     const membreId = membre['@user']!.id;
     const administratorId = admin['@user']!.id;
-    // an administrator logged in as a membre can change nothing the log keeps: the line is written as the interceptor
-    // would, ten months ago
+    // an administrator logged in as a membre can change nothing the log keeps: the line is written by hand, ten
+    // months ago
     const at = new Date(Date.now() - 300 * 24 * 60 * 60 * 1000);
     await sql`
       insert into identity_and_access_context.action_logs
@@ -212,7 +210,6 @@ test.describe('Action log E2E', () => {
       rapporteurs: [membre['@user']!],
     });
     const path = { procesVerbalId: (await docs.procesVerbal(await docs.ordreDuJour(session))).id };
-    // the editor sends one request per block changed, one after the other
     await agent.docs.editProcesVerbalIntro({
       body: { html: '<p>Intro</p>', outdated: false },
       path,
@@ -393,7 +390,6 @@ test.describe('Action log E2E', () => {
 
   test('tells the password a person changed, on their account', async ({ admin, expect, logIn }) => {
     const secretariatAccount = await logIn('SECRETARIAT_GENERAL');
-    // the fixture keeps the whole account it registered
     const { password: currentPassword } = secretariatAccount['@user'] as AuthUser;
     await secretariatAccount.auth.changePassword({
       body: { currentPassword, newPassword: strongPassword() },
@@ -453,7 +449,6 @@ test.describe('Action log E2E', () => {
       throwOnError: true,
     });
     const path = { rapportId: rapports.data.items[0]!.rapport.id };
-    // an attachment is part of the rapport, like its text
     await membre.rapports.attachFiles({
       body: { files: [makeFile({ name: `evaluation_${crypto.randomUUID()}.png`, type: 'image/png' })] },
       path,

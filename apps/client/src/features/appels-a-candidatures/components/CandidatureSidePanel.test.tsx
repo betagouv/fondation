@@ -113,7 +113,6 @@ describe('CandidatureSidePanel', () => {
         'Disponible dès le 1er septembre. Mobilité géographique possible.',
       ),
     ).toBeInTheDocument();
-    // a single appel lists its own candidatures
     expect(screen.queryByRole('region', { name: 'Appel à candidatures' })).not.toBeInTheDocument();
   });
 

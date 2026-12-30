@@ -121,7 +121,6 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
     const initial = await sessions.createOne(initialSession);
 
-    // Re-ingesting the same session alongside a new one must update it, not duplicate it
     const [, next] = await sessions.createMany([initialSession, nextSession]);
 
     const initialPropositions = await agent.sessions.listPropositions({

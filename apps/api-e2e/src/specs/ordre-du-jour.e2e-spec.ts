@@ -619,7 +619,6 @@ test.describe('OrdreDuJour', () => {
     });
 
     expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({
-      // the agent who validated the ordre du jour is the one who marks its notice as restituée
       by: beforeRestitution?.validatedBy,
       date: SEANCE_DATE,
       endTime: { hours: 10, minutes: 15, seconds: 0 },

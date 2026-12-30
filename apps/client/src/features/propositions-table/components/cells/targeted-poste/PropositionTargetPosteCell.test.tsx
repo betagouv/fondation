@@ -29,7 +29,6 @@ function renderCell(overrides: PropositionOverrides) {
   );
 }
 
-/** only the alerted cell turns the poste into a button, the plain one stays text */
 const posteButton = () => screen.queryByRole('button', { name: /Procureur de la République TJ GRASSE/ });
 
 beforeEach(() => {

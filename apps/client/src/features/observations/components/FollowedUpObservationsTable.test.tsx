@@ -49,7 +49,6 @@ vi.mock('@queries/observations.queries', async (importOriginal) => {
   };
 });
 
-// the filters and the export button go to the header of the page, as there
 function TableWithFilters(props: { formation: FormationEnum }) {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [exportSlot, setExportSlot] = useState<HTMLDivElement | null>(null);

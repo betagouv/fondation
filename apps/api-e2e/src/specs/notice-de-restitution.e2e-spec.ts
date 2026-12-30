@@ -129,7 +129,6 @@ test.describe('Notice', () => {
     const validated = await agent.docs.listNoticesDeRestitutionARestituer();
     const ready = validated.data!.items.find(({ id }) => id === noticeDeRestitutionId);
     expect(ready).toMatchObject({ canRestituer: true, status: 'VALIDATED' });
-    // validating settles the notice, it does not rewrite it
     expect(ready?.updatedAt).toBeNull();
 
     const validatedMetadata = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });

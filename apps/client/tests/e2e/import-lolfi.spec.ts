@@ -9,7 +9,6 @@ test.describe('Importer une archive LOLFI', () => {
   }) => {
     const name = `Transparence ${crypto.randomUUID()}`;
 
-    // Quand je dépose une archive avec une session
     const lolfiForm = await app.pages.admin.goto('newIngestion');
     const { jobId } = await lolfiForm.upload({
       sessions: [
@@ -28,11 +27,9 @@ test.describe('Importer une archive LOLFI', () => {
       ],
     });
 
-    // Alors son ingestion est suivie jusqu'au succès
     await app.page.reload();
     await expect(app.pages.admin.ingestionRow(jobId)).toContainText('Succès');
 
-    // Et sa session s'ouvre depuis la liste
     await app.pages.manageSessions.goto();
     await app.pages.manageSessions.sessionRow(name).click();
     await app.pages.session.waitFor(name);

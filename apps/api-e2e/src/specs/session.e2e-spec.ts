@@ -69,7 +69,7 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
 
 test.describe('Session E2E', () => {
   test.describe('Given existing membres', () => {
-    // These membres are matched by the LODAM file auto-affectation logic (firstName + lastName)
+    // the LODAM import affects these membres by their first and last names
     test.beforeEach(async ({ registerUser }) => {
       await registerUser({
         email: `charles.andoche+${randomUUID()}@example.com`,

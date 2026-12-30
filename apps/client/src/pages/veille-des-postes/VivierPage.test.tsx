@@ -92,7 +92,6 @@ function exported() {
   } as never;
 }
 
-/** what the error page of the router shows */
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 

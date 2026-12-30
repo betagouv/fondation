@@ -10,7 +10,6 @@ import {
   useMagistratEmailsQuery,
 } from './magistrats.queries';
 
-/** the pages of Claire DUBOIS and of Agnès MARTIN who shares her LOLFI address */
 function renderTwoMagistratPages() {
   const list = vi
     .spyOn($api.magistrats, 'listMagistratEmails')

@@ -15,7 +15,6 @@ import { MagistratSearchPage } from './MagistratSearchPage';
 
 const PAGE_SIZE = 20;
 
-// the cases the card tells apart
 const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
     currentPoste: {
@@ -101,7 +100,6 @@ function fictitiousMagistrat(index: number, lastName: string): FoundMagistrat {
   };
 }
 
-// enough BERNARD for two pages of results, among other names
 const MAGISTRATS: FoundMagistrat[] = [
   ...SINGULAR_MAGISTRATS,
   ...Array.from({ length: 21 }, (_, index) => fictitiousMagistrat(index, 'BERNARD')),
