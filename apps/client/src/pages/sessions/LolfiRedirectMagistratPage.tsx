@@ -6,7 +6,7 @@ import React from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { ErrorPageLayout } from '@/shared/ui/error-page';
-import { useLolfiMagistratUrlQuery } from '@queries/nomination-sessions.queries';
+import { useLolfiMagistratUrlQuery } from '@queries/sessions.queries';
 
 function useCountdown(time = 5_000) {
   const [remainingSeconds, setRemainingSeconds] = React.useState(time / 1_000);

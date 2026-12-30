@@ -48,7 +48,7 @@ vi.mock('@queries/files.queries', () => ({
     reset: vi.fn(),
   }),
 }));
-vi.mock('@queries/nomination-sessions.queries', () => ({
+vi.mock('@queries/sessions.queries', () => ({
   useCreatePropositionAttachmentUrlMutation: () => ({
     isError: false,
     isPending: false,

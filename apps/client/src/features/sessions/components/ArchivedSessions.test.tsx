@@ -39,9 +39,9 @@ const useArchivedSessionsQuery = vi.hoisted(() =>
   })),
 );
 
-vi.mock('@queries/archived-nomination-sessions.queries', async (importOriginal) => ({
+vi.mock('@queries/archived-sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useInfiniteArchivedGdsNominationSessionsQuery: useArchivedSessionsQuery,
+  useInfiniteArchivedGdsSessionsQuery: useArchivedSessionsQuery,
 }));
 
 function renderArchivedSessions(

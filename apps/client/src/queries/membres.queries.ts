@@ -19,8 +19,8 @@ import type {
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
-import { mapCachedPropositions, sessionKeys } from './nomination-sessions.queries';
 import { docsKeys } from './ordre-du-jour.queries';
+import { mapCachedPropositions, sessionKeys } from './sessions.queries';
 import { syntheseKeys } from './synthese.queries';
 
 export type ListMembresOptions = {

@@ -6,14 +6,14 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import type { RoleEnum } from '../../../../shared/role.enum';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
 export class DetailPropositionAttachmentQuery {
   constructor(
     private readonly db: Db,
     private readonly files: Files,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   async handle(query: {

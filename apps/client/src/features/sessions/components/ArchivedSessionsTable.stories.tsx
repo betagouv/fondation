@@ -3,11 +3,11 @@ import { http, HttpResponse } from 'msw';
 
 import type { RoleEnum } from '@/shared/enums/role.enum';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
-import type { ListedArchivedNominationSessionsDto } from '@api/types';
+import type { ListedArchivedSessionsDto } from '@api/types';
 
 import { ArchivedSessionsTable } from './ArchivedSessionsTable';
 
-type ArchivedSession = ListedArchivedNominationSessionsDto['items'][number];
+type ArchivedSession = ListedArchivedSessionsDto['items'][number];
 
 function archivedSession(props: Pick<ArchivedSession, 'archivedAt' | 'date' | 'formation' | 'id' | 'name'>) {
   return {
@@ -80,7 +80,7 @@ const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ reques
       (!search || session.name.toLowerCase().includes(search)),
   );
 
-  return HttpResponse.json<ListedArchivedNominationSessionsDto>({
+  return HttpResponse.json<ListedArchivedSessionsDto>({
     currentPageIndex: 1,
     items,
     totalCount: items.length,

@@ -6,13 +6,13 @@ import { FormationBadge } from '@/shared/components/formation-badge';
 import { useArchivedSession } from '@/shared/context/archived-session';
 import { Collapse } from '@/shared/ui/collapse';
 import { dateOnlyToIso, formatLongDateOnly } from '@/utils/date-only.util';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TableauDeBordEditTransparenceModal } from './TableauDeBordEditTransparenceModal';
 import { TableauDeBordResumeDetails } from './TableauDeBordResumeDetails';
 import { TransparenceActions } from './TransparenceActions';
 
-export const TableauDeBordResume = (transparence: DetailedNominationSessionDto) => {
+export const TableauDeBordResume = (transparence: DetailedSessionDto) => {
   const { isArchived } = useArchivedSession();
   const [editStatus, setEditStatus] = useState<'closing' | 'editing' | 'idle'>('idle');
   const titleRef = useRef<HTMLHeadingElement>(null);

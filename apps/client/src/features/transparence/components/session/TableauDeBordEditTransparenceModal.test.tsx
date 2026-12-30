@@ -5,28 +5,28 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TableauDeBordEditTransparenceModal } from './TableauDeBordEditTransparenceModal';
 
 const mocks = vi.hoisted(() => ({
-  updateNominationSession: vi.fn(),
+  updateSession: vi.fn(),
   validateSession: vi.fn(),
 }));
 
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'user-1' } }) }));
 
-vi.mock('@queries/nomination-sessions.queries', () => ({
-  useUpdateNominationSessionMutation: () => ({
+vi.mock('@queries/sessions.queries', () => ({
+  useUpdateSessionMutation: () => ({
     isPending: false,
-    mutate: mocks.updateNominationSession,
+    mutate: mocks.updateSession,
   }),
   useValidateSessionMutation: () => ({ isPending: false, mutate: mocks.validateSession }),
 }));
 
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), success: vi.fn() }) }));
 
-const SESSION: DetailedNominationSessionDto = {
+const SESSION: DetailedSessionDto = {
   date: { year: 2028, month: 3, day: 12 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
@@ -47,7 +47,7 @@ const SESSION: DetailedNominationSessionDto = {
 
 const onClose = vi.fn();
 
-function renderModal(session: DetailedNominationSessionDto = SESSION) {
+function renderModal(session: DetailedSessionDto = SESSION) {
   return render(
     <MemoryRouter>
       <IntlProvider defaultLocale="fr" locale="fr">
@@ -62,7 +62,7 @@ function renderModal(session: DetailedNominationSessionDto = SESSION) {
 const saveButton = () => screen.getByRole('button', { name: 'Enregistrer' });
 
 beforeEach(() => {
-  mocks.updateNominationSession.mockClear();
+  mocks.updateSession.mockClear();
   mocks.validateSession.mockClear();
   onClose.mockClear();
 });
@@ -82,7 +82,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.click(saveButton());
 
     expect(screen.queryByText('Format de date invalide')).not.toBeInTheDocument();
-    expect(mocks.updateNominationSession).toHaveBeenCalledWith(
+    expect(mocks.updateSession).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ dueDate: null, posteStartDate: null }),
       }),
@@ -97,7 +97,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.type(screen.getByLabelText('Date de présentation DSJ'), '2028-03-20');
     await user.click(saveButton());
 
-    expect(mocks.updateNominationSession).toHaveBeenCalledWith(
+    expect(mocks.updateSession).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ dsjPresentationDate: '2028-03-20' }) }),
       expect.any(Object),
     );
@@ -113,7 +113,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.clear(input);
     await user.click(saveButton());
 
-    expect(mocks.updateNominationSession).toHaveBeenCalledWith(
+    expect(mocks.updateSession).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ dsjPresentationDate: null }) }),
       expect.any(Object),
     );
@@ -139,7 +139,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.click(saveButton());
 
     expect(input).toHaveAccessibleDescription('Renseignez une date entre le 01/01/2000 et le 31/12/2100');
-    expect(mocks.updateNominationSession).not.toHaveBeenCalled();
+    expect(mocks.updateSession).not.toHaveBeenCalled();
   });
 
   it.each(["Date d'échéance", 'Date de présentation DSJ', 'Date de prise de poste'])(
@@ -156,7 +156,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
       await user.click(saveButton());
 
       expect(input).toHaveAccessibleDescription('Format de date invalide');
-      expect(mocks.updateNominationSession).not.toHaveBeenCalled();
+      expect(mocks.updateSession).not.toHaveBeenCalled();
     },
   );
 
@@ -167,7 +167,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.clear(screen.getByLabelText("Date d'échéance"));
     await user.click(saveButton());
 
-    const [, updateHandlers] = mocks.updateNominationSession.mock.calls[0];
+    const [, updateHandlers] = mocks.updateSession.mock.calls[0];
     updateHandlers.onSuccess();
 
     expect(onClose).not.toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     await user.clear(screen.getByLabelText("Date d'échéance"));
     await user.click(saveButton());
 
-    mocks.updateNominationSession.mock.calls[0][1].onSuccess();
+    mocks.updateSession.mock.calls[0][1].onSuccess();
 
     expect(mocks.validateSession).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();

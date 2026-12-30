@@ -3,7 +3,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { usePropositionsTable } from '@/features/propositions-table/context/propositions-table.context';
 import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { sessionIssueLabel } from './issue-proposition.utils';
 

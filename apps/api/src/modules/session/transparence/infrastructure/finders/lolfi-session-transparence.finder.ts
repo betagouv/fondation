@@ -9,8 +9,8 @@ import { SessionTransparenceRepository } from '../repositories/session-transpare
 import { LolfiTransparencePropositionsFinder } from './lolfi-propositions.finder';
 
 @Injectable()
-export class LolfiNominationSessionFinder {
-  private readonly logger = new Logger(LolfiNominationSessionFinder.name);
+export class LolfiSessionTransparenceFinder {
+  private readonly logger = new Logger(LolfiSessionTransparenceFinder.name);
 
   constructor(
     private readonly sessions: SessionTransparenceRepository,

@@ -6,12 +6,12 @@ import { OrdreDuJourPropositionsSelectionTable } from '@/features/documents/comp
 import { OrdreDuJourWorkScreen } from '@/features/documents/components/ordre-du-jour/OrdreDuJourWorkScreen';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
   useDetailsOrdreDuJourMetadataQuery,
   useDetailsOrdreDuJourPropositionsQuery,
   useUpdateOrdreDuJourPropositionsMutation,
 } from '@queries/ordre-du-jour.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 export function OrdreDuJourUpdatePropositionsPage() {
   const { formatMessage } = useIntl();
@@ -21,7 +21,7 @@ export function OrdreDuJourUpdatePropositionsPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
-  const { data: session } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: session } = useDetailedSessionQuery({ sessionId });
   const {
     data: propositions,
     error: propositionsError,

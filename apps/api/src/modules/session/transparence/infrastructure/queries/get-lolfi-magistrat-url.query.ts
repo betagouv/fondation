@@ -8,13 +8,13 @@ import { buildMagistratLolfiUrl } from '../../../../../utils/build-magistrat-lol
 import { unaccent } from '../../../../../utils/unaccent';
 import { Db } from '../../../../framework/database';
 import type { RoleEnum } from '../../../../shared/role.enum';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
 export class GetLolfiMagistratUrlQuery {
   constructor(
     private readonly db: Db,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   async handle(query: {

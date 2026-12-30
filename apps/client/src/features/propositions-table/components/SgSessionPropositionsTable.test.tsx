@@ -12,7 +12,7 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
-import type { SessionPropositionLockedReason } from '@queries/nomination-sessions.queries';
+import type { SessionPropositionLockedReason } from '@queries/sessions.queries';
 
 import { SgSessionPropositionsTable } from './SgSessionPropositionsTable';
 

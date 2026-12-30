@@ -3,7 +3,7 @@ import { File } from 'node:buffer';
 import { BadRequestException, PipeTransform } from '@nestjs/common';
 
 import { DateOnly } from '../../../../utils/date-only';
-import { lodamXlsxToPropositions } from '../domain/lodam-xlsx-to-nomination-session';
+import { lodamXlsxToPropositions } from '../domain/lodam-xlsx-to-propositions';
 import { LodamTransparenceProposition } from '../domain/transparence-proposition';
 
 export class LodamXlsxPipe implements PipeTransform<

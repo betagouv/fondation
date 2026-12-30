@@ -35,7 +35,7 @@ describe('automated affectation', () => {
 
     const proposition = AutoAffectationProposition.from({
       session,
-      id: 'nominationSessionPropositionId',
+      id: 'proposition-id',
       targetedJuridiction: 'TGI  NANTES',
       targetedGrade: 'G2',
       currentJuridiction: 'TGI NANTES',
@@ -50,7 +50,7 @@ describe('automated affectation', () => {
     const affectation = result.find(({ propositionId }) => propositionId === proposition.id);
 
     expect(affectation).toEqual({
-      propositionId: 'nominationSessionPropositionId',
+      propositionId: 'proposition-id',
       rapporteurIds: ['membreId3'],
     });
   });

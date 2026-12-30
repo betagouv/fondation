@@ -11,10 +11,10 @@ import { SessionAttachmentsTab } from './SessionAttachmentsTab';
 
 const createUrl = vi.fn();
 
-vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
+vi.mock('@queries/sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useCreateNominationSessionAttachmentUrlMutation: () => ({ isPending: false, mutate: createUrl }),
-  useListNominationSessionAttachmentsQuery: () => ({
+  useCreateSessionAttachmentUrlMutation: () => ({ isPending: false, mutate: createUrl }),
+  useListSessionAttachmentsQuery: () => ({
     data: {
       items: [
         {

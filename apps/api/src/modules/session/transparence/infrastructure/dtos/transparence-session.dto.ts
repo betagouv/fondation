@@ -10,7 +10,7 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { PropositionAttachmentTypeEnum } from '../../../../shared/proposition-attachment-type.enum';
 
-const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
+const ImportSessionFromLodamXlsxDtoSchema = z.object({
   file: z
     .file()
     .mime(FILE_MIME_TYPES.xlsx)
@@ -31,13 +31,11 @@ const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
   }),
 });
 
-export class ImportNominationSessionFromLodamXlsxDto extends createZodDto(
-  ImportNominationSessionFromLodamXlsxDtoSchema,
-) {}
+export class ImportSessionFromLodamXlsxDto extends createZodDto(ImportSessionFromLodamXlsxDtoSchema) {}
 
-export class CreatedNominationSessionDto extends createZodDto(z.object({ id: z.string() })) {}
+export class CreatedSessionDto extends createZodDto(z.object({ id: z.string() })) {}
 
-export class UpdateNominationSessionDto extends createZodDto(
+export class UpdateSessionDto extends createZodDto(
   z.object({
     name: z.string(),
     date: typedDateSchema,
@@ -100,7 +98,7 @@ const ListSessionsFiltersSchema = z.object({
     .optional(),
 });
 
-export class ListGdsNominationSessionsQueryDto extends createSortableDto(
+export class ListGdsSessionsQueryDto extends createSortableDto(
   ListSessionsFiltersSchema.extend({ sortBy: z.enum(['date', 'dueDate']).optional() }),
 ) {}
 

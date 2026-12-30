@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type PropsWithChildren } from 'react';
 
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { PropositionTargetPosteContext } from './PropositionTargetPosteContext';
 import { PropositionTargetPosteModal } from './PropositionTargetPosteModal';

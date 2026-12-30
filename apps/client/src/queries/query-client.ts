@@ -3,7 +3,7 @@ import { hashKey, MutationCache, type Query, QueryCache, QueryClient } from '@ta
 import { HttpException } from '@/utils/http-exception';
 
 import { authKeys, type SessionUser } from './auth.queries';
-import { sessionKeys } from './nomination-sessions.queries';
+import { sessionKeys } from './sessions.queries';
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),

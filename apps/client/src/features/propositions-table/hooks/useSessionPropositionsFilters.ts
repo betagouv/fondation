@@ -6,7 +6,7 @@ import { PrioriteEnum, PrioriteEnumMessages } from '@/shared/enums/priorite.enum
 import type { TableMetaFilterAsyncList, TableMetaFilterEnum } from '@/shared/ui/data-table';
 import { membreFullName } from '@/utils/user.utils';
 import type { ListedCurrentlyAffectedRapporteursDto } from '@api/types';
-import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/nomination-sessions.queries';
+import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/sessions.queries';
 
 export function useSessionPropositionsFilters(): {
   issues: TableMetaFilterEnum;

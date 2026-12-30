@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl';
 
 import { membreFullName } from '@/utils/user.utils';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { propositionLabel, type MembrePropositions } from './rapporteurs-deportes';
 

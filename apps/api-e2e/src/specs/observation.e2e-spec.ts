@@ -490,7 +490,7 @@ test.describe('Observation', () => {
       path: { sessionId: session.id },
       throwOnError: true,
     });
-    await agent.sessions.publishNominationSessionAffectationsVersion({
+    await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId: session.id },
       throwOnError: true,
     });
@@ -549,7 +549,7 @@ test.describe('Observation', () => {
     });
     const { data: listed } = await agent.observations.listObservations({ path, throwOnError: true });
     const observationPath = { ...path, observationId: data.id };
-    const { data: detailed } = await agent.sessions.detailsNominationSession({
+    const { data: detailed } = await agent.sessions.detailsSession({
       path: { sessionId: session.id },
       throwOnError: true,
     });

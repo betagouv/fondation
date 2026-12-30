@@ -4,7 +4,7 @@ import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PropositionsTableContext } from '../context/propositions-table.context';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { RequiredIssueCommentsModal } from './RequiredIssueCommentsModal';
 

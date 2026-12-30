@@ -2,7 +2,7 @@ import { useQueryState } from 'nuqs';
 import { useEffect } from 'react';
 
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
-import { useSessionPropositionQuery, type SessionProposition } from '@queries/nomination-sessions.queries';
+import { useSessionPropositionQuery, type SessionProposition } from '@queries/sessions.queries';
 
 export function useOutOfListProposition(params: {
   fetchNextPage: () => void;

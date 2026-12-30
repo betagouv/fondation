@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { formatDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 function Detail(props: { date: PlainDateOnly | null | undefined; label: ReactNode }) {
   return (
@@ -15,7 +15,7 @@ function Detail(props: { date: PlainDateOnly | null | undefined; label: ReactNod
   );
 }
 
-export const TableauDeBordResumeDetails = (transparence: DetailedNominationSessionDto) => {
+export const TableauDeBordResumeDetails = (transparence: DetailedSessionDto) => {
   const { dsjPresentationDate, dueDate, observationsClosingDate, posteStartDate } = transparence;
 
   return (

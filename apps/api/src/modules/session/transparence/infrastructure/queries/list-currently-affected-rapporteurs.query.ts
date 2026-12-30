@@ -6,14 +6,14 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
 export class ListCurrentlyAffectedRapporteursQuery {
   constructor(
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   // the membres only know the published affectations

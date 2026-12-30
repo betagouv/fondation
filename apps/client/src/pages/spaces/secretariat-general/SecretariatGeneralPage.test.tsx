@@ -4,7 +4,7 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { SecretariatGeneralPage } from './SecretariatGeneralPage';
 

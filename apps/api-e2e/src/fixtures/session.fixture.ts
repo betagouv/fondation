@@ -71,7 +71,7 @@ export function makeCreateSessionFixture(steps: TestStepsAdmin, lolfi: LolfiFixt
         path: { sessionId },
         throwOnError: true,
       });
-      await steps.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
+      await steps.sessions.publishSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
     }
 
     if (stage.issue) {

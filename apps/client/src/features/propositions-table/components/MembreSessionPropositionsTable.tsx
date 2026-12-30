@@ -13,7 +13,7 @@ import { PrioriteBadgeList } from '@/shared/components/priorite-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { IssueProposition } from './cells/issue-proposition/IssueProposition';
 import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePanelTrigger';

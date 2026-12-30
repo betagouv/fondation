@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { usePropositionsTable } from '../context/propositions-table.context';
 import { TotalBadge } from '@/shared/ui/total-badge';
-import { usePropositionsStatusCountsQuery } from '@queries/nomination-sessions.queries';
+import { usePropositionsStatusCountsQuery } from '@queries/sessions.queries';
 
 export function PropositionsStatusBadges(props: { className?: string }) {
   const { sessionId } = usePropositionsTable();

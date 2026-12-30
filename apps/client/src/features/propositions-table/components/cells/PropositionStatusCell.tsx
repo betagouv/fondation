@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl';
 
 import { formatDateOnly } from '@/utils/date-only.util';
-import type { SessionPropositionStatus } from '@queries/nomination-sessions.queries';
+import type { SessionPropositionStatus } from '@queries/sessions.queries';
 
 export function PropositionStatusCell(props: { status: SessionPropositionStatus }) {
   const { formatMessage } = useIntl();

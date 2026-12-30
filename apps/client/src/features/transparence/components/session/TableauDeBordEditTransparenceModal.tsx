@@ -12,12 +12,9 @@ import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { useToasts } from '@/shared/ui/toast';
 import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
-import {
-  useUpdateNominationSessionMutation,
-  useValidateSessionMutation,
-} from '@queries/nomination-sessions.queries';
+import { useUpdateSessionMutation, useValidateSessionMutation } from '@queries/sessions.queries';
 
 const FORM_ID = 'edit-transparence-form';
 const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'posteStartDate'] as const;
@@ -34,7 +31,7 @@ export function TableauDeBordEditTransparenceModal(props: {
   onClose: () => void;
   onClosed: () => void;
   open: boolean;
-  session: DetailedNominationSessionDto;
+  session: DetailedSessionDto;
 }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
@@ -42,7 +39,7 @@ export function TableauDeBordEditTransparenceModal(props: {
   const { user } = useUser();
 
   const { session } = props;
-  const { mutate: updateNominationSession, isPending: isUpdating } = useUpdateNominationSessionMutation();
+  const { mutate: updateSession, isPending: isUpdating } = useUpdateSessionMutation();
   const { mutate: validateSession, isPending: isValidating } = useValidateSessionMutation();
 
   const isSaving = isUpdating || isValidating;
@@ -98,7 +95,7 @@ export function TableauDeBordEditTransparenceModal(props: {
     for (const name of incompleteDates) setError(name, { message: invalidDate });
     if (incompleteDates.length > 0) return;
 
-    updateNominationSession(
+    updateSession(
       {
         data: {
           ...data,

@@ -3,11 +3,11 @@ import { IntlProvider } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
 import { STORY_SESSION } from '@/shared/storybook/story-session';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TableauDeBordResumeDetails } from './TableauDeBordResumeDetails';
 
-function renderDetails(dates: Partial<DetailedNominationSessionDto>) {
+function renderDetails(dates: Partial<DetailedSessionDto>) {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <TableauDeBordResumeDetails {...STORY_SESSION} {...dates} />

@@ -22,7 +22,7 @@ import {
 import { ListArchivedSessionsQueryDto } from '../dtos/transparence-session.dto';
 
 @Injectable()
-export class ListArchivedNominationSessionsQuery {
+export class ListArchivedSessionsQuery {
   constructor(private readonly db: Db) {}
 
   @Transactional()
@@ -33,7 +33,7 @@ export class ListArchivedNominationSessionsQuery {
     search: string | null;
     sorting: Sortable<ListArchivedSessionsQueryDto>;
     typeDeSaisine: TypeDeSaisineEnum;
-  }): Promise<ListedArchivedNominationSessionsDto> {
+  }): Promise<ListedArchivedSessionsDto> {
     const allowed = roleToFormation(query.role);
     const requested = query.formations?.length ? { in: [...query.formations] } : undefined;
 
@@ -94,7 +94,7 @@ export class ListArchivedNominationSessionsQuery {
   }
 }
 
-export class ListedArchivedNominationSessionsDto extends createPaginatedZodDto(
+export class ListedArchivedSessionsDto extends createPaginatedZodDto(
   z.object({
     id: z.string(),
     name: z.string(),

@@ -6,10 +6,7 @@ import { MembresDeportes } from '../membres-deportes/MembresDeportes';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { usePropositionsTable } from '@/features/propositions-table/context/propositions-table.context';
 import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
-import {
-  useDefineIssuePropositionMutation,
-  type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+import { useDefineIssuePropositionMutation, type SessionProposition } from '@queries/sessions.queries';
 
 import { IssueSelect } from './IssueSelect';
 

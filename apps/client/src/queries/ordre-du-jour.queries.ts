@@ -7,7 +7,7 @@ import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type { FoundDocsMembresDto, FoundRepresentantsDsjDto } from '@api/types';
 
-import { sessionKeys } from './nomination-sessions.queries';
+import { sessionKeys } from './sessions.queries';
 
 export const ordreDuJourKeys = {
   allSessionDocs: () => ['ordreDuJour', 'findSessionDocs'] as const,

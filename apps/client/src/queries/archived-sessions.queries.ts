@@ -2,7 +2,7 @@ import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import * as $api from '@api/sdk';
-import type { ListArchivedSessionsData, ListedArchivedNominationSessionsDto } from '@api/types';
+import type { ListArchivedSessionsData, ListedArchivedSessionsDto } from '@api/types';
 
 export type ArchivedSessionsFilters = { formations?: FormationEnum[]; search?: string };
 export type ArchivedSessionsSorting =
@@ -19,19 +19,19 @@ export const archivedSessionKeys = {
 const ARCHIVED_SESSIONS_PAGE_SIZE = 50;
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectArchivedSessions(data: InfiniteData<ListedArchivedNominationSessionsDto | null>) {
+function selectArchivedSessions(data: InfiniteData<ListedArchivedSessionsDto | null>) {
   return {
     items: data.pages.flatMap((page) => page?.items ?? []),
     totalCount: data.pages.at(-1)?.totalCount ?? 0,
   };
 }
 
-export const useInfiniteArchivedGdsNominationSessionsQuery = (options: {
+export const useInfiniteArchivedGdsSessionsQuery = (options: {
   filters: ArchivedSessionsFilters;
   sorting: ArchivedSessionsSorting;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedArchivedNominationSessionsDto | null) => lastPage?.nextPageIndex,
+    getNextPageParam: (lastPage: ListedArchivedSessionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>

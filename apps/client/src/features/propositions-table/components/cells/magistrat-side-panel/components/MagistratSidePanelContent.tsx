@@ -3,7 +3,7 @@ import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { Observations } from '@/features/observations/components/observations-section/Observations';
 import { SyntheseSection } from '@/features/synthese/components/synthese-section/SyntheseSection';
 import { Attachments } from '@/features/transparence/components/proposition-attachments/Attachments';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { AuditionBanner } from './audition-date/AuditionBanner';
 import { AuditionDate } from './audition-date/AuditionDate';

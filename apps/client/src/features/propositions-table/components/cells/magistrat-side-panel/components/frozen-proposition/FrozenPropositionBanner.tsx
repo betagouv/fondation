@@ -2,7 +2,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { PropositionLockEnumMessages } from '@/shared/enums/proposition-lock.enum';
 import { AlertBanner } from '@/shared/ui/alert-banner';
-import type { SessionPropositionLockedReason } from '@queries/nomination-sessions.queries';
+import type { SessionPropositionLockedReason } from '@queries/sessions.queries';
 
 const BANNER_LAYOUT = '-mx-8 px-8 py-4';
 

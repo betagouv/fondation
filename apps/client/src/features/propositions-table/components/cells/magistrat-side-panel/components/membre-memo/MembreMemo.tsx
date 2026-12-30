@@ -8,7 +8,7 @@ import { useArchivedSession } from '@/shared/context/archived-session';
 import { CommentEditor } from '@/shared/ui/comment-editor';
 import { useUser } from '@queries/auth.queries';
 import { useWritePropositionMembreMemoMutation } from '@queries/membres.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export function MembreMemo(props: {
   memo: SessionProposition['memo'];

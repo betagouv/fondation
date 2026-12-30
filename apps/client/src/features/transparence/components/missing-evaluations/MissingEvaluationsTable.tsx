@@ -21,7 +21,7 @@ import {
   useListMissingEvaluationsAsExcelMutation,
   usePropositionsStatusCountsQuery,
   type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 import { MissingEvaluationCommentCell, MissingEvaluationCommentProvider } from './MissingEvaluationComment';
 import { MissingEvaluationDoneButton } from './MissingEvaluationDoneButton';

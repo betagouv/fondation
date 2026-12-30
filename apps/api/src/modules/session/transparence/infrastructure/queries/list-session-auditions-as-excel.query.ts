@@ -9,7 +9,7 @@ import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { sessionExportContext } from '../../domain/session-label';
 import { SessionAuditionsFinder } from '../finders/session-auditions.finder';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 import { sortByName } from './list-session-auditions.query';
 
@@ -20,7 +20,7 @@ export class ListSessionAuditionsAsExcelQuery {
   constructor(
     private readonly db: Db,
     private readonly sessionAuditions: SessionAuditionsFinder,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
     private readonly spreadsheet: Spreadsheet,
   ) {}
 

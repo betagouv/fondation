@@ -4,7 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import { useUser } from '@queries/auth.queries';
-import { useValidateSessionMutation } from '@queries/nomination-sessions.queries';
+import { useValidateSessionMutation } from '@queries/sessions.queries';
 
 export function SessionValidationBanner(props: { session: { id: string; isValidated: boolean } }) {
   const { formatMessage } = useIntl();

@@ -4,7 +4,7 @@ import { AuditionAnnouncedBanner, AuditionScheduledBanner } from '@/shared/compo
 import { AlertBanner, AlertBannerAction } from '@/shared/ui/alert-banner';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 import { isPastSchedule, type PlainTimeOnly } from '@/utils/time-only.util';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { AUDITION_SECTION_ID } from './AuditionDate';
 import { AUDITION_DATE_INPUT_ID } from './AuditionDateForm';

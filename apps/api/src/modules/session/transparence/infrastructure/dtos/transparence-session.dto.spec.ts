@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UpdateNominationSessionDto } from './transparence-session.dto';
+import { UpdateSessionDto } from './transparence-session.dto';
 
 const UPDATE = {
   date: '2027-01-08',
@@ -11,9 +11,9 @@ const UPDATE = {
   posteStartDate: '2027-09-01',
 };
 
-const isAccepted = (update: object) => UpdateNominationSessionDto.schema.safeParse(update).success;
+const isAccepted = (update: object) => UpdateSessionDto.schema.safeParse(update).success;
 
-describe('UpdateNominationSessionDto', () => {
+describe('UpdateSessionDto', () => {
   it('should accept the dates of a session', () => {
     expect(isAccepted(UPDATE)).toBe(true);
   });

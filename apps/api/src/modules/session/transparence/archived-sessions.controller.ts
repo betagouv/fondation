@@ -7,7 +7,7 @@ import type { RoleEnum } from '../../shared/role.enum';
 import { AuthedUser, HasRole } from '../../simple-auth';
 
 import { ListArchivedSessionsQueryDto } from './infrastructure/dtos/transparence-session.dto';
-import { ListedArchivedNominationSessionsDto } from './infrastructure/queries/list-archived-nomination-sessions.query';
+import { ListedArchivedSessionsDto } from './infrastructure/queries/list-archived-sessions.query';
 import { TransparenceService } from './infrastructure/transparence.service';
 
 @ApiTags('Archived Sessions')
@@ -19,12 +19,12 @@ export class ArchivedSessionsController {
   @HasRole('SECRETARIAT_GENERAL', 'MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ type: ListedArchivedNominationSessionsDto, status: HttpStatus.OK })
+  @ZodResponse({ type: ListedArchivedSessionsDto, status: HttpStatus.OK })
   listArchivedSessions(
     @QueryPagination() pagination: Pagination,
     @Query() query: ListArchivedSessionsQueryDto,
     @AuthedUser() user: { role: RoleEnum },
-  ): Promise<ListedArchivedNominationSessionsDto> {
+  ): Promise<ListedArchivedSessionsDto> {
     return this.sessions.listArchivedSessions({
       pagination,
       role: user.role,

@@ -8,14 +8,11 @@ import { STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { DeleteFileButton } from '@/shared/ui/DeleteFileButton';
 import { ToastProvider } from '@/shared/ui/toast';
-import type {
-  DetailedNominationSessionAttachmentDto,
-  ListedNominationSessionAttachmentDto,
-} from '@api/types';
+import type { DetailedSessionAttachmentDto, ListedSessionAttachmentDto } from '@api/types';
 
 import { SessionAttachmentsTab } from './SessionAttachmentsTab';
 
-type Attachments = ListedNominationSessionAttachmentDto['items'];
+type Attachments = ListedSessionAttachmentDto['items'];
 
 const ATTACHMENTS: Attachments = [
   {
@@ -57,12 +54,12 @@ const sessions: Record<string, Attachments> = {
 
 const attachmentsHandlers = [
   http.get('*/api/sessions/v2/:sessionId/attachments', ({ params }) =>
-    HttpResponse.json<ListedNominationSessionAttachmentDto>({
+    HttpResponse.json<ListedSessionAttachmentDto>({
       items: sessions[String(params.sessionId)] ?? [],
     }),
   ),
   http.get('*/api/sessions/v2/:sessionId/attachments/:fileId', ({ params }) =>
-    HttpResponse.json<DetailedNominationSessionAttachmentDto>({
+    HttpResponse.json<DetailedSessionAttachmentDto>({
       id: String(params.fileId),
       name: 'document.pdf',
       url: 'about:blank',

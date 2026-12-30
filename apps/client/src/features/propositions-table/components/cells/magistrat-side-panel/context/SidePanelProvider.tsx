@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildr
 
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { SidePanelContext, type SidePanelLeaveGuard } from './side-panel.context';
 

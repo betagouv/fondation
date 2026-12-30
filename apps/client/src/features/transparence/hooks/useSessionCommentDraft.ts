@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 
 import type { CommentChange } from '@/shared/components/comment-last-change';
 import { useToasts } from '@/shared/ui/toast';
-import { useSessionCommentQuery, useWriteSessionCommentMutation } from '@queries/nomination-sessions.queries';
+import { useSessionCommentQuery, useWriteSessionCommentMutation } from '@queries/sessions.queries';
 
 export type SessionCommentDraft = {
   cancel: () => void;

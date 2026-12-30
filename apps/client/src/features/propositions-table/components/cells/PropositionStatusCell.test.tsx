@@ -3,7 +3,7 @@ import { IntlProvider } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
-import type { SessionPropositionStatus } from '@queries/nomination-sessions.queries';
+import type { SessionPropositionStatus } from '@queries/sessions.queries';
 
 import { PropositionStatusCell } from './PropositionStatusCell';
 

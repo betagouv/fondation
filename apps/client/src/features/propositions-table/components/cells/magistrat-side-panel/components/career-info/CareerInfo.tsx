@@ -1,6 +1,6 @@
 import { FormattedPosteDuration } from '@/i18n/components';
 import { IdentityList } from '@/shared/components/identity-list';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export function CareerInfo(props: { content: SessionProposition['content'] }) {
   const {

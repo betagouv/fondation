@@ -5,7 +5,7 @@ import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { whoWrote } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
-import { useDetailAffectationHistoryQuery } from '@queries/nomination-sessions.queries';
+import { useDetailAffectationHistoryQuery } from '@queries/sessions.queries';
 
 export function AffectationVersionStatusBadge(props: { sessionId: string }) {
   const { data: history } = useDetailAffectationHistoryQuery(props.sessionId);

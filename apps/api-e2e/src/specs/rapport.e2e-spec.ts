@@ -125,7 +125,7 @@ test.describe('Rapport E2E', () => {
     });
     expect(affectRes.response?.status).toBe(204);
 
-    const publishRes = await agent.sessions.publishNominationSessionAffectationsVersion({
+    const publishRes = await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId: session.id },
     });
     expect(publishRes.response?.status).toBe(204);

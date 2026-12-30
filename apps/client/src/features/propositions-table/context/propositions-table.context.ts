@@ -1,9 +1,9 @@
 import { createContext, useContext } from 'react';
 
 import type { FormationEnum } from '@/shared/enums/formation.enum';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
-export type SessionIssue = DetailedNominationSessionDto['issues'][number];
+export type SessionIssue = DetailedSessionDto['issues'][number];
 
 type PropositionsTableContextType = {
   canManage: boolean;

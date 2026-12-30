@@ -1,4 +1,4 @@
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export type MembrePropositions = {
   membre: SessionProposition['rapporteurs'][number];

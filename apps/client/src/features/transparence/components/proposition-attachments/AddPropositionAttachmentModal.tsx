@@ -9,7 +9,7 @@ import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { AttachmentFormatsHint, Upload } from '@/shared/ui/upload';
 import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
-import { useAddPropositionAttachmentsMutation } from '@queries/nomination-sessions.queries';
+import { useAddPropositionAttachmentsMutation } from '@queries/sessions.queries';
 
 import type { AttachmentTarget } from './context/AddPropositionAttachmentModalContext';
 import {

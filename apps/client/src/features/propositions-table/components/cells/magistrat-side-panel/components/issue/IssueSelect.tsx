@@ -6,10 +6,7 @@ import { usePropositionsTable } from '@/features/propositions-table/context/prop
 import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
 import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import { Dropdown } from '@/shared/ui/dropdown';
-import {
-  useDefineIssuePropositionMutation,
-  type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+import { useDefineIssuePropositionMutation, type SessionProposition } from '@queries/sessions.queries';
 
 export function IssueSelect(props: { proposition: SessionProposition }) {
   const { formation, sessionId, issues } = usePropositionsTable();

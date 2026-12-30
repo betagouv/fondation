@@ -9,7 +9,7 @@ import type { Sql } from 'postgres';
 import { test } from '../fixtures.ts';
 import { strongPassword } from '../fixtures/auth.fixture.ts';
 import * as api from '../generated/api/sdk.ts';
-import type { ImportNominationSessionFromLodamXlsxDto, PaginatedPropositions } from '../generated/api/types.ts';
+import type { ImportSessionFromLodamXlsxDto, PaginatedPropositions } from '../generated/api/types.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
@@ -27,7 +27,7 @@ async function lodamFile(): Promise<File> {
   });
 }
 
-function lodamForm(): ImportNominationSessionFromLodamXlsxDto['form'] {
+function lodamForm(): ImportSessionFromLodamXlsxDto['form'] {
   return new Blob(
     [
       JSON.stringify({
@@ -356,12 +356,12 @@ test.describe('Session E2E', () => {
         path: { sessionId },
         throwOnError: true,
       });
-      const { data: before } = await agent.sessions.listNominationSessionAttachments({
+      const { data: before } = await agent.sessions.listSessionAttachments({
         path: { sessionId },
         throwOnError: true,
       });
       const path = { fileId: before.items[0]!.id, sessionId };
-      const { data: formerLink } = await agent.sessions.createNominationSessionAttachmentUrl({
+      const { data: formerLink } = await agent.sessions.createSessionAttachmentUrl({
         path,
         throwOnError: true,
       });
@@ -369,13 +369,13 @@ test.describe('Session E2E', () => {
       const renamed = await agent.sessions.renameSessionAttachment({ body: { name: 'Circulaire' }, path });
 
       expect(renamed.response?.status).toBe(204);
-      const { data: after } = await agent.sessions.listNominationSessionAttachments({
+      const { data: after } = await agent.sessions.listSessionAttachments({
         path: { sessionId },
         throwOnError: true,
       });
       expect(after.items.map(({ name }) => name)).toEqual(['Circulaire.pdf']);
       // the browser caches the file under the link it opened, with its former name
-      const { data: link } = await agent.sessions.createNominationSessionAttachmentUrl({ path, throwOnError: true });
+      const { data: link } = await agent.sessions.createSessionAttachmentUrl({ path, throwOnError: true });
       expect(link.url).not.toBe(formerLink.url);
     });
 
@@ -481,20 +481,20 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
 
-      const listed = await agent.sessions.listNominationSessionAttachments({ path: { sessionId } });
+      const listed = await agent.sessions.listSessionAttachments({ path: { sessionId } });
       expect(listed.data!.items.map(({ name }) => name).toSorted()).toEqual(['calendrier.pdf', 'circulaire.pdf']);
       const removedId = listed.data!.items.find(({ name }) => name === 'circulaire.pdf')!.id;
       const path = { fileId: removedId, sessionId };
 
-      const url = await agent.sessions.createNominationSessionAttachmentUrl({ path });
+      const url = await agent.sessions.createSessionAttachmentUrl({ path });
       expect(url.data).toEqual({ id: removedId, name: 'circulaire.pdf', url: expect.any(String) });
 
       const removed = await agent.sessions.removeSessionAttachment({ path });
       expect(removed.response?.status).toBe(204);
 
-      const remaining = await agent.sessions.listNominationSessionAttachments({ path: { sessionId } });
+      const remaining = await agent.sessions.listSessionAttachments({ path: { sessionId } });
       expect(remaining.data!.items.map(({ name }) => name)).toEqual(['calendrier.pdf']);
-      const gone = await agent.sessions.createNominationSessionAttachmentUrl({ path });
+      const gone = await agent.sessions.createSessionAttachmentUrl({ path });
       expect(gone.response?.status).toBe(404);
     });
 
@@ -557,9 +557,9 @@ test.describe('Session E2E', () => {
         [later!, '2027-02-01'],
         [sooner!, '2027-01-01'],
       ] as const) {
-        const details = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+        const details = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
         const { date, name, observationsClosingDate, posteStartDate } = details.data!;
-        await agent.sessions.updateNominationSession({
+        await agent.sessions.updateSession({
           body: {
             date: isoDate(date),
             dsjPresentationDate: null,
@@ -583,7 +583,7 @@ test.describe('Session E2E', () => {
     test('should keep the DSJ presentation date until it is cleared', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { sessionId: session.id };
-      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: created } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(created.dsjPresentationDate).toBeNull();
 
       const body = {
@@ -593,20 +593,20 @@ test.describe('Session E2E', () => {
         observationsClosingDate: isoDate(created.observationsClosingDate),
         posteStartDate: null,
       };
-      await agent.sessions.updateNominationSession({
+      await agent.sessions.updateSession({
         body: { ...body, dsjPresentationDate: '2027-01-15' },
         path,
         throwOnError: true,
       });
-      const { data: presented } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: presented } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(presented.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
 
-      await agent.sessions.updateNominationSession({
+      await agent.sessions.updateSession({
         body: { ...body, dsjPresentationDate: null },
         path,
         throwOnError: true,
       });
-      const { data: cleared } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: cleared } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(cleared.dsjPresentationDate).toBeNull();
     });
 
@@ -618,8 +618,8 @@ test.describe('Session E2E', () => {
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { sessionId: session.id };
-      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
-      await agent.sessions.updateNominationSession({
+      const { data: created } = await agent.sessions.detailsSession({ path, throwOnError: true });
+      await agent.sessions.updateSession({
         body: {
           date: isoDate(created.date),
           dsjPresentationDate: '2027-01-15',
@@ -632,12 +632,12 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
 
-      const { data: managed } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: managed } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
       expect(managed.posteStartDate).toEqual({ day: 1, month: 9, year: 2027 });
 
       const membre = await logIn('MEMBRE_COMMUN');
-      const { data: read } = await membre.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: read } = await membre.sessions.detailsSession({ path, throwOnError: true });
 
       expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
       expect(read.dsjPresentationDate).toBeNull();
@@ -682,16 +682,16 @@ test.describe('Session E2E', () => {
 
     test('should not detail a session to a membre of another formation', async ({ agent, logIn, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const { data } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const { data } = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
 
       const outsider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
-      const forbidden = await outsider.sessions.detailsNominationSession({
+      const forbidden = await outsider.sessions.detailsSession({
         path: { sessionId: session.id },
       });
       expect(forbidden.response?.status).toBe(404);
 
       const insider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
-      const allowed = await insider.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const allowed = await insider.sessions.detailsSession({ path: { sessionId: session.id } });
       expect(allowed.response?.status).toBe(200);
     });
 
@@ -702,7 +702,7 @@ test.describe('Session E2E', () => {
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const { data } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const { data } = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
 
       const insider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
       const propositions = await insider.sessions.listPropositions({ path: { sessionId: session.id } });
@@ -741,15 +741,15 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
       const [{ data: sessionAttachments }, { data: propositionAttachments }, { data: detailed }] = await Promise.all([
-        agent.sessions.listNominationSessionAttachments({ path: { sessionId: session.id }, throwOnError: true }),
+        agent.sessions.listSessionAttachments({ path: { sessionId: session.id }, throwOnError: true }),
         agent.sessions.listPropositionAttachments({ path: propositionPath, throwOnError: true }),
-        agent.sessions.detailsNominationSession({ path: { sessionId: session.id }, throwOnError: true }),
+        agent.sessions.detailsSession({ path: { sessionId: session.id }, throwOnError: true }),
       ]);
 
       const outsider = await logIn(detailed.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
       const hidden = await Promise.all([
-        outsider.sessions.listNominationSessionAttachments({ path: { sessionId: session.id } }),
-        outsider.sessions.createNominationSessionAttachmentUrl({
+        outsider.sessions.listSessionAttachments({ path: { sessionId: session.id } }),
+        outsider.sessions.createSessionAttachmentUrl({
           path: { fileId: sessionAttachments.items[0]!.id, sessionId: session.id },
         }),
         outsider.sessions.listPropositionAttachments({ path: propositionPath }),
@@ -1052,7 +1052,7 @@ test.describe('Session E2E', () => {
           throwOnError: true,
         });
       await affect([membreId]);
-      await agent.sessions.publishNominationSessionAffectationsVersion({
+      await agent.sessions.publishSessionAffectationsVersion({
         path: { sessionId: session.id },
         throwOnError: true,
       });
@@ -1077,7 +1077,7 @@ test.describe('Session E2E', () => {
           path: { sessionId: session.id },
           throwOnError: true,
         });
-        await agent.sessions.publishNominationSessionAffectationsVersion({
+        await agent.sessions.publishSessionAffectationsVersion({
           path: { sessionId: session.id },
           throwOnError: true,
         });

@@ -10,7 +10,7 @@ import {
   useUpdatePropositionCommentMutation,
   useWritePropositionMembreMemoMutation,
 } from './membres.queries';
-import { sessionKeys } from './nomination-sessions.queries';
+import { sessionKeys } from './sessions.queries';
 
 const memo = {
   memo: 'À relire',

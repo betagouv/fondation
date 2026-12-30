@@ -1,4 +1,4 @@
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export type PropositionOverrides = Partial<Omit<SessionProposition, 'content'>> & {
   content?: Partial<SessionProposition['content']>;

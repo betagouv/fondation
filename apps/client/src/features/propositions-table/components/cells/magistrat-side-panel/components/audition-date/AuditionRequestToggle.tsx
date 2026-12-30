@@ -5,7 +5,7 @@ import { ToggleSwitch } from '@/shared/ui/toggle-switch';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { toScheduledDate } from '@/utils/time-only.util';
 import { useUpdatePropositionAuditionRequestMutation } from '@queries/membres.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export function AuditionRequestToggle(props: { proposition: SessionProposition; sessionId: string }) {
   const { proposition, sessionId } = props;

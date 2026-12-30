@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { sessionKeys, type SessionProposition } from '@queries/nomination-sessions.queries';
+import { sessionKeys, type SessionProposition } from '@queries/sessions.queries';
 
 type SeededPages = { pageParams: number[]; pages: { items: SessionProposition[] }[] };
 

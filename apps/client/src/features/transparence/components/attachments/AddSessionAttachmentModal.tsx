@@ -8,7 +8,7 @@ import { Modal } from '@/shared/ui/modal';
 import { useToasts } from '@/shared/ui/toast';
 import { AttachmentFormatsHint, Upload } from '@/shared/ui/upload';
 import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
-import { useAddNominationSessionAttachmentMutation } from '@queries/nomination-sessions.queries';
+import { useAddSessionAttachmentMutation } from '@queries/sessions.queries';
 
 export function AddSessionAttachmentModal(props: { onClose: () => void; open: boolean; sessionId: string }) {
   const { formatMessage } = useIntl();
@@ -18,7 +18,7 @@ export function AddSessionAttachmentModal(props: { onClose: () => void; open: bo
   const [files, setFiles] = useState<File[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<unknown>(null);
-  const { mutate: addAttachments, isPending } = useAddNominationSessionAttachmentMutation();
+  const { mutate: addAttachments, isPending } = useAddSessionAttachmentMutation();
 
   const onAdd = useCallback(() => {
     if (files.length === 0) return;

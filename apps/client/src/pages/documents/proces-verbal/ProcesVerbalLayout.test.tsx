@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@queries/ordre-du-jour.queries', () => ({
   useDetailsProcesVerbalQuery: () => mocks.procesVerbal,
 }));
-vi.mock('@queries/nomination-sessions.queries', () => ({
-  useDetailedNominationSessionQuery: () => mocks.session,
+vi.mock('@queries/sessions.queries', () => ({
+  useDetailedSessionQuery: () => mocks.session,
 }));
 
 function renderProcesVerbal() {

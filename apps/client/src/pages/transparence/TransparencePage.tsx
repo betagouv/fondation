@@ -14,7 +14,7 @@ import { Breadcrumb, type BreadcrumbVM } from '@/shared/ui/Breadcrumb';
 import { Collapse } from '@/shared/ui/collapse';
 import { isNotFound } from '@/utils/http-exception';
 import { useSessionBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
 
@@ -27,7 +27,7 @@ export function TransparencePage() {
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
   const [isSelecting, setSelecting] = useState(false);
 
-  const { data: transparence, error, isPending } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: transparence, error, isPending } = useDetailedSessionQuery({ sessionId });
 
   if (isPending) {
     return null;

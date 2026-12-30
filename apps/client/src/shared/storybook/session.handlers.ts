@@ -12,7 +12,7 @@ import type {
   PaginatedPropositions,
   PropositionsStatusCountDto,
 } from '@api/types';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 type ListedMembre = PaginatedMembreListItemDto['items'][number];
 

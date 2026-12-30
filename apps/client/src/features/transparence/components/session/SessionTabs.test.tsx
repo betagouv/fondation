@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ArchivedSessionContext } from '@/shared/context/archived-session';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { MembreSessionTabsBar, SessionTabsBar } from './SessionTabs';
 
@@ -16,9 +16,9 @@ vi.mock('@queries/ordre-du-jour.queries', async (importOriginal) => ({
   useFindSessionDocsQuery: () => ({ data: { items: [{ id: 'doc-1' }, { id: 'doc-2' }] } }),
 }));
 
-vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
+vi.mock('@queries/sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useListNominationSessionAttachmentsQuery: () => ({ data: { items: [{ id: 'proposition-1' }] } }),
+  useListSessionAttachmentsQuery: () => ({ data: { items: [{ id: 'proposition-1' }] } }),
   usePropositionsStatusCountsQuery: () => ({ data: { missingEvaluation: 3, total: 12 } }),
 }));
 
@@ -27,7 +27,7 @@ const TRANSPARENCE = {
   name: 'Transparence ABC',
   isArchivable: false,
   isArchived: false,
-} as DetailedNominationSessionDto;
+} as DetailedSessionDto;
 
 function renderTabs(children: ReactNode, initialPath: string, openedProposition?: string) {
   return render(

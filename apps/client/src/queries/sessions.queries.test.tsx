@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as $api from '@api/sdk';
 
-import { sessionKeys, useArchiveNominationSessionMutation } from './nomination-sessions.queries';
+import { sessionKeys, useArchiveSessionMutation } from './sessions.queries';
 
-describe('useArchiveNominationSessionMutation', () => {
+describe('useArchiveSessionMutation', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('shows the session archived once settled, then reloads its propositions, whose capabilities depend on it', async () => {
@@ -21,7 +21,7 @@ describe('useArchiveNominationSessionMutation', () => {
     });
     const { result } = renderHook(
       () => ({
-        archive: useArchiveNominationSessionMutation({ sessionId: 'session' }),
+        archive: useArchiveSessionMutation({ sessionId: 'session' }),
         propositions: useQuery({
           queryFn: listPropositions,
           queryKey: sessionKeys.listSessionPropositions({ sessionId: 'session' }),

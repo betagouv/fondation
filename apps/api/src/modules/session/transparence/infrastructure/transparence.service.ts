@@ -29,10 +29,7 @@ import { LodamTransparenceProposition } from '../domain/transparence-proposition
 
 import { ListPropositionsQueryDto, type UpdatedMembresDeportesDto } from './dtos/proposition.dto';
 import { CountedSessionAuditionsDto, ListedSessionAuditionsDto } from './dtos/session-audition.dto';
-import {
-  ListArchivedSessionsQueryDto,
-  ListGdsNominationSessionsQueryDto,
-} from './dtos/transparence-session.dto';
+import { ListArchivedSessionsQueryDto, ListGdsSessionsQueryDto } from './dtos/transparence-session.dto';
 import { AffectationVersionFinder, OptionalAffectationVersion } from './finders/affectation-version.finder';
 import { AuditionPublicationFinder } from './finders/audition-publication.finder';
 import { AuditionsSeenFinder, type SeenAudition } from './finders/auditions-seen.finder';
@@ -44,7 +41,7 @@ import {
   type MagistratProposition,
 } from './finders/hydrated-propositions.finder';
 import { IssuesPropositionsFinder } from './finders/issues-propositions.finder';
-import { LolfiNominationSessionFinder } from './finders/lolfi-nomination-session.finder';
+import { LolfiSessionTransparenceFinder } from './finders/lolfi-session-transparence.finder';
 import { MagistratExcludedMembresFinder } from './finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './finders/membres-deportes.finder';
 import { type PropositionProgress, PropositionsProgressFinder } from './finders/propositions-progress.finder';
@@ -52,14 +49,10 @@ import { PropositionsRestitueesFinder } from './finders/propositions-restituees.
 import { RapporteursAffectationFinder } from './finders/rapporteurs-affectation.finder';
 import { type FoundLabel, SessionLabelsFinder } from './finders/session-labels.finder';
 import { type SessionStatus, SessionStatusesFinder } from './finders/session-statuses.finder';
+import { type FoundSession, SessionFinder, type SessionState } from './finders/session.finder';
 import { SessionsRestitueesFinder } from './finders/sessions-restituees.finder';
 import { SynchronisedLolfiSessionsFinder } from './finders/synchronised-lolfi-sessions.finder';
 import { TransparencePropositionsFinder } from './finders/transparence-propositions.finder';
-import {
-  type FoundNominationSession,
-  NominationSessionFinder,
-  type NominationSessionState,
-} from './finders/transparence-session.finder';
 import {
   CountPropositionsByStatusQuery,
   PropositionsStatusCountDto,
@@ -82,14 +75,6 @@ import {
   DetailedAuditionsPublicationDto,
 } from './queries/detail-auditions-publication.query';
 import {
-  type DetailedNominationSessionAttachmentDto,
-  DetailNominationSessionAttachmentQuery,
-} from './queries/detail-nomination-session-attachment.query';
-import {
-  type DetailedNominationSessionDto,
-  DetailNominationSessionQuery,
-} from './queries/detail-nomination-session.query';
-import {
   type DetailedPropositionAttachmentDto,
   DetailPropositionAttachmentQuery,
 } from './queries/detail-proposition-attachment.query';
@@ -98,33 +83,27 @@ import {
   DetailPropositionAuditionHistoryQuery,
 } from './queries/detail-proposition-audition-history.query';
 import {
+  type DetailedSessionAttachmentDto,
+  DetailSessionAttachmentQuery,
+} from './queries/detail-session-attachment.query';
+import {
   type DetailedSessionCommentDto,
   DetailSessionCommentQuery,
 } from './queries/detail-session-comment.query';
+import { type DetailedSessionDto, DetailSessionQuery } from './queries/detail-session.query';
 import { GetLolfiMagistratUrlQuery, LolfiMagistratUrlDto } from './queries/get-lolfi-magistrat-url.query';
 import {
   InternalFindDocsPropositionsQuery,
   InternalFoundOrdreDuJourPropositions,
 } from './queries/internal-find-docs-propositions.query';
 import { InternalListMagistratPropositionsQuery } from './queries/internal-list-magistrat-propositions.query';
-import {
-  ListArchivedNominationSessionsQuery,
-  ListedArchivedNominationSessionsDto,
-} from './queries/list-archived-nomination-sessions.query';
+import { ListArchivedSessionsQuery, ListedArchivedSessionsDto } from './queries/list-archived-sessions.query';
 import {
   ListCurrentlyAffectedRapporteursQuery,
   ListedCurrentlyAffectedRapporteursDto,
 } from './queries/list-currently-affected-rapporteurs.query';
 import { ListMembreSessionsQuery, type ListedMembreSessionsDto } from './queries/list-membre-sessions.query';
 import { ListMissingEvaluationsAsExcelQuery } from './queries/list-missing-evaluations-as-excel.query';
-import {
-  type ListedNominationSessionAttachmentDto,
-  ListNominationSessionAttachmentsQuery,
-} from './queries/list-nomination-session-attachments.query';
-import {
-  ListedNominationSessionsDto,
-  ListNominationSessionsQuery,
-} from './queries/list-nomination-sessions.query';
 import {
   type ListedPropositionAttachmentDto,
   ListPropositionAttachmentsQuery,
@@ -135,8 +114,13 @@ import {
   ListPropositionsQuery,
   type PaginatedPropositions,
 } from './queries/list-propositions.query';
+import {
+  type ListedSessionAttachmentDto,
+  ListSessionAttachmentsQuery,
+} from './queries/list-session-attachments.query';
 import { ListSessionAuditionsAsExcelQuery } from './queries/list-session-auditions-as-excel.query';
 import { ListSessionAuditionsQuery } from './queries/list-session-auditions.query';
+import { ListedSessionsDto, ListSessionsQuery } from './queries/list-sessions.query';
 import { SessionTransparenceRepository } from './repositories/session-transparence.repository';
 
 @Injectable()
@@ -151,8 +135,8 @@ export class TransparenceService {
     private readonly detailPropositionAuditionHistoryQuery: DetailPropositionAuditionHistoryQuery,
     private readonly detailPropositionAttachmentQuery: DetailPropositionAttachmentQuery,
     private readonly detailAffectationHistoryQuery: DetailAffectationHistoryQuery,
-    private readonly detailNominationSessionAttachmentQuery: DetailNominationSessionAttachmentQuery,
-    private readonly detailNominationSessionQuery: DetailNominationSessionQuery,
+    private readonly detailSessionAttachmentQuery: DetailSessionAttachmentQuery,
+    private readonly detailSessionQuery: DetailSessionQuery,
     private readonly detailSessionCommentQuery: DetailSessionCommentQuery,
     private readonly getLolfiMagistratUrlQuery: GetLolfiMagistratUrlQuery,
     private readonly hydratedPropositions: HydratedPropositionsFinder,
@@ -161,11 +145,11 @@ export class TransparenceService {
     private readonly internalFindPropositionsQuery: InternalFindDocsPropositionsQuery,
     private readonly listPropositionAttachmentsQuery: ListPropositionAttachmentsQuery,
     private readonly listPropositionsQuery: ListPropositionsQuery,
-    private readonly listNominationSessionAttachmentsQuery: ListNominationSessionAttachmentsQuery,
-    private readonly listNominationSessionsQuery: ListNominationSessionsQuery,
-    private readonly listArchivedNominationSessionsQuery: ListArchivedNominationSessionsQuery,
-    private readonly nominationSessionPropositionFinder: TransparencePropositionsFinder,
-    private readonly nominationSessionRepository: SessionTransparenceRepository,
+    private readonly listSessionAttachmentsQuery: ListSessionAttachmentsQuery,
+    private readonly listSessionsQuery: ListSessionsQuery,
+    private readonly listArchivedSessionsQuery: ListArchivedSessionsQuery,
+    private readonly propositionFinder: TransparencePropositionsFinder,
+    private readonly sessionRepository: SessionTransparenceRepository,
     private readonly membresDeportesFinder: MembresDeportesFinder,
     private readonly magistratExcludedMembresFinder: MagistratExcludedMembresFinder,
     private readonly listCurrentlyAffectedRapporteursQuery: ListCurrentlyAffectedRapporteursQuery,
@@ -177,11 +161,11 @@ export class TransparenceService {
     private readonly listSessionAuditionsAsExcelQuery: ListSessionAuditionsAsExcelQuery,
     private readonly listSessionAuditionsQuery: ListSessionAuditionsQuery,
     private readonly listPropositionsAsExcelQuery: ListPropositionsAsExcelQuery,
-    private readonly lolfiNominationSessionFinder: LolfiNominationSessionFinder,
+    private readonly lolfiSessionTransparenceFinder: LolfiSessionTransparenceFinder,
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
-    private readonly sessionsFinder: NominationSessionFinder,
+    private readonly sessionsFinder: SessionFinder,
     private readonly issuesPropositionsFinder: IssuesPropositionsFinder,
     private readonly propositionsProgressFinder: PropositionsProgressFinder,
     private readonly synchronisedLolfiSessionsFinder: SynchronisedLolfiSessionsFinder,
@@ -220,7 +204,7 @@ export class TransparenceService {
     // an empty set would load every proposition of the session
     if (!query.propositionIds.length) return Promise.resolve([]);
 
-    return this.nominationSessionPropositionFinder
+    return this.propositionFinder
       .findSnapshots({ propositionIds: new Set(query.propositionIds), sessionId: query.sessionId })
       .then((propositions) =>
         propositions.map((proposition) => ({
@@ -277,7 +261,7 @@ export class TransparenceService {
     sessionId: string;
   }): Promise<void> {
     await this.lockRapporteursAndDeports(command.sessionId);
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set(command.affectations.map(({ propositionId }) => propositionId)),
     });
 
@@ -306,7 +290,7 @@ export class TransparenceService {
       membreDeporteIdsByProposition,
     });
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -314,13 +298,13 @@ export class TransparenceService {
     items: readonly { priorites: PrioriteEnum[]; propositionId: string }[];
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set(command.items.map(({ propositionId }) => propositionId)),
     });
 
     for (const item of command.items) session.setPropositionPriorite(item);
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   async listPropositions(query: {
@@ -356,13 +340,10 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async publishNominationSessionAffectationsVersion(command: {
-    sessionId: string;
-    userId: string;
-  }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+  async publishSessionAffectationsVersion(command: { sessionId: string; userId: string }): Promise<void> {
+    const session = await this.sessionRepository.find(command.sessionId);
     session.publishAffectationVersion({ userId: command.userId });
-    await this.docs.internalInvalidateDocs(await this.nominationSessionRepository.persist(session));
+    await this.docs.internalInvalidateDocs(await this.sessionRepository.persist(session));
   }
 
   @Transactional()
@@ -373,7 +354,7 @@ export class TransparenceService {
     sessionId: string;
   }): Promise<void> {
     await this.lockRapporteursAndDeports(command.sessionId);
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set(command.propositionIds),
     });
 
@@ -392,7 +373,7 @@ export class TransparenceService {
       autoAffectations,
       formationMembreIds,
     });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -428,7 +409,7 @@ export class TransparenceService {
     propositionId: string;
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set([command.propositionId]),
     });
 
@@ -437,7 +418,7 @@ export class TransparenceService {
       propositionId: command.propositionId,
     });
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -446,7 +427,7 @@ export class TransparenceService {
     propositionId: string;
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set([command.propositionId]),
     });
 
@@ -455,7 +436,7 @@ export class TransparenceService {
       propositionId: command.propositionId,
     });
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -466,7 +447,7 @@ export class TransparenceService {
   }): Promise<void> {
     await this.lockRapporteursAndDeports(command.sessionId);
     const propositionIds = new Set(command.deports.map(({ propositionId }) => propositionId));
-    const session = await this.nominationSessionRepository.find(command.sessionId, { propositionIds });
+    const session = await this.sessionRepository.find(command.sessionId, { propositionIds });
 
     const membreDeporteIdsByProposition = await this.membresDeportesFinder.findIds({ propositionIds });
     const formationMembreIds = await this.membres
@@ -485,7 +466,7 @@ export class TransparenceService {
         propositionIds: [...propositionIds],
       }),
     });
-    await this.docs.internalInvalidateDocs(await this.nominationSessionRepository.persist(session));
+    await this.docs.internalInvalidateDocs(await this.sessionRepository.persist(session));
   }
 
   @Transactional()
@@ -508,13 +489,13 @@ export class TransparenceService {
 
   @Transactional()
   async publishAuditions(command: { impersonatorId: string | null; sessionId: string; userId: string }) {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     session.publishAuditions({
       ...command,
       auditions: await this.auditionPublications.current(command),
       lastPublished: (await this.auditionPublications.last(command))?.auditions ?? null,
     });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   detailPropositionAuditionHistory(query: {
@@ -536,11 +517,11 @@ export class TransparenceService {
     sessionId: string;
     userId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set([command.propositionId]),
     });
     session.defineAuditionRequest(command);
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -551,7 +532,7 @@ export class TransparenceService {
     sessionId: string;
     userId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set([command.propositionId]),
     });
 
@@ -561,11 +542,11 @@ export class TransparenceService {
       session.scheduleAudition({ ...command, auditionDateTime: command.auditionDateTime });
     }
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
-  async createNominationSessionFromLodam(command: {
+  async createSessionFromLodam(command: {
     date: DateOnly;
     dueDate: DateOnly | null;
     formation: FormationEnum;
@@ -586,40 +567,33 @@ export class TransparenceService {
       formationMembres: membres,
       typeDeSaisine: 'TRANSPARENCE_GDS',
     });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
 
     return { id: session.id };
   }
 
   @Transactional()
-  async addNominationSessionAttachments(command: {
-    files: { id: string }[];
-    sessionId: string;
-  }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+  async addSessionAttachments(command: { files: { id: string }[]; sessionId: string }): Promise<void> {
+    const session = await this.sessionRepository.find(command.sessionId);
 
     session.addAttachments({ files: command.files });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
-  async removeNominationSessionAttachment(command: { fileId: string; sessionId: string }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+  async removeSessionAttachment(command: { fileId: string; sessionId: string }): Promise<void> {
+    const session = await this.sessionRepository.find(command.sessionId);
 
     session.removeAttachment({ fileId: command.fileId });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
-  async renameNominationSessionAttachment(command: {
-    fileId: string;
-    name: string;
-    sessionId: string;
-  }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+  async renameSessionAttachment(command: { fileId: string; name: string; sessionId: string }): Promise<void> {
+    const session = await this.sessionRepository.find(command.sessionId);
 
     session.renameAttachment(command);
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -629,14 +603,14 @@ export class TransparenceService {
     sessionId: string;
     type: PropositionAttachmentTypeEnum;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
 
     session.addPropositionAttachments({
       files: command.files,
       propositionId: command.propositionId,
       type: command.type,
     });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -645,13 +619,13 @@ export class TransparenceService {
     propositionId: string;
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
 
     session.removePropositionAttachment({
       fileId: command.fileId,
       propositionId: command.propositionId,
     });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
@@ -661,12 +635,12 @@ export class TransparenceService {
     propositionId: string;
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set([command.propositionId]),
     });
 
     session.renamePropositionAttachment(command);
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   listPropositionAttachments(query: {
@@ -686,23 +660,20 @@ export class TransparenceService {
     return this.detailPropositionAttachmentQuery.handle(query);
   }
 
-  listAttachments(query: {
-    role: RoleEnum;
-    sessionId: string;
-  }): Promise<ListedNominationSessionAttachmentDto> {
-    return this.listNominationSessionAttachmentsQuery.handle(query);
+  listAttachments(query: { role: RoleEnum; sessionId: string }): Promise<ListedSessionAttachmentDto> {
+    return this.listSessionAttachmentsQuery.handle(query);
   }
 
   detailAttachment(query: {
     fileId: string;
     role: RoleEnum;
     sessionId: string;
-  }): Promise<DetailedNominationSessionAttachmentDto> {
-    return this.detailNominationSessionAttachmentQuery.handle(query);
+  }): Promise<DetailedSessionAttachmentDto> {
+    return this.detailSessionAttachmentQuery.handle(query);
   }
 
-  details(query: { role: RoleEnum; sessionId: string }): Promise<DetailedNominationSessionDto> {
-    return this.detailNominationSessionQuery.handle(query);
+  details(query: { role: RoleEnum; sessionId: string }): Promise<DetailedSessionDto> {
+    return this.detailSessionQuery.handle(query);
   }
 
   @Transactional()
@@ -717,9 +688,9 @@ export class TransparenceService {
     };
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     session.update(command.data);
-    await this.docs.internalInvalidateDocs(await this.nominationSessionRepository.persist(session));
+    await this.docs.internalInvalidateDocs(await this.sessionRepository.persist(session));
   }
 
   detailComment(query: { sessionId: string }): Promise<DetailedSessionCommentDto> {
@@ -733,9 +704,9 @@ export class TransparenceService {
     sessionId: string;
     userId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     session.writeComment(command);
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   /** @internal */
@@ -750,18 +721,18 @@ export class TransparenceService {
     search: string | null;
     sorting: Sortable<ListArchivedSessionsQueryDto>;
     typeDeSaisine: TypeDeSaisineEnum;
-  }): Promise<ListedArchivedNominationSessionsDto> {
-    return this.listArchivedNominationSessionsQuery.handle(query);
+  }): Promise<ListedArchivedSessionsDto> {
+    return this.listArchivedSessionsQuery.handle(query);
   }
 
-  listNominationSessions(query: {
+  listSessions(query: {
     formations: readonly FormationEnum[] | undefined;
     pagination: Pagination;
     search: string | null;
-    sorting: Sortable<ListGdsNominationSessionsQueryDto>;
+    sorting: Sortable<ListGdsSessionsQueryDto>;
     typeDeSaisine: TypeDeSaisineEnum;
-  }): Promise<ListedNominationSessionsDto> {
-    return this.listNominationSessionsQuery.handle(query);
+  }): Promise<ListedSessionsDto> {
+    return this.listSessionsQuery.handle(query);
   }
 
   defineIssueProposition(command: {
@@ -783,7 +754,7 @@ export class TransparenceService {
     items: readonly { comment: string | null; propositionId: string }[];
     sessionId: string;
   }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       propositionIds: new Set(command.items.map(({ propositionId }) => propositionId)),
     });
 
@@ -794,7 +765,7 @@ export class TransparenceService {
       });
     }
 
-    await this.docs.internalInvalidateDocs(await this.nominationSessionRepository.persist(session));
+    await this.docs.internalInvalidateDocs(await this.sessionRepository.persist(session));
   }
 
   @Transactional()
@@ -805,7 +776,7 @@ export class TransparenceService {
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }) {
     const { memo, propositionId, user } = command;
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
+    const session = await this.sessionRepository.find(command.sessionId, {
       formation: roleToFormation(user.role),
       propositionIds: new Set([propositionId]),
     });
@@ -816,7 +787,7 @@ export class TransparenceService {
 
     session.writePropositionMembreMemo({ memo, propositionId, rapporteurIds, user });
 
-    return this.nominationSessionRepository.persist(session);
+    return this.sessionRepository.persist(session);
   }
 
   getLolfiMagistratUrl(query: {
@@ -881,16 +852,16 @@ export class TransparenceService {
 
   @Transactional()
   async validateSession(command: { sessionId: string; userId: string }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     session.validate({ userId: command.userId });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
   async hideAlert(command: { propositionId: string; sessionId: string }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     session.hideAlert(command);
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   /** @internal */
@@ -899,17 +870,19 @@ export class TransparenceService {
   ): Promise<void> {
     for (const session of sessions) {
       await this.db.withTransaction(Propagation.RequiresNew, async () => {
-        const nominationSessions = await this.lolfiNominationSessionFinder.find(session).catch((error) => {
-          Sentry.captureException(error);
-          this.logger.error(`Error while retrieving lolfi sessions ${session.id}`, error);
+        const sessionsTransparence = await this.lolfiSessionTransparenceFinder
+          .find(session)
+          .catch((error) => {
+            Sentry.captureException(error);
+            this.logger.error(`Error while retrieving lolfi sessions ${session.id}`, error);
 
-          return [] as SessionTransparence[];
-        });
+            return [] as SessionTransparence[];
+          });
 
-        for (const nominationSession of nominationSessions) {
-          await this.nominationSessionRepository.persist(nominationSession).catch((error) => {
+        for (const sessionTransparence of sessionsTransparence) {
+          await this.sessionRepository.persist(sessionTransparence).catch((error) => {
             this.logger.error(
-              `Error while persisting session LOLFI ${session.id}, formation: ${nominationSession.formation}`,
+              `Error while persisting session LOLFI ${session.id}, formation: ${sessionTransparence.formation}`,
               error,
             );
             Sentry.captureException(error);
@@ -941,7 +914,7 @@ export class TransparenceService {
     ids: readonly string[];
     sessionId: string;
   }): Promise<Set<string>> {
-    return this.nominationSessionPropositionFinder.idsInSession(query);
+    return this.propositionFinder.idsInSession(query);
   }
 
   /** @internal */
@@ -980,9 +953,7 @@ export class TransparenceService {
   }
 
   /** @internal */
-  internalFindSessions(query: {
-    sessionIds: readonly string[];
-  }): Promise<Map<string, FoundNominationSession>> {
+  internalFindSessions(query: { sessionIds: readonly string[] }): Promise<Map<string, FoundSession>> {
     return this.sessionsFinder.find(query);
   }
 
@@ -1004,7 +975,7 @@ export class TransparenceService {
   }
 
   /** @internal */
-  async internalGetSession(query: { sessionId: string }): Promise<FoundNominationSession> {
+  async internalGetSession(query: { sessionId: string }): Promise<FoundSession> {
     const sessions = await this.sessionsFinder.find({ sessionIds: [query.sessionId] });
     const session = sessions.get(query.sessionId);
     if (!session) throw new NotFoundException();
@@ -1013,12 +984,12 @@ export class TransparenceService {
   }
 
   /** @internal a membre of one formation does not find the sessions of the other */
-  internalGetVisibleSession(query: { role: RoleEnum; sessionId: string }): Promise<FoundNominationSession> {
+  internalGetVisibleSession(query: { role: RoleEnum; sessionId: string }): Promise<FoundSession> {
     return this.sessionsFinder.getVisible(query);
   }
 
   /** @internal */
-  internalFindSessionState(query: { sessionId: string }): Promise<NominationSessionState> {
+  internalFindSessionState(query: { sessionId: string }): Promise<SessionState> {
     return this.sessionsFinder.state(query);
   }
 
@@ -1088,19 +1059,19 @@ export class TransparenceService {
 
   @Transactional()
   async archiveSession(command: { sessionId: string; userId: string }): Promise<void> {
-    const session = await this.nominationSessionRepository.find(command.sessionId);
+    const session = await this.sessionRepository.find(command.sessionId);
     const remainingPropositionsCount = await this.sessionsRestitueesFinder.remainingPropositionsCount({
       sessionId: command.sessionId,
     });
 
     session.archive({ remainingPropositionsCount, userId: command.userId });
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   @Transactional()
   async deleteSession(command: { id: string; userId: string }): Promise<void> {
     const sessionId = command.id;
-    const session = await this.nominationSessionRepository.find(sessionId);
+    const session = await this.sessionRepository.find(sessionId);
 
     const attachmentsCount = await this.sessionsFinder.attachmentsCount({ sessionId });
 
@@ -1116,7 +1087,7 @@ export class TransparenceService {
       userId: command.userId,
     });
 
-    await this.nominationSessionRepository.persist(session);
+    await this.sessionRepository.persist(session);
   }
 
   /** an affectation and a déport sent together wait for each other, so each one sees the other's membres */

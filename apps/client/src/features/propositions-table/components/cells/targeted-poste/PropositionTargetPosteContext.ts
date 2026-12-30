@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 type PropositionTargetPosteContextType = {
   open: (proposition: SessionProposition) => void;

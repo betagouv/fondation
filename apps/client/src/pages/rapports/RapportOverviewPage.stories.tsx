@@ -7,9 +7,9 @@ import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/share
 import { syntheseObservationsHandlers } from '@/shared/storybook/synthese.fixtures';
 import { getGdsRapportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
-  DetailedNominationSessionDto,
   DetailedPropositionDto,
   DetailedRapportDto,
+  DetailedSessionDto,
   ListedMembreSessionRapportsDto,
 } from '@api/types';
 
@@ -148,9 +148,7 @@ const meta = {
           ...ACCESS[args.isImpersonated ? 'impersonated' : args.view],
         }),
       ),
-      http.get('*/api/sessions/v2/:sessionId', () =>
-        HttpResponse.json<DetailedNominationSessionDto>(STORY_SESSION),
-      ),
+      http.get('*/api/sessions/v2/:sessionId', () => HttpResponse.json<DetailedSessionDto>(STORY_SESSION)),
       http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId', () =>
         HttpResponse.json<DetailedPropositionDto>(PROPOSITION),
       ),

@@ -38,7 +38,7 @@ const NOT_SAVED = "La synthèse sur Camille DURAND n'a pas pu être enregistrée
 
 async function renderSynthese(synthese = SYNTHESE) {
   vi.spyOn($api.syntheses, 'detailSynthese').mockResolvedValue({ data: synthese } as never);
-  vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({ data: null } as never);
+  vi.spyOn($api.sessions, 'detailsSession').mockResolvedValue({ data: null } as never);
 
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },

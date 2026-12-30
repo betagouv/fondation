@@ -2,7 +2,7 @@ import { useIntl } from 'react-intl';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { areRapporteursMissing, isAuditionMissing } from '@/utils/audition-expectation.util';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 type AuditionExpectation = {
   /** the membres hear about an audition to schedule, the secretariat is asked to schedule it */

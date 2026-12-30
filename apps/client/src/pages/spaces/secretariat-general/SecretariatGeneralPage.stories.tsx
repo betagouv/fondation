@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { SecretariatGeneralPage } from './SecretariatGeneralPage';
 

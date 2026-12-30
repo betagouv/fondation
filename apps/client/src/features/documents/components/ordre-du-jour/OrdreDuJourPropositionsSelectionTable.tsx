@@ -33,8 +33,8 @@ import { Checkbox, DataTable, DataTableFilters, rowCell, useSelectionColumn } fr
 import { SearchInput } from '@/shared/ui/search-input';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
 import { useFindOrdreDuJourPropositionsQuery } from '@queries/ordre-du-jour.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 const h = createColumnHelper<SessionProposition>();
 

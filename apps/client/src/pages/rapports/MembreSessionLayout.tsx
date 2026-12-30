@@ -12,7 +12,7 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { Collapse } from '@/shared/ui/collapse';
 import { isNotFound } from '@/utils/http-exception';
 import { TransparencesCurrentPage, useTransparencesBreadCrumb } from '@/utils/transparences-breadcrumb.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import type { MembreSessionOutletContext } from './membre-session-outlet-context.type';
 
@@ -23,7 +23,7 @@ export function MembreSessionLayout() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
 
-  const { data: session, error, isPending } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: session, error, isPending } = useDetailedSessionQuery({ sessionId });
 
   if (isPending) return null;
   // a failed reload keeps the data loaded before: the page stays rather than the error page

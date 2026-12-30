@@ -12,7 +12,7 @@ import { DetailsHeader } from '@/shared/ui/details';
 import { getSessionPath, openedPropositionSearch } from '@/utils/route-path.utils';
 import { requiresElision } from '@/utils/string.utils';
 import { useSessionBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import { SyntheseReaderSelector } from './SyntheseReaderSelector';
 
@@ -21,7 +21,7 @@ export function SyntheseDetailsHeader() {
   const isSg = useIsSg();
   const sessionRootOf = useSessionBreadcrumbRoot(isSg ? 'SG' : 'TRANSPARENCES');
   const { propositionId, sessionId, synthese } = useSynthese();
-  const { data: session } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: session } = useDetailedSessionQuery({ sessionId });
 
   const sessionPath = {
     pathname: getSessionPath({ context: isSg ? 'sg' : 'membre', sessionId }),

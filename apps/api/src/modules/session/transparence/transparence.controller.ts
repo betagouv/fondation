@@ -55,12 +55,12 @@ import {
 } from './infrastructure/dtos/session-audition.dto';
 import {
   CountUnaffectedPropositionsQueryDto,
-  CreatedNominationSessionDto,
+  CreatedSessionDto,
   DefineIssuePropositionDto,
   DefineIssuePropositionsDto,
-  ImportNominationSessionFromLodamXlsxDto,
-  ListGdsNominationSessionsQueryDto,
-  UpdateNominationSessionDto,
+  ImportSessionFromLodamXlsxDto,
+  ListGdsSessionsQueryDto,
+  UpdateSessionDto,
   UploadPropositionAttachmentsDto,
   UploadSessionAttachmentsDto,
   WriteSessionCommentDto,
@@ -71,20 +71,20 @@ import { CountedUnaffectedPropositionsDto } from './infrastructure/queries/count
 import { CountUsersNewSessionsDto } from './infrastructure/queries/count-users-new-sessions.query';
 import { DetailedAffectationHistoryDto } from './infrastructure/queries/detail-affectation-history.query';
 import { DetailedAuditionsPublicationDto } from './infrastructure/queries/detail-auditions-publication.query';
-import { DetailedNominationSessionAttachmentDto } from './infrastructure/queries/detail-nomination-session-attachment.query';
-import { DetailedNominationSessionDto } from './infrastructure/queries/detail-nomination-session.query';
 import { DetailedPropositionAttachmentDto } from './infrastructure/queries/detail-proposition-attachment.query';
 import { DetailedPropositionAuditionHistoryDto } from './infrastructure/queries/detail-proposition-audition-history.query';
+import { DetailedSessionAttachmentDto } from './infrastructure/queries/detail-session-attachment.query';
 import { DetailedSessionCommentDto } from './infrastructure/queries/detail-session-comment.query';
+import { DetailedSessionDto } from './infrastructure/queries/detail-session.query';
 import { LolfiMagistratUrlDto } from './infrastructure/queries/get-lolfi-magistrat-url.query';
 import { ListedCurrentlyAffectedRapporteursDto } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
-import { ListedNominationSessionAttachmentDto } from './infrastructure/queries/list-nomination-session-attachments.query';
-import { ListedNominationSessionsDto } from './infrastructure/queries/list-nomination-sessions.query';
 import { ListedPropositionAttachmentDto } from './infrastructure/queries/list-proposition-attachments.query';
 import {
   DetailedPropositionDto,
   PaginatedPropositions,
 } from './infrastructure/queries/list-propositions.query';
+import { ListedSessionAttachmentDto } from './infrastructure/queries/list-session-attachments.query';
+import { ListedSessionsDto } from './infrastructure/queries/list-sessions.query';
 import { TransparenceExceptionFilter } from './infrastructure/transparence.filter';
 import { TransparenceService } from './infrastructure/transparence.service';
 
@@ -98,12 +98,12 @@ export class SessionController {
   @Get('/garde-des-sceaux')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedNominationSessionsDto })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedSessionsDto })
   listSessionsOfTypeGardeDesSceaux(
     @QueryPagination() pagination: Pagination,
-    @Query() query: ListGdsNominationSessionsQueryDto,
-  ): Promise<ListedNominationSessionsDto> {
-    return this.sessions.listNominationSessions({
+    @Query() query: ListGdsSessionsQueryDto,
+  ): Promise<ListedSessionsDto> {
+    return this.sessions.listSessions({
       formations: query.formations,
       pagination,
       search: query.search || null,
@@ -170,19 +170,19 @@ export class SessionController {
 
   @HasRole('ADMIN')
   @Post('/lodam')
-  @UseMultipartBody({ schema: ImportNominationSessionFromLodamXlsxDto })
+  @UseMultipartBody({ schema: ImportSessionFromLodamXlsxDto })
   @ZodResponse({
     status: HttpStatus.CREATED,
-    type: CreatedNominationSessionDto,
+    type: CreatedSessionDto,
   })
   async createSessionFromLodam(
     @AuthedUser() user: { id: string },
     @Body(LodamXlsxPipe)
     propositions: LodamTransparenceProposition[],
     @Body()
-    { form }: ImportNominationSessionFromLodamXlsxDto,
-  ): Promise<CreatedNominationSessionDto> {
-    return this.sessions.createNominationSessionFromLodam({
+    { form }: ImportSessionFromLodamXlsxDto,
+  ): Promise<CreatedSessionDto> {
+    return this.sessions.createSessionFromLodam({
       ...form,
       dueDate: form.dueDate ?? null,
       posteStartDate: form.posteStartDate ?? null,
@@ -378,11 +378,11 @@ export class SessionController {
   @Post('/:sessionId/propositions/rapporteurs/versions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AFFECTATIONS_PUBLISHED')
-  publishNominationSessionAffectationsVersion(
+  publishSessionAffectationsVersion(
     @Param('sessionId') sessionId: string,
     @AuthedUserId() userId: string,
   ): Promise<void> {
-    return this.sessions.publishNominationSessionAffectationsVersion({
+    return this.sessions.publishSessionAffectationsVersion({
       sessionId,
       userId,
     });
@@ -601,7 +601,7 @@ export class SessionController {
     @Param('sessionId') sessionId: string,
     @Body() { files }: Multipart<typeof UploadSessionAttachmentsDto>,
   ) {
-    await this.sessions.addNominationSessionAttachments({
+    await this.sessions.addSessionAttachments({
       files,
       sessionId,
     });
@@ -611,7 +611,7 @@ export class SessionController {
   @Delete('/:sessionId/attachments/:fileId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeSessionAttachment(@Param('sessionId') sessionId: string, @Param('fileId') fileId: string) {
-    await this.sessions.removeNominationSessionAttachment({
+    await this.sessions.removeSessionAttachment({
       fileId,
       sessionId,
     });
@@ -626,19 +626,19 @@ export class SessionController {
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.sessions.renameNominationSessionAttachment({ fileId, name, sessionId });
+    await this.sessions.renameSessionAttachment({ fileId, name, sessionId });
   }
 
   @HasRole()
   @Get('/:sessionId/attachments')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: ListedNominationSessionAttachmentDto,
+    type: ListedSessionAttachmentDto,
   })
-  async listNominationSessionAttachments(
+  async listSessionAttachments(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId') sessionId: string,
-  ): Promise<ListedNominationSessionAttachmentDto> {
+  ): Promise<ListedSessionAttachmentDto> {
     return this.sessions.listAttachments({ role: user.role, sessionId });
   }
 
@@ -647,13 +647,13 @@ export class SessionController {
   @Get('/:sessionId/attachments/:fileId')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: DetailedNominationSessionAttachmentDto,
+    type: DetailedSessionAttachmentDto,
   })
-  async createNominationSessionAttachmentUrl(
+  async createSessionAttachmentUrl(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId') sessionId: string,
     @Param('fileId') fileId: string,
-  ): Promise<DetailedNominationSessionAttachmentDto> {
+  ): Promise<DetailedSessionAttachmentDto> {
     return this.sessions.detailAttachment({ fileId, role: user.role, sessionId });
   }
 
@@ -750,11 +750,11 @@ export class SessionController {
 
   @HasRole()
   @Get('/:sessionId')
-  @ZodResponse({ status: HttpStatus.OK, type: DetailedNominationSessionDto })
-  async detailsNominationSession(
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedSessionDto })
+  async detailsSession(
     @Param('sessionId') sessionId: string,
     @AuthedUser() user: { role: RoleEnum },
-  ): Promise<DetailedNominationSessionDto> {
+  ): Promise<DetailedSessionDto> {
     return this.sessions.details({ role: user.role, sessionId });
   }
 
@@ -763,10 +763,7 @@ export class SessionController {
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('SESSION_UPDATED')
-  async updateNominationSession(
-    @Param('sessionId') sessionId: string,
-    @Body() data: UpdateNominationSessionDto,
-  ): Promise<void> {
+  async updateSession(@Param('sessionId') sessionId: string, @Body() data: UpdateSessionDto): Promise<void> {
     return this.sessions.update({
       data: {
         ...data,
@@ -798,7 +795,7 @@ export class SessionController {
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('SESSION_DELETED')
-  deleteNominationSession(
+  deleteSession(
     @Param('sessionId', ParseUUIDPipe) id: string,
     @AuthedUser() { id: userId }: { id: string },
   ): Promise<void> {

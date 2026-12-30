@@ -49,8 +49,8 @@ Les termes métier et leur nom français sont listés dans le vocabulaire de [CL
 
 ## Termes non traduits
 
-1. **Transparence** : le code emploie plutôt `Nomination session`. Le terme reste dans
-   la valeur `TRANSPARENCE_GDS` de `TypeDeSaisine`.
+1. **Transparence** : le code emploie `Session` qui vaut pour tout type de saisine et `SessionTransparence` pour
+   ce qui n'existe que pour une transparence.
 
 2. **Magistrat**
 
