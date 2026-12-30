@@ -1,13 +1,13 @@
 import { DateOnly } from '../../../utils/date-only';
 import { facetedRows } from '../../../utils/faceted-rows';
-import { alertsOf, type HolderFacts } from '../domain/poste-alert';
+import { alertsOf, type MagistratFacts } from '../domain/poste-alert';
 
-import { statusAndAlertValues } from './holder-alerts';
+import { statusAndAlertValues } from './magistrat-alerts';
 
 const TODAY = new DateOnly(2026, 11, 13);
 const PRESIDENT = { movesAfterSevenYears: true, retirementAge: 67 };
 
-function holder(name: string, facts: Partial<HolderFacts>) {
+function magistrat(name: string, facts: Partial<MagistratFacts>) {
   const alerts = alertsOf(
     { birthDate: null, civility: null, installationDate: null, proposition: null, ...facts },
     PRESIDENT,
@@ -17,11 +17,11 @@ function holder(name: string, facts: Partial<HolderFacts>) {
     alerts,
     name,
     status: { id: alerts.length > 0 ? ('MAY_BECOME_VACANT' as const) : ('OCCUPIED' as const) },
-    vacancyStartDate: null,
+    vacanceStartDate: null,
   };
 }
 
-const IN_TEN_MONTHS_RETIREMENT = holder('retirement in ten months, proposition next month', {
+const IN_TEN_MONTHS_RETIREMENT = magistrat('retirement in ten months, proposition next month', {
   birthDate: new DateOnly(1960, 9, 13),
   proposition: {
     sessionDate: new DateOnly(2026, 12, 10),
@@ -30,8 +30,8 @@ const IN_TEN_MONTHS_RETIREMENT = holder('retirement in ten months, proposition n
     targetedPoste: null,
   },
 });
-const SOON_RETIREMENT = holder('retirement in three months', { birthDate: new DateOnly(1960, 2, 13) });
-const WITHOUT_ALERT = holder('without alert', {});
+const SOON_RETIREMENT = magistrat('retirement in three months', { birthDate: new DateOnly(1960, 2, 13) });
+const WITHOUT_ALERT = magistrat('without alert', {});
 
 describe('statusAndAlertValues', () => {
   it('ties the deadline asked to the alert asked', () => {

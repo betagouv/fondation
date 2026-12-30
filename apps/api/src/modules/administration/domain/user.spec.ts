@@ -18,7 +18,7 @@ import {
   UserRegistered,
   UserRoleUpdated,
   UserTechnicalAccountUpdated,
-  FonctionAuCsmTakenBack,
+  FonctionAuCsmRetiree,
 } from './user';
 
 describe('User', () => {
@@ -73,7 +73,7 @@ describe('User', () => {
       const user = User.register({ ...registration, role });
 
       expect(user.messages).toEqual([
-        new FonctionAuCsmTakenBack(user.id, 'PRESIDENT_SIEGE', AdminUserFonctionAuCsm.from('MEMBRE_SIEGE')),
+        new FonctionAuCsmRetiree(user.id, 'PRESIDENT_SIEGE', AdminUserFonctionAuCsm.from('MEMBRE_SIEGE')),
         expect.any(UserRegistered),
         new UserRoleUpdated(user.id, role),
       ]);
@@ -270,7 +270,7 @@ describe('User', () => {
     user.updateRole('SECRETAIRE_GENERAL');
 
     expect(user.messages).toContainEqual(
-      new FonctionAuCsmTakenBack(
+      new FonctionAuCsmRetiree(
         user.id,
         'SECRETAIRE_GENERAL',
         AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'),
@@ -299,7 +299,7 @@ describe('User', () => {
 
     user.updateRole('MEMBRE_COMMUN');
 
-    expect(user.messages).not.toContainEqual(expect.any(FonctionAuCsmTakenBack));
+    expect(user.messages).not.toContainEqual(expect.any(FonctionAuCsmRetiree));
     expect(user.messages).toContainEqual(
       new UserRoleUpdated(
         user.id,

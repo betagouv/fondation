@@ -9,7 +9,7 @@ import { Files } from '../../../framework/files';
 import { HeldPosteFinder } from '../finders/held-poste.finder';
 
 @Injectable()
-export class OpenPosteVacancyAttachmentQuery {
+export class OpenVacancePosteAttachmentQuery {
   constructor(
     private readonly db: Db,
     private readonly files: Files,
@@ -17,10 +17,10 @@ export class OpenPosteVacancyAttachmentQuery {
   ) {}
 
   @Transactional()
-  async handle(query: { fileId: string; magistratId: string }): Promise<OpenedPosteVacancyAttachmentDto> {
-    const { posteId } = await this.heldPostes.byHolder(query);
-    const attachment = await this.db.tx.posteVacancyAttachment.findUnique({
-      select: { file: { select: { id: true, name: true } } } satisfies Prisma.PosteVacancyAttachmentSelect,
+  async handle(query: { fileId: string; magistratId: string }): Promise<OpenedVacancePosteAttachmentDto> {
+    const { posteId } = await this.heldPostes.byMagistrat(query);
+    const attachment = await this.db.tx.vacancePosteAttachment.findUnique({
+      select: { file: { select: { id: true, name: true } } } satisfies Prisma.VacancePosteAttachmentSelect,
       where: { primaryKey: { fileId: query.fileId, magistratId: query.magistratId, posteId } },
     });
     if (!attachment) throw new NotFoundException();
@@ -32,6 +32,6 @@ export class OpenPosteVacancyAttachmentQuery {
   }
 }
 
-export class OpenedPosteVacancyAttachmentDto extends createZodDto(
+export class OpenedVacancePosteAttachmentDto extends createZodDto(
   z.object({ id: z.string(), name: z.string(), url: z.url() }),
 ) {}

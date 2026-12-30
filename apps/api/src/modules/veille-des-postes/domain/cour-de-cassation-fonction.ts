@@ -1,13 +1,13 @@
 import {
-  COUR_DE_CASSATION_FONCTION_HOLDERS,
+  COUR_DE_CASSATION_FONCTION_PLURALS,
   COUR_DE_CASSATION_FONCTIONS,
   type CourDeCassationFonction,
 } from '../../shared/cour-de-cassation-fonction.enum';
 
 export const COUR_DE_CASSATION_ID = 'CC  PARIS';
 
-export const HOLDER_SERVICES = ['EXTRAORDINARY', 'ORDINARY'] as const;
-export type HolderService = (typeof HOLDER_SERVICES)[number];
+export const SERVICE_TYPES = ['EXTRAORDINARY', 'ORDINARY'] as const;
+export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 export type RankedLolfiPostes = { fonctionIds: string[]; gradeIds: (string | null)[]; ranks: number[] };
 
@@ -25,7 +25,7 @@ const LOLFI_POSTES: Record<CourDeCassationFonction, { fonctionIds: string[]; gra
 };
 
 export function courDeCassationFonctions(): { id: CourDeCassationFonction; label: string }[] {
-  return COUR_DE_CASSATION_FONCTIONS.map((id) => ({ id, label: COUR_DE_CASSATION_FONCTION_HOLDERS[id] }));
+  return COUR_DE_CASSATION_FONCTIONS.map((id) => ({ id, label: COUR_DE_CASSATION_FONCTION_PLURALS[id] }));
 }
 
 /** the LOLFI fonctions ranked by the hierarchy, as parallel lists for SQL */
@@ -63,12 +63,12 @@ export function courDeCassationFonctionOfRank(rank: number): CourDeCassationFonc
   return COUR_DE_CASSATION_FONCTIONS[rank]!;
 }
 
-const SERVICE_LABELS: Record<HolderService, string> = {
+const SERVICE_LABELS: Record<ServiceType, string> = {
   EXTRAORDINARY: 'Service extraordinaire',
   ORDINARY: 'Service ordinaire',
 };
 
-export function holderServiceOf(fonctionId: string | null): { id: HolderService; label: string } {
+export function serviceTypeOf(fonctionId: string | null): { id: ServiceType; label: string } {
   const id = fonctionId === EXTRAORDINARY_SERVICE_COUNSELLOR ? 'EXTRAORDINARY' : 'ORDINARY';
   return { id, label: SERVICE_LABELS[id] };
 }

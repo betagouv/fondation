@@ -367,14 +367,14 @@ Dans les dossiers d'un magistrat, un Membre ne voit que l'affectation et les aud
 | Exporter les candidatures au poste de chef de juridiction    | `GET /veille-des-postes/v1/juridictions/:juridictionId/candidatures.xlsx`             | —                    | ✓                   | ✓              | —       |
 | Voir le commentaire d'une juridiction                        | `GET /veille-des-postes/v1/juridictions/:juridictionId/commentaire`                   | ✓ si siège ou commun | ✓                   | ✓              | —       |
 | Écrire le commentaire d'une juridiction                      | `PUT /veille-des-postes/v1/juridictions/:juridictionId/commentaire`                   | —                    | ✓                   | ✓              | —       |
-| Voir le commentaire d'un poste                               | `GET /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | ✓ si siège ou commun | ✓                   | ✓              | —       |
-| Écrire le commentaire d'un poste                             | `PUT /veille-des-postes/v1/titulaires/:magistratId/commentaire`                       | —                    | ✓                   | ✓              | —       |
-| Voir la vacance déclarée d'un poste                          | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | ✓ si siège ou commun | ✓                   | ✓              | —       |
-| Déclarer la vacance d'un poste                               | `PUT /veille-des-postes/v1/titulaires/:magistratId/vacance`                           | —                    | ✓                   | ✓              | —       |
-| Revenir au statut calculé d'un poste                         | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance`                        | —                    | ✓                   | ✓              | —       |
-| Ouvrir une pièce jointe de la vacance                        | `GET /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`    | —                    | ✓                   | ✓              | —       |
-| Renommer une pièce jointe de la vacance                      | `PATCH /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId`  | —                    | ✓                   | ✓              | —       |
-| Supprimer une pièce jointe de la vacance                     | `DELETE /veille-des-postes/v1/titulaires/:magistratId/vacance/pieces-jointes/:fileId` | —                    | ✓                   | ✓              | —       |
+| Voir le commentaire d'un poste                               | `GET /veille-des-postes/v1/magistrats/:magistratId/commentaire`                       | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Écrire le commentaire d'un poste                             | `PUT /veille-des-postes/v1/magistrats/:magistratId/commentaire`                       | —                    | ✓                   | ✓              | —       |
+| Voir la vacance déclarée d'un poste                          | `GET /veille-des-postes/v1/magistrats/:magistratId/vacance`                           | ✓ si siège ou commun | ✓                   | ✓              | —       |
+| Déclarer la vacance d'un poste                               | `PUT /veille-des-postes/v1/magistrats/:magistratId/vacance`                           | —                    | ✓                   | ✓              | —       |
+| Revenir au statut calculé d'un poste                         | `DELETE /veille-des-postes/v1/magistrats/:magistratId/vacance`                        | —                    | ✓                   | ✓              | —       |
+| Ouvrir une pièce jointe de la vacance                        | `GET /veille-des-postes/v1/magistrats/:magistratId/vacance/pieces-jointes/:fileId`    | —                    | ✓                   | ✓              | —       |
+| Renommer une pièce jointe de la vacance                      | `PATCH /veille-des-postes/v1/magistrats/:magistratId/vacance/pieces-jointes/:fileId`  | —                    | ✓                   | ✓              | —       |
+| Supprimer une pièce jointe de la vacance                     | `DELETE /veille-des-postes/v1/magistrats/:magistratId/vacance/pieces-jointes/:fileId` | —                    | ✓                   | ✓              | —       |
 
 Un Membre lit la veille des postes sans la modifier : commentaires, motif et date d'une vacance, liste des candidatures en cours. L'API ne lui donne ni la précision du motif ni les justificatifs d'une vacance, ni l'auteur ni la date des ajouts et modifications. Elle lui refuse l'export des candidatures en cours et le détail d'une candidature, qui contient des données personnelles.
 
@@ -505,36 +505,36 @@ Un Membre lit la veille des postes sans la modifier : commentaires, motif et dat
 
 ### Administration
 
-| Action                            | Endpoint                                                          | Membre | Secrétariat général | Administrateur        | Journal                           |
-| --------------------------------- | ----------------------------------------------------------------- | ------ | ------------------- | --------------------- | --------------------------------- |
-| Lister les utilisateurs           | `GET /administration/v1/users`                                    | —      | —                   | ✓                     | —                                 |
-| Créer un compte                   | `POST /administration/v1/users`                                   | —      | —                   | ✓                     | Création d'un compte              |
-| Voir un utilisateur               | `GET /administration/v1/users/:userId`                            | —      | —                   | ✓                     | —                                 |
-| Voir les rôles proposés           | `GET /administration/v1/roles`                                    | —      | —                   | ✓                     | —                                 |
-| Voir les titulaires des fonctions | `GET /administration/v1/fonction-au-csm-holders`                  | —      | —                   | ✓                     | —                                 |
-| Modifier l'e-mail                 | `PUT /administration/v1/users/:userId/email`                      | —      | —                   | ✓                     | Modification de l'adresse e-mail  |
-| Modifier le nom ou le prénom      | `PUT /administration/v1/users/:userId/name`                       | —      | —                   | ✓                     | —                                 |
-| Modifier le mot de passe          | `PUT /administration/v1/users/:userId/password`                   | —      | —                   | ✓                     | Modification du mot de passe      |
-| Modifier le rôle                  | `PUT /administration/v1/users/:userId/role`                       | —      | —                   | ✓                     | Changement de rôle                |
-| Modifier le titre affiché         | `PUT /administration/v1/users/:userId/titre`                      | —      | —                   | ✓                     | —                                 |
-| Modifier le titre déport          | `PUT /administration/v1/users/:userId/titre-de-deport`            | —      | —                   | ✓                     | —                                 |
-| Donner le droit d'administrateur  | `PUT /administration/v1/users/:userId/promotion`                  | —      | —                   | ✓                     | Octroi du droit d'administrateur  |
-| Retirer le droit d'administrateur | `DELETE /administration/v1/users/:userId/promotion`               | —      | —                   | ✓                     | Retrait du droit d'administrateur |
-| Marquer un compte technique       | `PUT /administration/v1/users/:userId/technical-account`          | —      | —                   | ✓                     | —                                 |
-| Démarquer un compte technique     | `DELETE /administration/v1/users/:userId/technical-account`       | —      | —                   | ✓                     | —                                 |
-| Désactiver un compte              | `PUT /administration/v1/users/:userId/deactivation`               | —      | —                   | ✓                     | Désactivation d'un compte         |
-| Réactiver un compte               | `DELETE /administration/v1/users/:userId/deactivation`            | —      | —                   | ✓                     | Réactivation d'un compte          |
-| Lister les traitements            | `GET /jobs/v1`                                                    | —      | —                   | ✓                     | —                                 |
-| Voir un traitement                | `GET /jobs/v1/:jobId`                                             | —      | —                   | ✓                     | —                                 |
-| Lister les clients API            | `GET /administration/v1/api-clients`                              | —      | —                   | ✓ si compte technique | —                                 |
-| Lire l'historique d'un client API | `GET /administration/v1/api-clients/:clientId/changes`            | —      | —                   | ✓ si compte technique | —                                 |
-| Créer un client API               | `POST /administration/v1/api-clients`                             | —      | —                   | ✓ si compte technique | —                                 |
-| Modifier un client API            | `PUT /administration/v1/api-clients/:clientId`                    | —      | —                   | ✓ si compte technique | —                                 |
-| Lancer la rotation d'un secret    | `POST /administration/v1/api-clients/:clientId/secret-rotation`   | —      | —                   | ✓ si compte technique | —                                 |
-| Clore la rotation d'un secret     | `DELETE /administration/v1/api-clients/:clientId/secret-rotation` | —      | —                   | ✓ si compte technique | —                                 |
-| Révoquer un client API            | `PUT /administration/v1/api-clients/:clientId/revocation`         | —      | —                   | ✓ si compte technique | —                                 |
-| Lire le journal des actions       | `GET /action-logs/v1`                                             | —      | —                   | ✓                     | —                                 |
-| Voir les filtres du journal       | `GET /action-logs/v1/filters`                                     | —      | —                   | ✓                     | —                                 |
+| Action                               | Endpoint                                                          | Membre | Secrétariat général | Administrateur        | Journal                           |
+| ------------------------------------ | ----------------------------------------------------------------- | ------ | ------------------- | --------------------- | --------------------------------- |
+| Lister les utilisateurs              | `GET /administration/v1/users`                                    | —      | —                   | ✓                     | —                                 |
+| Créer un compte                      | `POST /administration/v1/users`                                   | —      | —                   | ✓                     | Création d'un compte              |
+| Voir un utilisateur                  | `GET /administration/v1/users/:userId`                            | —      | —                   | ✓                     | —                                 |
+| Voir les rôles proposés              | `GET /administration/v1/roles`                                    | —      | —                   | ✓                     | —                                 |
+| Voir les fonctions au CSM attribuées | `GET /administration/v1/fonctions-au-csm-attribuees`              | —      | —                   | ✓                     | —                                 |
+| Modifier l'e-mail                    | `PUT /administration/v1/users/:userId/email`                      | —      | —                   | ✓                     | Modification de l'adresse e-mail  |
+| Modifier le nom ou le prénom         | `PUT /administration/v1/users/:userId/name`                       | —      | —                   | ✓                     | —                                 |
+| Modifier le mot de passe             | `PUT /administration/v1/users/:userId/password`                   | —      | —                   | ✓                     | Modification du mot de passe      |
+| Modifier le rôle                     | `PUT /administration/v1/users/:userId/role`                       | —      | —                   | ✓                     | Changement de rôle                |
+| Modifier le titre affiché            | `PUT /administration/v1/users/:userId/titre`                      | —      | —                   | ✓                     | —                                 |
+| Modifier le titre déport             | `PUT /administration/v1/users/:userId/titre-de-deport`            | —      | —                   | ✓                     | —                                 |
+| Donner le droit d'administrateur     | `PUT /administration/v1/users/:userId/promotion`                  | —      | —                   | ✓                     | Octroi du droit d'administrateur  |
+| Retirer le droit d'administrateur    | `DELETE /administration/v1/users/:userId/promotion`               | —      | —                   | ✓                     | Retrait du droit d'administrateur |
+| Marquer un compte technique          | `PUT /administration/v1/users/:userId/technical-account`          | —      | —                   | ✓                     | —                                 |
+| Démarquer un compte technique        | `DELETE /administration/v1/users/:userId/technical-account`       | —      | —                   | ✓                     | —                                 |
+| Désactiver un compte                 | `PUT /administration/v1/users/:userId/deactivation`               | —      | —                   | ✓                     | Désactivation d'un compte         |
+| Réactiver un compte                  | `DELETE /administration/v1/users/:userId/deactivation`            | —      | —                   | ✓                     | Réactivation d'un compte          |
+| Lister les traitements               | `GET /jobs/v1`                                                    | —      | —                   | ✓                     | —                                 |
+| Voir un traitement                   | `GET /jobs/v1/:jobId`                                             | —      | —                   | ✓                     | —                                 |
+| Lister les clients API               | `GET /administration/v1/api-clients`                              | —      | —                   | ✓ si compte technique | —                                 |
+| Lire l'historique d'un client API    | `GET /administration/v1/api-clients/:clientId/changes`            | —      | —                   | ✓ si compte technique | —                                 |
+| Créer un client API                  | `POST /administration/v1/api-clients`                             | —      | —                   | ✓ si compte technique | —                                 |
+| Modifier un client API               | `PUT /administration/v1/api-clients/:clientId`                    | —      | —                   | ✓ si compte technique | —                                 |
+| Lancer la rotation d'un secret       | `POST /administration/v1/api-clients/:clientId/secret-rotation`   | —      | —                   | ✓ si compte technique | —                                 |
+| Clore la rotation d'un secret        | `DELETE /administration/v1/api-clients/:clientId/secret-rotation` | —      | —                   | ✓ si compte technique | —                                 |
+| Révoquer un client API               | `PUT /administration/v1/api-clients/:clientId/revocation`         | —      | —                   | ✓ si compte technique | —                                 |
+| Lire le journal des actions          | `GET /action-logs/v1`                                             | —      | —                   | ✓                     | —                                 |
+| Voir les filtres du journal          | `GET /action-logs/v1/filters`                                     | —      | —                   | ✓                     | —                                 |
 
 Le droit d'administrateur ne se donne qu'à une personne du Secrétariat général. Seul un compte technique peut en rendre un autre technique, et gérer les clients API.
 

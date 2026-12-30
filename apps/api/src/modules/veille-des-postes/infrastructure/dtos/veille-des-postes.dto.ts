@@ -28,7 +28,7 @@ export class ListTribunalJudiciairePresidentsDto extends createSortableDto(
   }),
 ) {}
 
-export class ListCourDeCassationHoldersDto extends createSortableDto(
+export class ListMagistratsCourDeCassationDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
     fonctions: listOf(z.enum(COUR_DE_CASSATION_FONCTIONS)),

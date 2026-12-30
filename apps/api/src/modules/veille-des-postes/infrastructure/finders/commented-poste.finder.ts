@@ -29,8 +29,8 @@ export class CommentedPosteFinder {
     return { juridictionId };
   }
 
-  async ofHolder({ magistratId }: { magistratId: string }): Promise<CommentedPoste> {
-    const { juridictionId, posteId, watched } = await this.heldPostes.byHolder({ magistratId });
+  async ofMagistrat({ magistratId }: { magistratId: string }): Promise<CommentedPoste> {
+    const { juridictionId, posteId, watched } = await this.heldPostes.byMagistrat({ magistratId });
 
     return isHeadOfJuridiction(watched) ? { juridictionId } : { magistratId, posteId };
   }

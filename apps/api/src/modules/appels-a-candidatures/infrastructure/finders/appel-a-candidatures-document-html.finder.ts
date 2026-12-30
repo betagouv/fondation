@@ -41,7 +41,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
 
     const appel = appelOf(row);
     const fonctionAuCsm = signatoryOf(appel.type, row.document.signatory);
-    const holders = await this.db.tx.user.findMany({
+    const users = await this.db.tx.user.findMany({
       select: {
         firstName: true,
         fonctionAuCsm: true,
@@ -51,7 +51,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
       } satisfies Prisma.UserSelect,
       where: { fonctionAuCsm: { in: [fonctionAuCsm, 'PRESIDENT_SIEGE'] } },
     });
-    const signatory = holders.find((holder) => holder.fonctionAuCsm === fonctionAuCsm);
+    const signatory = users.find((user) => user.fonctionAuCsm === fonctionAuCsm);
     const proposed = await this.db.tx.appelACandidaturesRecipient.findMany({
       select: { gender: true, office: true } satisfies Prisma.AppelACandidaturesRecipientSelect,
     });
@@ -64,9 +64,9 @@ export class AppelACandidaturesDocumentHtmlFinder {
         deadline: DateOnly.fromUtcDate(row.deadline),
         edited: row.document.html,
         guidelinesAdaptations: appel.juridictions.filter(({ adaptsGuidelines }) => adaptsGuidelines),
-        presidentGender: holders.find((holder) => holder.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
+        presidentGender: users.find((user) => user.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
         recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
-        signatory: { fonctionAuCsm, holder: signatory ?? null },
+        signatory: { fonctionAuCsm, user: signatory ?? null },
         targetJuridictions: appel.juridictions,
         targetJuridictionTypes: appel.targetJuridictionTypes,
         targetPostes: appel.targetPostes,

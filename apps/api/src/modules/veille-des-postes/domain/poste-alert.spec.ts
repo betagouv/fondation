@@ -33,12 +33,12 @@ describe('alertsOf', () => {
   });
 
   it('gives the first president of the Cour de cassation one more year', () => {
-    const holder = { ...NO_DATES, birthDate: new DateOnly(1959, 11, 13) };
+    const magistrat = { ...NO_DATES, birthDate: new DateOnly(1959, 11, 13) };
 
-    expect(alertsOf(holder, { movesAfterSevenYears: false, retirementAge: 68 }, TODAY)).toHaveLength(1);
+    expect(alertsOf(magistrat, { movesAfterSevenYears: false, retirementAge: 68 }, TODAY)).toHaveLength(1);
     expect(
       alertsOf(
-        { ...holder, birthDate: new DateOnly(1959, 11, 14) },
+        { ...magistrat, birthDate: new DateOnly(1959, 11, 14) },
         { movesAfterSevenYears: false, retirementAge: 68 },
         TODAY,
       ),
@@ -52,9 +52,9 @@ describe('alertsOf', () => {
   });
 
   it('warns of the seven years on the poste six months before, for the presidents only', () => {
-    const holder = { ...NO_DATES, installationDate: new DateOnly(2020, 5, 13) };
+    const magistrat = { ...NO_DATES, installationDate: new DateOnly(2020, 5, 13) };
 
-    expect(alertsOf(holder, PRESIDENT, TODAY)).toEqual([
+    expect(alertsOf(magistrat, PRESIDENT, TODAY)).toEqual([
       {
         deadline: 'WITHIN_SIX_MONTHS',
         dueDate: new DateOnly(2027, 5, 13),
@@ -63,10 +63,10 @@ describe('alertsOf', () => {
         shortLabel: '7 ans en poste le 13/05/2027',
       },
     ]);
-    expect(alertsOf({ ...holder, installationDate: new DateOnly(2020, 5, 14) }, PRESIDENT, TODAY)).toEqual(
+    expect(alertsOf({ ...magistrat, installationDate: new DateOnly(2020, 5, 14) }, PRESIDENT, TODAY)).toEqual(
       [],
     );
-    expect(alertsOf(holder, { movesAfterSevenYears: false, retirementAge: 67 }, TODAY)).toEqual([]);
+    expect(alertsOf(magistrat, { movesAfterSevenYears: false, retirementAge: 67 }, TODAY)).toEqual([]);
   });
 
   it('warns of a proposition in a session, the most urgent alert first', () => {
@@ -152,7 +152,7 @@ describe('propositionStageOf', () => {
     ).toBeNull();
   });
 
-  it('names the holder of a proposition restituée as favorable until they are on the poste it targets', () => {
+  it('names the magistrat of a proposition restituée as favorable until they are on the poste it targets', () => {
     const favorable = { ...NOT_RESTITUE, isRestitue: true, issue: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
     expect(propositionStageOf(favorable)).toBe('NOMINATED');
@@ -165,7 +165,7 @@ describe('propositionStageOf', () => {
 });
 
 describe('the alert of a favorable proposition', () => {
-  it('names the holder in the session', () => {
+  it('names the magistrat in the session', () => {
     const [alert] = alertsOf(
       {
         ...NO_DATES,

@@ -50,7 +50,7 @@ export class FindAppelACandidaturesQuery {
     });
     const appel = appelOf(row);
     const signatories = signatoriesOf(appel.type);
-    const holders =
+    const users =
       signatories.length === 0
         ? []
         : await this.db.tx.user.findMany({
@@ -83,7 +83,7 @@ export class FindAppelACandidaturesQuery {
       candidatureCount: row._count.candidatures,
       heading: appelACandidaturesHeadingOf(appel.type),
       period: appelACandidaturesPeriodOf(periodOf(appel, today)),
-      signatories: signatoryChoicesOf(appel.type, holders),
+      signatories: signatoryChoicesOf(appel.type, users),
       title: appelACandidaturesTitleOf(appel),
     };
   }

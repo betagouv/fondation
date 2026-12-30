@@ -30,10 +30,10 @@ import {
 import { type Recipient, recipientLinesOf } from '../../domain/appel-a-candidatures-recipients';
 import type { TargetPoste } from '../../domain/target-poste';
 
-type Holder = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
+type SignatoryUser = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
 
 /** the fonction au CSM picked for the appel even while no account holds it */
-type Signatory = { fonctionAuCsm: AppelACandidaturesSignatory; holder: Holder | null };
+type Signatory = { fonctionAuCsm: AppelACandidaturesSignatory; user: SignatoryUser | null };
 
 type Juridiction = Pick<LolfiJuridiction, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
@@ -51,18 +51,18 @@ type Context = {
   title: string;
 };
 
-function signature({ holder }: Signatory): string {
-  if (!holder) return '';
-  return `${holder.gender === 'FEMALE' ? 'Mme' : 'M.'} ${fullname(holder)}`;
+function signature({ user }: Signatory): string {
+  if (!user) return '';
+  return `${user.gender === 'FEMALE' ? 'Mme' : 'M.'} ${fullname(user)}`;
 }
 
 const FORMATION = "de la formation compétente à l'égard des magistrats du siège";
 
-function sender({ fonctionAuCsm, holder }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
-  const female = holder?.gender === 'FEMALE';
+function sender({ fonctionAuCsm, user }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
+  const female = user?.gender === 'FEMALE';
   if (fonctionAuCsm === 'PRESIDENT_SIEGE')
     return html`${female ? 'La présidente' : 'Le président'} ${FORMATION}`;
-  const titre = holder?.titre?.trim();
+  const titre = user?.titre?.trim();
   if (!titre) return html`${female ? 'La présidente suppléante' : 'Le président suppléant'} ${FORMATION}`;
   const article = requiresElision(titre) ? "L'" : female ? 'La ' : 'Le ';
   const president = presidentGender === 'FEMALE' ? 'la présidente' : 'le président';
@@ -255,14 +255,14 @@ function specificContent(ctx: Context): SafeHtml {
   `;
 }
 
-/** the template of a profiled appel drops the vacancy for every poste of the appel: profiled or not */
+/** the template of a profiled appel drops the vacance for every poste of the appel: profiled or not */
 function courDeCassationContent(ctx: Context): SafeHtml {
   const postes = courDeCassationPostesOf(ctx.targetPostes);
   const several = ctx.targetPostes.length > 1;
   const adaptedPostes = ctx.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines);
   // both grades of auditor make one poste but two movements
   const adapted = adaptedPostes.length > 1;
-  const vacancy = several
+  const vacance = several
     ? ', postes susceptibles de devenir vacants'
     : ', poste susceptible de devenir vacant';
   return html`
@@ -276,7 +276,7 @@ function courDeCassationContent(ctx: Context): SafeHtml {
       La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit
       prochainement établir ${several ? 'des propositions' : 'une proposition'} de nomination
       ${several ? 'aux fonctions' : 'à la fonction'} ${postesInSentence(postes)} à la Cour de
-      cassation${ctx.targetPostes.some(({ profiled }) => profiled) ? '' : vacancy}.
+      cassation${ctx.targetPostes.some(({ profiled }) => profiled) ? '' : vacance}.
     </p>
     ${guidelinesAdaptation(
       courDeCassationPostesOf(adaptedPostes),

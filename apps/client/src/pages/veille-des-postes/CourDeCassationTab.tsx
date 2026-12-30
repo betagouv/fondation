@@ -1,8 +1,8 @@
 import { useIntl } from 'react-intl';
 import { Navigate, useOutletContext, useParams } from 'react-router';
 
-import { CourDeCassationHoldersTable } from '@/features/veille-des-postes/components/CourDeCassationHoldersTable';
 import { CourDeCassationViviersBanner } from '@/features/veille-des-postes/components/CourDeCassationViviersBanner';
+import { MagistratsCourDeCassationTable } from '@/features/veille-des-postes/components/MagistratsCourDeCassationTable';
 import { useVeilleDesPostesSpace } from '@/features/veille-des-postes/hooks/useVeilleDesPostesSpace';
 import { AttachedLinkTab, AttachedLinkTabs } from '@/shared/ui/link-tabs';
 import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
@@ -26,7 +26,7 @@ export function CourDeCassationTab() {
     return <Navigate replace to={courDeCassationFonctionPath(FIRST_COUR_DE_CASSATION_FONCTION, paths)} />;
 
   return (
-    <CourDeCassationHoldersTable
+    <MagistratsCourDeCassationTable
       filtersSlot={filtersSlot}
       fonction={fonction}
       fonctionHeader={(fonctions) => {

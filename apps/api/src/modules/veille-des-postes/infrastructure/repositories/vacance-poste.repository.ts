@@ -8,16 +8,16 @@ import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
 import {
   hasLapsed,
-  PosteVacancy,
-  PosteVacancyAttachmentRemoved,
-  PosteVacancyAttachmentRenamed,
-  PosteVacancyDeclared,
-  PosteVacancyWithdrawn,
-} from '../../domain/poste-vacancy';
+  VacancePoste,
+  VacancePosteAttachmentRemoved,
+  VacancePosteAttachmentRenamed,
+  VacancePosteDeclared,
+  VacancePosteWithdrawn,
+} from '../../domain/vacance-poste';
 import { HeldPosteFinder } from '../finders/held-poste.finder';
 
 @Injectable()
-export class PosteVacancyRepository {
+export class VacancePosteRepository {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
@@ -26,24 +26,24 @@ export class PosteVacancyRepository {
   ) {}
 
   /**
-   * the vacancies whose magistrat LOLFI moved or let go: no route reaches them any more and their documents
+   * the vacances whose magistrat LOLFI moved or let go: no route reaches them any more and their documents
    * (death certificates or disciplinary decisions) would stay for nothing
    */
   @Transactional(Propagation.Mandatory)
   async deleteLapsed(): Promise<number> {
-    const vacancies = await this.db.tx.posteVacancy.findMany({
+    const vacances = await this.db.tx.vacancePoste.findMany({
       select: {
         attachments: { select: { file: { select: { id: true, path: true } } } },
         magistrat: { select: { currentPosteId: true, status: true } },
         magistratId: true,
         posteId: true,
-      } satisfies Prisma.PosteVacancySelect,
+      } satisfies Prisma.VacancePosteSelect,
     });
 
-    const lapsed = vacancies.filter((vacancy) => hasLapsed(vacancy, vacancy.magistrat));
+    const lapsed = vacances.filter((vacance) => hasLapsed(vacance, vacance.magistrat));
     if (lapsed.length === 0) return 0;
 
-    await this.db.tx.posteVacancy.deleteMany({
+    await this.db.tx.vacancePoste.deleteMany({
       where: {
         OR: lapsed.map(({ magistratId, posteId }) => ({ magistratId, posteId })),
       },
@@ -53,36 +53,36 @@ export class PosteVacancyRepository {
     return lapsed.length;
   }
 
-  /** the vacancy of the poste the magistrat holds today (declared or not) */
+  /** the vacance of the poste the magistrat holds today (declared or not) */
   @Transactional(Propagation.Mandatory)
-  async find({ magistratId }: { magistratId: string }): Promise<PosteVacancy> {
-    const { posteId } = await this.heldPostes.byHolder({ magistratId });
-    const vacancy = await this.db.tx.posteVacancy.findUnique({
-      select: { attachments: { select: { fileId: true } } } satisfies Prisma.PosteVacancySelect,
+  async find({ magistratId }: { magistratId: string }): Promise<VacancePoste> {
+    const { posteId } = await this.heldPostes.byMagistrat({ magistratId });
+    const vacance = await this.db.tx.vacancePoste.findUnique({
+      select: { attachments: { select: { fileId: true } } } satisfies Prisma.VacancePosteSelect,
       where: { primaryKey: { magistratId, posteId } },
     });
 
-    return PosteVacancy.from({
-      attachmentIds: vacancy?.attachments.map(({ fileId }) => fileId) ?? null,
+    return VacancePoste.from({
+      attachmentIds: vacance?.attachments.map(({ fileId }) => fileId) ?? null,
       magistratId,
       posteId,
     });
   }
 
   @Transactional(Propagation.Mandatory)
-  async persist(vacancy: PosteVacancy): Promise<void> {
-    for (const message of vacancy.messages) {
-      if (message instanceof PosteVacancyAttachmentRemoved) await this.persistAttachmentRemoved(message);
-      else if (message instanceof PosteVacancyAttachmentRenamed) await this.persistAttachmentRenamed(message);
-      else if (message instanceof PosteVacancyDeclared) await this.persistDeclared(message);
-      else if (message instanceof PosteVacancyWithdrawn) await this.persistWithdrawn(message);
+  async persist(vacance: VacancePoste): Promise<void> {
+    for (const message of vacance.messages) {
+      if (message instanceof VacancePosteAttachmentRemoved) await this.persistAttachmentRemoved(message);
+      else if (message instanceof VacancePosteAttachmentRenamed) await this.persistAttachmentRenamed(message);
+      else if (message instanceof VacancePosteDeclared) await this.persistDeclared(message);
+      else if (message instanceof VacancePosteWithdrawn) await this.persistWithdrawn(message);
       else assertNever(message);
     }
   }
 
-  private async persistAttachmentRemoved(message: PosteVacancyAttachmentRemoved) {
-    const { file } = await this.db.tx.posteVacancyAttachment.delete({
-      select: { file: { select: { id: true, path: true } } } satisfies Prisma.PosteVacancyAttachmentSelect,
+  private async persistAttachmentRemoved(message: VacancePosteAttachmentRemoved) {
+    const { file } = await this.db.tx.vacancePosteAttachment.delete({
+      select: { file: { select: { id: true, path: true } } } satisfies Prisma.VacancePosteAttachmentSelect,
       where: {
         primaryKey: {
           fileId: message.fileId,
@@ -94,11 +94,11 @@ export class PosteVacancyRepository {
     this.files.delete([file]);
   }
 
-  private async persistAttachmentRenamed(message: PosteVacancyAttachmentRenamed) {
+  private async persistAttachmentRenamed(message: VacancePosteAttachmentRenamed) {
     await this.files.rename({ id: message.fileId, name: message.name });
   }
 
-  private async persistDeclared(message: PosteVacancyDeclared) {
+  private async persistDeclared(message: VacancePosteDeclared) {
     const declaration = {
       authorId: message.authorId,
       reason: message.reason,
@@ -106,12 +106,12 @@ export class PosteVacancyRepository {
       startDate: message.startDate.toDate(),
       updatedAt: this.clock.now(),
     };
-    await this.db.tx.posteVacancy.upsert({
+    await this.db.tx.vacancePoste.upsert({
       create: { ...declaration, magistratId: message.magistratId, posteId: message.posteId },
       update: declaration,
       where: { primaryKey: { magistratId: message.magistratId, posteId: message.posteId } },
     });
-    await this.db.tx.posteVacancyAttachment.createMany({
+    await this.db.tx.vacancePosteAttachment.createMany({
       data: message.fileIds.map((fileId) => ({
         fileId,
         magistratId: message.magistratId,
@@ -120,11 +120,11 @@ export class PosteVacancyRepository {
     });
   }
 
-  private async persistWithdrawn(message: PosteVacancyWithdrawn) {
-    const { attachments } = await this.db.tx.posteVacancy.delete({
+  private async persistWithdrawn(message: VacancePosteWithdrawn) {
+    const { attachments } = await this.db.tx.vacancePoste.delete({
       select: {
         attachments: { select: { file: { select: { id: true, path: true } } } },
-      } satisfies Prisma.PosteVacancySelect,
+      } satisfies Prisma.VacancePosteSelect,
       where: { primaryKey: { magistratId: message.magistratId, posteId: message.posteId } },
     });
     this.files.delete(attachments.map(({ file }) => file));

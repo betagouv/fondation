@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
 
-import { MissingReasonDetail, NoDeclaredVacancy, UnknownVacancyAttachment } from '../domain/poste-vacancy';
+import { MissingReasonDetail, NoDeclaredVacance, UnknownVacanceAttachment } from '../domain/vacance-poste';
 
 @Injectable()
 export class VeilleDesPostesFilter implements NestInterceptor {
@@ -18,7 +18,7 @@ export class VeilleDesPostesFilter implements NestInterceptor {
         throwError(() => {
           if (err instanceof MissingReasonDetail)
             return new BadRequestException({ validationError: 'Précisez le motif de la vacance' });
-          if (err instanceof NoDeclaredVacancy || err instanceof UnknownVacancyAttachment)
+          if (err instanceof NoDeclaredVacance || err instanceof UnknownVacanceAttachment)
             return new NotFoundException();
 
           return err;

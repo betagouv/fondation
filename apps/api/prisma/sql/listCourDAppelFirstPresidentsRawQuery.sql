@@ -4,7 +4,7 @@
 -- @param {String} $4:sortBy?
 -- @param {Boolean} $5:sortDesc
 
-WITH holder AS (
+WITH magistrat AS (
   SELECT DISTINCT ON (p.juridiction_id)
     m.id,
     m.birth_date,
@@ -28,27 +28,27 @@ WITH holder AS (
 )
 
 -- TypedSQL ignores the LEFT JOINs: the cast types the id as nullable, the names are null whenever it is, and
--- NULLIF types the comment, the reason and the date of the vacancy as nullable
+-- NULLIF types the comment, the reason and the date of the vacance as nullable
 SELECT
   j.codejur AS "juridictionId",
   j.libelle AS "juridictionLabel",
   j.type_jur AS "juridictionTypeId",
-  h.id::TEXT AS id,
-  h.birth_date AS "birthDate",
-  h.civilite AS civility,
+  m.id::TEXT AS id,
+  m.birth_date AS "birthDate",
+  m.civilite AS civility,
   NULLIF(cc.comment, NULL) AS comment,
-  h.first_name AS "firstName",
-  h.installation_date AS "installationDate",
-  h.last_name AS "lastName",
-  h.married_name AS "marriedName",
-  NULLIF(pv.reason, NULL) AS "vacancyReason",
-  pv.reason_detail AS "vacancyReasonDetail",
-  NULLIF(pv.start_date, NULL) AS "vacancyStartDate"
+  m.first_name AS "firstName",
+  m.installation_date AS "installationDate",
+  m.last_name AS "lastName",
+  m.married_name AS "marriedName",
+  NULLIF(pv.reason, NULL) AS "vacanceReason",
+  pv.reason_detail AS "vacanceReasonDetail",
+  NULLIF(pv.start_date, NULL) AS "vacanceStartDate"
 FROM data_administration_context.juridictions AS j
-  LEFT JOIN holder AS h ON h.juridiction_id = j.codejur
-  -- a vacancy declared on another poste of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.poste_vacancy AS pv
-    ON pv.magistrat_id = h.id AND pv.poste_id = h.poste_id
+  LEFT JOIN magistrat AS m ON m.juridiction_id = j.codejur
+  -- a vacance declared on another poste of the magistrat lapsed when LOLFI moved them
+  LEFT JOIN nominations_context.vacance_poste AS pv
+    ON pv.magistrat_id = m.id AND pv.poste_id = m.poste_id
   LEFT JOIN nominations_context.juridiction_comment AS cc ON cc.juridiction_id = j.codejur
 
 WHERE (
@@ -59,7 +59,7 @@ WHERE (
   AND (
     $3::TEXT IS NULL
     OR (
-      COALESCE(h."search", '')
+      COALESCE(m."search", '')
       || TO_TSVECTOR('unaccent_simple'::REGCONFIG, LOWER(COALESCE(j.libelle, '')))
       || TO_TSVECTOR('unaccent_simple'::REGCONFIG, LOWER(REPLACE(COALESCE(j.ville_jur, ''), ' ', '-')))
     ) @@ TO_TSQUERY('unaccent_simple'::REGCONFIG, $3::TEXT)
@@ -68,13 +68,13 @@ WHERE (
 
 -- by city: the labels start with "d'" or "de" and the codes with the type of the juridiction ("TSA SAINT PIERRE…")
 ORDER BY
-  CASE WHEN $4::TEXT = 'installationDate' AND $5::BOOLEAN THEN h.installation_date END DESC NULLS LAST,
-  CASE WHEN $4::TEXT = 'installationDate' AND NOT $5::BOOLEAN THEN h.installation_date END ASC NULLS LAST,
-  CASE WHEN $4::TEXT = 'name' AND $5::BOOLEAN THEN h.last_name END DESC NULLS LAST,
-  CASE WHEN $4::TEXT = 'name' AND $5::BOOLEAN THEN h.first_name END DESC NULLS LAST,
-  CASE WHEN $4::TEXT = 'name' AND NOT $5::BOOLEAN THEN h.last_name END ASC NULLS LAST,
-  CASE WHEN $4::TEXT = 'name' AND NOT $5::BOOLEAN THEN h.first_name END ASC NULLS LAST,
+  CASE WHEN $4::TEXT = 'installationDate' AND $5::BOOLEAN THEN m.installation_date END DESC NULLS LAST,
+  CASE WHEN $4::TEXT = 'installationDate' AND NOT $5::BOOLEAN THEN m.installation_date END ASC NULLS LAST,
+  CASE WHEN $4::TEXT = 'name' AND $5::BOOLEAN THEN m.last_name END DESC NULLS LAST,
+  CASE WHEN $4::TEXT = 'name' AND $5::BOOLEAN THEN m.first_name END DESC NULLS LAST,
+  CASE WHEN $4::TEXT = 'name' AND NOT $5::BOOLEAN THEN m.last_name END ASC NULLS LAST,
+  CASE WHEN $4::TEXT = 'name' AND NOT $5::BOOLEAN THEN m.first_name END ASC NULLS LAST,
   CASE WHEN $4::TEXT = 'juridiction' AND $5::BOOLEAN THEN j.ville_jur END DESC,
   j.ville_jur ASC,
   j.codejur ASC,
-  h.id ASC;
+  m.id ASC;

@@ -5,9 +5,9 @@ import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { IconButton } from '@/shared/ui/icon-button';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type { HolderAlert, HolderStatus, PosteStatus } from '@queries/veille-des-postes.queries';
+import type { DetailedPosteStatus, MagistratAlert, PosteStatus } from '@queries/veille-des-postes.queries';
 
-import { POSTE_VACANCY_SIDE_PANEL_ID } from './PosteVacancySidePanel';
+import { VACANCE_POSTE_SIDE_PANEL_ID } from './VacancePosteSidePanel';
 
 /** inline: a badge on two lines hugs each of them rather than keeping the width of the cell */
 const WRAPPING_BADGE = 'inline box-decoration-clone whitespace-normal';
@@ -21,7 +21,7 @@ export function PosteStatusBadge(props: { status: { id: PosteStatus; label: stri
 }
 
 /** without color: the colors tell the status */
-export function VacancyReasonBadge(props: { reason: { label: string } }) {
+export function VacanceReasonBadge(props: { reason: { label: string } }) {
   return (
     <Badge as="span" className={WRAPPING_BADGE} small>
       {props.reason.label}
@@ -30,10 +30,10 @@ export function VacancyReasonBadge(props: { reason: { label: string } }) {
 }
 
 export function PosteStatusCell(props: {
-  alerts: HolderAlert[];
+  alerts: MagistratAlert[];
   editLabel: string;
   onOpen: () => void;
-  status: HolderStatus;
+  status: DetailedPosteStatus;
 }) {
   const { canEdit } = useVeilleDesPostesSpace();
 
@@ -45,7 +45,7 @@ export function PosteStatusCell(props: {
           <PosteStatusBadge status={props.status} />
           {canEdit && (
             <IconButton
-              aria-controls={POSTE_VACANCY_SIDE_PANEL_ID}
+              aria-controls={VACANCE_POSTE_SIDE_PANEL_ID}
               aria-haspopup="dialog"
               // taller than the badge: the line keeps the height of the badge. The middle of the text sits
               // higher than the middle of the badge
@@ -61,10 +61,10 @@ export function PosteStatusCell(props: {
           <div className="text-xs leading-5">
             {props.status.hint ? (
               <Tooltip align="start" focusable label={props.status.hint}>
-                <VacancyReasonBadge reason={props.status.reason} />
+                <VacanceReasonBadge reason={props.status.reason} />
               </Tooltip>
             ) : (
-              <VacancyReasonBadge reason={props.status.reason} />
+              <VacanceReasonBadge reason={props.status.reason} />
             )}
           </div>
         )}

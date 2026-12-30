@@ -7,7 +7,7 @@ export function readsAuthorship(reader: VeilleDesPostesReader): boolean {
   return isSecretariat(reader.role);
 }
 
-/** a membre reads only the reason and the date of a vacancy */
-export function readsVacancyDetails(reader: VeilleDesPostesReader): boolean {
+/** a membre reads only the reason and the date of a vacance */
+export function readsVacanceDetails(reader: VeilleDesPostesReader): boolean {
   return isSecretariat(reader.role);
 }

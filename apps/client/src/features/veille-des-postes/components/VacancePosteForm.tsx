@@ -8,21 +8,21 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useDateRangeMessage } from '@/shared/hooks/useDateRangeMessage';
 import { useToasts } from '@/shared/ui/toast';
 import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
-import type { FoundPosteVacancyDto } from '@api/types';
+import type { FoundVacancePosteDto } from '@api/types';
 import {
-  type PosteVacancy,
-  useDeclarePosteVacancyMutation,
-  type VacancyReason,
+  useDeclareVacancePosteMutation,
+  type VacancePoste,
+  type VacanceReason,
 } from '@queries/veille-des-postes.queries';
 
-import { AddPosteVacancyAttachmentsModal } from './AddPosteVacancyAttachmentsModal';
-import { PosteVacancyAttachments } from './PosteVacancyAttachments';
+import { AddVacancePosteAttachmentsModal } from './AddVacancePosteAttachmentsModal';
+import { VacancePosteAttachments } from './VacancePosteAttachments';
 
-type Declaration = { reason: VacancyReason | null; reasonDetail: string; startDate: string };
+type Declaration = { reason: VacanceReason | null; reasonDetail: string; startDate: string };
 type MissingField = 'date' | 'dateRange' | 'detail' | 'reason';
-type Rules = Pick<FoundPosteVacancyDto, 'detailMaxLength' | 'reasons' | 'startDateRange'>;
+type Rules = Pick<FoundVacancePosteDto, 'detailMaxLength' | 'reasons' | 'startDateRange'>;
 
-function isDetailRequired(rules: Rules, reason: VacancyReason | null): boolean {
+function isDetailRequired(rules: Rules, reason: VacanceReason | null): boolean {
   return rules.reasons.some(({ detailRequired, id }) => id === reason && detailRequired);
 }
 
@@ -42,11 +42,11 @@ function isSameDeclaration(declaration: Declaration, saved: Declaration, rules: 
   );
 }
 
-function declarationOf(vacancy: PosteVacancy | null): Declaration {
+function declarationOf(vacance: VacancePoste | null): Declaration {
   return {
-    reason: vacancy?.reason.id ?? null,
-    reasonDetail: vacancy?.reasonDetail ?? '',
-    startDate: vacancy ? dateOnlyToIso(vacancy.startDate) : '',
+    reason: vacance?.reason.id ?? null,
+    reasonDetail: vacance?.reasonDetail ?? '',
+    startDate: vacance ? dateOnlyToIso(vacance.startDate) : '',
   };
 }
 
@@ -54,18 +54,18 @@ function declarationOf(vacancy: PosteVacancy | null): Declaration {
  * every change is saved at once as soon as the reason and the date are known: until then it tells what is
  * missing. The saves go one after the other and send each file once
  */
-export function PosteVacancyForm(props: {
+export function VacancePosteForm(props: {
   magistratId: string;
   /** true while leaving would lose what is not saved */
   onIncompleteChange: (incomplete: boolean) => void;
   rules: Rules;
-  vacancy: PosteVacancy | null;
+  vacance: VacancePoste | null;
 }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const outOfRange = useDateRangeMessage(props.rules.startDateRange);
-  const declare = useDeclarePosteVacancyMutation();
-  const [declaration, setDeclaration] = useState(() => declarationOf(props.vacancy));
+  const declare = useDeclareVacancePosteMutation();
+  const [declaration, setDeclaration] = useState(() => declarationOf(props.vacance));
   // picked before the reason and the date or on their way: each leaves the list once saved
   const [waitingFiles, setWaitingFiles] = useState<File[]>([]);
   const [shownMissingField, setShownMissingField] = useState<MissingField | null>(null);
@@ -75,7 +75,7 @@ export function PosteVacancyForm(props: {
 
   // a save reads the latest values: a save queued behind another would miss them in a closure
   const latest = useRef({ declaration, waitingFiles });
-  const saved = useRef(declarationOf(props.vacancy));
+  const saved = useRef(declarationOf(props.vacance));
   const sending = useRef<Promise<void> | null>(null);
   const isQueued = useRef(false);
 
@@ -147,7 +147,7 @@ export function PosteVacancyForm(props: {
     await send();
     setIsAdding(false);
   };
-  const attachmentCount = (props.vacancy?.attachments.length ?? 0) + waitingFiles.length;
+  const attachmentCount = (props.vacance?.attachments.length ?? 0) + waitingFiles.length;
   const isComplete = !!declaration.reason && !missingFieldOf(declaration, props.rules);
   const showsDetail = isDetailRequired(props.rules, declaration.reason);
 
@@ -155,7 +155,7 @@ export function PosteVacancyForm(props: {
     <section className="flex flex-col gap-10 border-t border-(--border-default-grey) pt-8">
       <fieldset className="fr-m-0 fr-p-0 flex flex-col gap-4 border-0">
         <legend className="fr-mb-4v mx-0 px-0 pb-0 text-base font-semibold text-(--text-label-grey)">
-          {props.vacancy ? (
+          {props.vacance ? (
             <FormattedMessage defaultMessage="Modifier le motif de la vacance" />
           ) : (
             <FormattedMessage defaultMessage="Ajouter un motif de vacance" />
@@ -166,10 +166,10 @@ export function PosteVacancyForm(props: {
             <li className="fr-p-0" key={id}>
               <Tag
                 nativeButtonProps={{
-                  // the reason picked again is let go until a vacancy is saved: the reset withdraws it then
+                  // the reason picked again is let go until a vacance is saved: the reset withdraws it then
                   onClick: () =>
                     save(
-                      { reason: declaration.reason === id && !props.vacancy ? null : id },
+                      { reason: declaration.reason === id && !props.vacance ? null : id },
                       { tellsMissing: true },
                     ),
                 }}
@@ -217,7 +217,7 @@ export function PosteVacancyForm(props: {
         classes={{ label: 'mb-2 text-base font-semibold text-(--text-label-grey)' }}
         className="fr-mb-0 md:w-1/2"
         label={
-          props.vacancy ? (
+          props.vacance ? (
             <FormattedMessage defaultMessage="Modifier la date de la vacance" />
           ) : (
             <FormattedMessage defaultMessage="Date de la vacance" />
@@ -258,7 +258,7 @@ export function PosteVacancyForm(props: {
         <div className="flex items-center justify-between gap-4">
           <p
             className="fr-mb-0 text-base font-semibold text-(--text-label-grey)"
-            id="poste-vacancy-attachments-title"
+            id="vacance-poste-attachments-title"
           >
             <FormattedMessage
               defaultMessage="{count, plural, =0 {Justificatifs} one {Justificatif} other {Justificatifs ({count})}}"
@@ -269,20 +269,20 @@ export function PosteVacancyForm(props: {
             <FormattedMessage defaultMessage="Ajouter des justificatifs" />
           </Button>
         </div>
-        {props.vacancy && props.vacancy.attachments.length > 0 && (
-          <PosteVacancyAttachments
-            attachments={props.vacancy.attachments}
-            labelledBy="poste-vacancy-attachments-title"
+        {props.vacance && props.vacance.attachments.length > 0 && (
+          <VacancePosteAttachments
+            attachments={props.vacance.attachments}
+            labelledBy="vacance-poste-attachments-title"
             magistratId={props.magistratId}
           />
         )}
         {waitingFiles.length > 0 && (
           <ul
-            aria-labelledby="poste-vacancy-attachments-title"
+            aria-labelledby="vacance-poste-attachments-title"
             // the line that separates these files from the saved ones above
             className={clsx(
               'fr-m-0 fr-p-0 list-none divide-y divide-(--border-default-grey)',
-              !!props.vacancy?.attachments.length && 'border-t border-(--border-default-grey)',
+              !!props.vacance?.attachments.length && 'border-t border-(--border-default-grey)',
             )}
           >
             {waitingFiles.map((file, index) => (
@@ -324,7 +324,7 @@ export function PosteVacancyForm(props: {
             <FormattedMessage defaultMessage="Aucun justificatif" />
           </p>
         )}
-        <AddPosteVacancyAttachmentsModal
+        <AddVacancePosteAttachmentsModal
           isPending={declare.isPending}
           onAdd={(files) => void add(files)}
           onClose={() => setIsAdding(false)}

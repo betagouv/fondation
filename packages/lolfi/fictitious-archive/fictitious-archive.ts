@@ -134,8 +134,8 @@ export class FictitiousArchive {
 
   content(): LolfiArchiveContent {
     const referential = this.#referential;
-    /* First, so that the transparences may pick some holders and the other magistrats complete the corps */
-    this.#drawWatchedHolders();
+    /* First, so that the transparences may pick some of these magistrats and the others complete the corps */
+    this.#drawWatchedMagistrats();
     const sessions = FICTITIOUS_TRANSPARENCES.map((transparence, index) => ({
       candidates: this.#drawCandidates(transparence, this.#drawPostings(transparence)),
       createdAt: transparence.createdAt,
@@ -148,7 +148,7 @@ export class FictitiousArchive {
       juridictionTypes: referential.juridictionTypes,
       juridictions: referential.juridictions,
       magistrats: [
-        ...[...this.#watched].filter((holder) => !this.#watchedInSessions.has(holder)),
+        ...[...this.#watched].filter((magistrat) => !this.#watchedInSessions.has(magistrat)),
         ...this.#drawOtherMagistrats(),
       ],
       positionsAdministratives: referential.positionsAdministratives,
@@ -169,21 +169,21 @@ export class FictitiousArchive {
     return magistrat;
   }
 
-  #drawWatchedHolders(): void {
+  #drawWatchedMagistrats(): void {
     const kinds = this.#referential.posteKindsWhere((kind) => !!watchedPosteOf(kind));
 
     for (const [watched, sameFonction] of Map.groupBy(kinds, (kind) => watchedPosteOf(kind)!)) {
       const { fonctionId, juridictionType } = watched;
       const grades = this.#random.shuffle(
-        sameFonction.flatMap((kind) => Array<LolfiGradeEnum>(kind.holders).fill(kind.grade)),
+        sameFonction.flatMap((kind) => Array<LolfiGradeEnum>(kind.magistrats).fill(kind.grade)),
       );
       const seats = this.#seatsOf(juridictionType, grades.length, watched.sharedSeats ?? 0);
 
-      const beyondRetirement = watched.holdersBeyondRetirement ?? 0;
-      const closeToSeven = watched.holdersCloseToSevenYears ?? 0;
+      const beyondRetirement = watched.magistratsBeyondRetirement ?? 0;
+      const closeToSeven = watched.magistratsCloseToSevenYears ?? 0;
 
       grades.forEach((grade, index) => {
-        /* each case has holders of its own: the first ones beyond 67, the next ones close to seven years */
+        /* each case has magistrats of its own: the first ones beyond 67, the next ones close to seven years */
         const isBeyondRetirement = index < beyondRetirement;
         const isCloseToSeven = !isBeyondRetirement && index < beyondRetirement + closeToSeven;
 
@@ -210,14 +210,14 @@ export class FictitiousArchive {
     }
   }
 
-  /* A juridiction per holder while juridictions remain, the shared seats going to a second holder of the last juridictions, away
-     from the first holders that the alert cases take */
-  #seatsOf(juridictionType: string, holders: number, sharedSeats: number): LolfiJuridiction[] {
+  /* A juridiction per magistrat while juridictions remain, the shared seats going to a second magistrat of the last juridictions, away
+     from the first magistrats that the alert cases take */
+  #seatsOf(juridictionType: string, magistrats: number, sharedSeats: number): LolfiJuridiction[] {
     const juridictions = this.#random.shuffle(this.#referential.juridictionsOf(juridictionType));
-    const alone = holders - sharedSeats;
+    const alone = magistrats - sharedSeats;
 
     return Array.from(
-      { length: holders },
+      { length: magistrats },
       (_, index) =>
         juridictions[(index < alone ? index : alone - 1 - (index - alone)) % juridictions.length]!,
     );
@@ -780,7 +780,7 @@ export class FictitiousArchive {
     const heldKinds = (filter: { formation: LolfiFormationEnum; grade?: LolfiGradeEnum }) =>
       metropolitan(
         new Map(
-          [...this.#referential.posteKindsWeightedByHolders(filter)].filter(
+          [...this.#referential.posteKindsWeightedByMagistrats(filter)].filter(
             ([kind]) => !watchedPosteOf(kind),
           ),
         ),

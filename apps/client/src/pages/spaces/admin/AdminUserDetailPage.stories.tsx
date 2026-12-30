@@ -7,7 +7,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedAdminUserDto,
   ListedAdminUserRolesDto,
-  ListedFonctionAuCsmHoldersDto,
+  ListedFonctionsAuCsmAttribueesDto,
 } from '@api/types';
 
 import { AdminUserDetailPage } from './AdminUserDetailPage';
@@ -111,16 +111,16 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get('*/api/administration/v1/fonction-au-csm-holders', () =>
-        HttpResponse.json<ListedFonctionAuCsmHoldersDto>({
+      http.get('*/api/administration/v1/fonctions-au-csm-attribuees', () =>
+        HttpResponse.json<ListedFonctionsAuCsmAttribueesDto>({
           items: [
             {
-              holder: {
+              role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
+              user: {
                 id: 'user-1',
                 name: 'Isabelle\u00A0GAUTHIER',
                 nextRole: { id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
               },
-              role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
             },
           ],
         }),

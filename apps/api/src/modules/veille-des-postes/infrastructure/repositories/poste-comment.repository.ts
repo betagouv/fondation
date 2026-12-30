@@ -6,7 +6,7 @@ import { assertNever } from '../../../../utils/assert-never';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { PosteComment, PosteCommentErased, PosteCommentWritten } from '../../domain/poste-comment';
-import { hasLapsed } from '../../domain/poste-vacancy';
+import { hasLapsed } from '../../domain/vacance-poste';
 import { CommentedPosteFinder } from '../finders/commented-poste.finder';
 
 @Injectable()
@@ -44,8 +44,8 @@ export class PosteCommentRepository {
 
   /** the comment of the poste the magistrat holds today */
   @Transactional(Propagation.Mandatory)
-  async findOfHolder(query: { magistratId: string }): Promise<PosteComment> {
-    return PosteComment.of(await this.commentedPostes.ofHolder(query));
+  async findOfMagistrat(query: { magistratId: string }): Promise<PosteComment> {
+    return PosteComment.of(await this.commentedPostes.ofMagistrat(query));
   }
 
   @Transactional(Propagation.Mandatory)

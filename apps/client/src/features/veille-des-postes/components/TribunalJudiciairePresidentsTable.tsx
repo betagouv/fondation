@@ -43,7 +43,7 @@ import { JuridictionCandidaturesLink } from './JuridictionCandidaturesLink';
 import { MagistratLink } from './MagistratLink';
 import { PosteCommentPreview } from './PosteCommentPreview';
 import { PosteStatusCell } from './PosteStatusCell';
-import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
+import { type EditedPoste, VacancePosteSidePanel } from './VacancePosteSidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
   'installationDate',
@@ -160,7 +160,7 @@ function useTribunalJudiciairePresidentsColumns(props: {
           return (
             <MagistratLink
               commentPreview={row.original.commentPreview}
-              isFormerHolder={row.original.status.id === 'VACANT'}
+              hasLeftPoste={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}
               onCommentOpened={() => onPosteOpened(row.original)}
@@ -409,7 +409,7 @@ export function TribunalJudiciairePresidentsTable(props: {
           table={table}
         />
       </div>
-      <PosteVacancySidePanel
+      <VacancePosteSidePanel
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}

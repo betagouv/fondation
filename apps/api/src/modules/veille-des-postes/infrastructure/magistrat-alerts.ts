@@ -5,31 +5,31 @@ import type { FacetValues } from '../../../utils/faceted-rows';
 import {
   ALERT_DEADLINES,
   alertDeadlines,
-  type HolderAlert,
+  type MagistratAlert,
   POSTE_ALERTS,
   posteAlerts,
 } from '../domain/poste-alert';
 import { POSTE_STATUSES, posteStatuses } from '../domain/poste-status';
 import { alertFacetValues, type AssessedPoste } from '../domain/poste-urgency';
-import { VACANCY_REASONS } from '../domain/poste-vacancy';
+import { VACANCE_REASONS } from '../domain/vacance-poste';
 
 /** the deadline and the due date serve the filter and the sort, done here: the client only shows the labels */
-export const holderAlertSchema = z.object({
+export const magistratAlertSchema = z.object({
   id: z.enum(POSTE_ALERTS),
   label: z.string(),
   shortLabel: z.string(),
 });
 
-export const vacancyReasonSchema = z.object({ id: z.enum(VACANCY_REASONS), label: z.string() });
+export const vacanceReasonSchema = z.object({ id: z.enum(VACANCE_REASONS), label: z.string() });
 
-/** a declared vacancy puts its date in the detail and the text of "other" in the hint */
+/** a declared vacance puts its date in the detail and the text of "other" in the hint */
 export const posteStatusSchema = z.object({
   detail: z.string().nullable(),
   hint: z.string().nullable(),
   id: z.enum(POSTE_STATUSES),
   label: z.string(),
-  /** null without a declared vacancy */
-  reason: vacancyReasonSchema.nullable(),
+  /** null without a declared vacance */
+  reason: vacanceReasonSchema.nullable(),
 });
 
 export const statusAndAlertFacetsSchema = z.object({
@@ -63,6 +63,6 @@ export function countedStatusAndAlertFacets(
   };
 }
 
-export function alertJson({ id, label, shortLabel }: HolderAlert): z.infer<typeof holderAlertSchema> {
+export function alertJson({ id, label, shortLabel }: MagistratAlert): z.infer<typeof magistratAlertSchema> {
   return { id, label, shortLabel };
 }

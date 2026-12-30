@@ -15,7 +15,7 @@ WITH ranked_poste AS (
   FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT[]) AS r (fonction_id, grade_id, rank)
 )
 
--- TypedSQL ignores the LEFT JOINs: NULLIF types the comment, the reason and the date of the vacancy as nullable
+-- TypedSQL ignores the LEFT JOINs: NULLIF types the comment, the reason and the date of the vacance as nullable
 SELECT
   m.id,
   m.birth_date AS "birthDate",
@@ -27,16 +27,16 @@ SELECT
   m.married_name AS "marriedName",
   p.fonction_id AS "fonctionId",
   rp.rank,
-  NULLIF(pv.reason, NULL) AS "vacancyReason",
-  pv.reason_detail AS "vacancyReasonDetail",
-  NULLIF(pv.start_date, NULL) AS "vacancyStartDate"
+  NULLIF(pv.reason, NULL) AS "vacanceReason",
+  pv.reason_detail AS "vacanceReasonDetail",
+  NULLIF(pv.start_date, NULL) AS "vacanceStartDate"
 FROM data_administration_context.magistrat AS m
   INNER JOIN data_administration_context."poste" AS p
     ON p.id = NULLIF(m.current_poste_id, '')::INT
   INNER JOIN ranked_poste AS rp
     ON rp.fonction_id = p.fonction_id AND (rp.grade_id IS NULL OR rp.grade_id = p.grade_id)
-  -- a vacancy declared on another poste of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.poste_vacancy AS pv
+  -- a vacance declared on another poste of the magistrat lapsed when LOLFI moved them
+  LEFT JOIN nominations_context.vacance_poste AS pv
     ON pv.magistrat_id = m.id AND pv.poste_id = p.id
   LEFT JOIN nominations_context.poste_comment AS pc
     ON pc.magistrat_id = m.id AND pc.poste_id = p.id

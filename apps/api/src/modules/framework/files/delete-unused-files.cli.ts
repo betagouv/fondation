@@ -53,11 +53,11 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           },
           attachedToObservationMembreComments: { none: embedding },
           attachedToObservations: { none: {} },
-          attachedToPosteVacancies: { none: {} },
           attachedToPropositions: { none: {} },
           attachedToRapports: { none: embedding },
           attachedToSessions: { none: {} },
           attachedToSyntheses: { none: {} },
+          attachedToVacancesPoste: { none: {} },
           bucket: this.config.s3.bucket,
           // an upload stays unattached for a moment before its attachment is written
           createdAt: { lt: new Date(this.clock.now().getTime() - time.DAYS) },

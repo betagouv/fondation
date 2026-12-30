@@ -75,8 +75,8 @@ export class LolfiFilesIngestor {
         return { success };
       }
 
-      // before the job reads as succeeded: whoever waits for it finds the vacancies and the comments cleaned
-      await this.deleteLapsedVacanciesAndComments();
+      // before the job reads as succeeded: whoever waits for it finds the vacances and the comments cleaned
+      await this.deleteLapsedVacancesAndComments();
       await this.succeedJob(jobId);
       await this.synchroniseSessions(jobId);
 
@@ -91,12 +91,12 @@ export class LolfiFilesIngestor {
     }
   }
 
-  private async deleteLapsedVacanciesAndComments(): Promise<void> {
+  private async deleteLapsedVacancesAndComments(): Promise<void> {
     await this.db
-      .withTransaction(() => this.veilleDesPostes.internalDeleteLapsedVacanciesAndComments())
-      .then((count) => count > 0 && this.logger.log(`${count} lapsed poste vacancies and comments deleted`))
+      .withTransaction(() => this.veilleDesPostes.internalDeleteLapsedVacancesAndComments())
+      .then((count) => count > 0 && this.logger.log(`${count} lapsed vacances de poste and comments deleted`))
       .catch((error) => {
-        this.logger.error(`error while deleting the lapsed poste vacancies and comments`, error);
+        this.logger.error(`error while deleting the lapsed vacances de poste and comments`, error);
         Sentry.captureException(error);
       });
   }

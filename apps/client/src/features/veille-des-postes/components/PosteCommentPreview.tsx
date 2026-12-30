@@ -4,7 +4,7 @@ import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import type { CommentPreview } from '@queries/veille-des-postes.queries';
 
-import { POSTE_VACANCY_SIDE_PANEL_ID } from './PosteVacancySidePanel';
+import { VACANCE_POSTE_SIDE_PANEL_ID } from './VacancePosteSidePanel';
 
 /** a cut comment reads whole in the side panel: the secretariat opens it with the pencil of the status and a membre with this link */
 export function PosteCommentPreview(props: {
@@ -23,7 +23,7 @@ export function PosteCommentPreview(props: {
       {!canEdit && props.commentPreview.isCut && (
         <div>
           <button
-            aria-controls={POSTE_VACANCY_SIDE_PANEL_ID}
+            aria-controls={VACANCE_POSTE_SIDE_PANEL_ID}
             aria-haspopup="dialog"
             aria-label={props.openLabel}
             className="fr-link fr-link--sm"

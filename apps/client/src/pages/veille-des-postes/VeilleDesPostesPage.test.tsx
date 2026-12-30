@@ -12,7 +12,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type {
   ListedCourDAppelFirstPresidentsDto,
-  ListedCourDeCassationHoldersDto,
+  ListedMagistratsCourDeCassationDto,
   ListedTribunalJudiciairePresidentsDto,
 } from '@api/types';
 
@@ -59,8 +59,8 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       })),
     } satisfies ListedCourDAppelFirstPresidentsDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listCourDeCassationHolders').mockResolvedValue({
-    data: { ...PAGE, fonctions: [], items: [] } satisfies ListedCourDeCassationHoldersDto,
+  vi.spyOn($api.veilleDesPostes, 'listMagistratsCourDeCassation').mockResolvedValue({
+    data: { ...PAGE, fonctions: [], items: [] } satisfies ListedMagistratsCourDeCassationDto,
   } as never);
   vi.spyOn($api.veilleDesPostes, 'listTribunalJudiciairePresidents').mockResolvedValue({
     data: {

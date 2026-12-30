@@ -4,24 +4,24 @@ import { useState } from 'react';
 import { Outlet, Route, Routes } from 'react-router';
 
 import {
-  posteVacancyHandlers,
   storyCountOf,
+  vacancePosteHandlers,
   storyCommentPreviewOf,
   storyCounts,
-  storyHolderOf,
+  storyMagistratOf,
 } from '@/features/veille-des-postes/components/veille-des-postes.story-fixtures';
 import { PinnedHeader } from '@/shared/components/pinned-header';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { ListedCourDeCassationHoldersDto } from '@api/types';
+import type { ListedMagistratsCourDeCassationDto } from '@api/types';
 import type { CourDeCassationFonction, CourDeCassationVivier } from '@queries/veille-des-postes.queries';
 
 import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-type Holder = ListedCourDeCassationHoldersDto['items'][number] & { posteId: CourDeCassationFonction };
+type Magistrat = ListedMagistratsCourDeCassationDto['items'][number] & { posteId: CourDeCassationFonction };
 
 const POSTES = [
   { id: 'FIRST_PRESIDENT', label: 'Premier président' },
@@ -32,7 +32,7 @@ const POSTES = [
   { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeurs 1er grade' },
 ] as const satisfies readonly { id: CourDeCassationFonction; label: string }[];
 
-const HOLDER_TITLES = [
+const MAGISTRAT_TITLES = [
   'Premier président à la Cour de cassation',
   'Président de chambre à la Cour de cassation',
   'Conseiller à la Cour de cassation',
@@ -41,7 +41,7 @@ const HOLDER_TITLES = [
   'Auditeur 1er grade à la Cour de cassation',
 ];
 
-const HOLDERS_PER_FONCTION = [1, 4, 28, 20, 5, 6];
+const MAGISTRATS_PER_FONCTION = [1, 4, 28, 20, 5, 6];
 const LAST_NAMES = [
   'AUBERT',
   'BENALI',
@@ -77,16 +77,16 @@ const FIRST_NAMES = [
   'Nathalie',
 ];
 
-const HOLDERS: Holder[] = HOLDERS_PER_FONCTION.flatMap((count, rank) =>
-  Array.from({ length: count }, (_, index): Holder => ({
-    ...storyHolderOf(index + rank, { held: true, movesAfterSevenYears: false }),
+const MAGISTRATS: Magistrat[] = MAGISTRATS_PER_FONCTION.flatMap((count, rank) =>
+  Array.from({ length: count }, (_, index): Magistrat => ({
+    ...storyMagistratOf(index + rank, { held: true, movesAfterSevenYears: false }),
     installationDate:
       index % 7 === 3 ? null : { day: 1 + (index % 27), month: 1 + (index % 12), year: 2016 + (index % 10) },
     magistrat: {
       commentPreview: storyCommentPreviewOf(index),
       id: `${rank}-${index}`,
       name: `${LAST_NAMES[(index + rank * 5) % LAST_NAMES.length]} ${FIRST_NAMES[(index * 3 + rank) % FIRST_NAMES.length]}`,
-      title: HOLDER_TITLES[rank]!,
+      title: MAGISTRAT_TITLES[rank]!,
     },
     posteId: POSTES[rank]!.id,
     service:
@@ -130,23 +130,23 @@ const PROFILED_VIVIERS: Partial<Record<CourDeCassationFonction, CourDeCassationV
   ],
 };
 
-const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', ({ request }) => {
+const magistratsHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', ({ request }) => {
   const params = new URL(request.url).searchParams;
   const search = params.get('search')?.toLowerCase();
   const page = Number(params.get('page') ?? 1);
   const limit = Number(params.get('limit') ?? 20);
 
   const fonctions = params.getAll('fonctions');
-  const bySearch = HOLDERS.filter((h) => !search || h.magistrat.name.toLowerCase().includes(search));
-  const searched = bySearch.filter((h) => fonctions.length === 0 || fonctions.includes(h.posteId));
+  const bySearch = MAGISTRATS.filter((m) => !search || m.magistrat.name.toLowerCase().includes(search));
+  const searched = bySearch.filter((m) => fonctions.length === 0 || fonctions.includes(m.posteId));
   const counts = storyCounts(searched);
 
-  return HttpResponse.json<ListedCourDeCassationHoldersDto>({
+  return HttpResponse.json<ListedMagistratsCourDeCassationDto>({
     ...counts,
     currentPageIndex: page,
     fonctions: POSTES.map((fonction, rank) => ({
       ...fonction,
-      count: storyCountOf(bySearch, (h) => [h.posteId], fonction.id),
+      count: storyCountOf(bySearch, (m) => [m.posteId], fonction.id),
       viviers: [
         ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chamber) => ({
           candidatureCount,
@@ -194,7 +194,7 @@ function VeilleDesPostesHeader() {
   );
 }
 
-function CourDeCassationHoldersStory() {
+function MagistratsCourDeCassationStory() {
   return (
     <StoryQueryClient>
       <Routes>
@@ -211,21 +211,21 @@ function CourDeCassationHoldersStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(holdersHandler, ...posteVacancyHandlers(HOLDERS));
+    msw.use(magistratsHandler, ...vacancePosteHandlers(MAGISTRATS));
   },
-  component: CourDeCassationHoldersStory,
+  component: MagistratsCourDeCassationStory,
   parameters: {
     docs: {
       description: {
         component:
-          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de titulaires de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Chaque poste profilé qui a des candidatures en cours est cité avec leur nombre et mène à son propre vivier d'un appel à l'autre, dans la même phrase s'il est seul et sur sa propre ligne sinon. Le reste du bandeau ne compte alors que les postes non profilés.",
+          "Les magistrats du siège de la Cour de cassation, un sous-onglet par poste, ici les conseillers. Chaque sous-onglet donne le nombre de magistrats que trouvent la recherche et les filtres. Les filtres de la colonne \"Alerte / statut\" donnent le nombre de magistrats de chaque valeur. La story ne filtre pas, c'est l'API qui le fait. En défilant, l'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. Un bandeau sous les sous-onglets compte les candidatures en cours pour le poste quel que soit leur appel et mène à leur liste. Pour les présidents de chambre il les compte par chambre et ne cite que celles qui en ont, chacune menant à son vivier. Chaque poste profilé qui a des candidatures en cours est cité avec leur nombre et mène à son propre vivier d'un appel à l'autre, dans la même phrase s'il est seul et sur sa propre ligne sinon. Le reste du bandeau ne compte alors que les postes non profilés.",
       },
     },
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers'] },
   },
   title: 'Session/CSM/VeilleDesPostes/CourDeCassationTab',
-} satisfies Meta<typeof CourDeCassationHoldersStory>;
+} satisfies Meta<typeof MagistratsCourDeCassationStory>;
 
 export default meta;
 

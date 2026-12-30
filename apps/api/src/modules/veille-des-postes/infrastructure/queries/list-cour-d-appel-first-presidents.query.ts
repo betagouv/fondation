@@ -13,23 +13,23 @@ import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../fr
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { COUR_D_APPEL_HEADS } from '../../domain/cour-d-appel-first-president';
-import { civilityOf, courDAppelHeadTitle } from '../../domain/holder-title';
+import { civilityOf, courDAppelHeadTitle } from '../../domain/magistrat-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
-import { readsVacancyDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
+import { readsVacanceDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourDAppelFirstPresidentsDto } from '../dtos/veille-des-postes.dto';
-import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
+import { MagistratPropositionsFinder } from '../finders/magistrat-propositions.finder';
 import {
   alertJson,
   countedStatusAndAlertFacets,
-  holderAlertSchema,
+  magistratAlertSchema,
   posteStatusSchema,
   statusAndAlertFacetsSchema,
   statusAndAlertValues,
-} from '../holder-alerts';
+} from '../magistrat-alerts';
 
 @Injectable()
 export class ListCourDAppelFirstPresidentsQuery {
@@ -37,7 +37,7 @@ export class ListCourDAppelFirstPresidentsQuery {
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly propositions: HolderPropositionsFinder,
+    private readonly propositions: MagistratPropositionsFinder,
   ) {}
 
   @Transactional()
@@ -50,7 +50,7 @@ export class ListCourDAppelFirstPresidentsQuery {
     sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
     statuses: readonly PosteStatus[];
   }): Promise<ListedCourDAppelFirstPresidentsDto> {
-    const withDetails = readsVacancyDetails(query.reader);
+    const withDetails = readsVacanceDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const juridictions = await this.db.tx.$queryRawTyped(
       listCourDAppelFirstPresidentsRawQuery(
@@ -61,20 +61,20 @@ export class ListCourDAppelFirstPresidentsQuery {
         query.sorting.sortDesc,
       ),
     );
-    const propositions = await this.propositions.byHolders({
+    const propositions = await this.propositions.byMagistrats({
       magistratIds: juridictions.flatMap(({ id }) => (id ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = juridictions.map((juridiction) => {
       const installationDate = DateOnly.fromOptionalUtcDate(juridiction.installationDate);
-      const vacancyStartDate = DateOnly.fromOptionalUtcDate(juridiction.vacancyStartDate);
-      const vacancy =
-        juridiction.vacancyReason && vacancyStartDate
+      const vacanceStartDate = DateOnly.fromOptionalUtcDate(juridiction.vacanceStartDate);
+      const vacance =
+        juridiction.vacanceReason && vacanceStartDate
           ? {
-              reason: juridiction.vacancyReason,
-              reasonDetail: withDetails ? juridiction.vacancyReasonDetail : null,
-              startDate: vacancyStartDate,
+              reason: juridiction.vacanceReason,
+              reasonDetail: withDetails ? juridiction.vacanceReasonDetail : null,
+              startDate: vacanceStartDate,
             }
           : null;
       const alerts = juridiction.id
@@ -108,8 +108,8 @@ export class ListCourDAppelFirstPresidentsQuery {
               }),
             }
           : null,
-        status: posteStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacancy }, today),
-        vacancyStartDate,
+        status: posteStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacance }, today),
+        vacanceStartDate,
       };
     });
 
@@ -153,7 +153,7 @@ export class ListCourDAppelFirstPresidentsQuery {
 
 export class ListedCourDAppelFirstPresidentsDto extends createPaginatedZodDto(
   z.object({
-    alerts: z.array(holderAlertSchema),
+    alerts: z.array(magistratAlertSchema),
     /** the candidatures still in the running for the poste, whatever their appel */
     candidatureCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),

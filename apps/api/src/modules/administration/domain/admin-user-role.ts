@@ -46,9 +46,9 @@ export class AdminUserRole {
     return new AdminUserRole(role, this.identityRole);
   }
 
-  /** the holder of an exclusive fonction au CSM given to someone else keeps their role, as `FonctionAuCsmTakenBack` leaves it */
-  fonctionAuCsmTakenBack(): AdminUserRole {
-    const fonctionAuCsm = AdminUserFonctionAuCsm.from(this._role).takenBack().fonctionAuCsm;
+  /** the holder of an exclusive fonction au CSM given to someone else keeps their role, as `FonctionAuCsmRetiree` leaves it */
+  fonctionAuCsmRetiree(): AdminUserRole {
+    const fonctionAuCsm = AdminUserFonctionAuCsm.from(this._role).retiree().fonctionAuCsm;
     return AdminUserRole.from({ fonctionAuCsm, role: this.role });
   }
 

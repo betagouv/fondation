@@ -6,7 +6,7 @@ import {
 } from '../../shared/cour-de-cassation-fonction.enum';
 import { TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID } from '../../shared/juridiction';
 
-import type { HolderService } from './cour-de-cassation-fonction';
+import type { ServiceType } from './cour-de-cassation-fonction';
 
 type Titles = { man: string; woman: string };
 
@@ -19,36 +19,36 @@ function titleOf(titles: Titles, civility: Civility | null): string {
   return civility === 'MME' ? titles.woman : titles.man;
 }
 
-export function courDAppelHeadTitle(holder: {
+export function courDAppelHeadTitle(magistrat: {
   civility: Civility | null;
   juridictionLabel: string;
   juridictionTypeId: string;
 }): string {
-  if (holder.juridictionTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
-    return tribunalJudiciairePresidentTitle(holder);
+  if (magistrat.juridictionTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
+    return tribunalJudiciairePresidentTitle(magistrat);
 
-  const title = titleOf({ man: 'Premier président', woman: 'Première présidente' }, holder.civility);
-  return `${title} de la ${lowerFirst(holder.juridictionLabel)}`;
+  const title = titleOf({ man: 'Premier président', woman: 'Première présidente' }, magistrat.civility);
+  return `${title} de la ${lowerFirst(magistrat.juridictionLabel)}`;
 }
 
-export function courDeCassationHolderTitle(holder: {
+export function magistratCourDeCassationTitle(magistrat: {
   civility: Civility | null;
   fonction: CourDeCassationFonction;
-  service: HolderService;
+  service: ServiceType;
 }): string {
-  const title = titleOf(COUR_DE_CASSATION_FONCTION_TITLES[holder.fonction], holder.civility);
+  const title = titleOf(COUR_DE_CASSATION_FONCTION_TITLES[magistrat.fonction], magistrat.civility);
   // the first president presides over the juridiction: the others sit in it
   const juridiction =
-    holder.fonction === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
-  return holder.service === 'EXTRAORDINARY'
+    magistrat.fonction === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
+  return magistrat.service === 'EXTRAORDINARY'
     ? `${title} en service extraordinaire ${juridiction}`
     : `${title} ${juridiction}`;
 }
 
-export function tribunalJudiciairePresidentTitle(holder: {
+export function tribunalJudiciairePresidentTitle(magistrat: {
   civility: Civility | null;
   juridictionLabel: string;
 }): string {
-  const title = titleOf({ man: 'Président', woman: 'Présidente' }, holder.civility);
-  return `${title} du ${lowerFirst(holder.juridictionLabel)}`;
+  const title = titleOf({ man: 'Président', woman: 'Présidente' }, magistrat.civility);
+  return `${title} du ${lowerFirst(magistrat.juridictionLabel)}`;
 }

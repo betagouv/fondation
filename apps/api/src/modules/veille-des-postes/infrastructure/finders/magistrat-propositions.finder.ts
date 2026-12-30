@@ -5,17 +5,17 @@ import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { currentPosteIdOf } from '../../../shared/current-poste';
-import { type HolderProposition, propositionStageOf } from '../../domain/poste-alert';
+import { type MagistratProposition, propositionStageOf } from '../../domain/poste-alert';
 
 @Injectable()
-export class HolderPropositionsFinder {
+export class MagistratPropositionsFinder {
   constructor(
     private readonly db: Db,
     private readonly sessions: TransparenceService,
   ) {}
 
-  /** the earliest proposition each holder is still awaiting */
-  async byHolders(query: { magistratIds: readonly string[] }): Promise<Map<string, HolderProposition>> {
+  /** the earliest proposition each magistrat is still awaiting */
+  async byMagistrats(query: { magistratIds: readonly string[] }): Promise<Map<string, MagistratProposition>> {
     const propositions = await this.sessions.internalFindMagistratsPropositions(query);
     const proposed = [...propositions.values()].flat();
     const propositionIds = new Set(proposed.map(({ id }) => id));
@@ -26,17 +26,17 @@ export class HolderPropositionsFinder {
       propositionIds,
     });
     const issues = await this.sessions.internalFindIssuesPropositions({ propositionIds });
-    const holderIds = [...propositions.keys()];
-    assertPgParams(holderIds);
-    const holders = await this.db.tx.magistrat.findMany({
+    const magistratIds = [...propositions.keys()];
+    assertPgParams(magistratIds);
+    const magistrats = await this.db.tx.magistrat.findMany({
       select: { currentPosteId: true, id: true } satisfies Prisma.MagistratSelect,
-      where: { id: { in: holderIds } },
+      where: { id: { in: magistratIds } },
     });
     const currentPosteIds = new Map(
-      holders.map(({ currentPosteId, id }) => [id, currentPosteIdOf(currentPosteId)]),
+      magistrats.map(({ currentPosteId, id }) => [id, currentPosteIdOf(currentPosteId)]),
     );
 
-    const earliest = new Map<string, HolderProposition>();
+    const earliest = new Map<string, MagistratProposition>();
     for (const [magistratId, ofMagistrat] of propositions) {
       for (const proposition of ofMagistrat) {
         const stage = propositionStageOf({

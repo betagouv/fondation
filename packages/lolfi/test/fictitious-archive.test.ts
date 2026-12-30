@@ -440,28 +440,34 @@ describe('fictitious archive', () => {
     assert.ok(others.some((m) => !m.careerHistory));
   });
 
-  it('should place the holders of the veille des postes as in production', () => {
+  it('should place the magistrats of the veille des postes as in production', () => {
     const corps = [...magistrats, ...content.magistrats!];
-    const holdersOf = (fonctionId: string, juridictionType: string) =>
+    const magistratsOf = (fonctionId: string, juridictionType: string) =>
       corps.filter(
         (m) => m.poste.fonction?.id === fonctionId && m.poste.juridiction.juridictionType === juridictionType,
       );
-    const juridictionsOf = (holders: readonly { poste: { juridiction: { id: string } } }[]) =>
-      new Set(holders.map((m) => m.poste.juridiction.id)).size;
+    const juridictionsOf = (magistrats: readonly { poste: { juridiction: { id: string } } }[]) =>
+      new Set(magistrats.map((m) => m.poste.juridiction.id)).size;
 
     assert.deepStrictEqual(
-      ['PP', 'PC', 'C', 'C SE', 'CR'].map((fonctionId) => holdersOf(fonctionId, 'CC').length),
+      ['PP', 'PC', 'C', 'C SE', 'CR'].map((fonctionId) => magistratsOf(fonctionId, 'CC').length),
       [1, 7, 119, 8, 84],
     );
     assert.deepStrictEqual(
-      ['G1', 'G2'].map((grade) => holdersOf('ACC', 'CC').filter((m) => m.poste.grade === grade).length),
+      ['G1', 'G2'].map((grade) => magistratsOf('ACC', 'CC').filter((m) => m.poste.grade === grade).length),
       [4, 8],
     );
-    assert.deepStrictEqual([holdersOf('PP', 'CA').length, juridictionsOf(holdersOf('PP', 'CA'))], [35, 35]);
-    assert.deepStrictEqual([holdersOf('P', 'TJ').length, juridictionsOf(holdersOf('P', 'TJ'))], [160, 159]);
+    assert.deepStrictEqual(
+      [magistratsOf('PP', 'CA').length, juridictionsOf(magistratsOf('PP', 'CA'))],
+      [35, 35],
+    );
+    assert.deepStrictEqual(
+      [magistratsOf('P', 'TJ').length, juridictionsOf(magistratsOf('P', 'TJ'))],
+      [160, 159],
+    );
   });
 
-  it('should leave a few holders of the veille des postes proposed or beyond the retirement age', () => {
+  it('should leave a few magistrats of the veille des postes proposed or beyond the retirement age', () => {
     const watched = ({ poste }: { poste: Candidate['poste'] }) =>
       ['ACC CC', 'C CC', 'C SE CC', 'CR CC', 'P TJ', 'PC CC', 'PP CA', 'PP CC'].includes(
         `${poste.fonction?.id} ${poste.juridiction.juridictionType}`,
@@ -470,9 +476,9 @@ describe('fictitious archive', () => {
       const [day, month, year] = date.split('/').map(Number);
       return (Date.UTC(2026, 9, 1) - Date.UTC(year!, month! - 1, day)) / (365.25 * 24 * 3600 * 1000);
     };
-    const holders = [...magistrats, ...content.magistrats!].filter(watched);
-    const beyondRetirement = holders.filter((m) => yearsSince(m.birthDate!) >= 67);
-    const closeToSeven = holders.filter(
+    const watchedMagistrats = [...magistrats, ...content.magistrats!].filter(watched);
+    const beyondRetirement = watchedMagistrats.filter((m) => yearsSince(m.birthDate!) >= 67);
+    const closeToSeven = watchedMagistrats.filter(
       (m) =>
         m.installationDate && yearsSince(m.installationDate) >= 6.5 && yearsSince(m.installationDate) < 7,
     );
@@ -490,9 +496,9 @@ describe('fictitious archive', () => {
     assert.ok(closeToSeven.filter(presidentsOfTj).length >= 2);
     assert.ok(
       !closeToSeven.some((m) => presidentsOfTj(m) && beyondRetirement.includes(m)),
-      'each case has holders of its own',
+      'each case has magistrats of its own',
     );
-    const tjPresidents = holders.filter(presidentsOfTj);
+    const tjPresidents = watchedMagistrats.filter(presidentsOfTj);
     const sharedJuridiction = tjPresidents.find((m) =>
       tjPresidents.some((other) => other !== m && other.poste.juridiction.id === m.poste.juridiction.id),
     )!.poste.juridiction.id;

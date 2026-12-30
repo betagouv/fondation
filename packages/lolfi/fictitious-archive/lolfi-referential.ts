@@ -16,13 +16,13 @@ import posteKinds from './referential/poste-kinds.json';
 
 /* Exported from staging on 2026-10-07. It holds no personal data: the referential is institutional,
    and the poste kinds only count which fonction exists in which juridiction type at which grade.
-   Their holders, the active magistrats on such a poste, were counted on production on 2026-11-12 */
+   Their magistrats, the active magistrats on such a poste, were counted on production on 2026-11-12 */
 
 export type PosteKind = {
   count: number;
   fonctionId: string;
   grade: LolfiGradeEnum;
-  holders: number;
+  magistrats: number;
   juridictionType: string;
 };
 
@@ -103,14 +103,14 @@ export class LolfiReferential {
     return new Map(this.#posteKindsOf(filter).map((k) => [k, k.count]));
   }
 
-  posteKindsWeightedByHolders(filter: {
+  posteKindsWeightedByMagistrats(filter: {
     formation: LolfiFormationEnum;
     grade?: LolfiGradeEnum;
   }): ReadonlyMap<PosteKind, number> {
     return new Map(
       this.#posteKindsOf(filter)
-        .filter((k) => k.holders > 0)
-        .map((k) => [k, k.holders]),
+        .filter((k) => k.magistrats > 0)
+        .map((k) => [k, k.magistrats]),
     );
   }
 

@@ -9,8 +9,8 @@ export const COUR_DE_CASSATION_FONCTIONS = [
 ] as const;
 export type CourDeCassationFonction = (typeof COUR_DE_CASSATION_FONCTIONS)[number];
 
-/** the holders of a fonction as the tabs of the veille des postes name them: the first president is alone */
-export const COUR_DE_CASSATION_FONCTION_HOLDERS: Record<CourDeCassationFonction, string> = {
+/** the magistrats of a fonction as the tabs of the veille des postes name them: the first president is alone */
+export const COUR_DE_CASSATION_FONCTION_PLURALS: Record<CourDeCassationFonction, string> = {
   AUDITOR_FIRST_GRADE: 'Auditeurs 1er grade',
   AUDITOR_SECOND_GRADE: 'Auditeurs 2e grade',
   CHAMBER_PRESIDENT: 'Présidents de chambre',

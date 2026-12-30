@@ -92,7 +92,7 @@ export class UserTitreDeDeportUpdated {
   ) {}
 }
 
-export class FonctionAuCsmTakenBack {
+export class FonctionAuCsmRetiree {
   constructor(
     readonly userId: string,
     readonly fonctionAuCsm: ExclusiveFonctionAuCsm,
@@ -147,7 +147,7 @@ export type UserEvent =
   | UserNameUpdated
   | UserPasswordUpdated
   | UserRoleUpdated
-  | FonctionAuCsmTakenBack
+  | FonctionAuCsmRetiree
   | UserTitreUpdated
   | UserTitreDeDeportUpdated
   | UserPromotedToAdmin
@@ -222,7 +222,7 @@ export class User {
 
     const target = AdminUserFonctionAuCsm.from(props.role.toString());
     const exclusive = target.exclusiveFonctionAuCsm;
-    if (exclusive) user.#messages.push(new FonctionAuCsmTakenBack(user.id, exclusive, target.takenBack()));
+    if (exclusive) user.#messages.push(new FonctionAuCsmRetiree(user.id, exclusive, target.retiree()));
 
     user.#messages.push(
       new UserRegistered({
@@ -323,7 +323,7 @@ export class User {
     const takesFonctionAuCsmBack = exclusive !== null && exclusive !== this.role.fonctionAuCsm;
 
     if (takesFonctionAuCsmBack) {
-      this.#messages.push(new FonctionAuCsmTakenBack(this.id, exclusive, target.takenBack()));
+      this.#messages.push(new FonctionAuCsmRetiree(this.id, exclusive, target.retiree()));
     }
 
     const targetRole = this.role.withFonctionAuCsm(target);

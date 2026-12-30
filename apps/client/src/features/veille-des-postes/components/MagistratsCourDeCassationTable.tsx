@@ -28,32 +28,32 @@ import {
   type AlertDeadline,
   type CourDeCassationFonction,
   type CourDeCassationFonctionCount,
-  type CourDeCassationHolder,
-  type CourDeCassationHoldersSorting,
+  type MagistratCourDeCassation,
+  type MagistratsCourDeCassationSorting,
   type PosteAlert,
   type PosteStatus,
-  COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
-  COUR_DE_CASSATION_HOLDERS_PAGE_SIZE,
-  useCourDeCassationHoldersQuery,
+  MAGISTRATS_COUR_DE_CASSATION_DEFAULT_SORTING,
+  MAGISTRATS_COUR_DE_CASSATION_PAGE_SIZE,
+  useMagistratsCourDeCassationQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { MagistratLink } from './MagistratLink';
 import { PosteStatusCell } from './PosteStatusCell';
-import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
+import { type EditedPoste, VacancePosteSidePanel } from './VacancePosteSidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
   'installationDate',
   'name',
   'status',
-] satisfies CourDeCassationHoldersSorting[number]['id'][]);
+] satisfies MagistratsCourDeCassationSorting[number]['id'][]);
 
 const NO_POSTES: CourDeCassationFonctionCount[] = [];
 
 const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
-const h = createColumnHelper<CourDeCassationHolder>();
+const h = createColumnHelper<MagistratCourDeCassation>();
 
-function editedPosteOf(row: CourDeCassationHolder): EditedPoste {
+function editedPosteOf(row: MagistratCourDeCassation): EditedPoste {
   return {
     alerts: row.alerts,
     commented: { magistratId: row.magistrat.id },
@@ -65,9 +65,9 @@ function editedPosteOf(row: CourDeCassationHolder): EditedPoste {
   };
 }
 
-function useCourDeCassationHoldersColumns(props: {
+function useMagistratsCourDeCassationColumns(props: {
   onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
-  onPosteOpened: (row: CourDeCassationHolder) => void;
+  onPosteOpened: (row: MagistratCourDeCassation) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
@@ -80,7 +80,7 @@ function useCourDeCassationHoldersColumns(props: {
           <div className="flex flex-col items-start gap-1 leading-6">
             <MagistratLink
               commentPreview={getValue().commentPreview}
-              isFormerHolder={row.original.status.id === 'VACANT'}
+              hasLeftPoste={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
               onClick={onMagistratOpened}
               onCommentOpened={() => onPosteOpened(row.original)}
@@ -125,7 +125,7 @@ function useCourDeCassationHoldersColumns(props: {
   );
 }
 
-export function CourDeCassationHoldersTable(props: {
+export function MagistratsCourDeCassationTable(props: {
   filtersSlot: HTMLDivElement | null;
   fonction: CourDeCassationFonction;
   /** what goes between the filters and the table: the tabs of the fonctions count under the search and the filters */
@@ -139,7 +139,7 @@ export function CourDeCassationHoldersTable(props: {
   const onSeenRowsChange = useCallback(
     (rows: number) =>
       setSeenRows(
-        Math.ceil(rows / COUR_DE_CASSATION_HOLDERS_PAGE_SIZE) * COUR_DE_CASSATION_HOLDERS_PAGE_SIZE,
+        Math.ceil(rows / MAGISTRATS_COUR_DE_CASSATION_PAGE_SIZE) * MAGISTRATS_COUR_DE_CASSATION_PAGE_SIZE,
       ),
     [],
   );
@@ -152,13 +152,13 @@ export function CourDeCassationHoldersTable(props: {
       | { id: 'status'; value: PosteStatus[] }
     )[],
     globalFilter: '',
-    sorting: COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
+    sorting: MAGISTRATS_COUR_DE_CASSATION_DEFAULT_SORTING,
   });
 
   // a saved link can carry a sort the API no longer accepts
   const [sort] = tableState.sorting;
   const sorting =
-    sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING;
+    sort && SORTABLE_COLUMNS.has(sort.id) ? tableState.sorting : MAGISTRATS_COUR_DE_CASSATION_DEFAULT_SORTING;
 
   const {
     data,
@@ -171,7 +171,7 @@ export function CourDeCassationHoldersTable(props: {
     isLoading,
     isPlaceholderData,
     refetch,
-  } = useCourDeCassationHoldersQuery({
+  } = useMagistratsCourDeCassationQuery({
     alerts: knownValues(
       tableState.columnFilters.find((filter) => filter.id === 'alert')?.value,
       KNOWN_ALERTS,
@@ -192,7 +192,7 @@ export function CourDeCassationHoldersTable(props: {
   // the rows of the previous fonction stay as placeholder until those of the new one arrive
   const [loadedPoste, setLoadedPoste] = useState(props.fonction);
   if (!isPlaceholderData && loadedPoste !== props.fonction) setLoadedPoste(props.fonction);
-  const holders = loadedPoste === props.fonction ? data : undefined;
+  const magistrats = loadedPoste === props.fonction ? data : undefined;
 
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
@@ -207,21 +207,21 @@ export function CourDeCassationHoldersTable(props: {
 
   const statusAndAlertCounts = useMemo(
     () =>
-      holders
-        ? { alerts: holders.alerts, deadlines: holders.deadlines, statuses: holders.statuses }
+      magistrats
+        ? { alerts: magistrats.alerts, deadlines: magistrats.deadlines, statuses: magistrats.statuses }
         : NO_STATUS_AND_ALERT_COUNTS,
-    [holders],
+    [magistrats],
   );
-  const items = useMemo(() => holders?.items ?? [], [holders]);
+  const items = useMemo(() => magistrats?.items ?? [], [magistrats]);
   const editing = useEditedPoste(items, editedPosteOf, props.onSidePanelToggle, {
     isFetching,
     onEndReached: fetchMore,
-    totalCount: holders?.totalCount ?? 0,
+    totalCount: magistrats?.totalCount ?? 0,
   });
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
-    columns: useCourDeCassationHoldersColumns({
+    columns: useMagistratsCourDeCassationColumns({
       onMagistratOpened: remember,
       onPosteOpened: editing.open,
       statusAndAlertCounts,
@@ -245,8 +245,8 @@ export function CourDeCassationHoldersTable(props: {
   return (
     <>
       {props.titleSlot &&
-        holders &&
-        createPortal(<DataTableCount loaded={seenRows} total={holders.totalCount} />, props.titleSlot)}
+        magistrats &&
+        createPortal(<DataTableCount loaded={seenRows} total={magistrats.totalCount} />, props.titleSlot)}
       {props.filtersSlot &&
         createPortal(
           <div className="flex items-center justify-between gap-4">
@@ -279,7 +279,7 @@ export function CourDeCassationHoldersTable(props: {
               : formatMessage({ defaultMessage: 'Aucun magistrat à ce poste' })
           }
           fluid
-          isLoading={!isError && (isLoading || !holders)}
+          isLoading={!isError && (isLoading || !magistrats)}
           loadError={loadFailureOf({ fetchNextPage, isError, isFetching, isFetchNextPageError, refetch })}
           onEndReached={fetchMore}
           onSeenRowsChange={onSeenRowsChange}
@@ -294,7 +294,7 @@ export function CourDeCassationHoldersTable(props: {
           table={table}
         />
       </div>
-      <PosteVacancySidePanel
+      <VacancePosteSidePanel
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}

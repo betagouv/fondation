@@ -40,9 +40,9 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     TestSteps['veilleDesPostes'],
     | 'findJuridictionComment'
     | 'findPosteComment'
-    | 'findPosteVacancy'
+    | 'findVacancePoste'
     | 'listCourDAppelFirstPresidents'
-    | 'listCourDeCassationHolders'
+    | 'listMagistratsCourDeCassation'
     | 'listVivierOfCourDeCassation'
     | 'listVivierOfJuridiction'
     | 'listTribunalJudiciairePresidents'

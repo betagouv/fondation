@@ -6,7 +6,7 @@ import Select from '@codegouvfr/react-dsfr/Select';
 import { useId, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useFonctionAuCsmTakenBackWarning } from '../hooks/useFonctionAuCsmTakenBackWarning';
+import { useFonctionAuCsmDejaAttribueeWarning } from '../hooks/useFonctionAuCsmDejaAttribueeWarning';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { generatePassword } from '@/utils/password.utils';
@@ -40,7 +40,7 @@ export function AdminUserCreationModal(props: {
     password: generatePassword(),
   }));
   const formId = useId();
-  const fonctionAuCsmTakenBack = useFonctionAuCsmTakenBackWarning(user.role, { enabled: props.open });
+  const fonctionAuCsmWarning = useFonctionAuCsmDejaAttribueeWarning(user.role, { enabled: props.open });
   const { data: roleGroups } = useAdminUserRolesQuery(user.gender, { enabled: props.open });
   const completeUser = toCompleteUser(user);
 
@@ -156,8 +156,8 @@ export function AdminUserCreationModal(props: {
             required: true,
             value: user.role ?? '',
           }}
-          state={fonctionAuCsmTakenBack ? 'info' : 'default'}
-          stateRelatedMessage={fonctionAuCsmTakenBack}
+          state={fonctionAuCsmWarning ? 'info' : 'default'}
+          stateRelatedMessage={fonctionAuCsmWarning}
         >
           <option disabled hidden value="">
             {formatMessage({ defaultMessage: 'Sélectionner un rôle' })}

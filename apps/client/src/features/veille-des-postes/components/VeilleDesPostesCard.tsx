@@ -7,7 +7,7 @@ import { TotalBadge } from '@/shared/ui/total-badge';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
   useUnfilteredCourDAppelFirstPresidentsQuery,
-  useUnfilteredCourDeCassationHoldersQuery,
+  useUnfilteredMagistratsCourDeCassationQuery,
   useUnfilteredTribunalJudiciairePresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
@@ -40,7 +40,7 @@ function PosteStatusCounts() {
   const tables = [
     useUnfilteredCourDAppelFirstPresidentsQuery(),
     useUnfilteredTribunalJudiciairePresidentsQuery(),
-    useUnfilteredCourDeCassationHoldersQuery(),
+    useUnfilteredMagistratsCourDeCassationQuery(),
   ];
   const [first, ...others] = tables.flatMap(({ data }) => (data ? [data.statuses] : []));
 

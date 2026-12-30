@@ -9,7 +9,7 @@ import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import {
   useUnfilteredCourDAppelFirstPresidentsQuery,
-  useUnfilteredCourDeCassationHoldersQuery,
+  useUnfilteredMagistratsCourDeCassationQuery,
   useUnfilteredTribunalJudiciairePresidentsQuery,
 } from '@queries/veille-des-postes.queries';
 
@@ -24,7 +24,7 @@ export function VeilleDesPostesPage() {
   const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
   const { pathname } = useLocation();
   const courDAppelFirstPresidents = useUnfilteredCourDAppelFirstPresidentsQuery();
-  const courDeCassationHolders = useUnfilteredCourDeCassationHoldersQuery();
+  const magistratsCourDeCassation = useUnfilteredMagistratsCourDeCassationQuery();
   const tribunalJudiciairePresidents = useUnfilteredTribunalJudiciairePresidentsQuery();
 
   const tabs = [
@@ -39,7 +39,7 @@ export function VeilleDesPostesPage() {
       to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
     },
     {
-      count: courDeCassationHolders.data?.totalCount,
+      count: magistratsCourDeCassation.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
       to: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
     },

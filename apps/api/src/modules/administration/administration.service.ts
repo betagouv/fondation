@@ -20,9 +20,9 @@ import {
 } from './infrastructure/dto/administration.dto';
 import { DetailedAdminUserDto, DetailsUserQuery } from './infrastructure/queries/details-user.query';
 import {
-  ListFonctionAuCsmHoldersQuery,
-  ListedFonctionAuCsmHoldersDto,
-} from './infrastructure/queries/list-fonction-au-csm-holders.query';
+  ListFonctionsAuCsmAttribueesQuery,
+  ListedFonctionsAuCsmAttribueesDto,
+} from './infrastructure/queries/list-fonctions-au-csm-attribuees.query';
 import { ListUsersQuery, PaginatedAdminUserListItemDto } from './infrastructure/queries/list-users.query';
 import { UserRepository } from './infrastructure/repositories/user.repository';
 
@@ -34,7 +34,7 @@ export class AdministrationService {
     private readonly userRepository: UserRepository,
     private readonly listUsersQuery: ListUsersQuery,
     private readonly detailsUserQuery: DetailsUserQuery,
-    private readonly listFonctionAuCsmHoldersQuery: ListFonctionAuCsmHoldersQuery,
+    private readonly listFonctionsAuCsmAttribueesQuery: ListFonctionsAuCsmAttribueesQuery,
     private readonly docs: DocsService,
   ) {}
 
@@ -57,8 +57,8 @@ export class AdministrationService {
     return listedAdminUserRoles(query.gender);
   }
 
-  listFonctionAuCsmHolders(): Promise<ListedFonctionAuCsmHoldersDto> {
-    return this.listFonctionAuCsmHoldersQuery.handle();
+  listFonctionsAuCsmAttribuees(): Promise<ListedFonctionsAuCsmAttribueesDto> {
+    return this.listFonctionsAuCsmAttribueesQuery.handle();
   }
 
   async createUser(command: {

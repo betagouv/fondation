@@ -6,7 +6,7 @@ import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { GeneratedPasswordInput } from '@/features/administration/components/GeneratedPasswordInput';
-import { useFonctionAuCsmTakenBackWarning } from '@/features/administration/hooks/useFonctionAuCsmTakenBackWarning';
+import { useFonctionAuCsmDejaAttribueeWarning } from '@/features/administration/hooks/useFonctionAuCsmDejaAttribueeWarning';
 import { TitreField } from '@/shared/components/titre-field';
 import { UserStatusBadge } from '@/shared/components/user-status-badge';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
@@ -470,7 +470,7 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
   const { data: roleGroups } = useAdminUserRolesQuery(props.user.gender, { enabled: isEditing });
 
   const { error, isPending, mutate: updateRole, reset } = useUpdateUserRoleMutation(props.user.id);
-  const fonctionAuCsmTakenBack = useFonctionAuCsmTakenBackWarning(role, {
+  const fonctionAuCsmWarning = useFonctionAuCsmDejaAttribueeWarning(role, {
     enabled: isEditing,
     userId: props.user.id,
   });
@@ -544,11 +544,11 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
             onChange: (e) => setRole(e.target.value as AdminUserRoleEnum),
             value: role,
           }}
-          state={error ? 'error' : fonctionAuCsmTakenBack ? 'info' : undefined}
+          state={error ? 'error' : fonctionAuCsmWarning ? 'info' : undefined}
           stateRelatedMessage={
             error
               ? intl.formatMessage({ defaultMessage: 'Erreur à la mise à jour du rôle' })
-              : fonctionAuCsmTakenBack
+              : fonctionAuCsmWarning
           }
         >
           {roleGroups?.map((group) => (

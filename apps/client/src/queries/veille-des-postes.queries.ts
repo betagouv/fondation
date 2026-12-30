@@ -12,20 +12,20 @@ import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { multipartJson } from '@/utils/multipart-json';
 import * as $api from '@api/sdk';
 import type {
-  DeclarePosteVacancyDto,
-  FoundPosteVacancyDto,
+  DeclareVacancePosteDto,
+  FoundVacancePosteDto,
   ListCourDAppelFirstPresidentsData,
-  ListCourDeCassationHoldersData,
   ListedCourDAppelFirstPresidentsDto,
-  ListedCourDeCassationHoldersDto,
+  ListedMagistratsCourDeCassationDto,
   ListedTribunalJudiciairePresidentsDto,
   ListedVivierDto,
+  ListMagistratsCourDeCassationData,
   ListTribunalJudiciairePresidentsData,
   ListVivierOfJuridictionData,
 } from '@api/types';
 
 type CourDAppelFirstPresidentsQuery = NonNullable<ListCourDAppelFirstPresidentsData['query']>;
-type CourDeCassationHoldersQuery = NonNullable<ListCourDeCassationHoldersData['query']>;
+type MagistratsCourDeCassationQuery = NonNullable<ListMagistratsCourDeCassationData['query']>;
 type TribunalJudiciairePresidentsQuery = NonNullable<ListTribunalJudiciairePresidentsData['query']>;
 type VivierQuery = NonNullable<ListVivierOfJuridictionData['query']>;
 
@@ -41,29 +41,29 @@ type CourDAppelFirstPresidentsList = {
   statuses: PosteStatus[];
 };
 
-export type CourDeCassationHolder = ListedCourDeCassationHoldersDto['items'][number];
+export type MagistratCourDeCassation = ListedMagistratsCourDeCassationDto['items'][number];
 export type CourDeCassationFonction = CourDeCassationFonctionCount['id'];
-export type CourDeCassationFonctionCount = ListedCourDeCassationHoldersDto['fonctions'][number];
+export type CourDeCassationFonctionCount = ListedMagistratsCourDeCassationDto['fonctions'][number];
 export type CourDeCassationVivier = CourDeCassationFonctionCount['viviers'][number];
 export type CourDeCassationChamber = NonNullable<CourDeCassationVivier['chamber']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
-export type AlertDeadlineCount = ListedCourDeCassationHoldersDto['deadlines'][number];
-export type HolderAlert = CourDeCassationHolder['alerts'][number];
-export type HolderStatus = CourDeCassationHolder['status'];
-export type PosteAlert = HolderAlert['id'];
-export type PosteAlertCount = ListedCourDeCassationHoldersDto['alerts'][number];
-export type PosteStatus = CourDeCassationHolder['status']['id'];
-export type PosteStatusCount = ListedCourDeCassationHoldersDto['statuses'][number];
-export type CommentPreview = NonNullable<CourDeCassationHolder['magistrat']['commentPreview']>;
-export type CourDeCassationHoldersSorting =
+export type AlertDeadlineCount = ListedMagistratsCourDeCassationDto['deadlines'][number];
+export type MagistratAlert = MagistratCourDeCassation['alerts'][number];
+export type DetailedPosteStatus = MagistratCourDeCassation['status'];
+export type PosteAlert = MagistratAlert['id'];
+export type PosteAlertCount = ListedMagistratsCourDeCassationDto['alerts'][number];
+export type PosteStatus = MagistratCourDeCassation['status']['id'];
+export type PosteStatusCount = ListedMagistratsCourDeCassationDto['statuses'][number];
+export type CommentPreview = NonNullable<MagistratCourDeCassation['magistrat']['commentPreview']>;
+export type MagistratsCourDeCassationSorting =
   | []
-  | [{ desc: boolean; id: NonNullable<CourDeCassationHoldersQuery['sortBy']> }];
-type CourDeCassationHoldersList = {
+  | [{ desc: boolean; id: NonNullable<MagistratsCourDeCassationQuery['sortBy']> }];
+type MagistratsCourDeCassationList = {
   alerts: PosteAlert[];
   deadlines: AlertDeadline[];
   fonctions: CourDeCassationFonction[];
   search: string;
-  sorting: CourDeCassationHoldersSorting;
+  sorting: MagistratsCourDeCassationSorting;
   statuses: PosteStatus[];
 };
 
@@ -85,10 +85,10 @@ export const COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING: CourDAppelFirstPresi
   { desc: false, id: 'juridiction' },
 ];
 export const COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE = 20;
-export const COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING: CourDeCassationHoldersSorting = [
+export const MAGISTRATS_COUR_DE_CASSATION_DEFAULT_SORTING: MagistratsCourDeCassationSorting = [
   { desc: false, id: 'name' },
 ];
-export const COUR_DE_CASSATION_HOLDERS_PAGE_SIZE = 20;
+export const MAGISTRATS_COUR_DE_CASSATION_PAGE_SIZE = 20;
 export const TRIBUNAL_JUDICIAIRE_PRESIDENTS_DEFAULT_SORTING: TribunalJudiciairePresidentsSorting = [
   { desc: false, id: 'ressort' },
 ];
@@ -115,19 +115,19 @@ export const VIVIER_DEFAULT_SORTING: VivierSorting = [{ desc: true, id: 'submitt
 export const VIVIER_PAGE_SIZE = 20;
 
 export type CommentedPoste = { juridictionId: string } | { magistratId: string };
-export type PosteVacancy = NonNullable<FoundPosteVacancyDto['vacancy']>;
-export type VacancyReason = FoundPosteVacancyDto['reasons'][number]['id'];
+export type VacancePoste = NonNullable<FoundVacancePosteDto['vacance']>;
+export type VacanceReason = FoundVacancePosteDto['reasons'][number]['id'];
 
 const veilleDesPostesKeys = {
   all: () => ['veilleDesPostes'] as const,
   courDAppelFirstPresidents: (props: CourDAppelFirstPresidentsList) =>
     ['veilleDesPostes', 'courDAppelFirstPresidents', props] as const,
-  courDeCassationHolders: (props: CourDeCassationHoldersList) =>
-    ['veilleDesPostes', 'courDeCassationHolders', props] as const,
+  magistratsCourDeCassation: (props: MagistratsCourDeCassationList) =>
+    ['veilleDesPostes', 'magistratsCourDeCassation', props] as const,
   posteComment: (poste: CommentedPoste) => ['veilleDesPostes', 'posteComment', poste] as const,
-  posteVacancy: (magistratId: string) => ['veilleDesPostes', 'posteVacancy', magistratId] as const,
   tribunalJudiciairePresidents: (props: TribunalJudiciairePresidentsList) =>
     ['veilleDesPostes', 'tribunalJudiciairePresidents', props] as const,
+  vacancePoste: (magistratId: string) => ['veilleDesPostes', 'vacancePoste', magistratId] as const,
   vivier: (props: Vivier) => ['veilleDesPostes', 'vivier', props] as const,
 };
 
@@ -143,7 +143,7 @@ function selectCourDAppelFirstPresidents(data: InfiniteData<ListedCourDAppelFirs
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectCourDeCassationHolders(data: InfiniteData<ListedCourDeCassationHoldersDto>) {
+function selectMagistratsCourDeCassation(data: InfiniteData<ListedMagistratsCourDeCassationDto>) {
   return {
     alerts: data.pages.at(-1)?.alerts ?? [],
     deadlines: data.pages.at(-1)?.deadlines ?? [],
@@ -193,28 +193,28 @@ export function useCourDAppelFirstPresidentsQuery(props: CourDAppelFirstPresiden
 }
 
 /** every poste at once, for the counts: the table asks one poste at a time */
-export function useUnfilteredCourDeCassationHoldersQuery() {
-  return useCourDeCassationHoldersQuery({
+export function useUnfilteredMagistratsCourDeCassationQuery() {
+  return useMagistratsCourDeCassationQuery({
     alerts: [],
     deadlines: [],
     fonctions: [],
     search: '',
-    sorting: COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
+    sorting: MAGISTRATS_COUR_DE_CASSATION_DEFAULT_SORTING,
     statuses: [],
   });
 }
 
-export function useCourDeCassationHoldersQuery(props: CourDeCassationHoldersList) {
+export function useMagistratsCourDeCassationQuery(props: MagistratsCourDeCassationList) {
   return useInfiniteQuery({
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.veilleDesPostes.listCourDeCassationHolders({
+      const { data } = await $api.veilleDesPostes.listMagistratsCourDeCassation({
         query: {
           alerts: props.alerts,
           deadlines: props.deadlines,
           fonctions: props.fonctions,
-          limit: COUR_DE_CASSATION_HOLDERS_PAGE_SIZE,
+          limit: MAGISTRATS_COUR_DE_CASSATION_PAGE_SIZE,
           page: pageParam,
           search: props.search || undefined,
           sortBy: props.sorting[0]?.id,
@@ -227,8 +227,8 @@ export function useCourDeCassationHoldersQuery(props: CourDeCassationHoldersList
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: veilleDesPostesKeys.courDeCassationHolders(props),
-    select: selectCourDeCassationHolders,
+    queryKey: veilleDesPostesKeys.magistratsCourDeCassation(props),
+    select: selectMagistratsCourDeCassation,
   });
 }
 
@@ -284,8 +284,8 @@ export function useTribunalJudiciairePresidentsQuery(props: TribunalJudiciairePr
   });
 }
 
-function vacancyPanelOf({ magistratId }: { magistratId: string }) {
-  return veilleDesPostesKeys.posteVacancy(magistratId);
+function vacancePanelOf({ magistratId }: { magistratId: string }) {
+  return veilleDesPostesKeys.vacancePoste(magistratId);
 }
 
 /** the mutation waits for the part of the panel it changed: the tables follow in the background as they are long to reload */
@@ -301,16 +301,16 @@ function useInvalidatingVeilleDesPostes<Variables>(panelKeyOf: (variables: Varia
   };
 }
 
-export function useDeclarePosteVacancyMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+export function useDeclareVacancePosteMutation() {
+  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
   return useMutation({
     mutationFn: async ({
       files,
       magistratId,
       ...form
-    }: DeclarePosteVacancyDto['form'] & { files: File[]; magistratId: string }) => {
-      await $api.veilleDesPostes.declarePosteVacancy({
-        body: { files, form: multipartJson(form satisfies DeclarePosteVacancyDto['form']) },
+    }: DeclareVacancePosteDto['form'] & { files: File[]; magistratId: string }) => {
+      await $api.veilleDesPostes.declareVacancePoste({
+        body: { files, form: multipartJson(form satisfies DeclareVacancePosteDto['form']) },
         path: { magistratId },
         throwOnError: true,
       });
@@ -319,25 +319,25 @@ export function useDeclarePosteVacancyMutation() {
   });
 }
 
-export function useOpenPosteVacancyAttachmentMutation() {
+export function useOpenVacancePosteAttachmentMutation() {
   return useMutation({
     mutationFn: async (path: { fileId: string; magistratId: string }): Promise<string> => {
-      const { data } = await $api.veilleDesPostes.openPosteVacancyAttachment({ path, throwOnError: true });
+      const { data } = await $api.veilleDesPostes.openVacancePosteAttachment({ path, throwOnError: true });
       return data.url;
     },
   });
 }
 
-function posteVacancyQuery(magistratId: string) {
+function vacancePosteQuery(magistratId: string) {
   return {
     queryFn: async () => {
-      const { data } = await $api.veilleDesPostes.findPosteVacancy({
+      const { data } = await $api.veilleDesPostes.findVacancePoste({
         path: { magistratId },
         throwOnError: true,
       });
       return data;
     },
-    queryKey: veilleDesPostesKeys.posteVacancy(magistratId),
+    queryKey: veilleDesPostesKeys.vacancePoste(magistratId),
   };
 }
 
@@ -358,8 +358,8 @@ export function usePosteCommentQuery(poste: CommentedPoste) {
   return useQuery(posteCommentQuery(poste));
 }
 
-export function usePosteVacancyQuery(magistratId: string) {
-  return useQuery(posteVacancyQuery(magistratId));
+export function useVacancePosteQuery(magistratId: string) {
+  return useQuery(vacancePosteQuery(magistratId));
 }
 
 /** the postes the side panel can move to: read ahead to show them at once */
@@ -369,26 +369,26 @@ export function usePrefetchedPostePanels(
   useQueries({
     queries: postes.flatMap(({ commented, magistratId }) => [
       posteCommentQuery(commented),
-      ...(magistratId ? [posteVacancyQuery(magistratId)] : []),
+      ...(magistratId ? [vacancePosteQuery(magistratId)] : []),
     ]),
   });
 }
 
-export function useRemovePosteVacancyAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+export function useRemoveVacancePosteAttachmentMutation() {
+  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
   return useMutation({
     mutationFn: async (path: { fileId: string; magistratId: string }) => {
-      await $api.veilleDesPostes.removePosteVacancyAttachment({ path, throwOnError: true });
+      await $api.veilleDesPostes.removeVacancePosteAttachment({ path, throwOnError: true });
     },
     onSettled,
   });
 }
 
-export function useRenamePosteVacancyAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+export function useRenameVacancePosteAttachmentMutation() {
+  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
   return useMutation({
     mutationFn: async ({ name, ...path }: { fileId: string; magistratId: string; name: string }) => {
-      await $api.veilleDesPostes.renamePosteVacancyAttachment({
+      await $api.veilleDesPostes.renameVacancePosteAttachment({
         body: { name },
         path,
         throwOnError: true,
@@ -398,11 +398,11 @@ export function useRenamePosteVacancyAttachmentMutation() {
   });
 }
 
-export function useWithdrawPosteVacancyMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancyPanelOf);
+export function useWithdrawVacancePosteMutation() {
+  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
   return useMutation({
     mutationFn: async (path: { magistratId: string }) => {
-      await $api.veilleDesPostes.withdrawPosteVacancy({ path, throwOnError: true });
+      await $api.veilleDesPostes.withdrawVacancePoste({ path, throwOnError: true });
     },
     onSettled,
   });

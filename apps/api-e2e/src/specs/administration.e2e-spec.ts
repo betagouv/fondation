@@ -269,17 +269,17 @@ test.describe('Administration', () => {
     expect,
     registerUser,
   }) => {
-    const holder = await registerUser('MEMBRE_DU_PARQUET');
+    const user = await registerUser('MEMBRE_DU_PARQUET');
     await admin.administration.updateRole({
       body: { role: 'PRESIDENT_SUPPLEANT_PARQUET' },
-      path: { userId: holder.id },
+      path: { userId: user.id },
       throwOnError: true,
     });
 
-    const { data } = await admin.administration.listFonctionAuCsmHolders({ throwOnError: true });
+    const { data } = await admin.administration.listFonctionsAuCsmAttribuees({ throwOnError: true });
 
-    expect(data.items.find(({ role }) => role.id === 'PRESIDENT_SUPPLEANT_PARQUET')?.holder).toMatchObject({
-      id: holder.id,
+    expect(data.items.find(({ role }) => role.id === 'PRESIDENT_SUPPLEANT_PARQUET')?.user).toMatchObject({
+      id: user.id,
       nextRole: { id: 'MEMBRE_PARQUET', label: 'Membre du parquet' },
     });
   });

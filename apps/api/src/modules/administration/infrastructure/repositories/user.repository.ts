@@ -23,7 +23,7 @@ import {
   UserRegistered,
   UserRoleUpdated,
   UserTechnicalAccountUpdated,
-  FonctionAuCsmTakenBack,
+  FonctionAuCsmRetiree,
 } from '../../domain/user';
 
 function isUniqueViolation(err: unknown): boolean {
@@ -128,7 +128,7 @@ export class UserRepository {
       else if (message instanceof UserRoleUpdated) await this.persistRoleUpdated(message);
       else if (message instanceof UserTitreUpdated) await this.persistTitreUpdated(message);
       else if (message instanceof UserTitreDeDeportUpdated) await this.persistTitreDeDeportUpdated(message);
-      else if (message instanceof FonctionAuCsmTakenBack) await this.persistFonctionAuCsmTakenBack(message);
+      else if (message instanceof FonctionAuCsmRetiree) await this.persistFonctionAuCsmRetiree(message);
       else if (message instanceof UserPromotedToAdmin) await this.persistUserPromotedToAdmin(message);
       else if (message instanceof UserDemotedFromAdmin) await this.persistUserDemotedFromAdmin(message);
       else if (message instanceof UserTechnicalAccountUpdated)
@@ -227,7 +227,7 @@ export class UserRepository {
       });
   }
 
-  private persistFonctionAuCsmTakenBack(message: FonctionAuCsmTakenBack) {
+  private persistFonctionAuCsmRetiree(message: FonctionAuCsmRetiree) {
     return this.db.tx.user.updateMany({
       data: { fonctionAuCsm: message.targetRole.fonctionAuCsm },
       where: { fonctionAuCsm: message.fonctionAuCsm },

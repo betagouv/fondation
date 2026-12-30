@@ -10,12 +10,12 @@ import type { ListedTribunalJudiciairePresidentsDto } from '@api/types';
 
 import { TribunalJudiciairePresidentsTable } from './TribunalJudiciairePresidentsTable';
 import {
-  posteVacancyHandlers,
   storyStatusFor,
+  vacancePosteHandlers,
   storyCountOf,
   storyCommentPreviewOf,
   storyCounts,
-  storyHolderOf,
+  storyMagistratOf,
 } from './veille-des-postes.story-fixtures';
 
 type TribunalJudiciaire = ListedTribunalJudiciairePresidentsDto['items'][number];
@@ -98,7 +98,7 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(
 ).map(({ label, ressort }, index) =>
   VACANT_JURIDICTIONS.has(index)
     ? {
-        ...storyHolderOf(index, { held: false, movesAfterSevenYears: true }),
+        ...storyMagistratOf(index, { held: false, movesAfterSevenYears: true }),
         candidatureCount: index % 4,
         commentPreview:
           index === 17 ? { isCut: false, text: 'Intérim assuré par le premier vice-président' } : null,
@@ -108,7 +108,7 @@ const TRIBUNAUX_JUDICIAIRES: TribunalJudiciaire[] = RESSORTS.flatMap(
         ressort,
       }
     : {
-        ...storyHolderOf(index, { held: true, movesAfterSevenYears: true }),
+        ...storyMagistratOf(index, { held: true, movesAfterSevenYears: true }),
         candidatureCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         installationDate:
@@ -192,7 +192,7 @@ function TribunalJudiciairePresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...posteVacancyHandlers(TRIBUNAUX_JUDICIAIRES));
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(TRIBUNAUX_JUDICIAIRES));
   },
   component: TribunalJudiciairePresidentsStory,
   parameters: {
@@ -216,7 +216,7 @@ export const Membre: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       juridictionsHandlerFor({ asSecretariat: false }),
-      ...posteVacancyHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
+      ...vacancePosteHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
     );
   },
   parameters: {

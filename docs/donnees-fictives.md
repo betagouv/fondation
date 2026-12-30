@@ -32,7 +32,7 @@ archive avant le succès de la première peut les faire passer dans le désordre
 
 ## Remesurer la prod
 
-Les titulaires par sorte de poste (`holders` de
+Les titulaires par sorte de poste (`magistrats` de
 [poste-kinds.json](../packages/lolfi/fictitious-archive/referential/poste-kinds.json)) et les chiffres
 de la veille des postes se relèvent en prod, en lecture seule. On ne relève que des comptes, des parts et
 des déciles, jamais une valeur propre à une personne. Les déciles ne se publient que pour un groupe d'au
@@ -49,7 +49,7 @@ scalingo --region osc-secnum-fr1 --app fondation-api-production run --file reque
 Titulaires actifs par sorte de poste :
 
 ```sql
-SELECT p.fonction_id, p.juridiction_type_id, p.grade_id, COUNT(m.id) AS holders
+SELECT p.fonction_id, p.juridiction_type_id, p.grade_id, COUNT(m.id) AS magistrats
 FROM data_administration_context.poste AS p
   INNER JOIN data_administration_context.magistrat AS m
     ON m.current_poste_id = p.id::TEXT AND m.status = 'ACTIVE'

@@ -10,8 +10,8 @@ import { PosteCommentPreview } from './PosteCommentPreview';
 
 export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
-  /** LOLFI keeps them as holder of a vacant poste until it names a new one */
-  isFormerHolder?: boolean;
+  /** LOLFI keeps them on a vacant poste until it names a new one */
+  hasLeftPoste?: boolean;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, magistratId: string) => void;
   onCommentOpened: () => void;
@@ -39,7 +39,7 @@ export function MagistratLink(props: {
           openLabel={formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })}
         />
       </div>
-      {props.isFormerHolder && (
+      {props.hasLeftPoste && (
         <span className="text-xs leading-5 text-(--text-mention-grey)">
           <FormattedMessage defaultMessage="N'occupe plus le poste" />
         </span>

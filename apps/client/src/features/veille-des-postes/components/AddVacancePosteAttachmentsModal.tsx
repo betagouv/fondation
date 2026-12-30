@@ -6,7 +6,7 @@ import { Modal } from '@/shared/ui/modal';
 import { AttachmentFormatsHint, Upload } from '@/shared/ui/upload';
 import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
 
-export function AddPosteVacancyAttachmentsModal(props: {
+export function AddVacancePosteAttachmentsModal(props: {
   isPending: boolean;
   onAdd: (files: File[]) => void;
   onClose: () => void;

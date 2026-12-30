@@ -6,11 +6,11 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 
-import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
-import { posteVacancyHandlers, storyHolderOf } from './veille-des-postes.story-fixtures';
+import { type EditedPoste, VacancePosteSidePanel } from './VacancePosteSidePanel';
+import { storyMagistratOf, vacancePosteHandlers } from './veille-des-postes.story-fixtures';
 
 const EDITED: EditedPoste = {
-  ...storyHolderOf(2, { held: true, movesAfterSevenYears: true }),
+  ...storyMagistratOf(2, { held: true, movesAfterSevenYears: true }),
   commented: { juridictionId: 'CA  AMIENS' },
   id: 'magistrat-2',
   installationDate: { day: 1, month: 9, year: 2021 },
@@ -24,7 +24,7 @@ const EDITED: EditedPoste = {
 
 /** "Autre motif" with its detail and an attachment that a membre does not read */
 const DECLARED: EditedPoste = {
-  ...storyHolderOf(7, { held: true, movesAfterSevenYears: true }),
+  ...storyMagistratOf(7, { held: true, movesAfterSevenYears: true }),
   commented: { juridictionId: 'CA  DOUAI' },
   id: 'magistrat-7',
   installationDate: { day: 4, month: 1, year: 2022 },
@@ -37,7 +37,7 @@ const DECLARED: EditedPoste = {
 };
 
 const VACANT: EditedPoste = {
-  ...storyHolderOf(9, { held: false, movesAfterSevenYears: true }),
+  ...storyMagistratOf(9, { held: false, movesAfterSevenYears: true }),
   commented: { juridictionId: 'CA  REIMS' },
   id: 'CA  REIMS',
   installationDate: null,
@@ -49,7 +49,7 @@ const POSTES = { DECLARED, HELD: EDITED, VACANT };
 const ANSWERS = ['FOUND', 'NOT_FOUND', 'FAILED'] as const;
 
 const JURIDICTION_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:juridictionId/commentaire';
-const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
+const VACANCE_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/vacance';
 
 /** an answer other than found replaces the one of the story: undefined lets the story answer */
 function answerOf(answer: (typeof ANSWERS)[number]) {
@@ -58,14 +58,14 @@ function answerOf(answer: (typeof ANSWERS)[number]) {
   return undefined;
 }
 
-function PosteVacancySidePanelStory(props: { answer: (typeof ANSWERS)[number]; poste: keyof typeof POSTES }) {
+function VacancePosteSidePanelStory(props: { answer: (typeof ANSWERS)[number]; poste: keyof typeof POSTES }) {
   const [isLeaveBlocked, setLeaveBlocked] = useState(false);
 
   return (
     <StoryQueryClient key={`${props.poste} ${props.answer}`}>
       <ToastProvider>
         <ConfirmModalProvider>
-          <PosteVacancySidePanel
+          <VacancePosteSidePanel
             edited={POSTES[props.poste]}
             isLeaveBlocked={isLeaveBlocked}
             onClose={() => {}}
@@ -97,12 +97,12 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get(VACANCY_PATH, () => answerOf(args.answer)),
+      http.get(VACANCE_PATH, () => answerOf(args.answer)),
       http.get(JURIDICTION_COMMENT_PATH, () => answerOf(args.answer)),
-      ...posteVacancyHandlers(ROWS),
+      ...vacancePosteHandlers(ROWS),
     );
   },
-  component: PosteVacancySidePanelStory,
+  component: VacancePosteSidePanelStory,
   parameters: {
     docs: {
       description: {
@@ -113,8 +113,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/PosteVacancySidePanel',
-} satisfies Meta<typeof PosteVacancySidePanelStory>;
+  title: 'Session/CSM/VeilleDesPostes/VacancePosteSidePanel',
+} satisfies Meta<typeof VacancePosteSidePanelStory>;
 
 export default meta;
 
@@ -123,7 +123,7 @@ export const Playground: StoryObj<typeof meta> = {};
 export const Membre: StoryObj<typeof meta> = {
   args: { poste: 'DECLARED' },
   beforeEach: ({ args, msw }) => {
-    if (args.answer === 'FOUND') msw.use(...posteVacancyHandlers(ROWS, { asSecretariat: false }));
+    if (args.answer === 'FOUND') msw.use(...vacancePosteHandlers(ROWS, { asSecretariat: false }));
   },
   parameters: {
     router: { initialEntries: ['/transparences/pouvoir-de-proposition-du-csm/veille-des-postes'] },

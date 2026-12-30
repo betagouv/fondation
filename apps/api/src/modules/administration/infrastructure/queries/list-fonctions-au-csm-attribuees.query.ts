@@ -12,11 +12,11 @@ import { AdminUserRole } from '../../domain/admin-user-role';
 import { labeledAdminUserRole, LabeledAdminUserRoleSchema } from '../dto/administration.dto';
 
 @Injectable()
-export class ListFonctionAuCsmHoldersQuery {
+export class ListFonctionsAuCsmAttribueesQuery {
   constructor(private readonly db: Db) {}
 
-  async handle(): Promise<ListedFonctionAuCsmHoldersDto> {
-    const holders = await this.db.tx.user.findMany({
+  async handle(): Promise<ListedFonctionsAuCsmAttribueesDto> {
+    const users = await this.db.tx.user.findMany({
       select: {
         firstName: true,
         fonctionAuCsm: true,
@@ -29,37 +29,37 @@ export class ListFonctionAuCsmHoldersQuery {
     });
 
     return {
-      items: holders.map((holder) => {
+      items: users.map((user) => {
         const role = AdminUserRole.from({
-          fonctionAuCsm: holder.fonctionAuCsm,
-          role: prismaRoleEnumToRoleEnum(holder.role),
+          fonctionAuCsm: user.fonctionAuCsm,
+          role: prismaRoleEnumToRoleEnum(user.role),
         });
 
-        const gender = prismaGenderEnumToGenderEnum(holder.gender);
+        const gender = prismaGenderEnumToGenderEnum(user.gender);
 
         return {
-          holder: {
-            id: holder.id,
-            name: fullname(holder),
-            nextRole: labeledAdminUserRole(role.fonctionAuCsmTakenBack().toString(), gender),
-          },
           role: labeledAdminUserRole(role.toString(), gender),
+          user: {
+            id: user.id,
+            name: fullname(user),
+            nextRole: labeledAdminUserRole(role.fonctionAuCsmRetiree().toString(), gender),
+          },
         };
       }),
     };
   }
 }
 
-export class ListedFonctionAuCsmHoldersDto extends createZodDto(
+export class ListedFonctionsAuCsmAttribueesDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        holder: z.object({
+        role: LabeledAdminUserRoleSchema,
+        user: z.object({
           id: z.string(),
           name: z.string(),
           nextRole: LabeledAdminUserRoleSchema,
         }),
-        role: LabeledAdminUserRoleSchema,
       }),
     ),
   }),

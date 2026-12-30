@@ -13,26 +13,26 @@ import { whoWrote } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
 import {
   type CommentedPoste,
-  type HolderAlert,
-  type HolderStatus,
+  type DetailedPosteStatus,
+  type MagistratAlert,
   usePosteCommentQuery,
-  usePosteVacancyQuery,
+  useVacancePosteQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { PosteCommentSection } from './PosteCommentSection';
-import { PosteStatusBadge, VacancyReasonBadge } from './PosteStatusCell';
-import { PosteVacancyForm } from './PosteVacancyForm';
+import { PosteStatusBadge, VacanceReasonBadge } from './PosteStatusCell';
 import { RetryableLoadFailure } from './RetryableLoadFailure';
-import { WithdrawPosteVacancyButton } from './WithdrawPosteVacancyButton';
+import { VacancePosteForm } from './VacancePosteForm';
+import { WithdrawVacancePosteButton } from './WithdrawVacancePosteButton';
 
-export const POSTE_VACANCY_SIDE_PANEL_ID = 'poste-vacancy-side-panel';
+export const VACANCE_POSTE_SIDE_PANEL_ID = 'vacance-poste-side-panel';
 
 export type EditedPoste = {
-  alerts: HolderAlert[];
+  alerts: MagistratAlert[];
   commented: CommentedPoste;
   id: string;
   installationDate: PlainDateOnly | null;
-  status: HolderStatus;
+  status: DetailedPosteStatus;
 } & (
   | {
       juridictionLabel: string | null;
@@ -42,7 +42,7 @@ export type EditedPoste = {
   | { juridictionLabel: string; magistrat: null }
 );
 
-export function PosteVacancySidePanel(props: {
+export function VacancePosteSidePanel(props: {
   edited: EditedPoste | null;
   /** the form tells what it lacks to be saved: the panel neither closes nor moves */
   isLeaveBlocked: boolean;
@@ -57,7 +57,7 @@ export function PosteVacancySidePanel(props: {
 
   return (
     <SidePanel
-      ariaLabelledBy="poste-vacancy-title"
+      ariaLabelledBy="vacance-poste-title"
       disableClose={props.isLeaveBlocked}
       // the neighbours often have nothing more to tell a membre than their row
       header={
@@ -86,13 +86,13 @@ export function PosteVacancySidePanel(props: {
           </>
         )
       }
-      id={POSTE_VACANCY_SIDE_PANEL_ID}
+      id={VACANCE_POSTE_SIDE_PANEL_ID}
       onClose={props.onClose}
       open={!!props.edited}
     >
       {props.edited &&
         (props.edited.magistrat ? (
-          <PosteVacancyContent
+          <VacancePosteContent
             edited={props.edited}
             magistrat={props.edited.magistrat}
             onLeaveBlockedChange={props.onLeaveBlockedChange}
@@ -149,7 +149,7 @@ function PosteHeading(props: { name: string; title?: ReactNode }) {
   return (
     <div className="-mx-8 -mt-8 flex flex-col gap-2 bg-(--background-alt-blue-france) px-8 py-6">
       <div className="flex flex-col gap-2">
-        <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id="poste-vacancy-title">
+        <h2 className="fr-h4 fr-mb-0 text-(--text-title-blue-france)" id="vacance-poste-title">
           {props.name}
         </h2>
         {props.title && <p className="fr-mb-0">{props.title}</p>}
@@ -158,7 +158,7 @@ function PosteHeading(props: { name: string; title?: ReactNode }) {
   );
 }
 
-function PosteVacancyContent({
+function VacancePosteContent({
   edited,
   magistrat,
   onLeaveBlockedChange,
@@ -171,7 +171,7 @@ function PosteVacancyContent({
   const dateAndTime = useDateAndTime();
   const { user } = useUser();
   const { canEdit } = useVeilleDesPostesSpace();
-  const { data, error, isFetching, refetch } = usePosteVacancyQuery(magistrat.id);
+  const { data, error, isFetching, refetch } = useVacancePosteQuery(magistrat.id);
 
   const [isFormIncomplete, setFormIncomplete] = useState(false);
   const [isCommentDirty, setCommentDirty] = useState(false);
@@ -183,14 +183,14 @@ function PosteVacancyContent({
     return () => onLeaveBlockedChange(false);
   }, [isLeaveBlocked, onLeaveBlockedChange]);
 
-  // the form keeps what was typed across the saves: a vacancy gone (withdrawn here or elsewhere) starts it
+  // the form keeps what was typed across the saves: a vacance gone (withdrawn here or elsewhere) starts it
   // over. Read from the data: the button that withdrew it may be gone before its own callback
   const [resets, setResets] = useState(0);
-  const [hadVacancy, setHadVacancy] = useState(!!data?.vacancy);
+  const [hadVacance, setHadVacance] = useState(!!data?.vacance);
 
-  if (data && hadVacancy !== !!data.vacancy) {
-    setHadVacancy(!!data.vacancy);
-    if (hadVacancy) setResets((count) => count + 1);
+  if (data && hadVacance !== !!data.vacance) {
+    setHadVacance(!!data.vacance);
+    if (hadVacance) setResets((count) => count + 1);
   }
 
   // read again after each change: the row may have left a filtered table
@@ -198,16 +198,16 @@ function PosteVacancyContent({
   const alerts = data?.alerts ?? edited.alerts;
 
   const definedBy =
-    data?.vacancy?.updatedAt &&
+    data?.vacance?.updatedAt &&
     formatMessage(
       {
         defaultMessage:
           'Ce statut a été défini le {date} à {time}{who, select, self { par vous} someone { par {author}} other {}}',
       },
       {
-        author: data.vacancy.updatedBy?.name,
-        ...dateAndTime(data.vacancy.updatedAt),
-        who: whoWrote({ currentUserId: user?.id, writer: data.vacancy.updatedBy }),
+        author: data.vacance.updatedBy?.name,
+        ...dateAndTime(data.vacance.updatedAt),
+        who: whoWrote({ currentUserId: user?.id, writer: data.vacance.updatedBy }),
       },
     );
 
@@ -232,12 +232,12 @@ function PosteVacancyContent({
           <h3 className="fr-mb-0 text-lg font-semibold text-(--text-label-grey)">
             <FormattedMessage defaultMessage="Statut du poste" />
           </h3>
-          {canEdit && data?.vacancy && <WithdrawPosteVacancyButton magistratId={magistrat.id} />}
+          {canEdit && data?.vacance && <WithdrawVacancePosteButton magistratId={magistrat.id} />}
         </div>
         <div className="flex flex-col items-start gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <PosteStatusBadge status={status} />
-            {status.reason && <VacancyReasonBadge reason={status.reason} />}
+            {status.reason && <VacanceReasonBadge reason={status.reason} />}
             {definedBy && (
               <Tooltip focusable label={definedBy}>
                 <i
@@ -259,15 +259,15 @@ function PosteVacancyContent({
       </section>
 
       {!data && error && (
-        <PosteVacancyLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
+        <VacancePosteLoadFailure error={error} isRetrying={isFetching} onRetry={() => void refetch()} />
       )}
       {data && canEdit && (
-        <PosteVacancyForm
+        <VacancePosteForm
           key={`${magistrat.id} ${resets}`}
           magistratId={magistrat.id}
           onIncompleteChange={setFormIncomplete}
           rules={data}
-          vacancy={data.vacancy}
+          vacance={data.vacance}
         />
       )}
       <PosteCommentSection key={edited.id} onDirtyChange={setCommentDirty} poste={edited.commented} />
@@ -276,7 +276,7 @@ function PosteVacancyContent({
 }
 
 /** a 404: LOLFI moved the magistrat since the table loaded or their poste left the veille des postes */
-function PosteVacancyLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
+function VacancePosteLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
   if (props.error instanceof HttpException && props.error.statusCode === 404) {
     return (
       <Alert

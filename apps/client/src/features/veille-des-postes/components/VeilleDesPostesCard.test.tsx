@@ -9,7 +9,7 @@ import { VeilleDesPostesCard } from './VeilleDesPostesCard';
 
 const queries = vi.hoisted(() => ({
   useUnfilteredCourDAppelFirstPresidentsQuery: vi.fn(),
-  useUnfilteredCourDeCassationHoldersQuery: vi.fn(),
+  useUnfilteredMagistratsCourDeCassationQuery: vi.fn(),
   useUnfilteredTribunalJudiciairePresidentsQuery: vi.fn(),
 }));
 
@@ -41,7 +41,7 @@ function renderCard() {
 describe('VeilleDesPostesCard', () => {
   beforeEach(() => {
     queries.useUnfilteredCourDAppelFirstPresidentsQuery.mockReturnValue(counted(21, 12, 3));
-    queries.useUnfilteredCourDeCassationHoldersQuery.mockReturnValue(counted(150, 60, 0));
+    queries.useUnfilteredMagistratsCourDeCassationQuery.mockReturnValue(counted(150, 60, 0));
     queries.useUnfilteredTribunalJudiciairePresidentsQuery.mockReturnValue(counted(118, 45, 5));
   });
 

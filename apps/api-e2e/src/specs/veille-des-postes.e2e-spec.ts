@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 
 import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
-import type { DeclarePosteVacancyDto } from '../generated/api/types.ts';
+import type { DeclareVacancePosteDto } from '../generated/api/types.ts';
 import type { TestStepsAdmin } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
@@ -13,7 +13,7 @@ const TWO_YEARS_AGO = { months: 0, years: -2 };
 const YOUNG_BIRTH_DATE = '01/01/1980';
 
 test.describe('Veille des postes E2E', () => {
-  test('should declare a vacancy with its attachment, then come back to the computed status', async ({
+  test('should declare a vacance with its attachment, then come back to the computed status', async ({
     agent,
     expect,
     sessions,
@@ -47,10 +47,10 @@ test.describe('Veille des postes E2E', () => {
     };
     const magistratId = (await listed()).magistrat!.id;
 
-    await agent.veilleDesPostes.declarePosteVacancy({
+    await agent.veilleDesPostes.declareVacancePoste({
       body: {
         files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
-        form: vacancyForm({ reason: 'OTHER', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
+        form: vacanceForm({ reason: 'AUTRE', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
       },
       path: { magistratId },
       throwOnError: true,
@@ -62,10 +62,10 @@ test.describe('Veille des postes E2E', () => {
         hint: 'Détachement',
         id: 'VACANT',
         label: 'Vacant',
-        reason: { id: 'OTHER', label: 'Autre motif' },
+        reason: { id: 'AUTRE', label: 'Autre motif' },
       },
     });
-    const { data: found } = await agent.veilleDesPostes.findPosteVacancy({
+    const { data: found } = await agent.veilleDesPostes.findVacancePoste({
       path: { magistratId },
       throwOnError: true,
     });
@@ -74,18 +74,18 @@ test.describe('Veille des postes E2E', () => {
       hint: 'Détachement',
       id: 'VACANT',
       label: 'Vacant',
-      reason: { id: 'OTHER', label: 'Autre motif' },
+      reason: { id: 'AUTRE', label: 'Autre motif' },
     });
-    expect(found.vacancy).toEqual({
+    expect(found.vacance).toEqual({
       attachments: [expect.objectContaining({ name: 'decision.pdf' })],
-      reason: { id: 'OTHER', label: 'Autre' },
+      reason: { id: 'AUTRE', label: 'Autre' },
       reasonDetail: 'Détachement',
       startDate: { day: 5, month: 1, year: 2026 },
       updatedAt: expect.any(String),
       updatedBy: expect.objectContaining({ id: expect.any(String) }),
     });
 
-    await agent.veilleDesPostes.withdrawPosteVacancy({ path: { magistratId }, throwOnError: true });
+    await agent.veilleDesPostes.withdrawVacancePoste({ path: { magistratId }, throwOnError: true });
 
     expect((await listed()).status).toEqual({
       detail: null,
@@ -96,7 +96,7 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should show a membre only the reason and the date of a vacancy in the three tables and the comment without its author', async ({
+  test('should show a membre only the reason and the date of a vacance in the three tables and the comment without its author', async ({
     agent,
     expect,
     membre,
@@ -121,10 +121,10 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName}`,
     });
     for (const { magistratId } of propositions)
-      await agent.veilleDesPostes.declarePosteVacancy({
+      await agent.veilleDesPostes.declareVacancePoste({
         body: {
           files: [makeFile({ name: 'decision.pdf', type: 'application/pdf' })],
-          form: vacancyForm({ reason: 'OTHER', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
+          form: vacanceForm({ reason: 'AUTRE', reasonDetail: 'Détachement', startDate: '2026-01-05' }),
         },
         path: { magistratId },
         throwOnError: true,
@@ -138,11 +138,11 @@ test.describe('Veille des postes E2E', () => {
 
     const search = { query: { search: lastName }, throwOnError: true } as const;
     const listed = await Promise.all([
-      membre.veilleDesPostes.listCourDeCassationHolders(search),
+      membre.veilleDesPostes.listMagistratsCourDeCassation(search),
       membre.veilleDesPostes.listTribunalJudiciairePresidents(search),
       membre.veilleDesPostes.listCourDAppelFirstPresidents(search),
     ]);
-    const { data: found } = await membre.veilleDesPostes.findPosteVacancy({
+    const { data: found } = await membre.veilleDesPostes.findVacancePoste({
       path: { magistratId },
       throwOnError: true,
     });
@@ -154,15 +154,15 @@ test.describe('Veille des postes E2E', () => {
     const vacantStatus = {
       detail: 'Depuis le 05/01/2026',
       hint: null,
-      reason: expect.objectContaining({ id: 'OTHER' }),
+      reason: expect.objectContaining({ id: 'AUTRE' }),
     };
     expect({
       comment: commented,
-      found: { status: found.status, vacancy: found.vacancy },
+      found: { status: found.status, vacance: found.vacance },
       listed: listed.map(({ data }) => data.items.map(({ status }) => status)),
     }).toEqual({
       comment: { comment: 'Souhaite partir en 2027', lastChange: null, maxLength: expect.any(Number) },
-      found: { status: expect.objectContaining(vacantStatus), vacancy: null },
+      found: { status: expect.objectContaining(vacantStatus), vacance: null },
       listed: [
         [expect.objectContaining(vacantStatus)],
         [expect.objectContaining(vacantStatus)],
@@ -171,7 +171,7 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test('should filter a vacancy declared in eight months within the next twelve months', async ({
+  test('should filter a vacance declared in eight months within the next twelve months', async ({
     agent,
     expect,
     sessions,
@@ -193,14 +193,14 @@ test.describe('Veille des postes E2E', () => {
           targetPoste: president,
         },
       ],
-      // a session beyond twelve months gives the proposition no deadline: only the vacancy answers the filter
+      // a session beyond twelve months gives the proposition no deadline: only the vacance answers the filter
       createdAt: lolfiDateIn({ months: 0, years: 2 }),
       name: `Transparence ${lastName}`,
     });
-    await agent.veilleDesPostes.declarePosteVacancy({
+    await agent.veilleDesPostes.declareVacancePoste({
       body: {
-        form: vacancyForm({
-          reason: 'TRANSFER',
+        form: vacanceForm({
+          reason: 'MUTATION',
           startDate: isoDate(dateOnlyIn({ months: 8, years: 0 })),
         }),
       },
@@ -219,9 +219,9 @@ test.describe('Veille des postes E2E', () => {
     expect(await listedWithin('WITHIN_SIX_MONTHS')).toEqual([]);
   });
 
-  test('should delete a vacancy once a LOLFI import moved its magistrat', async ({ agent, expect, sessions }) => {
+  test('should delete a vacance once a LOLFI import moved its magistrat', async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const holder = {
+    const magistrat = {
       birthDate: YOUNG_BIRTH_DATE,
       firstName: 'ZOE',
       id: crypto.randomInt(1e6, 1e7),
@@ -231,32 +231,32 @@ test.describe('Veille des postes E2E', () => {
     const grasse = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  GRASSE'] };
     const lyon = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  LYON'] };
     const { propositions } = await sessions.createOne({
-      candidates: [{ ...holder, poste: grasse, targetPoste: grasse }],
+      candidates: [{ ...magistrat, poste: grasse, targetPoste: grasse }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Grasse`,
     });
     const { magistratId } = propositions[0]!;
-    await agent.veilleDesPostes.declarePosteVacancy({
+    await agent.veilleDesPostes.declareVacancePoste({
       body: {
         files: [makeFile({ name: 'acte.pdf', type: 'application/pdf' })],
-        form: vacancyForm({ reason: 'DEATH', startDate: '2026-01-05' }),
+        form: vacanceForm({ reason: 'DECES', startDate: '2026-01-05' }),
       },
       path: { magistratId },
       throwOnError: true,
     });
 
     const { propositions: moved } = await sessions.createOne({
-      candidates: [{ ...holder, poste: lyon, targetPoste: lyon }],
+      candidates: [{ ...magistrat, poste: lyon, targetPoste: lyon }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Lyon`,
     });
 
     expect(moved[0]!.magistratId).toBe(magistratId);
-    const { data: found } = await agent.veilleDesPostes.findPosteVacancy({
+    const { data: found } = await agent.veilleDesPostes.findVacancePoste({
       path: { magistratId },
       throwOnError: true,
     });
-    expect(found.vacancy).toBeNull();
+    expect(found.vacance).toBeNull();
   });
 
   test("should find a cour d'appel by its ressort and its first president", async ({ agent, expect, sessions }) => {
@@ -422,9 +422,9 @@ test.describe('Veille des postes E2E', () => {
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  BEZIERS'],
     };
-    const holder = { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName };
+    const magistrat = { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName };
     await sessions.createOne({
-      candidates: [{ ...holder, poste: narbonne, targetPoste: narbonne }],
+      candidates: [{ ...magistrat, poste: narbonne, targetPoste: narbonne }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Narbonne`,
     });
@@ -435,7 +435,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     await sessions.createOne({
-      candidates: [{ ...holder, poste: beziers, targetPoste: beziers }],
+      candidates: [{ ...magistrat, poste: beziers, targetPoste: beziers }],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName} à Béziers`,
     });
@@ -454,7 +454,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should leave out the favorable proposition of a holder LOLFI already put on the poste it targets', async ({
+  test('should leave out the favorable proposition of a magistrat LOLFI already put on the poste it targets', async ({
     admin,
     agent,
     docs,
@@ -497,7 +497,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toEqual([expect.objectContaining({ alerts: [] })]);
   });
 
-  test('should leave out the proposition of a holder once a validated procès-verbal gives it an unfavorable issue', async ({
+  test('should leave out the proposition of a magistrat once a validated procès-verbal gives it an unfavorable issue', async ({
     admin,
     agent,
     docs,
@@ -509,12 +509,12 @@ test.describe('Veille des postes E2E', () => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
     const grasse = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  GRASSE'] };
     const lyon = { fonction: seed.fonctions.P, grade: 'G3' as const, juridiction: seed.juridictions['TJ  LYON'] };
-    const holder = { birthDate: YOUNG_BIRTH_DATE, installationDate: lolfiDateIn(TWO_YEARS_AGO), lastName };
+    const magistrat = { birthDate: YOUNG_BIRTH_DATE, installationDate: lolfiDateIn(TWO_YEARS_AGO), lastName };
     const session = await sessions.createOne(
       {
         candidates: [
-          { ...holder, firstName: 'ZOE', poste: grasse, targetPoste: grasse },
-          { ...holder, firstName: 'BRUNO', poste: lyon, targetPoste: lyon },
+          { ...magistrat, firstName: 'ZOE', poste: grasse, targetPoste: grasse },
+          { ...magistrat, firstName: 'BRUNO', poste: lyon, targetPoste: lyon },
         ],
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
@@ -718,7 +718,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should list only the holders of the postes asked', async ({ agent, expect, sessions }) => {
+  test('should list only the magistrats of the postes asked', async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
     const counsellor = {
       fonction: seed.fonctions.C,
@@ -746,7 +746,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
+    const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({
       query: { fonctions: ['CHAMBER_PRESIDENT'], search: lastName },
       throwOnError: true,
     });
@@ -763,7 +763,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should list the holders of the Cour de cassation by fonction, then by last name', async ({
+  test('should list the magistrats of the Cour de cassation by fonction, then by last name', async ({
     agent,
     expect,
     sessions,
@@ -810,7 +810,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
+    const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -880,7 +880,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should name the holder of a proposition a validated procès-verbal gives a favorable issue', async ({
+  test('should name the magistrat of a proposition a validated procès-verbal gives a favorable issue', async ({
     admin,
     agent,
     docs,
@@ -931,7 +931,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should not find the vacancy nor the comment of a magistrat whose poste no table lists', async ({
+  test('should not find the vacance nor the comment of a magistrat whose poste no table lists', async ({
     agent,
     expect,
     sessions,
@@ -958,14 +958,14 @@ test.describe('Veille des postes E2E', () => {
 
     const path = { magistratId: propositions[0]!.magistratId };
 
-    const vacancy = await agent.veilleDesPostes.findPosteVacancy({ path });
+    const vacance = await agent.veilleDesPostes.findVacancePoste({ path });
     const comment = await agent.veilleDesPostes.findPosteComment({ path });
 
-    expect(vacancy.response?.status).toBe(404);
+    expect(vacance.response?.status).toBe(404);
     expect(comment.response?.status).toBe(404);
   });
 
-  test('should open, rename and remove an attachment of a declared vacancy', async ({ agent, expect, sessions }) => {
+  test('should open, rename and remove an attachment of a declared vacance', async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
     const president = {
       fonction: seed.fonctions.P,
@@ -980,38 +980,38 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName}`,
     });
     const { magistratId } = propositions[0]!;
-    await agent.veilleDesPostes.declarePosteVacancy({
+    await agent.veilleDesPostes.declareVacancePoste({
       body: {
         files: [makeFile({ name: 'arrete.pdf', type: 'application/pdf' })],
-        form: vacancyForm({ reason: 'RETIREMENT', startDate: '2027-03-01' }),
+        form: vacanceForm({ reason: 'RETRAITE', startDate: '2027-03-01' }),
       },
       path: { magistratId },
       throwOnError: true,
     });
     const attachments = async () => {
-      const { data } = await agent.veilleDesPostes.findPosteVacancy({ path: { magistratId }, throwOnError: true });
-      return data.vacancy!.attachments;
+      const { data } = await agent.veilleDesPostes.findVacancePoste({ path: { magistratId }, throwOnError: true });
+      return data.vacance!.attachments;
     };
     const fileId = (await attachments())[0]!.id;
 
-    const { data: opened } = await agent.veilleDesPostes.openPosteVacancyAttachment({
+    const { data: opened } = await agent.veilleDesPostes.openVacancePosteAttachment({
       path: { fileId, magistratId },
       throwOnError: true,
     });
     expect(opened).toEqual({ id: fileId, name: 'arrete.pdf', url: expect.any(String) });
 
-    await agent.veilleDesPostes.renamePosteVacancyAttachment({
+    await agent.veilleDesPostes.renameVacancePosteAttachment({
       body: { name: 'Arrêté de mise à la retraite' },
       path: { fileId, magistratId },
       throwOnError: true,
     });
     expect((await attachments()).map(({ name }) => name)).toEqual(['Arrêté de mise à la retraite.pdf']);
 
-    await agent.veilleDesPostes.removePosteVacancyAttachment({ path: { fileId, magistratId }, throwOnError: true });
+    await agent.veilleDesPostes.removeVacancePosteAttachment({ path: { fileId, magistratId }, throwOnError: true });
     expect(await attachments()).toEqual([]);
   });
 
-  test("should show the comment of a cour d'appel and its vacancy in its table", async ({
+  test("should show the comment of a cour d'appel and its vacance in its table", async ({
     agent,
     expect,
     sessions,
@@ -1036,9 +1036,9 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName}`,
     });
 
-    await agent.veilleDesPostes.declarePosteVacancy({
+    await agent.veilleDesPostes.declareVacancePoste({
       body: {
-        form: vacancyForm({ reason: 'TRANSPARENCE_GDS_NOMINATION', startDate: '2026-01-05' }),
+        form: vacanceForm({ reason: 'NOMINATION_TRANSPARENCE_GDS', startDate: '2026-01-05' }),
       },
       path: { magistratId: propositions[0]!.magistratId },
       throwOnError: true,
@@ -1058,12 +1058,12 @@ test.describe('Veille des postes E2E', () => {
       status: {
         detail: 'Depuis le 05/01/2026',
         id: 'VACANT',
-        reason: { id: 'TRANSPARENCE_GDS_NOMINATION', label: 'Nomination transparence GDS' },
+        reason: { id: 'NOMINATION_TRANSPARENCE_GDS', label: 'Nomination transparence GDS' },
       },
     });
   });
 
-  test('should show the comment of a holder of the Cour de cassation in its table', async ({
+  test('should show the comment of a magistrat of the Cour de cassation in its table', async ({
     agent,
     expect,
     sessions,
@@ -1088,7 +1088,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({
+    const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -1679,7 +1679,7 @@ test.describe('Veille des postes E2E', () => {
     const postes = await postesOf(appelId);
     const target = { id: postes.get('Conseiller référendaire')!.id };
     const referendaryCounsellors = async () => {
-      const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
+      const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
       return data.fonctions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.viviers[0]!.candidatureCount;
     };
     // other scenarios also apply to the referendary counsellors
@@ -1742,7 +1742,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: (await postesOf(first)).get('Conseiller')!.id },
     });
 
-    const { data: holders } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
+    const { data: magistrats } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
     const { data: vivier } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
       path: { fonction: 'COUNSELLOR' },
       query: { limit: 200, posteProfileId: posteProfileId! },
@@ -1750,7 +1750,7 @@ test.describe('Veille des postes E2E', () => {
     });
 
     expect(
-      holders.fonctions
+      magistrats.fonctions
         .find(({ id }) => id === 'COUNSELLOR')!
         .viviers.find(({ posteProfile }) => posteProfile?.id === posteProfileId),
     ).toEqual({ candidatureCount: 2, chamber: null, posteProfile: { id: posteProfileId, precision } });
@@ -1872,7 +1872,7 @@ test.describe('Veille des postes E2E', () => {
     });
     const target = { id: (await postesOf(appelId)).get('Président de la troisième chambre civile')!.id };
     const chambers = async () => {
-      const { data } = await agent.veilleDesPostes.listCourDeCassationHolders({ throwOnError: true });
+      const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
       return data.fonctions
         .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
         .viviers.map(({ candidatureCount, chamber }) => [chamber?.id, candidatureCount] as const);
@@ -1938,8 +1938,8 @@ async function siegePresidentDeSeance(fixtures: {
 }
 
 /** the form travels as a JSON part of the multipart body: the generated client types it as the object it holds */
-function vacancyForm(form: DeclarePosteVacancyDto['form']): DeclarePosteVacancyDto['form'] {
-  return new Blob([JSON.stringify(form)], { type: 'application/json' }) as unknown as DeclarePosteVacancyDto['form'];
+function vacanceForm(form: DeclareVacancePosteDto['form']): DeclareVacancePosteDto['form'] {
+  return new Blob([JSON.stringify(form)], { type: 'application/json' }) as unknown as DeclareVacancePosteDto['form'];
 }
 
 function lolfiDateIn(offset: { months: number; years: number }): string {

@@ -1,9 +1,9 @@
 import {
   civilityOf,
   courDAppelHeadTitle,
-  courDeCassationHolderTitle,
+  magistratCourDeCassationTitle,
   tribunalJudiciairePresidentTitle,
-} from './holder-title';
+} from './magistrat-title';
 
 describe('civilityOf', () => {
   it.each([
@@ -20,7 +20,7 @@ describe('courDAppelHeadTitle', () => {
   it.each([
     ['M.', "Premier président de la cour d'appel d'Agen"],
     ['MME', "Première présidente de la cour d'appel d'Agen"],
-  ] as const)('titles a holder %s', (civility, title) => {
+  ] as const)('titles a magistrat %s', (civility, title) => {
     expect(
       courDAppelHeadTitle({ civility, juridictionLabel: "Cour d'appel d'Agen", juridictionTypeId: 'CA' }),
     ).toBe(title);
@@ -37,22 +37,22 @@ describe('courDAppelHeadTitle', () => {
   });
 });
 
-describe('courDeCassationHolderTitle', () => {
+describe('magistratCourDeCassationTitle', () => {
   it('titles a chamber president', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'M.', fonction: 'CHAMBER_PRESIDENT', service: 'ORDINARY' }),
+      magistratCourDeCassationTitle({ civility: 'M.', fonction: 'CHAMBER_PRESIDENT', service: 'ORDINARY' }),
     ).toBe('Président de chambre à la Cour de cassation');
   });
 
   it('titles a counsellor in extraordinary service', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'MME', fonction: 'COUNSELLOR', service: 'EXTRAORDINARY' }),
+      magistratCourDeCassationTitle({ civility: 'MME', fonction: 'COUNSELLOR', service: 'EXTRAORDINARY' }),
     ).toBe('Conseillère en service extraordinaire à la Cour de cassation');
   });
 
   it('titles the first president of the juridiction, not in it', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'MME', fonction: 'FIRST_PRESIDENT', service: 'ORDINARY' }),
+      magistratCourDeCassationTitle({ civility: 'MME', fonction: 'FIRST_PRESIDENT', service: 'ORDINARY' }),
     ).toBe('Première présidente de la Cour de cassation');
   });
 });

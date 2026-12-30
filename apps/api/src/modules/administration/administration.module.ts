@@ -7,7 +7,7 @@ import { AdministrationService } from './administration.service';
 import { AdministrationController } from './infrastructure/administration.controller';
 import { MembreTitreDeDeportController } from './infrastructure/membre-titre-de-deport.controller';
 import { DetailsUserQuery } from './infrastructure/queries/details-user.query';
-import { ListFonctionAuCsmHoldersQuery } from './infrastructure/queries/list-fonction-au-csm-holders.query';
+import { ListFonctionsAuCsmAttribueesQuery } from './infrastructure/queries/list-fonctions-au-csm-attribuees.query';
 import { ListUsersQuery } from './infrastructure/queries/list-users.query';
 import { RegistrationController } from './infrastructure/registration.controller';
 import { UserRepository } from './infrastructure/repositories/user.repository';
@@ -21,7 +21,7 @@ import { UserRepository } from './infrastructure/repositories/user.repository';
     UserRepository,
     ListUsersQuery,
     DetailsUserQuery,
-    ListFonctionAuCsmHoldersQuery,
+    ListFonctionsAuCsmAttribueesQuery,
   ],
 })
 export class AdministrationModule {}

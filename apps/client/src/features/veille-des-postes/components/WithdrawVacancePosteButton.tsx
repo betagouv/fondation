@@ -3,13 +3,13 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useToasts } from '@/shared/ui/toast';
-import { useWithdrawPosteVacancyMutation } from '@queries/veille-des-postes.queries';
+import { useWithdrawVacancePosteMutation } from '@queries/veille-des-postes.queries';
 
-export function WithdrawPosteVacancyButton(props: { magistratId: string }) {
+export function WithdrawVacancePosteButton(props: { magistratId: string }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
-  const withdraw = useWithdrawPosteVacancyMutation();
+  const withdraw = useWithdrawVacancePosteMutation();
 
   const confirmAndWithdraw = async () => {
     const { isConfirmed } = await waitForConfirmation({

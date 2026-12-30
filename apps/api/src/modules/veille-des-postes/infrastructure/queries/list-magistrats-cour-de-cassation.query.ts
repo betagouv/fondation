@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import z from 'zod';
 
-import { listCourDeCassationHoldersRawQuery } from '../../../../generated/prisma/sql';
+import { listMagistratsCourDeCassationRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
@@ -21,35 +21,35 @@ import {
   COUR_DE_CASSATION_ID,
   courDeCassationFonctionOfRank,
   courDeCassationFonctions,
-  HOLDER_SERVICES,
-  holderServiceOf,
   rankedLolfiPostes,
+  SERVICE_TYPES,
+  serviceTypeOf,
 } from '../../domain/cour-de-cassation-fonction';
-import { civilityOf, courDeCassationHolderTitle } from '../../domain/holder-title';
+import { civilityOf, magistratCourDeCassationTitle } from '../../domain/magistrat-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
-import { readsVacancyDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
+import { readsVacanceDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
-import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
-import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
+import type { ListMagistratsCourDeCassationDto } from '../dtos/veille-des-postes.dto';
+import { MagistratPropositionsFinder } from '../finders/magistrat-propositions.finder';
 import {
   alertJson,
   countedStatusAndAlertFacets,
-  holderAlertSchema,
+  magistratAlertSchema,
   posteStatusSchema,
   statusAndAlertFacetsSchema,
   statusAndAlertValues,
-} from '../holder-alerts';
+} from '../magistrat-alerts';
 
 @Injectable()
-export class ListCourDeCassationHoldersQuery {
+export class ListMagistratsCourDeCassationQuery {
   constructor(
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly propositions: HolderPropositionsFinder,
+    private readonly propositions: MagistratPropositionsFinder,
   ) {}
 
   @Transactional()
@@ -60,14 +60,14 @@ export class ListCourDeCassationHoldersQuery {
     pagination: Pagination;
     reader: VeilleDesPostesReader;
     search: string | undefined;
-    sorting: Sortable<ListCourDeCassationHoldersDto>;
+    sorting: Sortable<ListMagistratsCourDeCassationDto>;
     statuses: readonly PosteStatus[];
-  }): Promise<ListedCourDeCassationHoldersDto> {
-    const withDetails = readsVacancyDetails(query.reader);
+  }): Promise<ListedMagistratsCourDeCassationDto> {
+    const withDetails = readsVacanceDetails(query.reader);
     const { fonctionIds, gradeIds, ranks } = rankedLolfiPostes();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
-    const holders = await this.db.tx.$queryRawTyped(
-      listCourDeCassationHoldersRawQuery(
+    const magistrats = await this.db.tx.$queryRawTyped(
+      listMagistratsCourDeCassationRawQuery(
         COUR_DE_CASSATION_ID,
         fonctionIds,
         // an empty grade stands for any grade: TypedSQL types the list without null
@@ -78,28 +78,30 @@ export class ListCourDeCassationHoldersQuery {
         query.sorting.sortDesc,
       ),
     );
-    const propositions = await this.propositions.byHolders({ magistratIds: holders.map(({ id }) => id) });
+    const propositions = await this.propositions.byMagistrats({
+      magistratIds: magistrats.map(({ id }) => id),
+    });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
-    const rows = holders.map((holder) => {
-      const fonction = courDeCassationFonctionOfRank(holder.rank!);
-      const service = holderServiceOf(holder.fonctionId);
-      const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
-      const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
-      const vacancy =
-        holder.vacancyReason && vacancyStartDate
+    const rows = magistrats.map((magistrat) => {
+      const fonction = courDeCassationFonctionOfRank(magistrat.rank!);
+      const service = serviceTypeOf(magistrat.fonctionId);
+      const installationDate = DateOnly.fromOptionalUtcDate(magistrat.installationDate);
+      const vacanceStartDate = DateOnly.fromOptionalUtcDate(magistrat.vacanceStartDate);
+      const vacance =
+        magistrat.vacanceReason && vacanceStartDate
           ? {
-              reason: holder.vacancyReason,
-              reasonDetail: withDetails ? holder.vacancyReasonDetail : null,
-              startDate: vacancyStartDate,
+              reason: magistrat.vacanceReason,
+              reasonDetail: withDetails ? magistrat.vacanceReasonDetail : null,
+              startDate: vacanceStartDate,
             }
           : null;
       const alerts = alertsOf(
         {
-          birthDate: DateOnly.fromOptionalUtcDate(holder.birthDate),
-          civility: civilityOf(holder.civility),
+          birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
+          civility: civilityOf(magistrat.civility),
           installationDate,
-          proposition: propositions.get(holder.id) ?? null,
+          proposition: propositions.get(magistrat.id) ?? null,
         },
         alertRulesOf(fonction),
         today,
@@ -109,18 +111,18 @@ export class ListCourDeCassationHoldersQuery {
         fonction,
         installationDate: installationDate?.toJson() ?? null,
         magistrat: {
-          commentPreview: commentPreviewOf(holder.comment),
-          id: holder.id,
-          name: magistratFullName(holder),
-          title: courDeCassationHolderTitle({
-            civility: civilityOf(holder.civility),
+          commentPreview: commentPreviewOf(magistrat.comment),
+          id: magistrat.id,
+          name: magistratFullName(magistrat),
+          title: magistratCourDeCassationTitle({
+            civility: civilityOf(magistrat.civility),
             fonction,
             service: service.id,
           }),
         },
         service,
-        status: posteStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
-        vacancyStartDate,
+        status: posteStatusOf({ alertCount: alerts.length, held: true, vacance }, today),
+        vacanceStartDate,
       };
     });
 
@@ -164,9 +166,9 @@ export class ListCourDeCassationHoldersQuery {
   }
 }
 
-export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
+export class ListedMagistratsCourDeCassationDto extends createPaginatedZodDto(
   z.object({
-    alerts: z.array(holderAlertSchema),
+    alerts: z.array(magistratAlertSchema),
     installationDate: dateOnlyJsonSchema.nullable(),
     magistrat: z.object({
       commentPreview: commentPreviewSchema.nullable(),
@@ -174,7 +176,7 @@ export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
       name: z.string(),
       title: z.string(),
     }),
-    service: z.object({ id: z.enum(HOLDER_SERVICES), label: z.string() }),
+    service: z.object({ id: z.enum(SERVICE_TYPES), label: z.string() }),
     status: posteStatusSchema,
   }),
   statusAndAlertFacetsSchema.extend({

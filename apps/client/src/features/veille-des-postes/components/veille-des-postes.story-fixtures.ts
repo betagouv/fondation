@@ -1,20 +1,20 @@
 import { http, HttpResponse } from 'msw';
 
-import type { FoundPosteCommentDto, FoundPosteVacancyDto } from '@api/types';
+import type { FoundPosteCommentDto, FoundVacancePosteDto } from '@api/types';
 import type {
   AlertDeadline,
   CommentPreview,
-  HolderAlert,
-  HolderStatus,
+  DetailedPosteStatus,
+  MagistratAlert,
   PosteAlert,
   PosteStatus,
-  PosteVacancy,
-  VacancyReason,
+  VacancePoste,
+  VacanceReason,
 } from '@queries/veille-des-postes.queries';
 
 type StoryRow = {
-  alerts: HolderAlert[];
-  status: HolderStatus;
+  alerts: MagistratAlert[];
+  status: DetailedPosteStatus;
 };
 
 const STATUSES = [
@@ -32,38 +32,38 @@ const DEADLINES = [
   { id: 'WITHIN_TWELVE_MONTHS', label: '12 prochains mois' },
 ] as const satisfies readonly { id: AlertDeadline; label: string }[];
 
-const RETIREMENT: HolderAlert = {
+const RETIREMENT: MagistratAlert = {
   id: 'RETIREMENT',
   label: 'Départ en retraite prévisionnel à 67 ans à partir du 01/03/2027',
   shortLabel: 'Retraite le 01/03/2027',
 };
-const LATER_RETIREMENT: HolderAlert = {
+const LATER_RETIREMENT: MagistratAlert = {
   id: 'RETIREMENT',
   label: 'Départ en retraite prévisionnel à 67 ans à partir du 01/09/2027',
   shortLabel: 'Retraite le 01/09/2027',
 };
-const PAST_RETIREMENT: HolderAlert = {
+const PAST_RETIREMENT: MagistratAlert = {
   id: 'RETIREMENT',
   label: 'Âge limite de départ en retraite de 67 ans atteint le 07/10/2024',
   shortLabel: 'Âge limite atteint le 07/10/2024',
 };
-const REACHED_RETIREMENT: HolderAlert = {
+const REACHED_RETIREMENT: MagistratAlert = {
   id: 'RETIREMENT',
   label: 'Âge limite de départ en retraite de 67 ans atteint le 05/01/2026',
   shortLabel: 'Âge limite atteint le 05/01/2026',
 };
-const SEVEN_YEARS: HolderAlert = {
+const SEVEN_YEARS: MagistratAlert = {
   id: 'SEVEN_YEARS_ON_POSTE',
   label: 'En poste depuis plus de 7 ans à partir du 01/02/2027',
   shortLabel: '7 ans en poste le 01/02/2027',
 };
-const PROPOSITION: HolderAlert = {
+const PROPOSITION: MagistratAlert = {
   id: 'PROPOSED_IN_SESSION',
   label:
     'Proposé sur le poste "Premier président CA  LYON" de la session "Transparence de décembre" du 10/12/2026',
   shortLabel: 'Proposé en session du 10/12/2026',
 };
-const DEADLINES_OF = new Map<HolderAlert, AlertDeadline>([
+const DEADLINES_OF = new Map<MagistratAlert, AlertDeadline>([
   [LATER_RETIREMENT, 'WITHIN_TWELVE_MONTHS'],
   [PAST_RETIREMENT, 'WITHIN_SIX_MONTHS'],
   [PROPOSITION, 'WITHIN_SIX_MONTHS'],
@@ -71,7 +71,7 @@ const DEADLINES_OF = new Map<HolderAlert, AlertDeadline>([
   [RETIREMENT, 'WITHIN_SIX_MONTHS'],
   [SEVEN_YEARS, 'WITHIN_SIX_MONTHS'],
 ]);
-const SAMPLES: HolderAlert[][] = [
+const SAMPLES: MagistratAlert[][] = [
   [],
   [],
   [RETIREMENT],
@@ -82,17 +82,17 @@ const SAMPLES: HolderAlert[][] = [
   [PROPOSITION, RETIREMENT],
 ];
 
-type StoryVacancy = Pick<PosteVacancy, 'reasonDetail' | 'startDate'> & { reason: VacancyReason };
+type StoryVacance = Pick<VacancePoste, 'reasonDetail' | 'startDate'> & { reason: VacanceReason };
 
-const REASONS: FoundPosteVacancyDto['reasons'] = [
-  { detailRequired: false, id: 'DISCHARGE', label: 'Décharge' },
-  { detailRequired: false, id: 'DEATH', label: 'Décès' },
-  { detailRequired: false, id: 'DISCIPLINARY_DISMISSAL', label: 'Révocation disciplinaire' },
-  { detailRequired: false, id: 'RETIREMENT', label: 'Retraite' },
-  { detailRequired: false, id: 'STRIKING_OFF', label: 'Radiation' },
-  { detailRequired: false, id: 'TRANSPARENCE_GDS_NOMINATION', label: 'Nomination transparence GDS' },
-  { detailRequired: false, id: 'TRANSFER', label: 'Mutation' },
-  { detailRequired: true, id: 'OTHER', label: 'Autre' },
+const REASONS: FoundVacancePosteDto['reasons'] = [
+  { detailRequired: false, id: 'DECHARGE', label: 'Décharge' },
+  { detailRequired: false, id: 'DECES', label: 'Décès' },
+  { detailRequired: false, id: 'REVOCATION_DISCIPLINAIRE', label: 'Révocation disciplinaire' },
+  { detailRequired: false, id: 'RETRAITE', label: 'Retraite' },
+  { detailRequired: false, id: 'RADIATION', label: 'Radiation' },
+  { detailRequired: false, id: 'NOMINATION_TRANSPARENCE_GDS', label: 'Nomination transparence GDS' },
+  { detailRequired: false, id: 'MUTATION', label: 'Mutation' },
+  { detailRequired: true, id: 'AUTRE', label: 'Autre' },
 ];
 
 const DECLARED_RETIREMENT = {
@@ -101,38 +101,38 @@ const DECLARED_RETIREMENT = {
     ...STATUSES[2],
     detail: 'Depuis le 05/01/2026',
     hint: null,
-    reason: reasonOf('RETIREMENT'),
+    reason: reasonOf('RETRAITE'),
   },
-  vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate: { day: 5, month: 1, year: 2026 } },
-} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
+  vacance: { reason: 'RETRAITE', reasonDetail: null, startDate: { day: 5, month: 1, year: 2026 } },
+} satisfies { attachmentCount: number; status: DetailedPosteStatus; vacance: StoryVacance };
 const DECLARED_NOMINATION = {
   attachmentCount: 0,
   status: {
     ...STATUSES[1],
     detail: 'À compter du 01/03/2027',
     hint: null,
-    reason: reasonOf('TRANSPARENCE_GDS_NOMINATION'),
+    reason: reasonOf('NOMINATION_TRANSPARENCE_GDS'),
   },
-  vacancy: {
-    reason: 'TRANSPARENCE_GDS_NOMINATION',
+  vacance: {
+    reason: 'NOMINATION_TRANSPARENCE_GDS',
     reasonDetail: null,
     startDate: { day: 1, month: 3, year: 2027 },
   },
-} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
+} satisfies { attachmentCount: number; status: DetailedPosteStatus; vacance: StoryVacance };
 const DECLARED_DETACHMENT = {
   attachmentCount: 1,
   status: {
     ...STATUSES[1],
     detail: 'À compter du 01/03/2027',
     hint: 'Détachement au ministère de la Justice',
-    reason: { id: 'OTHER', label: 'Autre motif' },
+    reason: { id: 'AUTRE', label: 'Autre motif' },
   },
-  vacancy: {
-    reason: 'OTHER',
+  vacance: {
+    reason: 'AUTRE',
     reasonDetail: 'Détachement au ministère de la Justice',
     startDate: { day: 1, month: 3, year: 2027 },
   },
-} satisfies { attachmentCount: number; status: HolderStatus; vacancy: StoryVacancy };
+} satisfies { attachmentCount: number; status: DetailedPosteStatus; vacance: StoryVacance };
 
 const LONG_COMMENT = Array.from(
   { length: 6 },
@@ -145,7 +145,7 @@ export function storyCommentPreviewOf(index: number): CommentPreview | null {
   return index % 5 === 1 ? { isCut: false, text: 'Souhaite partir en 2027' } : null;
 }
 
-export function storyHolderOf(
+export function storyMagistratOf(
   index: number,
   options: { held: boolean; movesAfterSevenYears: boolean },
 ): StoryRow {
@@ -189,7 +189,7 @@ export function storyCounts<Row extends StoryRow>(rows: Row[]) {
   };
 }
 
-function deadlinesOf(alert: HolderAlert): AlertDeadline[] {
+function deadlinesOf(alert: MagistratAlert): AlertDeadline[] {
   return DEADLINES_OF.get(alert) === 'WITHIN_SIX_MONTHS'
     ? DEADLINES.map(({ id }) => id)
     : ['WITHIN_TWELVE_MONTHS'];
@@ -216,31 +216,34 @@ export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
 }
 
 const JURIDICTION_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:juridictionId/commentaire';
-const HOLDER_COMMENT_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/commentaire';
-const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
-const ATTACHMENT_PATH = `${VACANCY_PATH}/pieces-jointes/:fileId`;
+const MAGISTRAT_COMMENT_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/commentaire';
+const VACANCE_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/vacance';
+const ATTACHMENT_PATH = `${VACANCE_PATH}/pieces-jointes/:fileId`;
 
-function reasonOf(id: VacancyReason): PosteVacancy['reason'] {
+function reasonOf(id: VacanceReason): VacancePoste['reason'] {
   const { label } = REASONS.find((reason) => reason.id === id)!;
   return { id, label };
 }
 
-/** a membre gets the reason of a vacancy without its detail */
-export function storyStatusFor(status: HolderStatus, reader: { asSecretariat: boolean }): HolderStatus {
+/** a membre gets the reason of a vacance without its detail */
+export function storyStatusFor(
+  status: DetailedPosteStatus,
+  reader: { asSecretariat: boolean },
+): DetailedPosteStatus {
   return reader.asSecretariat ? status : { ...status, hint: null };
 }
 
 /**
- * the side panel of the postes of a story as the API would answer it: the declared vacancies are kept
+ * the side panel of the postes of a story as the API would answer it: the declared vacances are kept
  * while the story runs and the tables keep their rows as they were
  */
-export function posteVacancyHandlers(
+export function vacancePosteHandlers(
   rows: readonly (StoryRow & {
     commentPreview?: CommentPreview | null;
     juridiction?: { id: string };
     magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
   })[],
-  /** the API gives a membre neither the authors nor the dates of the changes nor the vacancy beyond its status */
+  /** the API gives a membre neither the authors nor the dates of the changes nor the vacance beyond its status */
   options = { asSecretariat: true },
 ): ReturnType<typeof http.get>[] {
   const writer = { id: 'story-user', name: 'Jess TEST' };
@@ -255,18 +258,18 @@ export function posteVacancyHandlers(
         ? [[`juridiction ${juridiction.id}`, written(fullTextOf(commentPreview))] as const]
         : []),
       ...(magistrat?.commentPreview
-        ? [[`holder ${magistrat.id}`, written(fullTextOf(magistrat.commentPreview))] as const]
+        ? [[`magistrat ${magistrat.id}`, written(fullTextOf(magistrat.commentPreview))] as const]
         : []),
     ]),
   );
-  const vacancies = new Map<string, PosteVacancy>(
+  const vacances = new Map<string, VacancePoste>(
     rows.flatMap((row) => {
       const declared = [DECLARED_DETACHMENT, DECLARED_NOMINATION, DECLARED_RETIREMENT].find(
         ({ status }) => status === row.status,
       );
       if (!row.magistrat || !declared) return [];
-      const vacancy: PosteVacancy = {
-        ...declared.vacancy,
+      const vacance: VacancePoste = {
+        ...declared.vacance,
         attachments: Array.from({ length: declared.attachmentCount }, (_, index) => ({
           addedAt: '2026-11-10T09:30:00.000Z',
           addedBy: writer,
@@ -274,14 +277,14 @@ export function posteVacancyHandlers(
           name: index === 0 ? 'arrete.pdf' : 'courrier.pdf',
           size: 248_900,
         })),
-        reason: reasonOf(declared.vacancy.reason),
+        reason: reasonOf(declared.vacance.reason),
         updatedAt: '2026-11-10T09:30:00.000Z',
         updatedBy: writer,
       };
-      return [[row.magistrat.id, vacancy] as const];
+      return [[row.magistrat.id, vacance] as const];
     }),
   );
-  const found = (magistratId: string): FoundPosteVacancyDto => {
+  const found = (magistratId: string): FoundVacancePosteDto => {
     const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
     return {
       alerts: row?.alerts ?? [],
@@ -292,7 +295,7 @@ export function posteVacancyHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacancy: options.asSecretariat ? (vacancies.get(magistratId) ?? null) : null,
+      vacance: options.asSecretariat ? (vacances.get(magistratId) ?? null) : null,
     };
   };
 
@@ -303,8 +306,8 @@ export function posteVacancyHandlers(
         path: JURIDICTION_COMMENT_PATH,
       },
       {
-        key: (params: Record<string, unknown>) => `holder ${String(params.magistratId)}`,
-        path: HOLDER_COMMENT_PATH,
+        key: (params: Record<string, unknown>) => `magistrat ${String(params.magistratId)}`,
+        path: MAGISTRAT_COMMENT_PATH,
       },
     ].flatMap(({ key, path }) => [
       http.get(path, ({ params }) =>
@@ -321,11 +324,11 @@ export function posteVacancyHandlers(
         return new HttpResponse(null, { status: 204 });
       }),
     ]),
-    http.get(VACANCY_PATH, ({ params }) => HttpResponse.json(found(String(params.magistratId)))),
-    http.put(VACANCY_PATH, async ({ params, request }) => {
+    http.get(VACANCE_PATH, ({ params }) => HttpResponse.json(found(String(params.magistratId)))),
+    http.put(VACANCE_PATH, async ({ params, request }) => {
       const body = await request.formData();
       const form = JSON.parse(await (body.get('form') as Blob).text()) as {
-        reason: VacancyReason;
+        reason: VacanceReason;
         reasonDetail?: string | null;
         startDate: string;
       };
@@ -338,8 +341,8 @@ export function posteVacancyHandlers(
         name: (file as File).name,
         size: (file as File).size,
       }));
-      vacancies.set(magistratId, {
-        attachments: [...added, ...(vacancies.get(magistratId)?.attachments ?? [])],
+      vacances.set(magistratId, {
+        attachments: [...added, ...(vacances.get(magistratId)?.attachments ?? [])],
         reason: reasonOf(form.reason),
         reasonDetail: REASONS.find(({ id }) => id === form.reason)!.detailRequired
           ? (form.reasonDetail ?? null)
@@ -350,8 +353,8 @@ export function posteVacancyHandlers(
       });
       return new HttpResponse(null, { status: 204 });
     }),
-    http.delete(VACANCY_PATH, ({ params }) => {
-      vacancies.delete(String(params.magistratId));
+    http.delete(VACANCE_PATH, ({ params }) => {
+      vacances.delete(String(params.magistratId));
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(ATTACHMENT_PATH, ({ params }) =>
@@ -359,9 +362,9 @@ export function posteVacancyHandlers(
     ),
     http.patch(ATTACHMENT_PATH, async ({ params, request }) => {
       const { name } = (await request.json()) as { name: string };
-      const vacancy = vacancies.get(String(params.magistratId));
-      if (vacancy) {
-        vacancy.attachments = vacancy.attachments.map((attachment) =>
+      const vacance = vacances.get(String(params.magistratId));
+      if (vacance) {
+        vacance.attachments = vacance.attachments.map((attachment) =>
           attachment.id === params.fileId
             ? { ...attachment, name: `${name}.${attachment.name.split('.').at(-1)}` }
             : attachment,
@@ -370,8 +373,8 @@ export function posteVacancyHandlers(
       return new HttpResponse(null, { status: 204 });
     }),
     http.delete(ATTACHMENT_PATH, ({ params }) => {
-      const vacancy = vacancies.get(String(params.magistratId));
-      if (vacancy) vacancy.attachments = vacancy.attachments.filter(({ id }) => id !== params.fileId);
+      const vacance = vacances.get(String(params.magistratId));
+      if (vacance) vacance.attachments = vacance.attachments.filter(({ id }) => id !== params.fileId);
       return new HttpResponse(null, { status: 204 });
     }),
   ];

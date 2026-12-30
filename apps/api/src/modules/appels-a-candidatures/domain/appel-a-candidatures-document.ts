@@ -243,7 +243,7 @@ export function signatoriesOf(type: AppelACandidaturesType): readonly AppelACand
 /** a fonction au CSM without a holder is still offered so that the screen never picks the other one silently */
 export function signatoryChoicesOf(
   type: AppelACandidaturesType,
-  holders: readonly {
+  users: readonly {
     firstName: string;
     fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
@@ -251,11 +251,11 @@ export function signatoryChoicesOf(
   }[],
 ): { id: AppelACandidaturesSignatory; label: string }[] {
   return signatoriesOf(type).map((id) => {
-    const holder = holders.find(({ fonctionAuCsm }) => fonctionAuCsm === id);
+    const user = users.find(({ fonctionAuCsm }) => fonctionAuCsm === id);
     return {
       id,
-      label: holder
-        ? `${adminUserRoleLabel(id, holder.gender)} : ${fullname(holder)}`
+      label: user
+        ? `${adminUserRoleLabel(id, user.gender)} : ${fullname(user)}`
         : `${adminUserRoleLabel(id, undefined)} : aucun compte n'a ce titre`,
     };
   });

@@ -9,16 +9,16 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { FoundPosteCommentDto, FoundPosteVacancyDto } from '@api/types';
+import type { FoundPosteCommentDto, FoundVacancePosteDto } from '@api/types';
 
-import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
+import { type EditedPoste, VacancePosteSidePanel } from './VacancePosteSidePanel';
 
 const VACANT = {
   detail: 'Depuis le 05/01/2026',
   hint: 'Détachement',
   id: 'VACANT',
   label: 'Vacant',
-  reason: { id: 'OTHER', label: 'Autre motif' },
+  reason: { id: 'AUTRE', label: 'Autre motif' },
 } as const;
 
 const EDITED: EditedPoste = {
@@ -40,14 +40,14 @@ function renderPanel(page: string) {
   vi.spyOn($api.veilleDesPostes, 'findPosteComment').mockResolvedValue({
     data: { comment: null, lastChange: null, maxLength: 50_000 } satisfies FoundPosteCommentDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'findPosteVacancy').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'findVacancePoste').mockResolvedValue({
     data: {
       alerts: [],
       detailMaxLength: 200,
-      reasons: [{ detailRequired: true, id: 'OTHER', label: 'Autre' }],
+      reasons: [{ detailRequired: true, id: 'AUTRE', label: 'Autre' }],
       startDateRange: { max: '2100-01-01', min: '1900-01-01' },
       status,
-      vacancy: isSg
+      vacance: isSg
         ? {
             attachments: [
               {
@@ -58,14 +58,14 @@ function renderPanel(page: string) {
                 size: 1_024,
               },
             ],
-            reason: { id: 'OTHER', label: 'Autre' },
+            reason: { id: 'AUTRE', label: 'Autre' },
             reasonDetail: 'Détachement',
             startDate: { day: 5, month: 1, year: 2026 },
             updatedAt: '2026-01-05T09:00:00.000Z',
             updatedBy: WRITER,
           }
         : null,
-    } satisfies FoundPosteVacancyDto,
+    } satisfies FoundVacancePosteDto,
   } as never);
 
   render(
@@ -74,7 +74,7 @@ function renderPanel(page: string) {
         <ToastProvider>
           <ConfirmModalProvider>
             <MemoryRouter initialEntries={[page]}>
-              <PosteVacancySidePanel
+              <VacancePosteSidePanel
                 edited={{ ...EDITED, status: { ...status, detail: null } }}
                 isLeaveBlocked={false}
                 onClose={vi.fn()}
@@ -100,10 +100,10 @@ const EDITING_BUTTONS = [
   'Suivant',
 ];
 
-describe('PosteVacancySidePanel', () => {
+describe('VacancePosteSidePanel', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lets the secretariat edit the vacancy and its attachments', async () => {
+  it('lets the secretariat edit the vacance and its attachments', async () => {
     renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES);
     await screen.findByTitle(/^Ouvrir arrete.pdf/);
 
@@ -114,7 +114,7 @@ describe('PosteVacancySidePanel', () => {
     expect(await screen.findByRole('heading', { name: 'Commentaire' })).toBeInTheDocument();
   });
 
-  it('shows a membre the reason and the date of a vacancy without any way to change them', async () => {
+  it('shows a membre the reason and the date of a vacance without any way to change them', async () => {
     renderPanel(ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES);
 
     expect(await screen.findByText('Depuis le 05/01/2026')).toBeInTheDocument();

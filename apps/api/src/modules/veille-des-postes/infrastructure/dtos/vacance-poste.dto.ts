@@ -3,13 +3,13 @@ import z from 'zod';
 
 import { typedDateSchema } from '../../../../utils/date-only';
 import { attachmentFiles } from '../../../framework/files';
-import { REASON_DETAIL_MAX_LENGTH, VACANCY_REASONS } from '../../domain/poste-vacancy';
+import { REASON_DETAIL_MAX_LENGTH, VACANCE_REASONS } from '../../domain/vacance-poste';
 
-export class DeclarePosteVacancyDto extends createZodDto(
+export class DeclareVacancePosteDto extends createZodDto(
   z.object({
     files: attachmentFiles().optional(),
     form: z.object({
-      reason: z.enum(VACANCY_REASONS),
+      reason: z.enum(VACANCE_REASONS),
       reasonDetail: z.string().max(REASON_DETAIL_MAX_LENGTH).nullish(),
       startDate: typedDateSchema,
     }),

@@ -36,8 +36,8 @@ function firstCharactersOf(text: string): string {
 }
 
 /**
- * the head of a juridiction is commented on its juridiction, which keeps the comment from one holder to the next and while
- * vacant. The holders of the Cour de cassation share their postes: each one is commented on their own
+ * the head of a juridiction is commented on its juridiction, which keeps the comment from one magistrat to the next and while
+ * vacant. The magistrats of the Cour de cassation share their postes: each one is commented on their own
  */
 export type CommentedPoste = { juridictionId: string } | { magistratId: string; posteId: number };
 

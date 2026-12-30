@@ -1,6 +1,6 @@
 import type { DateOnly } from '../../../utils/date-only';
 import {
-  COUR_DE_CASSATION_FONCTION_HOLDERS,
+  COUR_DE_CASSATION_FONCTION_PLURALS,
   COUR_DE_CASSATION_FONCTIONS,
   type CourDeCassationFonction,
 } from '../../shared/cour-de-cassation-fonction.enum';
@@ -64,7 +64,7 @@ export function hasVivier(poste: CourDeCassationVivierPoste): boolean {
 export function fonctionVivierLabelOf(poste: CourDeCassationVivierPoste): string {
   return poste.chamber
     ? `${posteTitleOf(poste)} de la Cour de cassation`
-    : `${COUR_DE_CASSATION_FONCTION_HOLDERS[poste.fonction]} de la Cour de cassation`;
+    : `${COUR_DE_CASSATION_FONCTION_PLURALS[poste.fonction]} de la Cour de cassation`;
 }
 
 export function posteProfileVivierLabelOf(poste: PosteProfile): string {

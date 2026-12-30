@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { EditedPoste } from '../components/PosteVacancySidePanel';
+import type { EditedPoste } from '../components/VacancePosteSidePanel';
 import { type LoadedRows, useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { usePrefetchedPostePanels } from '@queries/veille-des-postes.queries';
 

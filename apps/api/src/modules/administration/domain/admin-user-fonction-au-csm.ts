@@ -28,7 +28,7 @@ export class AdminUserFonctionAuCsm {
     return this.role;
   }
 
-  takenBack(): AdminUserFonctionAuCsm {
+  retiree(): AdminUserFonctionAuCsm {
     switch (this.role) {
       case 'PRESIDENT_SUPPLEANT_PARQUET':
       case 'PRESIDENT_PARQUET':

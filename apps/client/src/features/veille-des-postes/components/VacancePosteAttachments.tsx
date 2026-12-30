@@ -7,16 +7,16 @@ import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureTo
 import { useTab } from '@/shared/hooks/useTab';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
-  type PosteVacancy,
-  useOpenPosteVacancyAttachmentMutation,
-  useRemovePosteVacancyAttachmentMutation,
-  useRenamePosteVacancyAttachmentMutation,
+  useOpenVacancePosteAttachmentMutation,
+  useRemoveVacancePosteAttachmentMutation,
+  useRenameVacancePosteAttachmentMutation,
+  type VacancePoste,
 } from '@queries/veille-des-postes.queries';
 
-type Attachment = PosteVacancy['attachments'][number];
+type Attachment = VacancePoste['attachments'][number];
 
 /** the attachments already saved: what is around them gives the title */
-export function PosteVacancyAttachments(props: {
+export function VacancePosteAttachments(props: {
   attachments: Attachment[];
   labelledBy: string;
   magistratId: string;
@@ -24,13 +24,13 @@ export function PosteVacancyAttachments(props: {
   return (
     <FileList aria-labelledby={props.labelledBy}>
       {props.attachments.map((attachment) => (
-        <PosteVacancyAttachment attachment={attachment} key={attachment.id} magistratId={props.magistratId} />
+        <VacancePosteAttachment attachment={attachment} key={attachment.id} magistratId={props.magistratId} />
       ))}
     </FileList>
   );
 }
 
-function PosteVacancyAttachment({
+function VacancePosteAttachment({
   attachment,
   magistratId,
 }: {
@@ -41,10 +41,10 @@ function PosteVacancyAttachment({
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
   const { waitForConfirmation } = useConfirmModal();
-  const createUrl = useOpenPosteVacancyAttachmentMutation();
+  const createUrl = useOpenVacancePosteAttachmentMutation();
   const download = useDownloadFileMutation();
-  const remove = useRemovePosteVacancyAttachmentMutation();
-  const { mutateAsync: rename } = useRenamePosteVacancyAttachmentMutation();
+  const remove = useRemoveVacancePosteAttachmentMutation();
+  const { mutateAsync: rename } = useRenameVacancePosteAttachmentMutation();
   const renaming = useRenameAttachmentModal((file: Attachment, name) =>
     rename({ fileId: file.id, magistratId, name }),
   );

@@ -1,7 +1,7 @@
 import {
   courDeCassationFonctionOfRank,
-  holderServiceOf,
   rankedLolfiPostes,
+  serviceTypeOf,
 } from './cour-de-cassation-fonction';
 
 describe('rankedLolfiPostes', () => {
@@ -20,11 +20,11 @@ describe('courDeCassationFonctionOfRank', () => {
   });
 });
 
-describe('holderServiceOf', () => {
+describe('serviceTypeOf', () => {
   it.each([
     ['C SE', 'EXTRAORDINARY'],
     ['C', 'ORDINARY'],
   ] as const)('gives the fonction %s an %s service', (fonctionId, service) => {
-    expect(holderServiceOf(fonctionId).id).toBe(service);
+    expect(serviceTypeOf(fonctionId).id).toBe(service);
   });
 });

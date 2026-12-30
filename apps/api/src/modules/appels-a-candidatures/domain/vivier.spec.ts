@@ -89,7 +89,7 @@ describe('profiledFonctionVivierLabelOf', () => {
 });
 
 describe('fonctionVivierLabelOf', () => {
-  it('names the vivier of a fonction after the holders of its tab', () => {
+  it('names the vivier of a fonction after the magistrats of its tab', () => {
     expect([
       fonctionVivierLabelOf({ chamber: null, fonction: 'FIRST_PRESIDENT' }),
       fonctionVivierLabelOf({ chamber: null, fonction: 'COUNSELLOR' }),

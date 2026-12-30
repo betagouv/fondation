@@ -13,7 +13,7 @@ vi.mock('@sentry/node', async (importOriginal) => ({
 }));
 
 /** the cleanup is private: an import reaches it only through a whole run */
-function deleteLapsedVacanciesAndCommentsOf(veilleDesPostes: VeilleDesPostesInternalService): Promise<void> {
+function deleteLapsedVacancesAndCommentsOf(veilleDesPostes: VeilleDesPostesInternalService): Promise<void> {
   const db = mock<Db>();
   // withTransaction has overloads: the ingestor uses the one with the callback only
   db.withTransaction.mockImplementation(((run: () => Promise<unknown>) => run()) as never);
@@ -39,19 +39,19 @@ function deleteLapsedVacanciesAndCommentsOf(veilleDesPostes: VeilleDesPostesInte
     veilleDesPostes,
   );
   return (
-    ingestor as unknown as { deleteLapsedVacanciesAndComments: () => Promise<void> }
-  ).deleteLapsedVacanciesAndComments();
+    ingestor as unknown as { deleteLapsedVacancesAndComments: () => Promise<void> }
+  ).deleteLapsedVacancesAndComments();
 }
 
 describe('LolfiFilesIngestor', () => {
   beforeEach(() => vi.mocked(Sentry.captureException).mockClear());
 
-  it('reports a failed cleanup of the lapsed vacancies and comments without failing the import', async () => {
+  it('reports a failed cleanup of the lapsed vacances and comments without failing the import', async () => {
     const error = new Error('the database went away');
     const veilleDesPostes = mock<VeilleDesPostesInternalService>();
-    veilleDesPostes.internalDeleteLapsedVacanciesAndComments.mockRejectedValue(error);
+    veilleDesPostes.internalDeleteLapsedVacancesAndComments.mockRejectedValue(error);
 
-    await expect(deleteLapsedVacanciesAndCommentsOf(veilleDesPostes)).resolves.toBeUndefined();
+    await expect(deleteLapsedVacancesAndCommentsOf(veilleDesPostes)).resolves.toBeUndefined();
 
     expect(Sentry.captureException).toHaveBeenCalledWith(error);
   });

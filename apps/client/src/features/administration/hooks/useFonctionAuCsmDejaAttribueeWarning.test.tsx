@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useFonctionAuCsmHoldersQuery } from '@/queries/administration.queries';
+import { useFonctionsAuCsmAttribueesQuery } from '@/queries/administration.queries';
 import * as $api from '@api/sdk';
 
-import { useFonctionAuCsmTakenBackWarning } from './useFonctionAuCsmTakenBackWarning';
+import { useFonctionAuCsmDejaAttribueeWarning } from './useFonctionAuCsmDejaAttribueeWarning';
 
 function wrapper(props: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -20,27 +20,27 @@ function wrapper(props: { children: ReactNode }) {
   );
 }
 
-describe('useFonctionAuCsmTakenBackWarning', () => {
+describe('useFonctionAuCsmDejaAttribueeWarning', () => {
   beforeEach(() => {
-    vi.spyOn($api.administration, 'listFonctionAuCsmHolders').mockResolvedValue({
+    vi.spyOn($api.administration, 'listFonctionsAuCsmAttribuees').mockResolvedValue({
       data: {
         items: [
           {
-            holder: {
-              id: 'holder',
+            role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
+            user: {
+              id: 'user',
               name: 'Isabelle GAUTHIER',
               nextRole: { id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
             },
-            role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
           },
         ],
       },
-    } as unknown as Awaited<ReturnType<typeof $api.administration.listFonctionAuCsmHolders>>);
+    } as unknown as Awaited<ReturnType<typeof $api.administration.listFonctionsAuCsmAttribuees>>);
   });
 
   it('names the holder of the fonction au CSM and the role they keep', async () => {
     const { result } = renderHook(
-      () => useFonctionAuCsmTakenBackWarning('PRESIDENT_SIEGE', { enabled: true }),
+      () => useFonctionAuCsmDejaAttribueeWarning('PRESIDENT_SIEGE', { enabled: true }),
       {
         wrapper,
       },
@@ -56,13 +56,13 @@ describe('useFonctionAuCsmTakenBackWarning', () => {
   it('stays silent when the role is given back to its holder', async () => {
     const { result } = renderHook(
       () => ({
-        fonctionAuCsmHolders: useFonctionAuCsmHoldersQuery({ enabled: true }),
-        warning: useFonctionAuCsmTakenBackWarning('PRESIDENT_SIEGE', { enabled: true, userId: 'holder' }),
+        fonctionsAuCsmAttribuees: useFonctionsAuCsmAttribueesQuery({ enabled: true }),
+        warning: useFonctionAuCsmDejaAttribueeWarning('PRESIDENT_SIEGE', { enabled: true, userId: 'user' }),
       }),
       { wrapper },
     );
 
-    await waitFor(() => expect(result.current.fonctionAuCsmHolders.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.fonctionsAuCsmAttribuees.isSuccess).toBe(true));
     expect(result.current.warning).toBeUndefined();
   });
 });
