@@ -23,8 +23,8 @@ function MagistratOptionLabel(props: { magistrat: ExcludedMagistrat }) {
 }
 
 /**
- * the excluded magistrats come first, checked, then the ones checked during this search, which stay
- * listed when the search changes; the search leaves the excluded ones out of its results
+ * the excluded magistrats come first, then the ones checked during this search, which stay listed when it changes.
+ * The search leaves the excluded ones out of its results
  */
 export function MagistratAutocomplete(props: {
   excluded: readonly ExcludedMagistrat[];

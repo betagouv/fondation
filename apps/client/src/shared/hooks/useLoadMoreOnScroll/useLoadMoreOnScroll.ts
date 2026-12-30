@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
 
 /**
- * Callback ref for an element at the end of a list: loads the next page once it comes within 200px of the viewport.
- * Observes again once a page is loaded: the end of the list may still be in view, and an observer only reports changes.
- * Stops once a page fails: an observer reports at once an end of the list still in view, which would ask for it again and again.
- * @warning the observed element stays empty: a browser scrolls a focused element into view, which would load the next page under the focus
+ * loads the next page once the element comes within 200px of the viewport, then observes it again: an observer only
+ * reports changes. It stops once a page fails, or it would ask for it again and again
+ *
+ * @warning the observed element stays empty: a browser scrolls a focused element into view, which would load the next
+ * page under the focus
  */
 export function useLoadMoreOnScroll({
   fetchNextPage,

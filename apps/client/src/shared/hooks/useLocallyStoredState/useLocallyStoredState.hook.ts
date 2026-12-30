@@ -80,7 +80,6 @@ function erase(key: string): void {
   emit(key);
 }
 
-/** synchronizes react state with local storage */
 export function useLocallyStoredState<T extends Jsonifiable>(options: {
   state: T;
   key: string;

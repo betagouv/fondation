@@ -102,7 +102,6 @@ export type VivierFilters = {
   search: string;
   sorting: VivierSorting;
 };
-/** the head of a juridiction by its code or a poste of the Cour de cassation or one of its profiled postes */
 export type VivierPoste =
   | { juridictionId: string }
   | { chamber: CourDeCassationChamber | null; fonction: CourDeCassationFonction }

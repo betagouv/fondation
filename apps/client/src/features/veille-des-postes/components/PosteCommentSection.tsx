@@ -13,10 +13,7 @@ import {
 
 import { RetryableLoadFailure } from './RetryableLoadFailure';
 
-/**
- * the comment of a watched poste: saved with "Valider" like the comment of the secretariat. A membre reads it
- * and sees nothing without one
- */
+/** saved with "Valider" like the comment of the secretariat. A membre only reads it, and sees nothing without one */
 export function PosteCommentSection(props: {
   onDirtyChange: (isDirty: boolean) => void;
   poste: CommentedPoste;

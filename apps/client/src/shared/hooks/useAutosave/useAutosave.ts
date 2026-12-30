@@ -36,9 +36,11 @@ export type Autosave<TVariables extends TextSave> = {
 };
 
 /**
- * the state of a text saved as it is written, read from its mutation: a mutation outlives the page,
- * so the editor finds its state again on coming back. One toast tells the failure of the last text sent, until another leaves.
- * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` (see `queries/`) and `mutationKey`; `reasons` is a constant
+ * a mutation outlives the page: the editor finds its state again on coming back. One toast tells the failure of the
+ * last text sent, until another leaves
+ *
+ * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` (see `queries/`) and `reasons` is a
+ * constant
  */
 export function useAutosave<TVariables extends TextSave>(props: {
   failureTitle: string;

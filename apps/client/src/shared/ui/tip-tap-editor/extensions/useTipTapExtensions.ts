@@ -52,8 +52,7 @@ export function useTipTapExtensions(opts?: {
         levels: [...headingLevels],
       }),
       Highlight.extend({
-        // Ordre important : le span doit être dans le mark
-        // pour que la couleur soit visible
+        // the order matters: the span has to be inside the mark for the color to show
         priority: 1000,
       }).configure({ multicolor: false }),
       BulletList,

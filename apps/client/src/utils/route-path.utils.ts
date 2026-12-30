@@ -149,7 +149,6 @@ export const SESSION_SPACES = {
 } as const;
 export type SessionSpace = keyof typeof SESSION_SPACES;
 
-/** the home of the membres on its CSM tab */
 export const MEMBRE_CSM_HOME_PATH = `${ROUTE_PATHS.TRANSPARENCES.DASHBOARD}?pouvoir=csm`;
 
 /** the veille des postes is read from both spaces too */

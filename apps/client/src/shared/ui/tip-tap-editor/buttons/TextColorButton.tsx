@@ -49,8 +49,7 @@ export const TextColorButton = () => {
       />
       <input
         ref={inputRef}
-        // L'input est positionné de façon absolue, relativement au div parent,
-        // afin que ses dimensions n'interfèrent pas avec la disposition des boutons.
+        // out of the flow, so that its size does not move the buttons
         className="invisible absolute top-1 left-0 h-full w-full"
         type="color"
         list="presetColors"
