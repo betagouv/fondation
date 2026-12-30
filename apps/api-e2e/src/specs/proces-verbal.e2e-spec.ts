@@ -142,9 +142,9 @@ test.describe('Procès-verbal', () => {
     // the files stay open to another ordre du jour until a notice restituée holds them
     expect(await ruleAcrossEndpoints()).toEqual({
       isArchivable: true,
-      lockedReasons: ['REPORTED', 'REPORTED'],
+      lockedReasons: ['RESTITUE', 'RESTITUE'],
       ordreDuJourBlocker: null,
-      status: 'REPORTED',
+      status: 'RESTITUE',
     });
 
     // a 409, not a 400: a page loaded before the validation explains that the dossier got figé
@@ -158,9 +158,9 @@ test.describe('Procès-verbal', () => {
     expect(attached.response?.status).toBe(409);
 
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
-    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
-    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_REPORTED');
+    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_IN_NOTICE');
 
     const rapports = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membre['@user']!.id },
@@ -241,7 +241,7 @@ test.describe('Procès-verbal', () => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const noticeDate = { day: 11, month: 2, year: 2026 };
-    await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUE' });
 
     const listed = await agent.docs.listOrdresDuJourForNewProcesVerbal({ path: { sessionId: session.id } });
     expect(listed.data!.items.find(({ id }) => id === ordreDuJour.id)?.noticeDeRestitution).toEqual(
@@ -1126,7 +1126,7 @@ test.describe('Procès-verbal', () => {
     };
 
     expect(await freeOrdreDuJourIds()).not.toContain(ordreDuJour.id);
-    expect(await statusOfFile()).toBe('DSJ_REPORTED');
+    expect(await statusOfFile()).toBe('DSJ_RESTITUE');
 
     const deleted = await agent.docs.deleteProcesVerbal({ path: { procesVerbalId } });
     expect(deleted.response?.status).toBe(204);

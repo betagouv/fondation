@@ -27,7 +27,7 @@ export function NoticeDeRestitutionPreviewPage() {
   const returnPath: string =
     typeof state?.returnPath === 'string'
       ? state.returnPath
-      : generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY);
+      : generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER);
   const navigate = useNavigate();
   const describeFailure = useDocumentFailure();
 
@@ -81,7 +81,8 @@ export function NoticeDeRestitutionPreviewPage() {
                 disabled={isValidating}
                 onClick={() =>
                   validate.mutate(undefined, {
-                    onSuccess: () => navigate(generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY)),
+                    onSuccess: () =>
+                      navigate(generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER)),
                   })
                 }
               >

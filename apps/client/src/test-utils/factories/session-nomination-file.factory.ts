@@ -23,7 +23,7 @@ const baseContent: SessionNominationFile['content'] = {
   posteActuel: 'Juge au tribunal judiciaire de Lyon',
   posteCible: 'Conseiller à la cour d’appel de Paris',
   rang: null,
-  status: { dates: [], value: 'TO_REPORT' },
+  status: { dates: [], value: 'A_RESTITUER' },
   version: 2,
 };
 

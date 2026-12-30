@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FrozenFileBanner } from './FrozenFileBanner';
 
-function renderNotice(lockedReason: 'ARCHIVED_SESSION' | 'REPORTED') {
+function renderNotice(lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE') {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <FrozenFileBanner lockedReason={lockedReason} />
@@ -20,7 +20,7 @@ describe('FrozenFileBanner', () => {
   });
 
   it('names the procès-verbal', () => {
-    renderNotice('REPORTED');
+    renderNotice('RESTITUE');
 
     expect(
       screen.getByText(

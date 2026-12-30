@@ -34,7 +34,7 @@ test.describe('OrdreDuJour', () => {
     const beforeOrdreDuJour = await agent.sessions.listNominationFiles({ path: { sessionId } });
     expect(statusOf(beforeOrdreDuJour.data!.items, plannedFile!.id)).toEqual({
       dates: [],
-      value: 'TO_REPORT',
+      value: 'A_RESTITUER',
     });
 
     const ordreDuJour = await agent.docs.createOrdreDuJour({
@@ -55,7 +55,7 @@ test.describe('OrdreDuJour', () => {
     });
     expect(statusOf(afterOrdreDuJour.data!.items, untouchedFile!.id)).toEqual({
       dates: [],
-      value: 'TO_REPORT',
+      value: 'A_RESTITUER',
     });
 
     const todayDate = new Date();
@@ -99,7 +99,7 @@ test.describe('OrdreDuJour', () => {
     expect(await statusOfFile()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_PLANNED' });
 
     await docs.procesVerbal(firstOrdreDuJour, { status: 'VALIDATED' });
-    expect(await statusOfFile()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_REPORTED' });
+    expect(await statusOfFile()).toEqual({ dates: [MEETING_DATE], value: 'DSJ_RESTITUE' });
 
     const laterMeetingDate = { day: 20, month: 2, year: 2026 };
     const laterOrdreDuJour = await docs.ordreDuJour(session, { files: [file!], sessionMeetingDate: laterMeetingDate });
@@ -112,7 +112,7 @@ test.describe('OrdreDuJour', () => {
     expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
 
     await docs.procesVerbal(laterOrdreDuJour, { sessionMeetingDate: laterMeetingDate, status: 'VALIDATED' });
-    expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_REPORTED' });
+    expect(await statusOfFile()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_RESTITUE' });
   });
 
   test('should let an ordre du jour be made from rapporteurs not yet published, and say so', async ({
@@ -601,7 +601,7 @@ test.describe('OrdreDuJour', () => {
     const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
     const beforeRestitution = await listedOrdreDuJour(agent, ordreDuJour);
-    expect(beforeRestitution?.restitution).toEqual({ status: 'TO_RESTITUER' });
+    expect(beforeRestitution?.restitution).toEqual({ status: 'A_RESTITUER' });
 
     await agent.docs.restituerNoticeDeRestitution({
       body: { endTime: { hours: 10, minutes: 15, seconds: 0 } },
@@ -624,11 +624,11 @@ test.describe('OrdreDuJour', () => {
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    const { id: noticeDeRestitutionId } = await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     await agent.docs.cancelRestitution({ path: { noticeDeRestitutionId } });
 
-    expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({ status: 'TO_RESTITUER' });
+    expect((await listedOrdreDuJour(agent, ordreDuJour))?.restitution).toEqual({ status: 'A_RESTITUER' });
   });
 
   test('should keep the restitution of a validated ordre du jour once a draft is opened on it', async ({
@@ -637,7 +637,7 @@ test.describe('OrdreDuJour', () => {
     expect,
   }) => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
-    await docs.notice([ordreDuJour], { status: 'RESTITUEE' });
+    await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {

@@ -8,15 +8,15 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import {
+  useListNoticesDeRestitutionARestituerQuery,
   useListNoticesDeRestitutionOrdresDuJourQuery,
-  useListNoticesDeRestitutionRestitueesQuery,
-  useListNoticesDeRestitutionToRestituerQuery,
+  useListNoticesDeRestitutionRestitueQuery,
 } from '@queries/ordre-du-jour.queries';
 
 const TAB_PATHS = {
+  aRestituer: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER,
   ordresDuJour: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR,
-  past: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST,
-  ready: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY,
+  restitue: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE,
 };
 
 const NoticesDeRestitutionBreadcrumb = memo(function NoticesDeRestitutionBreadcrumb() {
@@ -40,13 +40,14 @@ export function NoticesDeRestitutionTabsPage() {
   const { formatMessage } = useIntl();
 
   const ordresDuJourPathMatch = useMatch(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR);
-  const pastPathMatch = useMatch(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PAST);
+  const restituePathMatch = useMatch(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE);
 
   const { data: ordresDuJour } = useListNoticesDeRestitutionOrdresDuJourQuery();
-  const { data: noticesDeRestitution } = useListNoticesDeRestitutionToRestituerQuery();
-  const { data: restituees } = useListNoticesDeRestitutionRestitueesQuery();
+  const { data: noticesDeRestitution } = useListNoticesDeRestitutionARestituerQuery();
+  const { data: restitue } = useListNoticesDeRestitutionRestitueQuery();
 
-  const tabId = ordresDuJourPathMatch !== null ? 'ordresDuJour' : pastPathMatch !== null ? 'past' : 'ready';
+  const tabId =
+    ordresDuJourPathMatch !== null ? 'ordresDuJour' : restituePathMatch !== null ? 'restitue' : 'aRestituer';
   const onTabChange = useCallback(
     (tabId: string) => navigate(generatePath(TAB_PATHS[tabId as keyof typeof TAB_PATHS])),
     [navigate],
@@ -67,7 +68,7 @@ export function NoticesDeRestitutionTabsPage() {
     },
     { count: (ordresDuJour?.items ?? []).length, counter },
   );
-  const tabLabelReady = formatMessage(
+  const tabLabelARestituer = formatMessage(
     {
       defaultMessage: `{count, plural,
         =0 {Notices à restituer}
@@ -76,14 +77,14 @@ export function NoticesDeRestitutionTabsPage() {
     },
     { count: (noticesDeRestitution?.items ?? []).length, counter },
   );
-  const tabLabelPast = formatMessage(
+  const tabLabelRestitue = formatMessage(
     {
       defaultMessage: `{count, plural,
         =0 {Notices restituées}
         one {Notice restituée <counter>{count}</counter>}
         other {Notices restituées <counter>{count}</counter>}}`,
     },
-    { count: restituees?.totalCount ?? 0, counter },
+    { count: restitue?.totalCount ?? 0, counter },
   );
 
   return (
@@ -101,8 +102,8 @@ export function NoticesDeRestitutionTabsPage() {
           selectedTabId={tabId}
           tabs={[
             { label: tabLabelOrdresDuJour, tabId: 'ordresDuJour' },
-            { label: tabLabelReady, tabId: 'ready' },
-            { label: tabLabelPast, tabId: 'past' },
+            { label: tabLabelARestituer, tabId: 'aRestituer' },
+            { label: tabLabelRestitue, tabId: 'restitue' },
           ]}
         >
           <Outlet />

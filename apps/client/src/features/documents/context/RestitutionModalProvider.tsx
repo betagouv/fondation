@@ -22,12 +22,12 @@ import {
   type RestitutionsResult,
 } from '@queries/ordre-du-jour.queries';
 
-import { RestitutionModalContext, type NoticeDeRestitutionToRestituer } from './restitution-modal.context';
+import { RestitutionModalContext, type NoticeDeRestitutionARestituer } from './restitution-modal.context';
 
 const FORM_ID = 'restitution-form';
 
 function RestitutionModal(props: {
-  noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[];
+  noticesDeRestitution: readonly NoticeDeRestitutionARestituer[];
   onClose: () => void;
   onClosed: () => void;
   open: boolean;
@@ -76,24 +76,24 @@ function RestitutionModal(props: {
   });
 
   const reportFailure = useCallback(
-    ({ failure, restitueeIds }: RestitutionsResult) => {
+    ({ failure, restitueIds }: RestitutionsResult) => {
       if (!failure) return;
 
       const nameOf = (noticeDeRestitutionId: string) =>
         props.noticesDeRestitution.find(
           (noticeDeRestitution) => noticeDeRestitution.noticeDeRestitutionId === noticeDeRestitutionId,
         )?.name ?? noticeDeRestitutionId;
-      const restitueeNames = restitueeIds.map(nameOf);
+      const restitueNames = restitueIds.map(nameOf);
 
       toasts.error({
         description: [
-          restitueeNames.length > 0
+          restitueNames.length > 0
             ? formatMessage(
                 {
                   defaultMessage:
                     '{count, plural, one {{names} est restituée.} other {{names} sont restituées.}}',
                 },
-                { count: restitueeNames.length, names: formatList(restitueeNames) },
+                { count: restitueNames.length, names: formatList(restitueNames) },
               )
             : null,
           describeFailure(failure.error),
@@ -173,7 +173,7 @@ function RestitutionModal(props: {
 
 type RestitutionModalSession = {
   id: number;
-  noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[];
+  noticesDeRestitution: readonly NoticeDeRestitutionARestituer[];
 };
 
 type RestitutionModalState =
@@ -186,7 +186,7 @@ export function RestitutionModalProvider({ children }: PropsWithChildren) {
   const lastSessionId = useRef(0);
 
   const restituerNoticesDeRestitution = useCallback(
-    (noticesDeRestitution: readonly NoticeDeRestitutionToRestituer[]) => {
+    (noticesDeRestitution: readonly NoticeDeRestitutionARestituer[]) => {
       lastSessionId.current += 1;
       setState({ session: { id: lastSessionId.current, noticesDeRestitution }, status: 'open' });
     },

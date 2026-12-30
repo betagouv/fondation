@@ -12,7 +12,7 @@ import {
   OrdreDuJourAlreadyValidated,
   OrdreDuJourDocumentNotStored,
   OrdreDuJourDraftChangedByTheApplication,
-  OrdreDuJourFilesAlreadyReported,
+  OrdreDuJourFilesAlreadyInNotice,
   OrdreDuJourFilesOutsideSession,
   OrdreDuJourWithoutValidatedVersion,
   EmptyOrdreDuJour,
@@ -61,7 +61,7 @@ export class OrdresDuJourFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof OrdreDuJourFilesAlreadyReported) {
+          if (err instanceof OrdreDuJourFilesAlreadyInNotice) {
             return new BadRequestException({
               validationError:
                 err.fileIds.length > 1

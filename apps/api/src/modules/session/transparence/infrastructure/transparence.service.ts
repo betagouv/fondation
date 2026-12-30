@@ -55,9 +55,9 @@ import {
   NominationFilesProgressFinder,
 } from './finders/nomination-files-progress.finder';
 import { RapporteursAffectationFinder } from './finders/rapporteurs-affectation.finder';
-import { ReportedSessionsFinder } from './finders/reported-sessions.finder';
+import { RestitueFilesFinder } from './finders/restitue-files.finder';
+import { RestitueSessionsFinder } from './finders/restitue-sessions.finder';
 import { type FoundLabel, SessionLabelsFinder } from './finders/session-labels.finder';
-import { SessionReportedFilesFinder } from './finders/session-reported-files.finder';
 import { type SessionStatus, SessionStatusesFinder } from './finders/session-statuses.finder';
 import { SynchronisedLolfiSessionsFinder } from './finders/synchronised-lolfi-sessions.finder';
 import { TransparenceFilesFinder } from './finders/transparence-files.finder';
@@ -188,8 +188,8 @@ export class TransparenceService {
     private readonly nominationFileOutcomesFinder: NominationFileOutcomesFinder,
     private readonly nominationFilesProgressFinder: NominationFilesProgressFinder,
     private readonly synchronisedLolfiSessionsFinder: SynchronisedLolfiSessionsFinder,
-    private readonly reportedFiles: SessionReportedFilesFinder,
-    private readonly reportedSessionsFinder: ReportedSessionsFinder,
+    private readonly restitueFiles: RestitueFilesFinder,
+    private readonly restitueSessionsFinder: RestitueSessionsFinder,
     private readonly rapporteursAffectation: RapporteursAffectationFinder,
     private readonly sessionLabels: SessionLabelsFinder,
     private readonly sessionStatuses: SessionStatusesFinder,
@@ -235,10 +235,12 @@ export class TransparenceService {
 
   /** @internal a figé dossier keeps the attachments of its observations and of its synthèse as they are */
   async internalIsNominationFileLocked(query: { nominationFileId: string }): Promise<boolean> {
-    const reported = await this.reportedFiles.find({ nominationFileIds: new Set([query.nominationFileId]) });
+    const restitue = await this.restitueFiles.find({
+      nominationFileIds: new Set([query.nominationFileId]),
+    });
 
     return !!policies.nominationFileLock(
-      { isReported: reported.has(query.nominationFileId) },
+      { isRestitue: restitue.has(query.nominationFileId) },
       { isArchived: false },
     );
   }
@@ -1098,10 +1100,10 @@ export class TransparenceService {
   }
 
   /** @internal */
-  internalFindReportedNominationFiles(query: {
+  internalFindRestitueNominationFiles(query: {
     nominationFileIds: ReadonlySet<string>;
   }): Promise<Set<string>> {
-    return this.reportedFiles.find(query);
+    return this.restitueFiles.find(query);
   }
 
   /** @internal most recent session first, then by file number */
@@ -1120,11 +1122,11 @@ export class TransparenceService {
   @Transactional()
   async archiveSession(command: { sessionId: string; userId: string }): Promise<void> {
     const session = await this.nominationSessionRepository.find(command.sessionId);
-    const unreportedFileCount = await this.reportedSessionsFinder.unreportedFilesCount({
+    const remainingFilesCount = await this.restitueSessionsFinder.remainingFilesCount({
       sessionId: command.sessionId,
     });
 
-    session.archive({ unreportedFileCount, userId: command.userId });
+    session.archive({ remainingFilesCount, userId: command.userId });
     await this.nominationSessionRepository.persist(session);
   }
 

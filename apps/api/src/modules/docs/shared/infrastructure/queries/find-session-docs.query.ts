@@ -288,7 +288,7 @@ function restitutionOf(
   const validated = noticesDeRestitution.find(
     ({ noticeDeRestitution }) => noticeDeRestitution.pdfId !== null,
   )?.noticeDeRestitution;
-  if (!validated?.hasRestitution) return { status: 'TO_RESTITUER' as const };
+  if (!validated?.hasRestitution) return { status: 'A_RESTITUER' as const };
 
   return {
     ...restitutionTraceOf(validated),
@@ -323,7 +323,7 @@ export class FoundSessionDocsDto extends createZodDto(
           /** null while the ordre du jour has never been validated */
           restitution: z
             .discriminatedUnion('status', [
-              z.object({ status: z.enum(['TO_RESTITUER']) }),
+              z.object({ status: z.enum(['A_RESTITUER']) }),
               restitutionTraceSchema.extend({
                 noticeDeRestitutionId: z.string(),
                 status: z.enum(['RESTITUE']),

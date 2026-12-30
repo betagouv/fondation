@@ -32,8 +32,8 @@ import {
 import { NoticesDeRestitutionFilter } from './infrastructure/notices-de-restitution.filter';
 import { DetailedNoticeDeRestitutionMetadataDto } from './infrastructure/queries/details-notice-de-restitution-metadata.query';
 import { DetailedNoticeDeRestitutionPdfDocumentDto } from './infrastructure/queries/details-notice-de-restitution-pdf-document.query';
-import { ListedNoticesDeRestitutionRestitueesDto } from './infrastructure/queries/list-notices-de-restitution-restituees.query';
-import { ListedNoticesDeRestitutionToRestituerDto } from './infrastructure/queries/list-notices-de-restitution-to-restituer.query';
+import { ListedNoticesDeRestitutionARestituerDto } from './infrastructure/queries/list-notices-de-restitution-a-restituer.query';
+import { ListedNoticesDeRestitutionRestitueDto } from './infrastructure/queries/list-notices-de-restitution-restitue.query';
 import { NoticesDeRestitutionService } from './notices-de-restitution.service';
 
 @ApiTags('Docs')
@@ -80,11 +80,11 @@ export class NoticesDeRestitutionController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/notices-de-restitution/restituees')
   @ApiPaginated()
-  @ZodResponse({ type: ListedNoticesDeRestitutionRestitueesDto, status: HttpStatus.OK })
-  listNoticesDeRestitutionRestituees(
+  @ZodResponse({ type: ListedNoticesDeRestitutionRestitueDto, status: HttpStatus.OK })
+  listNoticesDeRestitutionRestitue(
     @QueryPagination() pagination: Pagination,
-  ): Promise<ListedNoticesDeRestitutionRestitueesDto> {
-    return this.noticesDeRestitution.listNoticesDeRestitutionRestituees({ pagination });
+  ): Promise<ListedNoticesDeRestitutionRestitueDto> {
+    return this.noticesDeRestitution.listNoticesDeRestitutionRestitue({ pagination });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -201,9 +201,9 @@ export class NoticesDeRestitutionController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/notices-de-restitution')
-  @ZodResponse({ type: ListedNoticesDeRestitutionToRestituerDto, status: HttpStatus.OK })
-  listNoticesDeRestitutionToRestituer(): Promise<ListedNoticesDeRestitutionToRestituerDto> {
-    return this.noticesDeRestitution.listNoticesDeRestitutionToRestituer();
+  @ZodResponse({ type: ListedNoticesDeRestitutionARestituerDto, status: HttpStatus.OK })
+  listNoticesDeRestitutionARestituer(): Promise<ListedNoticesDeRestitutionARestituerDto> {
+    return this.noticesDeRestitution.listNoticesDeRestitutionARestituer();
   }
 
   @HasRole('SECRETARIAT_GENERAL')

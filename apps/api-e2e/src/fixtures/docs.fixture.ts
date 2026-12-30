@@ -138,7 +138,7 @@ export async function makeDocsFixture({
       status = 'DRAFT',
       ...body
     }: Partial<Omit<CreateOrUpdateNoticeDeRestitutionDto, 'ordresDuJour'>> & {
-      status?: DocStatus | 'RESTITUEE';
+      status?: DocStatus | 'RESTITUE';
     } = {},
   ): Promise<{ id: string }> {
     // the notice refuses a formation whose only present membre presides it
@@ -166,7 +166,7 @@ export async function makeDocsFixture({
       await agent.docs.generateNoticeDeRestitutionHtml({ path, throwOnError: true });
       await agent.docs.validateNoticeDeRestitution({ path, throwOnError: true });
     }
-    if (status === 'RESTITUEE') {
+    if (status === 'RESTITUE') {
       await agent.docs.restituerNoticeDeRestitution({
         body: { endTime: { hours: 11, minutes: 0, seconds: 0 } },
         path,

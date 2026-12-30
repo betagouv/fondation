@@ -416,7 +416,7 @@ export type ListedNominationSessionsDto = {
             day: number;
         } | null;
         typeDeSaisine: 'TRANSPARENCE_GDS';
-        status: 'TO_VALIDATE' | 'READY' | 'REPORTED';
+        status: 'TO_VALIDATE' | 'READY' | 'RESTITUE';
     }>;
     totalCount: number;
     currentPageIndex: number;
@@ -601,9 +601,9 @@ export type PaginatedNominationFiles = {
                 value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
                 comment: string | null;
             } | null;
-            lockedReason: 'ARCHIVED_SESSION' | 'REPORTED' | null;
+            lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
             status: {
-                value: 'TO_REPORT' | 'DSJ_PLANNED' | 'DSJ_REPORTED';
+                value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
                 dates: Array<{
                     year: number;
                     month: number;
@@ -980,9 +980,9 @@ export type DetailedNominationFileDto = {
             value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
             comment: string | null;
         } | null;
-        lockedReason: 'ARCHIVED_SESSION' | 'REPORTED' | null;
+        lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
         status: {
-            value: 'TO_REPORT' | 'DSJ_PLANNED' | 'DSJ_REPORTED';
+            value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
             dates: Array<{
                 year: number;
                 month: number;
@@ -1535,7 +1535,7 @@ export type FoundSessionDocsDto = {
             otherOrdresDuJourCount: number;
         }>;
         restitution: {
-            status: 'TO_RESTITUER';
+            status: 'A_RESTITUER';
         } | {
             by: {
                 id: string;
@@ -1614,10 +1614,10 @@ export type DocGenerationSessionReadinessDto = {
     isReady: boolean;
     canCreateOrdreDuJour: boolean;
     canCreateProcesVerbal: boolean;
-    ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_REPORTED' | null;
+    ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_FILES_IN_NOTICE' | null;
     ordreDuJourWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
     procesVerbalBlocker: {
-        reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_REPORTED' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
+        reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
         ordresDuJour: Array<{
             ordreDuJourId: string;
             presidentDeSeanceInitials: string;
@@ -1647,7 +1647,7 @@ export type FoundOrdreDuJourNominationFiles = {
     }>;
     ineligible: Array<{
         id: string;
-        reason: 'REPORTED' | 'UNIDENTIFIED';
+        reason: 'RESTITUE' | 'UNIDENTIFIED';
     }>;
 };
 
@@ -2060,7 +2060,7 @@ export type EditedProcesVerbalFileNoteDto = {
     outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
 };
 
-export type ListedNoticesDeRestitutionRestitueesDto = {
+export type ListedNoticesDeRestitutionRestitueDto = {
     items: Array<{
         id: string;
         time: {
@@ -2245,7 +2245,7 @@ export type DetailedNoticeDeRestitutionPdfDocumentDto = {
     url: string;
 };
 
-export type ListedNoticesDeRestitutionToRestituerDto = {
+export type ListedNoticesDeRestitutionARestituerDto = {
     items: Array<{
         id: string;
         time: {
@@ -2526,7 +2526,7 @@ export type ListedFollowedUpObservationsDto = {
         session: {
             id: string;
             name: string;
-            status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
+            status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
             date: {
                 year: number;
                 month: number;
@@ -4219,7 +4219,7 @@ export type ListedMagistratNominationFilesDto = {
                 month: number;
                 day: number;
             };
-            status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
+            status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
             canOpen: boolean;
         };
         auditionDate: {
@@ -4277,7 +4277,7 @@ export type ListedMagistratObservationsDto = {
                     month: number;
                     day: number;
                 };
-                status: 'TO_VALIDATE' | 'ONGOING' | 'REPORTED' | 'ARCHIVED';
+                status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
                 canOpen: boolean;
             };
             auditionDate: {
@@ -6968,7 +6968,7 @@ export type ValidateNoticeDeRestitutionResponses = {
 
 export type ValidateNoticeDeRestitutionResponse = ValidateNoticeDeRestitutionResponses[keyof ValidateNoticeDeRestitutionResponses];
 
-export type ListNoticesDeRestitutionRestitueesData = {
+export type ListNoticesDeRestitutionRestitueData = {
     body?: never;
     path?: never;
     query?: {
@@ -6978,11 +6978,11 @@ export type ListNoticesDeRestitutionRestitueesData = {
     url: '/api/docs/v1/notices-de-restitution/restituees';
 };
 
-export type ListNoticesDeRestitutionRestitueesResponses = {
-    200: ListedNoticesDeRestitutionRestitueesDto;
+export type ListNoticesDeRestitutionRestitueResponses = {
+    200: ListedNoticesDeRestitutionRestitueDto;
 };
 
-export type ListNoticesDeRestitutionRestitueesResponse = ListNoticesDeRestitutionRestitueesResponses[keyof ListNoticesDeRestitutionRestitueesResponses];
+export type ListNoticesDeRestitutionRestitueResponse = ListNoticesDeRestitutionRestitueResponses[keyof ListNoticesDeRestitutionRestitueResponses];
 
 export type DeleteNoticeDeRestitutionData = {
     body?: never;
@@ -7029,18 +7029,18 @@ export type UpdateNoticeDeRestitutionResponses = {
 
 export type UpdateNoticeDeRestitutionResponse = UpdateNoticeDeRestitutionResponses[keyof UpdateNoticeDeRestitutionResponses];
 
-export type ListNoticesDeRestitutionToRestituerData = {
+export type ListNoticesDeRestitutionARestituerData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/docs/v1/notices-de-restitution';
 };
 
-export type ListNoticesDeRestitutionToRestituerResponses = {
-    200: ListedNoticesDeRestitutionToRestituerDto;
+export type ListNoticesDeRestitutionARestituerResponses = {
+    200: ListedNoticesDeRestitutionARestituerDto;
 };
 
-export type ListNoticesDeRestitutionToRestituerResponse = ListNoticesDeRestitutionToRestituerResponses[keyof ListNoticesDeRestitutionToRestituerResponses];
+export type ListNoticesDeRestitutionARestituerResponse = ListNoticesDeRestitutionARestituerResponses[keyof ListNoticesDeRestitutionARestituerResponses];
 
 export type CreateNoticeDeRestitutionData = {
     body: CreateOrUpdateNoticeDeRestitutionDto;

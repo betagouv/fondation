@@ -40,7 +40,7 @@ export function sessionDocumentGroupState(
   const procesVerbal = group.find((doc) => doc.type === 'procesVerbal');
 
   if (!procesVerbal) {
-    // the server does let a draft be reported on, we just do not ask for it before it is finished
+    // the server does let a draft get its procès-verbal, we just do not ask for it before it is finished
     const ordreDuJour = group.find((doc) => doc.type === 'ordreDuJour');
     return ordreDuJour?.status === 'DRAFT' ? null : 'awaitingProcesVerbal';
   }

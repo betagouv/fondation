@@ -253,7 +253,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
       }
 
       switch (ineligibilityReasons.get(row.original.id)) {
-        case 'REPORTED':
+        case 'RESTITUE':
           return formatMessage({
             defaultMessage:
               'Cette proposition est déjà actée dans un ordre du jour restitué et avec une issue définitive',

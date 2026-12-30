@@ -22,7 +22,7 @@ import {
   InvalidMembreRole,
 } from '../domain/proces-verbal-membre';
 import { EmptyMembresList } from '../domain/proces-verbal-membre-list';
-import { ProcesVerbalOrdreDuJourAlreadyReported } from '../domain/proces-verbal-ordre-du-jour';
+import { OrdreDuJourAlreadyInProcesVerbal } from '../domain/proces-verbal-ordre-du-jour';
 import {
   InvalidPresidentDeSeanceFonction,
   InvalidPresidentDeSeanceFormation,
@@ -87,7 +87,7 @@ export class ProcesVerbauxFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof ProcesVerbalOrdreDuJourAlreadyReported) {
+          if (err instanceof OrdreDuJourAlreadyInProcesVerbal) {
             return new BadRequestException({
               validationError: `L'ordre du jour fait déjà partie d'un procès-verbal`,
             });

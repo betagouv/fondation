@@ -1,4 +1,4 @@
-export const NOMINATION_SESSION_FILE_STATUSES = ['TO_REPORT', 'DSJ_PLANNED', 'DSJ_REPORTED'] as const;
+export const NOMINATION_SESSION_FILE_STATUSES = ['A_RESTITUER', 'DSJ_PLANNED', 'DSJ_RESTITUE'] as const;
 
 export type NominationSessionFileStatusEnum = (typeof NOMINATION_SESSION_FILE_STATUSES)[number];
 
@@ -14,20 +14,20 @@ type LinkedDoc = {
 
 /**
  * the outcome is left out on purpose: changing it must not move the status, only a new document does.
- * Whether a file is done (locked, counted as reported) is another rule, see SessionReportedFilesFinder
+ * Whether a file is done (locked, counted as restitué) is another rule, see RestitueFilesFinder
  */
 export function transparenceFileStatus(file: { docs: readonly LinkedDoc[] }): NominationSessionFileStatus {
   const latestDocs = ofLatestMeeting(file.docs);
 
-  const reported = latestDocs.flatMap((doc) =>
+  const restitue = latestDocs.flatMap((doc) =>
     doc.procesVerbal?.isValidated ? [doc.procesVerbal.sessionMeetingDate] : [],
   );
-  if (reported.length > 0) return { dates: mostRecentFirst(reported), value: 'DSJ_REPORTED' };
+  if (restitue.length > 0) return { dates: mostRecentFirst(restitue), value: 'DSJ_RESTITUE' };
 
   const planned = latestDocs.map((doc) => doc.ordreDuJour.sessionMeetingDate);
   if (planned.length > 0) return { dates: mostRecentFirst(planned), value: 'DSJ_PLANNED' };
 
-  return { dates: [], value: 'TO_REPORT' };
+  return { dates: [], value: 'A_RESTITUER' };
 }
 
 function ofLatestMeeting(docs: readonly LinkedDoc[]): LinkedDoc[] {

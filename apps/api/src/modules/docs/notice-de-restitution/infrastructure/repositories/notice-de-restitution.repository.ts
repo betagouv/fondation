@@ -22,7 +22,7 @@ import {
   NoticeDeRestitutionContentChecked,
   NoticeDeRestitutionCreated,
   NoticeDeRestitutionDeleted,
-  NoticeDeRestitutionRestituee,
+  NoticeDeRestitutionRestitue,
   NoticeDeRestitutionRestitutionCancelled,
   NoticeDeRestitutionUpdated,
 } from '../../domain/notice-de-restitution';
@@ -113,8 +113,8 @@ export class NoticeDeRestitutionRepository {
         await this.persistNoticeDeRestitutionUpserted(message);
       } else if (message instanceof NoticeDeRestitutionDeleted) {
         await this.persistNoticeDeRestitutionDeleted(message);
-      } else if (message instanceof NoticeDeRestitutionRestituee) {
-        await this.persistNoticeDeRestitutionRestituee(message);
+      } else if (message instanceof NoticeDeRestitutionRestitue) {
+        await this.persistNoticeDeRestitutionRestitue(message);
       } else if (message instanceof NoticeDeRestitutionRestitutionCancelled) {
         await this.persistNoticeDeRestitutionRestitutionCancelled(message);
       } else if (message instanceof NoticeDeRestitutionContentChecked) {
@@ -297,7 +297,7 @@ export class NoticeDeRestitutionRepository {
     if (file?.pdf) this.files.delete([file.pdf]);
   }
 
-  private async persistNoticeDeRestitutionRestituee(message: NoticeDeRestitutionRestituee) {
+  private async persistNoticeDeRestitutionRestitue(message: NoticeDeRestitutionRestitue) {
     await this.db.tx.noticeDeRestitution.update({
       where: { id: message.id },
       data: {

@@ -39,7 +39,7 @@ const sessions: Record<string, SessionDataset> = {
     files: sgSessionFiles,
     membres: sessionMembres,
     ordreDuJourEligibleFileIds: sessionFiles
-      .filter(({ content }) => content.status.value !== 'DSJ_REPORTED')
+      .filter(({ content }) => content.status.value !== 'DSJ_RESTITUE')
       .map(({ id }) => id),
   },
   published: {

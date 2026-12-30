@@ -32,7 +32,7 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
     (`canScheduleAudition`, `canCreateOfficialReport`) ;
   - `<chose>Required: boolean` pour une obligation (`outcome.commentRequired`, `auditionRequired`) ;
   - un statut quand le client doit expliquer pourquoi l'action est impossible
-    (`lockedReason: 'ARCHIVED_SESSION' | 'REPORTED' | null`).
+    (`lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null`).
 - **Critère de revue** : un `if` du front sur une valeur métier qui décide de ce que l'utilisateur peut
   ou doit faire (montrer ou activer une action, valider un formulaire, filtrer une liste, lever une
   alerte) est une capacité manquante dans le contrat.

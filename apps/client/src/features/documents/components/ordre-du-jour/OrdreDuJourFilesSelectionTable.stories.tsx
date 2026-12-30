@@ -11,8 +11,8 @@ import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.fac
 
 import { OrdreDuJourFilesSelectionTable } from './OrdreDuJourFilesSelectionTable';
 
-const reportedFileIds = sessionFiles
-  .filter(({ content }) => content.status.value === 'DSJ_REPORTED')
+const restitueFileIds = sessionFiles
+  .filter(({ content }) => content.status.value === 'DSJ_RESTITUE')
   .map(({ id }) => id);
 
 const sessions: Record<string, SessionDataset> = {
@@ -20,7 +20,7 @@ const sessions: Record<string, SessionDataset> = {
     files: sessionFiles,
     membres: sessionMembres,
     ordreDuJourEligibleFileIds: sessionFiles
-      .filter(({ id }) => !reportedFileIds.includes(id))
+      .filter(({ id }) => !restitueFileIds.includes(id))
       .map(({ id }) => id),
   },
   'eligibility-unavailable': {
@@ -32,7 +32,7 @@ const sessions: Record<string, SessionDataset> = {
     files: sessionFiles,
     membres: sessionMembres,
     ordreDuJourIneligibleFiles: [
-      { id: 'dossier-2', reason: 'REPORTED' },
+      { id: 'dossier-2', reason: 'RESTITUE' },
       { id: 'dossier-4', reason: 'UNIDENTIFIED' },
     ],
   },

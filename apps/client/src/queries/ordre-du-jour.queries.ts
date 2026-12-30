@@ -544,15 +544,15 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
 
 export const noticeDeRestitutionKeys = {
   all: () => ['noticeDeRestitution'] as const,
+  aRestituer: () => ['noticeDeRestitution', 'aRestituer'] as const,
   html: (query: { id: string | undefined | null }) =>
     ['noticeDeRestitution', 'html', query.id ?? undefined] as const,
   metadata: (query: { id: string | undefined | null }) =>
     ['noticeDeRestitution', 'metadata', query.id ?? undefined] as const,
-  ordresDuJour: (query: { ignore: string | null | undefined }) =>
+  ordresDuJour: (query: { ignore: null | string | undefined }) =>
     ['noticeDeRestitution', 'ordresDuJour', query.ignore || undefined] as const,
-  restituees: (query: { pageIndex?: number; pageSize?: number } = {}) =>
-    ['noticeDeRestitution', 'restituees', query.pageIndex, query.pageSize] as const,
-  toRestituer: () => ['noticeDeRestitution', 'toRestituer'] as const,
+  restitue: (query: { pageIndex?: number; pageSize?: number } = {}) =>
+    ['noticeDeRestitution', 'restitue', query.pageIndex, query.pageSize] as const,
 };
 
 export const useListNoticesDeRestitutionOrdresDuJourQuery = (
@@ -586,7 +586,7 @@ export function useCreateNoticeDeRestitutionMutation() {
       }),
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() }),
         queryClient.invalidateQueries({
           queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
@@ -615,7 +615,7 @@ export function useUpdateNoticeDeRestitutionMutation() {
       }),
     onSettled: (_data, _error, { id }) =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() }),
         queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.metadata({ id }) }),
         queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.html({ id }) }),
         queryClient.invalidateQueries({
@@ -669,7 +669,7 @@ export function useUpdateNoticeDeRestitutionHtmlMutation(noticeDeRestitutionId: 
       }),
     mutationKey: htmlMutationKeys.noticeDeRestitutionHtml,
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() });
+      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() });
       queryClient.invalidateQueries({
         queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
       });
@@ -707,7 +707,7 @@ export function useResetNoticeDeRestitutionDocumentMutation(noticeDeRestitutionI
   return useMutation({
     mutationFn: () => $api.docs.resetNoticeDeRestitutionDocument({ path: { noticeDeRestitutionId } }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() });
+      queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() });
       queryClient.invalidateQueries({
         queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
       });
@@ -732,7 +732,7 @@ export function useDeleteNoticeDeRestitutionMutation() {
       }),
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() }),
         queryClient.invalidateQueries({
           queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
@@ -743,7 +743,7 @@ export function useDeleteNoticeDeRestitutionMutation() {
 
 export type RestitutionsResult = {
   failure: { error: unknown; noticeDeRestitutionId: string } | null;
-  restitueeIds: string[];
+  restitueIds: string[];
 };
 
 export function useRestituerNoticesDeRestitutionMutation() {
@@ -753,7 +753,7 @@ export function useRestituerNoticesDeRestitutionMutation() {
       endTime: { hours: number; minutes: number };
       noticeDeRestitutionIds: readonly string[];
     }): Promise<RestitutionsResult> => {
-      const restitueeIds: string[] = [];
+      const restitueIds: string[] = [];
 
       for (const noticeDeRestitutionId of mutation.noticeDeRestitutionIds) {
         try {
@@ -761,18 +761,18 @@ export function useRestituerNoticesDeRestitutionMutation() {
             body: { endTime: mutation.endTime },
             path: { noticeDeRestitutionId },
           });
-          restitueeIds.push(noticeDeRestitutionId);
+          restitueIds.push(noticeDeRestitutionId);
         } catch (error: unknown) {
-          return { failure: { error, noticeDeRestitutionId }, restitueeIds };
+          return { failure: { error, noticeDeRestitutionId }, restitueIds };
         }
       }
 
-      return { failure: null, restitueeIds };
+      return { failure: null, restitueIds };
     },
     onSettled: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.restituees() }),
-        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.toRestituer() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.restitue() }),
+        queryClient.invalidateQueries({ queryKey: noticeDeRestitutionKeys.aRestituer() }),
         queryClient.invalidateQueries({
           queryKey: noticeDeRestitutionKeys.ordresDuJour({ ignore: undefined }),
         }),
@@ -783,27 +783,27 @@ export function useRestituerNoticesDeRestitutionMutation() {
   });
 }
 
-export const useListNoticesDeRestitutionToRestituerQuery = () =>
+export const useListNoticesDeRestitutionARestituerQuery = () =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listNoticesDeRestitutionToRestituer();
+      const { data = null } = await $api.docs.listNoticesDeRestitutionARestituer();
       return data;
     },
-    queryKey: noticeDeRestitutionKeys.toRestituer(),
+    queryKey: noticeDeRestitutionKeys.aRestituer(),
   });
 
-export const useListNoticesDeRestitutionRestitueesQuery = (
+export const useListNoticesDeRestitutionRestitueQuery = (
   query: Partial<{ pageIndex: number; pageSize: number }> = {},
 ) =>
   useQuery({
     queryFn: async () => {
-      const { data = null } = await $api.docs.listNoticesDeRestitutionRestituees({
+      const { data = null } = await $api.docs.listNoticesDeRestitutionRestitue({
         query: { limit: query.pageSize, page: (query.pageIndex ?? 0) + 1 },
       });
 
       return data;
     },
-    queryKey: noticeDeRestitutionKeys.restituees(query),
+    queryKey: noticeDeRestitutionKeys.restitue(query),
   });
 
 export function useOpenNoticeDeRestitutionPdfDocumentMutation() {

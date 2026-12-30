@@ -72,7 +72,7 @@ export class DocsNominationFilesFinder {
       })),
       ineligible: [
         ...found.items.flatMap(({ id }) =>
-          actedNominationFiles.has(id) ? [{ id, reason: 'REPORTED' as const }] : [],
+          actedNominationFiles.has(id) ? [{ id, reason: 'RESTITUE' as const }] : [],
         ),
         ...found.unidentifiedIds.map((id) => ({ id, reason: 'UNIDENTIFIED' as const })),
       ],
@@ -191,7 +191,7 @@ export class FoundDocsNominationFiles extends createZodDto(
   }),
 ) {}
 
-export const ORDRE_DU_JOUR_INELIGIBILITY_REASONS = ['REPORTED', 'UNIDENTIFIED'] as const;
+export const ORDRE_DU_JOUR_INELIGIBILITY_REASONS = ['RESTITUE', 'UNIDENTIFIED'] as const;
 
 /** what the ordre du jour files selection shows, not what the documents print */
 export class FoundOrdreDuJourNominationFiles extends createZodDto(

@@ -88,7 +88,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
 
   useEffect(() => {
     if (!Object.keys(state.ordresDuJour).length) {
-      navigate(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY);
+      navigate(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER);
     }
   }, [state.ordresDuJour, navigate]);
 
@@ -232,7 +232,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
           {
             children: 'Annuler',
             priority: 'secondary',
-            onClick: () => navigate(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY),
+            onClick: () => navigate(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER),
             type: 'button',
           },
           {

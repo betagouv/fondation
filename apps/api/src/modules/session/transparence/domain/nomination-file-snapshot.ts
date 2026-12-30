@@ -3,7 +3,7 @@ import { NominationFileOutcomeEnum } from '../../../shared/nomination-file-outco
 export type NominationFileSnapshot = {
   auditionRequired: boolean;
   id: string;
-  isReported: boolean;
+  isRestitue: boolean;
   outcome: NominationFileOutcomeEnum | null;
   positionRequiresAudition: boolean;
 };

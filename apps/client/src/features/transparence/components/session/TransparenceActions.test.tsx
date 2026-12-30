@@ -83,7 +83,7 @@ describe('TransparenceActions', () => {
     expect(deleteButton()).not.toBeInTheDocument();
   });
 
-  it('offers the archiving once every report is returned', () => {
+  it('offers the archiving once every file is restitué', () => {
     renderActions({ ...NEW_SESSION, isArchivable: true, isValidated: true });
 
     expect(archiveButton()).toBeInTheDocument();

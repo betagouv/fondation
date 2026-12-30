@@ -22,7 +22,7 @@ const followedUpObservationsQuerySchema = z.object({
   sessionStatuses: z
     .string()
     .optional()
-    .meta({ example: 'ONGOING,REPORTED' })
+    .meta({ example: 'ONGOING,RESTITUE' })
     .transform((value) =>
       (value ?? '')
         .split(',')

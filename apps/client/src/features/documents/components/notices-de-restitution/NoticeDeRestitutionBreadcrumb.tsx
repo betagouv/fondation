@@ -36,7 +36,7 @@ export function NoticeDeRestitutionBreadcrumb() {
           ...breadcrumbRoot,
           {
             label: formatMessage({ defaultMessage: 'Restitutions' }),
-            to: generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY),
+            to: generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER),
           },
         ],
       }}

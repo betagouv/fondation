@@ -18,11 +18,11 @@ import {
 } from '../notice-de-restitution-status';
 
 @Injectable()
-export class ListNoticesDeRestitutionRestitueesQuery {
+export class ListNoticesDeRestitutionRestitueQuery {
   constructor(private readonly db: Db) {}
 
   @Transactional()
-  async handle(query: { pagination: Pagination }): Promise<ListedNoticesDeRestitutionRestitueesDto> {
+  async handle(query: { pagination: Pagination }): Promise<ListedNoticesDeRestitutionRestitueDto> {
     const where = { hasRestitution: true } satisfies Prisma.NoticeDeRestitutionWhereInput;
 
     const totalCount = await this.db.tx.noticeDeRestitution.count({ where });
@@ -80,7 +80,7 @@ export class ListNoticesDeRestitutionRestitueesQuery {
   }
 }
 
-export class ListedNoticesDeRestitutionRestitueesDto extends createPaginatedZodDto(
+export class ListedNoticesDeRestitutionRestitueDto extends createPaginatedZodDto(
   z.object({
     id: z.string(),
     time: timeOnlySchema,

@@ -126,7 +126,7 @@ function DocumentStatus(props: { doc: SessionDocument }) {
 function OrdreDuJourRestitutionStatus(props: { doc: SessionDocument }) {
   const { doc } = props;
   // an ordre du jour restitué shows only its "Restitué le" trace underneath
-  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'TO_RESTITUER') return null;
+  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'A_RESTITUER') return null;
 
   return (
     <StatusBadge severity="new">

@@ -1,13 +1,10 @@
 import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
 
-import {
-  ProcesVerbalOrdreDuJour,
-  ProcesVerbalOrdreDuJourAlreadyReported,
-} from './proces-verbal-ordre-du-jour';
+import { OrdreDuJourAlreadyInProcesVerbal, ProcesVerbalOrdreDuJour } from './proces-verbal-ordre-du-jour';
 
 describe('ProcesVerbalOrdreDuJour', () => {
-  it('should prevent creating an ordre du jour, when already reported', () => {
+  it('should prevent creating an ordre du jour, when already in a procès-verbal', () => {
     expect(() => {
       ProcesVerbalOrdreDuJour.from({
         ignoreProcesVerbalId: makeId('ProcesVerbalId', 'or-2'),
@@ -19,7 +16,7 @@ describe('ProcesVerbalOrdreDuJour', () => {
           session: { date: new DateOnly(2026, 2, 20), id: 'session-1' },
         },
       });
-    }).toThrow(new ProcesVerbalOrdreDuJourAlreadyReported('ordreDuJour-1'));
+    }).toThrow(new OrdreDuJourAlreadyInProcesVerbal('ordreDuJour-1'));
   });
 
   it('should allow creating an ordre du jour', () => {

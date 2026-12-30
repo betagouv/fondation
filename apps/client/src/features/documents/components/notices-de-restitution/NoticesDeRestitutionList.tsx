@@ -22,7 +22,7 @@ import { timeOnlyToDate } from '@/utils/time-only.util';
 import { toInitials } from '@/utils/user.utils';
 import {
   useDeleteNoticeDeRestitutionMutation,
-  useListNoticesDeRestitutionToRestituerQuery,
+  useListNoticesDeRestitutionARestituerQuery,
   useOpenNoticeDeRestitutionPdfDocumentMutation,
 } from '@queries/ordre-du-jour.queries';
 
@@ -38,7 +38,7 @@ function InnerNoticesDeRestitutionList() {
   const confirmation = useConfirmModal();
   const toasts = useToasts();
   const { formatMessage } = useIntl();
-  const { data: noticesDeRestitution, isSuccess } = useListNoticesDeRestitutionToRestituerQuery();
+  const { data: noticesDeRestitution, isSuccess } = useListNoticesDeRestitutionARestituerQuery();
 
   const openPdf = useOpenNoticeDeRestitutionPdfDocumentMutation();
   const mutateDeletion = useDeleteNoticeDeRestitutionMutation();

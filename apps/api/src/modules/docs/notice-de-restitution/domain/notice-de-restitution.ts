@@ -44,7 +44,7 @@ export class NoticeDeRestitutionDeleted {
   constructor(readonly id: Id<'NoticeDeRestitutionId'>) {}
 }
 
-export class NoticeDeRestitutionRestituee {
+export class NoticeDeRestitutionRestitue {
   constructor(
     readonly id: Id<'NoticeDeRestitutionId'>,
     readonly endTime: TimeOnly,
@@ -76,7 +76,7 @@ export type NoticeDeRestitutionMessage =
   | NoticeDeRestitutionCreated
   | NoticeDeRestitutionUpdated
   | NoticeDeRestitutionDeleted
-  | NoticeDeRestitutionRestituee
+  | NoticeDeRestitutionRestitue
   | NoticeDeRestitutionRestitutionCancelled
   | NoticeDeRestitutionContentChecked
   | NoticeDeRestitutionOrdreDuJourRemoved;
@@ -86,11 +86,11 @@ export class UnknownNoticeDeRestitutionPresidentDeSeance extends Error {}
 export class OrdreDuJourIsNotCompatibleWithNoticeDeRestitution extends Error {}
 export class EmptyOrdreDuJourList extends Error {}
 export class NoticeDeRestitutionEndTimeShouldBeBeforeStartTime extends Error {}
-export class NoticeDeRestitutionOrdreDuJourAlreadyReported extends Error {}
+export class OrdreDuJourAlreadyInNoticeDeRestitution extends Error {}
 export class EmptyNoticeDeRestitutionMembreList extends Error {}
 export class NoticeDeRestitutionNotValidated extends Error {}
-export class NoticeDeRestitutionAlreadyRestituee extends Error {}
-export class NoticeDeRestitutionNotRestituee extends Error {}
+export class NoticeDeRestitutionAlreadyRestitue extends Error {}
+export class NoticeDeRestitutionNotRestitue extends Error {}
 export class NoticeDeRestitutionAlreadyValidated extends Error {}
 export class NoticeDeRestitutionChangedWhileValidated extends Error {}
 
@@ -165,7 +165,7 @@ export class NoticeDeRestitution {
 
   update(command: UpdateNoticeDeRestitutionCommand): void {
     if (!canEditNoticeDeRestitution({ hasRestitution: this.hasRestitution })) {
-      throw new NoticeDeRestitutionAlreadyRestituee();
+      throw new NoticeDeRestitutionAlreadyRestitue();
     }
 
     const settings = assertIsDefined(this.settings, 'unknown notice de restitution settings');
@@ -199,7 +199,7 @@ export class NoticeDeRestitution {
   }
 
   restituer(command: { endTime: TimeOnly; restitutionAuthorId: string }): void {
-    if (this.hasRestitution) throw new NoticeDeRestitutionAlreadyRestituee();
+    if (this.hasRestitution) throw new NoticeDeRestitutionAlreadyRestitue();
     if (
       !canRestituerNoticeDeRestitution({ hasRestitution: this.hasRestitution, isValidated: this.isValidated })
     ) {
@@ -207,7 +207,7 @@ export class NoticeDeRestitution {
     }
 
     this.#messages.push(
-      new NoticeDeRestitutionRestituee(this.id, command.endTime, command.restitutionAuthorId),
+      new NoticeDeRestitutionRestitue(this.id, command.endTime, command.restitutionAuthorId),
     );
   }
 
@@ -236,7 +236,7 @@ export class NoticeDeRestitution {
   }
 
   cancelRestitution(): void {
-    if (!this.hasRestitution) throw new NoticeDeRestitutionNotRestituee();
+    if (!this.hasRestitution) throw new NoticeDeRestitutionNotRestitue();
 
     this.#messages.push(new NoticeDeRestitutionRestitutionCancelled(this.id));
   }
@@ -309,7 +309,7 @@ export class NoticeDeRestitution {
         ({ noticeDeRestitution }) => noticeDeRestitution?.id && noticeDeRestitution.id !== this.id,
       )
     ) {
-      throw new NoticeDeRestitutionOrdreDuJourAlreadyReported();
+      throw new OrdreDuJourAlreadyInNoticeDeRestitution();
     }
   }
 

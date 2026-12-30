@@ -9,8 +9,8 @@ import { DetailsNoticeDeRestitutionMetadataQuery } from './notice-de-restitution
 import { DetailsNoticeDeRestitutionPdfDocumentQuery } from './notice-de-restitution/infrastructure/queries/details-notice-de-restitution-pdf-document.query';
 import { FindNoticeDeRestitutionDocumentPdfQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document-pdf.query';
 import { FindNoticeDeRestitutionDocumentQuery } from './notice-de-restitution/infrastructure/queries/find-notice-de-restitution-document.query';
-import { ListNoticesDeRestitutionRestitueesQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-restituees.query';
-import { ListNoticesDeRestitutionToRestituerQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-to-restituer.query';
+import { ListNoticesDeRestitutionARestituerQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-a-restituer.query';
+import { ListNoticesDeRestitutionRestitueQuery } from './notice-de-restitution/infrastructure/queries/list-notices-de-restitution-restitue.query';
 import { NoticeDeRestitutionRepository } from './notice-de-restitution/infrastructure/repositories/notice-de-restitution.repository';
 import { NoticeDeRestitutionRenderer } from './notice-de-restitution/infrastructure/services/renderers/notice-de-restitution.renderer';
 import { InvalidateNoticeDeRestitutionUseCase } from './notice-de-restitution/infrastructure/use-cases/invalidate-notice-de-restitution.use-case';
@@ -46,10 +46,10 @@ import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { DocsController } from './shared/infrastructure/docs.controller';
 import { ActedNominationFilesFinder } from './shared/infrastructure/finders/acted-nomination-files.finder';
 import { DocsNominationFilesFinder } from './shared/infrastructure/finders/docs-nomination-files.finder';
+import { FilesInProcesVerbalFinder } from './shared/infrastructure/finders/files-in-proces-verbal.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
 import { NominationFilesLinkedDocsFinder } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
 import { OrdreDuJourFinder } from './shared/infrastructure/finders/ordre-du-jour.finder';
-import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
 import { FindRepresentantsDsjQuery } from './shared/infrastructure/queries/find-representants-dsj.query';
 import { FindSessionDocsQuery } from './shared/infrastructure/queries/find-session-docs.query';
 import { IsSessionReadyForDocGenerationQuery } from './shared/infrastructure/queries/is-session-ready-for-doc-generation.query';
@@ -99,8 +99,8 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     InvalidateDocsUseCase,
     IsSessionReadyForDocGenerationQuery,
     NoticeDeRestitutionRepository,
-    ListNoticesDeRestitutionToRestituerQuery,
-    ListNoticesDeRestitutionRestitueesQuery,
+    ListNoticesDeRestitutionARestituerQuery,
+    ListNoticesDeRestitutionRestitueQuery,
     ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
     NominationFilesLinkedDocsFinder,
@@ -110,7 +110,7 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     ProcesVerbauxService,
     NoticeDeRestitutionRenderer,
     NoticesDeRestitutionService,
-    ReportedNominationFilesFinder,
+    FilesInProcesVerbalFinder,
     ActedNominationFilesFinder,
   ],
   exports: [DocsService],

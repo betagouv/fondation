@@ -141,7 +141,7 @@ test.describe('Session E2E', () => {
           posteActuel: 'Procureur de la République TJ  NARBONNE',
           posteCible: 'Procureur de la République TJ  GRASSE',
           rang: '(10 sur une liste de 12)',
-          status: { dates: [], value: 'TO_REPORT' },
+          status: { dates: [], value: 'A_RESTITUER' },
           version: 2,
         },
         excludedJuridictionConflicts: [],
@@ -201,7 +201,7 @@ test.describe('Session E2E', () => {
           posteActuel: 'Procureur de la République TJ  BEZIERS',
           posteCible: 'Procureur de la République TJ  TOULON',
           rang: '(7 sur une liste de 14)',
-          status: { dates: [], value: 'TO_REPORT' },
+          status: { dates: [], value: 'A_RESTITUER' },
           version: 2,
         },
         excludedJuridictionConflicts: [],
@@ -781,7 +781,7 @@ test.describe('Session E2E', () => {
       sql,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      // the API archives only once every file is reported, which a session never published hardly reaches
+      // the API archives only once every file is restitué, which a session never published hardly reaches
       await sql`update nominations_context.session set archived_at = now() where id = ${session.id}`;
 
       const listedToSecretariat = await agent.archivedSessions.listArchivedSessions({

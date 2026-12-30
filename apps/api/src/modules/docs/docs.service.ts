@@ -16,12 +16,12 @@ import {
   DocsNominationFilesFinder,
   FoundOrdreDuJourNominationFiles,
 } from './shared/infrastructure/finders/docs-nomination-files.finder';
+import { FilesInProcesVerbalFinder } from './shared/infrastructure/finders/files-in-proces-verbal.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
 import {
   NominationFileLinkedDoc,
   NominationFilesLinkedDocsFinder,
 } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
-import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
 import {
   FindRepresentantsDsjQuery,
   FoundRepresentantsDsjDto,
@@ -57,7 +57,7 @@ export class DocsService {
     private readonly invalidateDocsUseCase: InvalidateDocsUseCase,
     private readonly isSessionReadyForDocGenerationQuery: IsSessionReadyForDocGenerationQuery,
     private readonly nominationFilesLinkedDocsFinder: NominationFilesLinkedDocsFinder,
-    private readonly reportedNominationFilesFinder: ReportedNominationFilesFinder,
+    private readonly filesInProcesVerbalFinder: FilesInProcesVerbalFinder,
     private readonly listSecretairesDeSeanceQuery: ListSecretairesDeSeanceQuery,
     private readonly db: Db,
 
@@ -133,8 +133,8 @@ export class DocsService {
     return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MembreRenamed' }]);
   }
 
-  internalFindReportedNominationFiles(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {
-    return this.reportedNominationFilesFinder.find({ fileIds: query.nominationFileIds });
+  internalFindFilesInProcesVerbal(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {
+    return this.filesInProcesVerbalFinder.find({ fileIds: query.nominationFileIds });
   }
 
   /** @internal the session of each ordre du jour and procès-verbal found, by its id */

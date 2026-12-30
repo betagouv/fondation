@@ -22,7 +22,7 @@ export class HolderProposalsFinder {
     const sessionStatuses = await this.sessions.internalFindSessionStatuses({
       sessionIds: [...new Set(proposed.map(({ session }) => session.id))],
     });
-    const reportedIds = await this.sessions.internalFindReportedNominationFiles({
+    const restitueIds = await this.sessions.internalFindRestitueNominationFiles({
       nominationFileIds: fileIds,
     });
     const outcomes = await this.sessions.internalFindNominationFileOutcomes({ nominationFileIds: fileIds });
@@ -42,7 +42,7 @@ export class HolderProposalsFinder {
         const stage = proposalStageOf({
           isArchived: sessionStatuses.get(proposition.session.id) === 'ARCHIVED',
           isOnTargetedPosition: currentPositionIds.get(magistratId) === proposition.targetedPositionId,
-          isReported: reportedIds.has(proposition.id),
+          isRestitue: restitueIds.has(proposition.id),
           outcome: outcomes.get(proposition.id) ?? null,
         });
         if (!stage) continue;

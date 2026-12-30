@@ -18,7 +18,7 @@ export function NoticeDeRestitutionNotFound() {
         <FormattedMessage defaultMessage="La notice de restitution à laquelle vous tentez d'accéder n'existe pas ou a été supprimée." />
       </p>
 
-      <Button linkProps={{ to: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_READY }}>
+      <Button linkProps={{ to: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER }}>
         <FormattedMessage defaultMessage="Restitutions" />
       </Button>
     </ErrorPageLayout>

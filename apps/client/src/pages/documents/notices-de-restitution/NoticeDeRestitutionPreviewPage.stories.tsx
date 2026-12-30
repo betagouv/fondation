@@ -48,7 +48,7 @@ const LIFECYCLES = {
     status: 'VALIDATED',
     validation: DOCUMENT_VALIDATION,
   },
-  restituee: {
+  restitue: {
     canEdit: false,
     canValidate: false,
     draft: null,

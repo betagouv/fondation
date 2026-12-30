@@ -6,7 +6,7 @@ import {
   NoticeDeRestitutionOrdreDuJourRemoved,
   NoticeDeRestitutionAlreadyValidated,
   NoticeDeRestitutionDeleted,
-  NoticeDeRestitutionNotRestituee,
+  NoticeDeRestitutionNotRestitue,
   NoticeDeRestitutionUpdated,
   UnknownNoticeDeRestitutionPresidentDeSeance,
   type CreateNoticeDeRestitutionCommand,
@@ -240,7 +240,7 @@ describe('NoticeDeRestitution', () => {
     it('should refuse to cancel the restitution of a notice not restituée', () => {
       const noticeDeRestitution = aDraft({ isValidated: true, ordreDuJourIds: ['ordreDuJour-1'] });
 
-      expect(() => noticeDeRestitution.cancelRestitution()).toThrow(NoticeDeRestitutionNotRestituee);
+      expect(() => noticeDeRestitution.cancelRestitution()).toThrow(NoticeDeRestitutionNotRestitue);
     });
   });
 });

@@ -72,11 +72,11 @@ export type HolderProposal = {
 export function proposalStageOf(proposal: {
   isArchived: boolean;
   isOnTargetedPosition: boolean;
-  isReported: boolean;
+  isRestitue: boolean;
   outcome: NominationFileOutcomeEnum | null;
 }): ProposalStage | null {
   if (proposal.isArchived) return null;
-  if (!proposal.isReported) return 'PROPOSED';
+  if (!proposal.isRestitue) return 'PROPOSED';
   return proposal.outcome === 'VALIDATED' && !proposal.isOnTargetedPosition ? 'NOMINATED' : null;
 }
 

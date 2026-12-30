@@ -164,7 +164,7 @@ export class OrdreDuJourDraftChangedByTheApplication extends Error {}
 
 export class UnknownOrdreDuJourFileBlock extends Error {}
 
-export class OrdreDuJourFilesAlreadyReported extends Error {
+export class OrdreDuJourFilesAlreadyInNotice extends Error {
   constructor(readonly fileIds: readonly string[]) {
     super();
   }
@@ -308,10 +308,10 @@ export class OrdreDuJour {
     const outsideSession = diff.added.filter((id) => !command.sessionNominationFileIds.has(id));
     if (outsideSession.length > 0) throw new OrdreDuJourFilesOutsideSession(outsideSession);
 
-    const alreadyRestitues = diff.added.filter((nominationFileId) =>
+    const alreadyInNotice = diff.added.filter((nominationFileId) =>
       command.actedNominationFileIds.has(nominationFileId),
     );
-    if (alreadyRestitues.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyRestitues);
+    if (alreadyInNotice.length > 0) throw new OrdreDuJourFilesAlreadyInNotice(alreadyInNotice);
 
     this.openDraft();
     this.#messages.push(
@@ -442,10 +442,10 @@ export class OrdreDuJour {
 
     if (props.nominationFiles.length === 0) throw new EmptyOrdreDuJour();
 
-    const alreadyRestitues = props.nominationFiles.flatMap(({ id }) =>
+    const alreadyInNotice = props.nominationFiles.flatMap(({ id }) =>
       props.actedNominationFileIds.has(id) ? [id] : [],
     );
-    if (alreadyRestitues.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyRestitues);
+    if (alreadyInNotice.length > 0) throw new OrdreDuJourFilesAlreadyInNotice(alreadyInNotice);
 
     const ordreDuJour = OrdreDuJour.from({
       id: makeId('OrdreDuJourId'),

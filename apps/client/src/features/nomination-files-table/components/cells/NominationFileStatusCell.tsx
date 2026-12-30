@@ -6,7 +6,7 @@ import type { SessionNominationFileStatus } from '@queries/nomination-sessions.q
 export function NominationFileStatusCell(props: { status: SessionNominationFileStatus }) {
   const { formatMessage } = useIntl();
 
-  if (props.status.value === 'TO_REPORT') {
+  if (props.status.value === 'A_RESTITUER') {
     return <span className="block text-center">{formatMessage({ defaultMessage: 'En attente' })}</span>;
   }
 

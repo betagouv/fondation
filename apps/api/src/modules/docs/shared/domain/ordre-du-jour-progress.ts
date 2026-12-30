@@ -11,10 +11,10 @@ export type OrdreDuJourProgress = {
   filesWithUnpublishedRapporteur: number;
   filesWithoutOutcome: number;
   filesWithoutRapporteur: number;
-  isReportable: boolean;
+  isReadyForProcesVerbal: boolean;
 };
 
-/** a file taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer be reported */
+/** a file taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer get its procès-verbal */
 export function ordreDuJourProgressOf(
   files: readonly (OrdreDuJourFileProgress | null)[],
 ): OrdreDuJourProgress {
@@ -26,7 +26,7 @@ export function ordreDuJourProgressOf(
     filesWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur).length,
     filesWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
     filesWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
-    isReportable:
+    isReadyForProcesVerbal:
       listed.length === files.length &&
       listed.every(({ hasOutcome, isAffected }) => hasOutcome && isAffected),
   };

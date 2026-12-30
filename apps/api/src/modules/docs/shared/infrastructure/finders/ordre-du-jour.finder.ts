@@ -50,12 +50,12 @@ export class OrdreDuJourFinder {
   ) {}
 
   @Transactional()
-  async hasAnyReportableInProcesVerbal(query: {
+  async hasAnyReadyForProcesVerbal(query: {
     affectationVersionId: string;
     sessionId: string;
   }): Promise<boolean> {
     const progress = await this.progressOfFreeOrdresDuJour(query);
-    return [...progress.values()].some(({ isReportable }) => isReportable);
+    return [...progress.values()].some(({ isReadyForProcesVerbal }) => isReadyForProcesVerbal);
   }
 
   @Transactional()
@@ -82,7 +82,7 @@ export class OrdreDuJourFinder {
     return new Map(
       [...progress].map(([id, ordreDuJour]): [string, ProcesVerbalReadiness] => [
         id,
-        ordreDuJour.isReportable
+        ordreDuJour.isReadyForProcesVerbal
           ? { status: 'READY' }
           : {
               filesWithoutOutcome: ordreDuJour.filesWithoutOutcome,
@@ -95,7 +95,7 @@ export class OrdreDuJourFinder {
   }
 
   @Transactional()
-  async findReportableInProcesVerbal(query: {
+  async findReadyForProcesVerbal(query: {
     ids?: Set<string>;
     ignoreProcesVerbalId?: string;
     sessionId: string;
@@ -109,10 +109,12 @@ export class OrdreDuJourFinder {
       ...query,
       affectationVersionId: publishedVersion.id,
     });
-    const reportableIds = [...progress].flatMap(([id, { isReportable }]) => (isReportable ? [id] : []));
-    if (reportableIds.length === 0) return { items: [] };
+    const readyIds = [...progress].flatMap(([id, { isReadyForProcesVerbal }]) =>
+      isReadyForProcesVerbal ? [id] : [],
+    );
+    if (readyIds.length === 0) return { items: [] };
 
-    return this.find({ id: { in: reportableIds }, sessionId: query.sessionId }, query.ids);
+    return this.find({ id: { in: readyIds }, sessionId: query.sessionId }, query.ids);
   }
 
   /**

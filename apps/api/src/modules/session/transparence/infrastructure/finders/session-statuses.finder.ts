@@ -5,17 +5,17 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { Db } from '../../../../framework/database';
 
-import { ReportedSessionsFinder } from './reported-sessions.finder';
+import { RestitueSessionsFinder } from './restitue-sessions.finder';
 
 // a session not validated yet is new (TO_VALIDATE), as in the sessions list
-export const SESSION_STATUSES = ['TO_VALIDATE', 'ONGOING', 'REPORTED', 'ARCHIVED'] as const;
+export const SESSION_STATUSES = ['TO_VALIDATE', 'ONGOING', 'RESTITUE', 'ARCHIVED'] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 @Injectable()
 export class SessionStatusesFinder {
   constructor(
     private readonly db: Db,
-    private readonly reportedSessions: ReportedSessionsFinder,
+    private readonly restitueSessions: RestitueSessionsFinder,
   ) {}
 
   @Transactional()
@@ -26,20 +26,20 @@ export class SessionStatusesFinder {
       select: { archivedAt: true, id: true, validatedAt: true } satisfies Prisma.SessionSelect,
       where: { id: { in: [...query.sessionIds] } },
     });
-    const reportedIds = await this.reportedSessions.reportedSessionIds({
+    const restitueIds = await this.restitueSessions.restitueSessionIds({
       sessionIds: sessions.map(({ id }) => id),
     });
 
-    return new Map(sessions.map((session) => [session.id, sessionStatus(session, reportedIds)]));
+    return new Map(sessions.map((session) => [session.id, sessionStatus(session, restitueIds)]));
   }
 }
 
 function sessionStatus(
   session: { archivedAt: Date | null; id: string; validatedAt: Date | null },
-  reportedIds: ReadonlySet<string>,
+  restitueIds: ReadonlySet<string>,
 ): SessionStatus {
   if (session.archivedAt) return 'ARCHIVED';
   if (!session.validatedAt) return 'TO_VALIDATE';
-  if (reportedIds.has(session.id)) return 'REPORTED';
+  if (restitueIds.has(session.id)) return 'RESTITUE';
   return 'ONGOING';
 }

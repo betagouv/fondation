@@ -12,13 +12,13 @@ import {
   OrdreDuJourIsNotCompatibleWithNoticeDeRestitution,
   EmptyOrdreDuJourList,
   EmptyNoticeDeRestitutionMembreList,
-  NoticeDeRestitutionAlreadyRestituee,
+  NoticeDeRestitutionAlreadyRestitue,
   NoticeDeRestitutionAlreadyValidated,
   NoticeDeRestitutionChangedWhileValidated,
   NoticeDeRestitutionEndTimeShouldBeBeforeStartTime,
-  NoticeDeRestitutionNotRestituee,
+  NoticeDeRestitutionNotRestitue,
   NoticeDeRestitutionNotValidated,
-  NoticeDeRestitutionOrdreDuJourAlreadyReported,
+  OrdreDuJourAlreadyInNoticeDeRestitution,
   UnknownNoticeDeRestitutionPresidentDeSeance,
   UnknownNoticeDeRestitutionSecretaireDeSeance,
 } from '../domain/notice-de-restitution';
@@ -71,19 +71,19 @@ export class NoticesDeRestitutionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof NoticeDeRestitutionAlreadyRestituee) {
+          if (err instanceof NoticeDeRestitutionAlreadyRestitue) {
             return new BadRequestException({
               validationError: `Une notice restituée ne peut plus être modifiée`,
             });
           }
 
-          if (err instanceof NoticeDeRestitutionNotRestituee) {
+          if (err instanceof NoticeDeRestitutionNotRestitue) {
             return new BadRequestException({
               validationError: `La notice n'a pas été restituée`,
             });
           }
 
-          if (err instanceof NoticeDeRestitutionOrdreDuJourAlreadyReported) {
+          if (err instanceof OrdreDuJourAlreadyInNoticeDeRestitution) {
             return new BadRequestException({
               validationError: `Un des ordre du jour sélectionnés fait déjà partie d'une notice de restitution`,
             });

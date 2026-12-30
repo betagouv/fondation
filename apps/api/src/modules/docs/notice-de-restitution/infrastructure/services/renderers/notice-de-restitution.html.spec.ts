@@ -136,12 +136,12 @@ describe('noticeDeRestitutionTemplate', () => {
 
   it('should give back the text read before the restitution once the end time is removed', () => {
     const html = noticeDeRestitutionTemplate.render(baseCtx);
-    const restituee = updateNoticeDeRestitutionMeetingSessionEndingTime({
+    const restitue = updateNoticeDeRestitutionMeetingSessionEndingTime({
       html,
       meetingSessionEndingTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(removeNoticeDeRestitutionMeetingSessionEndingTime({ html: restituee })).toBe(load(html).html());
+    expect(removeNoticeDeRestitutionMeetingSessionEndingTime({ html: restitue })).toBe(load(html).html());
   });
 });
 

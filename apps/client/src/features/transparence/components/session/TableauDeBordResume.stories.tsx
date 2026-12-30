@@ -30,7 +30,7 @@ const SESSION: DetailedNominationSessionDto = {
 };
 
 // as the API decides them: deletable without any attachment nor affectation, archivable once validated
-// and every file reported
+// and every file restitué
 const STATUSES = {
   newDraft: { isDeletable: true },
   assignedDraft: {},

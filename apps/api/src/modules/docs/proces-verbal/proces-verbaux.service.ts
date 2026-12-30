@@ -80,7 +80,7 @@ export class ProcesVerbauxService {
     sessionId: string;
     ignoreProcesVerbalId?: string;
   }): Promise<FoundOrdresDuJourDto> {
-    return this.ordreDuJourFinder.findReportableInProcesVerbal(query);
+    return this.ordreDuJourFinder.findReadyForProcesVerbal(query);
   }
 
   @Transactional()
@@ -106,7 +106,7 @@ export class ProcesVerbauxService {
 
     const {
       items: [ordreDuJour],
-    } = await this.ordreDuJourFinder.findReportableInProcesVerbal({
+    } = await this.ordreDuJourFinder.findReadyForProcesVerbal({
       ids: new Set([command.ordreDuJourId]),
       sessionId: command.sessionId,
     });
@@ -190,7 +190,7 @@ export class ProcesVerbauxService {
 
     const {
       items: [ordreDuJour],
-    } = await this.ordreDuJourFinder.findReportableInProcesVerbal({
+    } = await this.ordreDuJourFinder.findReadyForProcesVerbal({
       ids: new Set([procesVerbal.snapshot.meta.ordreDuJour.id]),
       ignoreProcesVerbalId: command.id,
       sessionId: procesVerbal.snapshot.meta.ordreDuJour.session.id,
