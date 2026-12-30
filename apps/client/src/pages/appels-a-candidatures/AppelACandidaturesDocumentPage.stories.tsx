@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { generatePath } from 'react-router';
 
-import { RECIPIENTS } from '@/features/appels-a-candidatures/components/recipients.fixture';
+import { DESTINATAIRES } from '@/features/appels-a-candidatures/components/destinataires.fixture';
 import { appelACandidaturesDocument } from '@/features/documents/components/document.fixture';
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { PageStory } from '@/shared/storybook/PageStory';
@@ -244,6 +244,7 @@ function documentOf(args: StoryArgs): FoundAppelACandidaturesDocumentDto {
     canEdit: args.status !== 'SIGNED',
     canValidate: args.canValidate && !validated,
     date: { day: 3, month: 12, year: 2026 },
+    destinataires: DESTINATAIRES,
     editNeedsConfirmation: args.status === 'PUBLISHED',
     headings: [
       { label: 'Date limite', level: 2 },
@@ -252,8 +253,7 @@ function documentOf(args: StoryArgs): FoundAppelACandidaturesDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedFields: ['date', 'deadline', 'recipients', 'signatory'],
-    recipients: RECIPIENTS,
+    printedFields: ['date', 'deadline', 'destinataires', 'signatory'],
     signatory: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
@@ -335,7 +335,7 @@ const meta = {
         HttpResponse.json(documentOf(args)),
       ),
       http.put(
-        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/recipients`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/destinataires`,
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.put(

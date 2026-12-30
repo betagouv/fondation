@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link, Navigate, useParams } from 'react-router';
 
+import { AppelACandidaturesDestinatairesModal } from '@/features/appels-a-candidatures/components/AppelACandidaturesDestinatairesModal';
 import { AppelACandidaturesDocumentBreadcrumb } from '@/features/appels-a-candidatures/components/AppelACandidaturesDocumentBreadcrumb';
 import { AppelACandidaturesDocumentModal } from '@/features/appels-a-candidatures/components/AppelACandidaturesDocumentModal';
 import { AppelACandidaturesDocumentSignedBanner } from '@/features/appels-a-candidatures/components/AppelACandidaturesDocumentSignedBanner';
-import { AppelACandidaturesRecipientsModal } from '@/features/appels-a-candidatures/components/AppelACandidaturesRecipientsModal';
 import { DocumentScreen } from '@/features/documents/components/DocumentScreen';
 import { DocumentViewer } from '@/features/documents/components/DocumentViewer';
 import { DocumentDraftBanner } from '@/pages/documents/DocumentDraftBanner';
@@ -43,7 +43,7 @@ export function AppelACandidaturesDocumentPage() {
   const metadataRef = useRef<HTMLButtonElement>(null);
   // the modal outlives the closing to fade out with its content
   const [editingDates, setEditingDates] = useState<{ open: boolean } | null>(null);
-  const [editingRecipients, setEditingRecipients] = useState<{ open: boolean } | null>(null);
+  const [editingDestinataires, setEditingDestinataires] = useState<{ open: boolean } | null>(null);
   const [editConfirmed, setEditConfirmed] = useState(false);
   // the focus goes to the first edit once the button pressed goes away
   const [focusesAfterConfirmation, setFocusesAfterConfirmation] = useState(false);
@@ -138,7 +138,7 @@ export function AppelACandidaturesDocumentPage() {
                 )}
                 <Button
                   className="min-h-9! py-1.5!"
-                  onClick={() => setEditingRecipients({ open: true })}
+                  onClick={() => setEditingDestinataires({ open: true })}
                   priority="secondary"
                   size="small"
                 >
@@ -275,14 +275,14 @@ export function AppelACandidaturesDocumentPage() {
           signatories={found.data.signatories}
         />
       )}
-      {editingRecipients && data && (
-        <AppelACandidaturesRecipientsModal
+      {editingDestinataires && data && (
+        <AppelACandidaturesDestinatairesModal
           appelId={appelId}
           document={data}
-          onClose={() => setEditingRecipients({ open: false })}
-          onClosed={() => setEditingRecipients(null)}
-          onSaved={() => setEditingRecipients({ open: false })}
-          open={editingRecipients.open}
+          onClose={() => setEditingDestinataires({ open: false })}
+          onClosed={() => setEditingDestinataires(null)}
+          onSaved={() => setEditingDestinataires({ open: false })}
+          open={editingDestinataires.open}
         />
       )}
     </DocumentScreen>

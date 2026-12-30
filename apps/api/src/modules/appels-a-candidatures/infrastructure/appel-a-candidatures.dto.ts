@@ -18,12 +18,12 @@ import {
   TARGET_JURIDICTION_TYPES,
 } from '../domain/appel-a-candidatures';
 import { APPEL_A_CANDIDATURES_ATTACHMENT_TYPES } from '../domain/appel-a-candidatures-attachments';
+import { FONCTIONS_DES_DESTINATAIRES } from '../domain/appel-a-candidatures-destinataires';
 import {
   APPEL_A_CANDIDATURES_DOCUMENT_STATUSES,
   APPEL_A_CANDIDATURES_SIGNATORIES,
 } from '../domain/appel-a-candidatures-document';
 import { APPEL_A_CANDIDATURES_PERIODS } from '../domain/appel-a-candidatures-period';
-import { RECIPIENT_OFFICES } from '../domain/appel-a-candidatures-recipients';
 import { APPEL_A_CANDIDATURES_SORTABLE_COLUMNS } from '../domain/appel-a-candidatures-sorting';
 import { COUR_DE_CASSATION_CHAMBRES } from '../domain/cour-de-cassation-chambre';
 
@@ -212,14 +212,15 @@ export class GenerateAppelACandidaturesDocumentDto extends createZodDto(appelACa
 
 export class UpdateAppelACandidaturesDocumentDto extends createZodDto(appelACandidaturesDocumentForm) {}
 
-export class ChangeAppelACandidaturesDocumentRecipientsDto extends createZodDto(
+export class ChangeAppelACandidaturesDocumentDestinatairesDto extends createZodDto(
   z.object({
-    /** the offices left out keep their civility */
-    recipients: z
-      .array(z.object({ civility: z.enum(GenderEnum), office: z.enum(RECIPIENT_OFFICES) }))
-      .max(RECIPIENT_OFFICES.length)
+    /** the fonctions left out keep their civility */
+    destinataires: z
+      .array(z.object({ civility: z.enum(GenderEnum), fonction: z.enum(FONCTIONS_DES_DESTINATAIRES) }))
+      .max(FONCTIONS_DES_DESTINATAIRES.length)
       .refine(
-        (recipients) => new Set(recipients.map(({ office }) => office)).size === recipients.length,
+        (destinataires) =>
+          new Set(destinataires.map(({ fonction }) => fonction)).size === destinataires.length,
         "Une fonction ne peut figurer qu'une fois",
       ),
   }),

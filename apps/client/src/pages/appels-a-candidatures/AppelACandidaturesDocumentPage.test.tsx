@@ -6,7 +6,7 @@ import { IntlProvider } from 'react-intl';
 import { type InitialEntry, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RECIPIENTS } from '@/features/appels-a-candidatures/components/recipients.fixture';
+import { DESTINATAIRES } from '@/features/appels-a-candidatures/components/destinataires.fixture';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
@@ -34,13 +34,13 @@ const DRAFT: FoundAppelACandidaturesDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  destinataires: DESTINATAIRES,
   editNeedsConfirmation: false,
   headings: [],
   isEdited: false,
   isOutdated: false,
   pdfUrl: null,
   printedFields: ['deadline'],
-  recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },
@@ -338,10 +338,10 @@ describe('AppelACandidaturesDocumentPage', () => {
     expect(reset).toHaveBeenCalledWith(expect.objectContaining({ path: { appelId: 'appel-1' } }));
   });
 
-  it('changes the civility of a recipient in its own modal then closes it', async () => {
+  it('changes the civility of a destinataire in its own modal then closes it', async () => {
     found(DRAFT);
     const change = vi
-      .spyOn($api.appelsACandidatures, 'changeAppelACandidaturesDocumentRecipients')
+      .spyOn($api.appelsACandidatures, 'changeAppelACandidaturesDocumentDestinataires')
       .mockResolvedValue({ data: undefined } as never);
     renderPage();
     const user = userEvent.setup();
@@ -349,7 +349,9 @@ describe('AppelACandidaturesDocumentPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Civilité des destinataires' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Civilité des destinataires' }));
     await user.click(
-      within(dialog.getByRole('group', { name: RECIPIENTS[0]!.name })).getByRole('radio', { name: 'Madame' }),
+      within(dialog.getByRole('group', { name: DESTINATAIRES[0]!.name })).getByRole('radio', {
+        name: 'Madame',
+      }),
     );
     await user.click(dialog.getByRole('button', { name: 'Enregistrer les modifications' }));
 

@@ -5,7 +5,7 @@ import { IntlProvider } from 'react-intl';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RECIPIENTS } from '@/features/appels-a-candidatures/components/recipients.fixture';
+import { DESTINATAIRES } from '@/features/appels-a-candidatures/components/destinataires.fixture';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -34,6 +34,7 @@ const EDITED: FoundAppelACandidaturesDocumentDto = {
   canEdit: true,
   canValidate: false,
   date: { day: 2, month: 12, year: 2026 },
+  destinataires: DESTINATAIRES,
   editNeedsConfirmation: false,
   headings: [
     { label: 'Date limite', level: 2 },
@@ -43,7 +44,6 @@ const EDITED: FoundAppelACandidaturesDocumentDto = {
   isOutdated: false,
   pdfUrl: null,
   printedFields: ['deadline'],
-  recipients: RECIPIENTS,
   signatory: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },
@@ -145,7 +145,7 @@ describe('AppelACandidaturesDocumentTextPage', () => {
     expect(await screen.findByText(/Unexpected Application Error/)).toBeInTheDocument();
   });
 
-  it('keeps the line breaks of the recipients and of the deadline', async () => {
+  it('keeps the line breaks of the destinataires and of the deadline', async () => {
     vi.spyOn($api.appelsACandidatures, 'findAppelACandidaturesDocumentHtml').mockResolvedValue({
       data: '<html><body><div data-editable-content><p>Le président<br />à</p></div></body></html>',
     } as never);

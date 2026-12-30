@@ -7,13 +7,13 @@ import { AlertBanner } from '@/shared/ui/alert-banner';
 import { Modal } from '@/shared/ui/modal';
 import { ValidationError } from '@/utils/validation-error';
 import type { FoundAppelACandidaturesDocumentDto } from '@api/types';
-import { useChangeAppelACandidaturesDocumentRecipientsMutation } from '@queries/appels-a-candidatures.queries';
+import { useChangeAppelACandidaturesDocumentDestinatairesMutation } from '@queries/appels-a-candidatures.queries';
 
-type Civility = FoundAppelACandidaturesDocumentDto['recipients'][number]['civilities'][number];
+type Civility = FoundAppelACandidaturesDocumentDto['destinataires'][number]['civilities'][number];
 
-export function AppelACandidaturesRecipientsModal(props: {
+export function AppelACandidaturesDestinatairesModal(props: {
   appelId: string;
-  document: Pick<FoundAppelACandidaturesDocumentDto, 'isEdited' | 'printedFields' | 'recipients'>;
+  document: Pick<FoundAppelACandidaturesDocumentDto, 'isEdited' | 'printedFields' | 'destinataires'>;
   onClose: () => void;
   onClosed: () => void;
   onSaved: () => void;
@@ -21,24 +21,26 @@ export function AppelACandidaturesRecipientsModal(props: {
 }) {
   const { formatMessage } = useIntl();
   const formId = useId();
-  const change = useChangeAppelACandidaturesDocumentRecipientsMutation(props.appelId);
-  const offices = props.document.recipients;
+  const change = useChangeAppelACandidaturesDocumentDestinatairesMutation(props.appelId);
+  const fonctions = props.document.destinataires;
   // those of the opening: the page reloads them when another person changes one
-  const [opened] = useState(() => offices.map(({ civility, id }) => ({ civility, office: id })));
-  const [recipients, setRecipients] = useState(opened);
-  const changed = recipients.filter(({ civility }, index) => civility !== opened[index]?.civility);
+  const [opened] = useState(() => fonctions.map(({ civility, id }) => ({ civility, fonction: id })));
+  const [destinataires, setDestinataires] = useState(opened);
+  const changed = destinataires.filter(({ civility }, index) => civility !== opened[index]?.civility);
   const isUnchanged = changed.length === 0;
   const refusal = ValidationError.messageOf(change.error);
 
   const segmentOf = (index: number, { id, label }: Civility) => ({
     label,
     nativeInputProps: {
-      checked: recipients[index]?.civility === id,
+      checked: destinataires[index]?.civility === id,
       onChange: () => {
         // the failure shown was about the previous choice
         change.reset();
-        setRecipients(
-          recipients.map((recipient, at) => (at === index ? { ...recipient, civility: id } : recipient)),
+        setDestinataires(
+          destinataires.map((destinataire, at) =>
+            at === index ? { ...destinataire, civility: id } : destinataire,
+          ),
         );
       },
       value: id,
@@ -47,7 +49,7 @@ export function AppelACandidaturesRecipientsModal(props: {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    change.mutate({ recipients: changed }, { onSuccess: props.onSaved });
+    change.mutate({ destinataires: changed }, { onSuccess: props.onSaved });
   };
 
   return (
@@ -79,7 +81,7 @@ export function AppelACandidaturesRecipientsModal(props: {
       title={formatMessage({ defaultMessage: 'Civilité des destinataires' })}
     >
       <form className="fr-mt-6v flex flex-col gap-4" id={formId} onSubmit={submit}>
-        {props.document.isEdited && props.document.printedFields.includes('recipients') && !isUnchanged ? (
+        {props.document.isEdited && props.document.printedFields.includes('destinataires') && !isUnchanged ? (
           <AlertBanner
             className="p-3"
             message={
@@ -93,8 +95,8 @@ export function AppelACandidaturesRecipientsModal(props: {
           </p>
         )}
         <ul className="fr-p-0 m-0 list-none">
-          {offices.map(({ civilities, id, name }, index) => {
-            const chosen = civilities.find((civility) => civility.id === recipients[index]?.civility);
+          {fonctions.map(({ civilities, id, name }, index) => {
+            const chosen = civilities.find((civility) => civility.id === destinataires[index]?.civility);
             // the DSFR wants a first segment then up to four
             const [first, second] = civilities.map((civility) => segmentOf(index, civility));
             return (

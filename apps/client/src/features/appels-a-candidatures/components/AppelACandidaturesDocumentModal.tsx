@@ -148,8 +148,8 @@ export function AppelACandidaturesDocumentModal(props: {
             ? signatory !== initialSignatory
             : field === 'precisions'
               ? precisionsChanged
-              : // the recipients have their own modal
-                field !== 'recipients' && draft[field] !== initial[field],
+              : // the destinataires have their own modal
+                field !== 'destinataires' && draft[field] !== initial[field],
         ) ? (
           <AlertBanner
             className="p-3"

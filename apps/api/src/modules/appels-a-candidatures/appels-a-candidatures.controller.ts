@@ -41,7 +41,7 @@ import { signsDocument } from './domain/appel-a-candidatures-attachments';
 import { CANDIDATURE_ATTACHMENT_FORMATS } from './domain/candidature-attachment';
 import {
   AddAppelACandidaturesAttachmentsDto,
-  ChangeAppelACandidaturesDocumentRecipientsDto,
+  ChangeAppelACandidaturesDocumentDestinatairesDto,
   CreateAppelACandidaturesDto,
   CreatedAppelACandidaturesDto,
   GenerateAppelACandidaturesDocumentDto,
@@ -441,20 +441,20 @@ export class AppelsACandidaturesController {
     });
   }
 
-  @Put('/:appelId/document/recipients')
+  @Put('/:appelId/document/destinataires')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED', appelOfRoute)
-  async changeAppelACandidaturesDocumentRecipients(
+  async changeAppelACandidaturesDocumentDestinataires(
     @AuthedUser() actor: { id: string; isAdmin: boolean },
     @Param('appelId', ParseUUIDPipe) appelId: string,
-    @Body() body: ChangeAppelACandidaturesDocumentRecipientsDto,
+    @Body() body: ChangeAppelACandidaturesDocumentDestinatairesDto,
   ): Promise<void> {
-    await this.appelsACandidatures.changeAppelACandidaturesDocumentRecipients({
+    await this.appelsACandidatures.changeAppelACandidaturesDocumentDestinataires({
       actor,
       appelId,
-      recipients: body.recipients.map(({ civility, office }) => ({ gender: civility, office })),
+      destinataires: body.destinataires.map(({ civility, fonction }) => ({ fonction, gender: civility })),
     });
   }
 

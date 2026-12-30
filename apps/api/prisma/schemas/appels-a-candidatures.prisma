@@ -99,7 +99,7 @@ enum PrismaAppelACandidaturesFieldEnum {
   COMMENT
   DEADLINE
   DOCUMENT_DATE
-  DOCUMENT_RECIPIENTS
+  DOCUMENT_DESTINATAIRES
   DOCUMENT_SIGNATORY
   DOCUMENT_SIGNED
   DOCUMENT_TEXT
@@ -159,9 +159,9 @@ model AppelACandidaturesDocument {
   pdfId     String?                     @unique @map("pdf_id") @db.Uuid
   signatory PrismaUserFonctionAuCsmEnum @default(PRESIDENT_SIEGE)
 
-  appel      AppelACandidatures                    @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  pdf        File?                                 @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  recipients AppelACandidaturesDocumentRecipient[]
+  appel         AppelACandidatures                       @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  destinataires AppelACandidaturesDocumentDestinataire[]
+  pdf           File?                                    @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@map("appel_a_candidatures_document")
   @@schema("nominations_context")
@@ -191,35 +191,35 @@ enum PrismaAppelACandidaturesAttachmentTypeEnum {
 }
 
 // the next generation proposes the civilities changed last
-model AppelACandidaturesRecipient {
-  gender PrismaGenderEnum
-  office PrismaRecipientOfficeEnum @id
+model AppelACandidaturesDestinataire {
+  fonction PrismaFonctionDuDestinataireEnum @id
+  gender   PrismaGenderEnum
 
-  @@map("appel_a_candidatures_recipient")
+  @@map("appel_a_candidatures_destinataire")
   @@schema("nominations_context")
 }
 
-model AppelACandidaturesDocumentRecipient {
-  appelId String                    @map("appel_id") @db.Uuid
-  gender  PrismaGenderEnum
-  office  PrismaRecipientOfficeEnum
+model AppelACandidaturesDocumentDestinataire {
+  appelId  String                           @map("appel_id") @db.Uuid
+  fonction PrismaFonctionDuDestinataireEnum
+  gender   PrismaGenderEnum
 
   document AppelACandidaturesDocument @relation(fields: [appelId], references: [appelId], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([appelId, office], name: "primaryKey")
-  @@map("appel_a_candidatures_document_recipient")
+  @@id([appelId, fonction], name: "primaryKey")
+  @@map("appel_a_candidatures_document_destinataire")
   @@schema("nominations_context")
 }
 
-enum PrismaRecipientOfficeEnum {
-  ENG_DIRECTOR
-  ENM_DIRECTOR
-  INSPECTION_HEAD
-  JUDICIAL_SERVICES_DIRECTOR
-  PROSECUTOR_GENERAL
-  TSA_PRESIDENT
+enum PrismaFonctionDuDestinataireEnum {
+  CHEF_INSPECTION_GENERALE
+  DIRECTEUR_ENG
+  DIRECTEUR_ENM
+  DIRECTEUR_SERVICES_JUDICIAIRES
+  PRESIDENT_TSA
+  PROCUREUR_GENERAL
 
-  @@map("recipient_office_enum")
+  @@map("fonction_du_destinataire_enum")
   @@schema("nominations_context")
 }
 

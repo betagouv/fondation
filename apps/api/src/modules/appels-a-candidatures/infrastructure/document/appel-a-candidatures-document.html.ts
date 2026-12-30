@@ -19,6 +19,7 @@ import type {
   LolfiJuridiction,
   TargetJuridictionType,
 } from '../../domain/appel-a-candidatures';
+import { type Destinataire, destinataireLinesOf } from '../../domain/appel-a-candidatures-destinataires';
 import type { AppelACandidaturesSignatory } from '../../domain/appel-a-candidatures-document';
 import {
   courDeCassationPostesOf,
@@ -27,7 +28,6 @@ import {
   postesInSentence,
   targetPostesOf,
 } from '../../domain/appel-a-candidatures-postes';
-import { type Recipient, recipientLinesOf } from '../../domain/appel-a-candidatures-recipients';
 import type { TargetPoste } from '../../domain/target-poste';
 
 type SignatoryUser = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
@@ -40,10 +40,10 @@ type Juridiction = Pick<LolfiJuridiction, 'codejur' | 'libelle' | 'typeJur' | 'v
 type Context = {
   date: DateOnly;
   deadline: DateOnly;
+  destinataires: readonly Destinataire[];
   guidelinesAdaptations: readonly Juridiction[];
   /** the président suppléant names the president they replace: null while no one holds the presidence */
   presidentGender: GenderEnum | null;
-  recipients: readonly Recipient[];
   signatory: Signatory;
   targetJuridictions: readonly Juridiction[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
@@ -137,7 +137,7 @@ function opening(ctx: Context): SafeHtml {
     <p>
       ${sender(ctx.signatory, ctx.presidentGender)},<br />à<br />
       ${SafeHtml.join(
-        recipientLinesOf(ctx.recipients).map((recipient) => html`${recipient}`),
+        destinataireLinesOf(ctx.destinataires).map((destinataire) => html`${destinataire}`),
         '<br />',
       )}
     </p>

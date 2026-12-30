@@ -53,7 +53,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     ],
     [{ change: 'ADDED', field: 'COMMENT' }, 'ajouté un commentaire'],
     [
-      { change: 'CHANGED', field: 'DOCUMENT_RECIPIENTS' },
+      { change: 'CHANGED', field: 'DOCUMENT_DESTINATAIRES' },
       'modifié la civilité des destinataires du document',
     ],
     [

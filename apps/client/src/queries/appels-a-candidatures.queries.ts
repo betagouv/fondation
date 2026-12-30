@@ -16,7 +16,7 @@ import { withValidationError } from '@/utils/validation-error';
 import * as $api from '@api/sdk';
 import type {
   AddAppelACandidaturesAttachmentsDto,
-  ChangeAppelACandidaturesDocumentRecipientsDto,
+  ChangeAppelACandidaturesDocumentDestinatairesDto,
   CreateAppelACandidaturesDto,
   GenerateAppelACandidaturesDocumentDto,
   ListAppelsACandidaturesData,
@@ -421,11 +421,11 @@ export function useUpdateAppelACandidaturesDocumentMutation(appelId: string) {
   });
 }
 
-export function useChangeAppelACandidaturesDocumentRecipientsMutation(appelId: string) {
+export function useChangeAppelACandidaturesDocumentDestinatairesMutation(appelId: string) {
   return useMutation({
-    mutationFn: (body: ChangeAppelACandidaturesDocumentRecipientsDto) =>
+    mutationFn: (body: ChangeAppelACandidaturesDocumentDestinatairesDto) =>
       withValidationError(() =>
-        $api.appelsACandidatures.changeAppelACandidaturesDocumentRecipients({
+        $api.appelsACandidatures.changeAppelACandidaturesDocumentDestinataires({
           body,
           path: { appelId },
           throwOnError: true,

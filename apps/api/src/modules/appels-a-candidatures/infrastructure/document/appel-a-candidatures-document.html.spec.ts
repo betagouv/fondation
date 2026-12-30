@@ -9,17 +9,17 @@ import { appelACandidaturesDocumentHtml } from './appel-a-candidatures-document.
 const GENERAL = {
   date: new DateOnly(2026, 12, 3),
   deadline: new DateOnly(2027, 1, 15),
+  destinataires: [
+    { fonction: 'PROCUREUR_GENERAL', gender: 'FEMALE' },
+    { fonction: 'CHEF_INSPECTION_GENERALE', gender: 'FEMALE' },
+    { fonction: 'PRESIDENT_TSA', gender: 'MALE' },
+    { fonction: 'DIRECTEUR_SERVICES_JUDICIAIRES', gender: 'MALE' },
+    { fonction: 'DIRECTEUR_ENM', gender: 'FEMALE' },
+    { fonction: 'DIRECTEUR_ENG', gender: 'MALE' },
+  ],
   edited: null,
   guidelinesAdaptations: [],
   presidentGender: 'FEMALE',
-  recipients: [
-    { gender: 'FEMALE', office: 'PROSECUTOR_GENERAL' },
-    { gender: 'FEMALE', office: 'INSPECTION_HEAD' },
-    { gender: 'MALE', office: 'TSA_PRESIDENT' },
-    { gender: 'MALE', office: 'JUDICIAL_SERVICES_DIRECTOR' },
-    { gender: 'FEMALE', office: 'ENM_DIRECTOR' },
-    { gender: 'MALE', office: 'ENG_DIRECTOR' },
-  ],
   signatory: {
     fonctionAuCsm: 'PRESIDENT_SIEGE',
     user: {
@@ -49,7 +49,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       expect(blocks.first().text()).toBe('Paris, le 3 décembre 2026');
     });
 
-    it('sends it from the president to the offices of the template in their order with their civility', () => {
+    it('sends it from the president to the fonctions of the template in their order with their civility', () => {
       expect(linesOf(blocks.eq(1).html())).toEqual([
         "La présidente de la formation compétente à l'égard des magistrats du siège,",
         'à',
@@ -216,7 +216,7 @@ describe('appelACandidaturesDocumentHtml', () => {
         .get();
     };
 
-    it('opens like a general appel with the date and the offices', () => {
+    it('opens like a general appel with the date and the fonctions', () => {
       const $ = load(appelACandidaturesDocumentHtml(GENERAL));
       const general = $('.content > p')
         .slice(0, 2)

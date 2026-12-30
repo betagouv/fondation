@@ -3857,15 +3857,15 @@ export type FoundAppelACandidaturesDocumentDto = {
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;
-    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'recipients' | 'signatory'>;
-    recipients: Array<{
+    printedFields: Array<'date' | 'deadline' | 'destinataires' | 'precisions' | 'publishedOn' | 'signatory'>;
+    destinataires: Array<{
         civility: 'MALE' | 'FEMALE';
         civilities: Array<{
             id: 'MALE' | 'FEMALE';
             label: string;
             line: string;
         }>;
-        id: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+        id: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
         name: string;
     }>;
     signatory: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
@@ -3909,10 +3909,10 @@ export type UpdateAppelACandidaturesDocumentDto = {
     signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsDto = {
-    recipients: Array<{
+export type ChangeAppelACandidaturesDocumentDestinatairesDto = {
+    destinataires: Array<{
         civility: 'MALE' | 'FEMALE';
-        office: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+        fonction: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
     }>;
 };
 
@@ -8383,20 +8383,20 @@ export type FindAppelACandidaturesDocumentHtmlResponses = {
     default: unknown;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsData = {
-    body: ChangeAppelACandidaturesDocumentRecipientsDto;
+export type ChangeAppelACandidaturesDocumentDestinatairesData = {
+    body: ChangeAppelACandidaturesDocumentDestinatairesDto;
     path: {
         appelId: string;
     };
     query?: never;
-    url: '/api/appels-a-candidatures/v1/{appelId}/document/recipients';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/destinataires';
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsResponses = {
+export type ChangeAppelACandidaturesDocumentDestinatairesResponses = {
     204: void;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsResponse = ChangeAppelACandidaturesDocumentRecipientsResponses[keyof ChangeAppelACandidaturesDocumentRecipientsResponses];
+export type ChangeAppelACandidaturesDocumentDestinatairesResponse = ChangeAppelACandidaturesDocumentDestinatairesResponses[keyof ChangeAppelACandidaturesDocumentDestinatairesResponses];
 
 export type ResetAppelACandidaturesDocumentTextData = {
     body?: never;

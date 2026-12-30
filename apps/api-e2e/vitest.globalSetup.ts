@@ -32,7 +32,7 @@ async function truncate() {
       -- the users, the juridictions and the magistrats above take with them the journal, the targets and the
       -- candidatures of the appels, not the appels
       "nominations_context"."appel_a_candidatures",
-      "nominations_context"."appel_a_candidatures_recipient",
+      "nominations_context"."appel_a_candidatures_destinataire",
       "nominations_context"."news_publications",
       "reports_context"."rapports",
       "files_context"."files",

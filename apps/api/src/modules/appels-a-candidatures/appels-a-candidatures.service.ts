@@ -20,9 +20,9 @@ import {
   type TargetJuridictionType,
 } from './domain/appel-a-candidatures';
 import type { AppelACandidaturesAttachmentType } from './domain/appel-a-candidatures-attachments';
+import type { Destinataire } from './domain/appel-a-candidatures-destinataires';
 import type { AppelACandidaturesSignatory } from './domain/appel-a-candidatures-document';
 import type { AppelACandidaturesPeriod } from './domain/appel-a-candidatures-period';
-import type { Recipient } from './domain/appel-a-candidatures-recipients';
 import type { AppelACandidaturesSortableColumn } from './domain/appel-a-candidatures-sorting';
 import type { SentCandidature } from './domain/candidature';
 import { CANDIDATURE_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/candidature-attachment';
@@ -476,15 +476,15 @@ export class AppelsACandidaturesService {
   }
 
   @Transactional()
-  async changeAppelACandidaturesDocumentRecipients(command: {
+  async changeAppelACandidaturesDocumentDestinataires(command: {
     actor: { id: string; isAdmin: boolean };
     appelId: string;
-    recipients: readonly Recipient[];
+    destinataires: readonly Destinataire[];
   }): Promise<void> {
     const document = await this.documents.find(command);
-    document.changeRecipients({
+    document.changeDestinataires({
       actor: await this.documents.actorOf(command.actor),
-      recipients: command.recipients,
+      destinataires: command.destinataires,
     });
     await this.documents.persist(document);
   }

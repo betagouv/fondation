@@ -275,7 +275,7 @@ export const APPEL_A_CANDIDATURES_FIELDS = [
   'POSTE_PROFILE',
   'COMMENT',
   'DOCUMENT_DATE',
-  'DOCUMENT_RECIPIENTS',
+  'DOCUMENT_DESTINATAIRES',
   'DOCUMENT_SIGNATORY',
   'DOCUMENT_TEXT',
   'ATTACHMENT',
@@ -285,7 +285,7 @@ export type AppelACandidaturesField = (typeof APPEL_A_CANDIDATURES_FIELDS)[numbe
 
 const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
   'TYPE',
-  'DOCUMENT_RECIPIENTS',
+  'DOCUMENT_DESTINATAIRES',
   'DEADLINE',
   'DOCUMENT_DATE',
   'DOCUMENT_SIGNATORY',
@@ -748,7 +748,7 @@ function changedFields(
     DEADLINE: dates(before.deadline, after.deadline),
     // the form of the appel does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
-    DOCUMENT_RECIPIENTS: { ...NO_VALUE, change: null },
+    DOCUMENT_DESTINATAIRES: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNATORY: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNED: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },

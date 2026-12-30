@@ -869,7 +869,7 @@ test.describe('Appels à candidatures E2E', () => {
         { label: 'Date limite', level: 2 },
         { label: 'Signature', level: 3 },
       ],
-      printedFields: ['date', 'deadline', 'recipients', 'signatory'],
+      printedFields: ['date', 'deadline', 'destinataires', 'signatory'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.appelsACandidatures.findAppelACandidaturesDocumentHtml({
@@ -1713,8 +1713,8 @@ test.describe('Appels à candidatures E2E', () => {
     }
     const [changedId, otherId] = appelIds as [string, string];
     const change = (appelId: string, civility: 'FEMALE' | 'MALE') =>
-      agent.appelsACandidatures.changeAppelACandidaturesDocumentRecipients({
-        body: { recipients: [{ civility, office: 'JUDICIAL_SERVICES_DIRECTOR' }] },
+      agent.appelsACandidatures.changeAppelACandidaturesDocumentDestinataires({
+        body: { destinataires: [{ civility, fonction: 'DIRECTEUR_SERVICES_JUDICIAIRES' }] },
         path: { appelId },
         throwOnError: true,
       });
@@ -1732,7 +1732,7 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: changedId },
       throwOnError: true,
     });
-    expect(document.recipients.find(({ id }) => id === 'JUDICIAL_SERVICES_DIRECTOR')?.civility).toBe('FEMALE');
+    expect(document.destinataires.find(({ id }) => id === 'DIRECTEUR_SERVICES_JUDICIAIRES')?.civility).toBe('FEMALE');
     const { data: documentHtml } = await agent.appelsACandidatures.findAppelACandidaturesDocumentHtml({
       path: { appelId: changedId },
       throwOnError: true,
@@ -1740,7 +1740,7 @@ test.describe('Appels à candidatures E2E', () => {
     expect(String(documentHtml)).toContain('Madame la directrice des services judiciaires');
   });
 
-  test('should print on the next document the civility of a recipient changed last', async ({ agent, expect }) => {
+  test('should print on the next document the civility of a destinataire changed last', async ({ agent, expect }) => {
     const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
     const { data: changed } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { publishedOn: '2099-12-01', type: 'GENERAL' },
@@ -1751,8 +1751,8 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: changed.id },
       throwOnError: true,
     });
-    await agent.appelsACandidatures.changeAppelACandidaturesDocumentRecipients({
-      body: { recipients: [{ civility: 'FEMALE', office: 'PROSECUTOR_GENERAL' }] },
+    await agent.appelsACandidatures.changeAppelACandidaturesDocumentDestinataires({
+      body: { destinataires: [{ civility: 'FEMALE', fonction: 'PROCUREUR_GENERAL' }] },
       path: { appelId: changed.id },
       throwOnError: true,
     });
