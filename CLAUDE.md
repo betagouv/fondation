@@ -65,12 +65,14 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Position administrative
 - Poste
 - Poste profilé
+- Président de séance
 - Procès-verbal
 - Proposition
 - Rapport
 - Rapporteur
 - Représentant de la DSJ
 - Retrait
+- Secrétaire de séance
 - Secrétariat général
 - Session
 - Sursis à statuer
