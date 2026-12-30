@@ -31,7 +31,7 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     TestSteps['observations'],
     | 'attachMembreCommentScreenshots'
     | 'getObservationDetails'
-    | 'getObservationFileUrl'
+    | 'getObservationAttachmentUrl'
     | 'listObservations'
     | 'writeMembreComment'
   >;

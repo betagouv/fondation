@@ -2595,7 +2595,7 @@ export type CreateObservationResponseDto = {
 
 export type ListObservationsResponseDto = {
     /**
-     * renaming or detaching the files, not adding some
+     * renaming or detaching the attachments, not adding some
      */
     canManageAttachments: boolean;
     observations: Array<{
@@ -2628,7 +2628,7 @@ export type ListObservationsResponseDto = {
             firstName: string;
             lastName: string;
         } | null;
-        files: Array<{
+        attachments: Array<{
             id: string;
             name: string;
             size: number | null;
@@ -2655,7 +2655,7 @@ export type GetObservationDetailsResponseDto = {
     id: string;
     canEdit: boolean;
     /**
-     * renaming or detaching the files, not adding some
+     * renaming or detaching the attachments, not adding some
      */
     canManageAttachments: boolean;
     canComment: boolean;
@@ -2692,7 +2692,7 @@ export type GetObservationDetailsResponseDto = {
     description: string;
     followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     followUpComment: string | null;
-    files: Array<{
+    attachments: Array<{
         id: string;
         name: string;
         size: number | null;
@@ -2727,7 +2727,7 @@ export type GetObservationDetailsResponseDto = {
     } | null;
 };
 
-export type GetObservationFileUrlResponseDto = {
+export type GetObservationAttachmentUrlResponseDto = {
     id: string;
     name: string;
     url: string;
@@ -7542,7 +7542,7 @@ export type UpdateObservationResponses = {
 
 export type UpdateObservationResponse = UpdateObservationResponses[keyof UpdateObservationResponses];
 
-export type GetObservationFileUrlData = {
+export type GetObservationAttachmentUrlData = {
     body?: never;
     path: {
         sessionId: string;
@@ -7551,16 +7551,16 @@ export type GetObservationFileUrlData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/files/{fileId}/url';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/attachments/{fileId}/url';
 };
 
-export type GetObservationFileUrlResponses = {
-    200: GetObservationFileUrlResponseDto;
+export type GetObservationAttachmentUrlResponses = {
+    200: GetObservationAttachmentUrlResponseDto;
 };
 
-export type GetObservationFileUrlResponse = GetObservationFileUrlResponses[keyof GetObservationFileUrlResponses];
+export type GetObservationAttachmentUrlResponse = GetObservationAttachmentUrlResponses[keyof GetObservationAttachmentUrlResponses];
 
-export type RenameObservationFileData = {
+export type RenameObservationAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         sessionId: string;
@@ -7569,14 +7569,14 @@ export type RenameObservationFileData = {
         fileId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/files/{fileId}';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/attachments/{fileId}';
 };
 
-export type RenameObservationFileResponses = {
+export type RenameObservationAttachmentResponses = {
     204: void;
 };
 
-export type RenameObservationFileResponse = RenameObservationFileResponses[keyof RenameObservationFileResponses];
+export type RenameObservationAttachmentResponse = RenameObservationAttachmentResponses[keyof RenameObservationAttachmentResponses];
 
 export type AttachMembreCommentScreenshotsData = {
     body: AttachMembreCommentScreenshotsDto;

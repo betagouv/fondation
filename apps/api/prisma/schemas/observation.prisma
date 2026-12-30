@@ -17,7 +17,7 @@ model Observation {
   magistrat      Magistrat                  @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   createdByUser  User?                      @relation(fields: [createdByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation")
   followedUpBy   User?                      @relation(fields: [followedUpByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation_follow_up")
-  files          ObservationFile[]
+  attachments    ObservationAttachment[]
   membreComments ObservationMembreComment[]
 
   @@unique([propositionId, magistratId])
@@ -26,21 +26,21 @@ model Observation {
   @@schema("nominations_context")
 }
 
-model ObservationFile {
+model ObservationAttachment {
   observationId String @map("observation_id") @db.Uuid
   fileId        String @map("file_id") @db.Uuid
 
   originalObservationId String? @map("original_observation_id") @db.Uuid
   originalFileId        String? @map("original_file_id") @db.Uuid
 
-  observation             Observation      @relation(fields: [observationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  file                    File             @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  originalObservationFile ObservationFile? @relation(fields: [originalObservationId, originalFileId], references: [observationId, fileId], onDelete: SetNull, onUpdate: NoAction, name: "observation_link")
+  observation        Observation            @relation(fields: [observationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  file               File                   @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  originalAttachment ObservationAttachment? @relation(fields: [originalObservationId, originalFileId], references: [observationId, fileId], onDelete: SetNull, onUpdate: NoAction, name: "observation_link")
 
-  linkedToObservations ObservationFile[] @relation("observation_link")
+  linkedToObservations ObservationAttachment[] @relation("observation_link")
 
   @@id([observationId, fileId])
-  @@map("observation_file")
+  @@map("observation_attachment")
   @@schema("nominations_context")
 }
 

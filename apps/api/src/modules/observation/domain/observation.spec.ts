@@ -1,13 +1,13 @@
 import {
   ObservationAlreadyExist,
+  ObservationAttachmentLinked,
+  ObservationAttachmentsAdded,
   ObservationAttachmentsLocked,
   ObservationBlockEmptied,
   ObservationBlockReopened,
   Observation,
   ObservationCreated,
   ObservationDeleted,
-  ObservationFileLinked,
-  ObservationFilesAttached,
   ObservationFollowedUp,
   ObservationMembreCommentWritten,
   ObservationUpdated,
@@ -131,7 +131,7 @@ describe('Observation', () => {
       dateReception: new Date(2026, 4, 2),
       description: ' Courrier du chef de cour ',
       files: [],
-      linkedFiles: [],
+      linkedAttachments: [],
       magistratId: 'magistrat-1',
       sessionId: 'session-1',
     };
@@ -185,7 +185,7 @@ describe('Observation', () => {
       const [first, second, third] = Observation.createOnEach({
         ...CREATION,
         files: [{ id: 'file-scan' }],
-        linkedFiles: [letter],
+        linkedAttachments: [letter],
         propositions: [
           { id: 'proposition-1', observations: [] },
           { id: 'proposition-2', observations: [] },
@@ -196,16 +196,16 @@ describe('Observation', () => {
       const attachments = (observation: Observation) =>
         observation.messages.filter(
           (message) =>
-            message instanceof ObservationFilesAttached || message instanceof ObservationFileLinked,
+            message instanceof ObservationAttachmentsAdded || message instanceof ObservationAttachmentLinked,
         );
       expect(attachments(first!)).toEqual([
-        new ObservationFilesAttached(first!.id, [{ id: 'file-scan' }]),
-        new ObservationFileLinked(first!.id, letter),
+        new ObservationAttachmentsAdded(first!.id, [{ id: 'file-scan' }]),
+        new ObservationAttachmentLinked(first!.id, letter),
       ]);
       for (const other of [second!, third!]) {
         expect(attachments(other)).toEqual([
-          new ObservationFileLinked(other.id, letter),
-          new ObservationFileLinked(other.id, { fileId: 'file-scan', observationId: first!.id }),
+          new ObservationAttachmentLinked(other.id, letter),
+          new ObservationAttachmentLinked(other.id, { fileId: 'file-scan', observationId: first!.id }),
         ]);
       }
     });
@@ -230,7 +230,7 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         description: null,
         files: [],
-        linkedFiles: [],
+        linkedAttachments: [],
         magistratId: 'magistrat-1',
         proposition: { id: 'proposition-1', observations: [] },
         sessionId: 'session-1',
@@ -271,14 +271,14 @@ describe('Observation', () => {
     });
     const isPropositionLocked = true;
 
-    expect(() => observation.detachFiles({ fileIds: ['f-1'], isPropositionLocked })).toThrow(
+    expect(() => observation.removeAttachments({ fileIds: ['f-1'], isPropositionLocked })).toThrow(
       ObservationAttachmentsLocked,
     );
-    expect(() => observation.renameFile({ fileId: 'f-1', isPropositionLocked, name: 'Avis' })).toThrow(
+    expect(() => observation.renameAttachment({ fileId: 'f-1', isPropositionLocked, name: 'Avis' })).toThrow(
       ObservationAttachmentsLocked,
     );
     // an update that detaches nothing goes through
-    observation.detachFiles({ fileIds: [], isPropositionLocked });
+    observation.removeAttachments({ fileIds: [], isPropositionLocked });
     expect(observation.messages).toEqual([]);
   });
 

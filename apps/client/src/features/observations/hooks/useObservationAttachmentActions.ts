@@ -5,12 +5,12 @@ import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { dateOnlyToIso, type PlainDateOnly } from '@/utils/date-only.util';
 import {
-  useRenameObservationFileMutation,
+  useRenameObservationAttachmentMutation,
   useUpdateObservationMutation,
 } from '@queries/observations.queries';
 
-/** adds, detaches and renames the files of an observation, from its page as from the side panel */
-export function useObservationFileActions(observation: {
+/** adds, detaches and renames the attachments of an observation, from its page as from the side panel */
+export function useObservationAttachmentActions(observation: {
   description: string | null;
   id: string;
   magistratId: string;
@@ -22,7 +22,7 @@ export function useObservationFileActions(observation: {
   const { waitForConfirmation } = useConfirmModal();
   const notifyFailure = useAttachmentFailureToast();
   const { isPending, mutate } = useUpdateObservationMutation();
-  const { mutateAsync: renameFile } = useRenameObservationFileMutation();
+  const { mutateAsync: renameAttachment } = useRenameObservationAttachmentMutation();
 
   // the update endpoint rewrites the whole form: omitting the description would erase it
   const update = (changes: { detachFileIds?: string[]; files?: File[] }, onError: (error: unknown) => void) =>
@@ -43,7 +43,7 @@ export function useObservationFileActions(observation: {
   const attach = (files: File[]) =>
     update({ files }, (error) => notifyFailure('upload', files.map(({ name }) => name).join(', '), error));
 
-  const detach = async (file: { id: string; name: string }) => {
+  const detach = async (attachment: { id: string; name: string }) => {
     const { isConfirmed } = await waitForConfirmation({
       content: formatMessage({ defaultMessage: 'Une fois supprimé, il sera impossible de le récupérer' }),
       i18n: {
@@ -54,12 +54,12 @@ export function useObservationFileActions(observation: {
     });
 
     if (isConfirmed)
-      update({ detachFileIds: [file.id] }, (error) => notifyFailure('delete', file.name, error));
+      update({ detachFileIds: [attachment.id] }, (error) => notifyFailure('delete', attachment.name, error));
   };
 
-  const renaming = useRenameAttachmentModal((file: { id: string; name: string }, name) =>
-    renameFile({
-      fileId: file.id,
+  const renaming = useRenameAttachmentModal((attachment: { id: string; name: string }, name) =>
+    renameAttachment({
+      fileId: attachment.id,
       name,
       observationId: observation.id,
       propositionId: observation.propositionId,

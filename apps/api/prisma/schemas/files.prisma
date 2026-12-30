@@ -13,7 +13,7 @@ model File {
   attachedToAppelsACandidatures       AppelACandidaturesAttachment[]
   attachedToPropositions           PropositionAttachment[]
   attachedToObservationMembreComments ObservationMembreCommentScreenshot[]
-  attachedToObservations              ObservationFile[]
+  attachedToObservations              ObservationAttachment[]
   attachedToPosteVacancies            PosteVacancyAttachment[]
   attachedToRapports                  RapportFile[]
   attachedToSessions                  SessionAttachment[]

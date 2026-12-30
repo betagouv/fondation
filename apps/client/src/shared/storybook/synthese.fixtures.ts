@@ -37,12 +37,7 @@ export const SYNTHESE_ATTACHMENTS: DetailedSyntheseDto['synthese']['attachments'
 
 const SYNTHESE_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
   {
-    audition: null,
-    createdAt: '2026-03-11',
-    createdBy: { firstName: 'Anne', id: 'user-3', lastName: 'Roy' },
-    dateReception: '2026-03-10',
-    description: 'Le magistrat souligne plusieurs points de vigilance sur la proposition.',
-    files: [
+    attachments: [
       {
         addedAt: '2026-03-11T08:30:00.000Z',
         addedBy: { id: 'user-3', name: 'Anne ROY' },
@@ -58,6 +53,11 @@ const SYNTHESE_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
         size: null,
       },
     ],
+    audition: null,
+    createdAt: '2026-03-11',
+    createdBy: { firstName: 'Anne', id: 'user-3', lastName: 'Roy' },
+    dateReception: '2026-03-10',
+    description: 'Le magistrat souligne plusieurs points de vigilance sur la proposition.',
     followUp: 'ALERT',
     id: 'observation-1',
     magistrat: {
@@ -71,12 +71,12 @@ const SYNTHESE_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
     relatedPropositions: [],
   },
   {
+    attachments: [],
     audition: null,
     createdAt: '2026-03-12',
     createdBy: { firstName: 'Anne', id: 'user-3', lastName: 'Roy' },
     dateReception: '2026-03-12',
     description: '',
-    files: [],
     followUp: null,
     id: 'observation-2',
     magistrat: {

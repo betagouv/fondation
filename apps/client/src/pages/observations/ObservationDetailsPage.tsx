@@ -18,7 +18,7 @@ import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   observationMutationKeys,
   useAttachObservationMembreCommentScreenshotsMutation,
-  useGetObservationFileUrlMutation,
+  useGetObservationAttachmentUrlMutation,
   useObservationDetailsQuery,
   useWriteObservationMembreCommentMutation,
 } from '@queries/observations.queries';
@@ -58,7 +58,7 @@ export function ObservationDetailsPage() {
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
   const { mutate: download } = useDownloadFileMutation();
-  const { mutate: getFileUrl } = useGetObservationFileUrlMutation();
+  const { mutate: getAttachmentUrl } = useGetObservationAttachmentUrlMutation();
   const commentPath = {
     observationId: observationId ?? '',
     propositionId: propositionId ?? '',
@@ -114,33 +114,33 @@ export function ObservationDetailsPage() {
     return <Navigate replace={true} to={fallbackPath} />;
   }
 
-  const handleOpenFile = (file: { id: string; name: string }) => {
+  const handleOpenAttachment = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
       message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
-      title: file.name,
+      title: attachment.name,
     });
 
-    getFileUrl(
-      { fileId: file.id, observationId, propositionId, sessionId },
+    getAttachmentUrl(
+      { fileId: attachment.id, observationId, propositionId, sessionId },
       {
         onError: (error) => {
           attachmentTab.cancel();
-          notifyFailure('open', file.name, error);
+          notifyFailure('open', attachment.name, error);
         },
         onSuccess: (url) => attachmentTab.settle(url),
       },
     );
   };
 
-  const handleDownloadFile = (file: { id: string; name: string }) => {
-    getFileUrl(
-      { fileId: file.id, observationId, propositionId, sessionId },
+  const handleDownloadAttachment = (attachment: { id: string; name: string }) => {
+    getAttachmentUrl(
+      { fileId: attachment.id, observationId, propositionId, sessionId },
       {
-        onError: (error) => notifyFailure('download', file.name, error),
+        onError: (error) => notifyFailure('download', attachment.name, error),
         onSuccess: (url) =>
           download(
-            { name: file.name, url },
-            { onError: (error) => notifyFailure('download', file.name, error) },
+            { name: attachment.name, url },
+            { onError: (error) => notifyFailure('download', attachment.name, error) },
           ),
       },
     );
@@ -162,8 +162,8 @@ export function ObservationDetailsPage() {
           membreCommentSaveStatus={membreComment.status}
           observation={observation}
           observationId={observationId}
-          onDownloadFile={handleDownloadFile}
-          onOpenFile={handleOpenFile}
+          onDownloadAttachment={handleDownloadAttachment}
+          onOpenAttachment={handleOpenAttachment}
           onRetryMembreComment={membreComment.retry}
           onUpdateMembreComment={(text) => void membreComment.save({ text })}
           propositionId={propositionId}

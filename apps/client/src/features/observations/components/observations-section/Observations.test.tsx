@@ -18,9 +18,9 @@ vi.mock('@/features/observations/context/ObservationsModalContext', () => ({
 }));
 
 const makeObservation = (id: string) => ({
+  attachments: [],
   dateReception: '2025-01-10',
   description: null,
-  files: [],
   followUp: null,
   id,
   magistrat: { currentPoste: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
@@ -30,7 +30,7 @@ const makeObservation = (id: string) => ({
 const withAttachment = () =>
   ({
     ...makeObservation('obs-1'),
-    files: [
+    attachments: [
       {
         addedAt: '2025-01-10T10:00:00.000Z',
         addedBy: null,
@@ -51,7 +51,7 @@ vi.mock('@/shared/components/rename-attachment', () => ({
 }));
 const updateObservation = vi.fn();
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'user-1' } }) }));
-const getFileUrl = vi.fn();
+const getAttachmentUrl = vi.fn();
 const toastError = vi.fn();
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: toastError }) }));
 const cancelTab = vi.fn();
@@ -62,9 +62,9 @@ vi.mock('@queries/files.queries', () => ({
   useDownloadFileMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 vi.mock('@queries/observations.queries', () => ({
-  useGetObservationFileUrlMutation: () => ({ isPending: false, mutate: getFileUrl }),
+  useGetObservationAttachmentUrlMutation: () => ({ isPending: false, mutate: getAttachmentUrl }),
   useObservationsQuery: () => ({ data: { canManageAttachments, observations } }),
-  useRenameObservationFileMutation: () => ({ mutateAsync: vi.fn() }),
+  useRenameObservationAttachmentMutation: () => ({ mutateAsync: vi.fn() }),
   useUpdateObservationMutation: () => ({ isPending: false, mutate: updateObservation }),
 }));
 
@@ -199,7 +199,7 @@ describe('Observations', () => {
 
   it('tells the opening of an attachment failed', async () => {
     observations = [withAttachment()];
-    getFileUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
+    getAttachmentUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
     const user = userEvent.setup();
     renderObservations();
 
@@ -214,7 +214,7 @@ describe('Observations', () => {
 
   it('tells the download of an attachment failed', async () => {
     observations = [withAttachment()];
-    getFileUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
+    getAttachmentUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
     const user = userEvent.setup();
     renderObservations();
 

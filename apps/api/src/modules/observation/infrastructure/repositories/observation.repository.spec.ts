@@ -16,7 +16,7 @@ const CREATION = {
   dateReception: new Date(2026, 4, 2),
   description: null,
   files: [],
-  linkedFiles: [],
+  linkedAttachments: [],
   magistratId: 'magistrat-1',
   sessionId: 'session-1',
 };

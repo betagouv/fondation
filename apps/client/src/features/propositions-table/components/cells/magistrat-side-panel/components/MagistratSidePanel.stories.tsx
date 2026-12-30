@@ -162,7 +162,7 @@ const RECEIVED_ON = { day: 21, month: 9, year: 2026 };
 type MagistratObservation = Observation & { magistrat: ObservationMagistrat };
 
 function makeObservation(
-  props: Pick<MagistratObservation, 'description' | 'files' | 'followUp' | 'id' | 'magistrat'> &
+  props: Pick<MagistratObservation, 'attachments' | 'description' | 'followUp' | 'id' | 'magistrat'> &
     Partial<Pick<MagistratObservation, 'relatedPropositions'>>,
 ): MagistratObservation {
   const relatedPropositions = props.relatedPropositions ?? [];
@@ -180,8 +180,7 @@ function makeObservation(
 
 const OBSERVATIONS = [
   makeObservation({
-    description: 'Le magistrat souligne plusieurs points de vigilance sur la proposition.',
-    files: [
+    attachments: [
       {
         addedAt: '2026-09-22T08:30:00.000Z',
         addedBy: STORY_AUTHORS.sg,
@@ -190,6 +189,7 @@ const OBSERVATIONS = [
         size: 120_000,
       },
     ],
+    description: 'Le magistrat souligne plusieurs points de vigilance sur la proposition.',
     followUp: 'ALERT',
     id: 'observation-1',
     magistrat: MARTIN,
@@ -208,7 +208,13 @@ const OBSERVATIONS = [
       },
     ],
   }),
-  makeObservation({ description: '', files: [], followUp: null, id: 'observation-2', magistrat: BENALI }),
+  makeObservation({
+    attachments: [],
+    description: '',
+    followUp: null,
+    id: 'observation-2',
+    magistrat: BENALI,
+  }),
 ];
 
 const PERSONAL_CONTENT = {
@@ -446,8 +452,8 @@ const handlers = [
       const { files, form } = await readObservationForm(request);
       const observation: Observation = {
         ...makeObservation({
+          attachments: files,
           description: form.description ?? '',
-          files,
           followUp: null,
           id: crypto.randomUUID(),
           magistrat: magistratOf(form.magistratId) ?? MARTIN,
@@ -474,9 +480,11 @@ const handlers = [
           observation.id === params.observationId
             ? {
                 ...observation,
+                attachments: observation.attachments
+                  .filter(({ id }) => !detachedFileIds.includes(id))
+                  .concat(files),
                 dateReception: form.dateReception,
                 description: form.description ?? '',
-                files: observation.files.filter(({ id }) => !detachedFileIds.includes(id)).concat(files),
                 magistrat: magistratOf(form.magistratId) ?? observation.magistrat,
               }
             : observation,

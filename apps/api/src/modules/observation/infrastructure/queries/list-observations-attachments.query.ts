@@ -29,7 +29,7 @@ export class ListObservationsAttachmentsQuery {
     const observations = await this.db.tx.observation.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
-        files: {
+        attachments: {
           orderBy: { file: { createdAt: 'desc' } },
           select: { file: { select: { id: true, name: true } } },
           where: {
@@ -53,7 +53,7 @@ export class ListObservationsAttachmentsQuery {
       if (kept === OBSERVATIONS_PER_PROPOSITION) return [];
       keptPerProposition.set(observation.propositionId, kept + 1);
 
-      return observation.files.map(({ file }) => ({
+      return observation.attachments.map(({ file }) => ({
         fileId: file.id,
         name: file.name,
         observationId: observation.id,

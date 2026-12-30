@@ -112,17 +112,17 @@ export class ObservationFinder {
   }
 
   @Transactional()
-  async findExistingFiles(query: {
-    files: readonly {
+  async findExistingAttachments(query: {
+    attachments: readonly {
       observationId: string;
       magistratId: string;
       fileId: string;
     }[];
   }): Promise<{ items: { observationId: string; fileId: string }[] }> {
-    const items = await this.db.tx.observationFile.findMany({
-      select: { fileId: true, observationId: true } satisfies Prisma.ObservationFileSelect,
+    const items = await this.db.tx.observationAttachment.findMany({
+      select: { fileId: true, observationId: true } satisfies Prisma.ObservationAttachmentSelect,
       where: {
-        OR: query.files.map(({ magistratId, observationId, fileId }) => ({
+        OR: query.attachments.map(({ magistratId, observationId, fileId }) => ({
           fileId,
           observation: { magistratId },
           observationId,

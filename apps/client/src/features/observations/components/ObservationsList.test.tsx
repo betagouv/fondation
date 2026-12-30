@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@queries/observations.queries', () => ({
   useObservationsQuery: mocks.useObservationsQuery,
-  useGetObservationFileUrlMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useGetObservationAttachmentUrlMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 function renderList() {

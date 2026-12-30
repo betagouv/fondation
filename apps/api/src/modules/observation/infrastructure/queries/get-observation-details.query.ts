@@ -44,9 +44,7 @@ export class GetObservationDetailsQuery {
 
       const observation = await this.db.tx.observation.findUnique({
         select: {
-          dateReception: true,
-          description: true,
-          files: {
+          attachments: {
             select: {
               file: {
                 select: {
@@ -59,6 +57,8 @@ export class GetObservationDetailsQuery {
               },
             },
           },
+          dateReception: true,
+          description: true,
           followUp: true,
           followUpComment: true,
           id: true,
@@ -135,6 +135,13 @@ export class GetObservationDetailsQuery {
       });
 
       return {
+        attachments: observation.attachments.map(({ file }) => ({
+          addedAt: file.createdAt.toISOString(),
+          addedBy: writerOf(file.createdBy),
+          id: file.id,
+          name: file.name,
+          size: file.sizeInBytes,
+        })),
         // mutations refuse a session that is not open: ObservationRepository.findById, ObservationFinder
         canComment:
           !session.isArchived &&
@@ -142,13 +149,6 @@ export class GetObservationDetailsQuery {
         canEdit,
         canManageAttachments: Observation.canManageAttachments({ canEdit, isPropositionLocked }),
         description: observation.description,
-        files: observation.files.map(({ file }) => ({
-          addedAt: file.createdAt.toISOString(),
-          addedBy: writerOf(file.createdBy),
-          id: file.id,
-          name: file.name,
-          size: file.sizeInBytes,
-        })),
         followUp: observation.followUp,
         followUpComment: observation.followUpComment,
         id: observation.id,
@@ -228,7 +228,7 @@ const ObservationAttachmentSchema = z.object({
   addedBy: writerSchema,
 });
 
-const ObservationFileSchema = z.object({
+const ScreenshotSchema = z.object({
   id: z.string(),
   name: z.string(),
 });
@@ -238,7 +238,7 @@ const MembreCommentSchema = z.discriminatedUnion('visibility', [
   z.object({
     visibility: z.literal('VISIBLE'),
     comment: z.string(),
-    screenshots: z.array(ObservationFileSchema.safeExtend({ url: z.url() })),
+    screenshots: z.array(ScreenshotSchema.safeExtend({ url: z.url() })),
   }),
 ]);
 
@@ -255,7 +255,7 @@ export class GetObservationDetailsResponseDto extends createZodDto(
   z.object({
     id: z.string(),
     canEdit: z.boolean(),
-    canManageAttachments: z.boolean().describe('renaming or detaching the files, not adding some'),
+    canManageAttachments: z.boolean().describe('renaming or detaching the attachments, not adding some'),
     canComment: z.boolean(),
     isArchived: z.boolean(),
     receptionDate: dateOnlyJsonSchema,
@@ -275,7 +275,7 @@ export class GetObservationDetailsResponseDto extends createZodDto(
     description: z.string(),
     followUp: z.enum(ObservationFollowUp.enum).nullable(),
     followUpComment: z.string().nullable(),
-    files: z.array(ObservationAttachmentSchema),
+    attachments: z.array(ObservationAttachmentSchema),
     relatedPropositions: z.array(RelatedPropositionSchema),
     membreComment: MembreCommentSchema.nullable(),
   }),

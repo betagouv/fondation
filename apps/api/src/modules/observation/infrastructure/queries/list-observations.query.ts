@@ -14,7 +14,7 @@ import { Observation } from '../../domain/observation';
 import { ObservationFollowUp } from '../../domain/observation-follow-up';
 import { ObservationFinder } from '../finders/observation.finder';
 
-const ObservationFileSchema = z.object({
+const ObservationAttachmentSchema = z.object({
   id: z.string(),
   name: z.string(),
   size: z.number().int().nullable(),
@@ -43,7 +43,7 @@ const ObservationSchema = z.object({
       lastName: z.string(),
     })
     .nullable(),
-  files: z.array(ObservationFileSchema),
+  attachments: z.array(ObservationAttachmentSchema),
   createdAt: z.string(),
   relatedPropositions: z
     .array(
@@ -63,7 +63,7 @@ export class ObservationDto extends createZodDto(ObservationSchema) {}
 
 export class ListObservationsResponseDto extends createZodDto(
   z.object({
-    canManageAttachments: z.boolean().describe('renaming or detaching the files, not adding some'),
+    canManageAttachments: z.boolean().describe('renaming or detaching the attachments, not adding some'),
     observations: z.array(ObservationSchema),
   }),
 ) {}
@@ -90,17 +90,7 @@ export class ListObservationsQuery {
     const observations = await this.db.tx.observation.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
-        createdAt: true,
-        createdByUser: {
-          select: {
-            firstName: true,
-            id: true,
-            lastName: true,
-          },
-        },
-        dateReception: true,
-        description: true,
-        files: {
+        attachments: {
           select: {
             file: {
               select: {
@@ -113,6 +103,16 @@ export class ListObservationsQuery {
             },
           },
         },
+        createdAt: true,
+        createdByUser: {
+          select: {
+            firstName: true,
+            id: true,
+            lastName: true,
+          },
+        },
+        dateReception: true,
+        description: true,
         followUp: true,
         id: true,
         magistrat: {
@@ -148,18 +148,18 @@ export class ListObservationsQuery {
         const propositions = propositionsByMagistratId.get(obs.magistrat.id) ?? [];
 
         return {
-          audition: auditions.get(obs.magistrat.id) ?? null,
-          createdAt: obs.createdAt.toISOString(),
-          createdBy: obs.createdByUser,
-          dateReception: obs.dateReception.toISOString(),
-          description: obs.description,
-          files: obs.files.map(({ file }) => ({
+          attachments: obs.attachments.map(({ file }) => ({
             addedAt: file.createdAt.toISOString(),
             addedBy: writerOf(file.createdBy),
             id: file.id,
             name: file.name,
             size: file.sizeInBytes,
           })),
+          audition: auditions.get(obs.magistrat.id) ?? null,
+          createdAt: obs.createdAt.toISOString(),
+          createdBy: obs.createdByUser,
+          dateReception: obs.dateReception.toISOString(),
+          description: obs.description,
           followUp: obs.followUp,
           id: obs.id,
           magistrat: {

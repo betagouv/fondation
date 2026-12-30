@@ -53,17 +53,17 @@ export class ObservationCreated {
   ) {}
 }
 
-export class ObservationFilesAttached {
+export class ObservationAttachmentsAdded {
   constructor(
     readonly observationId: string,
     readonly files: readonly { id: string }[],
   ) {}
 }
 
-export class ObservationFileLinked {
+export class ObservationAttachmentLinked {
   constructor(
     readonly id: string,
-    readonly file: { observationId: string; fileId: string },
+    readonly attachment: { observationId: string; fileId: string },
   ) {}
 }
 
@@ -102,15 +102,15 @@ export class ObservationUpdated {
   ) {}
 }
 
-export class ObservationFilesDetached {
+export class ObservationAttachmentsRemoved {
   constructor(
     readonly observationId: string,
     readonly fileIds: readonly string[],
   ) {}
 }
 
-// a file linked from another observation is a copy of its own: renaming one leaves the other as it is
-export class ObservationFileRenamed {
+// an attachment linked from another observation is a copy of its own: renaming one leaves the other as it is
+export class ObservationAttachmentRenamed {
   constructor(
     readonly observationId: string,
     readonly fileId: string,
@@ -147,15 +147,15 @@ export type ObservableProposition = { id: string; observations: readonly { magis
 
 type ObservationEvent =
   | ObservationCreated
-  | ObservationFilesAttached
+  | ObservationAttachmentsAdded
   | ObservationDeleted
   | ObservationUpdated
-  | ObservationFilesDetached
-  | ObservationFileRenamed
+  | ObservationAttachmentsRemoved
+  | ObservationAttachmentRenamed
   | ObservationMembreCommentWritten
   | ObservationMembreCommentScreenshotsAttached
   | ObservationFollowedUp
-  | ObservationFileLinked
+  | ObservationAttachmentLinked
   | ObservationBlockEmptied
   | ObservationBlockReopened;
 
@@ -175,7 +175,7 @@ export class Observation {
     createdByUserId: string;
     description: string | null | undefined;
     sessionId: string;
-    linkedFiles: readonly { observationId: string; fileId: string }[];
+    linkedAttachments: readonly { observationId: string; fileId: string }[];
     files: readonly { id: string }[];
   }): Observation {
     this.assertPropositionIsObservable(command.magistratId, command.proposition);
@@ -202,8 +202,8 @@ export class Observation {
       new ObservationBlockReopened(command.sessionId, command.magistratId),
     );
 
-    observation.attachFiles({ files: command.files });
-    observation.linkFiles({ files: command.linkedFiles });
+    observation.addAttachments({ files: command.files });
+    observation.linkAttachments({ attachments: command.linkedAttachments });
 
     return observation;
   }
@@ -217,7 +217,7 @@ export class Observation {
     dateReception: Date;
     description: string | null | undefined;
     files: readonly { id: string }[];
-    linkedFiles: readonly { fileId: string; observationId: string }[];
+    linkedAttachments: readonly { fileId: string; observationId: string }[];
     magistratId: string;
     propositions: readonly [ObservableProposition, ...ObservableProposition[]];
     sessionId: string;
@@ -231,7 +231,7 @@ export class Observation {
         Observation.create({
           ...command,
           files: [],
-          linkedFiles: [...command.linkedFiles, ...copies],
+          linkedAttachments: [...command.linkedAttachments, ...copies],
           proposition,
         }),
       ),
@@ -258,22 +258,22 @@ export class Observation {
     return !props.isArchived && isSecretariat(props.role);
   }
 
-  /** files are still added to a proposition figée, but those it holds stay as they are */
+  /** attachments are still added to a proposition figée, but those it holds stay as they are */
   static canManageAttachments(props: { canEdit: boolean; isPropositionLocked: boolean }): boolean {
     return props.canEdit && !props.isPropositionLocked;
   }
 
-  attachFiles(command: { files: readonly { id: string }[] }): void {
+  addAttachments(command: { files: readonly { id: string }[] }): void {
     if (command.files.length === 0) return;
 
-    this.#messages.push(new ObservationFilesAttached(this.id, command.files));
+    this.#messages.push(new ObservationAttachmentsAdded(this.id, command.files));
   }
 
-  linkFiles(command: { files: readonly { observationId: string; fileId: string }[] }): void {
-    if (command.files.length === 0) return;
+  linkAttachments(command: { attachments: readonly { observationId: string; fileId: string }[] }): void {
+    if (command.attachments.length === 0) return;
 
-    for (const file of command.files) {
-      this.#messages.push(new ObservationFileLinked(this.id, file));
+    for (const attachment of command.attachments) {
+      this.#messages.push(new ObservationAttachmentLinked(this.id, attachment));
     }
   }
 
@@ -310,17 +310,17 @@ export class Observation {
     this.#messages.push(new ObservationBlockReopened(this.sessionId, command.magistratId));
   }
 
-  detachFiles(command: { fileIds: readonly string[]; isPropositionLocked: boolean }): void {
+  removeAttachments(command: { fileIds: readonly string[]; isPropositionLocked: boolean }): void {
     if (command.fileIds.length === 0) return;
     this.assertsAttachmentsUnlocked(command);
 
-    this.#messages.push(new ObservationFilesDetached(this.id, command.fileIds));
+    this.#messages.push(new ObservationAttachmentsRemoved(this.id, command.fileIds));
   }
 
-  renameFile(command: { fileId: string; isPropositionLocked: boolean; name: string }): void {
+  renameAttachment(command: { fileId: string; isPropositionLocked: boolean; name: string }): void {
     this.assertsAttachmentsUnlocked(command);
 
-    this.#messages.push(new ObservationFileRenamed(this.id, command.fileId, command.name));
+    this.#messages.push(new ObservationAttachmentRenamed(this.id, command.fileId, command.name));
   }
 
   /** a rapporteur of the proposition comments the observation for themselves; the secrétariat général edits the observation itself */
