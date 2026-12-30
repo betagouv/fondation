@@ -59,6 +59,6 @@ export class RestitueFilesFinder {
     );
     if (finalFileIds.size === 0) return new Set();
 
-    return this.docs.internalFindFilesInProcesVerbal({ nominationFileIds: finalFileIds });
+    return this.docs.internalFindPropositionsInProcesVerbal({ propositionIds: finalFileIds });
   }
 }

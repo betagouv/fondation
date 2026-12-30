@@ -106,9 +106,9 @@ import {
 } from './queries/detail-session-comment.query';
 import { GetLolfiMagistratUrlQuery, LolfiMagistratUrlDto } from './queries/get-lolfi-magistrat-url.query';
 import {
-  InternalFindDocsNominationFilesQuery,
-  InternalFoundOrdreDuJourNominationFiles,
-} from './queries/internal-find-docs-nomination-files.query';
+  InternalFindDocsPropositionsQuery,
+  InternalFoundOrdreDuJourPropositions,
+} from './queries/internal-find-docs-propositions.query';
 import { InternalListMagistratNominationFilesQuery } from './queries/internal-list-magistrat-nomination-files.query';
 import {
   ListArchivedNominationSessionsQuery,
@@ -161,7 +161,7 @@ export class TransparenceService {
     private readonly hydratedNominationFiles: HydratedNominationFilesFinder,
     private readonly internalListMagistratNominationFilesQuery: InternalListMagistratNominationFilesQuery,
     private readonly listMembreSessionsQuery: ListMembreSessionsQuery,
-    private readonly internalFindNominationFilesQuery: InternalFindDocsNominationFilesQuery,
+    private readonly internalFindNominationFilesQuery: InternalFindDocsPropositionsQuery,
     private readonly listNominationFileAttachmentsQuery: ListNominationFileAttachmentsQuery,
     private readonly listNominationFilesQuery: ListNominationFilesQuery,
     private readonly listNominationSessionAttachmentsQuery: ListNominationSessionAttachmentsQuery,
@@ -956,10 +956,9 @@ export class TransparenceService {
   async internalFindNominationFiles(query: {
     ids?: readonly string[] | undefined;
     sessionId: string;
-  }): Promise<InternalFoundOrdreDuJourNominationFiles> {
-    return Sentry.startSpan(
-      { name: 'fr.csm.fondation:sessions:internalFindOrdreDuJourNominationFiles' },
-      () => this.internalFindNominationFilesQuery.handle(query),
+  }): Promise<InternalFoundOrdreDuJourPropositions> {
+    return Sentry.startSpan({ name: 'fr.csm.fondation:sessions:internalFindOrdreDuJourPropositions' }, () =>
+      this.internalFindNominationFilesQuery.handle(query),
     );
   }
 

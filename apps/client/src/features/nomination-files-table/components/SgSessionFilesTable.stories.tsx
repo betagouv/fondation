@@ -38,7 +38,7 @@ const sessions: Record<string, SessionDataset> = {
   draft: {
     files: sgSessionFiles,
     membres: sessionMembres,
-    ordreDuJourEligibleFileIds: sessionFiles
+    ordreDuJourEligiblePropositionIds: sessionFiles
       .filter(({ content }) => content.status.value !== 'DSJ_RESTITUE')
       .map(({ id }) => id),
   },

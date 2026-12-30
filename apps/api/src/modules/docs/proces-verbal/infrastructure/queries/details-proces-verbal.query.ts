@@ -38,7 +38,7 @@ export class DetailsProcesVerbalQuery {
         ...DRAFT_TRACE_SELECT,
         _count: {
           select: {
-            nominationFiles: { where: { OR: [{ htmlOutdated: true }, { noteOutdatedBy: { not: null } }] } },
+            propositions: { where: { OR: [{ htmlOutdated: true }, { noteOutdatedBy: { not: null } }] } },
           },
         },
         createdBy: true,
@@ -83,7 +83,7 @@ export class DetailsProcesVerbalQuery {
     return {
       id: procesVerbal.id,
       outdated: version.outdated,
-      outdatedPropositions: version._count.nominationFiles,
+      outdatedPropositions: version._count.propositions,
       hasRenunciation: procesVerbal.hasRenunciation,
       ordreDuJourId: ordreDuJour.id,
       session: { id: ordreDuJour.sessionId },

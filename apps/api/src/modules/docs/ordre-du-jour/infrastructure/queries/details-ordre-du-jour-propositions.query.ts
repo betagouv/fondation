@@ -7,25 +7,25 @@ import { Db } from '../../../../framework/database';
 import { OrdreDuJourVersionFinder } from '../finders/ordre-du-jour-version.finder';
 
 @Injectable()
-export class DetailsOrdreDuJourFilesQuery {
+export class DetailsOrdreDuJourPropositionsQuery {
   constructor(
     private readonly db: Db,
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
   ) {}
 
-  async handle(query: { ordreDuJourId: string }): Promise<DetailedOrdreDuJourFilesDto> {
+  async handle(query: { ordreDuJourId: string }): Promise<DetailedOrdreDuJourPropositionsDto> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.ordreDuJourId });
 
-    const items = await this.db.tx.ordreDuJourNominationFile.findMany({
-      select: { nominationFileId: true } satisfies Prisma.OrdreDuJourNominationFileSelect,
-      where: { nominationFileId: { not: null }, versionId },
+    const items = await this.db.tx.ordreDuJourProposition.findMany({
+      select: { propositionId: true } satisfies Prisma.OrdreDuJourPropositionSelect,
+      where: { propositionId: { not: null }, versionId },
     });
 
-    return { items: items.flatMap(({ nominationFileId }) => (nominationFileId ? [nominationFileId] : [])) };
+    return { items: items.flatMap(({ propositionId }) => (propositionId ? [propositionId] : [])) };
   }
 }
 
-export class DetailedOrdreDuJourFilesDto extends createZodDto(
+export class DetailedOrdreDuJourPropositionsDto extends createZodDto(
   z.object({
     items: z.array(z.string()),
   }),

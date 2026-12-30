@@ -1,5 +1,5 @@
 import { DocInvalidation } from '../../shared/domain/doc-invalidation';
-import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination-file-outcome';
+import { DocPropositionOutcomeEnum } from '../../shared/domain/doc-proposition-outcome';
 import { NamedMembre } from '../../shared/domain/named-membre';
 
 import { ProcesVerbalMembresList } from './proces-verbal-membre-list';
@@ -18,16 +18,16 @@ export type ProcesVerbalNoteOutdatedBy = (typeof PROCES_VERBAL_NOTE_OUTDATED_BY)
 export type UpdateProcesVerbalCommand = {
   authorId: string;
   procesVerbal: {
-    files: readonly {
-      membresDeportes: readonly NamedMembre[];
-      nominationFileId: string;
-      outcome: { comment: string | null; value: DocNominationFileOutcomeEnum };
-      rapporteurs: readonly NamedMembre[];
-    }[];
     hasRenunciation: boolean;
     membres: ProcesVerbalMembresList;
     ordreDuJour: ProcesVerbalOrdreDuJour;
     presidentDeSeance: ProcesVerbalPresidentDeSeance;
+    propositions: readonly {
+      membresDeportes: readonly NamedMembre[];
+      outcome: { comment: string | null; value: DocPropositionOutcomeEnum };
+      propositionId: string;
+      rapporteurs: readonly NamedMembre[];
+    }[];
     representantDsjId: bigint;
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
     sessionMeeting: ProcesVerbalSessionMeeting;
@@ -37,29 +37,29 @@ export type UpdateProcesVerbalCommand = {
 export type InvalidateProcesVerbalCommand = { id: string } & (
   | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'OrdreDuJourDateUpdated' }>
   | {
-      type: 'NominationFilesOutcomeUpdated';
+      type: 'PropositionsOutcomeUpdated';
       payload: {
-        files: readonly {
-          nominationFileId: string;
-          outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
+        propositions: readonly {
+          outcome: { value: DocPropositionOutcomeEnum; comment: string | null };
+          propositionId: string;
         }[];
       };
     }
   | {
-      type: 'OrdreDuJourNominationFilesUpdated';
+      type: 'OrdreDuJourPropositionsUpdated';
       payload: {
-        files: readonly {
-          nominationFileId: string;
+        propositions: readonly {
+          propositionId: string;
           membresDeportes: readonly NamedMembre[];
           rapporteurs: readonly NamedMembre[];
-          outcome: { value: DocNominationFileOutcomeEnum; comment: string | null };
+          outcome: { value: DocPropositionOutcomeEnum; comment: string | null };
         }[];
       };
     }
   | {
-      type: 'NominationFilesRapporteursUpdated';
+      type: 'PropositionsRapporteursUpdated';
       payload: {
-        files: readonly { nominationFileId: string; rapporteurs: readonly NamedMembre[] }[];
+        propositions: readonly { propositionId: string; rapporteurs: readonly NamedMembre[] }[];
       };
     }
   | {
@@ -67,23 +67,23 @@ export type InvalidateProcesVerbalCommand = { id: string } & (
       type: 'MembreRenamed';
       payload: {
         change: 'NAME' | 'TITRE_DE_DEPORT';
-        files: readonly {
+        propositions: readonly {
           membresDeportes: readonly NamedMembre[];
-          nominationFileId: string;
+          propositionId: string;
           rapporteurs: readonly NamedMembre[];
         }[];
         userId: string;
       };
     }
   | {
-      type: 'NominationFilesDeportsUpdated';
+      type: 'PropositionsDeportsUpdated';
       payload: {
-        files: readonly { membresDeportes: readonly NamedMembre[]; nominationFileId: string }[];
+        propositions: readonly { membresDeportes: readonly NamedMembre[]; propositionId: string }[];
       };
     }
   | {
-      type: 'OrdreDuJourFileBlockEdited';
-      payload: { nominationFileId: string };
+      type: 'OrdreDuJourPropositionBlockEdited';
+      payload: { propositionId: string };
     }
 );
 
@@ -92,15 +92,15 @@ export type ProcesVerbalSnapshotDiff = {
   hasAny: boolean;
   intro: ProcesVerbalSnapshotDiffStatus;
   conclusion: ProcesVerbalSnapshotDiffStatus;
-  files: readonly (
+  propositions: readonly (
     | { action: 'noop' }
     | {
         /** `outdate` flags a block written by hand, `update` settles a generated one, `rename` lets the names a
          * block written by hand will print once given back to the template follow, leaving its flag as it is */
         action: 'outdate' | 'rename' | 'update';
-        nominationFileId: string;
+        propositionId: string;
         rapporteurs: readonly NamedMembre[] | undefined;
-        outcome: DocNominationFileOutcomeEnum | undefined;
+        outcome: DocPropositionOutcomeEnum | undefined;
         outcomeComment: string | null | undefined;
       }
     | ({
@@ -109,18 +109,18 @@ export type ProcesVerbalSnapshotDiff = {
          * `keep`: the slot stays empty, only the names it would bring back follow */
         action: 'updateDeports';
         membresDeportes: readonly NamedMembre[];
-        nominationFileId: string;
+        propositionId: string;
       } & (
         | { note: 'follow' | 'generate' | 'keep' }
         | { note: 'outdate'; outdatedBy: ProcesVerbalNoteOutdatedBy }
       ))
     | {
         action: 'create';
-        nominationFileId: string;
+        propositionId: string;
       }
     | {
         action: 'delete';
-        nominationFileId: string;
+        propositionId: string;
       }
   )[];
 };

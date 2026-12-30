@@ -128,16 +128,16 @@ describe('ProcesVerbalBlocksModel', () => {
     it('counts as a change not saved yet, until it is dropped', () => {
       const { model, onDirtyChange } = modelWith();
 
-      model.draftNote('file-1', '<p>Information</p>');
+      model.draftNote('proposition-1', '<p>Information</p>');
       expect(model.isDirty).toBe(true);
 
-      model.draftNote('file-1', null);
+      model.draftNote('proposition-1', null);
       expect(model.isDirty).toBe(false);
       expect(onDirtyChange.mock.calls).toEqual([[true], [false]]);
     });
 
     it('is saved with the rest of the procès-verbal', async () => {
-      const editNote = vi.spyOn($api.docs, 'editProcesVerbalFileNote').mockResolvedValueOnce({
+      const editNote = vi.spyOn($api.docs, 'editProcesVerbalPropositionNote').mockResolvedValueOnce({
         data: {
           editedAt: null,
           editedBy: null,
@@ -149,12 +149,12 @@ describe('ProcesVerbalBlocksModel', () => {
       });
       const { model } = modelWith();
 
-      model.draftNote('file-1', '<p>Information</p>');
+      model.draftNote('proposition-1', '<p>Information</p>');
       await model.save();
 
       expect(editNote).toHaveBeenCalledWith({
         body: { html: '<p>Information</p>' },
-        path: { nominationFileId: 'file-1', procesVerbalId: 'proces-verbal-1' },
+        path: { procesVerbalId: 'proces-verbal-1', propositionId: 'proposition-1' },
       });
       expect(model.isDirty).toBe(false);
     });

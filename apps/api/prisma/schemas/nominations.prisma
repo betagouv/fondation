@@ -112,9 +112,9 @@ model DossierDeNomination {
   membreDeporteChanges          MembreDeporteChange[]
   synthese                      Synthese?
   attachments                   NominationFileAttachment[]
-  ordreDuJourInclusions         OrdreDuJourNominationFile[]
-  noticeDeRestitutionInclusions NoticeDeRestitutionNominationFile[]
-  procesVerbalInclusions        ProcesVerbalNominationFile[]
+  ordreDuJourInclusions         OrdreDuJourProposition[]
+  noticeDeRestitutionInclusions NoticeDeRestitutionProposition[]
+  procesVerbalInclusions        ProcesVerbalProposition[]
 
   detectedMagistrat        Magistrat?   @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   detectedJuridiction      Juridiction? @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)

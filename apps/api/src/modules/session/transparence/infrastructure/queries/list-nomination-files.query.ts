@@ -233,7 +233,9 @@ export class ListNominationFilesQuery {
       .then((list) => RawListedNominationFiles.parseAsync(list));
 
     const nominationFileIds = new Set(txFiles.map(({ id }) => id));
-    const linkedDocs = await this.docs.internalFindNominationFilesLinkedDocs({ nominationFileIds });
+    const linkedDocs = await this.docs.internalFindPropositionsLinkedDocs({
+      propositionIds: nominationFileIds,
+    });
     const restitueFileIds = await this.restitueFiles.find({ nominationFileIds });
     const auditions = await this.auditionsSeen.findNominationFiles({
       nominationFileIds: [...nominationFileIds],

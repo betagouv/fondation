@@ -8,7 +8,7 @@ import { dateToTimeOnly } from '../../../../../utils/time-only';
 import { Db } from '../../../../framework/database';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
-import { DocNominationFileOutcomeEnum } from '../../../shared/domain/doc-nomination-file-outcome';
+import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import {
   NoticeDeRestitutionRenderContext,
@@ -40,20 +40,6 @@ export class FindNoticeDeRestitutionDocumentQuery {
         date: true,
         hasRenunciation: true,
         id: true,
-        nominationFiles: {
-          select: {
-            ordreDuJourId: true,
-            number: true,
-            name: true,
-            targetedGrade: true,
-            targetedPoste: true,
-            outcome: true,
-            outcomeComment: true,
-            sessionId: true,
-            sessionName: true,
-          },
-        },
-
         ordresDuJour: {
           select: {
             ordreDuJourId: true,
@@ -64,7 +50,6 @@ export class FindNoticeDeRestitutionDocumentQuery {
                 sessionId: true,
                 sessionName: true,
                 versions: {
-                  take: 2,
                   orderBy: { version: 'desc' },
                   select: {
                     presidentDeSeanceFirstName: true,
@@ -72,9 +57,24 @@ export class FindNoticeDeRestitutionDocumentQuery {
                     presidentDeSeanceLastName: true,
                     status: true,
                   },
+                  take: 2,
                 },
               },
             },
+          },
+        },
+
+        propositions: {
+          select: {
+            name: true,
+            number: true,
+            ordreDuJourId: true,
+            outcome: true,
+            outcomeComment: true,
+            sessionId: true,
+            sessionName: true,
+            targetedGrade: true,
+            targetedPoste: true,
           },
         },
 
@@ -109,8 +109,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
           .values()
           .map((group) => {
             const ordreDuJourIds = new Set(group.map((a) => a.ordreDuJourId));
-            const nominationFiles = noticeDeRestitution.nominationFiles.filter(
-              (f): f is typeof f & { targetedPoste: string; outcome: DocNominationFileOutcomeEnum } =>
+            const propositions = noticeDeRestitution.propositions.filter(
+              (f): f is typeof f & { targetedPoste: string; outcome: DocPropositionOutcomeEnum } =>
                 ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPoste) && isDefined(f.outcome),
             );
 
@@ -122,11 +122,11 @@ export class FindNoticeDeRestitutionDocumentQuery {
               presidentDeSeanceOf(firstOrdreDuJour);
 
             return {
-              nominationFiles,
               presidentDeSeance: {
                 firstName: presidentDeSeanceFirstName,
                 lastName: presidentDeSeanceLastName,
               },
+              propositions,
               comments: group.map(({ comment }) => comment),
             };
           })

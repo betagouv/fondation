@@ -30,9 +30,9 @@ export const procesVerbalReadinessSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.enum(['INCOMPLETE']),
     /** all at zero when the procès-verbal rule fails on something these counts do not see */
-    filesWithoutOutcome: z.number().int(),
-    filesWithoutRapporteur: z.number().int(),
-    filesWithUnpublishedRapporteur: z.number().int(),
+    propositionsWithoutOutcome: z.number().int(),
+    propositionsWithoutRapporteur: z.number().int(),
+    propositionsWithUnpublishedRapporteur: z.number().int(),
   }),
 ]);
 
@@ -85,9 +85,9 @@ export class OrdreDuJourFinder {
         ordreDuJour.isReadyForProcesVerbal
           ? { status: 'READY' }
           : {
-              filesWithoutOutcome: ordreDuJour.filesWithoutOutcome,
-              filesWithoutRapporteur: ordreDuJour.filesWithoutRapporteur,
-              filesWithUnpublishedRapporteur: ordreDuJour.filesWithUnpublishedRapporteur,
+              propositionsWithoutOutcome: ordreDuJour.propositionsWithoutOutcome,
+              propositionsWithoutRapporteur: ordreDuJour.propositionsWithoutRapporteur,
+              propositionsWithUnpublishedRapporteur: ordreDuJour.propositionsWithUnpublishedRapporteur,
               status: 'INCOMPLETE',
             },
       ]),
@@ -132,7 +132,7 @@ export class OrdreDuJourFinder {
         id: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
-          select: { nominationFiles: { select: { nominationFileId: true } }, status: true },
+          select: { propositions: { select: { propositionId: true } }, status: true },
         },
       } satisfies Prisma.OrdreDuJourSelect,
       where: {
@@ -144,23 +144,25 @@ export class OrdreDuJourFinder {
       },
     });
 
-    const fileIdsByOrdreDuJourId = new Map(
+    const propositionIdsByOrdreDuJourId = new Map(
       ordresDuJour.map(({ id, versions }) => [
         id,
-        (ordreDuJourContentOf(versions)?.nominationFiles ?? []).map(
-          ({ nominationFileId }) => nominationFileId,
-        ),
+        (ordreDuJourContentOf(versions)?.propositions ?? []).map(({ propositionId }) => propositionId),
       ]),
     );
     const progress = await this.transparences.internalFindNominationFilesProgress({
       affectationVersionId: query.affectationVersionId,
-      nominationFileIds: [...new Set([...fileIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
+      nominationFileIds: [...new Set([...propositionIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
     });
 
     return new Map(
-      [...fileIdsByOrdreDuJourId].map(([id, fileIds]) => [
+      [...propositionIdsByOrdreDuJourId].map(([id, propositionIds]) => [
         id,
-        ordreDuJourProgressOf(fileIds.map((fileId) => (fileId ? (progress.get(fileId) ?? null) : null))),
+        ordreDuJourProgressOf(
+          propositionIds.map((propositionId) =>
+            propositionId ? (progress.get(propositionId) ?? null) : null,
+          ),
+        ),
       ]),
     );
   }

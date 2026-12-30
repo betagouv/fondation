@@ -12,11 +12,11 @@ import {
   OrdreDuJourAlreadyValidated,
   OrdreDuJourDocumentNotStored,
   OrdreDuJourDraftChangedByTheApplication,
-  OrdreDuJourFilesAlreadyInNotice,
-  OrdreDuJourFilesOutsideSession,
+  OrdreDuJourPropositionsAlreadyInNotice,
+  OrdreDuJourPropositionsOutsideSession,
   OrdreDuJourWithoutValidatedVersion,
   EmptyOrdreDuJour,
-  UnknownOrdreDuJourFileBlock,
+  UnknownOrdreDuJourPropositionBlock,
 } from '../domain/ordre-du-jour';
 
 @Injectable()
@@ -54,27 +54,27 @@ export class OrdresDuJourFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof UnknownOrdreDuJourFileBlock) {
+          if (err instanceof UnknownOrdreDuJourPropositionBlock) {
             return new BadRequestException({
               validationError:
                 "Cette section ne fait plus partie de l'ordre du jour. Rechargez la page pour repartir de son contenu à jour.",
             });
           }
 
-          if (err instanceof OrdreDuJourFilesAlreadyInNotice) {
+          if (err instanceof OrdreDuJourPropositionsAlreadyInNotice) {
             return new BadRequestException({
               validationError:
-                err.fileIds.length > 1
-                  ? `${err.fileIds.length} dossiers ont déjà été actés dans un ordre du jour restitué et avec une issue définitive`
+                err.propositionIds.length > 1
+                  ? `${err.propositionIds.length} dossiers ont déjà été actés dans un ordre du jour restitué et avec une issue définitive`
                   : `1 dossier a déjà été acté dans un ordre du jour restitué et avec une issue définitive`,
             });
           }
 
-          if (err instanceof OrdreDuJourFilesOutsideSession) {
+          if (err instanceof OrdreDuJourPropositionsOutsideSession) {
             return new BadRequestException({
               validationError:
-                err.fileIds.length > 1
-                  ? `${err.fileIds.length} dossiers n'appartiennent pas à la session de cet ordre du jour`
+                err.propositionIds.length > 1
+                  ? `${err.propositionIds.length} dossiers n'appartiennent pas à la session de cet ordre du jour`
                   : `1 dossier n'appartient pas à la session de cet ordre du jour`,
             });
           }

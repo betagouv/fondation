@@ -50,9 +50,9 @@ describe('NewProcesVerbalButton', () => {
 
   it('should tell what the ordre du jour lacks', () => {
     renderButton({
-      filesWithoutOutcome: 2,
-      filesWithoutRapporteur: 1,
-      filesWithUnpublishedRapporteur: 0,
+      propositionsWithoutOutcome: 2,
+      propositionsWithoutRapporteur: 1,
+      propositionsWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     });
 

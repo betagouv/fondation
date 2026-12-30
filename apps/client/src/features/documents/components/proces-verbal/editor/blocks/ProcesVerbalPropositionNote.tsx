@@ -16,31 +16,31 @@ import { BoldButton, ItalicButton } from '@/shared/ui/tip-tap-editor';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { requiresElision } from '@/utils/string.utils';
 import {
-  useDeleteProcesVerbalFileNoteMutation,
-  useEditProcesVerbalFileNoteMutation,
-  useResetProcesVerbalFileNoteMutation,
+  useDeleteProcesVerbalPropositionNoteMutation,
+  useEditProcesVerbalPropositionNoteMutation,
+  useResetProcesVerbalPropositionNoteMutation,
 } from '@queries/ordre-du-jour.queries';
 
 import type { ProcesVerbalBlock } from './proces-verbal-blocks.type';
 
-type ProcesVerbalFileNoteState = Extract<ProcesVerbalBlock, { kind: 'file' }>['note'];
+type ProcesVerbalPropositionNoteState = Extract<ProcesVerbalBlock, { kind: 'proposition' }>['note'];
 
-export function ProcesVerbalFileNote(props: {
+export function ProcesVerbalPropositionNote(props: {
   name: string;
-  nominationFileId: string;
-  note: ProcesVerbalFileNoteState;
+  note: ProcesVerbalPropositionNoteState;
   onDraftChange: (html: string | null) => void;
-  onStored: (note: ProcesVerbalFileNoteState) => void;
+  onStored: (note: ProcesVerbalPropositionNoteState) => void;
   procesVerbalId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDeletion, setIsConfirmingDeletion] = useState(false);
 
   const mutation = { procesVerbalId: props.procesVerbalId, sessionId: props.sessionId };
-  const edition = useEditProcesVerbalFileNoteMutation(mutation);
-  const deletion = useDeleteProcesVerbalFileNoteMutation(mutation);
-  const reset = useResetProcesVerbalFileNoteMutation(mutation);
+  const edition = useEditProcesVerbalPropositionNoteMutation(mutation);
+  const deletion = useDeleteProcesVerbalPropositionNoteMutation(mutation);
+  const reset = useResetProcesVerbalPropositionNoteMutation(mutation);
   const emptied = { ...props.note, editedAt: null, editedBy: null, html: null, outdatedBy: null };
 
   // the button that started the action is gone once it ends, so the focus would fall back on the page
@@ -58,12 +58,12 @@ export function ProcesVerbalFileNote(props: {
   };
 
   const save = async (html: string) => {
-    props.onStored(await edition.mutateAsync({ html, nominationFileId: props.nominationFileId }));
+    props.onStored(await edition.mutateAsync({ html, propositionId: props.propositionId }));
     closeEditor();
   };
 
   const remove = async () => {
-    await deletion.mutateAsync({ nominationFileId: props.nominationFileId });
+    await deletion.mutateAsync({ propositionId: props.propositionId });
     props.onStored(emptied);
     setIsConfirmingDeletion(false);
   };
@@ -71,15 +71,15 @@ export function ProcesVerbalFileNote(props: {
   // keeping the slot as it is writes it again: the text it reads, or nothing
   const ignore = async () => {
     const { html } = props.note;
-    if (html) props.onStored(await edition.mutateAsync({ html, nominationFileId: props.nominationFileId }));
+    if (html) props.onStored(await edition.mutateAsync({ html, propositionId: props.propositionId }));
     else {
-      await deletion.mutateAsync({ nominationFileId: props.nominationFileId });
+      await deletion.mutateAsync({ propositionId: props.propositionId });
       props.onStored(emptied);
     }
   };
 
   const restoreMention = async () => {
-    await reset.mutateAsync({ nominationFileId: props.nominationFileId });
+    await reset.mutateAsync({ propositionId: props.propositionId });
     props.onStored({ ...emptied, html: props.note.generatedHtml });
     focusAction();
   };
@@ -107,7 +107,7 @@ export function ProcesVerbalFileNote(props: {
       )}
 
       {props.note.outdatedBy && !isEditing && (
-        <ProcesVerbalFileNoteDriftBanner
+        <ProcesVerbalPropositionNoteDriftBanner
           generatedHtml={props.note.generatedHtml}
           hasFailed={edition.isError || deletion.isError || reset.isError}
           isPending={edition.isPending || deletion.isPending || reset.isPending}
@@ -118,7 +118,7 @@ export function ProcesVerbalFileNote(props: {
       )}
 
       {isEditing && (
-        <ProcesVerbalFileNoteEditor
+        <ProcesVerbalPropositionNoteEditor
           hasFailed={edition.isError}
           initialHtml={props.note.html ?? ''}
           isSaving={edition.isPending}
@@ -186,7 +186,7 @@ export function ProcesVerbalFileNote(props: {
           ))}
       </div>
 
-      <ProcesVerbalFileNoteDeleteModal
+      <ProcesVerbalPropositionNoteDeleteModal
         hasFailed={deletion.isError}
         isDeleting={deletion.isPending}
         mentionsDeport={props.note.generatedHtml !== null}
@@ -204,7 +204,7 @@ export function ProcesVerbalFileNote(props: {
   );
 }
 
-function ProcesVerbalFileNoteEditor(props: {
+function ProcesVerbalPropositionNoteEditor(props: {
   hasFailed: boolean;
   initialHtml: string;
   isSaving: boolean;
@@ -268,13 +268,13 @@ function ProcesVerbalFileNoteEditor(props: {
  * the déport, or only how a membre déporté is named, changed since the slot was written or emptied:
  * the reader keeps it or takes the mention
  */
-function ProcesVerbalFileNoteDriftBanner(props: {
+function ProcesVerbalPropositionNoteDriftBanner(props: {
   generatedHtml: string | null;
   hasFailed: boolean;
   isPending: boolean;
   onAccept: () => void;
   onIgnore: () => void;
-  outdatedBy: NonNullable<ProcesVerbalFileNoteState['outdatedBy']>;
+  outdatedBy: NonNullable<ProcesVerbalPropositionNoteState['outdatedBy']>;
 }) {
   const { formatMessage } = useIntl();
   // a new cause breaks the build here rather than borrowing the words of another one
@@ -339,7 +339,7 @@ function ProcesVerbalFileNoteDriftBanner(props: {
   );
 }
 
-function ProcesVerbalFileNoteDeleteModal(props: {
+function ProcesVerbalPropositionNoteDeleteModal(props: {
   hasFailed: boolean;
   isDeleting: boolean;
   mentionsDeport: boolean;

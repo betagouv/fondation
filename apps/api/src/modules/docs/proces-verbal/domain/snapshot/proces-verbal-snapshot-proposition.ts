@@ -1,8 +1,8 @@
 import { isDefined } from '../../../../../utils/is-defined';
 import {
-  type DocNominationFileOutcomeEnum,
-  isFinalDocNominationFileOutcome,
-} from '../../../shared/domain/doc-nomination-file-outcome';
+  type DocPropositionOutcomeEnum,
+  isFinalDocPropositionOutcome,
+} from '../../../shared/domain/doc-proposition-outcome';
 import {
   type CurrentNames,
   type NamedMembre,
@@ -23,31 +23,31 @@ export type ProcesVerbalSnapshotNote = {
   status: ProcesVerbalNoteStatus;
 };
 
-export type PlainProcesVerbalSnapshotFile = {
+export type PlainProcesVerbalSnapshotProposition = {
   hasManuallyEditedHtml: boolean;
   membresDeportes: readonly NamedMembre[];
-  nominationFileId: string | null;
   note: ProcesVerbalSnapshotNote;
   outcome: {
     comment: string | null;
-    value: DocNominationFileOutcomeEnum;
+    value: DocPropositionOutcomeEnum;
   };
+  propositionId: string | null;
   rapporteurs: readonly NamedMembre[];
 };
 
-export class ProcesVerbalSnapshotFile {
+export class ProcesVerbalSnapshotProposition {
   private constructor(
-    readonly nominationFileId: string | null,
+    readonly propositionId: string | null,
     readonly rapporteurs: readonly NamedMembre[],
-    readonly outcome: { comment: string | null; value: DocNominationFileOutcomeEnum },
+    readonly outcome: { comment: string | null; value: DocPropositionOutcomeEnum },
     readonly hasManuallyEditedHtml: boolean,
     readonly note: ProcesVerbalSnapshotNote,
     readonly membresDeportes: readonly NamedMembre[],
   ) {}
 
-  static from(plain: PlainProcesVerbalSnapshotFile): ProcesVerbalSnapshotFile {
-    return new ProcesVerbalSnapshotFile(
-      plain.nominationFileId,
+  static from(plain: PlainProcesVerbalSnapshotProposition): ProcesVerbalSnapshotProposition {
+    return new ProcesVerbalSnapshotProposition(
+      plain.propositionId,
       plain.rapporteurs,
       plain.outcome,
       plain.hasManuallyEditedHtml,
@@ -58,18 +58,18 @@ export class ProcesVerbalSnapshotFile {
 
   diff(next: {
     membresDeportes?: readonly NamedMembre[];
-    nominationFileId: string;
-    outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
+    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
+    propositionId: string;
     rapporteurs?: readonly NamedMembre[];
-  }): ProcesVerbalSnapshotDiff['files'] {
+  }): ProcesVerbalSnapshotDiff['propositions'] {
     return [this.blockDiff(next), this.deportDiff(next)].filter(({ action }) => action !== 'noop');
   }
 
   /** the same membres under the names they bear today */
-  diffNames(nominationFileId: string, names: CurrentNames): ProcesVerbalSnapshotDiff['files'] {
+  diffNames(propositionId: string, names: CurrentNames): ProcesVerbalSnapshotDiff['propositions'] {
     return this.diff({
       membresDeportes: namedToday(this.membresDeportes, names.membresDeportes),
-      nominationFileId,
+      propositionId,
       rapporteurs: namedToday(this.rapporteurs, names.rapporteurs),
     });
   }
@@ -92,10 +92,10 @@ export class ProcesVerbalSnapshotFile {
   }
 
   private blockDiff(next: {
-    nominationFileId: string;
-    outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
+    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
+    propositionId: string;
     rapporteurs?: readonly NamedMembre[];
-  }): ProcesVerbalSnapshotDiff['files'][number] {
+  }): ProcesVerbalSnapshotDiff['propositions'][number] {
     const rapporteursChanged =
       isDefined(next.rapporteurs) && !sameMembres(this.rapporteurs, next.rapporteurs);
     const rapporteursRenamed = isDefined(next.rapporteurs) && !sameNames(this.rapporteurs, next.rapporteurs);
@@ -107,9 +107,9 @@ export class ProcesVerbalSnapshotFile {
     const outdatesBlock = this.hasManuallyEditedHtml && (rapporteursChanged || outcomeChanged);
     return {
       action: outdatesBlock ? 'outdate' : this.hasManuallyEditedHtml ? 'rename' : 'update',
-      nominationFileId: next.nominationFileId,
       outcome: outcomeChanged ? next.outcome?.value : undefined,
       outcomeComment: outcomeChanged ? next.outcome?.comment : undefined,
+      propositionId: next.propositionId,
       rapporteurs: rapporteursChanged || rapporteursRenamed ? next.rapporteurs : undefined,
     };
   }
@@ -121,8 +121,8 @@ export class ProcesVerbalSnapshotFile {
    */
   private deportDiff(next: {
     membresDeportes?: readonly NamedMembre[];
-    nominationFileId: string;
-  }): ProcesVerbalSnapshotDiff['files'][number] {
+    propositionId: string;
+  }): ProcesVerbalSnapshotDiff['propositions'][number] {
     if (!next.membresDeportes) return { action: 'noop' };
 
     const whoChanged = !sameMembres(this.membresDeportes, next.membresDeportes);
@@ -133,7 +133,7 @@ export class ProcesVerbalSnapshotFile {
     const updateDeports = {
       action: 'updateDeports',
       membresDeportes: next.membresDeportes,
-      nominationFileId: next.nominationFileId,
+      propositionId: next.propositionId,
     } as const;
 
     if (this.note.status === 'GENERATED') return { ...updateDeports, note: 'follow' };
@@ -148,19 +148,19 @@ export class ProcesVerbalSnapshotFile {
     return { ...updateDeports, note: 'outdate', outdatedBy };
   }
 
-  outcomeDiffers(next: { comment: string | null; value: DocNominationFileOutcomeEnum }): boolean {
+  outcomeDiffers(next: { comment: string | null; value: DocPropositionOutcomeEnum }): boolean {
     return (
       this.outcome.value !== next.value || (this.outcome.comment ?? '').trim() !== (next.comment ?? '').trim()
     );
   }
 
   private outcomeChanged(next: {
-    outcome?: { comment: string | null; value: DocNominationFileOutcomeEnum };
+    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
   }): boolean {
     if (!next.outcome) return false;
 
-    // the meeting suspended the file: its later outcome is reported by another meeting, not this one
-    if (this.outcome.value === 'SUSPENDED' && isFinalDocNominationFileOutcome(next.outcome.value)) {
+    // the meeting suspended the proposition: its later outcome is reported by another meeting, not this one
+    if (this.outcome.value === 'SUSPENDED' && isFinalDocPropositionOutcome(next.outcome.value)) {
       return false;
     }
 

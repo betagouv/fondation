@@ -79,15 +79,15 @@ const meta = {
       http.get('*/api/docs/v1/ordres-du-jour/:ordreDuJourId', () => HttpResponse.json(storyMetadata)),
       http.get('*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks', () => HttpResponse.json(storyBlocks)),
       http.patch(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.delete(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.put(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/files',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/propositions',
         () => new HttpResponse(null, { status: 204 }),
       ),
     );

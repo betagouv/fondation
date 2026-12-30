@@ -5,7 +5,7 @@ import { IconLink } from '@/shared/ui/icon-link';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
-export function DocActionOrdreDuJourFiles(props: {
+export function DocActionOrdreDuJourPropositions(props: {
   disabled: boolean;
   name: string;
   ordreDuJourId: string;
@@ -16,13 +16,13 @@ export function DocActionOrdreDuJourFiles(props: {
   return (
     <IconLink
       disabled={props.disabled}
-      iconId={ACTION_ICONS.ordreDuJourFiles}
+      iconId={ACTION_ICONS.ordreDuJourPropositions}
       label={formatMessage(
         { defaultMessage: 'Sélectionner les propositions de {name}' },
         { name: props.name },
       )}
       small
-      to={generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES, {
+      to={generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_PROPOSITIONS, {
         ordreDuJourId: props.ordreDuJourId,
         sessionId: props.sessionId,
       })}

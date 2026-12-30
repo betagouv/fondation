@@ -234,13 +234,13 @@ export class SessionTransparenceRepository {
     if (outcomesDefined.length > 0) {
       invalidations.push({
         payload: {
-          files: outcomesDefined.map(({ comment, nominationFileId, outcome }) => ({
+          propositions: outcomesDefined.map(({ comment, nominationFileId, outcome }) => ({
             comment,
-            nominationFileId,
             outcome,
+            propositionId: nominationFileId,
           })),
         },
-        type: 'NominationFilesOutcomeUpdated',
+        type: 'PropositionsOutcomeUpdated',
       });
     }
 
@@ -789,10 +789,10 @@ export class SessionTransparenceRepository {
 
     return {
       payload: {
-        nominationFileIds: message.changes.map(({ nominationFileId }) => nominationFileId),
+        propositionIds: message.changes.map(({ nominationFileId }) => nominationFileId),
         sessionId: message.sessionId,
       },
-      type: 'NominationFilesDeportsUpdated',
+      type: 'PropositionsDeportsUpdated',
     };
   }
 

@@ -10,8 +10,8 @@ import { Db } from '../../framework/database';
 import { MembresService } from '../../membres';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import { SimpleAuthService } from '../../simple-auth';
-import { DocNominationFileOutcomeEnum } from '../shared/domain/doc-nomination-file-outcome';
-import { DocsNominationFilesFinder } from '../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocPropositionOutcomeEnum } from '../shared/domain/doc-proposition-outcome';
+import { DocsPropositionsFinder } from '../shared/infrastructure/finders/docs-propositions.finder';
 import {
   OrdreDuJourFinder,
   FoundOrdresDuJourDto,
@@ -28,10 +28,10 @@ import { ProcesVerbalVersionFinder } from './infrastructure/finders/proces-verba
 import {
   CreatedProcesVerbalDto,
   DetailedProcesVerbalDocumentDto,
-  EditedProcesVerbalFileNoteDto,
+  EditedProcesVerbalPropositionNoteDto,
 } from './infrastructure/proces-verbaux.dto';
 import { DetailsProcesVerbalDocumentQuery } from './infrastructure/queries/details-proces-verbal-document.query';
-import { DetailsProcesVerbalFileNoteQuery } from './infrastructure/queries/details-proces-verbal-file-note.query';
+import { DetailsProcesVerbalPropositionNoteQuery } from './infrastructure/queries/details-proces-verbal-proposition-note.query';
 import {
   DetailedProcesVerbalMetadataDto,
   DetailsProcesVerbalQuery,
@@ -50,10 +50,10 @@ export class ProcesVerbauxService {
     private readonly procesVerbalRepository: ProcesVerbalRepository,
 
     private readonly ordreDuJourFinder: OrdreDuJourFinder,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
 
     private readonly detailsProcesVerbalDocumentQuery: DetailsProcesVerbalDocumentQuery,
-    private readonly detailsProcesVerbalFileNoteQuery: DetailsProcesVerbalFileNoteQuery,
+    private readonly detailsProcesVerbalPropositionNoteQuery: DetailsProcesVerbalPropositionNoteQuery,
     private readonly detailsProcesVerbalMetadataQuery: DetailsProcesVerbalQuery,
     private readonly detailsSessionProcesVerbalQuery: DetailsSessionProcesVerbalQuery,
     private readonly findProcesVerbalDocumentPdfQuery: FindProcesVerbalDocumentPdfQuery,
@@ -197,7 +197,7 @@ export class ProcesVerbauxService {
     });
     if (!ordreDuJour) throw new NotFoundException();
 
-    const { items: ordreDuJourFiles } = await this.docsNominationFilesFinder.findByOrdreDuJourIds({
+    const { items: ordreDuJourPropositions } = await this.docsPropositionsFinder.findByOrdreDuJourIds({
       ignoreProcesVerbalId: procesVerbal.id,
       ordreDuJourIds: new Set([ordreDuJour.id]),
     });
@@ -205,18 +205,6 @@ export class ProcesVerbauxService {
     procesVerbal.update({
       authorId: command.authorId,
       procesVerbal: {
-        files: ordreDuJourFiles.flatMap((file) =>
-          file.outcome !== null
-            ? [
-                {
-                  membresDeportes: namedMembresOf(file.membresDeportes),
-                  nominationFileId: file.id,
-                  outcome: file.outcome,
-                  rapporteurs: namedMembresOf(file.rapporteurs),
-                },
-              ]
-            : [],
-        ),
         hasRenunciation: command.hasRenunciation,
         membres: ProcesVerbalMembresList.from(
           membres.map((membre) =>
@@ -237,6 +225,18 @@ export class ProcesVerbauxService {
           ...presidentDeSeance, // oxlint-disable-line typescript/no-misused-spread
           expectedFormation: procesVerbal.formation,
         }),
+        propositions: ordreDuJourPropositions.flatMap((proposition) =>
+          proposition.outcome !== null
+            ? [
+                {
+                  membresDeportes: namedMembresOf(proposition.membresDeportes),
+                  outcome: proposition.outcome,
+                  propositionId: proposition.id,
+                  rapporteurs: namedMembresOf(proposition.rapporteurs),
+                },
+              ]
+            : [],
+        ),
         representantDsjId: BigInt(command.representantDsjId),
         secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
           ...secretaireDeSeance, // oxlint-disable-line typescript/no-misused-spread
@@ -340,53 +340,57 @@ export class ProcesVerbauxService {
     );
   }
 
-  resetProcesVerbalFile(command: { authorId: string; id: string; nominationFileId: string }): Promise<void> {
+  resetProcesVerbalProposition(command: {
+    authorId: string;
+    id: string;
+    propositionId: string;
+  }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetFile({ nominationFileId: command.nominationFileId }),
+      procesVerbal.resetProposition({ propositionId: command.propositionId }),
     );
   }
 
   @Transactional()
-  async editProcesVerbalFileNote(command: {
+  async editProcesVerbalPropositionNote(command: {
     authorId: string;
     html: string;
     id: string;
-    nominationFileId: string;
-  }): Promise<EditedProcesVerbalFileNoteDto> {
+    propositionId: string;
+  }): Promise<EditedProcesVerbalPropositionNoteDto> {
     await this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.editFileNote(command),
+      procesVerbal.editPropositionNote(command),
     );
 
-    return this.detailsProcesVerbalFileNoteQuery.handle({
-      nominationFileId: command.nominationFileId,
+    return this.detailsProcesVerbalPropositionNoteQuery.handle({
       procesVerbalId: command.id,
+      propositionId: command.propositionId,
     });
   }
 
-  deleteProcesVerbalFileNote(command: {
+  deleteProcesVerbalPropositionNote(command: {
     authorId: string;
     id: string;
-    nominationFileId: string;
+    propositionId: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.deleteFileNote({ nominationFileId: command.nominationFileId }),
+      procesVerbal.deletePropositionNote({ propositionId: command.propositionId }),
     );
   }
 
-  resetProcesVerbalFileNote(command: {
+  resetProcesVerbalPropositionNote(command: {
     authorId: string;
     id: string;
-    nominationFileId: string;
+    propositionId: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetFileNote({ nominationFileId: command.nominationFileId }),
+      procesVerbal.resetPropositionNote({ propositionId: command.propositionId }),
     );
   }
 
   editProcesVerbalSectionTitle(command: {
     authorId: string;
     id: string;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
     text: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
@@ -397,7 +401,7 @@ export class ProcesVerbauxService {
   resetProcesVerbalSectionTitle(command: {
     authorId: string;
     id: string;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
       procesVerbal.resetSectionTitle({ outcome: command.outcome }),
@@ -407,7 +411,7 @@ export class ProcesVerbauxService {
   editProcesVerbalSectionIntro(command: {
     authorId: string;
     id: string;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
     html: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
@@ -418,7 +422,7 @@ export class ProcesVerbauxService {
   resetProcesVerbalSectionIntro(command: {
     authorId: string;
     id: string;
-    outcome: DocNominationFileOutcomeEnum;
+    outcome: DocPropositionOutcomeEnum;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
       procesVerbal.resetSectionIntro({ outcome: command.outcome }),

@@ -22,9 +22,9 @@ import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
 import { FILE_MIME_TYPES } from '../../framework/files';
 import { AuthedUser, HasRole } from '../../simple-auth';
 import {
-  DOC_NOMINATION_FILE_OUTCOMES,
-  DocNominationFileOutcomeEnum,
-} from '../shared/domain/doc-nomination-file-outcome';
+  DOC_PROPOSITION_OUTCOMES,
+  DocPropositionOutcomeEnum,
+} from '../shared/domain/doc-proposition-outcome';
 import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
@@ -32,8 +32,8 @@ import {
   CreateProcesVerbalDto,
   DetailedProcesVerbalDocumentDto,
   EditProcesVerbalBlockDto,
-  EditedProcesVerbalFileNoteDto,
-  EditProcesVerbalFileNoteDto,
+  EditedProcesVerbalPropositionNoteDto,
+  EditProcesVerbalPropositionNoteDto,
   EditProcesVerbalSectionIntroBlockDto,
   EditProcesVerbalSectionTitleDto,
   ListOrdresDuJourForNewProcesVerbalQueryDto,
@@ -255,13 +255,13 @@ export class ProcesVerbauxController {
   @Patch('/proces-verbaux/:procesVerbalId/blocks/:outcome/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_NOMINATION_FILE_OUTCOMES))
-    outcome: DocNominationFileOutcomeEnum,
+    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
+    outcome: DocPropositionOutcomeEnum,
     @Body() body: EditProcesVerbalSectionTitleDto,
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalSectionTitle({
@@ -275,13 +275,13 @@ export class ProcesVerbauxController {
   @HasRole('SECRETARIAT_GENERAL')
   @Delete('/proces-verbaux/:procesVerbalId/blocks/:outcome/title')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   resetProcesVerbalSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_NOMINATION_FILE_OUTCOMES))
-    outcome: DocNominationFileOutcomeEnum,
+    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
+    outcome: DocPropositionOutcomeEnum,
   ): Promise<void> {
     return this.procesVerbaux.resetProcesVerbalSectionTitle({
       authorId: authUser.id,
@@ -294,13 +294,13 @@ export class ProcesVerbauxController {
   @Patch('/proces-verbaux/:procesVerbalId/blocks/:outcome/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_NOMINATION_FILE_OUTCOMES))
-    outcome: DocNominationFileOutcomeEnum,
+    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
+    outcome: DocPropositionOutcomeEnum,
     @Body() body: EditProcesVerbalSectionIntroBlockDto,
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalSectionIntro({
@@ -314,13 +314,13 @@ export class ProcesVerbauxController {
   @HasRole('SECRETARIAT_GENERAL')
   @Delete('/proces-verbaux/:procesVerbalId/blocks/:outcome/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'outcome', enum: DOC_NOMINATION_FILE_OUTCOMES })
+  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   resetProcesVerbalSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_NOMINATION_FILE_OUTCOMES))
-    outcome: DocNominationFileOutcomeEnum,
+    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
+    outcome: DocPropositionOutcomeEnum,
   ): Promise<void> {
     return this.procesVerbaux.resetProcesVerbalSectionIntro({
       authorId: authUser.id,
@@ -330,69 +330,69 @@ export class ProcesVerbauxController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/files/:nominationFileId')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  resetProcesVerbalFile(
+  resetProcesVerbalProposition(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
   ): Promise<void> {
-    return this.procesVerbaux.resetProcesVerbalFile({
+    return this.procesVerbaux.resetProcesVerbalProposition({
       authorId: authUser.id,
       id: procesVerbalId,
-      nominationFileId,
+      propositionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/proces-verbaux/:procesVerbalId/blocks/files/:nominationFileId/note')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ status: HttpStatus.OK, type: EditedProcesVerbalFileNoteDto })
+  @ZodResponse({ status: HttpStatus.OK, type: EditedProcesVerbalPropositionNoteDto })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  editProcesVerbalFileNote(
+  editProcesVerbalPropositionNote(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('nominationFileId') nominationFileId: string,
-    @Body() body: EditProcesVerbalFileNoteDto,
-  ): Promise<EditedProcesVerbalFileNoteDto> {
-    return this.procesVerbaux.editProcesVerbalFileNote({
+    @Param('propositionId') propositionId: string,
+    @Body() body: EditProcesVerbalPropositionNoteDto,
+  ): Promise<EditedProcesVerbalPropositionNoteDto> {
+    return this.procesVerbaux.editProcesVerbalPropositionNote({
       authorId: authUser.id,
       html: body.html,
       id: procesVerbalId,
-      nominationFileId,
+      propositionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/files/:nominationFileId/note')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  deleteProcesVerbalFileNote(
+  deleteProcesVerbalPropositionNote(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
   ): Promise<void> {
-    return this.procesVerbaux.deleteProcesVerbalFileNote({
+    return this.procesVerbaux.deleteProcesVerbalPropositionNote({
       authorId: authUser.id,
       id: procesVerbalId,
-      nominationFileId,
+      propositionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/files/:nominationFileId/note/edition')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note/edition')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  resetProcesVerbalFileNote(
+  resetProcesVerbalPropositionNote(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
   ): Promise<void> {
-    return this.procesVerbaux.resetProcesVerbalFileNote({
+    return this.procesVerbaux.resetProcesVerbalPropositionNote({
       authorId: authUser.id,
       id: procesVerbalId,
-      nominationFileId,
+      propositionId,
     });
   }
 

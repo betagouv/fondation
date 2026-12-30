@@ -9,9 +9,9 @@ import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 
-import { OrdreDuJourFilesSelectionTable } from './OrdreDuJourFilesSelectionTable';
+import { OrdreDuJourPropositionsSelectionTable } from './OrdreDuJourPropositionsSelectionTable';
 
-const restitueFileIds = sessionFiles
+const restituePropositionIds = sessionFiles
   .filter(({ content }) => content.status.value === 'DSJ_RESTITUE')
   .map(({ id }) => id);
 
@@ -19,8 +19,8 @@ const sessions: Record<string, SessionDataset> = {
   draft: {
     files: sessionFiles,
     membres: sessionMembres,
-    ordreDuJourEligibleFileIds: sessionFiles
-      .filter(({ id }) => !restitueFileIds.includes(id))
+    ordreDuJourEligiblePropositionIds: sessionFiles
+      .filter(({ id }) => !restituePropositionIds.includes(id))
       .map(({ id }) => id),
   },
   'eligibility-unavailable': {
@@ -31,14 +31,14 @@ const sessions: Record<string, SessionDataset> = {
   'every-ineligibility': {
     files: sessionFiles,
     membres: sessionMembres,
-    ordreDuJourIneligibleFiles: [
-      { id: 'dossier-2', reason: 'RESTITUE' },
-      { id: 'dossier-4', reason: 'UNIDENTIFIED' },
+    ordreDuJourIneligiblePropositions: [
+      { id: 'proposition-2', reason: 'RESTITUE' },
+      { id: 'proposition-4', reason: 'UNIDENTIFIED' },
     ],
   },
 };
 
-function OrdreDuJourFilesSelectionTableStory(props: { formation: FormationEnum; sessionId: string }) {
+function OrdreDuJourPropositionsSelectionTableStory(props: { formation: FormationEnum; sessionId: string }) {
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
   return (
@@ -47,7 +47,7 @@ function OrdreDuJourFilesSelectionTableStory(props: { formation: FormationEnum; 
         <div className="fr-container fr-py-4v">
           <div className="fr-mb-8v flex justify-end" ref={setActionsSlot} />
 
-          <OrdreDuJourFilesSelectionTable
+          <OrdreDuJourPropositionsSelectionTable
             actionsSlot={actionsSlot}
             cancelLabel="Retour"
             formation={props.formation}
@@ -74,13 +74,13 @@ const meta = {
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...makeSessionHandlers(sessions));
   },
-  component: OrdreDuJourFilesSelectionTableStory,
+  component: OrdreDuJourPropositionsSelectionTableStory,
   parameters: {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/gds/session/draft/ordre-du-jour'] },
   },
-  title: 'Session/GDS/OrdreDuJourFilesSelectionTable',
-} satisfies Meta<typeof OrdreDuJourFilesSelectionTableStory>;
+  title: 'Session/GDS/OrdreDuJourPropositionsSelectionTable',
+} satisfies Meta<typeof OrdreDuJourPropositionsSelectionTableStory>;
 
 export default meta;
 

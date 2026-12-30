@@ -44,7 +44,7 @@ import { DetailNominationSessionAttachmentQuery } from './infrastructure/queries
 import { DetailNominationSessionQuery } from './infrastructure/queries/detail-nomination-session.query';
 import { DetailSessionCommentQuery } from './infrastructure/queries/detail-session-comment.query';
 import { GetLolfiMagistratUrlQuery } from './infrastructure/queries/get-lolfi-magistrat-url.query';
-import { InternalFindDocsNominationFilesQuery } from './infrastructure/queries/internal-find-docs-nomination-files.query';
+import { InternalFindDocsPropositionsQuery } from './infrastructure/queries/internal-find-docs-propositions.query';
 import { InternalListMagistratNominationFilesQuery } from './infrastructure/queries/internal-list-magistrat-nomination-files.query';
 import { ListArchivedNominationSessionsQuery } from './infrastructure/queries/list-archived-nomination-sessions.query';
 import { ListCurrentlyAffectedRapporteursQuery } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
@@ -92,7 +92,7 @@ import { SessionController } from './transparence.controller';
     DetailSessionCommentQuery,
     GetLolfiMagistratUrlQuery,
     HydratedNominationFilesFinder,
-    InternalFindDocsNominationFilesQuery,
+    InternalFindDocsPropositionsQuery,
     InternalListMagistratNominationFilesQuery,
     ListMembreSessionsQuery,
     ListCurrentlyAffectedRapporteursQuery,

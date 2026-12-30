@@ -20,8 +20,8 @@ import { NoticesDeRestitutionService } from './notice-de-restitution/notices-de-
 import { OrdreDuJourRenderContextFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-render-context.finder';
 import { OrdreDuJourVersionFinder } from './ordre-du-jour/infrastructure/finders/ordre-du-jour-version.finder';
 import { DetailsOrdreDuJourDocumentBlocksQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-document-blocks.query';
-import { DetailsOrdreDuJourFilesQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-files.query';
 import { DetailsOrdreDuJourMetadataQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-metadata.query';
+import { DetailsOrdreDuJourPropositionsQuery } from './ordre-du-jour/infrastructure/queries/details-ordre-du-jour-propositions.query';
 import { DetailsSessionOrdreDuJourQuery } from './ordre-du-jour/infrastructure/queries/details-session-ordre-du-jour.query';
 import { FindOrdreDuJourDocumentPdfQuery } from './ordre-du-jour/infrastructure/queries/find-ordre-du-jour-document-pdf.query';
 import { FindOrdreDuJourDocumentQuery } from './ordre-du-jour/infrastructure/queries/find-ordre-du-jour-document.query';
@@ -33,7 +33,7 @@ import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
 import { ProcesVerbalRenderContextFinder } from './proces-verbal/infrastructure/finders/proces-verbal-render-context.finder';
 import { ProcesVerbalVersionFinder } from './proces-verbal/infrastructure/finders/proces-verbal-version.finder';
 import { DetailsProcesVerbalDocumentQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-document.query';
-import { DetailsProcesVerbalFileNoteQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-file-note.query';
+import { DetailsProcesVerbalPropositionNoteQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal-proposition-note.query';
 import { DetailsProcesVerbalQuery } from './proces-verbal/infrastructure/queries/details-proces-verbal.query';
 import { DetailsSessionProcesVerbalQuery } from './proces-verbal/infrastructure/queries/details-session-proces-verbal.query';
 import { FindProcesVerbalDocumentPdfQuery } from './proces-verbal/infrastructure/queries/find-proces-verbal-document-pdf.query';
@@ -44,12 +44,12 @@ import { InvalidateProcesVerbalUseCase } from './proces-verbal/infrastructure/us
 import { ProcesVerbauxController } from './proces-verbal/proces-verbaux.controller';
 import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { DocsController } from './shared/infrastructure/docs.controller';
-import { ActedNominationFilesFinder } from './shared/infrastructure/finders/acted-nomination-files.finder';
-import { DocsNominationFilesFinder } from './shared/infrastructure/finders/docs-nomination-files.finder';
-import { FilesInProcesVerbalFinder } from './shared/infrastructure/finders/files-in-proces-verbal.finder';
+import { ActedPropositionsFinder } from './shared/infrastructure/finders/acted-propositions.finder';
+import { DocsPropositionsFinder } from './shared/infrastructure/finders/docs-propositions.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
-import { NominationFilesLinkedDocsFinder } from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
 import { OrdreDuJourFinder } from './shared/infrastructure/finders/ordre-du-jour.finder';
+import { PropositionsInProcesVerbalFinder } from './shared/infrastructure/finders/propositions-in-proces-verbal.finder';
+import { PropositionsLinkedDocsFinder } from './shared/infrastructure/finders/propositions-linked-docs.finder';
 import { FindRepresentantsDsjQuery } from './shared/infrastructure/queries/find-representants-dsj.query';
 import { FindSessionDocsQuery } from './shared/infrastructure/queries/find-session-docs.query';
 import { IsSessionReadyForDocGenerationQuery } from './shared/infrastructure/queries/is-session-ready-for-doc-generation.query';
@@ -72,16 +72,16 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     OrdreDuJourRepository,
     OrdresDuJourService,
     DetailsOrdreDuJourDocumentBlocksQuery,
-    DetailsOrdreDuJourFilesQuery,
+    DetailsOrdreDuJourPropositionsQuery,
     DetailsOrdreDuJourMetadataQuery,
     DetailsProcesVerbalDocumentQuery,
-    DetailsProcesVerbalFileNoteQuery,
+    DetailsProcesVerbalPropositionNoteQuery,
     DetailsProcesVerbalQuery,
     DetailsNoticeDeRestitutionMetadataQuery,
     DetailsNoticeDeRestitutionPdfDocumentQuery,
     DetailsSessionOrdreDuJourQuery,
     DetailsSessionProcesVerbalQuery,
-    DocsNominationFilesFinder,
+    DocsPropositionsFinder,
     DocsService,
     FindOrdreDuJourDocumentPdfQuery,
     FindOrdreDuJourDocumentQuery,
@@ -103,15 +103,15 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     ListNoticesDeRestitutionRestitueQuery,
     ListSecretairesDeSeanceQuery,
     LoggedDocumentsFinder,
-    NominationFilesLinkedDocsFinder,
+    PropositionsLinkedDocsFinder,
     ProcesVerbalRenderContextFinder,
     ProcesVerbalRenderer,
     ProcesVerbalRepository,
     ProcesVerbauxService,
     NoticeDeRestitutionRenderer,
     NoticesDeRestitutionService,
-    FilesInProcesVerbalFinder,
-    ActedNominationFilesFinder,
+    PropositionsInProcesVerbalFinder,
+    ActedPropositionsFinder,
   ],
   exports: [DocsService],
 })

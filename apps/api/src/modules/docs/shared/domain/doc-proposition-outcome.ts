@@ -5,21 +5,21 @@ import {
   nominationFileOutcomeLabel,
 } from '../../../shared/nomination-file-outcome.enum';
 
-export const FINAL_DOC_NOMINATION_FILE_OUTCOMES = ['NON_VALIDATED', 'VALIDATED', 'WITHDRAWN'] as const;
-export type FinalDocNominationFileOutcomeEnum = (typeof FINAL_DOC_NOMINATION_FILE_OUTCOMES)[number];
+export const FINAL_DOC_PROPOSITION_OUTCOMES = ['NON_VALIDATED', 'VALIDATED', 'WITHDRAWN'] as const;
+export type FinalDocPropositionOutcomeEnum = (typeof FINAL_DOC_PROPOSITION_OUTCOMES)[number];
 
-export const DOC_NOMINATION_FILE_OUTCOMES = [...FINAL_DOC_NOMINATION_FILE_OUTCOMES, 'SUSPENDED'] as const;
-export type DocNominationFileOutcomeEnum = (typeof DOC_NOMINATION_FILE_OUTCOMES)[number];
+export const DOC_PROPOSITION_OUTCOMES = [...FINAL_DOC_PROPOSITION_OUTCOMES, 'SUSPENDED'] as const;
+export type DocPropositionOutcomeEnum = (typeof DOC_PROPOSITION_OUTCOMES)[number];
 
-export function isFinalDocNominationFileOutcome(
-  outcome: DocNominationFileOutcomeEnum,
-): outcome is FinalDocNominationFileOutcomeEnum {
-  return (FINAL_DOC_NOMINATION_FILE_OUTCOMES as readonly DocNominationFileOutcomeEnum[]).includes(outcome);
+export function isFinalDocPropositionOutcome(
+  outcome: DocPropositionOutcomeEnum,
+): outcome is FinalDocPropositionOutcomeEnum {
+  return (FINAL_DOC_PROPOSITION_OUTCOMES as readonly DocPropositionOutcomeEnum[]).includes(outcome);
 }
 
-export function nominationFileOutcomeToDocNominationFileOutcome(
+export function propositionOutcomeToDocPropositionOutcome(
   value: NominationFileOutcomeEnum,
-): DocNominationFileOutcomeEnum {
+): DocPropositionOutcomeEnum {
   switch (value) {
     case 'WAITING_DSJ':
     case 'SUSPENDED':
@@ -40,9 +40,9 @@ export function nominationFileOutcomeToDocNominationFileOutcome(
   }
 }
 
-export function docNominationFileOutcomeLabel(props: {
+export function docPropositionOutcomeLabel(props: {
   formation: FormationEnum;
-  outcome: DocNominationFileOutcomeEnum;
+  outcome: DocPropositionOutcomeEnum;
 }): string {
   switch (props.outcome) {
     case 'VALIDATED':
@@ -60,10 +60,10 @@ export function docNominationFileOutcomeLabel(props: {
   }
 }
 
-export function docNominationFileOutcomeSectionTitle(props: {
+export function docPropositionOutcomeSectionTitle(props: {
   count: number;
   formation: FormationEnum;
-  outcome: DocNominationFileOutcomeEnum;
+  outcome: DocPropositionOutcomeEnum;
 }): string {
   switch (props.outcome) {
     case 'NON_VALIDATED':

@@ -2,9 +2,9 @@ import { FormattedMessage } from 'react-intl';
 
 import { useOrdreDuJour } from '@/features/documents/context/OrdreDuJourContext';
 
-import { OrdreDuJourFilesSelectionTable } from './OrdreDuJourFilesSelectionTable';
+import { OrdreDuJourPropositionsSelectionTable } from './OrdreDuJourPropositionsSelectionTable';
 
-export function OrdreDuJourNominationFilesStep(props: {
+export function OrdreDuJourPropositionsStep(props: {
   actionsSlot?: Element | null;
   className?: string;
   scrollsWithPage?: boolean;
@@ -12,7 +12,7 @@ export function OrdreDuJourNominationFilesStep(props: {
   const { goToMetadata, isSubmitting, session, submit } = useOrdreDuJour();
 
   return (
-    <OrdreDuJourFilesSelectionTable
+    <OrdreDuJourPropositionsSelectionTable
       actionsSlot={props.actionsSlot}
       cancelLabel={<FormattedMessage defaultMessage="Retour" />}
       className={props.className}

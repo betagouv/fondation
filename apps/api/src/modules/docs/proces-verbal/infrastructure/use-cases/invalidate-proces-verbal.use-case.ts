@@ -6,11 +6,11 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
-import { nominationFileOutcomeToDocNominationFileOutcome } from '../../../shared/domain/doc-nomination-file-outcome';
+import { propositionOutcomeToDocPropositionOutcome } from '../../../shared/domain/doc-proposition-outcome';
 import {
-  DocsNominationFilesFinder,
-  type FoundDocsNominationFiles,
-} from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+  DocsPropositionsFinder,
+  type FoundDocsPropositions,
+} from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import { namedMembresOf } from '../../../shared/infrastructure/named-membres';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
@@ -25,7 +25,7 @@ import { ProcesVerbalRepository } from '../repositories/proces-verbal.repository
 export class InvalidateProcesVerbalUseCase {
   constructor(
     private readonly db: Db,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly procesVerbalRepository: ProcesVerbalRepository,
     private readonly procesVerbalVersionFinder: ProcesVerbalVersionFinder,
   ) {}
@@ -41,17 +41,17 @@ export class InvalidateProcesVerbalUseCase {
       case 'OrdreDuJourDateUpdated':
         return this.invalidate(await this.mapOrdreDuJourDateUpdated({ invalidation }));
 
-      case 'OrdreDuJourNominationFilesUpdated':
-        return this.invalidate(await this.mapOrdreDuJourNominationFilesUpdated({ invalidation }));
+      case 'OrdreDuJourPropositionsUpdated':
+        return this.invalidate(await this.mapOrdreDuJourPropositionsUpdated({ invalidation }));
 
-      case 'OrdreDuJourFileBlockEdited':
-        return this.invalidate(await this.mapOrdreDuJourFileBlockEdited({ invalidation }));
+      case 'OrdreDuJourPropositionBlockEdited':
+        return this.invalidate(await this.mapOrdreDuJourPropositionBlockEdited({ invalidation }));
 
-      case 'NominationFilesOutcomeUpdated':
-        return this.invalidate(await this.mapNominationFilesOutcomeUpdated({ invalidation }));
+      case 'PropositionsOutcomeUpdated':
+        return this.invalidate(await this.mapPropositionsOutcomeUpdated({ invalidation }));
 
-      case 'NominationFilesDeportsUpdated':
-        return this.invalidate(await this.mapNominationFilesDeportsUpdated({ invalidation }));
+      case 'PropositionsDeportsUpdated':
+        return this.invalidate(await this.mapPropositionsDeportsUpdated({ invalidation }));
 
       case 'MembreRenamed':
         return this.invalidate(await this.mapMembreRenamed({ invalidation }));
@@ -60,8 +60,8 @@ export class InvalidateProcesVerbalUseCase {
       // validated: its propositions are sent here, its date as an OrdreDuJourDateUpdated by OrdresDuJourService
       case 'OrdreDuJourValidated':
         return this.invalidate(
-          await this.mapOrdreDuJourNominationFilesUpdated({
-            invalidation: { payload: invalidation.payload, type: 'OrdreDuJourNominationFilesUpdated' },
+          await this.mapOrdreDuJourPropositionsUpdated({
+            invalidation: { payload: invalidation.payload, type: 'OrdreDuJourPropositionsUpdated' },
           }),
         );
 
@@ -91,79 +91,83 @@ export class InvalidateProcesVerbalUseCase {
     }
   }
 
-  private async mapNominationFilesOutcomeUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'NominationFilesOutcomeUpdated' }>;
+  private async mapPropositionsOutcomeUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'PropositionsOutcomeUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
-    const files = query.invalidation.payload.files.flatMap(({ comment, nominationFileId, outcome }) =>
-      isDefined(outcome)
-        ? [
-            {
-              nominationFileId,
-              outcome: { comment, value: nominationFileOutcomeToDocNominationFileOutcome(outcome) },
-            },
-          ]
-        : [],
+    const propositions = query.invalidation.payload.propositions.flatMap(
+      ({ comment, outcome, propositionId }) =>
+        isDefined(outcome)
+          ? [
+              {
+                outcome: { comment, value: propositionOutcomeToDocPropositionOutcome(outcome) },
+                propositionId,
+              },
+            ]
+          : [],
     );
-    if (files.length === 0) return [];
+    if (propositions.length === 0) return [];
 
-    const procesVerbalFiles = await this.db.tx.procesVerbalNominationFile.findMany({
-      where: { nominationFileId: { in: files.map(({ nominationFileId }) => nominationFileId) } },
+    const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
+      where: { propositionId: { in: propositions.map(({ propositionId }) => propositionId) } },
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: { select: { procesVerbalId: true } },
-      } satisfies Prisma.ProcesVerbalNominationFileSelect,
+      } satisfies Prisma.ProcesVerbalPropositionSelect,
     });
 
-    // a procès-verbal holding a draft carries a file twice, and it is invalidated once
-    const nominationFileIdsPerProcesVerbal = new Map<string, Set<string | null>>();
-    for (const { nominationFileId, version } of procesVerbalFiles) {
-      const nominationFileIds = nominationFileIdsPerProcesVerbal.get(version.procesVerbalId) ?? new Set();
-      nominationFileIdsPerProcesVerbal.set(version.procesVerbalId, nominationFileIds.add(nominationFileId));
+    // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
+    const propositionIdsPerProcesVerbal = new Map<string, Set<string | null>>();
+    for (const { propositionId, version } of procesVerbalPropositions) {
+      const propositionIds = propositionIdsPerProcesVerbal.get(version.procesVerbalId) ?? new Set();
+      propositionIdsPerProcesVerbal.set(version.procesVerbalId, propositionIds.add(propositionId));
     }
 
-    return [...nominationFileIdsPerProcesVerbal].map(([procesVerbalId, nominationFileIds]) => ({
-      type: 'NominationFilesOutcomeUpdated',
+    return [...propositionIdsPerProcesVerbal].map(([procesVerbalId, propositionIds]) => ({
+      type: 'PropositionsOutcomeUpdated',
       id: procesVerbalId,
-      payload: { files: files.filter(({ nominationFileId }) => nominationFileIds.has(nominationFileId)) },
+      payload: {
+        propositions: propositions.filter(({ propositionId }) => propositionIds.has(propositionId)),
+      },
     }));
   }
 
-  private async mapNominationFilesDeportsUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'NominationFilesDeportsUpdated' }>;
+  private async mapPropositionsDeportsUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'PropositionsDeportsUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
-    const procesVerbalFiles = await this.db.tx.procesVerbalNominationFile.findMany({
-      where: { nominationFileId: { in: [...query.invalidation.payload.nominationFileIds] } },
+    const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
+      where: { propositionId: { in: [...query.invalidation.payload.propositionIds] } },
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: { select: { procesVerbalId: true } },
-      } satisfies Prisma.ProcesVerbalNominationFileSelect,
+      } satisfies Prisma.ProcesVerbalPropositionSelect,
     });
-    if (procesVerbalFiles.length === 0) return [];
+    if (procesVerbalPropositions.length === 0) return [];
 
-    const { items } = await this.docsNominationFilesFinder.find({
-      ids: [...new Set(procesVerbalFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []))],
+    const { items } = await this.docsPropositionsFinder.find({
+      ids: [...new Set(procesVerbalPropositions.flatMap(({ propositionId }) => propositionId ?? []))],
       sessionId: query.invalidation.payload.sessionId,
     });
 
-    // a procès-verbal holding a draft carries a file twice, and it is invalidated once
-    const nominationFileIdsPerProcesVerbal = Map.groupBy(
-      procesVerbalFiles,
+    // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
+    const propositionIdsPerProcesVerbal = Map.groupBy(
+      procesVerbalPropositions,
       ({ version }) => version.procesVerbalId,
     )
       .entries()
       .map(
-        ([procesVerbalId, files]) => [procesVerbalId, new Set(files.map((f) => f.nominationFileId))] as const,
+        ([procesVerbalId, propositions]) =>
+          [procesVerbalId, new Set(propositions.map((f) => f.propositionId))] as const,
       );
 
-    return [...nominationFileIdsPerProcesVerbal].map(([procesVerbalId, nominationFileIds]) => ({
-      type: 'NominationFilesDeportsUpdated',
+    return [...propositionIdsPerProcesVerbal].map(([procesVerbalId, propositionIds]) => ({
+      type: 'PropositionsDeportsUpdated',
       id: procesVerbalId,
       payload: {
-        files: items
-          .filter(({ id }) => nominationFileIds.has(id))
-          .map((file) => ({
-            membresDeportes: namedMembresOf(file.membresDeportes),
-            nominationFileId: file.id,
+        propositions: items
+          .filter(({ id }) => propositionIds.has(id))
+          .map((proposition) => ({
+            membresDeportes: namedMembresOf(proposition.membresDeportes),
+            propositionId: proposition.id,
           })),
       },
     }));
@@ -175,44 +179,44 @@ export class InvalidateProcesVerbalUseCase {
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const { change, userId } = query.invalidation.payload;
     const membre = [{ id: userId }];
-    const procesVerbalFiles = await this.db.tx.procesVerbalNominationFile.findMany({
+    const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
       where: {
         OR: [{ membresDeportes: { array_contains: membre } }, { rapporteurs: { array_contains: membre } }],
       },
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: {
           select: { procesVerbal: { select: { id: true, ordreDuJour: { select: { sessionId: true } } } } },
         },
-      } satisfies Prisma.ProcesVerbalNominationFileSelect,
+      } satisfies Prisma.ProcesVerbalPropositionSelect,
     });
 
-    // a procès-verbal holding a draft carries a file twice, and it is invalidated once
-    const procesVerbaux = new Map<string, { nominationFileIds: Set<string>; sessionId: string }>();
-    for (const { nominationFileId, version } of procesVerbalFiles) {
+    // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
+    const procesVerbaux = new Map<string, { propositionIds: Set<string>; sessionId: string }>();
+    for (const { propositionId, version } of procesVerbalPropositions) {
       const sessionId = version.procesVerbal.ordreDuJour?.sessionId;
-      if (!nominationFileId || !sessionId) continue;
+      if (!propositionId || !sessionId) continue;
 
       const procesVerbal = procesVerbaux.get(version.procesVerbal.id) ?? {
-        nominationFileIds: new Set(),
+        propositionIds: new Set(),
         sessionId,
       };
       procesVerbaux.set(version.procesVerbal.id, {
         ...procesVerbal,
-        nominationFileIds: procesVerbal.nominationFileIds.add(nominationFileId),
+        propositionIds: procesVerbal.propositionIds.add(propositionId),
       });
     }
 
-    const files = new Map<string, FoundDocsNominationFiles['items'][number]>();
+    const propositions = new Map<string, FoundDocsPropositions['items'][number]>();
     for (const [sessionId, sessionProcesVerbaux] of Map.groupBy(
       procesVerbaux.values(),
       ({ sessionId }) => sessionId,
     )) {
-      const { items } = await this.docsNominationFilesFinder.find({
-        ids: [...new Set(sessionProcesVerbaux.flatMap(({ nominationFileIds }) => [...nominationFileIds]))],
+      const { items } = await this.docsPropositionsFinder.find({
+        ids: [...new Set(sessionProcesVerbaux.flatMap(({ propositionIds }) => [...propositionIds]))],
         sessionId,
       });
-      for (const item of items) files.set(item.id, item);
+      for (const item of items) propositions.set(item.id, item);
     }
 
     // a draft naming the membre as its président de séance, its secrétaire de séance or present is printed again under their
@@ -243,16 +247,16 @@ export class InvalidateProcesVerbalUseCase {
       payload: {
         change,
         userId,
-        files: [...(procesVerbaux.get(procesVerbalId)?.nominationFileIds ?? [])].flatMap(
-          (nominationFileId) => {
-            const file = files.get(nominationFileId);
-            if (!file) return [];
+        propositions: [...(procesVerbaux.get(procesVerbalId)?.propositionIds ?? [])].flatMap(
+          (propositionId) => {
+            const proposition = propositions.get(propositionId);
+            if (!proposition) return [];
 
             return [
               {
-                membresDeportes: namedMembresOf(file.membresDeportes),
-                nominationFileId,
-                rapporteurs: namedMembresOf(file.rapporteurs),
+                membresDeportes: namedMembresOf(proposition.membresDeportes),
+                propositionId,
+                rapporteurs: namedMembresOf(proposition.rapporteurs),
               },
             ];
           },
@@ -262,13 +266,13 @@ export class InvalidateProcesVerbalUseCase {
   }
 
   /**
-   * the two documents write the very same sentence for a file: which one the procès-verbal carries once
+   * the two documents write the very same sentence for a proposition: which one the procès-verbal carries once
    * they part ways is the reader's call, and the block waits for it.
    */
-  private async mapOrdreDuJourFileBlockEdited(query: {
-    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourFileBlockEdited' }>;
+  private async mapOrdreDuJourPropositionBlockEdited(query: {
+    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourPropositionBlockEdited' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
-    const { ordreDuJourId, nominationFileId } = query.invalidation.payload;
+    const { ordreDuJourId, propositionId } = query.invalidation.payload;
 
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
       where: { id: ordreDuJourId, procesVerbalId: { not: null } },
@@ -278,7 +282,7 @@ export class InvalidateProcesVerbalUseCase {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             status: true,
-            nominationFiles: { select: { htmlEdited: true }, where: { nominationFileId } },
+            propositions: { select: { htmlEdited: true }, where: { propositionId } },
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
@@ -289,17 +293,16 @@ export class InvalidateProcesVerbalUseCase {
     // the sentence compared is the one the procès-verbal keeps once a discard of its draft is done
     await this.db.tx.$queryRawTyped(lockProcesVerbauxRawQuery([ordreDuJour.procesVerbalId]));
 
-    const ordreDuJourHtml =
-      ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles[0]?.htmlEdited ?? null;
+    const ordreDuJourHtml = ordreDuJourContentOf(ordreDuJour.versions)?.propositions[0]?.htmlEdited ?? null;
     const procesVerbalVersionId = await this.procesVerbalVersionFinder.latest({
       procesVerbalId: ordreDuJour.procesVerbalId,
     });
-    const procesVerbalFile = await this.db.tx.procesVerbalNominationFile.findFirst({
-      where: { versionId: procesVerbalVersionId, nominationFileId },
-      select: { htmlEdited: true } satisfies Prisma.ProcesVerbalNominationFileSelect,
+    const procesVerbalProposition = await this.db.tx.procesVerbalProposition.findFirst({
+      where: { versionId: procesVerbalVersionId, propositionId },
+      select: { htmlEdited: true } satisfies Prisma.ProcesVerbalPropositionSelect,
     });
 
-    const procesVerbalHtml = procesVerbalFile?.htmlEdited ?? null;
+    const procesVerbalHtml = procesVerbalProposition?.htmlEdited ?? null;
     if (
       ordreDuJourHtml === procesVerbalHtml ||
       (ordreDuJourHtml && procesVerbalHtml && readsTheSame(ordreDuJourHtml, procesVerbalHtml))
@@ -309,15 +312,15 @@ export class InvalidateProcesVerbalUseCase {
 
     return [
       {
-        type: 'OrdreDuJourFileBlockEdited',
+        type: 'OrdreDuJourPropositionBlockEdited',
         id: ordreDuJour.procesVerbalId,
-        payload: { nominationFileId },
+        payload: { propositionId },
       },
     ];
   }
 
-  private async mapOrdreDuJourNominationFilesUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourNominationFilesUpdated' }>;
+  private async mapOrdreDuJourPropositionsUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourPropositionsUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
       where: { id: query.invalidation.payload.ordreDuJourId, procesVerbalId: { not: null } },
@@ -327,34 +330,38 @@ export class InvalidateProcesVerbalUseCase {
         sessionId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
-          select: { nominationFiles: { select: { nominationFileId: true } }, status: true },
+          select: { propositions: { select: { propositionId: true } }, status: true },
         },
       } satisfies Prisma.OrdreDuJourSelect,
     });
     if (!ordreDuJour?.procesVerbalId) return [];
 
-    const nominationFileIds = (ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles ?? []).flatMap(
-      ({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : []),
+    const propositionIds = (ordreDuJourContentOf(ordreDuJour.versions)?.propositions ?? []).flatMap(
+      ({ propositionId }) => (isDefined(propositionId) ? [propositionId] : []),
     );
-    const { items } = await this.docsNominationFilesFinder.find({
-      ids: nominationFileIds,
+    const { items } = await this.docsPropositionsFinder.find({
+      ids: propositionIds,
       sessionId: ordreDuJour.sessionId,
     });
 
     return [
       {
-        type: 'OrdreDuJourNominationFilesUpdated',
+        type: 'OrdreDuJourPropositionsUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
-          files: items
-            .filter((file): file is typeof file & { outcome: NonNullable<(typeof file)['outcome']> } =>
-              isDefined(file.outcome),
+          propositions: items
+            .filter(
+              (
+                proposition,
+              ): proposition is typeof proposition & {
+                outcome: NonNullable<(typeof proposition)['outcome']>;
+              } => isDefined(proposition.outcome),
             )
-            .map((file) => ({
-              outcome: file.outcome,
-              nominationFileId: file.id,
-              membresDeportes: namedMembresOf(file.membresDeportes),
-              rapporteurs: namedMembresOf(file.rapporteurs),
+            .map((proposition) => ({
+              outcome: proposition.outcome,
+              propositionId: proposition.id,
+              membresDeportes: namedMembresOf(proposition.membresDeportes),
+              rapporteurs: namedMembresOf(proposition.rapporteurs),
             })),
         },
       },
@@ -420,7 +427,7 @@ export class InvalidateProcesVerbalUseCase {
         sessionId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
-          select: { status: true, nominationFiles: { select: { nominationFileId: true } } },
+          select: { status: true, propositions: { select: { propositionId: true } } },
         },
       } satisfies Prisma.OrdreDuJourSelect,
     });
@@ -435,22 +442,22 @@ export class InvalidateProcesVerbalUseCase {
     const output: InvalidateProcesVerbalCommand[] = [];
 
     for (const ordreDuJour of ordresDuJourWithProcesVerbal) {
-      const nominationFileIds = (ordreDuJourContentOf(ordreDuJour.versions)?.nominationFiles ?? []).flatMap(
-        ({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : []),
+      const propositionIds = (ordreDuJourContentOf(ordreDuJour.versions)?.propositions ?? []).flatMap(
+        ({ propositionId }) => (isDefined(propositionId) ? [propositionId] : []),
       );
 
-      const { items } = await this.docsNominationFilesFinder.find({
-        ids: nominationFileIds,
+      const { items } = await this.docsPropositionsFinder.find({
+        ids: propositionIds,
         sessionId: ordreDuJour.sessionId,
       });
 
       output.push({
-        type: 'NominationFilesRapporteursUpdated',
+        type: 'PropositionsRapporteursUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
-          files: items.map((file) => ({
-            nominationFileId: file.id,
-            rapporteurs: namedMembresOf(file.rapporteurs),
+          propositions: items.map((proposition) => ({
+            propositionId: proposition.id,
+            rapporteurs: namedMembresOf(proposition.rapporteurs),
           })),
         },
       });

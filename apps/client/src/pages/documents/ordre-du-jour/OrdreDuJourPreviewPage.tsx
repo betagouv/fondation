@@ -96,7 +96,7 @@ export function OrdreDuJourPreviewPage() {
           </Button>
           <Button
             linkProps={{
-              to: generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES, {
+              to: generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_PROPOSITIONS, {
                 ordreDuJourId: ordreDuJourId!,
                 sessionId: sessionId!,
               }),

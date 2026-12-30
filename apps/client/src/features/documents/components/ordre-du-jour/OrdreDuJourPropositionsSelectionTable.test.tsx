@@ -11,13 +11,16 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
 import * as $api from '@api/sdk';
-import type { FoundOrdreDuJourNominationFiles } from '@api/types';
+import type { FoundOrdreDuJourPropositions } from '@api/types';
 
-import { OrdreDuJourFilesSelectionTable } from './OrdreDuJourFilesSelectionTable';
+import { OrdreDuJourPropositionsSelectionTable } from './OrdreDuJourPropositionsSelectionTable';
 
-type OrdreDuJourFile = FoundOrdreDuJourNominationFiles['items'][number];
+type OrdreDuJourProposition = FoundOrdreDuJourPropositions['items'][number];
 
-function makeOrdreDuJourFile(id: string, overrides: Partial<OrdreDuJourFile> = {}): OrdreDuJourFile {
+function makeOrdreDuJourProposition(
+  id: string,
+  overrides: Partial<OrdreDuJourProposition> = {},
+): OrdreDuJourProposition {
   return {
     id,
     magistrat: { name: 'DURAND Camille' },
@@ -28,12 +31,12 @@ function makeOrdreDuJourFile(id: string, overrides: Partial<OrdreDuJourFile> = {
 }
 
 function mockQueries(ordreDuJour: {
-  ineligible: FoundOrdreDuJourNominationFiles['ineligible'];
-  items: OrdreDuJourFile[];
+  ineligible: FoundOrdreDuJourPropositions['ineligible'];
+  items: OrdreDuJourProposition[];
 }) {
-  vi.spyOn($api.docs, 'findOrdreDuJourNominationFiles').mockResolvedValue({
+  vi.spyOn($api.docs, 'findOrdreDuJourPropositions').mockResolvedValue({
     data: ordreDuJour,
-  } as Awaited<ReturnType<typeof $api.docs.findOrdreDuJourNominationFiles>>);
+  } as Awaited<ReturnType<typeof $api.docs.findOrdreDuJourPropositions>>);
 
   vi.spyOn($api.sessions, 'listNominationFiles').mockResolvedValue({
     data: {
@@ -46,18 +49,18 @@ function mockQueries(ordreDuJour: {
 }
 
 function TableUnderTest(props: {
-  defaultSelectedFileIds?: readonly string[];
+  defaultSelectedPropositionIds?: readonly string[];
   onCancel: () => void;
-  onSubmit: (fileIds: readonly string[]) => void;
+  onSubmit: (propositionIds: readonly string[]) => void;
 }) {
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
   return (
     <>
       <div ref={setActionsSlot} />
-      <OrdreDuJourFilesSelectionTable
+      <OrdreDuJourPropositionsSelectionTable
         actionsSlot={actionsSlot}
-        defaultSelectedFileIds={props.defaultSelectedFileIds}
+        defaultSelectedPropositionIds={props.defaultSelectedPropositionIds}
         formation="SIEGE"
         onCancel={props.onCancel}
         onSubmit={props.onSubmit}
@@ -69,7 +72,7 @@ function TableUnderTest(props: {
   );
 }
 
-function renderTable(props: { defaultSelectedFileIds?: readonly string[] } = {}) {
+function renderTable(props: { defaultSelectedPropositionIds?: readonly string[] } = {}) {
   const onSubmit = vi.fn();
   const onCancel = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -80,7 +83,7 @@ function renderTable(props: { defaultSelectedFileIds?: readonly string[] } = {})
         <QueryClientProvider client={client}>
           <ToastProvider>
             <TableUnderTest
-              defaultSelectedFileIds={props.defaultSelectedFileIds}
+              defaultSelectedPropositionIds={props.defaultSelectedPropositionIds}
               onCancel={onCancel}
               onSubmit={onSubmit}
             />
@@ -102,15 +105,15 @@ async function selectAllEligible() {
   await userEvent.click(selectAllCheckbox());
 }
 
-describe('OrdreDuJourFilesSelectionTable', () => {
+describe('OrdreDuJourPropositionsSelectionTable', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('should select nothing when no file is already part of an ordre du jour', async () => {
+  it('should select nothing when no proposition is already part of an ordre du jour', async () => {
     mockQueries({
       ineligible: [],
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
+      items: [makeOrdreDuJourProposition('proposition-1'), makeOrdreDuJourProposition('proposition-2')],
     });
 
     renderTable();
@@ -118,21 +121,21 @@ describe('OrdreDuJourFilesSelectionTable', () => {
     expect(await screen.findByText('Aucune proposition sélectionnée')).toBeVisible();
   });
 
-  it('should preselect the files of the ordre du jour but never one that cannot join it', async () => {
+  it('should preselect the propositions of the ordre du jour but never one that cannot join it', async () => {
     mockQueries({
-      ineligible: [{ id: 'dossier-2', reason: 'RESTITUE' }],
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
+      ineligible: [{ id: 'proposition-2', reason: 'RESTITUE' }],
+      items: [makeOrdreDuJourProposition('proposition-1'), makeOrdreDuJourProposition('proposition-2')],
     });
 
-    renderTable({ defaultSelectedFileIds: ['dossier-1', 'dossier-2'] });
+    renderTable({ defaultSelectedPropositionIds: ['proposition-1', 'proposition-2'] });
 
     expect(await screen.findByText('1 proposition sélectionnée sur 2')).toBeVisible();
   });
 
-  it('should leave the files that cannot join an ordre du jour out of a global selection', async () => {
+  it('should leave the propositions that cannot join an ordre du jour out of a global selection', async () => {
     mockQueries({
-      ineligible: [{ id: 'dossier-2', reason: 'RESTITUE' }],
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
+      ineligible: [{ id: 'proposition-2', reason: 'RESTITUE' }],
+      items: [makeOrdreDuJourProposition('proposition-1'), makeOrdreDuJourProposition('proposition-2')],
     });
 
     renderTable();
@@ -141,10 +144,10 @@ describe('OrdreDuJourFilesSelectionTable', () => {
     expect(await screen.findByText('1 proposition sélectionnée sur 2')).toBeVisible();
   });
 
-  it('should select every eligible file at once', async () => {
+  it('should select every eligible proposition at once', async () => {
     mockQueries({
       ineligible: [],
-      items: [makeOrdreDuJourFile('dossier-1'), makeOrdreDuJourFile('dossier-2')],
+      items: [makeOrdreDuJourProposition('proposition-1'), makeOrdreDuJourProposition('proposition-2')],
     });
 
     renderTable();
@@ -153,10 +156,10 @@ describe('OrdreDuJourFilesSelectionTable', () => {
     expect(await screen.findByText('2 propositions sélectionnées sur 2')).toBeVisible();
   });
 
-  it('should refuse any selection when the eligible files cannot be loaded', async () => {
-    vi.spyOn($api.docs, 'findOrdreDuJourNominationFiles').mockRejectedValue(new Error('unreachable'));
+  it('should refuse any selection when the eligible propositions cannot be loaded', async () => {
+    vi.spyOn($api.docs, 'findOrdreDuJourPropositions').mockRejectedValue(new Error('unreachable'));
     vi.spyOn($api.sessions, 'listNominationFiles').mockResolvedValue({
-      data: { items: [makeSessionNominationFile({ id: 'dossier-1' })], totalCount: 1 },
+      data: { items: [makeSessionNominationFile({ id: 'proposition-1' })], totalCount: 1 },
     } as Awaited<ReturnType<typeof $api.sessions.listNominationFiles>>);
 
     renderTable();
@@ -166,14 +169,14 @@ describe('OrdreDuJourFilesSelectionTable', () => {
     expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled();
   });
 
-  it('should submit the selected files', async () => {
-    mockQueries({ ineligible: [], items: [makeOrdreDuJourFile('dossier-1')] });
+  it('should submit the selected propositions', async () => {
+    mockQueries({ ineligible: [], items: [makeOrdreDuJourProposition('proposition-1')] });
 
     const { onSubmit } = renderTable();
 
     await selectAllEligible();
     await userEvent.click(await screen.findByRole('button', { name: 'Continuer' }));
 
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(['dossier-1']));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(['proposition-1']));
   });
 });

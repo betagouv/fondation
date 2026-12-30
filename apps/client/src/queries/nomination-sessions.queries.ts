@@ -312,7 +312,7 @@ export function usePublishVersionMutation() {
         predicate: doesQueryKey.matchesAny(
           sessionKeys.listSessionNominationFiles({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
-          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
+          ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId }),
           procesVerbalKeys.all(),
         ),
       }),
@@ -711,7 +711,7 @@ export function useDefineNominationFileOutcomeMutation(input: {
           sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
-          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
+          ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: input.sessionId }),
           procesVerbalKeys.all(),
           observationKeys.allPriorFollowUps(),
         ),
@@ -741,7 +741,7 @@ export function useDefineNominationFilesOutcomeMutation(input: { sessionId: stri
           sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
-          ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: input.sessionId }),
+          ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: input.sessionId }),
           procesVerbalKeys.all(),
           observationKeys.allPriorFollowUps(),
           ...items.flatMap(({ nominationFileId }) => [

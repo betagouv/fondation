@@ -8,7 +8,7 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { OrdreDuJourBlocksModel, OrdreDuJourEmptied } from './blocks/ordre-du-jour-blocks.model';
 import type { OrdreDuJourBlock } from './blocks/ordre-du-jour-blocks.type';
-import { OrdreDuJourFileBlock } from './blocks/OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from './blocks/OrdreDuJourPropositionBlock';
 import { useOrdreDuJourEditor } from './hooks/useOrdreDuJourEditor';
 
 const EMPTIED_TOAST = 'ordre-du-jour-emptied';
@@ -112,7 +112,7 @@ export function OrdreDuJourDocumentEditor(props: {
             })
           : undefined
       }
-      propositionBlockName={OrdreDuJourFileBlock.name}
+      propositionBlockName={OrdreDuJourPropositionBlock.name}
     />
   );
 }

@@ -7,11 +7,11 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
-import { FINAL_DOC_NOMINATION_FILE_OUTCOMES } from '../../domain/doc-nomination-file-outcome';
+import { FINAL_DOC_PROPOSITION_OUTCOMES } from '../../domain/doc-proposition-outcome';
 
-/** the business closes a proposition with its notice restituée, not with the procès-verbal, see FilesInProcesVerbalFinder */
+/** the business closes a proposition with its notice restituée, not with the procès-verbal, see PropositionsInProcesVerbalFinder */
 @Injectable()
-export class ActedNominationFilesFinder {
+export class ActedPropositionsFinder {
   constructor(
     private readonly db: Db,
     @Inject(forwardRef(() => TransparenceService))
@@ -19,25 +19,25 @@ export class ActedNominationFilesFinder {
   ) {}
 
   @Transactional()
-  async find(query: { fileIds: Set<string> }): Promise<Set<string>> {
-    assertPgParams(query.fileIds);
+  async find(query: { propositionIds: Set<string> }): Promise<Set<string>> {
+    assertPgParams(query.propositionIds);
 
-    const files = await this.db.tx.noticeDeRestitutionNominationFile.findMany({
+    const propositions = await this.db.tx.noticeDeRestitutionProposition.findMany({
       where: {
-        nominationFileId: { in: [...query.fileIds] },
         noticeDeRestitution: { hasRestitution: true },
-        outcome: { in: [...FINAL_DOC_NOMINATION_FILE_OUTCOMES] },
+        outcome: { in: [...FINAL_DOC_PROPOSITION_OUTCOMES] },
+        propositionId: { in: [...query.propositionIds] },
       },
-      select: { nominationFileId: true } satisfies Prisma.NoticeDeRestitutionNominationFileSelect,
-      distinct: ['nominationFileId'],
+      select: { propositionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
+      distinct: ['propositionId'],
     });
 
     const restitueIds = new Set(
-      files.flatMap(({ nominationFileId }) => (isDefined(nominationFileId) ? [nominationFileId] : [])),
+      propositions.flatMap(({ propositionId }) => (isDefined(propositionId) ? [propositionId] : [])),
     );
     if (restitueIds.size === 0) return restitueIds;
 
-    // a file restitué once may since have been given a non final outcome again
+    // a proposition restituée once may since have been given a non final outcome again
     const outcomes = await this.sessions.internalFindNominationFileOutcomes({
       nominationFileIds: restitueIds,
     });

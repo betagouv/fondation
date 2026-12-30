@@ -102,10 +102,10 @@ export function OrdreDuJourEditPage() {
       if (saved?.hasRemovedPropositions) {
         await queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId!) });
         await queryClient.invalidateQueries({
-          queryKey: ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: sessionId! }),
+          queryKey: ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: sessionId! }),
         });
         await queryClient.invalidateQueries({
-          queryKey: ordreDuJourKeys.detailsOrdreDuJourFiles({ ordreDuJourId }),
+          queryKey: ordreDuJourKeys.detailsOrdreDuJourPropositions({ ordreDuJourId }),
         });
         await queryClient.invalidateQueries({
           queryKey: sessionKeys.listSessionNominationFiles({ sessionId: sessionId! }),

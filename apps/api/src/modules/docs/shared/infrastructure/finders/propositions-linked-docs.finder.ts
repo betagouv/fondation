@@ -6,24 +6,24 @@ import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 
-export type NominationFileLinkedDoc = {
+export type PropositionLinkedDoc = {
   ordreDuJour: { sessionMeetingDate: Date };
   procesVerbal: { isValidated: boolean; sessionMeetingDate: Date } | null;
 };
 
 @Injectable()
-export class NominationFilesLinkedDocsFinder {
+export class PropositionsLinkedDocsFinder {
   constructor(private readonly db: Db) {}
 
   @Transactional()
-  async find(predicate: { nominationFileIds: Set<string> }): Promise<Map<string, NominationFileLinkedDoc[]>> {
-    assertPgParams(predicate.nominationFileIds);
+  async find(predicate: { propositionIds: Set<string> }): Promise<Map<string, PropositionLinkedDoc[]>> {
+    assertPgParams(predicate.propositionIds);
 
-    const nominationFileIds = Array.from(predicate.nominationFileIds);
+    const propositionIds = Array.from(predicate.propositionIds);
 
-    const ordreDuJourInclusions = await this.db.tx.ordreDuJourNominationFile.findMany({
+    const ordreDuJourInclusions = await this.db.tx.ordreDuJourProposition.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: {
           select: {
             ordreDuJour: { select: { id: true, procesVerbalId: true } },
@@ -31,38 +31,38 @@ export class NominationFilesLinkedDocsFinder {
             status: true,
           },
         },
-      } satisfies Prisma.OrdreDuJourNominationFileSelect,
-      where: { nominationFileId: { in: nominationFileIds } },
+      } satisfies Prisma.OrdreDuJourPropositionSelect,
+      where: { propositionId: { in: propositionIds } },
     });
-    const procesVerbalInclusions = await this.db.tx.procesVerbalNominationFile.findMany({
+    const procesVerbalInclusions = await this.db.tx.procesVerbalProposition.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         version: {
           select: { procesVerbalId: true, sessionMeetingDate: true, status: true, validatedAt: true },
         },
-      } satisfies Prisma.ProcesVerbalNominationFileSelect,
-      where: { nominationFileId: { in: nominationFileIds } },
+      } satisfies Prisma.ProcesVerbalPropositionSelect,
+      where: { propositionId: { in: propositionIds } },
     });
 
-    const ordreDuJourInclusionsByFileId = Map.groupBy(
+    const ordreDuJourInclusionsByPropositionId = Map.groupBy(
       ordreDuJourInclusions,
-      ({ nominationFileId }) => nominationFileId,
+      ({ propositionId }) => propositionId,
     );
-    const procesVerbalInclusionsByFileId = Map.groupBy(
+    const procesVerbalInclusionsByPropositionId = Map.groupBy(
       procesVerbalInclusions,
-      ({ nominationFileId }) => nominationFileId,
+      ({ propositionId }) => propositionId,
     );
 
     return new Map(
-      nominationFileIds.map((nominationFileId) => {
+      propositionIds.map((propositionId) => {
         const byIds = new Map(
           speakingVersions(
-            procesVerbalInclusionsByFileId.get(nominationFileId) ?? [],
+            procesVerbalInclusionsByPropositionId.get(propositionId) ?? [],
             (inclusion) => inclusion.version.procesVerbalId,
           ).map((x) => [x.version.procesVerbalId, x] as const),
         );
         const docs = speakingVersions(
-          ordreDuJourInclusionsByFileId.get(nominationFileId) ?? [],
+          ordreDuJourInclusionsByPropositionId.get(propositionId) ?? [],
           (inclusion) => inclusion.version.ordreDuJour.id,
         ).map(({ version }) => {
           const { ordreDuJour } = version;
@@ -81,14 +81,14 @@ export class NominationFilesLinkedDocsFinder {
           };
         });
 
-        return [nominationFileId, docs];
+        return [propositionId, docs];
       }),
     );
   }
 }
 
 /**
- * a document holding a draft on top of its validated version carries the file twice, once per
+ * a document holding a draft on top of its validated version carries the proposition twice, once per
  * version. Only one of them speaks for the document, and it is the validated one.
  */
 function speakingVersions<T extends { version: { status: 'DRAFT' | 'VALIDATED' } }>(

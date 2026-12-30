@@ -34,43 +34,49 @@ import { SearchInput } from '@/shared/ui/search-input';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
-import { useFindOrdreDuJourNominationFilesQuery } from '@queries/ordre-du-jour.queries';
+import { useFindOrdreDuJourPropositionsQuery } from '@queries/ordre-du-jour.queries';
 
 const h = createColumnHelper<SessionNominationFile>();
 
-const fileNumberCell = rowCell<SessionNominationFile>((file) => file.content.numeroDeDossier);
-const magistratCell = rowCell<SessionNominationFile>((file) => (
+const propositionNumberCell = rowCell<SessionNominationFile>(
+  (proposition) => proposition.content.numeroDeDossier,
+);
+const magistratCell = rowCell<SessionNominationFile>((proposition) => (
   <div className="flex flex-col items-start gap-y-0.5">
-    <span className="text-left leading-4">{file.content.nomMagistrat}</span>
-    {file.content.posteActuel ? (
+    <span className="text-left leading-4">{proposition.content.nomMagistrat}</span>
+    {proposition.content.posteActuel ? (
       <span className="text-xs leading-5">
-        <GradeAndPoste grade={file.content.grade} poste={file.content.posteActuel} />
+        <GradeAndPoste grade={proposition.content.grade} poste={proposition.content.posteActuel} />
       </span>
     ) : null}
   </div>
 ));
-const posteCibleCell = rowCell<SessionNominationFile>((file) => (
+const posteCibleCell = rowCell<SessionNominationFile>((proposition) => (
   <span className="leading-6">
-    <GradeAndPoste grade={file.content.gradeCible} poste={file.content.posteCible} />
+    <GradeAndPoste grade={proposition.content.gradeCible} poste={proposition.content.posteCible} />
   </span>
 ));
-const prioritiesCell = rowCell<SessionNominationFile>((file) => (
-  <PriorityBadgeList priorities={file.priorities} />
+const prioritiesCell = rowCell<SessionNominationFile>((proposition) => (
+  <PriorityBadgeList priorities={proposition.priorities} />
 ));
-const rapporteursCell = rowCell<SessionNominationFile>((file) => <RapporteursCell dossier={file} />);
-const outcomeCell = rowCell<SessionNominationFile>((file) => <NominationFileOutcome nominationFile={file} />);
-const statusCell = rowCell<SessionNominationFile>((file) => (
-  <NominationFileStatusCell status={file.content.status} />
+const rapporteursCell = rowCell<SessionNominationFile>((proposition) => (
+  <RapporteursCell dossier={proposition} />
+));
+const outcomeCell = rowCell<SessionNominationFile>((proposition) => (
+  <NominationFileOutcome nominationFile={proposition} />
+));
+const statusCell = rowCell<SessionNominationFile>((proposition) => (
+  <NominationFileStatusCell status={proposition.content.status} />
 ));
 
-function useOrdreDuJourFilesColumns() {
+function useOrdreDuJourPropositionsColumns() {
   const { formatMessage } = useIntl();
   const filters = useSessionFilesFilters();
 
   return useMemo(
     () => [
       h.accessor('content.numeroDeDossier', {
-        cell: fileNumberCell,
+        cell: propositionNumberCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
         id: 'fileNumber',
@@ -132,14 +138,14 @@ function useOrdreDuJourFilesColumns() {
   );
 }
 
-interface OrdreDuJourFilesSelectionTableProps {
+interface OrdreDuJourPropositionsSelectionTableProps {
   actionsSlot?: Element | null;
   cancelLabel?: ReactNode;
   className?: string;
-  defaultSelectedFileIds?: readonly string[] | null;
+  defaultSelectedPropositionIds?: readonly string[] | null;
   isSubmitting?: boolean;
   onCancel(): void;
-  onSubmit(fileIds: readonly string[]): void;
+  onSubmit(propositionIds: readonly string[]): void;
   renderSubmitLabel: (count: number) => ReactNode;
   scrollsWithPage?: boolean;
   sessionId: string;
@@ -162,14 +168,14 @@ function useFiltersHeight(filters: HTMLElement | null) {
   return height;
 }
 
-function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTableProps) {
+function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositionsSelectionTableProps) {
   const { formatList, formatMessage } = useIntl();
   const [pinnedFilters, setPinnedFilters] = useState<HTMLDivElement | null>(null);
   const filtersHeight = useFiltersHeight(props.scrollsWithPage ? pinnedFilters : null);
-  const { data: ordreDuJourFiles, isError } = useFindOrdreDuJourNominationFilesQuery({
+  const { data: ordreDuJourPropositions, isError } = useFindOrdreDuJourPropositionsQuery({
     sessionId: props.sessionId,
   });
-  const fileColumns = useOrdreDuJourFilesColumns();
+  const propositionColumns = useOrdreDuJourPropositionsColumns();
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState | null>(null);
 
@@ -194,59 +200,60 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
   }, [formatMessage, isError, toasts]);
 
   const ineligibilityReasons = useMemo(
-    () => new Map((ordreDuJourFiles?.ineligible ?? []).map(({ id, reason }) => [id, reason])),
-    [ordreDuJourFiles],
+    () => new Map((ordreDuJourPropositions?.ineligible ?? []).map(({ id, reason }) => [id, reason])),
+    [ordreDuJourPropositions],
   );
 
-  const eligibleFileIds = useMemo(
+  const eligiblePropositionIds = useMemo(
     () =>
-      ordreDuJourFiles
-        ? ordreDuJourFiles.items.flatMap(({ id }) => (ineligibilityReasons.has(id) ? [] : [id]))
+      ordreDuJourPropositions
+        ? ordreDuJourPropositions.items.flatMap(({ id }) => (ineligibilityReasons.has(id) ? [] : [id]))
         : null,
-    [ordreDuJourFiles, ineligibilityReasons],
+    [ordreDuJourPropositions, ineligibilityReasons],
   );
 
-  const defaultSelectedFileIds = props.defaultSelectedFileIds;
+  const defaultSelectedPropositionIds = props.defaultSelectedPropositionIds;
   useEffect(() => {
-    if (!eligibleFileIds) return;
+    if (!eligiblePropositionIds) return;
 
-    const eligible = new Set(eligibleFileIds);
-    const selected = defaultSelectedFileIds?.filter((id) => eligible.has(id)) ?? [];
+    const eligible = new Set(eligiblePropositionIds);
+    const selected = defaultSelectedPropositionIds?.filter((id) => eligible.has(id)) ?? [];
 
     setRowSelection((current) => current ?? Object.fromEntries(selected.map((id) => [id, true])));
-  }, [defaultSelectedFileIds, eligibleFileIds]);
+  }, [defaultSelectedPropositionIds, eligiblePropositionIds]);
 
   useEffect(() => {
-    if (!eligibleFileIds) return;
+    if (!eligiblePropositionIds) return;
 
-    const eligible = new Set(eligibleFileIds);
+    const eligible = new Set(eligiblePropositionIds);
     setRowSelection((current) => {
       if (!current || Object.keys(current).every((id) => eligible.has(id))) return current;
 
       return Object.fromEntries(Object.entries(current).filter(([id]) => eligible.has(id)));
     });
-  }, [eligibleFileIds]);
+  }, [eligiblePropositionIds]);
 
-  const selectedFileIds = useMemo(
+  const selectedPropositionIds = useMemo(
     () => Object.entries(rowSelection ?? {}).flatMap(([id, isSelected]) => (isSelected ? [id] : [])),
     [rowSelection],
   );
 
   const selectedWithoutRapporteur = useMemo(() => {
-    const selected = new Set(selectedFileIds);
-    return (ordreDuJourFiles?.items ?? []).filter(
+    const selected = new Set(selectedPropositionIds);
+    return (ordreDuJourPropositions?.items ?? []).filter(
       ({ id, rapporteurs }) => selected.has(id) && rapporteurs.length === 0,
     );
-  }, [ordreDuJourFiles, selectedFileIds]);
+  }, [ordreDuJourPropositions, selectedPropositionIds]);
 
   const canSelectRow = useCallback(
-    (row: Row<SessionNominationFile>) => !!ordreDuJourFiles && !ineligibilityReasons.has(row.original.id),
-    [ordreDuJourFiles, ineligibilityReasons],
+    (row: Row<SessionNominationFile>) =>
+      !!ordreDuJourPropositions && !ineligibilityReasons.has(row.original.id),
+    [ordreDuJourPropositions, ineligibilityReasons],
   );
 
   const lockedLabel = useCallback(
     (row: Row<SessionNominationFile>) => {
-      if (!ordreDuJourFiles) {
+      if (!ordreDuJourPropositions) {
         return formatMessage({
           defaultMessage: "Les propositions éligibles à un ordre du jour n'ont pas pu être chargées",
         });
@@ -268,7 +275,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
           });
       }
     },
-    [ordreDuJourFiles, formatMessage, ineligibilityReasons],
+    [ordreDuJourPropositions, formatMessage, ineligibilityReasons],
   );
 
   const onRowSelectionChange = useCallback(
@@ -278,12 +285,14 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
   );
 
   const hasAllEligible =
-    !!eligibleFileIds && eligibleFileIds.length > 0 && eligibleFileIds.length === selectedFileIds.length;
+    !!eligiblePropositionIds &&
+    eligiblePropositionIds.length > 0 &&
+    eligiblePropositionIds.length === selectedPropositionIds.length;
   const toggleAllEligible = useCallback(() => {
-    if (!eligibleFileIds) return;
+    if (!eligiblePropositionIds) return;
 
-    setRowSelection(hasAllEligible ? {} : Object.fromEntries(eligibleFileIds.map((id) => [id, true])));
-  }, [eligibleFileIds, hasAllEligible]);
+    setRowSelection(hasAllEligible ? {} : Object.fromEntries(eligiblePropositionIds.map((id) => [id, true])));
+  }, [eligiblePropositionIds, hasAllEligible]);
 
   const selectAllHeader = useCallback(
     ({ table }: HeaderContext<SessionNominationFile, unknown>) => {
@@ -302,8 +311,8 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
       const checkbox = (
         <Checkbox
           checked={hasAllEligible}
-          disabled={isFiltered || !eligibleFileIds}
-          indeterminate={selectedFileIds.length > 0 && !hasAllEligible}
+          disabled={isFiltered || !eligiblePropositionIds}
+          indeterminate={selectedPropositionIds.length > 0 && !hasAllEligible}
           label={label}
           onChange={toggleAllEligible}
         />
@@ -313,7 +322,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
 
       return <Tooltip label={label}>{checkbox}</Tooltip>;
     },
-    [eligibleFileIds, formatMessage, hasAllEligible, selectedFileIds.length, toggleAllEligible],
+    [eligiblePropositionIds, formatMessage, hasAllEligible, selectedPropositionIds.length, toggleAllEligible],
   );
 
   const selectionColumn = useSelectionColumn<SessionNominationFile>({
@@ -321,8 +330,11 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
     lockedLabel,
   });
 
-  const columns = useMemo(() => [selectionColumn, ...fileColumns], [fileColumns, selectionColumn]);
-  const filesTable = useSessionFilesTable({
+  const columns = useMemo(
+    () => [selectionColumn, ...propositionColumns],
+    [propositionColumns, selectionColumn],
+  );
+  const propositionsTable = useSessionFilesTable({
     canSelectRow,
     columns,
     onRowSelectionChange,
@@ -330,7 +342,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
     sessionId: props.sessionId,
   });
 
-  const isEmpty = !filesTable.isLoading && filesTable.table.getRowModel().rows.length === 0;
+  const isEmpty = !propositionsTable.isLoading && propositionsTable.table.getRowModel().rows.length === 0;
 
   const actions = (
     <ButtonsGroup
@@ -343,11 +355,11 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
           type: 'button',
         },
         {
-          children: props.renderSubmitLabel(selectedFileIds.length),
+          children: props.renderSubmitLabel(selectedPropositionIds.length),
           className: clsx({ 'before:animate-spin': props.isSubmitting }),
-          disabled: selectedFileIds.length === 0 || props.isSubmitting,
+          disabled: selectedPropositionIds.length === 0 || props.isSubmitting,
           iconId: (props.isSubmitting ? 'ri-loader-4-line' : undefined) as undefined,
-          onClick: () => props.onSubmit(selectedFileIds),
+          onClick: () => props.onSubmit(selectedPropositionIds),
           type: 'button',
         },
       ]}
@@ -379,13 +391,13 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
         ref={setPinnedFilters}
       >
         <div className="flex items-center justify-between gap-4">
-          <DataTableFilters table={filesTable.table} />
+          <DataTableFilters table={propositionsTable.table} />
           <SearchInput
             className="w-72"
-            onChange={filesTable.onSearchChange}
-            onClear={filesTable.clearSearch}
+            onChange={propositionsTable.onSearchChange}
+            onClear={propositionsTable.clearSearch}
             placeholder={formatMessage({ defaultMessage: 'Rechercher un magistrat' })}
-            value={filesTable.search}
+            value={propositionsTable.search}
           />
         </div>
 
@@ -397,7 +409,7 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
                 one {1 proposition sélectionnée sur {total, number}}
                 other {{count, number} propositions sélectionnées sur {total, number}}}`,
             },
-            { count: selectedFileIds.length, total: filesTable.totalCount },
+            { count: selectedPropositionIds.length, total: propositionsTable.totalCount },
           )}
         </p>
         {selectedWithoutRapporteur.length > 0 && (
@@ -405,11 +417,11 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
             <span aria-hidden className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
             <FormattedMessage
               defaultMessage={`{count, plural,
-                one {La proposition {files} n'a pas de rapporteur publié : elle s'affichera sans "au rapport de".}
-                other {Les propositions {files} n'ont pas de rapporteur publié : elles s'afficheront sans "au rapport de".}}`}
+                one {La proposition {propositions} n'a pas de rapporteur publié : elle s'affichera sans "au rapport de".}
+                other {Les propositions {propositions} n'ont pas de rapporteur publié : elles s'afficheront sans "au rapport de".}}`}
               values={{
                 count: selectedWithoutRapporteur.length,
-                files: formatList(
+                propositions: formatList(
                   selectedWithoutRapporteur.map(({ magistrat, number }) =>
                     formatMessage(
                       { defaultMessage: 'n° {number} ({name})' },
@@ -428,23 +440,23 @@ function OrdreDuJourFilesSelectionTableInner(props: OrdreDuJourFilesSelectionTab
         ariaLabel={formatMessage({ defaultMessage: "Propositions à inscrire à l'ordre du jour" })}
         className={clsx(!props.scrollsWithPage && !isEmpty && 'max-h-screen')}
         emptyLabel={
-          filesTable.isLoading
+          propositionsTable.isLoading
             ? formatMessage({ defaultMessage: 'Chargement...' })
             : formatMessage({ defaultMessage: 'Aucun résultat ne correspond aux valeurs filtrées' })
         }
         fluid
-        isLoading={filesTable.isLoading}
-        onEndReached={filesTable.fetchNextPage}
+        isLoading={propositionsTable.isLoading}
+        onEndReached={propositionsTable.fetchNextPage}
         scrollsWithPage={props.scrollsWithPage}
-        table={filesTable.table}
+        table={propositionsTable.table}
         visibleRows={props.scrollsWithPage ? undefined : 10}
       />
     </div>
   );
 }
 
-export function OrdreDuJourFilesSelectionTable(
-  props: OrdreDuJourFilesSelectionTableProps & {
+export function OrdreDuJourPropositionsSelectionTable(
+  props: OrdreDuJourPropositionsSelectionTableProps & {
     formation: FormationEnum;
     outcomes: readonly SessionOutcome[];
   },
@@ -455,7 +467,7 @@ export function OrdreDuJourFilesSelectionTable(
       outcomes={props.outcomes}
       sessionId={props.sessionId}
     >
-      <OrdreDuJourFilesSelectionTableInner {...props} />
+      <OrdreDuJourPropositionsSelectionTableInner {...props} />
     </NominationFilesTableProvider>
   );
 }

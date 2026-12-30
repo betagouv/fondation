@@ -19,7 +19,7 @@ function OrdreDuJourBlockerHint(props: { blocker: DocGenerationSessionReadinessD
     );
   }
 
-  if (props.blocker === 'ALL_FILES_IN_NOTICE') {
+  if (props.blocker === 'ALL_PROPOSITIONS_IN_NOTICE') {
     return (
       <FormattedMessage defaultMessage="Toutes les propositions ont déjà été actées dans des ordres du jour restitués" />
     );
@@ -67,7 +67,7 @@ function ProcesVerbalBlockerHint(props: {
           other {{count, number} propositions}})`,
       },
       {
-        count: ordreDuJour.filesCount,
+        count: ordreDuJour.propositionsCount,
         date: formatDateOnly(ordreDuJour.meetingDate),
         initials: ordreDuJour.presidentDeSeanceInitials,
       },
@@ -77,25 +77,25 @@ function ProcesVerbalBlockerHint(props: {
   function formatMissing(ordreDuJour: (typeof ordresDuJour)[number]): string {
     return formatList(
       [
-        ordreDuJour.filesWithoutOutcome > 0 &&
+        ordreDuJour.propositionsWithoutOutcome > 0 &&
           formatMessage(
             {
               defaultMessage: `renseigner l'issue de {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.filesWithoutOutcome },
+            { count: ordreDuJour.propositionsWithoutOutcome },
           ),
-        ordreDuJour.filesWithoutRapporteur > 0 &&
+        ordreDuJour.propositionsWithoutRapporteur > 0 &&
           formatMessage(
             {
               defaultMessage: `affecter un rapporteur à {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.filesWithoutRapporteur },
+            { count: ordreDuJour.propositionsWithoutRapporteur },
           ),
-        ordreDuJour.filesWithUnpublishedRapporteur > 0 &&
+        ordreDuJour.propositionsWithUnpublishedRapporteur > 0 &&
           formatMessage({ defaultMessage: 'publier la transparence aux membres' }),
       ].filter((label) => typeof label === 'string'),
       { type: 'conjunction' },

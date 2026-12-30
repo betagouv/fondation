@@ -1,6 +1,6 @@
 import { DocActionDelete } from './DocActionDelete';
-import { DocActionOrdreDuJourFiles } from './DocActionOrdreDuJourFiles';
 import { DocActionOrdreDuJourMetadata } from './DocActionOrdreDuJourMetadata';
+import { DocActionOrdreDuJourPropositions } from './DocActionOrdreDuJourPropositions';
 import { DocActionProcesVerbalMetadata } from './DocActionProcesVerbalMetadata';
 import { DocActionUpdate } from './DocActionUpdate';
 import type { SessionDocument } from './session-document-groups';
@@ -22,7 +22,7 @@ export function SessionDocumentActions(props: {
             ordreDuJourId={doc.id}
             sessionId={sessionId}
           />
-          <DocActionOrdreDuJourFiles
+          <DocActionOrdreDuJourPropositions
             disabled={disabled}
             name={doc.name}
             ordreDuJourId={doc.id}

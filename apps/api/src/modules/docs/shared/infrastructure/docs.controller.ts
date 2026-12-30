@@ -12,7 +12,7 @@ import {
   FoundDocsMembresDto,
   SearchRepresentantsDsjQueryDto,
 } from './docs.dto';
-import { FoundOrdreDuJourNominationFiles } from './finders/docs-nomination-files.finder';
+import { FoundOrdreDuJourPropositions } from './finders/docs-propositions.finder';
 import { FoundRepresentantsDsjDto } from './queries/find-representants-dsj.query';
 import { FoundSessionDocsDto } from './queries/find-session-docs.query';
 import { DocGenerationSessionReadinessDto } from './queries/is-session-ready-for-doc-generation.query';
@@ -83,11 +83,9 @@ export class DocsController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/sessions/:sessionId/files')
-  @ZodResponse({ type: FoundOrdreDuJourNominationFiles, status: HttpStatus.OK })
-  findOrdreDuJourNominationFiles(
-    @Param('sessionId') sessionId: string,
-  ): Promise<FoundOrdreDuJourNominationFiles> {
-    return this.docs.findDocsNominationFiles({ sessionId });
+  @Get('/sessions/:sessionId/propositions')
+  @ZodResponse({ type: FoundOrdreDuJourPropositions, status: HttpStatus.OK })
+  findOrdreDuJourPropositions(@Param('sessionId') sessionId: string): Promise<FoundOrdreDuJourPropositions> {
+    return this.docs.findDocsPropositions({ sessionId });
   }
 }

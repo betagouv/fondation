@@ -15,15 +15,15 @@ import {
 } from '../../../../shared/infrastructure/services/renderers/helpers';
 import { html, SafeHtml } from '../../../../shared/infrastructure/services/renderers/safe-html';
 import { Template } from '../../../../shared/infrastructure/services/renderers/templates.types';
-import { OrdreDuJourBlockFile } from '../../../domain/ordre-du-jour-doc-block';
+import { OrdreDuJourBlockProposition } from '../../../domain/ordre-du-jour-doc-block';
 
-type OrdreDuJourRenderContextNominationFile = {
+type OrdreDuJourRenderContextProposition = {
   currentGrade: string;
   currentPoste: string | null;
   id: bigint;
   name: string;
-  nominationFileId: string | null;
   number: number;
+  propositionId: string | null;
   rapporteurs: readonly string[];
   targetedGrade: string;
   targetedPoste: string | null;
@@ -32,16 +32,16 @@ type OrdreDuJourRenderContextNominationFile = {
 export type OrdreDuJourRenderContext = {
   date: DateOnly;
   formation: FormationEnum;
-  nominationFiles: readonly OrdreDuJourRenderContextNominationFile[];
   presidentDeSeance: {
     firstName: string;
     fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     lastName: string;
   };
+  propositions: readonly OrdreDuJourRenderContextProposition[];
   sessionMeetingDate: DateOnly;
   userDefinedBlocks: {
-    files: Map<
+    propositions: Map<
       bigint,
       {
         editedAt: Date | null;
@@ -71,38 +71,42 @@ function ordreDuJourHeader(ctx: OrdreDuJourRenderContext): SafeHtml {
   `;
 }
 
-function displayFileContent(ctx: {
-  file: OrdreDuJourRenderContextNominationFile;
+function displayPropositionContent(ctx: {
   ignoreUserDefinedContent?: true;
+  proposition: OrdreDuJourRenderContextProposition;
   root: OrdreDuJourRenderContext;
 }): SafeHtml {
-  const userDefinedContent = ctx.root.userDefinedBlocks.files.get(ctx.file.id)?.html;
+  const userDefinedContent = ctx.root.userDefinedBlocks.propositions.get(ctx.proposition.id)?.html;
   if (!ctx.ignoreUserDefinedContent && userDefinedContent) return new SafeHtml(userDefinedContent);
 
-  const currentPoste = ctx.file.currentPoste
-    ? `, actuellement ${ctx.file.currentPoste} (${ctx.file.currentGrade})`
+  const currentPoste = ctx.proposition.currentPoste
+    ? `, actuellement ${ctx.proposition.currentPoste} (${ctx.proposition.currentGrade})`
     : '';
-  const targetPoste = ctx.file.targetedPoste
-    ? `, au poste ${requiresElision(ctx.file.targetedPoste) ? `d'` : 'de '}${ctx.file.targetedPoste} (${ctx.file.targetedGrade})`
+  const targetPoste = ctx.proposition.targetedPoste
+    ? `, au poste ${requiresElision(ctx.proposition.targetedPoste) ? `d'` : 'de '}${ctx.proposition.targetedPoste} (${ctx.proposition.targetedGrade})`
     : '';
   const rapporteurs =
-    ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
+    ctx.proposition.rapporteurs.length > 0
+      ? `, au rapport de ${conjunctionList(ctx.proposition.rapporteurs)}`
+      : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPoste}${targetPoste}${rapporteurs}.`;
+  return html`<strong>${ctx.proposition.name}</strong>${currentPoste}${targetPoste}${rapporteurs}.`;
 }
 
 function ordreDuJourNominationParagraph(ctx: {
-  file: OrdreDuJourRenderContextNominationFile;
   index: number;
+  proposition: OrdreDuJourRenderContextProposition;
   root: OrdreDuJourRenderContext;
 }): SafeHtml {
-  return html`<p data-file="${ctx.index}">${displayFileContent({ file: ctx.file, root: ctx.root })}</p>`;
+  const content = displayPropositionContent({ proposition: ctx.proposition, root: ctx.root });
+
+  return html`<p data-proposition="${ctx.index}">${content}</p>`;
 }
 
 function ordreDuJourContent(ctx: OrdreDuJourRenderContext): SafeHtml {
   return html` ${SafeHtml.join(
-    ctx.nominationFiles.map((file, index) =>
-      ordreDuJourNominationParagraph({ file, index: index + 1, root: ctx }),
+    ctx.propositions.map((proposition, index) =>
+      ordreDuJourNominationParagraph({ index: index + 1, proposition, root: ctx }),
     ),
     '\n',
   )}`;
@@ -187,14 +191,20 @@ export const ordreDuJourTemplate: Template<OrdreDuJourRenderContext> = documentL
   header: ordreDuJourHeader,
 } as any) as any;
 
-export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<OrdreDuJourBlockFile> {
-  for (const file of ctx.nominationFiles) {
-    const userDefined = ctx.userDefinedBlocks.files.get(file.id);
+export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<OrdreDuJourBlockProposition> {
+  for (const proposition of ctx.propositions) {
+    const userDefined = ctx.userDefinedBlocks.propositions.get(proposition.id);
 
     // every block carries the text the document proposes, so the editor can mark what the reader
     // changes as they type, before anything is saved. An untouched block reads the same both ways.
-    const generatedHtml = displayFileContent({ file, ignoreUserDefinedContent: true, root: ctx }).toString();
-    const html = userDefined?.html ? displayFileContent({ file, root: ctx }).toString() : generatedHtml;
+    const generatedHtml = displayPropositionContent({
+      ignoreUserDefinedContent: true,
+      proposition,
+      root: ctx,
+    }).toString();
+    const html = userDefined?.html
+      ? displayPropositionContent({ proposition, root: ctx }).toString()
+      : generatedHtml;
     const edited = Boolean(userDefined?.html) && !readsTheSame(html, generatedHtml);
 
     yield {
@@ -203,12 +213,12 @@ export function* ordreDuJourBlocks(ctx: OrdreDuJourRenderContext): Iterable<Ordr
       editedBy: edited ? (userDefined?.editedBy ?? null) : null,
       generatedHtml,
       html,
-      id: file.id,
-      kind: 'file',
-      nominationFileId: file.nominationFileId,
+      id: proposition.id,
+      kind: 'proposition',
       outdated: Boolean(userDefined?.isOutdated),
-      rapporteurs: file.rapporteurs,
-      weight: file.number,
+      propositionId: proposition.propositionId,
+      rapporteurs: proposition.rapporteurs,
+      weight: proposition.number,
     };
   }
 }

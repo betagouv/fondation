@@ -63,9 +63,9 @@ test.describe('Notice', () => {
     const atWriting = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
     expect(atWriting.data!.outdated).toBe(false);
 
-    const [keptFile] = session.files;
-    const dropped = await agent.docs.updateOrdreDuJourFiles({
-      body: { nominationFileIds: [keptFile!.id] },
+    const [keptProposition] = session.files;
+    const dropped = await agent.docs.updateOrdreDuJourPropositions({
+      body: { propositionIds: [keptProposition!.id] },
       path: { ordreDuJourId },
     });
     expect(dropped.response?.status).toBe(204);
@@ -291,7 +291,7 @@ test.describe('Notice', () => {
     });
   });
 
-  test('should free the files of a notice whose restitution is cancelled, and mark it as restituée again with a single ending time', async ({
+  test('should free the propositions of a notice whose restitution is cancelled, and mark it as restituée again with a single ending time', async ({
     agent,
     docs,
     expect,
@@ -307,12 +307,12 @@ test.describe('Notice', () => {
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
       return readiness.data!.ordreDuJourBlocker;
     };
-    expect(await ordreDuJourBlocker()).toBe('ALL_FILES_IN_NOTICE');
+    expect(await ordreDuJourBlocker()).toBe('ALL_PROPOSITIONS_IN_NOTICE');
 
     const cancelled = await agent.docs.cancelRestitution({ path: { noticeDeRestitutionId } });
     expect(cancelled.response?.status).toBe(204);
 
-    expect(await ordreDuJourBlocker()).not.toBe('ALL_FILES_IN_NOTICE');
+    expect(await ordreDuJourBlocker()).not.toBe('ALL_PROPOSITIONS_IN_NOTICE');
     const listed = await agent.docs.listNoticesDeRestitutionARestituer();
     expect(listed.data!.items.find(({ id }) => id === noticeDeRestitutionId)?.status).toBe('VALIDATED');
     const metadata = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
@@ -341,9 +341,9 @@ test.describe('Notice', () => {
     expect,
   }) => {
     const session = await docs.session();
-    const [firstFile, secondFile] = session.files;
-    const firstOrdreDuJour = await docs.ordreDuJour(session, { files: [firstFile!] });
-    const secondOrdreDuJour = await docs.ordreDuJour(session, { files: [secondFile!] });
+    const [firstProposition, secondProposition] = session.files;
+    const firstOrdreDuJour = await docs.ordreDuJour(session, { propositions: [firstProposition!] });
+    const secondOrdreDuJour = await docs.ordreDuJour(session, { propositions: [secondProposition!] });
 
     const validate = async (noticeDeRestitutionId: string) => {
       await agent.docs.generateNoticeDeRestitutionHtml({ path: { noticeDeRestitutionId } });
@@ -405,7 +405,7 @@ test.describe('Notice', () => {
   }) => {
     const session = await docs.session();
     const [deletedOrdreDuJour, keptOrdreDuJour] = await Promise.all(
-      session.files.map((file) => docs.ordreDuJour(session, { files: [file] })),
+      session.files.map((proposition) => docs.ordreDuJour(session, { propositions: [proposition] })),
     );
     const { id: noticeDeRestitutionId } = await docs.notice([deletedOrdreDuJour!, keptOrdreDuJour!]);
 

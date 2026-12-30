@@ -513,10 +513,12 @@ export const routes: RouteObject[] = [
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdateFilesPage').then(
-                    ({ OrdreDuJourUpdateFilesPage }) => ({ Component: OrdreDuJourUpdateFilesPage }),
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdatePropositionsPage').then(
+                    ({ OrdreDuJourUpdatePropositionsPage }) => ({
+                      Component: OrdreDuJourUpdatePropositionsPage,
+                    }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES,
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_PROPOSITIONS,
               },
               {
                 lazy: () =>

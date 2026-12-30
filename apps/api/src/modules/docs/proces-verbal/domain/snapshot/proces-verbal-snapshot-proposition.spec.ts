@@ -1,81 +1,86 @@
-import { type PlainProcesVerbalSnapshotFile, ProcesVerbalSnapshotFile } from './proces-verbal-snapshot-file';
+import {
+  type PlainProcesVerbalSnapshotProposition,
+  ProcesVerbalSnapshotProposition,
+} from './proces-verbal-snapshot-proposition';
 
-const NOMINATION_FILE_ID = 'nomination-file-id';
+const PROPOSITION_ID = 'proposition-id';
 const FORGET = { id: 'membre-forget', name: 'M. Paul FORGET' };
 const DUPONT = { id: 'membre-dupont', name: 'Mme Anne DUPONT' };
 const DURAND = { id: 'membre-durand', name: 'Madame Camille DURAND' };
 const DURAND_RENAMED = { ...DURAND, name: 'Madame Camille DURAND-MARTIN' };
 
-function makeFile(overrides: Partial<PlainProcesVerbalSnapshotFile> = {}): ProcesVerbalSnapshotFile {
-  return ProcesVerbalSnapshotFile.from({
+function makeProposition(
+  overrides: Partial<PlainProcesVerbalSnapshotProposition> = {},
+): ProcesVerbalSnapshotProposition {
+  return ProcesVerbalSnapshotProposition.from({
     hasManuallyEditedHtml: false,
     membresDeportes: [],
-    nominationFileId: NOMINATION_FILE_ID,
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
     outcome: { comment: null, value: 'SUSPENDED' },
+    propositionId: PROPOSITION_ID,
     rapporteurs: [DURAND],
     ...overrides,
   });
 }
 
-describe('ProcesVerbalSnapshotFile', () => {
-  it('keeps the suspension it reported when the file gets a final outcome', () => {
-    const file = makeFile({ outcome: { comment: null, value: 'SUSPENDED' } });
+describe('ProcesVerbalSnapshotProposition', () => {
+  it('keeps the suspension it reported when the proposition gets a final outcome', () => {
+    const proposition = makeProposition({ outcome: { comment: null, value: 'SUSPENDED' } });
 
-    const diff = file.diff({
-      nominationFileId: NOMINATION_FILE_ID,
+    const diff = proposition.diff({
       outcome: { comment: null, value: 'VALIDATED' },
+      propositionId: PROPOSITION_ID,
     });
 
     expect(diff).toEqual([]);
   });
 
-  it('still follows a suspended file that stays suspended', () => {
-    const file = makeFile({ outcome: { comment: null, value: 'SUSPENDED' } });
+  it('still follows a suspended proposition that stays suspended', () => {
+    const proposition = makeProposition({ outcome: { comment: null, value: 'SUSPENDED' } });
 
-    const diff = file.diff({
-      nominationFileId: NOMINATION_FILE_ID,
+    const diff = proposition.diff({
       outcome: { comment: 'en attente du complément', value: 'SUSPENDED' },
+      propositionId: PROPOSITION_ID,
     });
 
     expect(diff.map(({ action }) => action)).toEqual(['update']);
   });
 
-  it('follows a file whose final outcome changed', () => {
-    const file = makeFile({ outcome: { comment: null, value: 'VALIDATED' } });
+  it('follows a proposition whose final outcome changed', () => {
+    const proposition = makeProposition({ outcome: { comment: null, value: 'VALIDATED' } });
 
-    const diff = file.diff({
-      nominationFileId: NOMINATION_FILE_ID,
+    const diff = proposition.diff({
       outcome: { comment: 'motivation', value: 'NON_VALIDATED' },
+      propositionId: PROPOSITION_ID,
     });
 
     expect(diff.map(({ action }) => action)).toEqual(['update']);
   });
 
   it('outdates a manually edited block rather than overwriting it', () => {
-    const file = makeFile({
+    const proposition = makeProposition({
       hasManuallyEditedHtml: true,
       outcome: { comment: null, value: 'VALIDATED' },
     });
 
-    const diff = file.diff({
-      nominationFileId: NOMINATION_FILE_ID,
+    const diff = proposition.diff({
       outcome: { comment: 'motivation', value: 'NON_VALIDATED' },
+      propositionId: PROPOSITION_ID,
     });
 
     expect(diff.map(({ action }) => action)).toEqual(['outdate']);
   });
 
-  it('ignores an unchanged file', () => {
-    const file = makeFile({
+  it('ignores an unchanged proposition', () => {
+    const proposition = makeProposition({
       membresDeportes: [FORGET],
       outcome: { comment: null, value: 'VALIDATED' },
     });
 
-    const diff = file.diff({
+    const diff = proposition.diff({
       membresDeportes: [FORGET],
-      nominationFileId: NOMINATION_FILE_ID,
       outcome: { comment: null, value: 'VALIDATED' },
+      propositionId: PROPOSITION_ID,
       rapporteurs: [DURAND],
     });
 
@@ -84,113 +89,118 @@ describe('ProcesVerbalSnapshotFile', () => {
 
   describe('rapporteurs', () => {
     it('lets a generated block follow a renamed rapporteur', () => {
-      const file = makeFile();
+      const proposition = makeProposition();
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] });
+      const diff = proposition.diff({ propositionId: PROPOSITION_ID, rapporteurs: [DURAND_RENAMED] });
 
       expect(diff).toMatchObject([{ action: 'update', rapporteurs: [DURAND_RENAMED] }]);
     });
 
     it('keeps the name a block written by hand gives without flagging it', () => {
-      const file = makeFile({ hasManuallyEditedHtml: true });
+      const proposition = makeProposition({ hasManuallyEditedHtml: true });
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] });
+      const diff = proposition.diff({ propositionId: PROPOSITION_ID, rapporteurs: [DURAND_RENAMED] });
 
       // the stored name still follows, for the block to print it once given back to the template
       expect(diff).toMatchObject([{ action: 'rename', rapporteurs: [DURAND_RENAMED] }]);
     });
 
     it('flags a block written by hand once another membre reports', () => {
-      const file = makeFile({ hasManuallyEditedHtml: true });
+      const proposition = makeProposition({ hasManuallyEditedHtml: true });
 
-      const diff = file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DUPONT] });
+      const diff = proposition.diff({ propositionId: PROPOSITION_ID, rapporteurs: [DUPONT] });
 
       expect(diff).toMatchObject([{ action: 'outdate', rapporteurs: [DUPONT] }]);
     });
 
     it('knows a rapporteur stored before the ids were kept by name only', () => {
-      const file = makeFile({ hasManuallyEditedHtml: true, rapporteurs: [{ id: null, name: DURAND.name }] });
+      const proposition = makeProposition({
+        hasManuallyEditedHtml: true,
+        rapporteurs: [{ id: null, name: DURAND.name }],
+      });
 
-      expect(file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND] })).toEqual([]);
+      expect(proposition.diff({ propositionId: PROPOSITION_ID, rapporteurs: [DURAND] })).toEqual([]);
       expect(
-        file.diff({ nominationFileId: NOMINATION_FILE_ID, rapporteurs: [DURAND_RENAMED] }),
+        proposition.diff({ propositionId: PROPOSITION_ID, rapporteurs: [DURAND_RENAMED] }),
       ).toMatchObject([{ action: 'outdate' }]);
     });
   });
 
   describe('déport', () => {
     it('lets the generated sentence follow the déport', () => {
-      const file = makeFile();
+      const proposition = makeProposition();
 
-      const diff = file.diff({ membresDeportes: [FORGET], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [FORGET], propositionId: PROPOSITION_ID });
 
       expect(diff).toEqual([
         {
           action: 'updateDeports',
           membresDeportes: [FORGET],
-          nominationFileId: NOMINATION_FILE_ID,
           note: 'follow',
+          propositionId: PROPOSITION_ID,
         },
       ]);
     });
 
     it('flags a text written in the procès-verbal rather than overwriting it', () => {
-      const file = makeFile({ note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' } });
+      const proposition = makeProposition({
+        note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' },
+      });
 
-      const diff = file.diff({ membresDeportes: [FORGET], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [FORGET], propositionId: PROPOSITION_ID });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
     it('flags a text written in the procès-verbal with the designation when only a name changes', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' },
       });
       const renamed = { ...FORGET, name: 'M. le Bâtonnier FORGET' };
 
-      const diff = file.diff({ membresDeportes: [renamed], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [renamed], propositionId: PROPOSITION_ID });
 
       expect(diff).toEqual([
         {
           action: 'updateDeports',
           membresDeportes: [renamed],
-          nominationFileId: NOMINATION_FILE_ID,
           note: 'outdate',
           outdatedBy: 'DESIGNATION',
+          propositionId: PROPOSITION_ID,
         },
       ]);
     });
 
     it('lets the generated sentence follow a renamed membre without flagging it', () => {
-      const file = makeFile({ membresDeportes: [FORGET] });
+      const proposition = makeProposition({ membresDeportes: [FORGET] });
       const renamed = { ...FORGET, name: 'M. le Bâtonnier FORGET' };
 
-      const diff = file.diff({ membresDeportes: [renamed], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [renamed], propositionId: PROPOSITION_ID });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', membresDeportes: [renamed], note: 'follow' }]);
     });
 
     it('turns a flagged designation into a déport change once a membre is added', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: '<p>Texte</p>', outdatedBy: 'DESIGNATION', status: 'EDITED' },
       });
 
-      const diff = file.diff({ membresDeportes: [FORGET, DUPONT], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [FORGET, DUPONT], propositionId: PROPOSITION_ID });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
     it('keeps a flagged déport change when a membre is then renamed', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: '<p>Texte</p>', outdatedBy: 'DEPORT', status: 'EDITED' },
       });
 
-      const diff = file.diff({
+      const diff = proposition.diff({
         membresDeportes: [{ ...FORGET, name: 'M. le Bâtonnier FORGET' }],
-        nominationFileId: NOMINATION_FILE_ID,
+        propositionId: PROPOSITION_ID,
       });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
@@ -198,71 +208,71 @@ describe('ProcesVerbalSnapshotFile', () => {
 
     it('knows a membre stored before the ids were kept by name only', () => {
       const stored = { id: null, name: FORGET.name };
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [stored],
         note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' },
       });
 
-      expect(file.diff({ membresDeportes: [FORGET], nominationFileId: NOMINATION_FILE_ID })).toEqual([]);
+      expect(proposition.diff({ membresDeportes: [FORGET], propositionId: PROPOSITION_ID })).toEqual([]);
       expect(
-        file.diff({
+        proposition.diff({
           membresDeportes: [{ ...FORGET, name: 'M. le Bâtonnier FORGET' }],
-          nominationFileId: NOMINATION_FILE_ID,
+          propositionId: PROPOSITION_ID,
         }),
       ).toMatchObject([{ action: 'updateDeports', note: 'outdate', outdatedBy: 'DEPORT' }]);
     });
 
     it('flags a removed mention while membres remain déporté', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: null, outdatedBy: null, status: 'REMOVED' },
       });
 
-      const diff = file.diff({
+      const diff = proposition.diff({
         membresDeportes: [FORGET, DUPONT],
-        nominationFileId: NOMINATION_FILE_ID,
+        propositionId: PROPOSITION_ID,
       });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', note: 'outdate' }]);
     });
 
     it('keeps a removed mention without flagging it when a membre déporté is only renamed', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: null, outdatedBy: null, status: 'REMOVED' },
       });
       const renamed = { ...FORGET, name: 'M. le Bâtonnier FORGET' };
 
-      const diff = file.diff({ membresDeportes: [renamed], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [renamed], propositionId: PROPOSITION_ID });
 
       expect(diff).toEqual([
         {
           action: 'updateDeports',
           membresDeportes: [renamed],
-          nominationFileId: NOMINATION_FILE_ID,
           note: 'keep',
+          propositionId: PROPOSITION_ID,
         },
       ]);
     });
 
     it('gives a removed mention back to the sentence once nobody is déporté', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: null, outdatedBy: null, status: 'REMOVED' },
       });
 
-      const diff = file.diff({ membresDeportes: [], nominationFileId: NOMINATION_FILE_ID });
+      const diff = proposition.diff({ membresDeportes: [], propositionId: PROPOSITION_ID });
 
       expect(diff).toMatchObject([{ action: 'updateDeports', membresDeportes: [], note: 'generate' }]);
     });
 
     it('reports the block and the mention apart when both change', () => {
-      const file = makeFile({ outcome: { comment: null, value: 'VALIDATED' } });
+      const proposition = makeProposition({ outcome: { comment: null, value: 'VALIDATED' } });
 
-      const diff = file.diff({
+      const diff = proposition.diff({
         membresDeportes: [FORGET],
-        nominationFileId: NOMINATION_FILE_ID,
         outcome: { comment: null, value: 'WITHDRAWN' },
+        propositionId: PROPOSITION_ID,
       });
 
       expect(diff.map(({ action }) => action)).toEqual(['update', 'updateDeports']);
@@ -271,33 +281,39 @@ describe('ProcesVerbalSnapshotFile', () => {
 
   describe('note', () => {
     it('reads the text it was given', () => {
-      const file = makeFile({ note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' } });
+      const proposition = makeProposition({
+        note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' },
+      });
 
-      expect(file.readsNote('<p>Texte</p>')).toBe(true);
+      expect(proposition.readsNote('<p>Texte</p>')).toBe(true);
     });
 
     it('takes the same text again to settle a déport changed since', () => {
-      const file = makeFile({ note: { html: '<p>Texte</p>', outdatedBy: 'DEPORT', status: 'EDITED' } });
+      const proposition = makeProposition({
+        note: { html: '<p>Texte</p>', outdatedBy: 'DEPORT', status: 'EDITED' },
+      });
 
-      expect(file.readsNote('<p>Texte</p>')).toBe(false);
+      expect(proposition.readsNote('<p>Texte</p>')).toBe(false);
     });
 
     it('remembers a removal while a déport would print its sentence', () => {
-      const file = makeFile({ membresDeportes: [FORGET] });
+      const proposition = makeProposition({ membresDeportes: [FORGET] });
 
-      expect(file.noteStatusOnRemoval()).toBe('REMOVED');
+      expect(proposition.noteStatusOnRemoval()).toBe('REMOVED');
     });
 
-    it('goes back to the sentence when a text is removed from a file without déport', () => {
-      const file = makeFile({ note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' } });
+    it('goes back to the sentence when a text is removed from a proposition without déport', () => {
+      const proposition = makeProposition({
+        note: { html: '<p>Texte</p>', outdatedBy: null, status: 'EDITED' },
+      });
 
-      expect(file.noteStatusOnRemoval()).toBe('GENERATED');
+      expect(proposition.noteStatusOnRemoval()).toBe('GENERATED');
     });
 
     it('has nothing to remove from an empty slot', () => {
-      expect(makeFile().noteStatusOnRemoval()).toBeNull();
+      expect(makeProposition().noteStatusOnRemoval()).toBeNull();
       expect(
-        makeFile({
+        makeProposition({
           membresDeportes: [FORGET],
           note: { html: null, outdatedBy: null, status: 'REMOVED' },
         }).noteStatusOnRemoval(),
@@ -305,12 +321,12 @@ describe('ProcesVerbalSnapshotFile', () => {
     });
 
     it('removes again a removed mention to settle a déport changed since', () => {
-      const file = makeFile({
+      const proposition = makeProposition({
         membresDeportes: [FORGET],
         note: { html: null, outdatedBy: 'DEPORT', status: 'REMOVED' },
       });
 
-      expect(file.noteStatusOnRemoval()).toBe('REMOVED');
+      expect(proposition.noteStatusOnRemoval()).toBe('REMOVED');
     });
   });
 });

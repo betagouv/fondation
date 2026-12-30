@@ -80,10 +80,10 @@ export const ROUTE_PATHS = {
       ORDRE_DU_JOUR_NEW: '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour',
       ORDRE_DU_JOUR_PREVIEW:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/validation',
-      ORDRE_DU_JOUR_UPDATE_FILES:
-        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
       ORDRE_DU_JOUR_UPDATE_METADATA:
         '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/metadonnees',
+      ORDRE_DU_JOUR_UPDATE_PROPOSITIONS:
+        '/secretariat-general/gds/session/:sessionId/docs/ordre-du-jour/:ordreDuJourId/dossiers',
       PROCES_VERBAL_EDIT:
         '/secretariat-general/gds/session/:sessionId/docs/pv/:procesVerbalId/validation/edition',
       PROCES_VERBAL_NEW: '/secretariat-general/gds/session/:sessionId/docs/pv',

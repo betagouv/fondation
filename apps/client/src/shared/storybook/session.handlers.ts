@@ -5,7 +5,7 @@ import type {
   CountedUnaffectedFilesDto,
   DetailedAffectationHistoryDto,
   DocGenerationSessionReadinessDto,
-  FoundOrdreDuJourNominationFiles,
+  FoundOrdreDuJourPropositions,
   ListedCurrentlyAffectedRapporteursDto,
   ListedMembreSessionRapportsDto,
   NominationFilesStatusCountDto,
@@ -16,7 +16,7 @@ import type { SessionNominationFile } from '@queries/nomination-sessions.queries
 
 type ListedMembre = PaginatedMembreListItemDto['items'][number];
 
-type OrdreDuJourIneligibleFile = FoundOrdreDuJourNominationFiles['ineligible'][number];
+type OrdreDuJourIneligibleProposition = FoundOrdreDuJourPropositions['ineligible'][number];
 
 export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
@@ -24,8 +24,8 @@ export type SessionDataset = {
   isOrdreDuJourEligibilityUnavailable?: boolean;
   membreRapports?: ListedMembreSessionRapportsDto['items'];
   membres?: readonly ListedMembre[];
-  ordreDuJourEligibleFileIds?: readonly string[];
-  ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
+  ordreDuJourEligiblePropositionIds?: readonly string[];
+  ordreDuJourIneligiblePropositions?: readonly OrdreDuJourIneligibleProposition[];
 };
 
 const DEFAULT_PAGE_SIZE = 100;
@@ -186,19 +186,22 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
         }),
     ),
 
-    http.get('*/api/docs/v1/sessions/:sessionId/files', ({ params }) => {
+    http.get('*/api/docs/v1/sessions/:sessionId/propositions', ({ params }) => {
       const {
-        ordreDuJourEligibleFileIds,
-        ordreDuJourIneligibleFiles,
+        ordreDuJourEligiblePropositionIds,
+        ordreDuJourIneligiblePropositions,
         files,
         isOrdreDuJourEligibilityUnavailable,
       } = datasetOf(params.sessionId);
       if (isOrdreDuJourEligibilityUnavailable) return HttpResponse.error();
 
-      const ineligible: readonly OrdreDuJourIneligibleFile[] =
-        ordreDuJourIneligibleFiles ??
+      const ineligible: readonly OrdreDuJourIneligibleProposition[] =
+        ordreDuJourIneligiblePropositions ??
         files
-          .filter(({ id }) => !!ordreDuJourEligibleFileIds && !ordreDuJourEligibleFileIds.includes(id))
+          .filter(
+            ({ id }) =>
+              !!ordreDuJourEligiblePropositionIds && !ordreDuJourEligiblePropositionIds.includes(id),
+          )
           .map(({ content, id }) => ({
             id,
             reason: content.status.value === 'DSJ_RESTITUE' ? 'RESTITUE' : 'UNIDENTIFIED',
@@ -207,7 +210,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
         ineligible.flatMap(({ id, reason }) => (reason === 'UNIDENTIFIED' ? [id] : [])),
       );
 
-      return HttpResponse.json<FoundOrdreDuJourNominationFiles>({
+      return HttpResponse.json<FoundOrdreDuJourPropositions>({
         ineligible: [...ineligible],
         // like the API, an unidentified file is never an item, one restitué stays one
         items: files.flatMap(({ content, id, rapporteurs }) =>

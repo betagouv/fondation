@@ -8,9 +8,9 @@ import { fullname } from '../../../../../../utils/user.util';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import { TypeDeSaisineEnum } from '../../../../../shared/type-de-saisine.enum';
 import {
-  DocNominationFileOutcomeEnum,
-  docNominationFileOutcomeLabel,
-} from '../../../../shared/domain/doc-nomination-file-outcome';
+  DocPropositionOutcomeEnum,
+  docPropositionOutcomeLabel,
+} from '../../../../shared/domain/doc-proposition-outcome';
 import { sanitizeEditedHtml } from '../../../../shared/infrastructure/edited-html';
 import {
   commonDocumentCss,
@@ -91,43 +91,43 @@ function header(ctx: {
   `;
 }
 
-export type OrdreDuJourNominationFile = {
+export type OrdreDuJourProposition = {
   ordreDuJourId: string | null;
   number: number;
   name: string;
   targetedGrade: string;
   targetedPoste: string;
-  outcome: DocNominationFileOutcomeEnum;
+  outcome: DocPropositionOutcomeEnum;
   outcomeComment: string | null;
 };
 
 function displayOutcome(ctx: {
   formation: FormationEnum;
-  outcome: Extract<DocNominationFileOutcomeEnum, 'VALIDATED' | 'NON_VALIDATED'>;
+  outcome: Extract<DocPropositionOutcomeEnum, 'VALIDATED' | 'NON_VALIDATED'>;
 }): string {
-  return docNominationFileOutcomeLabel(ctx);
+  return docPropositionOutcomeLabel(ctx);
 }
 
-function nominationFileParagraph(file: OrdreDuJourNominationFile): SafeHtml {
-  const poste = `${requiresElision(file.targetedPoste) ? `d'` : 'de '}${file.targetedPoste}`;
+function propositionParagraph(proposition: OrdreDuJourProposition): SafeHtml {
+  const poste = `${requiresElision(proposition.targetedPoste) ? `d'` : 'de '}${proposition.targetedPoste}`;
   return html`
     <li>
-      <strong>${file.name}</strong>, pour la proposition au poste ${poste}
-      (${file.targetedGrade})${file.outcomeComment ? html`, aux motifs que&nbsp;: ${file.outcomeComment}` : ''}.
+      <strong>${proposition.name}</strong>, pour la proposition au poste ${poste}
+      (${proposition.targetedGrade})${proposition.outcomeComment ? html`, aux motifs que&nbsp;: ${proposition.outcomeComment}` : ''}.
     </li>
   `;
 }
 
 function suspendedPagraphs(ctx: {
   previousCount: number;
-  nominationFiles: readonly OrdreDuJourNominationFile[];
+  propositions: readonly OrdreDuJourProposition[];
 }): SafeHtml | null {
-  const files = ctx.nominationFiles
+  const propositions = ctx.propositions
     .filter(({ outcome }) => outcome === 'SUSPENDED')
     .sort((a, b) => a.number - b.number);
-  if (files.length === 0) return null;
+  if (propositions.length === 0) return null;
 
-  const paragraphs = SafeHtml.join(files.map(nominationFileParagraph), '\n');
+  const paragraphs = SafeHtml.join(propositions.map(propositionParagraph), '\n');
 
   const intro =
     ctx.previousCount > 0
@@ -140,21 +140,21 @@ function suspendedPagraphs(ctx: {
 
   return html`<p>
       ${intro}
-      ${files.length > 1 ? html`les propositions suivantes&nbsp;:` : html`la proposition suivante&nbsp;:`}
+      ${propositions.length > 1 ? html`les propositions suivantes&nbsp;:` : html`la proposition suivante&nbsp;:`}
     </p>
     ${list}`;
 }
 
 function nonValidatedParagraph(ctx: {
   formation: FormationEnum;
-  nominationFiles: readonly OrdreDuJourNominationFile[];
+  propositions: readonly OrdreDuJourProposition[];
 }): SafeHtml | null {
-  const files = ctx.nominationFiles
+  const propositions = ctx.propositions
     .filter(({ outcome }) => outcome === 'NON_VALIDATED')
     .sort((a, b) => a.number - b.number);
-  if (files.length === 0) return null;
+  if (propositions.length === 0) return null;
 
-  const paragraphs = SafeHtml.join(files.map(nominationFileParagraph), '\n');
+  const paragraphs = SafeHtml.join(propositions.map(propositionParagraph), '\n');
 
   const intro = html`<p>
     Le Conseil supérieur de la magistrature émet un
@@ -165,7 +165,7 @@ function nonValidatedParagraph(ctx: {
       })}</strong
     >
     ${
-      files.length > 1
+      propositions.length > 1
         ? html` aux propositions de nomination suivantes&nbsp;:`
         : html` à la proposition de nomination suivante&nbsp;:`
     }
@@ -188,19 +188,19 @@ function pluralCount<T>(items: Iterable<T>, predicate: (value: T) => boolean): 0
 
 function presidentDeSeanceBlock(ctx: {
   formation: FormationEnum;
-  nominationFiles: readonly OrdreDuJourNominationFile[];
   presidentDeSeance: { firstName: string; lastName: string };
+  propositions: readonly OrdreDuJourProposition[];
 }): SafeHtml {
   const nonValidated = nonValidatedParagraph(ctx);
 
-  const nonValidatedCount = pluralCount(ctx.nominationFiles, ({ outcome }) => outcome === 'NON_VALIDATED');
+  const nonValidatedCount = pluralCount(ctx.propositions, ({ outcome }) => outcome === 'NON_VALIDATED');
   const suspended = suspendedPagraphs({
-    nominationFiles: ctx.nominationFiles,
     previousCount: nonValidatedCount,
+    propositions: ctx.propositions,
   });
 
-  const validatedCount = pluralCount(ctx.nominationFiles, ({ outcome }) => outcome === 'VALIDATED');
-  const otherCount = pluralCount(ctx.nominationFiles, ({ outcome }) => outcome !== 'VALIDATED');
+  const validatedCount = pluralCount(ctx.propositions, ({ outcome }) => outcome === 'VALIDATED');
+  const otherCount = pluralCount(ctx.propositions, ({ outcome }) => outcome !== 'VALIDATED');
   const validatedParagraph =
     validatedCount > 0
       ? html`<p>
@@ -241,8 +241,8 @@ function noticeDeRestitutionSessionSection(ctx: {
   formation: FormationEnum;
   ordresDuJour: readonly {
     comments: readonly string[];
-    nominationFiles: readonly OrdreDuJourNominationFile[];
     presidentDeSeance: { firstName: string; lastName: string };
+    propositions: readonly OrdreDuJourProposition[];
   }[];
 }): SafeHtml {
   const allComments = ctx.ordresDuJour.flatMap(({ comments }) =>
@@ -267,8 +267,8 @@ function noticeDeRestitutionSessionSection(ctx: {
   return html`
     <h3>${ctx.name}</h3>
     ${SafeHtml.join(
-      ctx.ordresDuJour.map(({ presidentDeSeance, nominationFiles }) =>
-        presidentDeSeanceBlock({ formation: ctx.formation, nominationFiles, presidentDeSeance }),
+      ctx.ordresDuJour.map(({ presidentDeSeance, propositions }) =>
+        presidentDeSeanceBlock({ formation: ctx.formation, presidentDeSeance, propositions }),
       ),
       '\n',
     )}
@@ -291,8 +291,8 @@ function content(ctx: {
     formation: FormationEnum;
     ordresDuJour: readonly {
       comments: readonly string[];
-      nominationFiles: readonly OrdreDuJourNominationFile[];
       presidentDeSeance: { firstName: string; lastName: string };
+      propositions: readonly OrdreDuJourProposition[];
     }[];
   }[];
   time: TimeOnly;

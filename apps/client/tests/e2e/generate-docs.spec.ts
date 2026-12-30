@@ -58,7 +58,7 @@ test.describe('Générer un ordre du jour', () => {
     });
 
     // Et que je sélectionne les 3 dossiers, qu'un sursis exclut de la sélection par défaut
-    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
+    await ordreDuJourPage.selectAllPropositionsCheckbox.click({ force: true });
 
     const { ordreDuJourId } = await ordreDuJourPage.submit();
 
@@ -110,14 +110,14 @@ test.describe('Générer un ordre du jour', () => {
     await expect(ordreDuJourPage.selectedCount).toHaveText('Aucune proposition sélectionnée');
 
     // Et quand je coche toutes les propositions éligibles
-    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
+    await ordreDuJourPage.selectAllPropositionsCheckbox.click({ force: true });
 
     // Alors les 3 sont retenues
     await expect(ordreDuJourPage.selectedCount).toHaveText('3 propositions sélectionnées sur 3');
 
     // Et quand je les décoche pour n'en garder qu'une
-    await ordreDuJourPage.selectAllFilesCheckbox.click({ force: true });
-    await ordreDuJourPage.selectFile({ name: 'BOURDIEU PIERRE' });
+    await ordreDuJourPage.selectAllPropositionsCheckbox.click({ force: true });
+    await ordreDuJourPage.selectProposition({ name: 'BOURDIEU PIERRE' });
 
     // Alors le compteur ne retient que celle-ci
     await expect(ordreDuJourPage.selectedCount).toHaveText('1 proposition sélectionnée sur 3');

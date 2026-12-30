@@ -37,10 +37,10 @@ function ordreDuJourBlock(
     generatedHtml: props.generatedHtml,
     html: props.rewritten ? props.html : props.generatedHtml,
     id: props.id,
-    kind: 'file',
-    nominationFileId: `file-${props.id}`,
+    kind: 'proposition',
     // the rapporteurs changed since the rewrite
     outdated: props.rewritten && props.outdated,
+    propositionId: `proposition-${props.id}`,
     rapporteurs: props.rapporteurs,
     weight: props.weight,
   };
@@ -85,7 +85,7 @@ const ORDRE_DU_JOUR_SOURCE = {
 } as const;
 
 type ProcesVerbalNoteOutdatedBy = NonNullable<
-  Extract<ProcesVerbalBlock, { kind: 'file' }>['note']['outdatedBy']
+  Extract<ProcesVerbalBlock, { kind: 'proposition' }>['note']['outdatedBy']
 >;
 
 const NO_NOTE = { ...NO_EDITION, generatedHtml: null, html: null, outdatedBy: null };
@@ -148,13 +148,13 @@ export function procesVerbalBlocks(
       edited: false,
       generatedHtml: `${CURIE}.`,
       html: `${CURIE}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Marie CURIE',
-      nominationFileId: 'file-1',
       note: state.note
         ? { ...NO_NOTE, ...EDITION, html: '<p>MME Marie CURIE a renoncé au délai de convocation.</p>' }
         : NO_NOTE,
       outdated: false,
+      propositionId: 'proposition-1',
       weight: 3,
     },
     // rewritten in the ordre du jour: the procès-verbal follows its sentence
@@ -164,15 +164,15 @@ export function procesVerbalBlocks(
       fromOrdreDuJour: state.rewritten,
       generatedHtml: `${GERMAIN}.`,
       html: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Sophie GERMAIN',
-      nominationFileId: 'file-2',
       note: deportNote(state),
       ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
       ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
       ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
       ordreDuJourId: 'ordreDuJour-1',
       outdated: false,
+      propositionId: 'proposition-2',
       weight: 4,
     },
     {
@@ -181,11 +181,11 @@ export function procesVerbalBlocks(
       edited: state.rewritten,
       generatedHtml: `${PEREY}.`,
       html: state.rewritten ? `${PEREY_REWRITTEN}.` : `${PEREY}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Marguerite PEREY',
-      nominationFileId: 'file-3',
       note: NO_NOTE,
       outdated: state.rewritten && state.outdated,
+      propositionId: 'proposition-3',
       weight: 5,
     },
     {

@@ -11,14 +11,14 @@ import { sessionKeys } from './nomination-sessions.queries';
 
 export const ordreDuJourKeys = {
   allSessionDocs: () => ['ordreDuJour', 'findSessionDocs'] as const,
-  detailsOrdreDuJourFiles: (query: { ordreDuJourId: string | undefined | null }) =>
-    ['ordreDuJour', 'detailsOrdreDuJourFiles', query.ordreDuJourId ?? undefined] as const,
   detailsOrdreDuJourMetadata: (query: { ordreDuJourId: string | undefined | null }) =>
     ['ordreDuJour', 'detailsOrdreDuJourMetadata', query.ordreDuJourId ?? undefined] as const,
+  detailsOrdreDuJourPropositions: (query: { ordreDuJourId: string | undefined | null }) =>
+    ['ordreDuJour', 'detailsOrdreDuJourPropositions', query.ordreDuJourId ?? undefined] as const,
   documentBlocks: (id: string | undefined | null) =>
     ['ordreDuJour', 'documentBlocks', id ?? undefined] as const,
-  findOrdreDuJourNominationFiles: (query: { sessionId: string }) =>
-    ['ordreDuJour', 'findOrdreDuJourNominationFiles', query.sessionId] as const,
+  findOrdreDuJourPropositions: (query: { sessionId: string }) =>
+    ['ordreDuJour', 'findOrdreDuJourPropositions', query.sessionId] as const,
   findSessionDocs: (sessionId: string) => ['ordreDuJour', 'findSessionDocs', sessionId] as const,
   isSessionReadyForDocGeneration: (sessionId: string) =>
     ['ordreDuJour', 'isSessionReadyForDocGeneration', sessionId] as const,
@@ -30,8 +30,8 @@ export function useCreateOrdreDuJourMutation() {
   return useMutation({
     mutationFn: (command: {
       date: PlainDateOnly;
-      nominationFileIds: string[];
       presidentDeSeanceId: string;
+      propositionIds: string[];
       sessionId: string;
       sessionMeetingDate: PlainDateOnly;
     }) =>
@@ -39,8 +39,8 @@ export function useCreateOrdreDuJourMutation() {
         .createOrdreDuJour({
           body: {
             date: command.date,
-            nominationFileIds: command.nominationFileIds,
             presidentDeSeanceId: command.presidentDeSeanceId,
+            propositionIds: command.propositionIds,
             sessionMeetingDate: command.sessionMeetingDate,
           },
           path: { sessionId: command.sessionId },
@@ -50,7 +50,7 @@ export function useCreateOrdreDuJourMutation() {
     onSettled: (_data, _error, { sessionId }) => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({
-        queryKey: ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
+        queryKey: ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId }),
       });
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
@@ -72,18 +72,18 @@ export const useDetailsOrdreDuJourMetadataQuery = (query: { ordreDuJourId: strin
     queryKey: ordreDuJourKeys.detailsOrdreDuJourMetadata(query),
   });
 
-export const useDetailsOrdreDuJourFilesQuery = (query: { ordreDuJourId: string | undefined | null }) =>
+export const useDetailsOrdreDuJourPropositionsQuery = (query: { ordreDuJourId: string | undefined | null }) =>
   useQuery({
     enabled: !!query.ordreDuJourId,
     queryFn: async () => {
       if (!query.ordreDuJourId) return null;
 
-      const { data = null } = await $api.docs.detailsOrdreDuJourFiles({
+      const { data = null } = await $api.docs.detailsOrdreDuJourPropositions({
         path: { ordreDuJourId: query.ordreDuJourId },
       });
       return data;
     },
-    queryKey: ordreDuJourKeys.detailsOrdreDuJourFiles(query),
+    queryKey: ordreDuJourKeys.detailsOrdreDuJourPropositions(query),
   });
 
 export function useUpdateOrdreDuJourMetadataMutation(sessionId: string, ordreDuJourId: string) {
@@ -115,21 +115,23 @@ export function useUpdateOrdreDuJourMetadataMutation(sessionId: string, ordreDuJ
   });
 }
 
-export function useUpdateOrdreDuJourFilesMutation(sessionId: string, ordreDuJourId: string) {
+export function useUpdateOrdreDuJourPropositionsMutation(sessionId: string, ordreDuJourId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: { nominationFileIds: string[] }) =>
-      $api.docs.updateOrdreDuJourFiles({
-        body: { nominationFileIds: command.nominationFileIds },
+    mutationFn: (command: { propositionIds: string[] }) =>
+      $api.docs.updateOrdreDuJourPropositions({
+        body: { propositionIds: command.propositionIds },
         path: { ordreDuJourId },
       }),
 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({
-        queryKey: ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId }),
+        queryKey: ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId }),
       });
-      queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.detailsOrdreDuJourFiles({ ordreDuJourId }) });
+      queryClient.invalidateQueries({
+        queryKey: ordreDuJourKeys.detailsOrdreDuJourPropositions({ ordreDuJourId }),
+      });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.ordreDuJourHtml(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.documentBlocks(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
@@ -198,7 +200,7 @@ export function useDiscardOrdreDuJourDraftMutation(mutation: { ordreDuJourId: st
         queryKey: ordreDuJourKeys.detailsOrdreDuJourMetadata({ ordreDuJourId: mutation.ordreDuJourId }),
       });
       await queryClient.invalidateQueries({
-        queryKey: ordreDuJourKeys.detailsOrdreDuJourFiles({ ordreDuJourId: mutation.ordreDuJourId }),
+        queryKey: ordreDuJourKeys.detailsOrdreDuJourPropositions({ ordreDuJourId: mutation.ordreDuJourId }),
       });
     },
   });
@@ -214,14 +216,14 @@ export const useOrdreDuJourDocumentBlocksQuery = (query: { id: string | undefine
     queryKey: ordreDuJourKeys.documentBlocks(query.id),
   });
 
-export const useFindOrdreDuJourNominationFilesQuery = (query: { enabled?: boolean; sessionId: string }) =>
+export const useFindOrdreDuJourPropositionsQuery = (query: { enabled?: boolean; sessionId: string }) =>
   useQuery({
     enabled: query.enabled ?? true,
     queryFn: () =>
       $api.docs
-        .findOrdreDuJourNominationFiles({ path: { sessionId: query.sessionId } })
+        .findOrdreDuJourPropositions({ path: { sessionId: query.sessionId } })
         .then(({ data = null }) => data),
-    queryKey: ordreDuJourKeys.findOrdreDuJourNominationFiles({ sessionId: query.sessionId }),
+    queryKey: ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: query.sessionId }),
   });
 
 export const useFindSessionDocsQuery = (query: { sessionId: string }) =>
@@ -383,14 +385,17 @@ export const useProcesVerbalDocumentQuery = (query: { id: string | undefined | n
     queryKey: procesVerbalKeys.document(query.id ?? ''),
   });
 
-export function useEditProcesVerbalFileNoteMutation(mutation: { procesVerbalId: string; sessionId: string }) {
+export function useEditProcesVerbalPropositionNoteMutation(mutation: {
+  procesVerbalId: string;
+  sessionId: string;
+}) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: { html: string; nominationFileId: string }) =>
+    mutationFn: (command: { html: string; propositionId: string }) =>
       $api.docs
-        .editProcesVerbalFileNote({
+        .editProcesVerbalPropositionNote({
           body: { html: command.html },
-          path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
+          path: { procesVerbalId: mutation.procesVerbalId, propositionId: command.propositionId },
         })
         .then(({ data }) => data!),
 
@@ -401,15 +406,15 @@ export function useEditProcesVerbalFileNoteMutation(mutation: { procesVerbalId: 
   });
 }
 
-export function useDeleteProcesVerbalFileNoteMutation(mutation: {
+export function useDeleteProcesVerbalPropositionNoteMutation(mutation: {
   procesVerbalId: string;
   sessionId: string;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: { nominationFileId: string }) =>
-      $api.docs.deleteProcesVerbalFileNote({
-        path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
+    mutationFn: (command: { propositionId: string }) =>
+      $api.docs.deleteProcesVerbalPropositionNote({
+        path: { procesVerbalId: mutation.procesVerbalId, propositionId: command.propositionId },
       }),
 
     onSettled: () => {
@@ -419,15 +424,15 @@ export function useDeleteProcesVerbalFileNoteMutation(mutation: {
   });
 }
 
-export function useResetProcesVerbalFileNoteMutation(mutation: {
+export function useResetProcesVerbalPropositionNoteMutation(mutation: {
   procesVerbalId: string;
   sessionId: string;
 }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: { nominationFileId: string }) =>
-      $api.docs.resetProcesVerbalFileNote({
-        path: { nominationFileId: command.nominationFileId, procesVerbalId: mutation.procesVerbalId },
+    mutationFn: (command: { propositionId: string }) =>
+      $api.docs.resetProcesVerbalPropositionNote({
+        path: { procesVerbalId: mutation.procesVerbalId, propositionId: command.propositionId },
       }),
 
     onSettled: () => {

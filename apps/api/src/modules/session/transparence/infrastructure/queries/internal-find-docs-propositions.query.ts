@@ -4,7 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { findOrdreDuJourNominationFilesRawQuery } from '../../../../../generated/prisma/sql';
+import { findOrdreDuJourPropositionsRawQuery } from '../../../../../generated/prisma/sql';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { Db } from '../../../../framework/database';
 import {
@@ -20,7 +20,7 @@ import { AffectationVersionFinder } from '../finders/affectation-version.finder'
 import { buildMembreName, buildPoste, buildMembreDeporteName } from '../helpers/magistrat.helper';
 
 @Injectable()
-export class InternalFindDocsNominationFilesQuery {
+export class InternalFindDocsPropositionsQuery {
   constructor(
     private readonly db: Db,
     private readonly version: AffectationVersionFinder,
@@ -30,7 +30,7 @@ export class InternalFindDocsNominationFilesQuery {
   async handle(query: {
     ids?: readonly string[];
     sessionId: string;
-  }): Promise<InternalFoundOrdreDuJourNominationFiles> {
+  }): Promise<InternalFoundOrdreDuJourPropositions> {
     if (query.ids) assertPgParams(query.ids);
 
     // the ordre du jour prints the published rapporteurs only: before any publication, it prints none
@@ -39,7 +39,7 @@ export class InternalFindDocsNominationFilesQuery {
     });
 
     const rows = await this.db.tx.$queryRawTyped(
-      findOrdreDuJourNominationFilesRawQuery(
+      findOrdreDuJourPropositionsRawQuery(
         query.sessionId,
         maybeVersion.optionalId ?? null,
         (query.ids as string[] | null) ?? null,
@@ -196,7 +196,7 @@ const SqlNominationFilesSchema = z
     };
   });
 
-export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
+export class InternalFoundOrdreDuJourPropositions extends createZodDto(
   z.object({
     items: z.array(
       z.looseObject({

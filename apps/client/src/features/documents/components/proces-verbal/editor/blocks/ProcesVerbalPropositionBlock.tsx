@@ -19,18 +19,22 @@ import { DocBlockEditedBadge } from '@/features/documents/components/blocks/DocB
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { type ProcesVerbalBlock } from './proces-verbal-blocks.type';
-import { ProcesVerbalFileNote } from './ProcesVerbalFileNote';
+import { ProcesVerbalPropositionNote } from './ProcesVerbalPropositionNote';
 
-type JsonProcesVerbalFileBlock = Extract<ProcesVerbalBlock, { kind: 'file' }>;
-export const ProcesVerbalFileBlock = {
-  block: 'file' satisfies ProcesVerbalBlock['kind'],
-  name: 'fileBlock',
+type JsonProcesVerbalPropositionBlock = Extract<ProcesVerbalBlock, { kind: 'proposition' }>;
+export const ProcesVerbalPropositionBlock = {
+  block: 'proposition' satisfies ProcesVerbalBlock['kind'],
+  name: 'propositionBlock',
 
-  handles(block: ProcesVerbalBlock): block is JsonProcesVerbalFileBlock {
+  handles(block: ProcesVerbalBlock): block is JsonProcesVerbalPropositionBlock {
     return block.kind === this.block;
   },
 
-  map(procesVerbalId: string, block: JsonProcesVerbalFileBlock, extensions: AnyExtension[]): JSONContent[] {
+  map(
+    procesVerbalId: string,
+    block: JsonProcesVerbalPropositionBlock,
+    extensions: AnyExtension[],
+  ): JSONContent[] {
     return [
       {
         type: this.name,
@@ -42,7 +46,6 @@ export const ProcesVerbalFileBlock = {
           generatedHtml: block.generatedHtml,
           isPending: false,
           name: block.name,
-          nominationFileId: block.nominationFileId,
           note: block.note,
           ordreDuJourEditedAt: block.ordreDuJourEditedAt,
           ordreDuJourEditedBy: block.ordreDuJourEditedBy,
@@ -50,6 +53,7 @@ export const ProcesVerbalFileBlock = {
           ordreDuJourId: block.ordreDuJourId,
           outdated: block.outdated,
           procesVerbalId,
+          propositionId: block.propositionId,
         },
         content: generateJSON(block.html, extensions).content,
       },
@@ -57,17 +61,17 @@ export const ProcesVerbalFileBlock = {
   },
 };
 
-function FileBlockView(props: ReactNodeViewProps) {
+function PropositionBlockView(props: ReactNodeViewProps) {
   const {
     ordreDuJourEditedAt,
     ordreDuJourEditedBy,
     ordreDuJourId,
+    propositionId,
     edited,
     editedAt,
     editedBy,
     fromOrdreDuJour,
     name,
-    nominationFileId,
     note,
     procesVerbalId,
     outdated,
@@ -77,10 +81,10 @@ function FileBlockView(props: ReactNodeViewProps) {
 
   return (
     <NodeViewWrapper
-      className={clsx('doc-block doc-block--file', {
-        'doc-block--warning': (outdated || note?.outdatedBy) && nominationFileId,
+      className={clsx('doc-block doc-block--proposition', {
+        'doc-block--warning': (outdated || note?.outdatedBy) && propositionId,
       })}
-      data-block-type="file"
+      data-block-type="proposition"
     >
       <div className={clsx('doc-block__read-only', { 'doc-block--edited': edited })} contentEditable={false}>
         {edited && (
@@ -115,12 +119,11 @@ function FileBlockView(props: ReactNodeViewProps) {
         </div>
       )}
 
-      {nominationFileId && procesVerbalId && sessionId && (
-        <ProcesVerbalFileNote
+      {propositionId && procesVerbalId && sessionId && (
+        <ProcesVerbalPropositionNote
           name={name}
-          nominationFileId={nominationFileId}
           note={note}
-          onDraftChange={(html) => props.editor.commands.draftFileNote(nominationFileId, html)}
+          onDraftChange={(html) => props.editor.commands.draftPropositionNote(propositionId, html)}
           onStored={(stored) => {
             const pos = props.getPos();
             if (pos == null) return;
@@ -131,6 +134,7 @@ function FileBlockView(props: ReactNodeViewProps) {
             );
           }}
           procesVerbalId={procesVerbalId}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       )}
@@ -140,8 +144,8 @@ function FileBlockView(props: ReactNodeViewProps) {
   );
 }
 
-export const ProcesVerbalFileBlockNode = Node.create({
-  name: ProcesVerbalFileBlock.name,
+export const ProcesVerbalPropositionBlockNode = Node.create({
+  name: ProcesVerbalPropositionBlock.name,
   content: 'block*',
   marks: 'bold italic',
   isolating: true,
@@ -155,7 +159,6 @@ export const ProcesVerbalFileBlockNode = Node.create({
     generatedHtml: { default: null, rendered: false },
     isPending: { default: false, rendered: false },
     name: { default: '', rendered: false },
-    nominationFileId: { default: null },
     note: { default: null, rendered: false },
     ordreDuJourEditedAt: { default: null, rendered: false },
     ordreDuJourEditedBy: { default: null, rendered: false },
@@ -163,22 +166,23 @@ export const ProcesVerbalFileBlockNode = Node.create({
     ordreDuJourId: { default: null, rendered: false },
     outdated: { default: false },
     procesVerbalId: { default: null, rendered: false },
+    propositionId: { default: null },
   }),
-  parseHTML: () => [{ tag: 'fon-block-file' }],
+  parseHTML: () => [{ tag: 'fon-block-proposition' }],
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
-    ['fon-block-file', mergeAttributes(HTMLAttributes), 0],
+    ['fon-block-proposition', mergeAttributes(HTMLAttributes), 0],
 
-  addNodeView: () => ReactNodeViewRenderer(FileBlockView, { selectedOnTextSelection: true, as: 'li' }),
+  addNodeView: () => ReactNodeViewRenderer(PropositionBlockView, { selectedOnTextSelection: true, as: 'li' }),
 });
 
-/** Ordered container for the file blocks — a valid `fileBlock+` parent so undo/redo stay schema-valid. */
-export const ProcesVerbalFileListNode = Node.create({
-  name: 'fileListBlock',
+/** Ordered container for the proposition blocks — a valid `propositionBlock+` parent so undo/redo stay schema-valid. */
+export const ProcesVerbalPropositionListNode = Node.create({
+  name: 'propositionListBlock',
   group: 'block',
-  content: 'fileBlock+',
-  parseHTML: () => [{ tag: 'ol[data-block-type="file-list"]' }],
+  content: 'propositionBlock+',
+  parseHTML: () => [{ tag: 'ol[data-block-type="proposition-list"]' }],
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
-    ['ol', mergeAttributes(HTMLAttributes, { 'data-block-type': 'file-list', class: 'doc-block__file-list' }), 0],
+    ['ol', mergeAttributes(HTMLAttributes, { 'data-block-type': 'proposition-list', class: 'doc-block__proposition-list' }), 0],
 });

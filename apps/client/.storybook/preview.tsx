@@ -78,7 +78,7 @@ export default definePreview({
               'SessionAuditionsTable',
               'MissingEvaluationsTable',
               'SessionDocumentsTable',
-              'OrdreDuJourFilesSelectionTable',
+              'OrdreDuJourPropositionsSelectionTable',
               'SessionAttachmentsTable',
               'ArchivedSessionsTable',
             ],

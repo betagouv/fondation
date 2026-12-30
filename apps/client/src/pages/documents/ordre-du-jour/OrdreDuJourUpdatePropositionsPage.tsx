@@ -2,18 +2,18 @@ import { useCallback, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate, useParams } from 'react-router';
 
-import { OrdreDuJourFilesSelectionTable } from '@/features/documents/components/ordre-du-jour/OrdreDuJourFilesSelectionTable';
+import { OrdreDuJourPropositionsSelectionTable } from '@/features/documents/components/ordre-du-jour/OrdreDuJourPropositionsSelectionTable';
 import { OrdreDuJourWorkScreen } from '@/features/documents/components/ordre-du-jour/OrdreDuJourWorkScreen';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
-  useDetailsOrdreDuJourFilesQuery,
   useDetailsOrdreDuJourMetadataQuery,
-  useUpdateOrdreDuJourFilesMutation,
+  useDetailsOrdreDuJourPropositionsQuery,
+  useUpdateOrdreDuJourPropositionsMutation,
 } from '@queries/ordre-du-jour.queries';
 
-export function OrdreDuJourUpdateFilesPage() {
+export function OrdreDuJourUpdatePropositionsPage() {
   const { formatMessage } = useIntl();
   const { sessionId = '', ordreDuJourId = '' } = useParams<{ ordreDuJourId: string; sessionId: string }>();
   const navigate = useNavigate();
@@ -22,16 +22,20 @@ export function OrdreDuJourUpdateFilesPage() {
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
   const { data: session } = useDetailedNominationSessionQuery({ sessionId });
-  const { data: files, error: filesError, isFetching } = useDetailsOrdreDuJourFilesQuery({ ordreDuJourId });
+  const {
+    data: propositions,
+    error: propositionsError,
+    isFetching,
+  } = useDetailsOrdreDuJourPropositionsQuery({ ordreDuJourId });
   const { data: metadata, isFetching: isFetchingMetadata } = useDetailsOrdreDuJourMetadataQuery({
     ordreDuJourId,
   });
-  const update = useUpdateOrdreDuJourFilesMutation(sessionId, ordreDuJourId);
+  const update = useUpdateOrdreDuJourPropositionsMutation(sessionId, ordreDuJourId);
 
   const onSubmit = useCallback(
-    (nominationFileIds: readonly string[]) => {
+    (propositionIds: readonly string[]) => {
       update.mutate(
-        { nominationFileIds: [...nominationFileIds] },
+        { propositionIds: [...propositionIds] },
         {
           onError: async (err) => {
             const defaultError = formatMessage({
@@ -58,7 +62,7 @@ export function OrdreDuJourUpdateFilesPage() {
   );
 
   // the layout answers a deleted ordre du jour: only one that fresh metadata still show goes to the error page
-  if (filesError && metadata && !isFetchingMetadata && !files) throw filesError;
+  if (propositionsError && metadata && !isFetchingMetadata && !propositions) throw propositionsError;
 
   return (
     <OrdreDuJourWorkScreen
@@ -73,10 +77,10 @@ export function OrdreDuJourUpdateFilesPage() {
       {isFetching ? (
         <span className="ri-loader-4-line animate-spin" />
       ) : (
-        <OrdreDuJourFilesSelectionTable
+        <OrdreDuJourPropositionsSelectionTable
           actionsSlot={actionsSlot}
           cancelLabel={<FormattedMessage defaultMessage="Annuler" />}
-          defaultSelectedFileIds={files?.items}
+          defaultSelectedPropositionIds={propositions?.items}
           formation={session?.formation ?? 'SIEGE'}
           isSubmitting={update.isPending}
           onCancel={onCancel}

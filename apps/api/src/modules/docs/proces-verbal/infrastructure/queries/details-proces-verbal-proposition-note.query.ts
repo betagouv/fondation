@@ -4,11 +4,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
-import { EditedProcesVerbalFileNoteDto } from '../proces-verbaux.dto';
-import { procesVerbalFileNote } from '../services/renderers/proces-verbal-note.html';
+import { EditedProcesVerbalPropositionNoteDto } from '../proces-verbaux.dto';
+import { procesVerbalPropositionNote } from '../services/renderers/proces-verbal-note.html';
 
 @Injectable()
-export class DetailsProcesVerbalFileNoteQuery {
+export class DetailsProcesVerbalPropositionNoteQuery {
   constructor(
     private readonly db: Db,
     private readonly procesVerbalVersionFinder: ProcesVerbalVersionFinder,
@@ -16,10 +16,10 @@ export class DetailsProcesVerbalFileNoteQuery {
 
   @Transactional()
   async handle(query: {
-    nominationFileId: string;
     procesVerbalId: string;
-  }): Promise<EditedProcesVerbalFileNoteDto> {
-    const file = await this.db.tx.procesVerbalNominationFile.findFirst({
+    propositionId: string;
+  }): Promise<EditedProcesVerbalPropositionNoteDto> {
+    const proposition = await this.db.tx.procesVerbalProposition.findFirst({
       select: {
         membresDeportes: true,
         note: true,
@@ -27,15 +27,15 @@ export class DetailsProcesVerbalFileNoteQuery {
         noteEditor: { select: { firstName: true, id: true, lastName: true } },
         noteOutdatedBy: true,
         noteStatus: true,
-      } satisfies Prisma.ProcesVerbalNominationFileSelect,
+      } satisfies Prisma.ProcesVerbalPropositionSelect,
       where: {
-        nominationFileId: query.nominationFileId,
+        propositionId: query.propositionId,
         versionId: await this.procesVerbalVersionFinder.latest(query),
       },
     });
 
-    if (!file) throw new NotFoundException();
+    if (!proposition) throw new NotFoundException();
 
-    return procesVerbalFileNote(file);
+    return procesVerbalPropositionNote(proposition);
   }
 }

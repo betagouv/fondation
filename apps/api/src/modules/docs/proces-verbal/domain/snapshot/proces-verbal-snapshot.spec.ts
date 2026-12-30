@@ -8,7 +8,10 @@ import * as helpers from '../proces-verbal-test-utils';
 import { UpdateProcesVerbalCommand } from '../proces-verbal-types';
 
 import { PlainProcesVerbalSnapshot, ProcesVerbalSnapshot } from './proces-verbal-snapshot';
-import { PlainProcesVerbalSnapshotFile, ProcesVerbalSnapshotFile } from './proces-verbal-snapshot-file';
+import {
+  PlainProcesVerbalSnapshotProposition,
+  ProcesVerbalSnapshotProposition,
+} from './proces-verbal-snapshot-proposition';
 
 describe('ProcesVerbalSnapshot', () => {
   it('should have no difference with the same snapshot', () => {
@@ -20,7 +23,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(false);
     expect(diff.intro).toBe('NOOP');
     expect(diff.conclusion).toBe('NOOP');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should tell a change even when no rendered part falls behind', () => {
@@ -72,7 +75,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('OUTDATED');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should detect the secrétaire de séance difference', () => {
@@ -89,7 +92,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('OUTDATED');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should detect the hasRenunciation difference', () => {
@@ -106,7 +109,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('NOOP');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should detect the representantDsjId difference', () => {
@@ -122,7 +125,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('NOOP');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should detect the membres difference', () => {
@@ -145,7 +148,7 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('NOOP');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
   it('should detect the sessionMeeting difference', () => {
@@ -173,30 +176,30 @@ describe('ProcesVerbalSnapshot', () => {
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('OUTDATED');
     expect(diff.conclusion).toBe('NOOP');
-    expect(diff.files).toEqual([]);
+    expect(diff.propositions).toEqual([]);
   });
 
-  it('should detect the files difference', () => {
-    const { snapshot, update, file } = makeSnapshot();
+  it('should detect the propositions difference', () => {
+    const { snapshot, update, proposition } = makeSnapshot();
 
-    const updatedFile = {
-      ...file,
-      outcome: { value: file.outcome.value, comment: 'an updated comment' },
-    } satisfies PlainProcesVerbalSnapshotFile;
+    const updatedProposition = {
+      ...proposition,
+      outcome: { value: proposition.outcome.value, comment: 'an updated comment' },
+    } satisfies PlainProcesVerbalSnapshotProposition;
 
     const { diff } = snapshot.update({
       ...update,
-      files: [updatedFile],
+      propositions: [updatedProposition],
     });
 
-    const firstFile = diff.files[0]!;
+    const firstProposition = diff.propositions[0]!;
 
-    expect(firstFile.action).toBe('update');
-    assert.ok(firstFile.action === 'update');
+    expect(firstProposition.action).toBe('update');
+    assert.ok(firstProposition.action === 'update');
 
-    expect(firstFile.nominationFileId).toBe(file.nominationFileId);
-    expect(firstFile.outcome).toBe('VALIDATED');
-    expect(firstFile.outcomeComment).toBe('an updated comment');
+    expect(firstProposition.propositionId).toBe(proposition.propositionId);
+    expect(firstProposition.outcome).toBe('VALIDATED');
+    expect(firstProposition.outcomeComment).toBe('an updated comment');
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('NOOP');
@@ -286,15 +289,15 @@ describe('ProcesVerbalSnapshot', () => {
       expect(diff.hasAny).toBe(true);
     });
 
-    it('should detect unknown file', () => {
+    it('should detect unknown proposition', () => {
       const { snapshot } = makeSnapshot({
-        files: new Map([
+        propositions: new Map([
           [
-            'file-1',
-            ProcesVerbalSnapshotFile.from({
+            'proposition-1',
+            ProcesVerbalSnapshotProposition.from({
               hasManuallyEditedHtml: true,
-              nominationFileId: 'file-1',
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
+              propositionId: 'proposition-1',
               membresDeportes: [],
               outcome: { value: 'VALIDATED', comment: null },
               rapporteurs: [helpers.JOHN_DOE],
@@ -305,44 +308,44 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourNominationFilesUpdated',
+        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
-          files: [
+          propositions: [
             {
               membresDeportes: [],
-              nominationFileId: `file-1`,
               outcome: { value: 'VALIDATED', comment: null },
+              propositionId: `proposition-1`,
               rapporteurs: [helpers.JOHN_DOE],
             },
             {
               membresDeportes: [],
-              nominationFileId: `file-2`,
               outcome: { value: 'VALIDATED', comment: null },
+              propositionId: `proposition-2`,
               rapporteurs: [helpers.JOHN_DOE],
             },
           ],
         },
       });
 
-      const fileToCreate = diff.files.find((x) => x.action === 'create');
-      expect(fileToCreate?.nominationFileId).toBe('file-2');
+      const propositionToCreate = diff.propositions.find((x) => x.action === 'create');
+      expect(propositionToCreate?.propositionId).toBe('proposition-2');
 
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
 
-    it('does nothing when the ordre du jour nomination files are unchanged', () => {
-      const { snapshot, file } = makeSnapshot();
+    it('does nothing when the ordre du jour propositions are unchanged', () => {
+      const { snapshot, proposition } = makeSnapshot();
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourNominationFilesUpdated',
+        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
-          files: [
+          propositions: [
             {
-              membresDeportes: file.membresDeportes,
-              nominationFileId: file.nominationFileId,
-              outcome: file.outcome,
-              rapporteurs: file.rapporteurs,
+              membresDeportes: proposition.membresDeportes,
+              outcome: proposition.outcome,
+              propositionId: proposition.propositionId,
+              rapporteurs: proposition.rapporteurs,
             },
           ],
         },
@@ -351,30 +354,32 @@ describe('ProcesVerbalSnapshot', () => {
       expect(diff.hasAny).toBe(false);
     });
 
-    it('flags an outcome change on a generated file as update', () => {
+    it('flags an outcome change on a generated proposition as update', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'NominationFilesOutcomeUpdated',
-        payload: { files: [{ nominationFileId: 'file-1', outcome: { value: 'WITHDRAWN', comment: null } }] },
+        type: 'PropositionsOutcomeUpdated',
+        payload: {
+          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
+        },
       });
 
-      const fileToUpdate = diff.files.find(
+      const propositionToUpdate = diff.propositions.find(
         (f): f is Extract<typeof f, { outcome: unknown }> => f.action === 'update',
       );
-      expect(fileToUpdate?.outcome).toBe('WITHDRAWN');
-      expect(fileToUpdate?.outcomeComment).toBeNull();
+      expect(propositionToUpdate?.outcome).toBe('WITHDRAWN');
+      expect(propositionToUpdate?.outcomeComment).toBeNull();
 
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
 
-    it('keeps the other files of the procès-verbal when a single outcome changes', () => {
+    it('keeps the other propositions of the procès-verbal when a single outcome changes', () => {
       const { snapshot } = makeSnapshot({
-        files: new Map(
-          ['file-1', 'file-2'].map((nominationFileId) => [
-            nominationFileId,
-            ProcesVerbalSnapshotFile.from({
-              nominationFileId,
+        propositions: new Map(
+          ['proposition-1', 'proposition-2'].map((propositionId) => [
+            propositionId,
+            ProcesVerbalSnapshotProposition.from({
+              propositionId,
               hasManuallyEditedHtml: false,
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               membresDeportes: [],
@@ -387,20 +392,22 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'NominationFilesOutcomeUpdated',
-        payload: { files: [{ nominationFileId: 'file-1', outcome: { value: 'WITHDRAWN', comment: null } }] },
+        type: 'PropositionsOutcomeUpdated',
+        payload: {
+          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
+        },
       });
 
-      expect(diff.files.map((file) => file.action)).toEqual(['update']);
+      expect(diff.propositions.map((proposition) => proposition.action)).toEqual(['update']);
     });
 
-    it('flags an outcome change on a manually edited file as OUTDATED', () => {
+    it('flags an outcome change on a manually edited proposition as OUTDATED', () => {
       const { snapshot } = makeSnapshot({
-        files: new Map([
+        propositions: new Map([
           [
-            'file-1',
-            ProcesVerbalSnapshotFile.from({
-              nominationFileId: 'file-1',
+            'proposition-1',
+            ProcesVerbalSnapshotProposition.from({
+              propositionId: 'proposition-1',
               hasManuallyEditedHtml: true,
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               membresDeportes: [],
@@ -413,91 +420,99 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'NominationFilesOutcomeUpdated',
+        type: 'PropositionsOutcomeUpdated',
         payload: {
-          files: [{ nominationFileId: 'file-1', outcome: { value: 'WITHDRAWN', comment: null } }],
+          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
         },
       });
 
-      const fileToOutdate = diff.files.find(
-        (file): file is Extract<typeof file, { outcome: unknown }> => file.action === 'outdate',
+      const propositionToOutdate = diff.propositions.find(
+        (proposition): proposition is Extract<typeof proposition, { outcome: unknown }> =>
+          proposition.action === 'outdate',
       );
-      expect(fileToOutdate?.outcome).toBe('WITHDRAWN');
-      expect(fileToOutdate?.outcomeComment).toBeNull();
+      expect(propositionToOutdate?.outcome).toBe('WITHDRAWN');
+      expect(propositionToOutdate?.outcomeComment).toBeNull();
 
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
 
-    it('should delete a file', () => {
+    it('should delete a proposition', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourNominationFilesUpdated',
+        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
-          files: [
+          propositions: [
             {
               membresDeportes: [],
-              nominationFileId: 'file-2',
               outcome: { value: 'VALIDATED', comment: null },
+              propositionId: 'proposition-2',
               rapporteurs: [],
             },
           ],
         },
       });
 
-      expect(diff.files).toContainEqual({ action: 'delete', nominationFileId: 'file-1' });
+      expect(diff.propositions).toContainEqual({ action: 'delete', propositionId: 'proposition-1' });
     });
 
-    it('follows the déport of the files it holds only', () => {
+    it('follows the déport of the propositions it holds only', () => {
       const FORGET = { id: 'membre-forget', name: 'M. Paul FORGET' };
       const { snapshot } = makeSnapshot();
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'NominationFilesDeportsUpdated',
+        type: 'PropositionsDeportsUpdated',
         payload: {
-          files: [
-            { membresDeportes: [FORGET], nominationFileId: 'file-1' },
-            { membresDeportes: [FORGET], nominationFileId: 'file-2' },
+          propositions: [
+            { membresDeportes: [FORGET], propositionId: 'proposition-1' },
+            { membresDeportes: [FORGET], propositionId: 'proposition-2' },
           ],
         },
       });
 
-      expect(diff.files).toEqual([
-        { action: 'updateDeports', membresDeportes: [FORGET], nominationFileId: 'file-1', note: 'follow' },
+      expect(diff.propositions).toEqual([
+        {
+          action: 'updateDeports',
+          membresDeportes: [FORGET],
+          note: 'follow',
+          propositionId: 'proposition-1',
+        },
       ]);
     });
   });
 });
 
 function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}) {
-  const file = {
-    nominationFileId: 'file-1',
+  const proposition = {
+    propositionId: 'proposition-1',
     hasManuallyEditedHtml: false,
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
     outcome: { value: 'VALIDATED', comment: null },
     membresDeportes: [],
     rapporteurs: [helpers.JOHN_DOE],
-  } as const satisfies PlainProcesVerbalSnapshotFile;
+  } as const satisfies PlainProcesVerbalSnapshotProposition;
 
   const snapshot = ProcesVerbalSnapshot.from(
     helpers.makeSnapshot({
-      files: new Map([file].map((f) => [f.nominationFileId, ProcesVerbalSnapshotFile.from(f)])),
-      manuallyEditedPart: { intro: true, conclusion: true },
+      manuallyEditedPart: { conclusion: true, intro: true },
+      propositions: new Map(
+        [proposition].map((f) => [f.propositionId, ProcesVerbalSnapshotProposition.from(f)]),
+      ),
       ...props,
     }),
   );
 
   const update: UpdateProcesVerbalCommand['procesVerbal'] = {
-    files: [file],
     hasRenunciation: snapshot.meta.hasRenunciation,
     membres: snapshot.meta.membres,
     ordreDuJour: snapshot.meta.ordreDuJour,
     presidentDeSeance: snapshot.meta.presidentDeSeance,
+    propositions: [proposition],
     representantDsjId: snapshot.meta.representantDsjId,
     secretaireDeSeance: snapshot.meta.secretaireDeSeance,
     sessionMeeting: snapshot.meta.sessionMeeting,
   };
 
-  return { file, snapshot, update };
+  return { proposition, snapshot, update };
 }

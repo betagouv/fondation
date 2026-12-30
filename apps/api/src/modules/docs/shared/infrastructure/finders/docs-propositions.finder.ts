@@ -5,27 +5,27 @@ import z from 'zod';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
-import type { InternalFoundOrdreDuJourNominationFiles } from '../../../../session/transparence/infrastructure/queries/internal-find-docs-nomination-files.query';
+import type { InternalFoundOrdreDuJourPropositions } from '../../../../session/transparence/infrastructure/queries/internal-find-docs-propositions.query';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GenderEnum } from '../../../../shared/gender.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import {
-  DOC_NOMINATION_FILE_OUTCOMES,
-  docNominationFileOutcomeLabel,
-  nominationFileOutcomeToDocNominationFileOutcome,
-} from '../../domain/doc-nomination-file-outcome';
+  DOC_PROPOSITION_OUTCOMES,
+  docPropositionOutcomeLabel,
+  propositionOutcomeToDocPropositionOutcome,
+} from '../../domain/doc-proposition-outcome';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
-import { ActedNominationFilesFinder } from './acted-nomination-files.finder';
+import { ActedPropositionsFinder } from './acted-propositions.finder';
 
 @Injectable()
-export class DocsNominationFilesFinder {
+export class DocsPropositionsFinder {
   constructor(
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
 
-    private readonly actedNominationFilesFinder: ActedNominationFilesFinder,
+    private readonly actedPropositionsFinder: ActedPropositionsFinder,
 
     private readonly db: Db,
   ) {}
@@ -35,7 +35,7 @@ export class DocsNominationFilesFinder {
     formation?: FormationEnum;
     ids?: readonly string[];
     sessionId: string;
-  }): Promise<FoundDocsNominationFiles> {
+  }): Promise<FoundDocsPropositions> {
     const found = await this.sessions.internalFindNominationFiles({
       ids: query.ids,
       sessionId: query.sessionId,
@@ -44,7 +44,7 @@ export class DocsNominationFilesFinder {
     return { items: await this.withDocsOutcomes(found, query) };
   }
 
-  /** the name each document prints today for the magistrat of a nomination file, by nomination file id */
+  /** the name each document prints today for the magistrat of a proposition, by proposition id */
   async magistratNames(query: {
     ids: readonly string[];
     sessionId: string;
@@ -52,15 +52,15 @@ export class DocsNominationFilesFinder {
     if (query.ids.length === 0) return new Map();
 
     const { items } = await this.sessions.internalFindNominationFiles(query);
-    return new Map(items.map((file) => [file.id, file.magistrat.name]));
+    return new Map(items.map((proposition) => [proposition.id, proposition.magistrat.name]));
   }
 
   @Transactional()
-  async findForOrdreDuJour(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
+  async findForOrdreDuJour(query: { sessionId: string }): Promise<FoundOrdreDuJourPropositions> {
     const found = await this.sessions.internalFindNominationFiles({ sessionId: query.sessionId });
 
-    const actedNominationFiles = await this.actedNominationFilesFinder.find({
-      fileIds: new Set(found.items.map(({ id }) => id)),
+    const actedPropositions = await this.actedPropositionsFinder.find({
+      propositionIds: new Set(found.items.map(({ id }) => id)),
     });
 
     return {
@@ -72,7 +72,7 @@ export class DocsNominationFilesFinder {
       })),
       ineligible: [
         ...found.items.flatMap(({ id }) =>
-          actedNominationFiles.has(id) ? [{ id, reason: 'RESTITUE' as const }] : [],
+          actedPropositions.has(id) ? [{ id, reason: 'RESTITUE' as const }] : [],
         ),
         ...found.unidentifiedIds.map((id) => ({ id, reason: 'UNIDENTIFIED' as const })),
       ],
@@ -80,21 +80,24 @@ export class DocsNominationFilesFinder {
   }
 
   private async withDocsOutcomes(
-    found: InternalFoundOrdreDuJourNominationFiles,
+    found: InternalFoundOrdreDuJourPropositions,
     query: { formation?: FormationEnum; sessionId: string },
-  ): Promise<FoundDocsNominationFiles['items']> {
-    const items = found.items as FoundDocsNominationFiles['items'];
+  ): Promise<FoundDocsPropositions['items']> {
+    const items = found.items as FoundDocsPropositions['items'];
     if (items.length === 0) return [];
 
     const formation =
       query.formation ?? (await this.sessions.internalGetSessionFormation({ sessionId: query.sessionId }));
 
-    return items.map((file) => {
-      if (!file.outcome) return file;
+    return items.map((proposition) => {
+      if (!proposition.outcome) return proposition;
 
-      file.outcome.value = nominationFileOutcomeToDocNominationFileOutcome(file.outcome.value);
-      file.outcome.label = docNominationFileOutcomeLabel({ formation, outcome: file.outcome.value });
-      return file;
+      proposition.outcome.value = propositionOutcomeToDocPropositionOutcome(proposition.outcome.value);
+      proposition.outcome.label = docPropositionOutcomeLabel({
+        formation,
+        outcome: proposition.outcome.value,
+      });
+      return proposition;
     });
   }
 
@@ -102,7 +105,7 @@ export class DocsNominationFilesFinder {
   async findByOrdreDuJourIds(query: {
     ignoreProcesVerbalId?: string;
     ordreDuJourIds: Set<string>;
-  }): Promise<FoundDocsNominationFiles> {
+  }): Promise<FoundDocsPropositions> {
     const ordreDuJourList = await this.db.tx.ordreDuJour.findMany({
       where: { id: { in: [...query.ordreDuJourIds] } },
       select: {
@@ -111,9 +114,9 @@ export class DocsNominationFilesFinder {
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            nominationFiles: {
-              where: { nominationFileId: { not: null } },
-              select: { nominationFileId: true },
+            propositions: {
+              where: { propositionId: { not: null } },
+              select: { propositionId: true },
             },
             status: true,
           },
@@ -123,14 +126,12 @@ export class DocsNominationFilesFinder {
 
     const bySessionId = Map.groupBy(ordreDuJourList, (x) => x.sessionId);
 
-    const allItems: FoundDocsNominationFiles['items'] = [];
+    const allItems: FoundDocsPropositions['items'] = [];
     for (const [sessionId, list] of bySessionId) {
       const { items } = await this.find({
         ids: list.flatMap(
           (x): string[] =>
-            ordreDuJourContentOf(x.versions)?.nominationFiles.map(
-              ({ nominationFileId }) => nominationFileId!,
-            ) ?? [],
+            ordreDuJourContentOf(x.versions)?.propositions.map(({ propositionId }) => propositionId!) ?? [],
         ),
         sessionId,
       });
@@ -142,7 +143,7 @@ export class DocsNominationFilesFinder {
   }
 }
 
-export class FoundDocsNominationFiles extends createZodDto(
+export class FoundDocsPropositions extends createZodDto(
   z.object({
     items: z.array(
       z.object({
@@ -162,7 +163,7 @@ export class FoundDocsNominationFiles extends createZodDto(
 
         outcome: z
           .object({
-            value: z.enum(DOC_NOMINATION_FILE_OUTCOMES),
+            value: z.enum(DOC_PROPOSITION_OUTCOMES),
             label: z.string(),
             comment: z.string().nullable(),
           })
@@ -193,8 +194,8 @@ export class FoundDocsNominationFiles extends createZodDto(
 
 export const ORDRE_DU_JOUR_INELIGIBILITY_REASONS = ['RESTITUE', 'UNIDENTIFIED'] as const;
 
-/** what the ordre du jour files selection shows, not what the documents print */
-export class FoundOrdreDuJourNominationFiles extends createZodDto(
+/** what the ordre du jour propositions selection shows, not what the documents print */
+export class FoundOrdreDuJourPropositions extends createZodDto(
   z.object({
     items: z.array(
       z.object({

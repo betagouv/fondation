@@ -11,7 +11,10 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { changedWords } from '@/features/documents/components/blocks/changed-words';
 
 import type { OrdreDuJourBlocksModel } from './blocks/ordre-du-jour-blocks.model';
-import { OrdreDuJourFileBlock, OrdreDuJourFileBlockNode } from './blocks/OrdreDuJourFileBlock';
+import {
+  OrdreDuJourPropositionBlock,
+  OrdreDuJourPropositionBlockNode,
+} from './blocks/OrdreDuJourPropositionBlock';
 
 const OrdreDuJourModelExtension = Extension.create<{ model: OrdreDuJourBlocksModel | null }>({
   addCommands() {
@@ -89,14 +92,14 @@ export const ordreDuJourInlineExtensions: AnyExtension[] = [
 
 export function buildOrdreDuJourExtensions(model: OrdreDuJourBlocksModel): AnyExtension[] {
   return [
-    Document.extend({ content: 'ordreDuJourFileBlock+' }),
+    Document.extend({ content: 'ordreDuJourPropositionBlock+' }),
     Text,
     Bold,
     Italic,
     OrdreDuJourHardBreak,
-    changedWords({ blocks: [OrdreDuJourFileBlock.name], name: 'ordreDuJourChangedWords' }),
+    changedWords({ blocks: [OrdreDuJourPropositionBlock.name], name: 'ordreDuJourChangedWords' }),
     OrdreDuJourModelExtension.configure({ model }),
     OrdreDuJourUndoRedo.configure({ onHistory: (editor) => model.onEditorUpdate(editor) }),
-    OrdreDuJourFileBlockNode,
+    OrdreDuJourPropositionBlockNode,
   ];
 }

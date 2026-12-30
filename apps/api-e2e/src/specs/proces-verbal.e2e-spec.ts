@@ -10,7 +10,7 @@ import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 async function filesOfValidatedVersionsReading(sql: Sql, html: string): Promise<number> {
   const [row] = await sql<{ count: bigint }[]>`
     select count(*)
-    from docs.proces_verbal_nomination_file as f
+    from docs.proces_verbal_proposition as f
     inner join docs.proces_verbal_version as v on v.id = f.version_id
     where v.status = 'VALIDATED' and f.html_edited = ${html}
   `;
@@ -48,9 +48,9 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
-    const [file] = session.files;
+    const [proposition] = session.files;
 
-    const ordreDuJour = await docs.ordreDuJour(session, { files: [file!] });
+    const ordreDuJour = await docs.ordreDuJour(session, { propositions: [proposition!] });
     const readinessOf = async () => {
       const found = await agent.docs.findSessionDocs({ path: { sessionId } });
       const listed = found.data!.items.find(({ id }) => id === ordreDuJour.id);
@@ -58,15 +58,15 @@ test.describe('Procès-verbal', () => {
     };
 
     expect(await readinessOf()).toEqual({
-      filesWithoutOutcome: 1,
-      filesWithoutRapporteur: 0,
-      filesWithUnpublishedRapporteur: 0,
+      propositionsWithoutOutcome: 1,
+      propositionsWithoutRapporteur: 0,
+      propositionsWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     });
 
     await agent.sessions.defineNominationFileOutcome({
       body: { comment: null, outcome: 'VALIDATED' },
-      path: { nominationFileId: file!.id, sessionId },
+      path: { nominationFileId: proposition!.id, sessionId },
     });
 
     expect(await readinessOf()).toEqual({ status: 'READY' });
@@ -83,20 +83,20 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
-    const [file] = session.files;
+    const [proposition] = session.files;
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId: file!.id, rapporteurIds: [membre['@user']!.id] }] },
+      body: { items: [{ nominationFileId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
       throwOnError: true,
     });
 
-    const ordreDuJour = await docs.ordreDuJour(session, { files: [file!] });
+    const ordreDuJour = await docs.ordreDuJour(session, { propositions: [proposition!] });
     const found = await agent.docs.findSessionDocs({ path: { sessionId } });
     const listed = found.data!.items.find(({ id }) => id === ordreDuJour.id);
     expect(listed?.type === 'ordreDuJour' && listed.procesVerbalReadiness).toEqual({ status: 'NEVER_PUBLISHED' });
   });
 
-  test('should report the session only once every file is acted in a validated procès-verbal', async ({
+  test('should report the session only once every proposition is acted in a validated procès-verbal', async ({
     agent,
     docs,
     expect,
@@ -139,7 +139,7 @@ test.describe('Procès-verbal', () => {
     const validated = await agent.docs.validateProcesVerbal({ path: { procesVerbalId: procesVerbal.id } });
     expect(validated.response?.status).toBe(204);
 
-    // the files stay open to another ordre du jour until a notice restituée holds them
+    // the propositions stay open to another ordre du jour until a notice restituée holds them
     expect(await ruleAcrossEndpoints()).toEqual({
       isArchivable: true,
       lockedReasons: ['RESTITUE', 'RESTITUE'],
@@ -160,7 +160,7 @@ test.describe('Procès-verbal', () => {
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId: ordreDuJour.id } });
     await docs.notice([ordreDuJour], { status: 'RESTITUE' });
 
-    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_FILES_IN_NOTICE');
+    expect((await ruleAcrossEndpoints()).ordreDuJourBlocker).toBe('ALL_PROPOSITIONS_IN_NOTICE');
 
     const rapports = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membre['@user']!.id },
@@ -211,7 +211,12 @@ test.describe('Procès-verbal', () => {
     expect(foundByOutsider.data!.items.map(({ id }) => id)).not.toContain(sessionId);
   });
 
-  test('should freeze the synthèses of the files of an archived session', async ({ agent, docs, expect, membre }) => {
+  test('should freeze the synthèses of the propositions of an archived session', async ({
+    agent,
+    docs,
+    expect,
+    membre,
+  }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     await docs.procesVerbal(await docs.ordreDuJour(session), { status: 'VALIDATED' });
     const synthesePath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
@@ -295,7 +300,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    // a procès-verbal is only ever made from an ordre du jour whose files are all decided and reported on
+    // a procès-verbal is only ever made from an ordre du jour whose propositions are all decided and reported on
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
@@ -339,7 +344,7 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(
-      await docs.ordreDuJour(session, { files: [session.files[0]!] }),
+      await docs.ordreDuJour(session, { propositions: [session.files[0]!] }),
     );
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
@@ -361,7 +366,7 @@ test.describe('Procès-verbal', () => {
 
     const partsOf = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path });
-      return document.data!.blocks.filter(({ kind }) => kind !== 'file');
+      return document.data!.blocks.filter(({ kind }) => kind !== 'proposition');
     };
     const generated = await partsOf();
 
@@ -408,9 +413,9 @@ test.describe('Procès-verbal', () => {
     const [firstBlock] = ordreDuJourBlocks.data!.blocks;
 
     const html = `<strong>MME HANNAH ARENDT</strong>, réécrite à la main dans l'ordre du jour.`;
-    const editedBlock = await agent.docs.editOrdreDuJourFileBlock({
+    const editedBlock = await agent.docs.editOrdreDuJourPropositionBlock({
       body: { html, outdated: false },
-      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
+      path: { ordreDuJourId, propositionId: firstBlock!.id },
     });
     expect(editedBlock.response?.status).toBe(204);
 
@@ -420,23 +425,23 @@ test.describe('Procès-verbal', () => {
 
     const procesVerbalBlocks = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
     const carried = procesVerbalBlocks
-      .data!.blocks.filter((block) => block.kind === 'file')
-      .find((block) => block.nominationFileId === firstBlock!.nominationFileId);
+      .data!.blocks.filter((block) => block.kind === 'proposition')
+      .find((block) => block.propositionId === firstBlock!.propositionId);
 
     expect(carried).toMatchObject({ edited: true, fromOrdreDuJour: true, html });
     expect(carried!.editedAt).not.toBeNull();
 
     // the ordre du jour is corrected afterwards. Its draft says nothing to the procès-verbal, its validation does
     const later = `<strong>MME HANNAH ARENDT</strong>, corrigée dans l'ordre du jour après coup.`;
-    await agent.docs.editOrdreDuJourFileBlock({
+    await agent.docs.editOrdreDuJourPropositionBlock({
       body: { html: later, outdated: false },
-      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
+      path: { ordreDuJourId, propositionId: firstBlock!.id },
     });
 
     const whileOrdreDuJourDrafts = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
     const untouched = whileOrdreDuJourDrafts
-      .data!.blocks.filter((block) => block.kind === 'file')
-      .find((block) => block.nominationFileId === firstBlock!.nominationFileId);
+      .data!.blocks.filter((block) => block.kind === 'proposition')
+      .find((block) => block.propositionId === firstBlock!.propositionId);
 
     expect(untouched).toMatchObject({ ordreDuJourHtml: html, outdated: false });
 
@@ -444,8 +449,8 @@ test.describe('Procès-verbal', () => {
 
     const afterOrdreDuJourMovedOn = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
     const taken = afterOrdreDuJourMovedOn
-      .data!.blocks.filter((block) => block.kind === 'file')
-      .find((block) => block.nominationFileId === firstBlock!.nominationFileId);
+      .data!.blocks.filter((block) => block.kind === 'proposition')
+      .find((block) => block.propositionId === firstBlock!.propositionId);
 
     expect(taken).toMatchObject({ edited: true, fromOrdreDuJour: true, html: later, outdated: false });
   });
@@ -469,9 +474,9 @@ test.describe('Procès-verbal', () => {
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
 
     const later = `<strong>MME HANNAH ARENDT</strong>, réécrite après la validation du procès-verbal.`;
-    await agent.docs.editOrdreDuJourFileBlock({
+    await agent.docs.editOrdreDuJourPropositionBlock({
       body: { html: later, outdated: false },
-      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
+      path: { ordreDuJourId, propositionId: firstBlock!.id },
     });
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
 
@@ -484,7 +489,7 @@ test.describe('Procès-verbal', () => {
     expect(await filesOfValidatedVersionsReading(sql, later)).toBe(0);
   });
 
-  test('should give a file of a validated procès-verbal the sentence its ordre du jour rewrote, once reset', async ({
+  test('should give a proposition of a validated procès-verbal the sentence its ordre du jour rewrote, once reset', async ({
     agent,
     docs,
     expect,
@@ -499,14 +504,14 @@ test.describe('Procès-verbal', () => {
     const [firstBlock] = ordreDuJourBlocks.data!.blocks;
 
     const later = `<strong>MME HANNAH ARENDT</strong>, réécrite après la validation du procès-verbal.`;
-    await agent.docs.editOrdreDuJourFileBlock({
+    await agent.docs.editOrdreDuJourPropositionBlock({
       body: { html: later, outdated: false },
-      path: { nominationFileId: firstBlock!.id, ordreDuJourId },
+      path: { ordreDuJourId, propositionId: firstBlock!.id },
     });
     await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
 
-    const reset = await agent.docs.resetProcesVerbalFile({
-      path: { nominationFileId: firstBlock!.nominationFileId!, procesVerbalId },
+    const reset = await agent.docs.resetProcesVerbalProposition({
+      path: { procesVerbalId, propositionId: firstBlock!.propositionId! },
     });
     expect(reset.response?.status).toBe(204);
 
@@ -515,8 +520,8 @@ test.describe('Procès-verbal', () => {
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
     const taken = document
-      .data!.blocks.filter((block) => block.kind === 'file')
-      .find((block) => block.nominationFileId === firstBlock!.nominationFileId);
+      .data!.blocks.filter((block) => block.kind === 'proposition')
+      .find((block) => block.propositionId === firstBlock!.propositionId);
     expect(taken).toMatchObject({ fromOrdreDuJour: true, html: later, outdated: false });
   });
 
@@ -530,14 +535,17 @@ test.describe('Procès-verbal', () => {
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
-    const fileOf = async () => {
+    const propositionOf = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-      return document.data!.blocks.find((block) => block.kind === 'file');
+      return document.data!.blocks.find((block) => block.kind === 'proposition');
     };
-    const nominationFileId = (await fileOf())!.nominationFileId!;
-    const path = { nominationFileId, procesVerbalId };
+    const propositionId = (await propositionOf())!.propositionId!;
+    const path = { procesVerbalId, propositionId };
 
-    const edited = await agent.docs.editProcesVerbalFileNote({ body: { html: '<p>Information du PV</p>' }, path });
+    const edited = await agent.docs.editProcesVerbalPropositionNote({
+      body: { html: '<p>Information du PV</p>' },
+      path,
+    });
     expect(edited.data).toEqual({
       editedAt: expect.any(String),
       editedBy: expect.any(Object),
@@ -548,11 +556,11 @@ test.describe('Procès-verbal', () => {
 
     const metadata = await agent.docs.detailsProcesVerbal({ path: { procesVerbalId } });
     expect(metadata.data).toMatchObject({ hasValidatedVersion: true, status: 'DRAFT' });
-    expect(await fileOf()).toMatchObject({ note: edited.data });
+    expect(await propositionOf()).toMatchObject({ note: edited.data });
 
-    await agent.docs.deleteProcesVerbalFileNote({ path });
+    await agent.docs.deleteProcesVerbalPropositionNote({ path });
 
-    expect(await fileOf()).toMatchObject({ note: { editedAt: null, html: null } });
+    expect(await propositionOf()).toMatchObject({ note: { editedAt: null, html: null } });
   });
 
   test('should mention the membres déportés on a proposition, until the mention is removed from the procès-verbal only', async ({
@@ -564,18 +572,18 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
-    const filePath = { nominationFileId, sessionId: session.id };
+    const propositionId = session.files[0]!.id;
+    const propositionPath = { nominationFileId: propositionId, sessionId: session.id };
     const noteOf = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-      const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-      return block?.kind === 'file' ? block.note : undefined;
+      const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+      return block?.kind === 'proposition' ? block.note : undefined;
     };
     const colleague = await logIn('MEMBRE_COMMUN');
 
     const { data } = await agent.sessions.updateMembresDeportes({
       body: { membreIds: [colleague['@user']!.id] },
-      path: filePath,
+      path: propositionPath,
     });
     const [deporte] = data!.membresDeportes;
 
@@ -586,10 +594,10 @@ test.describe('Procès-verbal', () => {
     expect(mentioned?.html).toContain(`${lastName} n'a pas délibéré`);
     expect(mentioned?.html).toBe(mentioned?.generatedHtml);
 
-    await agent.docs.deleteProcesVerbalFileNote({ path: { nominationFileId, procesVerbalId } });
+    await agent.docs.deleteProcesVerbalPropositionNote({ path: { procesVerbalId, propositionId } });
 
     expect(await noteOf()).toMatchObject({ generatedHtml: mentioned?.generatedHtml, html: null, outdatedBy: null });
-    const file = await agent.sessions.detailNominationFile({ path: filePath });
+    const file = await agent.sessions.detailNominationFile({ path: propositionPath });
     expect(file.data?.membresDeportes).toEqual(data!.membresDeportes);
   });
 
@@ -603,7 +611,7 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
+    const propositionId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
     await admin.administration.updateTitreDeDeport({
@@ -613,14 +621,14 @@ test.describe('Procès-verbal', () => {
     });
     const { data } = await agent.sessions.updateMembresDeportes({
       body: { membreIds: [userId] },
-      path: { nominationFileId, sessionId: session.id },
+      path: { nominationFileId: propositionId, sessionId: session.id },
       throwOnError: true,
     });
     const [deporte] = data.membresDeportes;
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-    expect(block?.kind === 'file' && block.note.html).toContain(
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+    expect(block?.kind === 'proposition' && block.note.html).toContain(
       `le Bâtonnier\u00A0${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
     );
   });
@@ -634,7 +642,7 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
+    const propositionId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
     await agent.membres.updateTitreDeDeport({
@@ -644,14 +652,14 @@ test.describe('Procès-verbal', () => {
     });
     const { data } = await agent.sessions.updateMembresDeportes({
       body: { membreIds: [userId] },
-      path: { nominationFileId, sessionId: session.id },
+      path: { nominationFileId: propositionId, sessionId: session.id },
       throwOnError: true,
     });
     const [deporte] = data.membresDeportes;
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-    expect(block?.kind === 'file' && block.note.html).toContain(
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+    expect(block?.kind === 'proposition' && block.note.html).toContain(
       `le Bâtonnier ${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
     );
   });
@@ -665,7 +673,7 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
+    const propositionId = session.files[0]!.id;
 
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
@@ -674,8 +682,8 @@ test.describe('Procès-verbal', () => {
     });
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-    expect(block?.kind === 'file' && block.html).toContain('RENOMMÉ');
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+    expect(block?.kind === 'proposition' && block.html).toContain('RENOMMÉ');
   });
 
   test('should keep the name a validated procès-verbal was sent with, and give the new one to the draft opened on it', async ({
@@ -689,11 +697,11 @@ test.describe('Procès-verbal', () => {
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
-    const nominationFileId = session.files[0]!.id;
-    const fileHtml = async () => {
+    const propositionId = session.files[0]!.id;
+    const propositionHtml = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-      const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-      return block?.kind === 'file' ? block.html : undefined;
+      const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+      return block?.kind === 'proposition' ? block.html : undefined;
     };
     await admin.administration.updateName({
       body: { lastName: 'Renommé' },
@@ -701,7 +709,7 @@ test.describe('Procès-verbal', () => {
       throwOnError: true,
     });
 
-    expect(await fileHtml()).not.toContain('RENOMMÉ');
+    expect(await propositionHtml()).not.toContain('RENOMMÉ');
 
     await agent.docs.editProcesVerbalIntro({
       body: { html: '<p>Une introduction écrite à la main</p>', outdated: false },
@@ -709,7 +717,7 @@ test.describe('Procès-verbal', () => {
       throwOnError: true,
     });
 
-    expect(await fileHtml()).toContain('RENOMMÉ');
+    expect(await propositionHtml()).toContain('RENOMMÉ');
     const details = await agent.docs.detailsProcesVerbal({ path: { procesVerbalId } });
     expect(details.data).toMatchObject({ canDiscardDraft: true, status: 'DRAFT' });
   });
@@ -725,7 +733,7 @@ test.describe('Procès-verbal', () => {
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
-    const nominationFileId = session.files[0]!.id;
+    const propositionId = session.files[0]!.id;
     await agent.docs.editProcesVerbalIntro({
       body: { html: '<p>Une introduction écrite à la main</p>', outdated: false },
       path: { procesVerbalId },
@@ -743,8 +751,8 @@ test.describe('Procès-verbal', () => {
     const discarded = await agent.docs.discardProcesVerbalDraft({ path: { procesVerbalId } });
     expect(discarded.response?.status).toBe(204);
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-    expect(block?.kind === 'file' && block.html).not.toContain('RENOMMÉ');
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+    expect(block?.kind === 'proposition' && block.html).not.toContain('RENOMMÉ');
   });
 
   test.describe('when its président de séance, its secrétaire de séance and a membre present are renamed', () => {
@@ -856,8 +864,8 @@ test.describe('Procès-verbal', () => {
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
-    await agent.docs.updateOrdreDuJourFiles({
-      body: { nominationFileIds: [session.files[0]!.id] },
+    await agent.docs.updateOrdreDuJourPropositions({
+      body: { propositionIds: [session.files[0]!.id] },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -894,8 +902,8 @@ test.describe('Procès-verbal', () => {
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
-    await agent.docs.updateOrdreDuJourFiles({
-      body: { nominationFileIds: [session.files[0]!.id] },
+    await agent.docs.updateOrdreDuJourPropositions({
+      body: { propositionIds: [session.files[0]!.id] },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -928,8 +936,8 @@ test.describe('Procès-verbal', () => {
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
-    await agent.docs.updateOrdreDuJourFiles({
-      body: { nominationFileIds: [session.files[0]!.id] },
+    await agent.docs.updateOrdreDuJourPropositions({
+      body: { propositionIds: [session.files[0]!.id] },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
     });
@@ -993,11 +1001,11 @@ test.describe('Procès-verbal', () => {
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
-    const [file] = session.files;
+    const [proposition] = session.files;
     await sql`
       UPDATE data_administration_context.magistrat
       SET first_name = 'JEANNE', last_name = 'Renommée', married_name = NULL
-      WHERE id = ${file!.magistratId}
+      WHERE id = ${proposition!.magistratId}
     `;
 
     await agent.docs.editProcesVerbalIntro({
@@ -1007,8 +1015,8 @@ test.describe('Procès-verbal', () => {
     });
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === file!.id);
-    expect(block?.kind === 'file' && block.html).toContain('Jeanne RENOMMÉE');
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === proposition!.id);
+    expect(block?.kind === 'proposition' && block.html).toContain('Jeanne RENOMMÉE');
   });
 
   test('should follow in a draft the titre de déport the secretariat gives a membre already déporté', async ({
@@ -1020,12 +1028,12 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
+    const propositionId = session.files[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
 
     const { data } = await agent.sessions.updateMembresDeportes({
       body: { membreIds: [userId] },
-      path: { nominationFileId, sessionId: session.id },
+      path: { nominationFileId: propositionId, sessionId: session.id },
       throwOnError: true,
     });
     const [deporte] = data.membresDeportes;
@@ -1036,8 +1044,8 @@ test.describe('Procès-verbal', () => {
     });
 
     const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-    const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-    const note = block?.kind === 'file' ? block.note : undefined;
+    const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+    const note = block?.kind === 'proposition' ? block.note : undefined;
     expect(note?.outdatedBy).toBeNull();
     expect(note?.html).toContain(
       `le Bâtonnier\u00A0${deporte!.lastName.toUpperCase().replaceAll("'", '&#39;')} n'a pas délibéré`,
@@ -1053,27 +1061,27 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
-    const nominationFileId = session.files[0]!.id;
-    const path = { nominationFileId, procesVerbalId };
+    const propositionId = session.files[0]!.id;
+    const path = { procesVerbalId, propositionId };
     const noteOf = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path: { procesVerbalId } });
-      const block = document.data!.blocks.find((b) => b.kind === 'file' && b.nominationFileId === nominationFileId);
-      return block?.kind === 'file' ? block.note : undefined;
+      const block = document.data!.blocks.find((b) => b.kind === 'proposition' && b.propositionId === propositionId);
+      return block?.kind === 'proposition' ? block.note : undefined;
     };
     const isOutdated = async () => (await agent.docs.detailsProcesVerbal({ path: { procesVerbalId } })).data?.outdated;
 
     const colleague = await logIn('MEMBRE_COMMUN');
 
-    await agent.docs.editProcesVerbalFileNote({ body: { html: '<p>Information du PV</p>' }, path });
+    await agent.docs.editProcesVerbalPropositionNote({ body: { html: '<p>Information du PV</p>' }, path });
     await agent.sessions.updateMembresDeportes({
       body: { membreIds: [colleague['@user']!.id] },
-      path: { nominationFileId, sessionId: session.id },
+      path: { nominationFileId: propositionId, sessionId: session.id },
     });
 
     expect(await noteOf()).toMatchObject({ html: '<p>Information du PV</p>', outdatedBy: 'DEPORT' });
     expect(await isOutdated()).toBe(true);
 
-    const reset = await agent.docs.resetProcesVerbalFileNote({ path });
+    const reset = await agent.docs.resetProcesVerbalPropositionNote({ path });
     expect(reset.response?.status).toBe(204);
 
     const given = await noteOf();
@@ -1112,7 +1120,7 @@ test.describe('Procès-verbal', () => {
   }) => {
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
-    const [file] = session.files;
+    const [proposition] = session.files;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
 
@@ -1120,19 +1128,19 @@ test.describe('Procès-verbal', () => {
       const found = await agent.docs.listOrdresDuJourForNewProcesVerbal({ path: { sessionId } });
       return found.data!.items.map(({ id }) => id);
     };
-    const statusOfFile = async () => {
+    const statusOfProposition = async () => {
       const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      return files.data!.items.find(({ id }) => id === file!.id)?.content.status.value;
+      return files.data!.items.find(({ id }) => id === proposition!.id)?.content.status.value;
     };
 
     expect(await freeOrdreDuJourIds()).not.toContain(ordreDuJour.id);
-    expect(await statusOfFile()).toBe('DSJ_RESTITUE');
+    expect(await statusOfProposition()).toBe('DSJ_RESTITUE');
 
     const deleted = await agent.docs.deleteProcesVerbal({ path: { procesVerbalId } });
     expect(deleted.response?.status).toBe(204);
 
     expect(await freeOrdreDuJourIds()).toContain(ordreDuJour.id);
-    expect(await statusOfFile()).toBe('DSJ_PLANNED');
+    expect(await statusOfProposition()).toBe('DSJ_PLANNED');
 
     await docs.procesVerbal(ordreDuJour);
   });
@@ -1143,7 +1151,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    // a procès-verbal is only ever made from an ordre du jour whose files are all decided and reported on
+    // a procès-verbal is only ever made from an ordre du jour whose propositions are all decided and reported on
     const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const metadata = {

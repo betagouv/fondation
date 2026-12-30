@@ -85,10 +85,10 @@ model User {
   deletorOfSessions                            Session[]                               @relation("session_deletion_author")
   editorOfHelpPages                            HelpPage[]
   editorOfNoticesDeRestitution                 NoticeDeRestitution[]                   @relation("notice_de_restitution_editor")
-  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]             @relation("ordre_du_jour_block_editor")
+  editorOfOrdreDuJourBlocks                    OrdreDuJourProposition[]             @relation("ordre_du_jour_block_editor")
   editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_editor")
-  editorOfProcesVerbalBlocks                   ProcesVerbalNominationFile[]            @relation("proces_verbal_block_editor")
-  editorOfProcesVerbalNotes                    ProcesVerbalNominationFile[]            @relation("proces_verbal_note_editor")
+  editorOfProcesVerbalBlocks                   ProcesVerbalProposition[]            @relation("proces_verbal_block_editor")
+  editorOfProcesVerbalNotes                    ProcesVerbalProposition[]            @relation("proces_verbal_note_editor")
   editorOfProcesVerbalVersions                 ProcesVerbalVersion[]                   @relation("proces_verbal_version_editor")
   excludedJuridictionIds                       ExcludedJuridiction[]
   excludedMagistrats                           ExcludedMagistrat[]

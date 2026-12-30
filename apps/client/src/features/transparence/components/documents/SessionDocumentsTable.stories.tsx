@@ -94,9 +94,9 @@ const DOCS: SessionDocument[] = [
     id: 'ordreDuJour-29-09',
     meetingDate: { day: 29, month: 9, year: 2026 },
     procesVerbalReadiness: {
-      filesWithoutOutcome: 2,
-      filesWithoutRapporteur: 1,
-      filesWithUnpublishedRapporteur: 0,
+      propositionsWithoutOutcome: 2,
+      propositionsWithoutRapporteur: 1,
+      propositionsWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     },
   }),
@@ -168,9 +168,9 @@ function aMeeting(index: number): SessionDocument[] {
         anOrdreDuJour({
           ...ordreDuJour,
           procesVerbalReadiness: {
-            filesWithoutOutcome: 3,
-            filesWithoutRapporteur: 0,
-            filesWithUnpublishedRapporteur: 0,
+            propositionsWithoutOutcome: 3,
+            propositionsWithoutRapporteur: 0,
+            propositionsWithUnpublishedRapporteur: 0,
             status: 'INCOMPLETE',
           },
         }),

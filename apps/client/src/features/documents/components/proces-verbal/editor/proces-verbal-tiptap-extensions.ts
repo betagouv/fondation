@@ -18,12 +18,12 @@ import {
   ProcesVerbalConclusionBlock,
   ProcesVerbalConclusionBlockNode,
 } from './blocks/ProcesVerbalConclusionBlock';
-import {
-  ProcesVerbalFileBlock,
-  ProcesVerbalFileBlockNode,
-  ProcesVerbalFileListNode,
-} from './blocks/ProcesVerbalFileBlock';
 import { ProcesVerbalIntroBlock, ProcesVerbalIntroBlockNode } from './blocks/ProcesVerbalIntroBlock';
+import {
+  ProcesVerbalPropositionBlock,
+  ProcesVerbalPropositionBlockNode,
+  ProcesVerbalPropositionListNode,
+} from './blocks/ProcesVerbalPropositionBlock';
 import { ProcesVerbalSectionIntroBlockNode } from './blocks/ProcesVerbalSectionIntroBlock';
 import { ProcesVerbalSectionTitleBlockNode } from './blocks/ProcesVerbalSectionTitleBlock';
 
@@ -39,8 +39,8 @@ const ProcesVerbalModelExtension = Extension.create<{ model: ProcesVerbalBlocksM
           return true;
         },
 
-      draftFileNote: (nominationFileId: string, html: string | null) => () => {
-        model?.draftNote(nominationFileId, html);
+      draftPropositionNote: (propositionId: string, html: string | null) => () => {
+        model?.draftNote(propositionId, html);
         return true;
       },
 
@@ -89,7 +89,7 @@ const ProcesVerbalUndoRedo = UndoRedo.extend<{ onHistory: ((editor: Editor) => v
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     procesVerbalModel: {
-      draftFileNote: (nominationFileId: string, html: string | null) => ReturnType;
+      draftPropositionNote: (propositionId: string, html: string | null) => ReturnType;
     };
   }
 }
@@ -106,7 +106,11 @@ export function buildProcesVerbalExtensions(model: ProcesVerbalBlocksModel): Any
     ListItem,
     OrderedList,
     changedWords({
-      blocks: [ProcesVerbalIntroBlock.name, ProcesVerbalFileBlock.name, ProcesVerbalConclusionBlock.name],
+      blocks: [
+        ProcesVerbalIntroBlock.name,
+        ProcesVerbalPropositionBlock.name,
+        ProcesVerbalConclusionBlock.name,
+      ],
       name: 'procesVerbalChangedWords',
     }),
     ProcesVerbalModelExtension.configure({ model }),
@@ -114,8 +118,8 @@ export function buildProcesVerbalExtensions(model: ProcesVerbalBlocksModel): Any
     ProcesVerbalIntroBlockNode,
     ProcesVerbalConclusionBlockNode,
     ProcesVerbalSectionTitleBlockNode,
-    ProcesVerbalFileBlockNode,
-    ProcesVerbalFileListNode,
+    ProcesVerbalPropositionBlockNode,
+    ProcesVerbalPropositionListNode,
     ProcesVerbalSectionIntroBlockNode,
   ];
 }

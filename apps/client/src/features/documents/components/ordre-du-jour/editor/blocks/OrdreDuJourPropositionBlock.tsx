@@ -17,24 +17,28 @@ import { useBlockActive } from '@/features/documents/components/blocks/useBlockA
 import { type OrdreDuJourBlock } from './ordre-du-jour-blocks.type';
 import { OrdreDuJourRapporteursChangedNotice } from './OrdreDuJourRapporteursChangedNotice';
 
-type JsonOrdreDuJourFileBlock = Extract<OrdreDuJourBlock, { kind: 'file' }>;
-export const OrdreDuJourFileBlock = {
-  block: 'file' satisfies OrdreDuJourBlock['kind'],
-  handles(block: OrdreDuJourBlock): block is JsonOrdreDuJourFileBlock {
+type JsonOrdreDuJourPropositionBlock = Extract<OrdreDuJourBlock, { kind: 'proposition' }>;
+export const OrdreDuJourPropositionBlock = {
+  block: 'proposition' satisfies OrdreDuJourBlock['kind'],
+  handles(block: OrdreDuJourBlock): block is JsonOrdreDuJourPropositionBlock {
     return block.kind === this.block;
   },
 
-  map(ordreDuJourId: string, block: JsonOrdreDuJourFileBlock, extensions: AnyExtension[]): JSONContent[] {
+  map(
+    ordreDuJourId: string,
+    block: JsonOrdreDuJourPropositionBlock,
+    extensions: AnyExtension[],
+  ): JSONContent[] {
     return [
       {
         attrs: {
           edited: block.edited,
           editedAt: block.editedAt,
           editedBy: block.editedBy,
-          fileId: block.id,
           generatedHtml: block.generatedHtml ?? null,
           isPending: false,
           ordreDuJourId,
+          ordreDuJourPropositionId: block.id,
           outdated: block.outdated,
           rapporteurs: block.rapporteurs,
         },
@@ -44,7 +48,7 @@ export const OrdreDuJourFileBlock = {
     ];
   },
 
-  name: 'ordreDuJourFileBlock',
+  name: 'ordreDuJourPropositionBlock',
 };
 
 /** The block only stores inline content; parse the `<p>` wrapper away to keep the inline nodes. */
@@ -53,7 +57,7 @@ function toInlineContent(html: string, extensions: AnyExtension[]): JSONContent[
   return doc.content?.flatMap((node) => node.content ?? []) ?? [];
 }
 
-function FileBlockView(props: ReactNodeViewProps) {
+function PropositionBlockView(props: ReactNodeViewProps) {
   const { edited, editedAt, editedBy, outdated } = props.node.attrs;
   const active = useBlockActive(props);
 
@@ -65,7 +69,7 @@ function FileBlockView(props: ReactNodeViewProps) {
         'doc-block--edited': edited,
         'doc-block--warning': outdated,
       })}
-      data-block-type="file"
+      data-block-type="proposition"
     >
       {edited && <DocBlockEditedBadge editedAt={editedAt} editedBy={editedBy} place="ordreDuJour" />}
 
@@ -76,32 +80,32 @@ function FileBlockView(props: ReactNodeViewProps) {
   );
 }
 
-export const OrdreDuJourFileBlockNode = Node.create({
+export const OrdreDuJourPropositionBlockNode = Node.create({
   addAttributes: () => ({
     edited: { default: false, rendered: false },
     editedAt: { default: null, rendered: false },
     editedBy: { default: null, rendered: false },
-    fileId: { default: null },
     generatedHtml: { default: null, rendered: false },
     isPending: { default: false, rendered: false },
     ordreDuJourId: { default: null, rendered: false },
+    ordreDuJourPropositionId: { default: null },
     outdated: { default: false },
     rapporteurs: { default: [], rendered: false },
   }),
-  addNodeView: () => ReactNodeViewRenderer(FileBlockView, { selectedOnTextSelection: true }),
+  addNodeView: () => ReactNodeViewRenderer(PropositionBlockView, { selectedOnTextSelection: true }),
   content: 'inline*',
   group: 'block',
   isolating: true,
   marks: 'bold italic',
-  name: OrdreDuJourFileBlock.name,
+  name: OrdreDuJourPropositionBlock.name,
 
-  parseHTML: () => [{ tag: 'p[data-block-type="file"]' }],
+  parseHTML: () => [{ tag: 'p[data-block-type="proposition"]' }],
 
   priority: 200,
 
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
-    ['p', mergeAttributes(HTMLAttributes, { 'data-block-type': 'file' }), 0],
+    ['p', mergeAttributes(HTMLAttributes, { 'data-block-type': 'proposition' }), 0],
 
   selectable: false,
 });
