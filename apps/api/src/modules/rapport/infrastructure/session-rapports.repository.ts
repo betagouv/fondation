@@ -39,7 +39,7 @@ export class SessionRapportsRepository {
         createdAt: rapport.createdAt,
         hasContent:
           rapport.comment !== null ||
-          rapport.state !== 'NEW' ||
+          rapport.state !== 'NOUVEAU' ||
           rapport._count.files > 0 ||
           rapport._count.rapportRules > 0,
         id: rapport.id,

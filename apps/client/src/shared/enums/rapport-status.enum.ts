@@ -5,15 +5,15 @@ import type { UpdateRapportDto } from '@api/types';
 export type RapportStatusEnum = NonNullable<UpdateRapportDto['status']>;
 
 export const RAPPORT_STATUSES = [
-  'NEW',
-  'IN_PROGRESS',
-  'READY_TO_SUPPORT',
-  'SUPPORTED',
+  'NOUVEAU',
+  'EN_COURS',
+  'PRET_A_SOUTENIR',
+  'SOUTENU',
 ] as const satisfies RapportStatusEnum[];
 
 export const RapportStatusEnumMessages = defineMessages({
-  IN_PROGRESS: { defaultMessage: 'En cours' },
-  NEW: { defaultMessage: 'Nouveau' },
-  READY_TO_SUPPORT: { defaultMessage: 'Prêt à soutenir' },
-  SUPPORTED: { defaultMessage: 'Soutenu' },
+  EN_COURS: { defaultMessage: 'En cours' },
+  NOUVEAU: { defaultMessage: 'Nouveau' },
+  PRET_A_SOUTENIR: { defaultMessage: 'Prêt à soutenir' },
+  SOUTENU: { defaultMessage: 'Soutenu' },
 } satisfies Record<RapportStatusEnum, { defaultMessage: string }>);

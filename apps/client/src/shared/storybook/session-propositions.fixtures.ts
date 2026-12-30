@@ -118,18 +118,18 @@ export const sessionMembreRapports: ListedMembreSessionRapportsDto['items'] = [
     name: 'KOFFI Aminata',
     number: 1,
     propositionId: 'proposition-1',
-    rapport: { id: 'rapport-1', state: 'READY_TO_SUPPORT' },
+    rapport: { id: 'rapport-1', state: 'PRET_A_SOUTENIR' },
   },
   {
     name: 'AUBRY Gaspard',
     number: 3,
     propositionId: 'proposition-3',
-    rapport: { id: 'rapport-2', state: 'IN_PROGRESS' },
+    rapport: { id: 'rapport-2', state: 'EN_COURS' },
   },
   {
     name: 'BENALI Sofia',
     number: 4,
     propositionId: 'proposition-4',
-    rapport: { id: 'rapport-3', state: 'SUPPORTED' },
+    rapport: { id: 'rapport-3', state: 'SOUTENU' },
   },
 ];

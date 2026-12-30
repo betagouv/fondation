@@ -467,7 +467,7 @@ test.describe('Action log E2E', () => {
       });
     const first = await lines();
     await membre.rapports.updateRapport({
-      body: { comment: '<p>Avis</p>', status: 'IN_PROGRESS' },
+      body: { comment: '<p>Avis</p>', status: 'EN_COURS' },
       path,
       throwOnError: true,
     });

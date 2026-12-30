@@ -45,7 +45,7 @@ test.describe('Rapport E2E', () => {
       path: { propositionId, sessionId, userId: membre['@user']!.id },
     });
     expect(membreRes.response?.status).toBe(200);
-    expect(membreRes.data?.rapport).toEqual({ id: rapportId, state: 'NEW' });
+    expect(membreRes.data?.rapport).toEqual({ id: rapportId, state: 'NOUVEAU' });
 
     const membreWithoutRapport = await logIn('MEMBRE_COMMUN');
     const withoutRapportRes = await membreWithoutRapport.membres.searchPropositionMembresRapport({
@@ -73,7 +73,7 @@ test.describe('Rapport E2E', () => {
         name: proposition.content.nomMagistrat,
         number: proposition.content.numeroDeProposition,
         propositionId,
-        rapport: { id: rapportId, state: 'NEW' },
+        rapport: { id: rapportId, state: 'NOUVEAU' },
       },
     ]);
 

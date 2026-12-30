@@ -23,7 +23,7 @@ function makeRapport(
     name: 'KOFFI Aminata',
     number: 1,
     propositionId: 'proposition-1',
-    rapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
+    rapport: { id: 'rapport-1', state: 'EN_COURS' },
     ...overrides,
   };
 }
@@ -46,13 +46,13 @@ describe('RapportNavigation', () => {
         name: 'AUBRY Gaspard',
         number: 3,
         propositionId: 'proposition-3',
-        rapport: { id: 'rapport-2', state: 'IN_PROGRESS' },
+        rapport: { id: 'rapport-2', state: 'EN_COURS' },
       }),
       makeRapport({
         name: 'BENALI Sofia',
         number: 4,
         propositionId: 'proposition-4',
-        rapport: { id: 'rapport-3', state: 'SUPPORTED' },
+        rapport: { id: 'rapport-3', state: 'SOUTENU' },
       }),
     ];
   });
@@ -87,7 +87,7 @@ describe('RapportNavigation', () => {
   it('names a rapport without a proposition number by the magistrat alone', () => {
     items = [
       items[0],
-      makeRapport({ name: 'PEREIRA Lucas', number: null, rapport: { id: 'rapport-9', state: 'NEW' } }),
+      makeRapport({ name: 'PEREIRA Lucas', number: null, rapport: { id: 'rapport-9', state: 'NOUVEAU' } }),
     ];
     renderNavigation('rapport-1');
 

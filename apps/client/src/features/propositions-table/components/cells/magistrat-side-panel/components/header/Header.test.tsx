@@ -126,7 +126,7 @@ describe('Header rapporteur status', () => {
   it('links to the rapport of the current user when they have one', () => {
     renderHeader({
       isSg: false,
-      myRapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
+      myRapport: { id: 'rapport-1', state: 'EN_COURS' },
       proposition: makeSessionProposition({ rapporteurs: [CURRENT_USER] }),
     });
 
@@ -476,7 +476,7 @@ describe('Header prior follow-ups', () => {
 describe('Header accessibility', () => {
   it('passes basic accessibility checks', async () => {
     const { container } = renderHeader({
-      myRapport: { id: 'rapport-1', state: 'IN_PROGRESS' },
+      myRapport: { id: 'rapport-1', state: 'EN_COURS' },
       priorFollowUps: [
         { comments: [], value: 'REFERENCE' },
         { comments: ['Absences répétées'], value: 'ALERT' },

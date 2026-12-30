@@ -16,10 +16,10 @@ import { useUser } from '@queries/auth.queries';
 import type { ListedMembreSession } from '@queries/membres.queries';
 
 const RAPPORT_STATUS_SEVERITIES = {
-  IN_PROGRESS: 'new',
-  NEW: 'error',
-  READY_TO_SUPPORT: 'info',
-  SUPPORTED: 'success',
+  EN_COURS: 'new',
+  NOUVEAU: 'error',
+  PRET_A_SOUTENIR: 'info',
+  SOUTENU: 'success',
 } as const satisfies Record<RapportStatusEnum, BadgeProps['severity']>;
 
 export function MembreSessionCard(props: { session: ListedMembreSession }) {

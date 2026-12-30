@@ -35,7 +35,7 @@ const RAPPORT: DetailedRapportDto = {
   propositionId: 'proposition-1',
   screenshots: [],
   sessionId: 'session-1',
-  state: 'IN_PROGRESS',
+  state: 'EN_COURS',
 };
 
 const PROPOSITION = {
@@ -503,7 +503,7 @@ describe('RapportOverview', () => {
     await changeStatus('Prêt à soutenir');
 
     expect(notifications.getByText("Le statut n'a pas pu être changé")).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('IN_PROGRESS');
+    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('EN_COURS');
   });
 
   it('shows the status the API holds once two changes in a row failed', async () => {
@@ -520,6 +520,6 @@ describe('RapportOverview', () => {
     second.reject(failureWith(504));
     await act(() => vi.advanceTimersByTimeAsync(100));
 
-    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('IN_PROGRESS');
+    expect(screen.getByRole('combobox', { name: 'Statut du rapport' })).toHaveValue('EN_COURS');
   });
 });

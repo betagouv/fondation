@@ -34,7 +34,7 @@ const RAPPORT: DetailedRapportDto = {
   propositionId: 'proposition-2',
   screenshots: [],
   sessionId: STORY_SESSION.id,
-  state: 'IN_PROGRESS',
+  state: 'EN_COURS',
 };
 
 const PROPOSITION: DetailedPropositionDto = {
@@ -94,7 +94,7 @@ const MEMBRE_RAPPORTS: ListedMembreSessionRapportsDto = {
       name: 'MARTIN Léa',
       number: 11,
       propositionId: 'proposition-1',
-      rapport: { id: 'rapport-1', state: 'SUPPORTED' },
+      rapport: { id: 'rapport-1', state: 'SOUTENU' },
     },
     {
       name: 'DURAND Camille',
@@ -106,7 +106,7 @@ const MEMBRE_RAPPORTS: ListedMembreSessionRapportsDto = {
       name: 'PETIT Hugo',
       number: 13,
       propositionId: 'proposition-3',
-      rapport: { id: 'rapport-3', state: 'NEW' },
+      rapport: { id: 'rapport-3', state: 'NOUVEAU' },
     },
   ],
 };

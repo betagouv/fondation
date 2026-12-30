@@ -30,7 +30,7 @@ describe('useUpdateRapportMutation', () => {
     );
     await waitFor(() => expect(result.current.sessions.isSuccess).toBe(true));
 
-    await act(() => result.current.update.mutateAsync({ status: 'IN_PROGRESS' }));
+    await act(() => result.current.update.mutateAsync({ status: 'EN_COURS' }));
 
     await waitFor(() => expect(listMembreSessions).toHaveBeenCalledTimes(2));
   });
@@ -47,14 +47,14 @@ describe('useUpdateRapportMutation', () => {
     for (const text of ['<p>A</p>', '<p>Av</p>', '<p>Avis</p>']) {
       await act(() => result.current.mutateAsync({ text }));
     }
-    await act(() => result.current.mutateAsync({ status: 'IN_PROGRESS' }));
+    await act(() => result.current.mutateAsync({ status: 'EN_COURS' }));
 
     expect(
       client
         .getMutationCache()
         .getAll()
         .map((save) => save.state.variables),
-    ).toEqual([{ text: '<p>Avis</p>' }, { status: 'IN_PROGRESS' }]);
+    ).toEqual([{ text: '<p>Avis</p>' }, { status: 'EN_COURS' }]);
   });
 
   it('sends the text as the comment of the rapport, and the status alone without a text', async () => {
@@ -67,11 +67,11 @@ describe('useUpdateRapportMutation', () => {
     });
 
     await act(() => result.current.mutateAsync({ text: '<p>Avis</p>' }));
-    await act(() => result.current.mutateAsync({ status: 'IN_PROGRESS' }));
+    await act(() => result.current.mutateAsync({ status: 'EN_COURS' }));
 
     expect(updateRapport.mock.calls.map(([options]) => JSON.stringify(options.body))).toEqual([
       '{"comment":"<p>Avis</p>"}',
-      '{"status":"IN_PROGRESS"}',
+      '{"status":"EN_COURS"}',
     ]);
   });
 });

@@ -274,7 +274,7 @@ export type ListedMembreSessionRapportsDto = {
         propositionId: string;
         rapport: {
             id: string;
-            state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+            state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
         };
     }>;
 };
@@ -282,7 +282,7 @@ export type ListedMembreSessionRapportsDto = {
 export type FoundPropositionMembresRapportDto = {
     rapport: {
         id: string;
-        state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+        state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     } | null;
 };
 
@@ -313,7 +313,7 @@ export type DetailedRapportDto = {
     sessionId: string;
     propositionId: string;
     comment: string | null;
-    state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+    state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     lockedReason: 'CLOSED_SESSION' | 'IMPERSONATION' | null;
     screenshots: Array<{
         usage: 'EMBEDDED_SCREENSHOT';
@@ -340,7 +340,7 @@ export type DetailedRapportDto = {
 
 export type UpdateRapportDto = {
     comment?: string;
-    status?: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+    status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
 export type UpdateRapportRuleValidationDto = {
@@ -391,10 +391,10 @@ export type ListedMembreSessionsDto = {
         name: string;
         propositionCount: number;
         rapportCounts: {
-            IN_PROGRESS: number;
-            NEW: number;
-            READY_TO_SUPPORT: number;
-            SUPPORTED: number;
+            EN_COURS: number;
+            NOUVEAU: number;
+            PRET_A_SOUTENIR: number;
+            SOUTENU: number;
         };
     }>;
 };
