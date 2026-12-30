@@ -20,7 +20,6 @@ import {
   Rapport,
   RapportAttachmentDetached,
   RapportFilesAttached,
-  RapportRuleValidationUpdated,
   RapportUpdated,
 } from '../domain/rapport';
 import { rapportLock } from '../domain/rapport-lock';
@@ -69,8 +68,6 @@ export class RapportRepository {
         await this.persistRapportAttachmentDetached(message);
       } else if (message instanceof RapportUpdated) {
         await this.persistRapportUpdated(message);
-      } else if (message instanceof RapportRuleValidationUpdated) {
-        await this.persistRapportRuleValidationUpdated(message);
       } else {
         assertNever(message);
       }
@@ -122,20 +119,6 @@ export class RapportRepository {
     await this.db.tx.rapportFile.updateMany({
       data: { detachedAt: null },
       where: { ...screenshots, detachedAt: { not: null }, fileId: { in: embedded } },
-    });
-  }
-
-  private async persistRapportRuleValidationUpdated(message: RapportRuleValidationUpdated) {
-    return this.db.tx.rapport.update({
-      where: { id: message.id },
-      data: {
-        rapportRules: {
-          update: {
-            where: { id: message.ruleId },
-            data: { validated: message.isValidated },
-          },
-        },
-      },
     });
   }
 }

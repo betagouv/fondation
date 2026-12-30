@@ -343,10 +343,6 @@ export type UpdateRapportDto = {
     status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
-export type UpdateRapportRuleValidationDto = {
-    isValidated: boolean;
-};
-
 export type ListedArchivedNominationSessionsDto = {
     items: Array<{
         id: string;
@@ -5082,22 +5078,6 @@ export type UpdateRapportResponses = {
 };
 
 export type UpdateRapportResponse = UpdateRapportResponses[keyof UpdateRapportResponses];
-
-export type UpdateRapportRuleValidationData = {
-    body: UpdateRapportRuleValidationDto;
-    path: {
-        rapportId: string;
-        ruleId: string;
-    };
-    query?: never;
-    url: '/api/rapports/v2/{rapportId}/rules/{ruleId}';
-};
-
-export type UpdateRapportRuleValidationResponses = {
-    204: void;
-};
-
-export type UpdateRapportRuleValidationResponse = UpdateRapportRuleValidationResponses[keyof UpdateRapportRuleValidationResponses];
 
 export type ListArchivedSessionsData = {
     body?: never;
