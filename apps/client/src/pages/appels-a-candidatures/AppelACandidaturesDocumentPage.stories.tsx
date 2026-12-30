@@ -80,7 +80,7 @@ const GENERAL: FoundAppelACandidaturesDto = {
   candidatureCount: 0,
   heading: 'Appel à candidatures général',
   period: { id: 'ONGOING', label: 'En cours' },
-  signatories: [],
+  signataires: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
@@ -169,7 +169,7 @@ function courDeCassationOf(
       typeInSentence: 'de la Cour de cassation',
     },
     heading: 'Appel à candidatures de la Cour de cassation',
-    signatories: [
+    signataires: [
       { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
       {
         id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -253,8 +253,8 @@ function documentOf(args: StoryArgs): FoundAppelACandidaturesDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedFields: ['date', 'deadline', 'destinataires', 'signatory'],
-    signatory: 'PRESIDENT_SIEGE',
+    printedFields: ['date', 'deadline', 'destinataires', 'signataire'],
+    signataire: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
       generated: { at: '2026-12-03T09:12:00.000Z', by: STORY_AUTHORS.sg },

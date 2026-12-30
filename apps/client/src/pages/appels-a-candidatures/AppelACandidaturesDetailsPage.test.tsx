@@ -85,7 +85,7 @@ const FOUND: FoundAppelACandidaturesDto = {
   candidatureCount: 0,
   heading: 'Appel à candidatures spécifique',
   period: { id: 'PAST', label: 'Passé' },
-  signatories: [],
+  signataires: [],
   title: 'Président de tribunal judiciaire',
 };
 
@@ -872,7 +872,7 @@ describe('AppelACandidaturesDetailsPage', () => {
           deadline: '2027-01-15',
           precisions: [],
           publishedOn: '2026-12-07',
-          signatory: null,
+          signataire: null,
         },
       }),
     );

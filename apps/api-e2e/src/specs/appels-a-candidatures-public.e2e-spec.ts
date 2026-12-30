@@ -182,7 +182,7 @@ publicTest.describe('public appels à candidatures routes', () => {
   );
 
   publicTest(
-    'should list the version of the appel its signatory signed, as the file Fondation keeps',
+    'should list the version of the appel its signataire signed, as the file Fondation keeps',
     async ({ download, expect, listPublished, signedAppel }) => {
       const { id, signed } = await signedAppel(generalAppel);
 

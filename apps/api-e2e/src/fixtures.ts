@@ -192,7 +192,7 @@ export const test = base
     await sql`UPDATE nominations_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
-  /** published with the version its signatory signed: only an administrator replaces it after */
+  /** published with the version its signataire signed: only an administrator replaces it after */
   .extend(
     'signedAppel',
     ({ agent, createAppel }) =>

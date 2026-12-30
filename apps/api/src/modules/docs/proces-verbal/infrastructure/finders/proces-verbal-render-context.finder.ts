@@ -21,13 +21,13 @@ import { ProcesVerbalPresidentDeSeance } from '../../domain/proces-verbal-presid
 import { ProcesVerbalSeance } from '../../domain/proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../../domain/proces-verbal-secretaire-de-seance';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
-import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
+import { RECORDED_SIGNATAIRES, recordedSignataires } from '../recorded-signataires';
 import { procesVerbalPropositionNote } from '../services/renderers/proces-verbal-note.html';
 import type { ProcesVerbalRenderContext } from '../services/renderers/proces-verbal.renderer';
 
 import { ProcesVerbalVersionFinder } from './proces-verbal-version.finder';
 
-const SIGNATORY_ACCOUNT = {
+const SIGNATAIRE_ACCOUNT = {
   firstName: true,
   fonctionAuCsm: true,
   gender: true,
@@ -37,7 +37,7 @@ const SIGNATORY_ACCOUNT = {
   titre: true,
 } as const satisfies Prisma.UserSelect;
 
-type SignatoryAccount = Prisma.UserGetPayload<{ select: typeof SIGNATORY_ACCOUNT }>;
+type SignataireAccount = Prisma.UserGetPayload<{ select: typeof SIGNATAIRE_ACCOUNT }>;
 
 @Injectable()
 export class ProcesVerbalRenderContextFinder {
@@ -54,7 +54,7 @@ export class ProcesVerbalRenderContextFinder {
     const procesVerbal = await this.db.tx.procesVerbalVersion.findUnique({
       select: {
         ...RECORDED_PRINT,
-        ...RECORDED_SIGNATORIES,
+        ...RECORDED_SIGNATAIRES,
         conclusionHtml: true,
         conclusionOutdated: true,
         hasRenunciation: true,
@@ -71,7 +71,7 @@ export class ProcesVerbalRenderContextFinder {
             titre: true,
           },
         },
-        presidentDeSeance: { select: { ...SIGNATORY_ACCOUNT, sort: true } },
+        presidentDeSeance: { select: { ...SIGNATAIRE_ACCOUNT, sort: true } },
         procesVerbal: {
           select: {
             ordreDuJour: {
@@ -131,7 +131,7 @@ export class ProcesVerbalRenderContextFinder {
         seanceDate: true,
         seanceEndingTime: true,
         seanceStartingTime: true,
-        secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
+        secretaireDeSeance: { select: SIGNATAIRE_ACCOUNT },
         sectionIntros: { select: { html: true, issue: true } },
         sectionTitles: { select: { issue: true, title: true } },
       } satisfies Prisma.ProcesVerbalVersionSelect,
@@ -189,8 +189,8 @@ export class ProcesVerbalRenderContextFinder {
       sessionDate: (await this.sessions.internalGetSession({ sessionId: ordreDuJour.sessionId })).date,
     };
     const { presidentDeSeance, secretaireDeSeance } = isValidated
-      ? recordedSignatories(procesVerbal)
-      : this.currentSignatories(procesVerbal, { formation, procesVerbalId: query.procesVerbalId });
+      ? recordedSignataires(procesVerbal)
+      : this.currentSignataires(procesVerbal, { formation, procesVerbalId: query.procesVerbalId });
 
     // a draft prints its membres under their name of today, as it does its président de séance and its secrétaire de séance
     const accounts = isValidated
@@ -310,10 +310,10 @@ export class ProcesVerbalRenderContextFinder {
   }
 
   /** a draft names its président de séance and its secrétaire de séance after their account, which must still fit the part */
-  private currentSignatories(
+  private currentSignataires(
     procesVerbal: {
-      presidentDeSeance: (SignatoryAccount & { sort: number }) | null;
-      secretaireDeSeance: SignatoryAccount | null;
+      presidentDeSeance: (SignataireAccount & { sort: number }) | null;
+      secretaireDeSeance: SignataireAccount | null;
     },
     context: { formation: FormationEnum; procesVerbalId: string },
   ): {

@@ -22,7 +22,7 @@ import {
 } from '@queries/appels-a-candidatures.queries';
 
 type Draft = { date: string; deadline: string; publishedOn: string };
-type Signatories = FoundAppelACandidaturesDto['signatories'];
+type Signataires = FoundAppelACandidaturesDto['signataires'];
 
 function todayIso(): string {
   const now = new Date();
@@ -40,13 +40,13 @@ export function AppelACandidaturesDocumentModal(props: {
     date: PlainDateOnly;
     isEdited: boolean;
     printedFields: readonly FoundAppelACandidaturesDocumentDto['printedFields'][number][];
-    signatory: Signatories[number]['id'];
+    signataire: Signataires[number]['id'];
   } | null;
   onClose: () => void;
   onClosed: () => void;
   onSaved: () => void;
   open: boolean;
-  signatories: Signatories;
+  signataires: Signataires;
 }) {
   const { formatMessage } = useIntl();
   const formId = useId();
@@ -60,8 +60,8 @@ export function AppelACandidaturesDocumentModal(props: {
     publishedOn: dateOnlyToIso(props.appel.publishedOn) ?? '',
   }));
   const [draft, setDraft] = useState<Draft>(initial);
-  const initialSignatory = props.document?.signatory ?? props.signatories[0]?.id ?? null;
-  const [signatory, setSignatory] = useState(initialSignatory);
+  const initialSignataire = props.document?.signataire ?? props.signataires[0]?.id ?? null;
+  const [signataire, setSignataire] = useState(initialSignataire);
   const postesProfiles = props.appel.targetPostes.filter(({ profiled }) => profiled);
   const [precisions, setPrecisions] = useState(() =>
     postesProfiles.map(({ id, precision }) => ({ id, precision: precision ?? '' })),
@@ -74,11 +74,11 @@ export function AppelACandidaturesDocumentModal(props: {
     draft.date === initial.date &&
     draft.deadline === initial.deadline &&
     draft.publishedOn === initial.publishedOn &&
-    signatory === initialSignatory &&
+    signataire === initialSignataire &&
     !precisionsChanged;
   const complete: GenerateAppelACandidaturesDocumentDto | null =
     draft.date && draft.deadline && draft.publishedOn && precisions.every(({ precision }) => precision.trim())
-      ? { ...draft, precisions, signatory }
+      ? { ...draft, precisions, signataire }
       : null;
   const refusal = ValidationError.messageOf(saving.error);
 
@@ -144,8 +144,8 @@ export function AppelACandidaturesDocumentModal(props: {
         )}
         {props.document?.isEdited &&
         props.document.printedFields.some((field) =>
-          field === 'signatory'
-            ? signatory !== initialSignatory
+          field === 'signataire'
+            ? signataire !== initialSignataire
             : field === 'precisions'
               ? precisionsChanged
               : // the destinataires have their own modal
@@ -212,7 +212,7 @@ export function AppelACandidaturesDocumentModal(props: {
             textArea
           />
         ))}
-        {props.signatories.length > 1 && (
+        {props.signataires.length > 1 && (
           <RadioButtons
             className="fr-mb-0"
             legend={
@@ -220,12 +220,12 @@ export function AppelACandidaturesDocumentModal(props: {
                 <FormattedMessage defaultMessage="Signataire" />
               </RequiredLabel>
             }
-            name="signatory"
-            options={props.signatories.map(({ id, label }) => ({
+            name="signataire"
+            options={props.signataires.map(({ id, label }) => ({
               label,
               nativeInputProps: {
-                checked: signatory === id,
-                onChange: () => setSignatory(id),
+                checked: signataire === id,
+                onChange: () => setSignataire(id),
                 required: true,
                 value: id,
               },

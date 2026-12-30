@@ -28,7 +28,7 @@ const PROFILED_CONSEILLER = {
   title: 'Conseiller',
 } as const;
 
-const SIGNATORIES = [
+const SIGNATAIRES = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -39,16 +39,16 @@ const SIGNATORIES = [
 function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
-    printedFields?: readonly ('deadline' | 'precisions' | 'signatory')[];
+    printedFields?: readonly ('deadline' | 'precisions' | 'signataire')[];
     targetPostes?: readonly (typeof PROFILED_CONSEILLER)[];
     guidelinesAdaptationCheckRequired?: boolean;
-    signatories?: readonly (typeof SIGNATORIES)[number][];
+    signataires?: readonly (typeof SIGNATAIRES)[number][];
   } = {},
 ) {
   const printed = document && {
     ...document,
-    printedFields: options.printedFields ?? (['deadline', 'precisions', 'signatory'] as const),
-    signatory: 'PRESIDENT_SIEGE' as const,
+    printedFields: options.printedFields ?? (['deadline', 'precisions', 'signataire'] as const),
+    signataire: 'PRESIDENT_SIEGE' as const,
   };
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
@@ -64,7 +64,7 @@ function renderModal(
           onClosed={vi.fn()}
           onSaved={vi.fn()}
           open
-          signatories={[...(options.signatories ?? [])]}
+          signataires={[...(options.signataires ?? [])]}
         />
       </QueryClientProvider>
     </IntlProvider>,
@@ -103,52 +103,52 @@ describe('AppelACandidaturesDocumentModal', () => {
     expect(screen.getByText(warning)).toBeInTheDocument();
   });
 
-  it('warns that a rewritten text gives way to a new generated one once its signatory changes', async () => {
-    renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: true }, { signatories: SIGNATORIES });
+  it('warns that a rewritten text gives way to a new generated one once its signataire changes', async () => {
+    renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: true }, { signataires: SIGNATAIRES });
     const user = userEvent.setup();
 
-    await user.click(screen.getByLabelText(SIGNATORIES[1].label));
+    await user.click(screen.getByLabelText(SIGNATAIRES[1].label));
 
     expect(
       screen.getByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces métadonnées'),
     ).toBeInTheDocument();
   });
 
-  it('keeps quiet on a signatory the template does not print', async () => {
+  it('keeps quiet on a signataire the template does not print', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: true },
-      { printedFields: ['deadline'], signatories: SIGNATORIES },
+      { printedFields: ['deadline'], signataires: SIGNATAIRES },
     );
     const user = userEvent.setup();
 
-    await user.click(screen.getByLabelText(SIGNATORIES[1].label));
+    await user.click(screen.getByLabelText(SIGNATAIRES[1].label));
 
     expect(
       screen.queryByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces métadonnées'),
     ).not.toBeInTheDocument();
   });
 
-  it('saves the signatory chosen as a change of the document', async () => {
+  it('saves the signataire chosen as a change of the document', async () => {
     const update = vi
       .spyOn($api.appelsACandidatures, 'updateAppelACandidaturesDocument')
       .mockResolvedValue({} as never);
-    renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: false }, { signatories: SIGNATORIES });
+    renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: false }, { signataires: SIGNATAIRES });
     const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
     const user = userEvent.setup();
 
     expect(save).toBeDisabled();
-    await user.click(screen.getByLabelText(SIGNATORIES[1].label));
+    await user.click(screen.getByLabelText(SIGNATAIRES[1].label));
     await user.click(save);
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ signatory: 'PRESIDENT_SUPPLEANT_SIEGE' }) }),
+      expect.objectContaining({ body: expect.objectContaining({ signataire: 'PRESIDENT_SUPPLEANT_SIEGE' }) }),
     );
   });
 
-  it('offers no choice of signatory with a single one', () => {
+  it('offers no choice of signataire with a single one', () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { signatories: SIGNATORIES.slice(0, 1) },
+      { signataires: SIGNATAIRES.slice(0, 1) },
     );
 
     expect(screen.queryByRole('radio', { hidden: true })).not.toBeInTheDocument();

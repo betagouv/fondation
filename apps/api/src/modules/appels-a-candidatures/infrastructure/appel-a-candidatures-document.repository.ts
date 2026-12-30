@@ -23,13 +23,13 @@ import {
   proposedDestinatairesOf,
 } from '../domain/appel-a-candidatures-destinataires';
 import {
-  documentStatusOf,
   AppelACandidaturesDocument,
   AppelACandidaturesDocumentDeleted,
   AppelACandidaturesDocumentGenerated,
   AppelACandidaturesDocumentUpdated,
   AppelACandidaturesDocumentValidated,
   type DocumentActor,
+  documentStatusOf,
 } from '../domain/appel-a-candidatures-document';
 
 import { changedPosteOf } from './appel-a-candidatures.repository';
@@ -69,7 +69,7 @@ export class AppelACandidaturesDocumentRepository {
             destinataires: { select: { fonction: true, gender: true } },
             html: true,
             pdfId: true,
-            signatory: true,
+            signataire: true,
           },
         },
         id: true,
@@ -114,7 +114,7 @@ export class AppelACandidaturesDocumentRepository {
         date: DateOnly.fromUtcDate(document.date),
         destinataires: printedDestinatairesOf(document.destinataires, proposedDestinataires),
         html: document.html,
-        signatory: document.signatory,
+        signataire: document.signataire,
         status: documentStatusOf(appel, document, appel.attachments),
       },
       proposedDestinataires,
@@ -149,7 +149,7 @@ export class AppelACandidaturesDocumentRepository {
         appelId: message.id,
         date: message.metadata.date.toDate(),
         destinataires: { create: [...message.metadata.destinataires] },
-        signatory: message.metadata.signatory,
+        signataire: message.metadata.signataire,
       },
     });
     await this.journal('DOCUMENT_GENERATED', message);
@@ -170,7 +170,7 @@ export class AppelACandidaturesDocumentRepository {
         // a text edited or generated again catches up with its appel while a kept one stays behind
         ...(message.html !== undefined && { outdated: false }),
         ...(message.backToDraft && { pdfId: null }),
-        signatory: message.metadata.signatory,
+        signataire: message.metadata.signataire,
       },
       where: { appelId: message.id },
     });

@@ -77,7 +77,7 @@ function documentMetadataOf(
     deadline: dateOf(body.deadline),
     precisions: body.precisions ?? [],
     publishedOn: dateOf(body.publishedOn),
-    signatory: body.signatory ?? null,
+    signataire: body.signataire ?? null,
   };
 }
 

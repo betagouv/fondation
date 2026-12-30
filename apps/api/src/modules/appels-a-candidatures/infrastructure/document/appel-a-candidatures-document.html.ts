@@ -20,7 +20,7 @@ import type {
   TargetJuridictionType,
 } from '../../domain/appel-a-candidatures';
 import { type Destinataire, destinataireLinesOf } from '../../domain/appel-a-candidatures-destinataires';
-import type { AppelACandidaturesSignatory } from '../../domain/appel-a-candidatures-document';
+import type { AppelACandidaturesSignataire } from '../../domain/appel-a-candidatures-document';
 import {
   courDeCassationPostesOf,
   generalAppelHeadFonctionsOf,
@@ -30,10 +30,10 @@ import {
 } from '../../domain/appel-a-candidatures-postes';
 import type { TargetPoste } from '../../domain/target-poste';
 
-type SignatoryUser = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
+type SignataireUser = { firstName: string; gender: GenderEnum; lastName: string; titre: string | null };
 
 /** the fonction au CSM picked for the appel even while no account holds it */
-type Signatory = { fonctionAuCsm: AppelACandidaturesSignatory; user: SignatoryUser | null };
+type Signataire = { fonctionAuCsm: AppelACandidaturesSignataire; user: SignataireUser | null };
 
 type Juridiction = Pick<LolfiJuridiction, 'codejur' | 'libelle' | 'typeJur' | 'ville_jur'>;
 
@@ -44,21 +44,21 @@ type Context = {
   guidelinesAdaptations: readonly Juridiction[];
   /** the président suppléant names the president they replace: null while no one holds the presidence */
   presidentGender: GenderEnum | null;
-  signatory: Signatory;
+  signataire: Signataire;
   targetJuridictions: readonly Juridiction[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
   targetPostes: readonly Omit<TargetPoste, 'id'>[];
   title: string;
 };
 
-function signature({ user }: Signatory): string {
+function signature({ user }: Signataire): string {
   if (!user) return '';
   return `${user.gender === 'FEMALE' ? 'Mme' : 'M.'} ${fullname(user)}`;
 }
 
 const FORMATION = "de la formation compétente à l'égard des magistrats du siège";
 
-function sender({ fonctionAuCsm, user }: Signatory, presidentGender: GenderEnum | null): SafeHtml {
+function sender({ fonctionAuCsm, user }: Signataire, presidentGender: GenderEnum | null): SafeHtml {
   const female = user?.gender === 'FEMALE';
   if (fonctionAuCsm === 'PRESIDENT_SIEGE')
     return html`${female ? 'La présidente' : 'Le président'} ${FORMATION}`;
@@ -135,7 +135,7 @@ function opening(ctx: Context): SafeHtml {
   return html`
     <p>Paris, le ${date(ctx.date, 'do MMMM yyyy')}</p>
     <p>
-      ${sender(ctx.signatory, ctx.presidentGender)},<br />à<br />
+      ${sender(ctx.signataire, ctx.presidentGender)},<br />à<br />
       ${SafeHtml.join(
         destinataireLinesOf(ctx.destinataires).map((destinataire) => html`${destinataire}`),
         '<br />',
@@ -155,7 +155,7 @@ function closing(ctx: Context): SafeHtml {
       <strong><a href="${PORTAIL_MAGISTRATURE}">portail magistrature</a></strong> de la direction des services
       judiciaires.
     </p>
-    <h3>${signature(ctx.signatory)}</h3>
+    <h3>${signature(ctx.signataire)}</h3>
   `;
 }
 

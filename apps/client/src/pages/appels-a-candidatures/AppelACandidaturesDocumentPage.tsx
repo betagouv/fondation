@@ -272,7 +272,7 @@ export function AppelACandidaturesDocumentPage() {
           onClosed={() => setEditingDates(null)}
           onSaved={() => setEditingDates({ open: false })}
           open={editingDates.open}
-          signatories={found.data.signatories}
+          signataires={found.data.signataires}
         />
       )}
       {editingDestinataires && data && (

@@ -276,7 +276,7 @@ export const APPEL_A_CANDIDATURES_FIELDS = [
   'COMMENT',
   'DOCUMENT_DATE',
   'DOCUMENT_DESTINATAIRES',
-  'DOCUMENT_SIGNATORY',
+  'DOCUMENT_SIGNATAIRE',
   'DOCUMENT_TEXT',
   'ATTACHMENT',
   'DOCUMENT_SIGNED',
@@ -288,7 +288,7 @@ const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
   'DOCUMENT_DESTINATAIRES',
   'DEADLINE',
   'DOCUMENT_DATE',
-  'DOCUMENT_SIGNATORY',
+  'DOCUMENT_SIGNATAIRE',
 ];
 
 /**
@@ -749,7 +749,7 @@ function changedFields(
     // the form of the appel does not edit its document: update adds the text it discards
     DOCUMENT_DATE: { ...NO_VALUE, change: null },
     DOCUMENT_DESTINATAIRES: { ...NO_VALUE, change: null },
-    DOCUMENT_SIGNATORY: { ...NO_VALUE, change: null },
+    DOCUMENT_SIGNATAIRE: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNED: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
     GUIDELINES_ADAPTATION: {

@@ -21,7 +21,7 @@ import { APPEL_A_CANDIDATURES_ATTACHMENT_TYPES } from '../domain/appel-a-candida
 import { FONCTIONS_DES_DESTINATAIRES } from '../domain/appel-a-candidatures-destinataires';
 import {
   APPEL_A_CANDIDATURES_DOCUMENT_STATUSES,
-  APPEL_A_CANDIDATURES_SIGNATORIES,
+  APPEL_A_CANDIDATURES_SIGNATAIRES,
 } from '../domain/appel-a-candidatures-document';
 import { APPEL_A_CANDIDATURES_PERIODS } from '../domain/appel-a-candidatures-period';
 import { APPEL_A_CANDIDATURES_SORTABLE_COLUMNS } from '../domain/appel-a-candidatures-sorting';
@@ -205,7 +205,7 @@ const appelACandidaturesDocumentForm = z.object({
     .max(TARGET_POSTES_MAX)
     .nullish(),
   publishedOn: typedDateSchema.nullish(),
-  signatory: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES).nullish(),
+  signataire: z.enum(APPEL_A_CANDIDATURES_SIGNATAIRES).nullish(),
 });
 
 export class GenerateAppelACandidaturesDocumentDto extends createZodDto(appelACandidaturesDocumentForm) {}

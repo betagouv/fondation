@@ -7,7 +7,7 @@ import { FILE_MIME_TYPES, Files } from '../../../../framework/files';
 import { PdfRenderer } from '../../../../framework/pdf';
 import { docFileName } from '../../../shared/domain/doc-file-name';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
-import { printedPresidentDeSeanceName } from '../recorded-signatories';
+import { printedPresidentDeSeanceName } from '../recorded-signataires';
 
 import { FindProcesVerbalDocumentQuery } from './find-proces-verbal-document.query';
 

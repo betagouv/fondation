@@ -68,7 +68,7 @@ import { ProcesVerbalSnapshotMeta } from '../../domain/snapshot/proces-verbal-sn
 import { ProcesVerbalSnapshotProposition } from '../../domain/snapshot/proces-verbal-snapshot-proposition';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
-import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
+import { RECORDED_SIGNATAIRES, recordedSignataires } from '../recorded-signataires';
 
 @Injectable()
 export class ProcesVerbalRepository {
@@ -89,7 +89,7 @@ export class ProcesVerbalRepository {
     const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id });
     const version = await this.db.tx.procesVerbalVersion.findUnique({
       select: {
-        ...RECORDED_SIGNATORIES,
+        ...RECORDED_SIGNATAIRES,
         conclusionHtml: true,
         hasRenunciation: true,
         introHtml: true,
@@ -165,7 +165,7 @@ export class ProcesVerbalRepository {
       ),
     );
 
-    const { presidentDeSeance, secretaireDeSeance } = recordedSignatories(procesVerbal);
+    const { presidentDeSeance, secretaireDeSeance } = recordedSignataires(procesVerbal);
 
     const propositions = await this.findProcesVerbalPropositions({ id: query.id });
 
@@ -839,7 +839,7 @@ export class ProcesVerbalRepository {
    * the copy takes what its PDF prints, for the screen to tell the same
    */
   private async recordPrintedNames(versionId: string): Promise<void> {
-    const signatory = {
+    const signataire = {
       firstName: true,
       fonctionAuCsm: true,
       gender: true,
@@ -849,8 +849,8 @@ export class ProcesVerbalRepository {
     const version = await this.db.tx.procesVerbalVersion.findUniqueOrThrow({
       select: {
         membres: { omit: { id: true, versionId: true } },
-        presidentDeSeance: { select: signatory },
-        secretaireDeSeance: { select: signatory },
+        presidentDeSeance: { select: signataire },
+        secretaireDeSeance: { select: signataire },
       } satisfies Prisma.ProcesVerbalVersionSelect,
       where: { id: versionId },
     });

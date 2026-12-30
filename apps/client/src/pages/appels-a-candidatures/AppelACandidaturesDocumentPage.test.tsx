@@ -41,7 +41,7 @@ const DRAFT: FoundAppelACandidaturesDocumentDto = {
   isOutdated: false,
   pdfUrl: null,
   printedFields: ['deadline'],
-  signatory: 'PRESIDENT_SIEGE',
+  signataire: 'PRESIDENT_SIEGE',
   status: { id: 'DRAFT', label: 'Brouillon' },
   trace: { generated: null, updated: null, validated: null },
 };

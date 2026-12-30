@@ -16,18 +16,18 @@ import {
   proposedDestinatairesOf,
 } from '../../domain/appel-a-candidatures-destinataires';
 import {
-  documentStatusOf,
+  APPEL_A_CANDIDATURES_SIGNATAIRES,
   appelACandidaturesDocumentStatusOf,
   canDeleteDocument,
   canEditDocument,
-  documentEditNeedsConfirmation,
   canValidateDocument,
   DOCUMENT_ACTIONS,
-  documentTraceOf,
-  APPEL_A_CANDIDATURES_SIGNATORIES,
   DOCUMENT_METADATA,
+  documentEditNeedsConfirmation,
+  documentStatusOf,
+  documentTraceOf,
   printedMetadataOf,
-  signatoryOf,
+  signataireOf,
 } from '../../domain/appel-a-candidatures-document';
 import { appelACandidaturesDocumentStatusSchema } from '../appel-a-candidatures.dto';
 import { APPEL_A_CANDIDATURES_DOCUMENT_HEADINGS } from '../document/appel-a-candidatures-document.html';
@@ -55,7 +55,7 @@ export class FindAppelACandidaturesDocumentQuery {
             html: true,
             outdated: true,
             pdfId: true,
-            signatory: true,
+            signataire: true,
           },
         },
         signedVersionOutdated: true,
@@ -112,7 +112,7 @@ export class FindAppelACandidaturesDocumentQuery {
       isOutdated: appel.document.outdated,
       pdfUrl: pdfUrl?.toString() ?? null,
       printedFields: [...printedMetadataOf(appel.type)],
-      signatory: signatoryOf(appel.type, appel.document.signatory),
+      signataire: signataireOf(appel.type, appel.document.signataire),
       status: appelACandidaturesDocumentStatusOf(document.status),
       trace: {
         generated: traced(trace.generated),
@@ -130,13 +130,6 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
     canEdit: z.boolean(),
     canValidate: z.boolean(),
     date: dateOnlyJsonSchema,
-    editNeedsConfirmation: z.boolean(),
-    headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
-    isEdited: z.boolean(),
-    isOutdated: z.boolean(),
-    pdfUrl: z.url().nullable(),
-    /** changing one of them replaces a text rewritten by hand */
-    printedFields: z.array(z.enum(DOCUMENT_METADATA)),
     destinataires: z.array(
       z.object({
         civility: z.enum(GenderEnum),
@@ -145,7 +138,14 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
         name: z.string(),
       }),
     ),
-    signatory: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES),
+    editNeedsConfirmation: z.boolean(),
+    headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
+    isEdited: z.boolean(),
+    isOutdated: z.boolean(),
+    pdfUrl: z.url().nullable(),
+    /** changing one of them replaces a text rewritten by hand */
+    printedFields: z.array(z.enum(DOCUMENT_METADATA)),
+    signataire: z.enum(APPEL_A_CANDIDATURES_SIGNATAIRES),
     status: appelACandidaturesDocumentStatusSchema,
     trace: z.object({
       generated: lastChangeSchema.nullable(),

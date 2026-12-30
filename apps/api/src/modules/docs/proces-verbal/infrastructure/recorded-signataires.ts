@@ -3,7 +3,7 @@ import { prismaGenderEnumToGenderEnum } from '../../../shared/mappers/gender-enu
 import { ProcesVerbalPresidentDeSeance } from '../domain/proces-verbal-president-de-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../domain/proces-verbal-secretaire-de-seance';
 
-export const RECORDED_SIGNATORIES = {
+export const RECORDED_SIGNATAIRES = {
   presidentDeSeanceFirstName: true,
   presidentDeSeanceFonctionAuCsm: true,
   presidentDeSeanceGender: true,
@@ -35,8 +35,8 @@ export function printedPresidentDeSeanceName(version: {
   return version.status === 'VALIDATED' ? recorded : (version.presidentDeSeance ?? recorded);
 }
 
-export function recordedSignatories(
-  version: Prisma.ProcesVerbalVersionGetPayload<{ select: typeof RECORDED_SIGNATORIES }>,
+export function recordedSignataires(
+  version: Prisma.ProcesVerbalVersionGetPayload<{ select: typeof RECORDED_SIGNATAIRES }>,
 ): {
   presidentDeSeance: ProcesVerbalPresidentDeSeance;
   secretaireDeSeance: ProcesVerbalSecretaireDeSeance;

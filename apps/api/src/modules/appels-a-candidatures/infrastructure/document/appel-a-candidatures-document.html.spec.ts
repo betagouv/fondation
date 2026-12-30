@@ -20,7 +20,7 @@ const GENERAL = {
   edited: null,
   guidelinesAdaptations: [],
   presidentGender: 'FEMALE',
-  signatory: {
+  signataire: {
     fonctionAuCsm: 'PRESIDENT_SIEGE',
     user: {
       firstName: 'Claire',
@@ -120,7 +120,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       const vacant = load(
         appelACandidaturesDocumentHtml({
           ...GENERAL,
-          signatory: { fonctionAuCsm: 'PRESIDENT_SIEGE', user: null },
+          signataire: { fonctionAuCsm: 'PRESIDENT_SIEGE', user: null },
         }),
       );
 
@@ -165,9 +165,9 @@ describe('appelACandidaturesDocumentHtml', () => {
           appelACandidaturesDocumentHtml({
             ...GENERAL,
             presidentGender,
-            signatory: {
+            signataire: {
               fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE',
-              user: { ...GENERAL.signatory.user, titre },
+              user: { ...GENERAL.signataire.user, titre },
             },
           }),
         );
@@ -180,7 +180,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       const vacant = load(
         appelACandidaturesDocumentHtml({
           ...GENERAL,
-          signatory: { fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', user: null },
+          signataire: { fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', user: null },
         }),
       );
 

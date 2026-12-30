@@ -32,7 +32,7 @@ const FIELD_LABELS: Record<AppelACandidaturesField, Record<AppelACandidaturesFie
   DEADLINE: always('la date limite'),
   DOCUMENT_DATE: always('la date du document'),
   DOCUMENT_DESTINATAIRES: always('la civilité des destinataires du document'),
-  DOCUMENT_SIGNATORY: always('le signataire du document'),
+  DOCUMENT_SIGNATAIRE: always('le signataire du document'),
   DOCUMENT_SIGNED: always(`l'${lowerFirst(appelACandidaturesAttachmentTypeOf('SIGNED_DOCUMENT').label)}`),
   DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),

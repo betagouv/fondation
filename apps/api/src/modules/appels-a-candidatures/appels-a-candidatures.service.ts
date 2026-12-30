@@ -21,7 +21,7 @@ import {
 } from './domain/appel-a-candidatures';
 import type { AppelACandidaturesAttachmentType } from './domain/appel-a-candidatures-attachments';
 import type { Destinataire } from './domain/appel-a-candidatures-destinataires';
-import type { AppelACandidaturesSignatory } from './domain/appel-a-candidatures-document';
+import type { AppelACandidaturesSignataire } from './domain/appel-a-candidatures-document';
 import type { AppelACandidaturesPeriod } from './domain/appel-a-candidatures-period';
 import type { AppelACandidaturesSortableColumn } from './domain/appel-a-candidatures-sorting';
 import type { SentCandidature } from './domain/candidature';
@@ -318,7 +318,7 @@ export class AppelsACandidaturesService {
     deadline: DateOnly | null;
     precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
-    signatory: AppelACandidaturesSignatory | null;
+    signataire: AppelACandidaturesSignataire | null;
   }): Promise<void> {
     const { actor, appelId, ...metadata } = command;
     const document = await this.documents.find({ appelId });
@@ -462,7 +462,7 @@ export class AppelsACandidaturesService {
     deadline: DateOnly | null;
     precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
-    signatory: AppelACandidaturesSignatory | null;
+    signataire: AppelACandidaturesSignataire | null;
   }): Promise<void> {
     const { actor, appelId, ...update } = command;
     const document = await this.documents.find({ appelId });

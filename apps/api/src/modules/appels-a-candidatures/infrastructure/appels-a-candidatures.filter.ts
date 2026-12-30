@@ -55,7 +55,7 @@ import {
   MissingDocument,
   PastAppelDocument,
   PublishedDocumentKept,
-  SignatoryRefused,
+  SignataireRefused,
 } from '../domain/appel-a-candidatures-document';
 
 @Injectable()
@@ -153,7 +153,7 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: 'Renseignez la précision de chaque poste profilé, qui figure dans le document',
             });
-          if (err instanceof SignatoryRefused)
+          if (err instanceof SignataireRefused)
             return new ConflictException({
               validationError:
                 'Seul un appel de la Cour de cassation peut être signé par le président suppléant',

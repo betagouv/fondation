@@ -23,7 +23,7 @@ import { AppelACandidaturesDetailsPage } from './AppelACandidaturesDetailsPage';
 
 type Appel = FoundAppelACandidaturesDto['appel'];
 
-const COUR_DE_CASSATION_SIGNATORIES: FoundAppelACandidaturesDto['signatories'] = [
+const COUR_DE_CASSATION_SIGNATAIRES: FoundAppelACandidaturesDto['signataires'] = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -1081,7 +1081,7 @@ const meta = {
               candidatureCount: appliedPostes.length * candidatures.ALL.length,
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
-              signatories: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATORIES : [],
+              signataires: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATAIRES : [],
               title: target.title,
             })
           : new HttpResponse(null, { status: 404 }),

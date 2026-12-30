@@ -3579,7 +3579,7 @@ export type FoundAppelACandidaturesDto = {
         id: 'ONGOING' | 'PAST';
         label: string;
     };
-    signatories: Array<{
+    signataires: Array<{
         id: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
         label: string;
     }>;
@@ -3837,7 +3837,7 @@ export type GenerateAppelACandidaturesDocumentDto = {
         precision: string;
     }> | null;
     publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+    signataire?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
 };
 
 export type FoundAppelACandidaturesDocumentDto = {
@@ -3849,15 +3849,6 @@ export type FoundAppelACandidaturesDocumentDto = {
         month: number;
         day: number;
     };
-    editNeedsConfirmation: boolean;
-    headings: Array<{
-        label: string;
-        level: 2 | 3;
-    }>;
-    isEdited: boolean;
-    isOutdated: boolean;
-    pdfUrl: string | null;
-    printedFields: Array<'date' | 'deadline' | 'destinataires' | 'precisions' | 'publishedOn' | 'signatory'>;
     destinataires: Array<{
         civility: 'MALE' | 'FEMALE';
         civilities: Array<{
@@ -3868,7 +3859,16 @@ export type FoundAppelACandidaturesDocumentDto = {
         id: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
         name: string;
     }>;
-    signatory: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
+    editNeedsConfirmation: boolean;
+    headings: Array<{
+        label: string;
+        level: 2 | 3;
+    }>;
+    isEdited: boolean;
+    isOutdated: boolean;
+    pdfUrl: string | null;
+    printedFields: Array<'date' | 'deadline' | 'destinataires' | 'precisions' | 'publishedOn' | 'signataire'>;
+    signataire: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
     status: {
         id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
         label: string;
@@ -3906,7 +3906,7 @@ export type UpdateAppelACandidaturesDocumentDto = {
         precision: string;
     }> | null;
     publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+    signataire?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
 };
 
 export type ChangeAppelACandidaturesDocumentDestinatairesDto = {

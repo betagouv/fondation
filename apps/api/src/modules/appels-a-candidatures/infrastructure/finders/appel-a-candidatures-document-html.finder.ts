@@ -14,7 +14,7 @@ import {
   printedDestinatairesOf,
   proposedDestinatairesOf,
 } from '../../domain/appel-a-candidatures-destinataires';
-import { signatoryOf } from '../../domain/appel-a-candidatures-document';
+import { signataireOf } from '../../domain/appel-a-candidatures-document';
 import { appelACandidaturesDocumentHtml } from '../document/appel-a-candidatures-document.html';
 import { APPEL_SELECT, appelOf } from '../queries/appel-a-candidatures-item';
 
@@ -33,7 +33,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
             destinataires: { select: { fonction: true, gender: true } },
             html: true,
             pdfId: true,
-            signatory: true,
+            signataire: true,
           },
         },
       } satisfies Prisma.AppelACandidaturesSelect,
@@ -43,7 +43,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
     if (!row.deadline) throw new DocumentDatesRequired();
 
     const appel = appelOf(row);
-    const fonctionAuCsm = signatoryOf(appel.type, row.document.signatory);
+    const fonctionAuCsm = signataireOf(appel.type, row.document.signataire);
     const users = await this.db.tx.user.findMany({
       select: {
         firstName: true,
@@ -54,7 +54,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
       } satisfies Prisma.UserSelect,
       where: { fonctionAuCsm: { in: [fonctionAuCsm, 'PRESIDENT_SIEGE'] } },
     });
-    const signatory = users.find((user) => user.fonctionAuCsm === fonctionAuCsm);
+    const signataire = users.find((user) => user.fonctionAuCsm === fonctionAuCsm);
     const proposed = await this.db.tx.appelACandidaturesDestinataire.findMany({
       select: { fonction: true, gender: true } satisfies Prisma.AppelACandidaturesDestinataireSelect,
     });
@@ -69,7 +69,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
         edited: row.document.html,
         guidelinesAdaptations: appel.juridictions.filter(({ adaptsGuidelines }) => adaptsGuidelines),
         presidentGender: users.find((user) => user.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
-        signatory: { fonctionAuCsm, user: signatory ?? null },
+        signataire: { fonctionAuCsm, user: signataire ?? null },
         targetJuridictions: appel.juridictions,
         targetJuridictionTypes: appel.targetJuridictionTypes,
         targetPostes: appel.targetPostes,

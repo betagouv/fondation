@@ -82,6 +82,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Secrétaire de séance
 - Secrétariat général
 - Session
+- Signataire
 - Soutenu
 - Sursis à statuer
 - Synthèse

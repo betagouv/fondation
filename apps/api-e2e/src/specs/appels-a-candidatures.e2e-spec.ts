@@ -869,7 +869,7 @@ test.describe('Appels à candidatures E2E', () => {
         { label: 'Date limite', level: 2 },
         { label: 'Signature', level: 3 },
       ],
-      printedFields: ['date', 'deadline', 'destinataires', 'signatory'],
+      printedFields: ['date', 'deadline', 'destinataires', 'signataire'],
       status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.appelsACandidatures.findAppelACandidaturesDocumentHtml({
@@ -1664,7 +1664,7 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: created.id },
       throwOnError: true,
     });
-    expect(found.signatories).toContainEqual({
+    expect(found.signataires).toContainEqual({
       id: 'PRESIDENT_SUPPLEANT_SIEGE',
       label: expect.stringContaining(presidentSuppleant.lastName.toUpperCase()),
     });
@@ -1674,7 +1674,7 @@ test.describe('Appels à candidatures E2E', () => {
         date: '2099-11-20',
         deadline: '2100-01-15',
         publishedOn: '2099-12-01',
-        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
+        signataire: 'PRESIDENT_SUPPLEANT_SIEGE',
       },
       path: { appelId: created.id },
       throwOnError: true,
@@ -1688,7 +1688,7 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: created.id },
       throwOnError: true,
     });
-    expect(document.signatory).toBe('PRESIDENT_SUPPLEANT_SIEGE');
+    expect(document.signataire).toBe('PRESIDENT_SUPPLEANT_SIEGE');
     expect(String(documentHtml)).toContain(`${presidentSuppleant.lastName.toUpperCase()}</h3>`);
     expect(String(documentHtml)).toContain('suppléant la présidente');
   });
@@ -1793,13 +1793,13 @@ test.describe('Appels à candidatures E2E', () => {
     });
     const dates = { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' };
     await agent.appelsACandidatures.generateAppelACandidaturesDocument({
-      body: { ...dates, signatory: 'PRESIDENT_SIEGE' },
+      body: { ...dates, signataire: 'PRESIDENT_SIEGE' },
       path: { appelId: created.id },
       throwOnError: true,
     });
 
     await agent.appelsACandidatures.updateAppelACandidaturesDocument({
-      body: { ...dates, signatory: 'PRESIDENT_SUPPLEANT_SIEGE' },
+      body: { ...dates, signataire: 'PRESIDENT_SUPPLEANT_SIEGE' },
       path: { appelId: created.id },
       throwOnError: true,
     });
@@ -1808,7 +1808,7 @@ test.describe('Appels à candidatures E2E', () => {
       path: { appelId: created.id },
       throwOnError: true,
     });
-    expect(document.signatory).toBe('PRESIDENT_SUPPLEANT_SIEGE');
+    expect(document.signataire).toBe('PRESIDENT_SUPPLEANT_SIEGE');
     const { data: documentHtml } = await agent.appelsACandidatures.findAppelACandidaturesDocumentHtml({
       path: { appelId: created.id },
       throwOnError: true,
