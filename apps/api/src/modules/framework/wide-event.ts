@@ -48,7 +48,7 @@ type WideEventAttributes = OutboundCallAttributes & {
   // The Sentry trace of the request, kept even when it is not sampled: its errors carry the same
   'trace.id'?: string;
   'user.id'?: string;
-  // The identifiers of the route, as `fondation.nomination_file.id` for `:nominationFileId`, or of the record found (see set)
+  // The identifiers of the route, as `fondation.proposition.id` for `:propositionId`, or of the record found (see set)
   [routeIdentifier: `fondation.${string}.id`]: string | undefined;
 };
 

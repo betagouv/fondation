@@ -20,7 +20,7 @@ describe('SyntheseSection', () => {
             <SyntheseSection
               canRead={false}
               hasSynthese
-              nominationFileId="file-1"
+              propositionId="proposition-1"
               sessionId="session-1"
               visibility="PRIVATE"
             />

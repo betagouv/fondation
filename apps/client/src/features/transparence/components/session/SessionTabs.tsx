@@ -3,19 +3,19 @@ import { useIntl } from 'react-intl';
 import { generatePath } from 'react-router';
 
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
-import { ROUTE_PATHS, SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
+import { ROUTE_PATHS, SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
 import type { DetailedNominationSessionDto } from '@api/types';
 import { useSessionAuditionsCountsQuery } from '@queries/auditions.queries';
 import {
   useListNominationSessionAttachmentsQuery,
-  useNominationFilesStatusCountsQuery,
+  usePropositionsStatusCountsQuery,
 } from '@queries/nomination-sessions.queries';
 import { useSessionObservationsCountQuery } from '@queries/observations.queries';
 import { useFindSessionDocsQuery } from '@queries/ordre-du-jour.queries';
 
 export function MembreSessionTabsBar(props: { sessionId: string }) {
   const { formatMessage } = useIntl();
-  const [openedDossier] = useQueryState(SIDE_PANEL_DOSSIER_PARAM);
+  const [openedProposition] = useQueryState(SIDE_PANEL_PROPOSITION_PARAM);
 
   const { data: attachments } = useListNominationSessionAttachmentsQuery({ sessionId: props.sessionId });
   const { data: auditionCounts } = useSessionAuditionsCountsQuery({ sessionId: props.sessionId });
@@ -23,7 +23,7 @@ export function MembreSessionTabsBar(props: { sessionId: string }) {
   const params = { sessionId: props.sessionId };
   const attachmentsCount = attachments?.items.length;
   const auditionsCount = auditionCounts && auditionCounts.scheduled + auditionCounts.toSchedule;
-  const isSidePanelOpen = openedDossier !== null;
+  const isSidePanelOpen = openedProposition !== null;
 
   return (
     <LinkTabs ariaLabel={formatMessage({ defaultMessage: 'Sections de la transparence' })}>
@@ -54,7 +54,7 @@ export function MembreSessionTabsBar(props: { sessionId: string }) {
 export function SessionTabsBar(props: { transparence: DetailedNominationSessionDto }) {
   const { transparence } = props;
   const { formatMessage } = useIntl();
-  const [openedDossier] = useQueryState(SIDE_PANEL_DOSSIER_PARAM);
+  const [openedProposition] = useQueryState(SIDE_PANEL_PROPOSITION_PARAM);
 
   const { data: docs } = useFindSessionDocsQuery({
     sessionId: transparence.id,
@@ -62,7 +62,7 @@ export function SessionTabsBar(props: { transparence: DetailedNominationSessionD
   const { data: attachments } = useListNominationSessionAttachmentsQuery({
     sessionId: transparence.id,
   });
-  const { data: fileCounts } = useNominationFilesStatusCountsQuery({
+  const { data: propositionCounts } = usePropositionsStatusCountsQuery({
     sessionId: transparence.id,
   });
   const { data: auditionCounts } = useSessionAuditionsCountsQuery({ sessionId: transparence.id });
@@ -70,12 +70,12 @@ export function SessionTabsBar(props: { transparence: DetailedNominationSessionD
 
   const params = { sessionId: transparence.id };
 
-  const propositionsCount = fileCounts?.total;
-  const missingEvaluationsCount = fileCounts?.missingEvaluation;
+  const propositionsCount = propositionCounts?.total;
+  const missingEvaluationsCount = propositionCounts?.missingEvaluation;
   const auditionsCount = auditionCounts && auditionCounts.scheduled + auditionCounts.toSchedule;
   const docsCount = docs?.items.length;
   const attachmentsCount = attachments?.items.length;
-  const isSidePanelOpen = openedDossier !== null;
+  const isSidePanelOpen = openedProposition !== null;
 
   return (
     <LinkTabs

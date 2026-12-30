@@ -52,7 +52,7 @@ export function useCreateOrdreDuJourMutation() {
       queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId }),
       });
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all('listOrdresDuJour') });
     },
   });
@@ -134,7 +134,7 @@ export function useUpdateOrdreDuJourPropositionsMutation(sessionId: string, ordr
       });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.ordreDuJourHtml(ordreDuJourId) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.documentBlocks(ordreDuJourId) });
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all() });
     },
   });
@@ -275,7 +275,7 @@ export function useDeleteOrdreDuJour(sessionId: string) {
       $api.docs.deleteOrdreDuJour({ path: { ordreDuJourId: mutation.ordreDuJourId } }),
 
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.isSessionReadyForDocGeneration(sessionId),
@@ -455,7 +455,7 @@ export function useValidateProcesVerbalMutation(mutation: { procesVerbalId: stri
         queryKey: ordreDuJourKeys.findSessionDocs(mutation.sessionId),
       });
       await queryClient.invalidateQueries({
-        queryKey: sessionKeys.listSessionNominationFiles({ sessionId: mutation.sessionId }),
+        queryKey: sessionKeys.listSessionPropositions({ sessionId: mutation.sessionId }),
       });
       await queryClient.invalidateQueries({ queryKey: procesVerbalKeys.all(mutation.procesVerbalId) });
     },
@@ -484,7 +484,7 @@ export function useDeleteProcesVerbalMutation(sessionId: string) {
       $api.docs.deleteProcesVerbal({ path: { procesVerbalId: mutation.procesVerbalId } }),
 
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({
         queryKey: ordreDuJourKeys.isSessionReadyForDocGeneration(sessionId),
@@ -541,7 +541,7 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
     onSettled: (_data, _error, { procesVerbalId }) => {
       queryClient.invalidateQueries({ queryKey: ordreDuJourKeys.findSessionDocs(sessionId) });
       queryClient.invalidateQueries({ queryKey: sessionKeys.detailSession({ sessionId }) });
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
       queryClient.invalidateQueries({ queryKey: procesVerbalKeys.details(procesVerbalId) });
     },
   });

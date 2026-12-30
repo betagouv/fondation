@@ -19,13 +19,13 @@ import {
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { NominationFileOutcome } from '@/features/nomination-files-table/components/cells/nomination-file-outcome/NominationFileOutcome';
-import { NominationFileStatusCell } from '@/features/nomination-files-table/components/cells/NominationFileStatusCell';
-import { RapporteursCell } from '@/features/nomination-files-table/components/cells/rapporteurs/RapporteursCell';
-import type { SessionOutcome } from '@/features/nomination-files-table/context/files-table.context';
-import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
-import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
-import { useSessionFilesTable } from '@/features/nomination-files-table/hooks/useSessionFilesTable';
+import { PropositionOutcome } from '@/features/propositions-table/components/cells/proposition-outcome/PropositionOutcome';
+import { PropositionStatusCell } from '@/features/propositions-table/components/cells/PropositionStatusCell';
+import { RapporteursCell } from '@/features/propositions-table/components/cells/rapporteurs/RapporteursCell';
+import type { SessionOutcome } from '@/features/propositions-table/context/propositions-table.context';
+import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
+import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
+import { useSessionPropositionsTable } from '@/features/propositions-table/hooks/useSessionPropositionsTable';
 import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { PriorityBadgeList } from '@/shared/components/priority-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
@@ -33,15 +33,15 @@ import { Checkbox, DataTable, DataTableFilters, rowCell, useSelectionColumn } fr
 import { SearchInput } from '@/shared/ui/search-input';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/nomination-sessions.queries';
 import { useFindOrdreDuJourPropositionsQuery } from '@queries/ordre-du-jour.queries';
 
-const h = createColumnHelper<SessionNominationFile>();
+const h = createColumnHelper<SessionProposition>();
 
-const propositionNumberCell = rowCell<SessionNominationFile>(
-  (proposition) => proposition.content.numeroDeDossier,
+const propositionNumberCell = rowCell<SessionProposition>(
+  (proposition) => proposition.content.numeroDeProposition,
 );
-const magistratCell = rowCell<SessionNominationFile>((proposition) => (
+const magistratCell = rowCell<SessionProposition>((proposition) => (
   <div className="flex flex-col items-start gap-y-0.5">
     <span className="text-left leading-4">{proposition.content.nomMagistrat}</span>
     {proposition.content.posteActuel ? (
@@ -51,35 +51,35 @@ const magistratCell = rowCell<SessionNominationFile>((proposition) => (
     ) : null}
   </div>
 ));
-const posteCibleCell = rowCell<SessionNominationFile>((proposition) => (
+const posteCibleCell = rowCell<SessionProposition>((proposition) => (
   <span className="leading-6">
     <GradeAndPoste grade={proposition.content.gradeCible} poste={proposition.content.posteCible} />
   </span>
 ));
-const prioritiesCell = rowCell<SessionNominationFile>((proposition) => (
+const prioritiesCell = rowCell<SessionProposition>((proposition) => (
   <PriorityBadgeList priorities={proposition.priorities} />
 ));
-const rapporteursCell = rowCell<SessionNominationFile>((proposition) => (
-  <RapporteursCell dossier={proposition} />
+const rapporteursCell = rowCell<SessionProposition>((proposition) => (
+  <RapporteursCell proposition={proposition} />
 ));
-const outcomeCell = rowCell<SessionNominationFile>((proposition) => (
-  <NominationFileOutcome nominationFile={proposition} />
+const outcomeCell = rowCell<SessionProposition>((proposition) => (
+  <PropositionOutcome proposition={proposition} />
 ));
-const statusCell = rowCell<SessionNominationFile>((proposition) => (
-  <NominationFileStatusCell status={proposition.content.status} />
+const statusCell = rowCell<SessionProposition>((proposition) => (
+  <PropositionStatusCell status={proposition.content.status} />
 ));
 
 function useOrdreDuJourPropositionsColumns() {
   const { formatMessage } = useIntl();
-  const filters = useSessionFilesFilters();
+  const filters = useSessionPropositionsFilters();
 
   return useMemo(
     () => [
-      h.accessor('content.numeroDeDossier', {
+      h.accessor('content.numeroDeProposition', {
         cell: propositionNumberCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
-        id: 'fileNumber',
+        id: 'propositionNumber',
         size: 42,
         sortDescFirst: true,
       }),
@@ -246,13 +246,12 @@ function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositio
   }, [ordreDuJourPropositions, selectedPropositionIds]);
 
   const canSelectRow = useCallback(
-    (row: Row<SessionNominationFile>) =>
-      !!ordreDuJourPropositions && !ineligibilityReasons.has(row.original.id),
+    (row: Row<SessionProposition>) => !!ordreDuJourPropositions && !ineligibilityReasons.has(row.original.id),
     [ordreDuJourPropositions, ineligibilityReasons],
   );
 
   const lockedLabel = useCallback(
-    (row: Row<SessionNominationFile>) => {
+    (row: Row<SessionProposition>) => {
       if (!ordreDuJourPropositions) {
         return formatMessage({
           defaultMessage: "Les propositions éligibles à un ordre du jour n'ont pas pu être chargées",
@@ -295,7 +294,7 @@ function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositio
   }, [eligiblePropositionIds, hasAllEligible]);
 
   const selectAllHeader = useCallback(
-    ({ table }: HeaderContext<SessionNominationFile, unknown>) => {
+    ({ table }: HeaderContext<SessionProposition, unknown>) => {
       const { columnFilters, globalFilter } = table.getState();
       const isFiltered =
         !!globalFilter || columnFilters.some(({ value }) => Array.isArray(value) && value.length > 0);
@@ -325,7 +324,7 @@ function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositio
     [eligiblePropositionIds, formatMessage, hasAllEligible, selectedPropositionIds.length, toggleAllEligible],
   );
 
-  const selectionColumn = useSelectionColumn<SessionNominationFile>({
+  const selectionColumn = useSelectionColumn<SessionProposition>({
     header: selectAllHeader,
     lockedLabel,
   });
@@ -334,7 +333,7 @@ function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositio
     () => [selectionColumn, ...propositionColumns],
     [propositionColumns, selectionColumn],
   );
-  const propositionsTable = useSessionFilesTable({
+  const propositionsTable = useSessionPropositionsTable({
     canSelectRow,
     columns,
     onRowSelectionChange,
@@ -462,12 +461,12 @@ export function OrdreDuJourPropositionsSelectionTable(
   },
 ) {
   return (
-    <NominationFilesTableProvider
+    <PropositionsTableProvider
       formation={props.formation}
       outcomes={props.outcomes}
       sessionId={props.sessionId}
     >
       <OrdreDuJourPropositionsSelectionTableInner {...props} />
-    </NominationFilesTableProvider>
+    </PropositionsTableProvider>
   );
 }

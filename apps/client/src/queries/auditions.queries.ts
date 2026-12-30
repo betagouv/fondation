@@ -18,8 +18,7 @@ const SESSION_AUDITIONS_PAGE_SIZE = 50;
 export const auditionKeys = {
   all: () => ['auditions'] as const,
   counts: (props: { sessionId: string }) => ['auditions', 'counts', props] as const,
-  history: (props: { nominationFileId: string; sessionId: string }) =>
-    ['auditions', 'history', props] as const,
+  history: (props: { propositionId: string; sessionId: string }) => ['auditions', 'history', props] as const,
   lastPublication: (props: { sessionId: string }) => ['auditions', 'publications', 'last', props] as const,
   list: (props: { filters: SessionAuditionsFilters; sessionId: string }) =>
     ['auditions', 'list', props] as const,
@@ -99,13 +98,10 @@ export const usePublishAuditionsMutation = () => {
   });
 };
 
-export const useNominationFileAuditionHistoryQuery = (props: {
-  nominationFileId: string;
-  sessionId: string;
-}) =>
+export const usePropositionAuditionHistoryQuery = (props: { propositionId: string; sessionId: string }) =>
   useQuery({
     queryFn: async () => {
-      const { data } = await $api.sessions.detailNominationFileAuditionHistory({
+      const { data } = await $api.sessions.detailPropositionAuditionHistory({
         path: props,
         throwOnError: true,
       });

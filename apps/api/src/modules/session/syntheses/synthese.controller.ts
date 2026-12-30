@@ -39,9 +39,9 @@ import { SyntheseFilter } from './synthese.filter';
 
 @ApiTags('Syntheses')
 @ApiParam({ format: 'uuid', name: 'sessionId', type: 'string' })
-@ApiParam({ format: 'uuid', name: 'nominationFileId', type: 'string' })
+@ApiParam({ format: 'uuid', name: 'propositionId', type: 'string' })
 @UseInterceptors(SyntheseFilter)
-@Controller('/api/sessions/v2/:sessionId/files/:nominationFileId/synthese')
+@Controller('/api/sessions/v2/:sessionId/propositions/:propositionId/synthese')
 export class SyntheseController {
   constructor(private readonly syntheses: SyntheseService) {}
 
@@ -50,9 +50,9 @@ export class SyntheseController {
   @ZodResponse({ status: HttpStatus.CREATED, type: CreatedSyntheseDto })
   createSynthese(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
   ): Promise<CreatedSyntheseDto> {
-    return this.syntheses.create({ nominationFileId, sessionId });
+    return this.syntheses.create({ propositionId, sessionId });
   }
 
   @Post('/attachments')
@@ -60,18 +60,18 @@ export class SyntheseController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/files/${request.params.nominationFileId}/synthese/${id}.${FILE_EXTENSIONS[mimetype]}`,
+      `sessions/${request.params.sessionId}/files/${request.params.propositionId}/synthese/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: AttachSyntheseFilesDto,
   })
   async attachSyntheseFiles(
     @AuthedUser() user: { id: string; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() body: Multipart<typeof AttachSyntheseFilesDto>,
   ): Promise<void> {
     await this.syntheses.attachFiles({
       fileIds: body.files.map(({ id }) => id),
-      nominationFileId,
+      propositionId,
       sessionId,
       user,
     });
@@ -83,12 +83,12 @@ export class SyntheseController {
   async detachSyntheseFiles(
     @AuthedUser() user: { id: string; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Query(ZodValidationPipe) { fileIds }: DetachSyntheseFilesQueryDto,
   ): Promise<void> {
     await this.syntheses.detachFiles({
       fileIds,
-      nominationFileId,
+      propositionId,
       sessionId,
       user,
     });
@@ -101,18 +101,18 @@ export class SyntheseController {
   async renameSyntheseAttachment(
     @AuthedUser() user: { id: string; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.syntheses.renameFile({ fileId, name, nominationFileId, sessionId, user });
+    await this.syntheses.renameFile({ fileId, name, propositionId, sessionId, user });
   }
 
   @Post('/screenshots')
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ request, id, mimetype }) =>
-      `sessions/${request.params.sessionId}/files/${request.params.nominationFileId}/synthese/${id}.${FILE_EXTENSIONS[mimetype]}`,
+      `sessions/${request.params.sessionId}/files/${request.params.propositionId}/synthese/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: IncludeFilesInSyntheseContentDto,
   })
   @ZodResponse({
@@ -122,12 +122,12 @@ export class SyntheseController {
   async includeFilesInContent(
     @AuthedUser() user: { id: string; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() { files }: Multipart<typeof IncludeFilesInSyntheseContentDto>,
   ): Promise<IncludedFilesInSyntheseContentDto> {
     return this.syntheses.includeFilesIntoContent({
       files,
-      nominationFileId,
+      propositionId,
       sessionId,
       user,
     });
@@ -140,12 +140,12 @@ export class SyntheseController {
   async writeSynthese(
     @AuthedUser() user: { id: string; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() body: WriteSyntheseContentDto,
   ): Promise<void> {
     await this.syntheses.writeContent({
       content: body.content,
-      nominationFileId,
+      propositionId,
       sessionId,
       user,
     });
@@ -158,11 +158,11 @@ export class SyntheseController {
   async updateSyntheseReadersList(
     @AuthedUser() user: { id: string },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() { readerIds }: UpdateSyntheseReadersListDto,
   ): Promise<void> {
     await this.syntheses.updateReadersList({
-      nominationFileId,
+      propositionId,
       readerIds,
       sessionId,
       userId: user.id,
@@ -178,12 +178,12 @@ export class SyntheseController {
   generateAttachmentPublicUrl(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
   ): Promise<GeneratedSyntheseAttachmentPublicUrlDto> {
     return this.syntheses.generateSyntheseAttachmentPublicUrl({
       fileId,
-      nominationFileId,
+      propositionId,
       sessionId,
       user,
     });
@@ -195,11 +195,11 @@ export class SyntheseController {
   detailSynthese(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
   ): Promise<DetailedSyntheseDto> {
     return this.syntheses.detailSynthese({
       impersonation: user.impersonation,
-      nominationFileId,
+      propositionId,
       role: user.role,
       sessionId,
       userId: user.id,
@@ -212,8 +212,8 @@ export class SyntheseController {
   listSyntheseReaders(
     @AuthedUser() user: { id: string },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
   ): Promise<ListedSyntheseReadersDto> {
-    return this.syntheses.listReaders({ nominationFileId, sessionId, userId: user.id });
+    return this.syntheses.listReaders({ propositionId, sessionId, userId: user.id });
   }
 }

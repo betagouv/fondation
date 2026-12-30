@@ -62,8 +62,8 @@ model User {
   authorOfJuridictionComments                  JuridictionComment[]
   authorOfPosteComments                        PosteComment[]
   authorOfPosteVacancies                       PosteVacancy[]
-  authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]         @relation("nomination_file_audition_version_author")
-  authorOfNominationFileCommentVersions        NominationFileCommentVersion[]          @relation("nomination_file_comment_version_author")
+  authorOfPropositionAuditionVersions       PropositionAuditionVersion[]         @relation("proposition_audition_version_author")
+  authorOfPropositionCommentVersions        PropositionCommentVersion[]          @relation("proposition_comment_version_author")
   authorOfNoticesDeRestitution                 NoticeDeRestitution[]                   @relation("notice_de_restitution_author")
   authorOfObservantAuditionVersions            ObservantAuditionVersion[]              @relation("observant_audition_version_author")
   authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_author")
@@ -96,8 +96,8 @@ model User {
   followedUpObservations                       Observation[]                           @relation("user_to_observation_follow_up")
   impersonatedInFeedbacks                      Feedback[]                              @relation("feedback_impersonated")
   impersonatorOfAuditionPublications           AuditionPublication[]                   @relation("audition_publication_impersonator")
-  impersonatorOfNominationFileAuditionVersions NominationFileAuditionVersion[]         @relation("nomination_file_audition_version_impersonator")
-  impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]          @relation("nomination_file_comment_version_impersonator")
+  impersonatorOfPropositionAuditionVersions PropositionAuditionVersion[]         @relation("proposition_audition_version_impersonator")
+  impersonatorOfPropositionCommentVersions  PropositionCommentVersion[]          @relation("proposition_comment_version_impersonator")
   impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]              @relation("observant_audition_version_impersonator")
   impersonatorOfSessionCommentVersions         SessionCommentVersion[]                 @relation("session_comment_version_impersonator")
   memos                                        MembreMemo[]
@@ -106,7 +106,7 @@ model User {
   ordresDuJourAuthor                           OrdreDuJour[]                           @relation("ordre_du_jour_author")
   publishedVersions                            AffectationVersion[]                    @relation("affectation_version_publisher")
   publisherOfAuditionPublications              AuditionPublication[]                   @relation("audition_publication_publisher")
-  rapporteurOnNominationFileIds                NominationFileToRapporteur[]
+  rapporteurOnPropositionIds                PropositionToRapporteur[]
   readerOfSyntheses                            SyntheseReader[]
   removerOfNoticeDeRestitutionOrdresDuJour     NoticeDeRestitutionRemovedOrdreDuJour[] @relation("notice_de_restitution_ordre_du_jour_remover")
   restitutionAuthorOfNoticesDeRestitution      NoticeDeRestitution[]                   @relation("notice_de_restitution_restitution_author")

@@ -7,15 +7,15 @@ import { useIncludeFileInSyntheseContentMutation } from '@queries/synthese.queri
 
 export function SyntheseEditor(props: { content: Autosave<{ text: string }>; readOnly: boolean }) {
   const { content } = props;
-  const { sessionId, nominationFileId, synthese } = useSynthese();
+  const { sessionId, propositionId, synthese } = useSynthese();
   const { mutateAsync: includeFiles } = useIncludeFileInSyntheseContentMutation();
 
   const uploadFiles: FilesUploader = useCallback(
     async (files: readonly File[]) => {
-      const data = await includeFiles({ sessionId, nominationFileId, files });
+      const data = await includeFiles({ sessionId, propositionId, files });
       return (data?.items ?? []).map(({ url, name, id }) => ({ id, name, url: new URL(url) }));
     },
-    [sessionId, nominationFileId, includeFiles],
+    [sessionId, propositionId, includeFiles],
   );
 
   return (

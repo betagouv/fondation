@@ -11,7 +11,7 @@ model File {
 
   attachedToCandidatures              CandidatureAttachment[]
   attachedToAppelsACandidatures       AppelACandidaturesAttachment[]
-  attachedToNominationFiles           NominationFileAttachment[]
+  attachedToPropositions           PropositionAttachment[]
   attachedToObservationMembreComments ObservationMembreCommentScreenshot[]
   attachedToObservations              ObservationFile[]
   attachedToPosteVacancies            PosteVacancyAttachment[]

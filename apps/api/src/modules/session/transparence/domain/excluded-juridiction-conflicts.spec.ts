@@ -30,7 +30,7 @@ describe('excludedJuridictionConflicts', () => {
     expect(conflicts).toEqual([{ juridiction: rennes, membre: honorine }]);
   });
 
-  it('reports nothing for a file without juridictions', () => {
+  it('reports nothing for a proposition without juridictions', () => {
     expect(
       excludedJuridictionConflicts({ current: null, targeted: null }, new Map([[rennes.id, [honorine]]])),
     ).toEqual([]);

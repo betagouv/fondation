@@ -1,7 +1,7 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
-import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
+import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
 import {
   type AppelACandidatures,
   useListCandidaturesAsExcelMutation,

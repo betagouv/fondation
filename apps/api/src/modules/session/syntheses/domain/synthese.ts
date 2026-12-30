@@ -12,7 +12,7 @@ const PRESIDENT_OF = {
 export class SyntheseCreated {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: Id<'SyntheseId'>,
+    readonly propositionId: Id<'SyntheseId'>,
   ) {}
 }
 
@@ -88,19 +88,15 @@ export class Synthese {
     return new Synthese(makeId('SyntheseId', props.id), props.authorId, new Set(props.readerIds));
   }
 
-  /** files are still added to the synthèse of a figé dossier, but those it holds stay as they are */
-  static canManageAttachments(props: { canWrite: boolean; isNominationFileLocked: boolean }): boolean {
-    return props.canWrite && !props.isNominationFileLocked;
+  /** files are still added to the synthèse of a proposition figée, but those it holds stay as they are */
+  static canManageAttachments(props: { canWrite: boolean; isPropositionLocked: boolean }): boolean {
+    return props.canWrite && !props.isPropositionLocked;
   }
 
-  static create(props: {
-    nominationFileId: string;
-    sessionId: string;
-    sessionIsArchived: boolean;
-  }): Synthese {
+  static create(props: { propositionId: string; sessionId: string; sessionIsArchived: boolean }): Synthese {
     if (props.sessionIsArchived) throw new SyntheseSessionIsArchived(props.sessionId);
 
-    const synthese = new Synthese(makeId('SyntheseId', props.nominationFileId), null, new Set());
+    const synthese = new Synthese(makeId('SyntheseId', props.propositionId), null, new Set());
 
     synthese.#messages.push(new SyntheseCreated(props.sessionId, synthese.id));
 
@@ -129,7 +125,7 @@ export class Synthese {
 
   detachFiles(command: {
     fileIds: readonly string[];
-    isNominationFileLocked: boolean;
+    isPropositionLocked: boolean;
     user: { id: string; role: RoleEnum };
   }): void {
     this.assertsCanWrite(command.user);
@@ -141,7 +137,7 @@ export class Synthese {
 
   renameFile(command: {
     fileId: string;
-    isNominationFileLocked: boolean;
+    isPropositionLocked: boolean;
     name: string;
     user: { id: string; role: RoleEnum };
   }): void {
@@ -188,8 +184,8 @@ export class Synthese {
     if (!canWriteSynthese(this, user)) throw new OnlyAuthorCanWriteSynthese(this.id, this.authorId, user.id);
   }
 
-  private assertsAttachmentsUnlocked(command: { isNominationFileLocked: boolean }): void {
-    if (command.isNominationFileLocked) throw new SyntheseAttachmentsLocked(this.id);
+  private assertsAttachmentsUnlocked(command: { isPropositionLocked: boolean }): void {
+    if (command.isPropositionLocked) throw new SyntheseAttachmentsLocked(this.id);
   }
 
   readonly #messages: SyntheseMessage[] = [];
@@ -218,7 +214,7 @@ export class UnknownReader extends Error {
 
 export class OnlyAuthorCanWriteSynthese extends Error {
   constructor(
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly authorId: string | null,
     readonly userId: string,
   ) {

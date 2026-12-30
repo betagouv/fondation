@@ -13,48 +13,48 @@ import { AffectationVersionFinder } from './infrastructure/finders/affectation-v
 import { AuditionPublicationFinder } from './infrastructure/finders/audition-publication.finder';
 import { AuditionsSeenFinder } from './infrastructure/finders/auditions-seen.finder';
 import { AutoAffectationsFinder } from './infrastructure/finders/auto-affectations.finder';
-import { HydratedNominationFilesFinder } from './infrastructure/finders/hydrated-nomination-files.finder';
-import { LolfiTransparenceFilesFinder } from './infrastructure/finders/lolfi-nomination-files.finder';
+import { HydratedPropositionsFinder } from './infrastructure/finders/hydrated-propositions.finder';
 import { LolfiNominationSessionFinder } from './infrastructure/finders/lolfi-nomination-session.finder';
+import { LolfiTransparencePropositionsFinder } from './infrastructure/finders/lolfi-propositions.finder';
 import { MagistratExcludedMembresFinder } from './infrastructure/finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './infrastructure/finders/membres-deportes.finder';
-import { NominationFileCommentChangesFinder } from './infrastructure/finders/nomination-file-comment-changes.finder';
-import { NominationFileJuridictionsFinder } from './infrastructure/finders/nomination-file-juridictions.finder';
-import { NominationFileOutcomesFinder } from './infrastructure/finders/nomination-file-outcomes.finder';
-import { NominationFilesProgressFinder } from './infrastructure/finders/nomination-files-progress.finder';
+import { PropositionCommentChangesFinder } from './infrastructure/finders/proposition-comment-changes.finder';
+import { PropositionJuridictionsFinder } from './infrastructure/finders/proposition-juridictions.finder';
+import { PropositionOutcomesFinder } from './infrastructure/finders/proposition-outcomes.finder';
+import { PropositionsProgressFinder } from './infrastructure/finders/propositions-progress.finder';
+import { PropositionsRestitueesFinder } from './infrastructure/finders/propositions-restituees.finder';
 import { RapporteursAffectationFinder } from './infrastructure/finders/rapporteurs-affectation.finder';
-import { RestitueFilesFinder } from './infrastructure/finders/restitue-files.finder';
 import { RestitueSessionsFinder } from './infrastructure/finders/restitue-sessions.finder';
 import { SessionAuditionsFinder } from './infrastructure/finders/session-auditions.finder';
 import { SessionLabelsFinder } from './infrastructure/finders/session-labels.finder';
 import { SessionStatusesFinder } from './infrastructure/finders/session-statuses.finder';
 import { SynchronisedLolfiSessionsFinder } from './infrastructure/finders/synchronised-lolfi-sessions.finder';
-import { TransparenceFilesFinder } from './infrastructure/finders/transparence-files.finder';
+import { TransparencePropositionsFinder } from './infrastructure/finders/transparence-propositions.finder';
 import { NominationSessionFinder } from './infrastructure/finders/transparence-session.finder';
-import { UnaffectedFilesFinder } from './infrastructure/finders/unaffected-files.finder';
-import { CountNominationFilesByStatusQuery } from './infrastructure/queries/count-nomination-files-by-status.query';
+import { UnaffectedPropositionsFinder } from './infrastructure/finders/unaffected-propositions.finder';
+import { CountPropositionsByStatusQuery } from './infrastructure/queries/count-propositions-by-status.query';
 import { CountSessionAuditionsQuery } from './infrastructure/queries/count-session-auditions.query';
-import { CountUnaffectedFilesQuery } from './infrastructure/queries/count-unaffected-files.query';
+import { CountUnaffectedPropositionsQuery } from './infrastructure/queries/count-unaffected-propositions.query';
 import { CountUsersNewSessionsQuery } from './infrastructure/queries/count-users-new-sessions.query';
 import { DetailAffectationHistoryQuery } from './infrastructure/queries/detail-affectation-history.query';
 import { DetailAuditionsPublicationQuery } from './infrastructure/queries/detail-auditions-publication.query';
-import { DetailNominationFileAttachmentQuery } from './infrastructure/queries/detail-nomination-file-attachment.query';
-import { DetailNominationFileAuditionHistoryQuery } from './infrastructure/queries/detail-nomination-file-audition-history.query';
 import { DetailNominationSessionAttachmentQuery } from './infrastructure/queries/detail-nomination-session-attachment.query';
 import { DetailNominationSessionQuery } from './infrastructure/queries/detail-nomination-session.query';
+import { DetailPropositionAttachmentQuery } from './infrastructure/queries/detail-proposition-attachment.query';
+import { DetailPropositionAuditionHistoryQuery } from './infrastructure/queries/detail-proposition-audition-history.query';
 import { DetailSessionCommentQuery } from './infrastructure/queries/detail-session-comment.query';
 import { GetLolfiMagistratUrlQuery } from './infrastructure/queries/get-lolfi-magistrat-url.query';
 import { InternalFindDocsPropositionsQuery } from './infrastructure/queries/internal-find-docs-propositions.query';
-import { InternalListMagistratNominationFilesQuery } from './infrastructure/queries/internal-list-magistrat-nomination-files.query';
+import { InternalListMagistratPropositionsQuery } from './infrastructure/queries/internal-list-magistrat-propositions.query';
 import { ListArchivedNominationSessionsQuery } from './infrastructure/queries/list-archived-nomination-sessions.query';
 import { ListCurrentlyAffectedRapporteursQuery } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
 import { ListMembreSessionsQuery } from './infrastructure/queries/list-membre-sessions.query';
 import { ListMissingEvaluationsAsExcelQuery } from './infrastructure/queries/list-missing-evaluations-as-excel.query';
-import { ListNominationFileAttachmentsQuery } from './infrastructure/queries/list-nomination-file-attachments.query';
-import { ListNominationFilesAsExcelQuery } from './infrastructure/queries/list-nomination-files-as-excel.query';
-import { ListNominationFilesQuery } from './infrastructure/queries/list-nomination-files.query';
 import { ListNominationSessionAttachmentsQuery } from './infrastructure/queries/list-nomination-session-attachments.query';
 import { ListNominationSessionsQuery } from './infrastructure/queries/list-nomination-sessions.query';
+import { ListPropositionAttachmentsQuery } from './infrastructure/queries/list-proposition-attachments.query';
+import { ListPropositionsAsExcelQuery } from './infrastructure/queries/list-propositions-as-excel.query';
+import { ListPropositionsQuery } from './infrastructure/queries/list-propositions.query';
 import { ListSessionAuditionsAsExcelQuery } from './infrastructure/queries/list-session-auditions-as-excel.query';
 import { ListSessionAuditionsQuery } from './infrastructure/queries/list-session-auditions.query';
 import { SessionTransparenceRepository } from './infrastructure/repositories/session-transparence.repository';
@@ -79,42 +79,44 @@ import { SessionController } from './transparence.controller';
     AuditionPublicationFinder,
     AuditionsSeenFinder,
     AutoAffectationsFinder,
-    CountNominationFilesByStatusQuery,
+    CountPropositionsByStatusQuery,
     CountSessionAuditionsQuery,
-    CountUnaffectedFilesQuery,
+    CountUnaffectedPropositionsQuery,
     CountUsersNewSessionsQuery,
-    DetailNominationFileAttachmentQuery,
     DetailAffectationHistoryQuery,
     DetailAuditionsPublicationQuery,
-    DetailNominationFileAuditionHistoryQuery,
     DetailNominationSessionAttachmentQuery,
     DetailNominationSessionQuery,
+    DetailPropositionAttachmentQuery,
+    DetailPropositionAuditionHistoryQuery,
     DetailSessionCommentQuery,
     GetLolfiMagistratUrlQuery,
-    HydratedNominationFilesFinder,
+    HydratedPropositionsFinder,
     InternalFindDocsPropositionsQuery,
-    InternalListMagistratNominationFilesQuery,
+    InternalListMagistratPropositionsQuery,
     ListMembreSessionsQuery,
+    ListPropositionAttachmentsQuery,
+    ListPropositionsAsExcelQuery,
+    ListPropositionsQuery,
+    LolfiTransparencePropositionsFinder,
+    PropositionCommentChangesFinder,
+    PropositionJuridictionsFinder,
+    PropositionOutcomesFinder,
+    PropositionsProgressFinder,
+    PropositionsRestitueesFinder,
+    TransparencePropositionsFinder,
+    UnaffectedPropositionsFinder,
     ListCurrentlyAffectedRapporteursQuery,
-    ListNominationFileAttachmentsQuery,
     ListMissingEvaluationsAsExcelQuery,
     ListSessionAuditionsAsExcelQuery,
     ListSessionAuditionsQuery,
-    ListNominationFilesAsExcelQuery,
-    ListNominationFilesQuery,
     ListNominationSessionAttachmentsQuery,
     ListNominationSessionsQuery,
     LolfiNominationSessionFinder,
-    LolfiTransparenceFilesFinder,
     MagistratExcludedMembresFinder,
-    NominationFileCommentChangesFinder,
-    NominationFileJuridictionsFinder,
     ListArchivedNominationSessionsQuery,
-    NominationFileOutcomesFinder,
-    NominationFilesProgressFinder,
     NominationSessionFinder,
     MembresDeportesFinder,
-    RestitueFilesFinder,
     RestitueSessionsFinder,
     SessionLabelsFinder,
     SessionStatusesFinder,
@@ -122,9 +124,7 @@ import { SessionController } from './transparence.controller';
     SessionAuditionsFinder,
     SessionTransparenceRepository,
     SynchronisedLolfiSessionsFinder,
-    TransparenceFilesFinder,
     TransparenceService,
-    UnaffectedFilesFinder,
   ],
 })
 export class TransparenceModule {}

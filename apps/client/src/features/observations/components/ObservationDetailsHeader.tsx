@@ -15,8 +15,8 @@ import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 export function ObservationDetailsHeader(props: {
   backTo: string;
   context: 'sg' | 'membre';
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
+  propositionId: string;
   sessionId: string;
 }) {
   const { formatMessage } = useIntl();
@@ -34,8 +34,8 @@ export function ObservationDetailsHeader(props: {
             {canEdit ? (
               <ObservationFollowUpSelector
                 followUp={followUp}
-                nominationFileId={props.nominationFileId}
                 observationId={props.observation.id}
+                propositionId={props.propositionId}
                 sessionId={props.sessionId}
               />
             ) : (

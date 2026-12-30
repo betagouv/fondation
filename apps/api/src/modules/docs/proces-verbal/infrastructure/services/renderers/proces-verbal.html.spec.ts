@@ -74,7 +74,7 @@ describe('procesVerbalTemplate', () => {
         note: EMPTY_NOTE,
         number: 100_0,
         outcome: 'VALIDATED',
-        propositionId: makeId('NominationFileId', 'proposition-0'),
+        propositionId: makeId('PropositionId', 'proposition-0'),
         rapporteurs: ['MME Marguerite PEREY'],
         targetedGrade: 'G3',
         targetedPoste: `présidente à la cour d'appel de Grenoble`,
@@ -87,7 +87,7 @@ describe('procesVerbalTemplate', () => {
         note: EMPTY_NOTE,
         number: 100_1,
         outcome: 'NON_VALIDATED',
-        propositionId: makeId('NominationFileId', 'proposition-1'),
+        propositionId: makeId('PropositionId', 'proposition-1'),
         rapporteurs: ['MME Sophie GERMAIN'],
         targetedGrade: 'G3',
         targetedPoste: `présidente à la cour d'appel de Reims`,
@@ -100,7 +100,7 @@ describe('procesVerbalTemplate', () => {
         note: EMPTY_NOTE,
         number: 100_2,
         outcome: 'NON_VALIDATED',
-        propositionId: makeId('NominationFileId', 'proposition-2'),
+        propositionId: makeId('PropositionId', 'proposition-2'),
         rapporteurs: ['MME Marguerite PEREY'],
         targetedGrade: 'G3',
         targetedPoste: `président à la cour d'appel de Riom`,
@@ -113,7 +113,7 @@ describe('procesVerbalTemplate', () => {
         note: EMPTY_NOTE,
         number: 100_3,
         outcome: 'SUSPENDED',
-        propositionId: makeId('NominationFileId', 'proposition-3'),
+        propositionId: makeId('PropositionId', 'proposition-3'),
         rapporteurs: ['MME Irène JOLIOT-CURIE'],
         targetedGrade: 'G3',
         targetedPoste: `présidente à la cour d'appel de Marseille`,
@@ -126,7 +126,7 @@ describe('procesVerbalTemplate', () => {
         note: EMPTY_NOTE,
         number: 100_4,
         outcome: 'WITHDRAWN',
-        propositionId: makeId('NominationFileId', 'proposition-4'),
+        propositionId: makeId('PropositionId', 'proposition-4'),
         rapporteurs: ['MME Sophie GERMAIN'],
         targetedGrade: 'G3',
         targetedPoste: `présidente à la cour d'appel de Dijon`,
@@ -240,7 +240,7 @@ describe('procesVerbalTemplate', () => {
         userDefinedBlocks: {
           ...baseContext.userDefinedBlocks,
           propositions: {
-            [makeId('NominationFileId', 'proposition-4')]: {
+            [makeId('PropositionId', 'proposition-4')]: {
               html: /* html */ `<p><strong>MME Marthe GAUTIER</strong>, a vu son paragraphe subir une modification</p>`,
               isOutdated: false,
               editedAt: null,

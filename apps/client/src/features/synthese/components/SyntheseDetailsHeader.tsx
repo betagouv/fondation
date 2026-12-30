@@ -9,7 +9,7 @@ import { PriorityBadge } from '@/shared/components/priority-badge';
 import { TitleNameIcons } from '@/shared/components/title-name-icons';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsHeader } from '@/shared/ui/details';
-import { getSessionPath, openedDossierSearch } from '@/utils/route-path.utils';
+import { getSessionPath, openedPropositionSearch } from '@/utils/route-path.utils';
 import { requiresElision } from '@/utils/string.utils';
 import { useSessionBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
 import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
@@ -20,12 +20,12 @@ export function SyntheseDetailsHeader() {
   const { formatMessage } = useIntl();
   const isSg = useIsSg();
   const sessionRootOf = useSessionBreadcrumbRoot(isSg ? 'SG' : 'TRANSPARENCES');
-  const { nominationFileId, sessionId, synthese } = useSynthese();
+  const { propositionId, sessionId, synthese } = useSynthese();
   const { data: session } = useDetailedNominationSessionQuery({ sessionId });
 
   const sessionPath = {
     pathname: getSessionPath({ context: isSg ? 'sg' : 'membre', sessionId }),
-    search: openedDossierSearch(nominationFileId),
+    search: openedPropositionSearch(propositionId),
   };
 
   const segments: { label: string; to: To }[] = [
@@ -60,7 +60,7 @@ export function SyntheseDetailsHeader() {
             </span>
           )}
           <DetailsLink context={isSg ? 'sg' : 'membre'} magistratId={synthese.detectedMagistratId} small />
-          <LolfiLink name={synthese.name} nominationFileId={nominationFileId} sessionId={sessionId} small />
+          <LolfiLink name={synthese.name} propositionId={propositionId} sessionId={sessionId} small />
         </TitleNameIcons>
       }
     />

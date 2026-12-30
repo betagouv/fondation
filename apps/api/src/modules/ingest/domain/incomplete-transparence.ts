@@ -10,7 +10,7 @@ const FORMATION_LABELS: Record<FormationEnum, string> = { SIEGE: 'siège', PARQU
 const EMPTY_TOLERANCE = time.WEEKS;
 
 /**
- * A designated candidature must become a nomination file, so a formation that has designations and no
+ * A designated candidature must become a proposition, so a formation that has designations and no
  * session lost data. The reverse is not true: a poste where nobody is appointed is ordinary, only a
  * transparence without a single designation is the signature of a truncated file.
  */

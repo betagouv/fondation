@@ -1,10 +1,10 @@
 import { test } from '../fixtures.ts';
 import { type CreatedOrdreDuJour, MEETING_DATE } from '../fixtures/docs.fixture.ts';
-import type { PaginatedNominationFiles } from '../generated/api/types.ts';
+import type { PaginatedPropositions } from '../generated/api/types.ts';
 import type { TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 
-function statusOf(items: PaginatedNominationFiles['items'], propositionId: string) {
+function statusOf(items: PaginatedPropositions['items'], propositionId: string) {
   return items.find(({ id }) => id === propositionId)?.content.status;
 }
 
@@ -29,9 +29,9 @@ test.describe('OrdreDuJour', () => {
     const foundPropositions = await agent.docs.findOrdreDuJourPropositions({ path: { sessionId } });
     expect(foundPropositions.data!.items).toHaveLength(2);
 
-    const [plannedProposition, untouchedProposition] = session.files;
+    const [plannedProposition, untouchedProposition] = session.propositions;
 
-    const beforeOrdreDuJour = await agent.sessions.listNominationFiles({ path: { sessionId } });
+    const beforeOrdreDuJour = await agent.sessions.listPropositions({ path: { sessionId } });
     expect(statusOf(beforeOrdreDuJour.data!.items, plannedProposition!.id)).toEqual({
       dates: [],
       value: 'A_RESTITUER',
@@ -48,7 +48,7 @@ test.describe('OrdreDuJour', () => {
     });
     expect(ordreDuJour.response?.status).toBe(201);
 
-    const afterOrdreDuJour = await agent.sessions.listNominationFiles({ path: { sessionId } });
+    const afterOrdreDuJour = await agent.sessions.listPropositions({ path: { sessionId } });
     expect(statusOf(afterOrdreDuJour.data!.items, plannedProposition!.id)).toEqual({
       dates: [{ day: 10, month: 2, year: 2026 }],
       value: 'DSJ_PLANNED',
@@ -70,7 +70,7 @@ test.describe('OrdreDuJour', () => {
       },
     );
 
-    const afterProcesVerbal = await agent.sessions.listNominationFiles({ path: { sessionId } });
+    const afterProcesVerbal = await agent.sessions.listPropositions({ path: { sessionId } });
     expect(statusOf(afterProcesVerbal.data!.items, plannedProposition!.id)).toEqual({
       dates: [{ day: 10, month: 2, year: 2026 }],
       value: 'DSJ_PLANNED',
@@ -88,11 +88,11 @@ test.describe('OrdreDuJour', () => {
       rapporteurs: [membre['@user']!],
     });
     const sessionId = session.id;
-    const [proposition] = session.files;
+    const [proposition] = session.propositions;
 
     const statusOfProposition = async () => {
-      const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      return statusOf(files.data!.items, proposition!.id);
+      const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
+      return statusOf(propositions.data!.items, proposition!.id);
     };
 
     const firstOrdreDuJour = await docs.ordreDuJour(session, { propositions: [proposition!] });
@@ -108,9 +108,9 @@ test.describe('OrdreDuJour', () => {
     });
     expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
 
-    await agent.sessions.defineNominationFileOutcome({
+    await agent.sessions.definePropositionOutcome({
       body: { comment: null, outcome: 'VALIDATED' },
-      path: { nominationFileId: proposition!.id, sessionId },
+      path: { propositionId: proposition!.id, sessionId },
     });
     expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
 
@@ -126,10 +126,10 @@ test.describe('OrdreDuJour', () => {
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
-    const [proposition] = session.files;
+    const [proposition] = session.propositions;
 
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
+      body: { items: [{ propositionId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
 
@@ -160,10 +160,10 @@ test.describe('OrdreDuJour', () => {
   }) => {
     const session = await docs.session();
     const sessionId = session.id;
-    const [proposition] = session.files;
+    const [proposition] = session.propositions;
 
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
+      body: { items: [{ propositionId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
       throwOnError: true,
     });
@@ -180,9 +180,9 @@ test.describe('OrdreDuJour', () => {
     const { id: sessionId } = await docs.session();
 
     const { items: foundPropositions } = (await agent.docs.findOrdreDuJourPropositions({ path: { sessionId } })).data!;
-    const listedPropositions = await agent.sessions.listNominationFiles({
+    const listedPropositions = await agent.sessions.listPropositions({
       path: { sessionId },
-      query: { limit: 200, nominationFileIds: foundPropositions.map(({ id }) => id) },
+      query: { limit: 200, propositionIds: foundPropositions.map(({ id }) => id) },
     });
 
     expect(Object.fromEntries(foundPropositions.map(({ id, magistrat }) => [id, magistrat.name]))).toEqual(
@@ -193,15 +193,15 @@ test.describe('OrdreDuJour', () => {
   test('should forget a rapporteur removed since the last publication', async ({ agent, docs, expect, membre }) => {
     const session = await docs.session();
     const sessionId = session.id;
-    const [proposition] = session.files;
+    const [proposition] = session.propositions;
 
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
+      body: { items: [{ propositionId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
     await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId: proposition!.id, rapporteurIds: [] }] },
+      body: { items: [{ propositionId: proposition!.id, rapporteurIds: [] }] },
       path: { sessionId },
     });
 
@@ -284,7 +284,7 @@ test.describe('OrdreDuJour', () => {
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const validated = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const [writtenBlock, generatedBlock] = validated.data!.blocks;
-    const magistratId = session.files.find(({ id }) => id === generatedBlock!.propositionId)!.magistratId;
+    const magistratId = session.propositions.find(({ id }) => id === generatedBlock!.propositionId)!.magistratId;
     await sql`
       UPDATE data_administration_context.magistrat
       SET first_name = 'JEANNE', last_name = 'Renommée', married_name = NULL
@@ -476,7 +476,7 @@ test.describe('OrdreDuJour', () => {
     // the new rapporteurs land in a draft the application opens on its own
     await agent.sessions.affectRapporteurs({
       body: {
-        items: session.files.map(({ id }) => ({ nominationFileId: id, rapporteurIds: [otherRapporteur.id] })),
+        items: session.propositions.map(({ id }) => ({ propositionId: id, rapporteurIds: [otherRapporteur.id] })),
       },
       path: { sessionId },
     });
@@ -503,7 +503,7 @@ test.describe('OrdreDuJour', () => {
     const affect = async (rapporteurId: string) => {
       await agent.sessions.affectRapporteurs({
         body: {
-          items: session.files.map(({ id }) => ({ nominationFileId: id, rapporteurIds: [rapporteurId] })),
+          items: session.propositions.map(({ id }) => ({ propositionId: id, rapporteurIds: [rapporteurId] })),
         },
         path: { sessionId },
       });
@@ -663,13 +663,13 @@ test.describe('OrdreDuJour', () => {
     expect,
   }) => {
     const session = await docs.session();
-    const [otherProposition] = (await docs.session()).files;
+    const [otherProposition] = (await docs.session()).propositions;
 
     const created = await agent.docs.createOrdreDuJour({
       body: {
         date: { day: 1, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        propositionIds: [session.files[0]!.id, otherProposition!.id],
+        propositionIds: [session.propositions[0]!.id, otherProposition!.id],
         sessionMeetingDate: MEETING_DATE,
       },
       path: { sessionId: session.id },
@@ -680,11 +680,11 @@ test.describe('OrdreDuJour', () => {
 
   test('should refuse to add to an ordre du jour a proposition of another session', async ({ agent, docs, expect }) => {
     const session = await docs.session();
-    const [otherProposition] = (await docs.session()).files;
-    const { id: ordreDuJourId } = await docs.ordreDuJour(session, { propositions: [session.files[0]!] });
+    const [otherProposition] = (await docs.session()).propositions;
+    const { id: ordreDuJourId } = await docs.ordreDuJour(session, { propositions: [session.propositions[0]!] });
 
     const updated = await agent.docs.updateOrdreDuJourPropositions({
-      body: { propositionIds: [session.files[0]!.id, otherProposition!.id] },
+      body: { propositionIds: [session.propositions[0]!.id, otherProposition!.id] },
       path: { ordreDuJourId },
     });
 

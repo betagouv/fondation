@@ -11,9 +11,9 @@ import {
 } from './synthese';
 
 describe('Synthese', () => {
-  it('should create the synthèse of a file of an open session', () => {
+  it('should create the synthèse of a proposition of an open session', () => {
     const synthese = Synthese.create({
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
       sessionIsArchived: false,
     });
@@ -21,17 +21,17 @@ describe('Synthese', () => {
     expect(synthese.messages).toEqual([new SyntheseCreated('session-1', synthese.id)]);
   });
 
-  it('should refuse to create the synthèse of a file of an archived session', () => {
+  it('should refuse to create the synthèse of a proposition of an archived session', () => {
     expect(() =>
-      Synthese.create({ nominationFileId: 'file-1', sessionId: 'session-1', sessionIsArchived: true }),
+      Synthese.create({ propositionId: 'proposition-1', sessionId: 'session-1', sessionIsArchived: true }),
     ).toThrow(SyntheseSessionIsArchived);
   });
 
-  it('should refuse to load the synthèse of a file of an archived session', () => {
+  it('should refuse to load the synthèse of a proposition of an archived session', () => {
     expect(() =>
       Synthese.from({
         authorId: null,
-        id: 'file-1',
+        id: 'proposition-1',
         readerIds: [],
         sessionId: 'session-1',
         sessionIsArchived: true,
@@ -43,7 +43,7 @@ describe('Synthese', () => {
     const synthese = () =>
       Synthese.from({
         authorId: null,
-        id: 'file-1',
+        id: 'proposition-1',
         readerIds: ['deactivated-reader'],
         sessionId: 'session-1',
         sessionIsArchived: false,
@@ -73,7 +73,7 @@ describe('Synthese', () => {
     const writtenBy = (authorId: string | null) =>
       Synthese.from({
         authorId,
-        id: 'file-1',
+        id: 'proposition-1',
         readerIds: [],
         sessionId: 'session-1',
         sessionIsArchived: false,
@@ -84,7 +84,7 @@ describe('Synthese', () => {
 
       synthese.renameFile({
         fileId: 'f-1',
-        isNominationFileLocked: false,
+        isPropositionLocked: false,
         name: 'Avis',
         user: { id: 'author', role: 'SECRETARIAT_GENERAL' },
       });
@@ -95,31 +95,31 @@ describe('Synthese', () => {
     it('should keep the attachments to its author once someone wrote it', () => {
       const synthese = writtenBy('author');
       const user = { id: 'colleague', role: 'SECRETARIAT_GENERAL' } as const;
-      const isNominationFileLocked = false;
+      const isPropositionLocked = false;
 
       expect(() => synthese.attachFiles({ fileIds: ['f-2'], user })).toThrow(OnlyAuthorCanWriteSynthese);
-      expect(() => synthese.detachFiles({ fileIds: ['f-1'], isNominationFileLocked, user })).toThrow(
+      expect(() => synthese.detachFiles({ fileIds: ['f-1'], isPropositionLocked, user })).toThrow(
         OnlyAuthorCanWriteSynthese,
       );
-      expect(() =>
-        synthese.renameFile({ fileId: 'f-1', isNominationFileLocked, name: 'Avis', user }),
-      ).toThrow(OnlyAuthorCanWriteSynthese);
+      expect(() => synthese.renameFile({ fileId: 'f-1', isPropositionLocked, name: 'Avis', user })).toThrow(
+        OnlyAuthorCanWriteSynthese,
+      );
       expect(() => synthese.includeFilesIntoContent({ fileIds: ['f-3'], user })).toThrow(
         OnlyAuthorCanWriteSynthese,
       );
     });
 
-    it('should keep the attachments of a figé dossier as they are, while still adding some', () => {
+    it('should keep the attachments of a proposition figée as they are, while still adding some', () => {
       const synthese = writtenBy('author');
       const user = { id: 'author', role: 'SECRETARIAT_GENERAL' } as const;
-      const isNominationFileLocked = true;
+      const isPropositionLocked = true;
 
-      expect(() => synthese.detachFiles({ fileIds: ['f-1'], isNominationFileLocked, user })).toThrow(
+      expect(() => synthese.detachFiles({ fileIds: ['f-1'], isPropositionLocked, user })).toThrow(
         SyntheseAttachmentsLocked,
       );
-      expect(() =>
-        synthese.renameFile({ fileId: 'f-1', isNominationFileLocked, name: 'Avis', user }),
-      ).toThrow(SyntheseAttachmentsLocked);
+      expect(() => synthese.renameFile({ fileId: 'f-1', isPropositionLocked, name: 'Avis', user })).toThrow(
+        SyntheseAttachmentsLocked,
+      );
       synthese.attachFiles({ fileIds: ['f-2'], user });
 
       expect(synthese.messages).toEqual([new AttachedFilesToSynthese(synthese.id, ['f-2'])]);

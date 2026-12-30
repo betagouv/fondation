@@ -6,14 +6,14 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Modal } from '@/shared/ui/modal';
 import { requiresElision } from '@/utils/string.utils';
-import { useUpdateNominationFileMissingEvaluationCommentMutation } from '@queries/membres.queries';
+import { useUpdatePropositionMissingEvaluationCommentMutation } from '@queries/membres.queries';
 
 const MISSING_EVALUATION_COMMENT_MAX_LENGTH = 150;
 
 const REVEALED_WHERE_HOVER_EXISTS =
   '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100';
 
-type EditedComment = { comment: string | null; magistrat: string; nominationFileId: string };
+type EditedComment = { comment: string | null; magistrat: string; propositionId: string };
 type EditedCommentSession = { edited: EditedComment; id: number };
 
 type EditState =
@@ -68,7 +68,7 @@ function MissingEvaluationCommentModal(props: {
   sessionId: string;
 }) {
   const { formatMessage } = useIntl();
-  const { mutate, isPending, isError } = useUpdateNominationFileMissingEvaluationCommentMutation();
+  const { mutate, isPending, isError } = useUpdatePropositionMissingEvaluationCommentMutation();
   const [comment, setComment] = useState(props.edited.comment ?? '');
 
   const isUnchanged = (comment.trim() || null) === props.edited.comment;
@@ -77,7 +77,7 @@ function MissingEvaluationCommentModal(props: {
     mutate(
       {
         comment: comment.trim() || null,
-        nominationFileId: props.edited.nominationFileId,
+        propositionId: props.edited.propositionId,
         sessionId: props.sessionId,
       },
       { onSuccess: props.onClose },
@@ -137,7 +137,7 @@ export function MissingEvaluationCommentCell(props: {
   comment: string | null;
   disabled: boolean;
   magistrat: string;
-  nominationFileId: string;
+  propositionId: string;
 }) {
   const { formatMessage } = useIntl();
   const edit = useContext(EditMissingEvaluationCommentContext);
@@ -147,7 +147,7 @@ export function MissingEvaluationCommentCell(props: {
     edit({
       comment: props.comment,
       magistrat: props.magistrat,
-      nominationFileId: props.nominationFileId,
+      propositionId: props.propositionId,
     });
 
   if (props.disabled) {

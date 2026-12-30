@@ -21,21 +21,21 @@ const ATTACHMENTS: Attachments = [
   {
     addedAt: '2028-02-04T08:30:00.000Z',
     addedBy: { id: 'user-1', name: 'Léa MARTIN' },
-    id: 'file-1',
+    id: 'proposition-1',
     name: 'Fiche de juridiction CA DOUAI.pdf',
     size: 248_000,
   },
   {
     addedAt: '2028-02-11T08:30:00.000Z',
     addedBy: { id: 'user-1', name: 'Léa MARTIN' },
-    id: 'file-2',
+    id: 'proposition-2',
     name: 'Note DSJ - évaluations manquantes.pdf',
     size: 1_240_000,
   },
   {
     addedAt: '2028-03-02T08:30:00.000Z',
     addedBy: { id: 'user-1', name: 'Léa MARTIN' },
-    id: 'file-3',
+    id: 'proposition-3',
     name: 'Tableau des effectifs 2028.xlsx',
     size: 86_000,
   },
@@ -44,7 +44,7 @@ const ATTACHMENTS: Attachments = [
 const MANY_ATTACHMENTS: Attachments = Array.from({ length: 100 }, (_, index) => ({
   addedAt: new Date(Date.UTC(2028, index % 12, (index % 28) + 1, 8, 30)).toISOString(),
   addedBy: null,
-  id: `file-${index}`,
+  id: `proposition-${index}`,
   name: `Fiche de juridiction ${index + 1}.pdf`,
   size: 120_000 + index * 4_096,
 }));

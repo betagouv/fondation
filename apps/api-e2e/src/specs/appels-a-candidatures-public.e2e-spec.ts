@@ -1,7 +1,7 @@
 import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import { callsForApplications } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
-import { attachmentForm } from '../utils/nomination-file-attachment.ts';
+import { attachmentForm } from '../utils/proposition-attachment.ts';
 import { juridictions } from '../utils/seed.ts';
 
 const publicTest = test

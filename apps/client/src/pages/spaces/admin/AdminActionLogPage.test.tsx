@@ -22,7 +22,7 @@ vi.stubGlobal('ResizeObserver', NoopObserver);
 const SOPHIE = { id: '00000000-0000-4000-8000-000000000001', label: 'Sophie SIÈGE' };
 const JEAN = { id: '00000000-0000-4000-8000-000000000002', label: 'Jean MARTIN' };
 const SESSION_ID = '00000000-0000-4000-8000-000000000004';
-const NOMINATION_FILE_ID = '00000000-0000-4000-8000-000000000005';
+const PROPOSITION_ID = '00000000-0000-4000-8000-000000000005';
 
 function line(
   overrides: Partial<ListedActionLogsDto['items'][number]> = {},
@@ -185,18 +185,18 @@ describe('AdminActionLogPage', () => {
     expect(await screen.findByText('Jean MARTIN, connecté en tant que Sophie SIÈGE')).toBeInTheDocument();
   });
 
-  it('opens the nomination file a line is about in its session', async () => {
+  it('opens the proposition a line is about in its session', async () => {
     stubFilters();
     const target = {
       label: 'T 12/03/2026 (Transparence) · dossier n° 12',
-      page: { nominationFileId: NOMINATION_FILE_ID, sessionId: SESSION_ID, type: 'NOMINATION_FILE' as const },
+      page: { propositionId: PROPOSITION_ID, sessionId: SESSION_ID, type: 'PROPOSITION' as const },
     };
     vi.spyOn($api.actionLogs, 'listActionLogs').mockResolvedValue(listed([line({ target })]));
     renderPage();
 
     expect(await screen.findByRole('link', { name: target.label })).toHaveAttribute(
       'href',
-      `/secretariat-general/gds/session/${SESSION_ID}?dossier=${NOMINATION_FILE_ID}`,
+      `/secretariat-general/gds/session/${SESSION_ID}?dossier=${PROPOSITION_ID}`,
     );
   });
 

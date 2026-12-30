@@ -51,7 +51,7 @@ describe('useDeleteObservationMutation', () => {
     const client = new QueryClient({
       defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
     });
-    const path = { nominationFileId: 'nomination-file', sessionId: 'session' };
+    const path = { propositionId: 'proposition', sessionId: 'session' };
 
     const { result } = renderHook(
       () => ({ deletion: useDeleteObservationMutation(), observations: useObservationsQuery(path) }),

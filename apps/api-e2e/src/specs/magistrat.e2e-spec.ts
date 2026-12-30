@@ -49,12 +49,12 @@ const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
 
 const test = base.extend('valrose', async ({ sessions }) => {
   const session = await sessions.createOne(VALROSE_SESSION);
-  const [nominationFile, otherNominationFile] = session.files;
+  const [proposition, otherProposition] = session.propositions;
 
   return {
-    magistratId: nominationFile!.magistratId,
-    nominationFile: nominationFile!,
-    otherNominationFile: otherNominationFile!,
+    magistratId: proposition!.magistratId,
+    otherProposition: otherProposition!,
+    proposition: proposition!,
     session,
   };
 });
@@ -324,7 +324,7 @@ test.describe('Magistrat E2E', () => {
     const candidate = { ...VALROSE_SESSION.candidates[0]!, id: crypto.randomInt(1_000, 900_000) };
     const lolfiSession = { ...VALROSE_SESSION, candidates: [candidate], id: crypto.randomInt(1_000, 900_000) };
     const session = await sessions.createOne(lolfiSession);
-    const path = { magistratId: session.files[0]!.magistratId };
+    const path = { magistratId: session.propositions[0]!.magistratId };
 
     await agent.magistrats.addMagistratPhoneNumber({
       body: { label: 'Conjointe', number: '07 00 00 00 00' },
@@ -347,7 +347,7 @@ test.describe('Magistrat E2E', () => {
     ]);
   });
 
-  test('should sort the nomination files by the name of their magistrat once LOLFI renamed them', async ({
+  test('should sort the propositions by the name of their magistrat once LOLFI renamed them', async ({
     agent,
     expect,
     sessions,
@@ -361,14 +361,14 @@ test.describe('Magistrat E2E', () => {
       candidates: [brun!, moreau!],
       id: crypto.randomInt(1_000, 900_000),
     });
-    // the same LOLFI id renames the magistrat, the nomination file of the first session keeps its imported name
+    // the same LOLFI id renames the magistrat, the proposition of the first session keeps its imported name
     await sessions.createOne({
       ...VALROSE_SESSION,
       candidates: [{ ...brun!, lastName: 'ZOLA' }],
       id: crypto.randomInt(1_000, 900_000),
     });
 
-    const { data } = await agent.sessions.listNominationFiles({
+    const { data } = await agent.sessions.listPropositions({
       path: { sessionId: session.id },
       query: { sortBy: 'name' },
       throwOnError: true,
@@ -377,41 +377,41 @@ test.describe('Magistrat E2E', () => {
     expect(data.items.map(({ content }) => content.nomMagistrat)).toEqual(['MOREAU Bob', 'ZOLA Alice']);
   });
 
-  test('should list the nomination files of a magistrat', async ({ agent, expect, membre, valrose }) => {
-    await agent.sessions.updateNominationFileAuditionDate({
+  test('should list the propositions of a magistrat', async ({ agent, expect, membre, valrose }) => {
+    await agent.sessions.updatePropositionAuditionDate({
       body: {
         auditionDate: { day: 15, month: 9, year: 2026 },
         auditionTime: { hours: 14, minutes: 30 },
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
-    const nominationFiles = await agent.magistrats.listMagistratNominationFiles({
+    const propositions = await agent.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.magistratId },
     });
-    expect(nominationFiles.response?.status).toBe(200);
-    expect(nominationFiles.data).toMatchObject({ currentPageIndex: 1, totalCount: 1 });
-    expect(nominationFiles.data!.items[0]).toMatchObject({
+    expect(propositions.response?.status).toBe(200);
+    expect(propositions.data).toMatchObject({ currentPageIndex: 1, totalCount: 1 });
+    expect(propositions.data!.items[0]).toMatchObject({
       auditionDate: { day: 15, month: 9, year: 2026 },
       auditionRequired: true,
       auditionTime: { hours: 14, minutes: 30 },
       canScheduleAudition: true,
-      id: valrose.nominationFile.id,
+      id: valrose.proposition.id,
       outcome: null,
       session: { id: valrose.session.id, status: 'TO_VALIDATE' },
       targetedGrade: 'G3',
     });
 
-    const membreNominationFiles = await api.magistrats.listMagistratNominationFiles({
+    const membrePropositions = await api.magistrats.listMagistratPropositions({
       client: membre['@client'],
       path: { magistratId: valrose.magistratId },
     });
-    expect(membreNominationFiles.response?.status).toBe(200);
-    expect(membreNominationFiles.data!.items[0]).toMatchObject({ id: valrose.nominationFile.id });
+    expect(membrePropositions.response?.status).toBe(200);
+    expect(membrePropositions.data!.items[0]).toMatchObject({ id: valrose.proposition.id });
   });
 
-  test('should list a nomination file of the other formation to a membre without opening its session', async ({
+  test('should list a proposition of the other formation to a membre without opening its session', async ({
     agent,
     expect,
     logIn,
@@ -423,47 +423,47 @@ test.describe('Magistrat E2E', () => {
     });
 
     const outsider = await logIn(session.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
-    const { data } = await outsider.magistrats.listMagistratNominationFiles({
+    const { data } = await outsider.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.magistratId },
       throwOnError: true,
     });
     expect(data.items[0]).toMatchObject({
-      id: valrose.nominationFile.id,
+      id: valrose.proposition.id,
       session: { canOpen: false, id: valrose.session.id },
     });
   });
 
   test('should expect an audition on an auditioned poste', async ({ agent, expect, valrose }) => {
-    const nominationFiles = await agent.magistrats.listMagistratNominationFiles({
-      path: { magistratId: valrose.otherNominationFile.magistratId },
+    const propositions = await agent.magistrats.listMagistratPropositions({
+      path: { magistratId: valrose.otherProposition.magistratId },
     });
 
-    expect(nominationFiles.response?.status).toBe(200);
-    expect(nominationFiles.data!.items.find(({ id }) => id === valrose.otherNominationFile.id)).toMatchObject({
+    expect(propositions.response?.status).toBe(200);
+    expect(propositions.data!.items.find(({ id }) => id === valrose.otherProposition.id)).toMatchObject({
       auditionRequired: true,
       canScheduleAudition: true,
     });
   });
 
   test('should no longer schedule an audition once the outcome is final', async ({ agent, expect, valrose }) => {
-    const outcomeRes = await agent.sessions.defineNominationFileOutcome({
+    const outcomeRes = await agent.sessions.definePropositionOutcome({
       body: { comment: null, outcome: 'VALIDATED' },
-      path: { nominationFileId: valrose.otherNominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.otherProposition.id, sessionId: valrose.session.id },
     });
     expect(outcomeRes.response?.status).toBe(204);
 
-    const nominationFiles = await agent.magistrats.listMagistratNominationFiles({
-      path: { magistratId: valrose.otherNominationFile.magistratId },
+    const propositions = await agent.magistrats.listMagistratPropositions({
+      path: { magistratId: valrose.otherProposition.magistratId },
     });
 
-    expect(nominationFiles.response?.status).toBe(200);
-    expect(nominationFiles.data!.items.find(({ id }) => id === valrose.otherNominationFile.id)).toMatchObject({
+    expect(propositions.response?.status).toBe(200);
+    expect(propositions.data!.items.find(({ id }) => id === valrose.otherProposition.id)).toMatchObject({
       auditionRequired: true,
       canScheduleAudition: false,
     });
   });
 
-  test('should give each nomination file of a magistrat its published rapporteurs', async ({
+  test('should give each proposition of a magistrat its published rapporteurs', async ({
     agent,
     expect,
     membre,
@@ -471,12 +471,12 @@ test.describe('Magistrat E2E', () => {
   }) => {
     await agent.sessions.affectRapporteurs({
       body: {
-        items: [{ nominationFileId: valrose.nominationFile.id, rapporteurIds: [membre['@user']!.id] }],
+        items: [{ propositionId: valrose.proposition.id, rapporteurIds: [membre['@user']!.id] }],
       },
       path: { sessionId: valrose.session.id },
       throwOnError: true,
     });
-    const unpublished = await agent.magistrats.listMagistratNominationFiles({
+    const unpublished = await agent.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.magistratId },
     });
     expect(unpublished.data!.items[0]!.rapporteurs).toEqual([]);
@@ -485,7 +485,7 @@ test.describe('Magistrat E2E', () => {
       path: { sessionId: valrose.session.id },
       throwOnError: true,
     });
-    const published = await agent.magistrats.listMagistratNominationFiles({
+    const published = await agent.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.magistratId },
     });
     expect(published.data!.items[0]!.rapporteurs).toEqual([expect.objectContaining({ id: membre['@user']!.id })]);
@@ -502,7 +502,7 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
@@ -517,7 +517,7 @@ test.describe('Magistrat E2E', () => {
     ]);
   });
 
-  test('should refuse an observation on a nomination file of another session', async ({
+  test('should refuse an observation on a proposition of another session', async ({
     agent,
     expect,
     sessions,
@@ -533,13 +533,13 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: otherSession.id },
+      path: { propositionId: valrose.proposition.id, sessionId: otherSession.id },
     });
 
     expect(refused.response?.status).toBe(404);
   });
 
-  test('should follow up on an observation and show it in the list of the nomination files', async ({
+  test('should follow up on an observation and show it in the list of the propositions', async ({
     agent,
     expect,
     valrose,
@@ -552,23 +552,23 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
     const followedUp = await agent.observations.followUpOnObservation({
       body: { comment: null, followUp: 'ALERT' },
       path: {
-        nominationFileId: valrose.nominationFile.id,
         observationId: created.data!.id,
+        propositionId: valrose.proposition.id,
         sessionId: valrose.session.id,
       },
     });
     expect(followedUp.response?.status).toBe(204);
 
-    const files = await agent.sessions.listNominationFiles({ path: { sessionId: valrose.session.id } });
-    const file = files.data!.items.find(({ id }) => id === valrose.nominationFile.id);
-    expect(file!.observations).toEqual([expect.objectContaining({ followUp: 'ALERT', id: created.data!.id })]);
+    const propositions = await agent.sessions.listPropositions({ path: { sessionId: valrose.session.id } });
+    const proposition = propositions.data!.items.find(({ id }) => id === valrose.proposition.id);
+    expect(proposition!.observations).toEqual([expect.objectContaining({ followUp: 'ALERT', id: created.data!.id })]);
   });
 
   test('should list the observations received by a magistrat', async ({ agent, expect, valrose }) => {
@@ -586,7 +586,7 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
@@ -597,20 +597,16 @@ test.describe('Magistrat E2E', () => {
     expect(observations.data).toMatchObject({ totalCount: 1 });
     expect(observations.data!.items[0]).toMatchObject({
       dateReception: { day: 2, month: 5, year: 2026 },
-      nominationFile: {
+      proposition: {
         auditionRequired: true,
-        id: valrose.nominationFile.id,
+        id: valrose.proposition.id,
         name: expect.stringMatching(/valrose/i),
         session: { id: valrose.session.id, status: 'TO_VALIDATE' },
       },
     });
   });
 
-  test('should list the observations of a nomination file with the nomination files', async ({
-    agent,
-    expect,
-    valrose,
-  }) => {
+  test('should list the observations of a proposition with the propositions', async ({ agent, expect, valrose }) => {
     await agent.observations.createObservation({
       body: {
         form: observationForm({
@@ -619,14 +615,14 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
-    const files = await agent.sessions.listNominationFiles({ path: { sessionId: valrose.session.id } });
-    const file = files.data!.items.find(({ id }) => id === valrose.nominationFile.id);
+    const propositions = await agent.sessions.listPropositions({ path: { sessionId: valrose.session.id } });
+    const proposition = propositions.data!.items.find(({ id }) => id === valrose.proposition.id);
 
-    expect(file!.observations).toEqual([
+    expect(proposition!.observations).toEqual([
       expect.objectContaining({
         date: { day: 2, month: 5, year: 2026 },
         followUp: null,
@@ -637,7 +633,7 @@ test.describe('Magistrat E2E', () => {
     ]);
   });
 
-  test('should name the observants in the export of the nomination files', async ({ agent, expect, valrose }) => {
+  test('should name the observants in the export of the propositions', async ({ agent, expect, valrose }) => {
     await agent.observations.createObservation({
       body: {
         form: observationForm({
@@ -646,11 +642,11 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: valrose.nominationFile.id, sessionId: valrose.session.id },
+      path: { propositionId: valrose.proposition.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
-    const exported = await agent.sessions.listNominationFilesAsExcel({
+    const exported = await agent.sessions.listPropositionsAsExcel({
       parseAs: 'arrayBuffer',
       path: { sessionId: valrose.session.id },
       throwOnError: true,
@@ -669,9 +665,9 @@ test.describe('Magistrat E2E', () => {
     valrose,
   }) => {
     const laterSession = await sessions.createOne({ ...VALROSE_SESSION, createdAt: '22/05/2026' });
-    for (const [sessionId, nominationFileId] of [
-      [valrose.session.id, valrose.nominationFile.id],
-      [laterSession.id, laterSession.files[0]!.id],
+    for (const [sessionId, propositionId] of [
+      [valrose.session.id, valrose.proposition.id],
+      [laterSession.id, laterSession.propositions[0]!.id],
     ] as const) {
       await agent.observations.createObservation({
         body: {
@@ -681,13 +677,13 @@ test.describe('Magistrat E2E', () => {
             magistratId: valrose.magistratId,
           }),
         },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
         throwOnError: true,
       });
     }
 
     const listed = await agent.magistrats.listMagistratObservations({ path: { magistratId: valrose.magistratId } });
-    expect(listed.data!.items.map(({ nominationFile }) => nominationFile.session.id)).toEqual([
+    expect(listed.data!.items.map(({ proposition }) => proposition.session.id)).toEqual([
       laterSession.id,
       valrose.session.id,
     ]);
@@ -698,15 +694,17 @@ test.describe('Magistrat E2E', () => {
       path: { magistratId: valrose.magistratId },
     });
     expect(remaining.data).toMatchObject({ totalCount: 1 });
-    expect(remaining.data!.items.map(({ nominationFile }) => nominationFile.session.id)).toEqual([valrose.session.id]);
+    expect(remaining.data!.items.map(({ proposition }) => proposition.session.id)).toEqual([valrose.session.id]);
   });
 
-  test('should order the observations of a session by nomination file number', async ({ agent, expect, valrose }) => {
-    const { data: files } = await agent.sessions.listNominationFiles({
+  test('should order the observations of a session by proposition number', async ({ agent, expect, valrose }) => {
+    const { data: propositions } = await agent.sessions.listPropositions({
       path: { sessionId: valrose.session.id },
       throwOnError: true,
     });
-    const [lowerFile, higherFile] = files.items.sort((a, b) => a.content.numeroDeDossier! - b.content.numeroDeDossier!);
+    const [lowerProposition, higherProposition] = propositions.items.sort(
+      (a, b) => a.content.numeroDeProposition! - b.content.numeroDeProposition!,
+    );
 
     await agent.observations.createObservation({
       body: {
@@ -716,7 +714,7 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: lowerFile!.id, sessionId: valrose.session.id },
+      path: { propositionId: lowerProposition!.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
     await agent.observations.createObservation({
@@ -727,7 +725,7 @@ test.describe('Magistrat E2E', () => {
           magistratId: valrose.magistratId,
         }),
       },
-      path: { nominationFileId: higherFile!.id, sessionId: valrose.session.id },
+      path: { propositionId: higherProposition!.id, sessionId: valrose.session.id },
       throwOnError: true,
     });
 
@@ -735,7 +733,10 @@ test.describe('Magistrat E2E', () => {
       path: { magistratId: valrose.magistratId },
     });
     expect(observations.response?.status).toBe(200);
-    expect(observations.data!.items.map((item) => item.nominationFile.id)).toEqual([lowerFile!.id, higherFile!.id]);
+    expect(observations.data!.items.map((item) => item.proposition.id)).toEqual([
+      lowerProposition!.id,
+      higherProposition!.id,
+    ]);
   });
 
   test('should share the audition of an observant between their observations only', async ({
@@ -744,14 +745,18 @@ test.describe('Magistrat E2E', () => {
     valrose,
   }) => {
     const [scheduled, other] = await Promise.all(
-      [valrose.nominationFile, valrose.otherNominationFile].map((file) =>
+      [valrose.proposition, valrose.otherProposition].map((proposition) =>
         agent.observations
           .createObservation({
             body: { form: observationForm({ dateReception: '2026-05-02', magistratId: valrose.magistratId }) },
-            path: { nominationFileId: file.id, sessionId: valrose.session.id },
+            path: { propositionId: proposition.id, sessionId: valrose.session.id },
             throwOnError: true,
           })
-          .then(({ data }) => ({ nominationFileId: file.id, observationId: data!.id, sessionId: valrose.session.id })),
+          .then(({ data }) => ({
+            observationId: data!.id,
+            propositionId: proposition.id,
+            sessionId: valrose.session.id,
+          })),
       ),
     );
 
@@ -767,23 +772,23 @@ test.describe('Magistrat E2E', () => {
       time: { hours: 12, minutes: 30 },
     });
 
-    const nominationFiles = await agent.magistrats.listMagistratNominationFiles({
+    const propositions = await agent.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.magistratId },
       throwOnError: true,
     });
-    expect(nominationFiles.data!.items[0]).toMatchObject({ auditionDate: null, auditionTime: null });
+    expect(propositions.data!.items[0]).toMatchObject({ auditionDate: null, auditionTime: null });
   });
 
   test('should unschedule the audition of an observant', async ({ agent, expect, valrose }) => {
     const path = await agent.observations
       .createObservation({
         body: { form: observationForm({ dateReception: '2026-05-02', magistratId: valrose.magistratId }) },
-        path: { nominationFileId: valrose.otherNominationFile.id, sessionId: valrose.session.id },
+        path: { propositionId: valrose.otherProposition.id, sessionId: valrose.session.id },
         throwOnError: true,
       })
       .then(({ data }) => ({
-        nominationFileId: valrose.otherNominationFile.id,
         observationId: data!.id,
+        propositionId: valrose.otherProposition.id,
         sessionId: valrose.session.id,
       }));
     await agent.observations.scheduleObservantAudition({
@@ -807,16 +812,16 @@ test.describe('Magistrat E2E', () => {
     expect,
     valrose,
   }) => {
-    const createObservation = (nominationFileId: string) =>
+    const createObservation = (propositionId: string) =>
       agent.observations
         .createObservation({
           body: { form: observationForm({ dateReception: '2026-05-02', magistratId: valrose.magistratId }) },
-          path: { nominationFileId, sessionId: valrose.session.id },
+          path: { propositionId, sessionId: valrose.session.id },
           throwOnError: true,
         })
-        .then(({ data }) => ({ nominationFileId, observationId: data!.id, sessionId: valrose.session.id }));
-    const first = await createObservation(valrose.nominationFile.id);
-    const second = await createObservation(valrose.otherNominationFile.id);
+        .then(({ data }) => ({ observationId: data!.id, propositionId, sessionId: valrose.session.id }));
+    const first = await createObservation(valrose.proposition.id);
+    const second = await createObservation(valrose.otherProposition.id);
     await agent.observations.scheduleObservantAudition({
       body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 12, minutes: 30 } },
       path: first,
@@ -828,7 +833,7 @@ test.describe('Magistrat E2E', () => {
     expect(kept.data!.observant.audition).not.toBeNull();
 
     await agent.observations.deleteObservation({ path: second, throwOnError: true });
-    const recreated = await createObservation(valrose.otherNominationFile.id);
+    const recreated = await createObservation(valrose.otherProposition.id);
     const details = await agent.observations.getObservationDetails({ path: recreated, throwOnError: true });
     expect(details.data!.observant.audition).toBeNull();
   });

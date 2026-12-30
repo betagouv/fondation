@@ -12,10 +12,10 @@ import {
 } from '@queries/observations.queries';
 
 function ObservationCard(props: {
-  nominationFileId: string;
   observation: Observation;
   onEdit: (observation: Observation) => void;
   onRequestDelete: (observation: Observation) => void;
+  propositionId: string;
   sessionId: string;
 }) {
   const intl = useIntl();
@@ -32,8 +32,8 @@ function ObservationCard(props: {
     getFileUrl(
       {
         fileId: file.id,
-        nominationFileId: props.nominationFileId,
         observationId: props.observation.id,
+        propositionId: props.propositionId,
         sessionId: props.sessionId,
       },
       {
@@ -73,8 +73,8 @@ function ObservationCard(props: {
             linkProps={{
               to: getObservationDetailsPath({
                 context: 'sg',
-                nominationFileId: props.nominationFileId,
                 observationId: props.observation.id,
+                propositionId: props.propositionId,
                 sessionId: props.sessionId,
               }),
             }}
@@ -141,15 +141,15 @@ function ObservationCard(props: {
 }
 
 export function ObservationsList(props: {
-  nominationFileId: string;
   onAdd: () => void;
   onEdit: (observation: Observation) => void;
   onRequestDelete: (observation: Observation) => void;
+  propositionId: string;
   sessionId: string;
 }) {
   const intl = useIntl();
   const { data, isLoading } = useObservationsQuery({
-    nominationFileId: props.nominationFileId,
+    propositionId: props.propositionId,
     sessionId: props.sessionId,
   });
 
@@ -183,10 +183,10 @@ export function ObservationsList(props: {
           {observations.map((observation) => (
             <ObservationCard
               key={observation.id}
-              nominationFileId={props.nominationFileId}
               observation={observation}
               onEdit={props.onEdit}
               onRequestDelete={props.onRequestDelete}
+              propositionId={props.propositionId}
               sessionId={props.sessionId}
             />
           ))}

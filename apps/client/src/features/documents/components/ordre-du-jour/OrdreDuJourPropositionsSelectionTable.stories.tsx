@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembres } from '@/shared/storybook/session-files.fixtures';
+import { sessionMembres, sessionPropositions } from '@/shared/storybook/session-propositions.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -11,30 +11,30 @@ import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.fac
 
 import { OrdreDuJourPropositionsSelectionTable } from './OrdreDuJourPropositionsSelectionTable';
 
-const restituePropositionIds = sessionFiles
+const propositionRestitueeIds = sessionPropositions
   .filter(({ content }) => content.status.value === 'DSJ_RESTITUE')
   .map(({ id }) => id);
 
 const sessions: Record<string, SessionDataset> = {
   draft: {
-    files: sessionFiles,
     membres: sessionMembres,
-    ordreDuJourEligiblePropositionIds: sessionFiles
-      .filter(({ id }) => !restituePropositionIds.includes(id))
+    ordreDuJourEligiblePropositionIds: sessionPropositions
+      .filter(({ id }) => !propositionRestitueeIds.includes(id))
       .map(({ id }) => id),
+    propositions: sessionPropositions,
   },
   'eligibility-unavailable': {
-    files: sessionFiles,
     isOrdreDuJourEligibilityUnavailable: true,
     membres: sessionMembres,
+    propositions: sessionPropositions,
   },
   'every-ineligibility': {
-    files: sessionFiles,
     membres: sessionMembres,
     ordreDuJourIneligiblePropositions: [
       { id: 'proposition-2', reason: 'RESTITUE' },
       { id: 'proposition-4', reason: 'UNIDENTIFIED' },
     ],
+    propositions: sessionPropositions,
   },
 };
 

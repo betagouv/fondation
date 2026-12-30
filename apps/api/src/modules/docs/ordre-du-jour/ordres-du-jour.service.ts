@@ -76,7 +76,7 @@ export class OrdresDuJourService {
       id: command.presidentDeSeanceId,
     });
 
-    const sessionPropositionIds = await this.sessions.internalFindSessionNominationFileIds({
+    const sessionPropositionIds = await this.sessions.internalFindSessionPropositionIds({
       ids: command.propositionIds,
       sessionId: command.sessionId,
     });
@@ -158,7 +158,7 @@ export class OrdresDuJourService {
     const actedPropositionIds = await this.actedPropositionsFinder.find({
       propositionIds,
     });
-    const sessionPropositionIds = await this.sessions.internalFindSessionNominationFileIds({
+    const sessionPropositionIds = await this.sessions.internalFindSessionPropositionIds({
       ids: command.propositionIds,
       sessionId: ordreDuJour.sessionId,
     });

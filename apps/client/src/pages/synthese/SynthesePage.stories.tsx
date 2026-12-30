@@ -7,7 +7,7 @@ import { STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/sto
 import {
   makeSynthese,
   SYNTHESE_ATTACHMENTS,
-  SYNTHESE_NOMINATION_FILE_ID,
+  SYNTHESE_PROPOSITION_ID,
   syntheseObservationsHandlers,
 } from '@/shared/storybook/synthese.fixtures';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -30,7 +30,7 @@ function SynthesePageStory(props: { view: StoryView }) {
   return (
     <PageStory
       location={generatePath(ROUTE_PATHS.SYNTHESE, {
-        fileId: SYNTHESE_NOMINATION_FILE_ID,
+        propositionId: SYNTHESE_PROPOSITION_ID,
         sessionId: STORY_SESSION_ID,
       })}
       path={ROUTE_PATHS.SYNTHESE}
@@ -38,7 +38,7 @@ function SynthesePageStory(props: { view: StoryView }) {
         seedStorySession(client);
         client.setQueryData(
           syntheseKeys.detailsSynthese({
-            nominationFileId: SYNTHESE_NOMINATION_FILE_ID,
+            propositionId: SYNTHESE_PROPOSITION_ID,
             sessionId: STORY_SESSION_ID,
           }),
           { ...SYNTHESE, synthese: { ...SYNTHESE.synthese, canWrite: props.view === 'sg' } },

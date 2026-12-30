@@ -5,22 +5,22 @@ import {
   refusedRapporteurs,
 } from './membre-deport';
 
-const file = {
+const proposition = {
   assignedIds: new Set<string>(),
   deporteIds: new Set<string>(),
   magistratExcludedIds: new Set<string>(),
 };
 
 describe('nonAffectableMembres', () => {
-  it('keeps every membre déporté on the file out of its rapporteurs', () => {
-    expect(nonAffectableMembres({ ...file, deporteIds: new Set(['membre-1', 'membre-2']) })).toEqual([
+  it('keeps every membre déporté on the proposition out of its rapporteurs', () => {
+    expect(nonAffectableMembres({ ...proposition, deporteIds: new Set(['membre-1', 'membre-2']) })).toEqual([
       { id: 'membre-1', reason: 'DEPORTE' },
       { id: 'membre-2', reason: 'DEPORTE' },
     ]);
   });
 
   it('keeps every membre who excluded the proposed magistrat out of its rapporteurs', () => {
-    expect(nonAffectableMembres({ ...file, magistratExcludedIds: new Set(['membre-1']) })).toEqual([
+    expect(nonAffectableMembres({ ...proposition, magistratExcludedIds: new Set(['membre-1']) })).toEqual([
       { id: 'membre-1', reason: 'EXCLUDED_MAGISTRAT' },
     ]);
   });
@@ -28,7 +28,7 @@ describe('nonAffectableMembres', () => {
   it('gives the déport of a membre who also excluded the magistrat', () => {
     expect(
       nonAffectableMembres({
-        ...file,
+        ...proposition,
         deporteIds: new Set(['membre-1']),
         magistratExcludedIds: new Set(['membre-1']),
       }),
@@ -38,7 +38,7 @@ describe('nonAffectableMembres', () => {
   it('leaves a rapporteur in place who excluded the magistrat afterwards affectable', () => {
     expect(
       nonAffectableMembres({
-        ...file,
+        ...proposition,
         assignedIds: new Set(['membre-1']),
         magistratExcludedIds: new Set(['membre-1']),
       }),
@@ -61,7 +61,7 @@ describe('refusedRapporteurs', () => {
   it('refuses a membre who excluded the proposed magistrat', () => {
     expect(
       refusedRapporteurs({
-        ...file,
+        ...proposition,
         magistratExcludedIds: new Set(['membre-1']),
         rapporteurIds: ['membre-1'],
       }),
@@ -71,7 +71,7 @@ describe('refusedRapporteurs', () => {
   it('keeps a rapporteur in place who excluded the magistrat afterwards', () => {
     expect(
       refusedRapporteurs({
-        ...file,
+        ...proposition,
         assignedIds: new Set(['membre-1']),
         magistratExcludedIds: new Set(['membre-1']),
         rapporteurIds: ['membre-1'],
@@ -82,7 +82,7 @@ describe('refusedRapporteurs', () => {
   it('refuses a membre déporté even in place', () => {
     expect(
       refusedRapporteurs({
-        ...file,
+        ...proposition,
         assignedIds: new Set(['membre-1']),
         deporteIds: new Set(['membre-1']),
         rapporteurIds: ['membre-1'],
@@ -93,7 +93,7 @@ describe('refusedRapporteurs', () => {
   it('ignores a non affectable membre the affectation does not name', () => {
     expect(
       refusedRapporteurs({
-        ...file,
+        ...proposition,
         magistratExcludedIds: new Set(['membre-1']),
         rapporteurIds: ['membre-2'],
       }),
@@ -120,7 +120,7 @@ describe('nonDeportableMembres', () => {
     ).toEqual([{ id: 'membre-1', reason: 'RAPPORTEUR' }]);
   });
 
-  it('lets every membre take a déport on a file without rapporteur', () => {
+  it('lets every membre take a déport on a proposition without rapporteur', () => {
     expect(nonDeportableMembres({ latestIds: new Set(), publishedIds: new Set() })).toEqual([]);
   });
 });

@@ -45,26 +45,29 @@ type AuditionedPoste = {
   targetedPoste: string | null;
 };
 
-export function isAuditionExpected(file: AuditionedPoste): boolean {
-  if (file.detectedTargetedFonctionId && AUDITIONED_FONCTIONS.has(file.detectedTargetedFonctionId)) {
+export function isAuditionExpected(proposition: AuditionedPoste): boolean {
+  if (
+    proposition.detectedTargetedFonctionId &&
+    AUDITIONED_FONCTIONS.has(proposition.detectedTargetedFonctionId)
+  ) {
     return true;
   }
 
   const matchesAuditionedPoste = AUDITIONED_POSTES.some(
     (poste) =>
-      poste.fonctionId === file.detectedTargetedFonctionId &&
-      poste.juridictionId === file.detectedJuridictionId,
+      poste.fonctionId === proposition.detectedTargetedFonctionId &&
+      poste.juridictionId === proposition.detectedJuridictionId,
   );
   if (matchesAuditionedPoste) return true;
 
   const matchesAuditionedJuridictionType = AUDITIONED_JURIDICTION_TYPES.some(
     (poste) =>
-      poste.fonctionId === file.detectedTargetedFonctionId &&
-      poste.juridictionType === file.detectedJuridictionType,
+      poste.fonctionId === proposition.detectedTargetedFonctionId &&
+      poste.juridictionType === proposition.detectedJuridictionType,
   );
   if (matchesAuditionedJuridictionType) return true;
 
-  const label = unaccent(file.targetedPoste ?? '').toLowerCase();
+  const label = unaccent(proposition.targetedPoste ?? '').toLowerCase();
   return !!label && AUDITIONED_LEGACY_LABELS.some((legacyLabel) => label.startsWith(legacyLabel));
 }
 
@@ -73,22 +76,24 @@ export type AuditionRequirement = (typeof AUDITION_REQUIREMENTS)[number];
 
 // the secretariat may add an audition the poste does not require
 export function auditionRequirementOf(
-  file: AuditionedPoste & { auditionRequested: boolean | null },
+  proposition: AuditionedPoste & { auditionRequested: boolean | null },
 ): AuditionRequirement | null {
-  if (isAuditionExpected(file)) return 'POSTE';
+  if (isAuditionExpected(proposition)) return 'POSTE';
 
-  return file.auditionRequested ? 'SECRETARIAT' : null;
+  return proposition.auditionRequested ? 'SECRETARIAT' : null;
 }
 
-export function isAuditionRequired(file: AuditionedPoste & { auditionRequested: boolean | null }): boolean {
-  return auditionRequirementOf(file) !== null;
+export function isAuditionRequired(
+  proposition: AuditionedPoste & { auditionRequested: boolean | null },
+): boolean {
+  return auditionRequirementOf(proposition) !== null;
 }
 
 const AUDITIONED_RAPPORTEURS = 2;
 
 // a public prosecutor gets two rapporteurs at Paris only, the national prosecutors having their own fonction code
-function hasSingleRapporteur(file: AuditionedPoste): boolean {
-  const { detectedJuridictionId: juridictionId, detectedTargetedFonctionId: fonctionId } = file;
+function hasSingleRapporteur(proposition: AuditionedPoste): boolean {
+  const { detectedJuridictionId: juridictionId, detectedTargetedFonctionId: fonctionId } = proposition;
 
   return (
     (fonctionId === 'AGR' && juridictionId === 'CC  PARIS') ||
@@ -100,6 +105,6 @@ function hasSingleRapporteur(file: AuditionedPoste): boolean {
  * Follows the poste only: requesting or dismissing an audition leaves the expected rapporteurs unchanged.
  * @see https://www.notion.so/2-Proposer-automatiquement-deux-rapporteurs-sur-certains-postes-26aa2ff25f1581848cc0eef5a4d77252
  */
-export function expectedRapporteursCount(file: AuditionedPoste): number | null {
-  return isAuditionExpected(file) && !hasSingleRapporteur(file) ? AUDITIONED_RAPPORTEURS : null;
+export function expectedRapporteursCount(proposition: AuditionedPoste): number | null {
+  return isAuditionExpected(proposition) && !hasSingleRapporteur(proposition) ? AUDITIONED_RAPPORTEURS : null;
 }

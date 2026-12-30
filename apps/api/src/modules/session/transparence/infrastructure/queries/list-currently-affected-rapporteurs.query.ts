@@ -26,12 +26,12 @@ export class ListCurrentlyAffectedRapporteursQuery {
         : await this.versions.lastPublished({ sessionId });
 
       if (txVersion.isNone()) return null;
-      return this.db.tx.nominationFileToRapporteur.findMany({
+      return this.db.tx.propositionToRapporteur.findMany({
         distinct: ['userId'],
         orderBy: [{ user: { lastName: 'asc' } }, { user: { firstName: 'asc' } }],
         select: {
           user: { select: { firstName: true, id: true, lastName: true } },
-        } satisfies Prisma.NominationFileToRapporteurSelect,
+        } satisfies Prisma.PropositionToRapporteurSelect,
         where: { versionId: txVersion.id },
       });
     });

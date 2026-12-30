@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
+import { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 
 import { OutcomeBadge } from './OutcomeBadge';
 
 const formations = Object.values(FormationEnum);
-const outcomes = Object.values(NominationFileOutcomeEnum);
+const outcomes = Object.values(PropositionOutcomeEnum);
 
 const meta = {
   title: 'Shared/OutcomeBadge',
@@ -23,7 +23,7 @@ const meta = {
   args: {
     acronym: false,
     formation: FormationEnum.SIEGE,
-    outcome: NominationFileOutcomeEnum.VALIDATED,
+    outcome: PropositionOutcomeEnum.VALIDATED,
     small: true,
   },
 } satisfies Meta<typeof OutcomeBadge>;

@@ -7,13 +7,13 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 const ICON_SIZE_CLASS = '[&::before]:[--icon-size:1.08rem]';
 
-type LolfiTarget = { href: string } | { name?: string | null; nominationFileId: string; sessionId: string };
+type LolfiTarget = { href: string } | { name?: string | null; propositionId: string; sessionId: string };
 
 function lolfiPath(target: Exclude<LolfiTarget, { href: string }>) {
   return {
     pathname: generatePath(ROUTE_PATHS.REDIRECT_MAGISTRAT_LOLFI, {
+      propositionId: target.propositionId,
       sessionId: target.sessionId,
-      fileId: target.nominationFileId,
     }),
     search: target.name ? '?' + new URLSearchParams({ name: target.name }).toString() : undefined,
   };

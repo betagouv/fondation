@@ -24,7 +24,7 @@ export class ObservationsFilter implements NestInterceptor {
         throwError(() => {
           if (err instanceof ObservationAlreadyExist) {
             this.logger.warn(
-              `Observation already exist (magistratId=${err.magistratId}, nominationFileIds=${err.nominationFileIds.join(',')})`,
+              `Observation already exist (magistratId=${err.magistratId}, propositionIds=${err.propositionIds.join(',')})`,
             );
 
             return new ConflictException({
@@ -32,7 +32,7 @@ export class ObservationsFilter implements NestInterceptor {
             });
           }
 
-          // the dossier got figé after the page loaded: the client reloads what it shows
+          // the proposition got figée after the page loaded: the client reloads what it shows
           if (err instanceof ObservationAttachmentsLocked) {
             return new ConflictException({
               validationError: `Le dossier a été figé entre-temps : ses pièces jointes ne se renomment ni ne se retirent plus.`,

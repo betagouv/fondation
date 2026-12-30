@@ -36,8 +36,8 @@ const magistratKeys = {
   allMagistratEmails: () => ['magistratEmails'] as const,
   magistratEmails: ({ magistratId }: { magistratId: string }) =>
     ['magistratEmails', { magistratId }] as const,
+  magistratPropositions: (props: { magistratId: string }) => ['magistratPropositions', props] as const,
   magistratDetails: (props: { magistratId: string }) => ['magistratDetails', props] as const,
-  magistratNominationFiles: (props: { magistratId: string }) => ['magistratNominationFiles', props] as const,
   magistratObservations: (props: { magistratId: string }) => ['magistratObservations', props] as const,
   magistratPhoneNumbers: (props: { magistratId: string }) => ['magistratPhoneNumbers', props] as const,
   magistratSearch: (props: { ignore?: readonly string[]; search: string }) =>
@@ -78,12 +78,12 @@ export function useMagistratSearchQuery(props: { ignore?: readonly string[]; sea
   });
 }
 
-export function useMagistratNominationFilesQuery(props: { magistratId: string | undefined }) {
+export function useMagistratPropositionsQuery(props: { magistratId: string | undefined }) {
   return useInfiniteQuery({
     enabled: !!props.magistratId,
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.magistrats.listMagistratNominationFiles({
+      const { data } = await $api.magistrats.listMagistratPropositions({
         path: { magistratId: props.magistratId ?? '' },
         query: { page: pageParam },
       });
@@ -91,7 +91,7 @@ export function useMagistratNominationFilesQuery(props: { magistratId: string | 
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage?.nextPageIndex ?? null,
-    queryKey: magistratKeys.magistratNominationFiles({ magistratId: props.magistratId ?? '' }),
+    queryKey: magistratKeys.magistratPropositions({ magistratId: props.magistratId ?? '' }),
   });
 }
 

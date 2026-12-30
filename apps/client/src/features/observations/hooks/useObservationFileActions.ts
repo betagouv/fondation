@@ -14,7 +14,7 @@ export function useObservationFileActions(observation: {
   description: string | null;
   id: string;
   magistratId: string;
-  nominationFileId: string;
+  propositionId: string;
   receptionDate: PlainDateOnly;
   sessionId: string;
 }) {
@@ -33,8 +33,8 @@ export function useObservationFileActions(observation: {
         description: observation.description,
         linkedObservationsAttachments: [],
         magistratId: observation.magistratId,
-        nominationFileId: observation.nominationFileId,
         observationId: observation.id,
+        propositionId: observation.propositionId,
         sessionId: observation.sessionId,
       },
       { onError },
@@ -61,8 +61,8 @@ export function useObservationFileActions(observation: {
     renameFile({
       fileId: file.id,
       name,
-      nominationFileId: observation.nominationFileId,
       observationId: observation.id,
+      propositionId: observation.propositionId,
       sessionId: observation.sessionId,
     }),
   );

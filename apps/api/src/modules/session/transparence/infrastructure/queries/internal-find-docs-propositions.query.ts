@@ -14,7 +14,7 @@ import {
 } from '../../../../magistrat/domain/magistrat-name';
 import { GenderEnum } from '../../../../shared/gender.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
-import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
+import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 import { buildMembreName, buildPoste, buildMembreDeporteName } from '../helpers/magistrat.helper';
@@ -46,10 +46,10 @@ export class InternalFindDocsPropositionsQuery {
       ),
     );
 
-    const items = await z.array(SqlNominationFilesSchema).parseAsync(rows);
+    const items = await z.array(SqlPropositionsSchema).parseAsync(rows);
     const identified = new Set(items.map(({ id }) => id));
-    const sessionFiles = await this.db.tx.dossierDeNomination.findMany({
-      select: { id: true } satisfies Prisma.DossierDeNominationSelect,
+    const sessionPropositions = await this.db.tx.proposition.findMany({
+      select: { id: true } satisfies Prisma.PropositionSelect,
       where: {
         sessionId: query.sessionId,
         ...(query.ids ? { id: { in: [...query.ids] } } : {}),
@@ -58,7 +58,7 @@ export class InternalFindDocsPropositionsQuery {
 
     return {
       items,
-      unidentifiedIds: sessionFiles.flatMap(({ id }) => (identified.has(id) ? [] : [id])),
+      unidentifiedIds: sessionPropositions.flatMap(({ id }) => (identified.has(id) ? [] : [id])),
     };
   }
 }
@@ -76,7 +76,7 @@ const SqlFonctionSchema = z.object({
   labelOneMale: z.string().nullable(),
 });
 
-const SqlNominationFilesSchema = z
+const SqlPropositionsSchema = z
   .object({
     id: z.uuid(),
     magistrat: z.object({
@@ -96,7 +96,7 @@ const SqlNominationFilesSchema = z
       usedName: z.string().trim().nullable(),
     }),
     number: z.number().int(),
-    outcome: z.enum(NominationFileOutcome.enum).nullable(),
+    outcome: z.enum(PropositionOutcome.enum).nullable(),
     outcomeComment: z.string().trim().nullable(),
     rapporteurs: z.preprocess(
       (x) => x ?? [],
@@ -140,10 +140,10 @@ const SqlNominationFilesSchema = z
       poste: item.targetPoste,
     });
 
-    const nominationFileOutcome =
+    const propositionOutcome =
       item.outcome === null
         ? null
-        : NominationFileOutcome.from({
+        : PropositionOutcome.from({
             comment: item.outcomeComment,
             outcome: item.outcome,
           });
@@ -180,10 +180,10 @@ const SqlNominationFilesSchema = z
       },
       membresDeportes,
       number: item.number,
-      outcome: nominationFileOutcome
+      outcome: propositionOutcome
         ? {
-            comment: nominationFileOutcome.comment,
-            value: nominationFileOutcome.outcome,
+            comment: propositionOutcome.comment,
+            value: propositionOutcome.outcome,
           }
         : null,
       rapporteurs,
@@ -237,7 +237,7 @@ export class InternalFoundOrdreDuJourPropositions extends createZodDto(
         membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string().trim().nonempty() })),
         outcome: z
           .object({
-            value: z.enum(NominationFileOutcome.enum),
+            value: z.enum(PropositionOutcome.enum),
             comment: z.string().nullable(),
           })
           .nullable(),

@@ -16,7 +16,7 @@ import type { Impersonation } from '../../shared/policies/personal-content.polic
 import { MEMBRE_ROLES, type RoleEnum } from '../../shared/role.enum';
 import { AuthedUser, HasRole } from '../../simple-auth';
 
-import { WriteNominationFileMembreMemoDto } from './infrastructure/dtos/nomination-file.dto';
+import { WritePropositionMembreMemoDto } from './infrastructure/dtos/proposition.dto';
 import { ListedMembreSessionsDto } from './infrastructure/queries/list-membre-sessions.query';
 import { TransparenceExceptionFilter } from './infrastructure/transparence.filter';
 import { TransparenceService } from './infrastructure/transparence.service';
@@ -40,9 +40,9 @@ export class MembreSessionsController {
   }
 
   @HasRole(...MEMBRE_ROLES)
-  @Put('/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/memo')
+  @Put('/:userId/sessions/transparence/garde-des-sceaux/:sessionId/propositions/:propositionId/memo')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async writeNominationFileMembreMemo(
+  async writePropositionMembreMemo(
     @AuthedUser() authedUser: {
       id: string;
       impersonation: Impersonation | undefined;
@@ -50,14 +50,14 @@ export class MembreSessionsController {
     },
     @Param('userId') userId: string,
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
-    @Body() { memo }: WriteNominationFileMembreMemoDto,
+    @Param('propositionId') propositionId: string,
+    @Body() { memo }: WritePropositionMembreMemoDto,
   ) {
     if (authedUser.id !== userId) throw new ForbiddenException();
 
-    await this.sessions.writeNominationFileMembreMemo({
+    await this.sessions.writePropositionMembreMemo({
       memo,
-      nominationFileId,
+      propositionId,
       sessionId,
       user: authedUser,
     });

@@ -9,7 +9,7 @@ import { ObservationService } from '../../../observation/observation.service';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import type { RoleEnum } from '../../../shared/role.enum';
 
-import { MagistratNominationFileSchema } from './list-magistrat-nomination-files.query';
+import { MagistratPropositionSchema } from './list-magistrat-propositions.query';
 
 @Injectable()
 export class ListMagistratObservationsQuery {
@@ -33,31 +33,31 @@ export class ListMagistratObservationsQuery {
 
       // a magistrat receives a handful of observations: sorting and paging them here costs nothing
       const observations = await this.observations.internalFindMagistratObservations(query);
-      const sortedFileIds = await this.sessions.internalSortNominationFiles({
-        nominationFileIds: [...new Set(observations.map(({ nominationFileId }) => nominationFileId))],
+      const sortedPropositionIds = await this.sessions.internalSortPropositions({
+        propositionIds: [...new Set(observations.map(({ propositionId }) => propositionId))],
       });
-      const observationsByFileId = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
-      const sorted = sortedFileIds.flatMap((id) => observationsByFileId.get(id) ?? []);
+      const observationsByPropositionId = Map.groupBy(observations, ({ propositionId }) => propositionId);
+      const sorted = sortedPropositionIds.flatMap((id) => observationsByPropositionId.get(id) ?? []);
       const page = sorted.slice(
         (query.pagination.page - 1) * query.pagination.limit,
         query.pagination.page * query.pagination.limit,
       );
 
-      const nominationFiles = await this.sessions.internalHydrateNominationFiles({
-        nominationFileIds: page.map(({ nominationFileId }) => nominationFileId),
+      const propositions = await this.sessions.internalHydratePropositions({
+        propositionIds: page.map(({ propositionId }) => propositionId),
         role: query.role,
       });
-      const nominationFilesById = new Map(nominationFiles.map((file) => [file.id, file]));
+      const propositionsById = new Map(propositions.map((proposition) => [proposition.id, proposition]));
 
       const items = page.flatMap((observation) => {
-        const nominationFile = nominationFilesById.get(observation.nominationFileId);
-        if (!nominationFile) return [];
+        const proposition = propositionsById.get(observation.propositionId);
+        if (!proposition) return [];
 
         return [
           {
             dateReception: DateOnly.fromUtcDate(observation.dateReception).toJson(),
             id: observation.id,
-            nominationFile,
+            proposition,
           },
         ];
       });
@@ -70,7 +70,7 @@ export class ListMagistratObservationsQuery {
 const MagistratObservationSchema = z.object({
   id: z.string(),
   dateReception: dateOnlyJsonSchema,
-  nominationFile: MagistratNominationFileSchema,
+  proposition: MagistratPropositionSchema,
 });
 
 export class ListedMagistratObservationsDto extends createPaginatedZodDto(MagistratObservationSchema) {}

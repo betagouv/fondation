@@ -3,8 +3,8 @@ import type { LolfiArchiveContent } from 'lolfi';
 import { test } from '../fixtures.ts';
 import { type AuthUser, strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
-import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import { observationForm } from '../utils/observation.ts';
+import { attachmentForm } from '../utils/proposition-attachment.ts';
 import * as seed from '../utils/seed.ts';
 
 const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] = {
@@ -84,7 +84,7 @@ test.describe('Action log E2E', () => {
     expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMembre.data.items[0]!.target.label });
   });
 
-  test('tells the nomination file an account of the secretariat affected, by the action and its kind', async ({
+  test('tells the proposition an account of the secretariat affected, by the action and its kind', async ({
     admin,
     agent,
     expect,
@@ -92,10 +92,10 @@ test.describe('Action log E2E', () => {
     sessions,
   }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '25/04/2026', name: 'Journal' });
-    const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id }, throwOnError: true });
-    const nominationFileId = files.data.items[0]!.id;
+    const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id }, throwOnError: true });
+    const propositionId = propositions.data.items[0]!.id;
     await agent.sessions.affectRapporteurs({
-      body: { items: [{ nominationFileId, rapporteurIds: [membre['@user']!.id] }] },
+      body: { items: [{ propositionId, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });
@@ -113,7 +113,7 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: expect.stringMatching(/^T 25\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-          page: { nominationFileId, sessionId: session.id, type: 'NOMINATION_FILE' },
+          page: { propositionId, sessionId: session.id, type: 'PROPOSITION' },
         },
       }),
     ]);
@@ -147,13 +147,13 @@ test.describe('Action log E2E', () => {
 
   test('tells an observation by its observant', async ({ admin, agent, expect, sessions }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '29/04/2026', name: 'Journal' });
-    const [file] = session.files;
+    const [proposition] = session.propositions;
     await agent.observations.createObservation({
       body: {
         files: [makeFile({ name: 'courrier.pdf', type: 'application/pdf' })],
-        form: observationForm({ dateReception: '2026-05-02', magistratId: file!.magistratId }),
+        form: observationForm({ dateReception: '2026-05-02', magistratId: proposition!.magistratId }),
       },
-      path: { nominationFileId: file!.id, sessionId: session.id },
+      path: { propositionId: proposition!.id, sessionId: session.id },
       throwOnError: true,
     });
 
@@ -171,14 +171,14 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('tells a deleted observation by its nomination file', async ({ admin, agent, expect, sessions }) => {
+  test('tells a deleted observation by its proposition', async ({ admin, agent, expect, sessions }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '27/04/2026', name: 'Journal' });
-    const [file] = session.files;
-    const path = { nominationFileId: file!.id, sessionId: session.id };
+    const [proposition] = session.propositions;
+    const path = { propositionId: proposition!.id, sessionId: session.id };
     const { data: created } = await agent.observations.createObservation({
       body: {
         files: [makeFile({ name: 'courrier.pdf', type: 'application/pdf' })],
-        form: observationForm({ dateReception: '2026-05-02', magistratId: file!.magistratId }),
+        form: observationForm({ dateReception: '2026-05-02', magistratId: proposition!.magistratId }),
       },
       path,
       throwOnError: true,
@@ -192,7 +192,7 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Observation supprimée · T 27\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-      page: { nominationFileId: file!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
+      page: { propositionId: proposition!.id, sessionId: session.id, type: 'PROPOSITION' },
     };
     expect(data.items).toEqual([
       expect.objectContaining({ action: expect.objectContaining({ id: 'OBSERVATION_DELETED' }), target }),
@@ -274,7 +274,7 @@ test.describe('Action log E2E', () => {
       targetPoste: { ...CANDIDATE.targetPoste, fonction: seed.fonctions.P },
     };
     const session = await sessions.createOne({ candidates: [president], createdAt: '28/04/2026', name: 'Journal' });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     const lines = async () => {
       const { data } = await admin.actionLogs.listActionLogs({
         query: { actions: ['AUDITION_ADDED'], sessionIds: [session.id] },
@@ -283,9 +283,9 @@ test.describe('Action log E2E', () => {
       return data.items;
     };
 
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: true }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: true }, path, throwOnError: true });
     const added = await lines();
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: false }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: false }, path, throwOnError: true });
 
     expect(added).toHaveLength(1);
     expect(await lines()).toEqual(added);
@@ -476,7 +476,7 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Rapport · T 26\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-      page: { nominationFileId: session.files[0]!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
+      page: { propositionId: session.propositions[0]!.id, sessionId: session.id, type: 'PROPOSITION' },
     };
     // written by the same request, at the same time: their order is not the log's to tell
     const updated = data.items.find(({ action }) => action.id === 'RAPPORT_UPDATED');

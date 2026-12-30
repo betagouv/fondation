@@ -32,7 +32,7 @@ import { ProcesVerbalPresidentDeSeance } from '../../../domain/proces-verbal-pre
 import { ProcesVerbalSecretaireDeSeance } from '../../../domain/proces-verbal-secretaire-de-seance';
 import { ProcesVerbalSessionMeeting } from '../../../domain/proces-verbal-session-meeting';
 
-type PropositionId = Id<'NominationFileId'>;
+type PropositionId = Id<'PropositionId'>;
 
 type ProcesVerbalRenderContextProposition = {
   currentGrade: string;

@@ -39,19 +39,19 @@ import type {
 import { AttachedMembreCommentScreenshotsDto } from './infrastructure/dtos/observation-membre-comment.dto';
 import type {
   CountedSessionObservationsDto,
-  ListedObservedNominationFilesDto,
+  ListedObservedPropositionsDto,
   ListedSessionObservationsDto,
 } from './infrastructure/dtos/session-observation.dto';
 import type { FollowedUpObservationsFilters } from './infrastructure/finders/followed-up-observations.finder';
-import {
-  type NominationFileObservation,
-  NominationFileObservationsFinder,
-} from './infrastructure/finders/nomination-file-observations.finder';
 import {
   ObservantAuditionsFinder,
   type ObservantAuditionWithObservations,
 } from './infrastructure/finders/observant-auditions.finder';
 import { ObservationFinder } from './infrastructure/finders/observation.finder';
+import {
+  type PropositionObservation,
+  PropositionObservationsFinder,
+} from './infrastructure/finders/proposition-observations.finder';
 import { CountSessionObservationsQuery } from './infrastructure/queries/count-session-observations.query';
 import {
   FindPriorFollowUpsQuery,
@@ -94,7 +94,7 @@ export class ObservationService {
     private readonly files: Files,
     private readonly listObservationsAttachmentsQuery: ListObservationsAttachmentsQuery,
     private readonly observationFinder: ObservationFinder,
-    private readonly nominationFileObservationsFinder: NominationFileObservationsFinder,
+    private readonly propositionObservationsFinder: PropositionObservationsFinder,
     private readonly observantAuditionRepository: ObservantAuditionRepository,
     private readonly observantAuditions: ObservantAuditionsFinder,
     private readonly listSessionObservationsQuery: ListSessionObservationsQuery,
@@ -115,7 +115,7 @@ export class ObservationService {
     description: string | undefined | null;
     files: readonly { id: string }[];
     magistratId: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
     linkedAttachments: readonly {
@@ -123,10 +123,10 @@ export class ObservationService {
       observationId: string;
     }[];
   }): Promise<{ id: string }> {
-    const [nominationFile] =
-      (await this.observationFinder.findObservableNominationFiles({
+    const [proposition] =
+      (await this.observationFinder.findObservablePropositions({
         magistratId: command.magistratId,
-        nominationFileIds: new Set([command.nominationFileId]),
+        propositionIds: new Set([command.propositionId]),
         sessionId: command.sessionId,
       })) ?? [];
     const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
@@ -136,7 +136,7 @@ export class ObservationService {
       })),
     });
 
-    if (!nominationFile) {
+    if (!proposition) {
       throw new NotFoundException();
     }
 
@@ -154,7 +154,7 @@ export class ObservationService {
       files: command.files,
       linkedFiles,
       magistratId: command.magistratId,
-      nominationFile,
+      proposition,
       sessionId: command.sessionId,
     });
 
@@ -170,16 +170,16 @@ export class ObservationService {
     files: readonly { id: string }[];
     linkedAttachments: readonly { fileId: string; observationId: string }[];
     magistratId: string;
-    nominationFileIds: readonly string[];
+    propositionIds: readonly string[];
     sessionId: string;
     userId: string;
   }): Promise<void> {
-    const nominationFiles = await this.observationFinder.findObservableNominationFiles({
+    const propositions = await this.observationFinder.findObservablePropositions({
       magistratId: command.magistratId,
-      nominationFileIds: new Set(command.nominationFileIds),
+      propositionIds: new Set(command.propositionIds),
       sessionId: command.sessionId,
     });
-    if (!nominationFiles) throw new NotFoundException();
+    if (!propositions) throw new NotFoundException();
 
     // a file sent twice is linked once, and counted once against the files found
     const linkedAttachments = [
@@ -202,7 +202,7 @@ export class ObservationService {
       files: command.files,
       linkedFiles,
       magistratId: command.magistratId,
-      nominationFiles,
+      propositions,
       sessionId: command.sessionId,
     });
     await this.observationRepository.persistAll(observations);
@@ -211,8 +211,8 @@ export class ObservationService {
   @Transactional()
   async deleteObservation(command: {
     impersonatorId: string | null;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<void> {
@@ -234,8 +234,8 @@ export class ObservationService {
     impersonatorId: string | null;
     linkedFiles: readonly { fileId: string; observationId: string }[];
     magistratId: string;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<void> {
@@ -245,9 +245,9 @@ export class ObservationService {
       const existingObservation = await this.db.tx.observation.findUnique({
         select: { id: true } satisfies Prisma.ObservationSelect,
         where: {
-          nominationFileId_magistratId: {
+          propositionId_magistratId: {
             magistratId: command.magistratId,
-            nominationFileId: observation.nominationFileId,
+            propositionId: observation.propositionId,
           },
         },
       });
@@ -270,7 +270,7 @@ export class ObservationService {
     observation.attachFiles({ files: command.filesToAttach });
     observation.detachFiles({
       fileIds: command.fileIdsToDetach,
-      isNominationFileLocked: await this.transparences.internalIsNominationFileLocked(command),
+      isPropositionLocked: await this.transparences.internalIsPropositionLocked(command),
     });
     observation.linkFiles({ files: command.linkedFiles });
 
@@ -281,43 +281,43 @@ export class ObservationService {
   async renameObservationFile(command: {
     fileId: string;
     name: string;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }): Promise<void> {
     const observation = await this.observationRepository.findById(command);
     observation.renameFile({
       ...command,
-      isNominationFileLocked: await this.transparences.internalIsNominationFileLocked(command),
+      isPropositionLocked: await this.transparences.internalIsPropositionLocked(command),
     });
     await this.observationRepository.persist(observation);
   }
 
   /** @internal */
-  internalFindNominationFilesObservations(query: {
-    nominationFileIds: ReadonlySet<string>;
+  internalFindPropositionsObservations(query: {
+    propositionIds: ReadonlySet<string>;
     userId: string;
-  }): Promise<Map<string, NominationFileObservation[]>> {
-    return this.nominationFileObservationsFinder.find(query);
+  }): Promise<Map<string, PropositionObservation[]>> {
+    return this.propositionObservationsFinder.find(query);
   }
 
   /** @internal */
   internalFindMagistratObservations(query: {
     magistratId: string;
-  }): Promise<{ dateReception: Date; id: string; nominationFileId: string }[]> {
-    return this.nominationFileObservationsFinder.received(query);
+  }): Promise<{ dateReception: Date; id: string; propositionId: string }[]> {
+    return this.propositionObservationsFinder.received(query);
   }
 
   /** @internal */
-  internalFindNominationFilesObservants(query: {
-    nominationFileIds: ReadonlySet<string>;
+  internalFindPropositionsObservants(query: {
+    propositionIds: ReadonlySet<string>;
   }): Promise<Map<string, { id: string; name: string }[]>> {
-    return this.nominationFileObservationsFinder.observants(query);
+    return this.propositionObservationsFinder.observants(query);
   }
 
   /** @internal */
   internalFindObservantNames(query: { observationIds: readonly string[] }): Promise<Map<string, string>> {
-    return this.nominationFileObservationsFinder.observantNames(query);
+    return this.propositionObservationsFinder.observantNames(query);
   }
 
   /** @internal */
@@ -329,7 +329,7 @@ export class ObservationService {
   internalFindObservantObservations(query: {
     magistratIds: readonly string[];
     sessionId: string;
-  }): Promise<Map<string, { nominationFileId: string; observationId: string }[]>> {
+  }): Promise<Map<string, { observationId: string; propositionId: string }[]>> {
     return this.observantAuditions.findObservations(query);
   }
 
@@ -345,8 +345,8 @@ export class ObservationService {
   async scheduleObservantAudition(command: {
     auditionDateTime: { date: DateOnly; time: TimeOnly } | null;
     impersonatorId: string | null;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<void> {
@@ -359,7 +359,7 @@ export class ObservationService {
 
   @Transactional()
   listObservations(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<ListObservationsResponseDto> {
@@ -369,8 +369,8 @@ export class ObservationService {
   @Transactional()
   getObservationFileUrl(query: {
     fileId: string;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<GetObservationFileUrlResponseDto> {
@@ -379,8 +379,8 @@ export class ObservationService {
 
   getObservationDetails(query: {
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
     userId: string;
@@ -391,16 +391,16 @@ export class ObservationService {
   async attachMembreCommentScreenshots(command: {
     files: readonly StoredFile[];
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<AttachedMembreCommentScreenshotsDto> {
     await this.db.withTransaction(async () => {
       const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
-        nominationFileIds: [command.nominationFileId],
+        propositionIds: [command.propositionId],
       });
-      const rapporteurIds = (rapporteurs.get(command.nominationFileId) ?? []).map(({ id }) => id);
+      const rapporteurIds = (rapporteurs.get(command.propositionId) ?? []).map(({ id }) => id);
 
       const observation = await this.observationRepository.findById(command);
 
@@ -443,15 +443,15 @@ export class ObservationService {
   async writeMembreComment(command: {
     comment: string;
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<void> {
     const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
-      nominationFileIds: [command.nominationFileId],
+      propositionIds: [command.propositionId],
     });
-    const rapporteurIds = (rapporteurs.get(command.nominationFileId) ?? []).map(({ id }) => id);
+    const rapporteurIds = (rapporteurs.get(command.propositionId) ?? []).map(({ id }) => id);
 
     const observation = await this.observationRepository.findById(command);
 
@@ -476,8 +476,8 @@ export class ObservationService {
   async followUpWith(command: {
     comment: string | null;
     followUp: string | null;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
     userId: string | null;
   }): Promise<void> {
@@ -557,7 +557,7 @@ export class ObservationService {
   }
 
   findPriorFollowUps(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<FoundPriorFollowUpsDto> {
@@ -576,17 +576,17 @@ export class ObservationService {
    * observation are read, so a rule that closes a proposition without any has to widen the finder
    */
   @Transactional()
-  async listObservedNominationFiles(query: {
+  async listObservedPropositions(query: {
     magistratId: string;
     sessionId: string;
-  }): Promise<ListedObservedNominationFilesDto> {
-    const nominationFileIds = (await this.observationFinder.findObservedNominationFiles(query))
-      .filter((nominationFile) => !Observation.canObserve({ magistratId: query.magistratId, nominationFile }))
+  }): Promise<ListedObservedPropositionsDto> {
+    const propositionIds = (await this.observationFinder.findSessionObservedPropositions(query))
+      .filter((proposition) => !Observation.canObserve({ magistratId: query.magistratId, proposition }))
       .map(({ id }) => id);
-    if (!nominationFileIds.length) return { items: [] };
+    if (!propositionIds.length) return { items: [] };
 
-    const files = await this.transparences.internalFindNominationFilesByIds({ nominationFileIds });
-    const sorted = await this.transparences.internalSortNominationFiles({ nominationFileIds });
-    return { items: sorted.map((id) => ({ id, number: files.get(id)?.number ?? null })) };
+    const propositions = await this.transparences.internalFindPropositionsByIds({ propositionIds });
+    const sorted = await this.transparences.internalSortPropositions({ propositionIds });
+    return { items: sorted.map((id) => ({ id, number: propositions.get(id)?.number ?? null })) };
   }
 }

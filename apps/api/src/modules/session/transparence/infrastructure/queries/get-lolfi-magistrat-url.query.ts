@@ -18,28 +18,28 @@ export class GetLolfiMagistratUrlQuery {
   ) {}
 
   async handle(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<LolfiMagistratUrlDto> {
     const id = await this.db.withTransaction(async () => {
       await this.sessions.getVisible(query);
-      const nominationFile = await this.db.tx.dossierDeNomination.findUnique({
-        where: { id: query.nominationFileId, sessionId: query.sessionId },
+      const proposition = await this.db.tx.proposition.findUnique({
+        where: { id: query.propositionId, sessionId: query.sessionId },
         select: {
           name: true,
           detectedMagistrat: { select: { externalId: true } },
-        } satisfies Prisma.DossierDeNominationSelect,
+        } satisfies Prisma.PropositionSelect,
       });
 
-      if (!nominationFile) return null;
+      if (!proposition) return null;
 
-      if (nominationFile.detectedMagistrat?.externalId) {
-        return nominationFile.detectedMagistrat.externalId;
+      if (proposition.detectedMagistrat?.externalId) {
+        return proposition.detectedMagistrat.externalId;
       }
 
       const search = unaccent(
-        nominationFile.name
+        proposition.name
           .toLowerCase()
           .replace(/\s*\(vivier: .+\)\s*$/, '')
           .trim(),

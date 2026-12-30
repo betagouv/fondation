@@ -294,7 +294,7 @@ export class ProcesVerbalRenderContextFinder {
         note: procesVerbalPropositionNote(f),
         number: f.number,
         outcome: f.outcome,
-        propositionId: isDefined(f.propositionId) ? makeId('NominationFileId', f.propositionId) : null,
+        propositionId: isDefined(f.propositionId) ? makeId('PropositionId', f.propositionId) : null,
         rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
         targetedGrade: f.targetedGrade,
         targetedPoste: f.targetedPoste ?? '',

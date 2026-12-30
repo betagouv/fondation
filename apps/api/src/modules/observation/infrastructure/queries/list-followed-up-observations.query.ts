@@ -34,16 +34,16 @@ export class ListFollowedUpObservationsQuery {
 
       const { limit, page } = query.pagination;
       const pageItems = sorted.slice((page - 1) * limit, page * limit);
-      const files = await this.sessions.internalFindNominationFilesByIds({
-        nominationFileIds: pageItems.map(({ nominationFileId }) => nominationFileId),
+      const propositions = await this.sessions.internalFindPropositionsByIds({
+        propositionIds: pageItems.map(({ propositionId }) => propositionId),
       });
-      const propositions = await this.followedUpObservations.findLaterPropositions({
+      const laterPropositions = await this.followedUpObservations.findLaterPropositions({
         observationIds: pageItems.map(({ id }) => id),
       });
 
       return paginate({
         items: pageItems.map((observation) => ({
-          laterPropositions: (propositions.get(observation.id) ?? []).map(
+          laterPropositions: (laterPropositions.get(observation.id) ?? []).map(
             ({ id, number, session, targetedGrade, targetedPoste }) => ({
               id,
               number,
@@ -51,7 +51,7 @@ export class ListFollowedUpObservationsQuery {
               targeted: { grade: targetedGrade, poste: targetedPoste },
             }),
           ),
-          observation: toListedSessionObservation(observation, files),
+          observation: toListedSessionObservation(observation, propositions),
           session: {
             date: observation.session.date.toJson(),
             id: observation.session.id,

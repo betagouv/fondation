@@ -13,7 +13,7 @@ import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
 import { HttpException } from '@/utils/http-exception';
-import { getSessionPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedPropositionSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   observationMutationKeys,
@@ -32,9 +32,9 @@ const COMMENT_REFUSALS = defineMessages({
 });
 
 export function ObservationDetailsPage() {
-  const { nominationFileId, observationId, sessionId } = useParams<{
-    nominationFileId: string;
+  const { observationId, propositionId, sessionId } = useParams<{
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }>();
 
@@ -49,8 +49,8 @@ export function ObservationDetailsPage() {
     error,
     isLoading,
   } = useObservationDetailsQuery({
-    nominationFileId: nominationFileId ?? '',
     observationId: observationId ?? '',
+    propositionId: propositionId ?? '',
     sessionId: sessionId ?? '',
   });
 
@@ -60,8 +60,8 @@ export function ObservationDetailsPage() {
   const { mutate: download } = useDownloadFileMutation();
   const { mutate: getFileUrl } = useGetObservationFileUrlMutation();
   const commentPath = {
-    nominationFileId: nominationFileId ?? '',
     observationId: observationId ?? '',
+    propositionId: propositionId ?? '',
     sessionId: sessionId ?? '',
   };
   const { mutateAsync: writeMembreComment } = useWriteObservationMembreCommentMutation(commentPath);
@@ -80,8 +80,8 @@ export function ObservationDetailsPage() {
     async (files: readonly File[]) => {
       const result = await attachFiles({
         files: files as File[],
-        nominationFileId: nominationFileId ?? '',
         observationId: observationId ?? '',
+        propositionId: propositionId ?? '',
         sessionId: sessionId ?? '',
       });
       return (result?.items ?? []).map(({ id, name, url }) => ({
@@ -90,7 +90,7 @@ export function ObservationDetailsPage() {
         url: new URL(url),
       }));
     },
-    [attachFiles, sessionId, nominationFileId, observationId],
+    [attachFiles, sessionId, propositionId, observationId],
   );
 
   useScrollToTop(observationId);
@@ -110,7 +110,7 @@ export function ObservationDetailsPage() {
   const isForbiddenOrMissing = error instanceof HttpException && [403, 404].includes(error.statusCode);
   // a failed reload keeps the observation loaded before: the page stays, with the comment being written
   if (error && !isForbiddenOrMissing && !observation) throw error;
-  if (!observationId || !sessionId || !nominationFileId || isForbiddenOrMissing || !observation) {
+  if (!observationId || !sessionId || !propositionId || isForbiddenOrMissing || !observation) {
     return <Navigate replace={true} to={fallbackPath} />;
   }
 
@@ -121,7 +121,7 @@ export function ObservationDetailsPage() {
     });
 
     getFileUrl(
-      { fileId: file.id, nominationFileId, observationId, sessionId },
+      { fileId: file.id, observationId, propositionId, sessionId },
       {
         onError: (error) => {
           attachmentTab.cancel();
@@ -134,7 +134,7 @@ export function ObservationDetailsPage() {
 
   const handleDownloadFile = (file: { id: string; name: string }) => {
     getFileUrl(
-      { fileId: file.id, nominationFileId, observationId, sessionId },
+      { fileId: file.id, observationId, propositionId, sessionId },
       {
         onError: (error) => notifyFailure('download', file.name, error),
         onSuccess: (url) =>
@@ -146,7 +146,7 @@ export function ObservationDetailsPage() {
     );
   };
 
-  const openedSidePanel = openedDossierSearch(nominationFileId);
+  const openedSidePanel = openedPropositionSearch(propositionId);
 
   const backTo =
     rapportId && !isSgContext
@@ -160,13 +160,13 @@ export function ObservationDetailsPage() {
           backTo={backTo}
           context={context}
           membreCommentSaveStatus={membreComment.status}
-          nominationFileId={nominationFileId}
           observation={observation}
           observationId={observationId}
           onDownloadFile={handleDownloadFile}
           onOpenFile={handleOpenFile}
           onRetryMembreComment={membreComment.retry}
           onUpdateMembreComment={(text) => void membreComment.save({ text })}
+          propositionId={propositionId}
           sessionId={sessionId}
           unsavedMembreComment={membreComment.unsavedText}
           uploadFiles={uploadFiles}

@@ -36,13 +36,13 @@ export class SyntheseFilter implements NestInterceptor {
             this.logger.warn(`user ${err.userId} tried updating someone else's synthese`, {
               userId: err.userId,
               authorId: err.authorId,
-              nominationFileId: err.nominationFileId,
+              propositionId: err.propositionId,
             });
 
             return new ForbiddenException();
           }
 
-          // the dossier got figé after the page loaded: the client reloads what it shows
+          // the proposition got figée after the page loaded: the client reloads what it shows
           if (err instanceof SyntheseAttachmentsLocked) {
             return new ConflictException({
               validationErrors: [

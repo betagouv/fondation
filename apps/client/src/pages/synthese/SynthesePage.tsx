@@ -8,12 +8,12 @@ import { ArchiveBannerPortal } from '@/shared/components/banners';
 import { useSyntheseQuery } from '@queries/synthese.queries';
 
 function SynthesePageInner() {
-  const params = useParams<{ fileId: string; sessionId: string }>();
+  const params = useParams<{ propositionId: string; sessionId: string }>();
   const sessionId = params.sessionId!;
-  const nominationFileId = params.fileId!;
+  const propositionId = params.propositionId!;
 
   const { data, isFetched, isLoading } = useSyntheseQuery({
-    nominationFileId: nominationFileId!,
+    propositionId: propositionId!,
     sessionId: sessionId!,
   });
 
@@ -33,7 +33,7 @@ function SynthesePageInner() {
     <SyntheseContext
       value={{
         canWriteSynthese: !!data?.synthese.canWrite,
-        nominationFileId,
+        propositionId,
         sessionId,
         synthese: data ?? null,
       }}
@@ -46,6 +46,6 @@ function SynthesePageInner() {
 }
 
 export function SynthesePage() {
-  const { fileId: nominationFileId } = useParams();
-  return <SynthesePageInner key={nominationFileId} />;
+  const { propositionId } = useParams();
+  return <SynthesePageInner key={propositionId} />;
 }

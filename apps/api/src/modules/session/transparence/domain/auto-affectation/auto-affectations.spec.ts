@@ -2,7 +2,7 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { FormationEnum } from '../../../../shared/formation.enum';
 
 import { AutoAffectationMembre } from './auto-affectation-membre';
-import { AutoAffectationNominationFile } from './auto-affectation-nomination-file';
+import { AutoAffectationProposition } from './auto-affectation-proposition';
 import { AutoAffectations } from './auto-affectations';
 
 describe('automated affectation', () => {
@@ -11,7 +11,7 @@ describe('automated affectation', () => {
     date: new DateOnly(2025, 12, 10),
   };
 
-  it('should use the rapport contributions count to auto affect membres to nomination files', () => {
+  it('should use the rapport contributions count to auto affect membres to propositions', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -33,9 +33,9 @@ describe('automated affectation', () => {
       }),
     ];
 
-    const file = AutoAffectationNominationFile.from({
+    const proposition = AutoAffectationProposition.from({
       session,
-      id: 'nominationSessionFileId',
+      id: 'nominationSessionPropositionId',
       targetedJuridiction: 'TGI  NANTES',
       targetedGrade: 'G2',
       currentJuridiction: 'TGI NANTES',
@@ -43,19 +43,19 @@ describe('automated affectation', () => {
     });
 
     const result = AutoAffectations.from({
-      files: [file],
       membres: [...membres],
+      propositions: [proposition],
     }).distribute();
 
-    const affectation = result.find(({ nominationFileId }) => nominationFileId === file.id);
+    const affectation = result.find(({ propositionId }) => propositionId === proposition.id);
 
     expect(affectation).toEqual({
-      nominationFileId: 'nominationSessionFileId',
+      propositionId: 'nominationSessionPropositionId',
       rapporteurIds: ['membreId3'],
     });
   });
 
-  it('should distribute nomination files by grade between membres', () => {
+  it('should distribute propositions by grade between membres', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -72,35 +72,35 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
-      AutoAffectationNominationFile.from({ id: 'file-6', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 6, session }),
-      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
+      AutoAffectationProposition.from({ id: 'proposition-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
+      AutoAffectationProposition.from({ id: 'proposition-6', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 6, session }),
+      AutoAffectationProposition.from({ id: 'proposition-7', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     // oxfmt-ignore
     {
-      expect(result).toContainEqual({ nominationFileId: 'file-1', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-2', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-1', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-2', rapporteurIds: ['membreId1'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-3', rapporteurIds: ['membreId2'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-4', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-3', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-4', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-5', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-6', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-7', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-5', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-6', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-7', rapporteurIds: ['membreId2'] });
     }
   });
 
-  it('should affect the same number of files to membres, despite their workload', () => {
+  it('should affect the same number of propositions to membres, despite their workload', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -117,32 +117,32 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
-      AutoAffectationNominationFile.from({ id: 'file-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ id: 'proposition-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
 
-      AutoAffectationNominationFile.from({ id: 'file-7', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
-      AutoAffectationNominationFile.from({ id: 'file-8', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 8, session }),
+      AutoAffectationProposition.from({ id: 'proposition-7', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
+      AutoAffectationProposition.from({ id: 'proposition-8', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 8, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     // oxfmt-ignore
     {
-      expect(result).toContainEqual({ nominationFileId: 'file-1', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-2', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-3', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-1', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-2', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-3', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-4', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-5', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-4', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-5', rapporteurIds: ['membreId2'] });
 
-      expect(result).toContainEqual({ nominationFileId: 'file-7', rapporteurIds: ['membreId1'] });
-      expect(result).toContainEqual({ nominationFileId: 'file-8', rapporteurIds: ['membreId2'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-7', rapporteurIds: ['membreId1'] });
+      expect(result).toContainEqual({ propositionId: 'proposition-8', rapporteurIds: ['membreId2'] });
     }
   });
 
@@ -163,17 +163,17 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 1, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([]);
   });
 
-  it('should ignore non affectable files', () => {
+  it('should ignore non affectable propositions', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -190,24 +190,24 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-1', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-4', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-1', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-3', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-4', rapporteurIds: ['membreId2'] },
     ]);
   });
 
-  it('should exchanges files between membres in case of juridiction exclusion', () => {
+  it('should exchanges propositions between membres in case of juridiction exclusion', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -224,25 +224,25 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
-      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-3', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-4', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-1', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
-  it('should exchanges files between membres in case of juridiction exclusion for the first membre', () => {
+  it('should exchanges propositions between membres in case of juridiction exclusion for the first membre', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -259,25 +259,25 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
-      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-3', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-4', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-1', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
-  it('should exchange files between membres when the first membre is déporté on a file', () => {
+  it('should exchange propositions between membres when the first membre is déporté on a proposition', () => {
     const membres = [
       AutoAffectationMembre.from({
         session,
@@ -294,21 +294,21 @@ describe('automated affectation', () => {
     ];
 
     // oxfmt-ignore
-    const files: AutoAffectationNominationFile[] = [
-      AutoAffectationNominationFile.from({ id: 'file-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationNominationFile.from({ id: 'file-2', membreDeporteIds: new Set(['membreId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationNominationFile.from({ id: 'file-3', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationNominationFile.from({ id: 'file-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+    const propositions: AutoAffectationProposition[] = [
+      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ id: 'proposition-2', membreDeporteIds: new Set(['membreId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
+      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
     ];
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     expect(result).toEqual([
-      { nominationFileId: 'file-3', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-4', rapporteurIds: ['membreId1'] },
-      { nominationFileId: 'file-1', rapporteurIds: ['membreId2'] },
-      { nominationFileId: 'file-2', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-3', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-4', rapporteurIds: ['membreId1'] },
+      { propositionId: 'proposition-1', rapporteurIds: ['membreId2'] },
+      { propositionId: 'proposition-2', rapporteurIds: ['membreId2'] },
     ]);
   });
 
@@ -322,12 +322,12 @@ describe('automated affectation', () => {
       }),
     );
 
-    const files = Array.from({ length: 65 }).map((_, i) =>
+    const propositions = Array.from({ length: 65 }).map((_, i) =>
       // oxfmt-ignore
-      AutoAffectationNominationFile.from({ id: `file-${i + 1}`, targetedGrade: 'G2', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  LYON', number: i + 1, session }),
+      AutoAffectationProposition.from({ id: `proposition-${i + 1}`, targetedGrade: 'G2', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  LYON', number: i + 1, session }),
     );
 
-    const autoAffectations = AutoAffectations.from({ membres, files });
+    const autoAffectations = AutoAffectations.from({ membres, propositions });
     const result = autoAffectations.distribute();
 
     const perMembre = result.reduce(

@@ -12,7 +12,7 @@ export function useOpenSyntheseAttachment() {
   const { mutateAsync, isPending } = useGenerateSyntheseAttachmentPublicUrlMutation();
 
   const open = useCallback(
-    async (attachment: { fileId: string; name: string; nominationFileId: string; sessionId: string }) => {
+    async (attachment: { fileId: string; name: string; propositionId: string; sessionId: string }) => {
       const attachmentTab = tab.openDeferred({
         message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
         title: attachment.name,

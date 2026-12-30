@@ -2,7 +2,7 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { FormationEnum } from '../../../../shared/formation.enum';
 
 import { AffectableMembre, AutoAffectationMembre } from './auto-affectation-membre';
-import { AutoAffectationNominationFile } from './auto-affectation-nomination-file';
+import { AutoAffectationProposition } from './auto-affectation-proposition';
 
 describe('auto affectation membre', () => {
   const session: { date: DateOnly; formation: FormationEnum } = {
@@ -47,10 +47,10 @@ describe('auto affectation membre', () => {
 
       expect(
         membre.canReportOn(
-          AutoAffectationNominationFile.from({
+          AutoAffectationProposition.from({
             session,
             number: 1,
-            id: 'file-1',
+            id: 'proposition-1',
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  NANTES',
             currentJuridiction: 'CA  LYON',
@@ -59,15 +59,15 @@ describe('auto affectation membre', () => {
       ).toBe(false);
     });
 
-    it('should not allow an affectation to a membre déporté on the file', () => {
+    it('should not allow an affectation to a membre déporté on the proposition', () => {
       const membre = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set());
 
       expect(
         membre.canReportOn(
-          AutoAffectationNominationFile.from({
+          AutoAffectationProposition.from({
             session,
             number: 1,
-            id: 'file-1',
+            id: 'proposition-1',
             membreDeporteIds: new Set(['membre-1']),
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
@@ -82,9 +82,9 @@ describe('auto affectation membre', () => {
 
       expect(
         membre.canReportOn(
-          AutoAffectationNominationFile.from({
+          AutoAffectationProposition.from({
             currentJuridiction: 'CA  LYON',
-            id: 'file-1',
+            id: 'proposition-1',
             magistratExcludedMembreIds: new Set(['membre-1']),
             number: 1,
             session,
@@ -95,15 +95,15 @@ describe('auto affectation membre', () => {
       ).toBe(false);
     });
 
-    it('should check affectation on a list of files', () => {
+    it('should check affectation on a list of propositions', () => {
       const membre = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set(['CA  NANTES']));
 
-      const files = ['CA  STRASBOURG', 'CA  NANTES'].map(
+      const propositions = ['CA  STRASBOURG', 'CA  NANTES'].map(
         // oxfmt-ignore
-        (targetedJuridiction, i) => AutoAffectationNominationFile.from({ number: i + 1, id: `file-${i + 1}`, targetedGrade: 'G2', currentJuridiction: 'CA  LYON', targetedJuridiction, session }),
+        (targetedJuridiction, i) => AutoAffectationProposition.from({ number: i + 1, id: `proposition-${i + 1}`, targetedGrade: 'G2', currentJuridiction: 'CA  LYON', targetedJuridiction, session }),
       );
 
-      expect(membre.canReportOn(files)).toBe(false);
+      expect(membre.canReportOn(propositions)).toBe(false);
     });
 
     it('should not allow an affectation from another formation', () => {
@@ -111,9 +111,9 @@ describe('auto affectation membre', () => {
 
       expect(
         membre.canReportOn(
-          AutoAffectationNominationFile.from({
+          AutoAffectationProposition.from({
             number: 1,
-            id: 'file-1',
+            id: 'proposition-1',
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
             currentJuridiction: 'CA  LYON',
@@ -131,10 +131,10 @@ describe('auto affectation membre', () => {
 
       expect(
         membre.canReportOn(
-          AutoAffectationNominationFile.from({
+          AutoAffectationProposition.from({
             session,
             number: 1,
-            id: 'file-1',
+            id: 'proposition-1',
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
             currentJuridiction: 'CA  LYON',
@@ -143,15 +143,15 @@ describe('auto affectation membre', () => {
       ).toBe(true);
     });
 
-    it('should exchange files with another membre', () => {
+    it('should exchange propositions with another membre', () => {
       const membre1 = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set(['CA  NANTES']));
 
       const membre2 = new AffectableMembre(3, 'membre-2', 'SIEGE', new Set());
 
       membre2.affect([
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 1,
-          id: 'file-1',
+          id: 'proposition-1',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  LYON',
@@ -160,9 +160,9 @@ describe('auto affectation membre', () => {
             date: session.date,
           },
         }),
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 2,
-          id: 'file-2',
+          id: 'proposition-2',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  LYON',
@@ -174,9 +174,9 @@ describe('auto affectation membre', () => {
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 3,
-          id: 'file-3',
+          id: 'proposition-3',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  NANTES',
@@ -189,21 +189,21 @@ describe('auto affectation membre', () => {
 
       expect(exchanged).toBe(true);
       expect(membre1.affectations).toEqual([
-        expect.objectContaining({ nominationFileId: 'file-1' }),
-        expect.objectContaining({ nominationFileId: 'file-2' }),
+        expect.objectContaining({ propositionId: 'proposition-1' }),
+        expect.objectContaining({ propositionId: 'proposition-2' }),
       ]);
-      expect(membre2.affectations).toEqual([expect.objectContaining({ nominationFileId: 'file-3' })]);
+      expect(membre2.affectations).toEqual([expect.objectContaining({ propositionId: 'proposition-3' })]);
     });
 
-    it('should NOT exchange files with another not compatible membre', () => {
+    it('should NOT exchange propositions with another not compatible membre', () => {
       const membre1 = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set(['CA  NANTES']));
 
       const membre2 = new AffectableMembre(3, 'membre-2', 'SIEGE', new Set(['CA  STRASBOURG']));
 
       membre2.affect([
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 1,
-          id: 'file-1',
+          id: 'proposition-1',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
           currentJuridiction: 'CA  LYON',
@@ -212,9 +212,9 @@ describe('auto affectation membre', () => {
             date: session.date,
           },
         }),
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 2,
-          id: 'file-2',
+          id: 'proposition-2',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
           currentJuridiction: 'CA  LYON',
@@ -226,9 +226,9 @@ describe('auto affectation membre', () => {
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 3,
-          id: 'file-3',
+          id: 'proposition-3',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  NANTES',
@@ -242,15 +242,15 @@ describe('auto affectation membre', () => {
       expect(exchanged).toBe(false);
     });
 
-    it('should NOT exchange files with a membre without affectations', () => {
+    it('should NOT exchange propositions with a membre without affectations', () => {
       const membre1 = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set(['CA  NANTES']));
 
       const membre2 = new AffectableMembre(3, 'membre-2', 'SIEGE', new Set(['CA  STRASBOURG']));
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 3,
-          id: 'file-3',
+          id: 'proposition-3',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  NANTES',
@@ -264,15 +264,15 @@ describe('auto affectation membre', () => {
       expect(exchanged).toBe(false);
     });
 
-    it('should NOT exchange files with a membre without affectations when files are not compatible', () => {
+    it('should NOT exchange propositions with a membre without affectations when propositions are not compatible', () => {
       const membre1 = new AffectableMembre(3, 'membre-1', 'SIEGE', new Set(['CA  NANTES', 'CA  LYON']));
 
       const membre2 = new AffectableMembre(3, 'membre-2', 'SIEGE', new Set());
 
       membre2.affect([
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 1,
-          id: 'file-1',
+          id: 'proposition-1',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
           currentJuridiction: 'CA  LYON',
@@ -284,9 +284,9 @@ describe('auto affectation membre', () => {
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
-        AutoAffectationNominationFile.from({
+        AutoAffectationProposition.from({
           number: 3,
-          id: 'file-3',
+          id: 'proposition-3',
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
           currentJuridiction: 'CA  NANTES',

@@ -64,7 +64,7 @@ src/features/
 ├─ jobs/
 ├─ magistrats/
 ├─ membres/
-├─ nomination-files-table/
+├─ propositions-table/
 ├─ observations/
 ├─ rapports/
 ├─ sessions/

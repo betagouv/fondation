@@ -2,16 +2,16 @@ import type { DateOnly } from '../../../utils/date-only';
 
 type BlockedObservation = {
   dateReception: Date;
-  fileRank: number;
   observantId: string;
   observantName: string;
+  propositionRank: number;
   sessionId: string;
 };
 
 // a bloc gathers the observations of one observant in one session. It is placed by the reception
 // date that comes first in the requested order: its most recent one when descending, its oldest
 // when ascending. Inside a bloc, rows follow their own reception date in the same order, then the
-// nomination file order of the session
+// proposition order of the session
 export function sortByObservationBlock<T extends BlockedObservation>(
   observations: readonly T[],
   order: 'asc' | 'desc',
@@ -37,25 +37,25 @@ export function sortByObservationBlock<T extends BlockedObservation>(
       a.observantId.localeCompare(b.observantId) ||
       a.sessionId.localeCompare(b.sessionId) ||
       direction * (a.dateReception.getTime() - b.dateReception.getTime()) ||
-      a.fileRank - b.fileRank,
+      a.propositionRank - b.propositionRank,
   );
 }
 
 type ObservedObservation = {
   dateReception: Date;
-  fileRank: number;
   observantId: string;
   observantName: string;
-  // the imported name stands in for the birth name when no magistrat is detected on the dossier
+  // the imported name stands in for the birth name when no magistrat is detected on the proposition
   observed: { detectedMagistrat: { firstName: string; lastName: string } | null; name: string };
+  propositionRank: number;
 };
 
 const compareNames = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 
-// the blocs dissolve: the observations of one dossier follow each other, whatever the observant. Only the
-// name follows the requested order: dossiers of the same name and the rows of a dossier keep theirs.
+// the blocs dissolve: the observations of one proposition follow each other, whatever the observant. Only the
+// name follows the requested order: propositions of the same name and the rows of a proposition keep theirs.
 // The married name plays no part, unlike in the displayed name
-// TODO: see listNominationFilesRawQuery.sql, which sorts the dossiers by name with the database collation
+// TODO: see listPropositionsRawQuery.sql, which sorts the propositions by name with the database collation
 export function sortByObservedMagistrat<T extends ObservedObservation>(
   observations: readonly T[],
   order: 'asc' | 'desc',
@@ -68,7 +68,7 @@ export function sortByObservedMagistrat<T extends ObservedObservation>(
       direction *
         (compareNames(birthName(a).lastName, birthName(b).lastName) ||
           compareNames(birthName(a).firstName, birthName(b).firstName)) ||
-      a.fileRank - b.fileRank ||
+      a.propositionRank - b.propositionRank ||
       b.dateReception.getTime() - a.dateReception.getTime() ||
       compareNames(a.observantName, b.observantName) ||
       // two homonymous observants keep the same order on every page

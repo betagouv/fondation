@@ -38,7 +38,7 @@ Le journal n'est pas un registre de preuve : il sert au contrôle et au support.
   nouvelles erreurs prévient l'équipe. La requête garde sa réponse : le journal n'empêche jamais
   une action.
 - La cible n'a pas de clé étrangère (`target_type`, `target_id`, et `session_id`,
-  `nomination_file_id` pour le filtre par session) : la ligne survit à sa cible. Les libellés se
+  `proposition_id` pour le filtre par session) : la ligne survit à sa cible. Les libellés se
   calculent à la lecture, par les services propriétaires des cibles, y compris pour une session
   supprimée.
 - Les routes d'un ordre du jour ou d'un procès-verbal ne nomment que le document : l'intercepteur

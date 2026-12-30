@@ -3,11 +3,11 @@
 -- @param $3:ids?
 
 SELECT
-  ddn.id,
+  proposition.id,
   m.magistrat,
-  ddn.number,
-  ddn.outcome,
-  ddn.outcome_comment AS "outcomeComment",
+  proposition.number,
+  proposition.outcome,
+  proposition.outcome_comment AS "outcomeComment",
   rapporteur.users AS rapporteurs,
   deporte.users AS "membresDeportes",
 
@@ -24,7 +24,7 @@ SELECT
     'juridiction', JSON_BUILD_OBJECT('id', j.codejur, 'label', j.libelle)
   ) AS "targetPoste"
 
-FROM nominations_context.dossier_de_nomination ddn
+FROM nominations_context.proposition proposition
   INNER JOIN LATERAL (
     SELECT
       JSON_BUILD_OBJECT(
@@ -56,17 +56,17 @@ FROM nominations_context.dossier_de_nomination ddn
       LEFT JOIN data_administration_context."juridictions" arr ON arr.codejur = j.arrondissement AND j.arrondissement != j.codejur
       LEFT JOIN data_administration_context."fonction" f ON f.id = p.fonction_id
 
-    WHERE mm.id = ddn.detected_magistrat_id
+    WHERE mm.id = proposition.detected_magistrat_id
   ) AS m ON TRUE
 
-  INNER JOIN data_administration_context."poste" AS p ON p.id = ddn.detected_targeted_poste_id
+  INNER JOIN data_administration_context."poste" AS p ON p.id = proposition.detected_targeted_poste_id
   INNER JOIN data_administration_context."fonction" AS f ON f.id = p.fonction_id
   INNER JOIN data_administration_context."juridictions" AS j ON j.codejur = p.juridiction_id
   LEFT JOIN data_administration_context."juridictions" AS arr ON arr.codejur = j.arrondissement AND j.arrondissement != j.codejur
 
   LEFT JOIN LATERAL (
     SELECT
-      nfr.nomination_file_id,
+      pr.proposition_id,
       ARRAY_AGG(
         JSON_BUILD_OBJECT(
           'firstName', u.first_name,
@@ -77,10 +77,10 @@ FROM nominations_context.dossier_de_nomination ddn
         ORDER BY u.sort, u.last_name
       ) AS users
 
-    FROM nominations_context.nomination_file_to_rapporteur AS nfr
-      LEFT JOIN identity_and_access_context.users AS u ON u.id = nfr.user_id
-    WHERE (nfr.version_id = $2::UUID AND nfr.nomination_file_id = ddn.id)
-    GROUP BY nfr.nomination_file_id
+    FROM nominations_context.proposition_to_rapporteur AS pr
+      LEFT JOIN identity_and_access_context.users AS u ON u.id = pr.user_id
+    WHERE (pr.version_id = $2::UUID AND pr.proposition_id = proposition.id)
+    GROUP BY pr.proposition_id
   ) AS rapporteur ON TRUE
 
   LEFT JOIN LATERAL (
@@ -98,14 +98,14 @@ FROM nominations_context.dossier_de_nomination ddn
 
     FROM nominations_context.membre_deporte AS rm
       INNER JOIN identity_and_access_context.users AS u ON u.id = rm.user_id
-    WHERE rm.nomination_file_id = ddn.id
+    WHERE rm.proposition_id = proposition.id
   ) AS deporte ON TRUE
 
 WHERE (
-  ddn.session_id = $1::UUID
-  AND ($3::UUID[] IS NULL OR ddn.id = ANY($3::UUID[]))
+  proposition.session_id = $1::UUID
+  AND ($3::UUID[] IS NULL OR proposition.id = ANY($3::UUID[]))
 )
 
-ORDER BY ddn.number;
+ORDER BY proposition.number;
 
 

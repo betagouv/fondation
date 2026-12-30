@@ -31,7 +31,13 @@ const withAttachment = () =>
   ({
     ...makeObservation('obs-1'),
     files: [
-      { addedAt: '2025-01-10T10:00:00.000Z', addedBy: null, id: 'file-1', name: 'courrier.pdf', size: 1024 },
+      {
+        addedAt: '2025-01-10T10:00:00.000Z',
+        addedBy: null,
+        id: 'file-1',
+        name: 'courrier.pdf',
+        size: 1024,
+      },
     ],
   }) as never;
 
@@ -68,8 +74,8 @@ function renderObservations(content: { observants?: string[] | null; readOnly?: 
       <IntlProvider defaultLocale="fr" locale="fr">
         <Observations
           magistratName="RAVEL Maurice"
-          nominationFileId="dossier-1"
           observers={content.observants ?? null}
+          propositionId="proposition-1"
           readOnly={content.readOnly}
           sessionId="session-1"
         />
@@ -93,15 +99,15 @@ describe('Observations', () => {
         relatedPropositions: [
           {
             magistratName: 'HARENDT Anna',
-            nominationFileId: 'dossier-12',
             number: 12,
             observationId: 'obs-12',
+            propositionId: 'proposition-12',
           },
           {
             magistratName: 'BOURDIEU Pierre',
-            nominationFileId: 'dossier-2',
             number: null,
             observationId: 'obs-2',
+            propositionId: 'proposition-2',
           },
         ],
       },
@@ -153,7 +159,7 @@ describe('Observations', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter' }));
 
     expect(open).toHaveBeenCalledWith(
-      { id: 'dossier-1', name: 'RAVEL Maurice', sessionId: 'session-1' },
+      { id: 'proposition-1', name: 'RAVEL Maurice', sessionId: 'session-1' },
       'create',
     );
   });
@@ -257,7 +263,7 @@ describe('Observations', () => {
     });
   });
 
-  it('keeps the attachments of an observation as they are in a dossier figé', async () => {
+  it('keeps the attachments of an observation as they are in a proposition figée', async () => {
     canManageAttachments = false;
     observations = [withAttachment()];
     const user = userEvent.setup();

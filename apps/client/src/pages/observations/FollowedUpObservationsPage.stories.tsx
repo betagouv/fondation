@@ -22,8 +22,8 @@ const DURAND = {
   name: 'DURAND Claire',
 };
 
-const KOFFI_FILE = {
-  id: 'file-3',
+const KOFFI_PROPOSITION = {
+  id: 'proposition-3',
   magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
   number: 3,
   targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
@@ -48,8 +48,8 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 4, month: 6, year: 2028 },
       followUp: 'ALERT',
       id: 'observation-1',
-      nominationFile: KOFFI_FILE,
       observant: DURAND,
+      proposition: KOFFI_PROPOSITION,
     },
     session: JUNE,
     tracking: JUNE_TRACKING,
@@ -60,8 +60,9 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 2, month: 6, year: 2028 },
       followUp: 'INTERESTING',
       id: 'observation-2',
-      nominationFile: {
-        id: 'file-7',
+      observant: DURAND,
+      proposition: {
+        id: 'proposition-7',
         // not detected in LOLFI: no link to a magistrat page
         magistrat: {
           currentPoste: 'Substitut du procureur TJ ARRAS',
@@ -72,7 +73,6 @@ const OBSERVATIONS: Observations = [
         number: 7,
         targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
       },
-      observant: DURAND,
     },
     session: JUNE,
     tracking: JUNE_TRACKING,
@@ -80,7 +80,7 @@ const OBSERVATIONS: Observations = [
   {
     laterPropositions: [
       {
-        id: 'file-30',
+        id: 'proposition-30',
         number: 30,
         session: { date: JUNE.date, id: JUNE.id, name: JUNE.name },
         targeted: { grade: 'I', poste: 'Présidente de chambre CA DOUAI' },
@@ -90,8 +90,8 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 10, month: 3, year: 2028 },
       followUp: 'REFERENCE',
       id: 'observation-3',
-      nominationFile: { ...KOFFI_FILE, id: 'file-12', number: 12 },
       observant: DURAND,
+      proposition: { ...KOFFI_PROPOSITION, id: 'proposition-12', number: 12 },
     },
     session: {
       date: { day: 2, month: 3, year: 2028 },
@@ -107,12 +107,12 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 3, month: 11, year: 2027 },
       followUp: 'ALERT',
       id: 'observation-4',
-      nominationFile: { ...KOFFI_FILE, id: 'file-21', number: 21 },
       observant: {
         currentPoste: null,
         id: 'magistrat-2',
         name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
       },
+      proposition: { ...KOFFI_PROPOSITION, id: 'proposition-21', number: 21 },
     },
     session: {
       date: { day: 15, month: 10, year: 2027 },

@@ -33,8 +33,8 @@ export class GetObservationDetailsQuery {
 
   async handle(query: {
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
     userId: string;
@@ -93,7 +93,7 @@ export class GetObservationDetailsQuery {
         } satisfies Prisma.ObservationSelect,
         where: {
           id: query.observationId,
-          nominationFileId: query.nominationFileId,
+          propositionId: query.propositionId,
           sessionId: query.sessionId,
         },
       });
@@ -102,31 +102,31 @@ export class GetObservationDetailsQuery {
         throw new NotFoundException();
       }
 
-      const propositions = await this.observationFinder.findObservedPropositions({
+      const propositionsByObservant = await this.observationFinder.findObservedPropositionsByMagistrat({
         magistratIds: [observation.magistrat.id],
         sessionId: query.sessionId,
       });
-      const observantPropositions = propositions.get(observation.magistrat.id) ?? [];
+      const observantPropositions = propositionsByObservant.get(observation.magistrat.id) ?? [];
       const relatedPropositions = observantPropositions.filter(
         ({ observationId }) => observationId !== observation.id,
       );
-      const relatedFileIds = relatedPropositions.map(({ nominationFileId }) => nominationFileId);
-      const files = await this.transparences.internalFindNominationFilesByIds({
-        nominationFileIds: [query.nominationFileId],
+      const relatedPropositionIds = relatedPropositions.map(({ propositionId }) => propositionId);
+      const propositionsById = await this.transparences.internalFindPropositionsByIds({
+        propositionIds: [query.propositionId],
       });
-      const observedFile = files.get(query.nominationFileId);
-      if (!observedFile) throw new NotFoundException();
+      const observedProposition = propositionsById.get(query.propositionId);
+      if (!observedProposition) throw new NotFoundException();
 
       const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
-        nominationFileIds: [query.nominationFileId],
+        propositionIds: [query.propositionId],
       });
-      const rapporteurIds = (rapporteurs.get(query.nominationFileId) ?? []).map(({ id }) => id);
+      const rapporteurIds = (rapporteurs.get(query.propositionId) ?? []).map(({ id }) => id);
 
-      const observedNominationFiles = await this.transparences.internalFindAuditionStates({
-        nominationFileIds: [query.nominationFileId, ...relatedFileIds],
+      const observedPropositions = await this.transparences.internalFindAuditionStates({
+        propositionIds: [query.propositionId, ...relatedPropositionIds],
         sessionId: query.sessionId,
       });
-      const isNominationFileLocked = await this.transparences.internalIsNominationFileLocked(query);
+      const isPropositionLocked = await this.transparences.internalIsPropositionLocked(query);
       const canEdit = Observation.canEdit({ isArchived: session.isArchived, role: query.role });
       const auditions = await this.transparences.internalFindSeenObservantAuditions({
         magistratIds: [observation.magistrat.id],
@@ -140,7 +140,7 @@ export class GetObservationDetailsQuery {
           !session.isArchived &&
           Observation.canComment({ impersonation: query.impersonation, rapporteurIds, userId: query.userId }),
         canEdit,
-        canManageAttachments: Observation.canManageAttachments({ canEdit, isNominationFileLocked }),
+        canManageAttachments: Observation.canManageAttachments({ canEdit, isPropositionLocked }),
         description: observation.description,
         files: observation.files.map(({ file }) => ({
           addedAt: file.createdAt.toISOString(),
@@ -160,25 +160,25 @@ export class GetObservationDetailsQuery {
         }),
         observant: {
           audition: auditions.get(observation.magistrat.id) ?? null,
-          auditionScheduling: ObservantAudition.unschedulableReason(observedNominationFiles) ?? 'SCHEDULABLE',
+          auditionScheduling: ObservantAudition.unschedulableReason(observedPropositions) ?? 'SCHEDULABLE',
           biography: observation.magistrat.careerHistory,
           externalUrl: buildMagistratLolfiUrl(observation.magistrat.externalId),
           id: observation.magistrat.id,
           name: magistratFullName(observation.magistrat),
         },
         observedMagistrat: {
-          detectedMagistratId: observedFile.detectedMagistratId,
-          name: observedFile.name,
-          proposedPoste: observedFile.targetedPoste,
+          detectedMagistratId: observedProposition.detectedMagistratId,
+          name: observedProposition.name,
+          proposedPoste: observedProposition.targetedPoste,
         },
         receptionDate: DateOnly.fromUtcDate(observation.dateReception).toJson(),
         relatedPropositions: relatedPropositions.map((related) => ({
           magistratName: related.proposedMagistratName,
-          nominationFileId: related.nominationFileId,
           number: related.number,
           observationDate: DateOnly.fromUtcDate(related.dateReception).toJson(),
           observationId: related.observationId,
           proposedPoste: related.proposedPoste,
+          propositionId: related.propositionId,
         })),
       };
     });
@@ -244,7 +244,7 @@ const MembreCommentSchema = z.discriminatedUnion('visibility', [
 
 const RelatedPropositionSchema = z.object({
   observationId: z.string(),
-  nominationFileId: z.string(),
+  propositionId: z.string(),
   number: z.number().nullable(),
   magistratName: z.string(),
   proposedPoste: z.string().nullable(),

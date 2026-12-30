@@ -1,15 +1,15 @@
 import { useQueryState } from 'nuqs';
 import { FormattedMessage } from 'react-intl';
 
-import { useMyFilesFilter } from '@/features/rapports/hooks/useMyFilesFilter';
+import { useMyPropositionsFilter } from '@/features/rapports/hooks/useMyPropositionsFilter';
 import { ToggleSwitch } from '@/shared/ui/toggle-switch';
-import { SIDE_PANEL_DOSSIER_PARAM } from '@/utils/route-path.utils';
+import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 
 export function RapportListViewToggle() {
   const { user } = useUser();
-  const [isMine, setIsMine] = useMyFilesFilter(user?.id);
-  const [, setOpenedDossier] = useQueryState(SIDE_PANEL_DOSSIER_PARAM);
+  const [isMine, setIsMine] = useMyPropositionsFilter(user?.id);
+  const [, setOpenedProposition] = useQueryState(SIDE_PANEL_PROPOSITION_PARAM);
 
   return (
     <ToggleSwitch
@@ -20,7 +20,7 @@ export function RapportListViewToggle() {
       labelPosition="right"
       onChange={(checked) => {
         setIsMine(checked);
-        setOpenedDossier(null);
+        setOpenedProposition(null);
       }}
       showCheckedHint={false}
     />

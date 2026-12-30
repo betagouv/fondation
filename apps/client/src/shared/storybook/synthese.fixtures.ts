@@ -4,7 +4,7 @@ import type { DetailedSyntheseDto, ListObservationsResponseDto } from '@api/type
 
 import { STORY_AUTHORS, STORY_USERS } from './story-users';
 
-export const SYNTHESE_NOMINATION_FILE_ID = 'nomination-file-1';
+export const SYNTHESE_PROPOSITION_ID = 'proposition-1';
 
 const SYNTHESE_AUTHOR = { firstName: 'Sophie', id: STORY_USERS.sg.id, lastName: 'Bernard' };
 
@@ -92,7 +92,7 @@ const SYNTHESE_OBSERVATIONS: ListObservationsResponseDto['observations'] = [
 ];
 
 export const syntheseObservationsHandlers = [
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/observations', () =>
+  http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/observations', () =>
     HttpResponse.json<ListObservationsResponseDto>({
       canManageAttachments: false,
       observations: SYNTHESE_OBSERVATIONS,

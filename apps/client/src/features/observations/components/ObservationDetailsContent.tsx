@@ -18,13 +18,13 @@ type ObservationDetailsContentProps = {
   backTo: string;
   context: 'sg' | 'membre';
   membreCommentSaveStatus: SaveStatus;
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
   observationId: string;
   onDownloadFile: (file: { id: string; name: string }) => void;
   onOpenFile: (file: { id: string; name: string }) => void;
   onRetryMembreComment?: () => void;
   onUpdateMembreComment?: (comment: string) => void;
+  propositionId: string;
   sessionId: string;
   /** the text a save still carries, which the observation read again may not hold */
   unsavedMembreComment?: string;
@@ -35,12 +35,12 @@ export function ObservationDetailsContent({
   backTo,
   context,
   membreCommentSaveStatus,
-  nominationFileId,
   observation,
   onDownloadFile,
   onOpenFile,
   onRetryMembreComment,
   onUpdateMembreComment,
+  propositionId,
   sessionId,
   unsavedMembreComment,
   uploadFiles,
@@ -64,40 +64,40 @@ export function ObservationDetailsContent({
         <ObservationDetailsHeader
           backTo={backTo}
           context={context}
-          nominationFileId={nominationFileId}
           observation={observation}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       }
       identity={
         <ObservationIdentityCard
           context={context}
-          nominationFileId={nominationFileId}
           observation={observation}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       }
       wideIdentity
     >
       <ObservationAttachmentsCard
-        nominationFileId={nominationFileId}
         observation={observation}
         onDownloadFile={onDownloadFile}
         onOpenFile={onOpenFile}
+        propositionId={propositionId}
         sessionId={sessionId}
       />
 
       <ObservationAuditionCard
-        nominationFileId={nominationFileId}
         observation={observation}
+        propositionId={propositionId}
         sessionId={sessionId}
       />
 
       {observation.description || observation.canEdit ? (
         <DetailsCard>
           <ObservationDescription
-            nominationFileId={nominationFileId}
             observation={observation}
+            propositionId={propositionId}
             sessionId={sessionId}
           />
         </DetailsCard>
@@ -158,8 +158,8 @@ export function ObservationDetailsContent({
                   linkProps={{
                     to: getObservationDetailsPath({
                       context,
-                      nominationFileId: proposition.nominationFileId,
                       observationId: proposition.observationId,
+                      propositionId: proposition.propositionId,
                       sessionId,
                     }),
                   }}

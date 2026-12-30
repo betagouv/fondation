@@ -19,7 +19,7 @@ import type {
 } from '@api/types';
 
 import { auditionKeys } from './auditions.queries';
-import { mapCachedNominationFiles, sessionKeys } from './nomination-sessions.queries';
+import { mapCachedPropositions, sessionKeys } from './nomination-sessions.queries';
 import { docsKeys } from './ordre-du-jour.queries';
 import { syntheseKeys } from './synthese.queries';
 
@@ -184,11 +184,11 @@ export function useExcludedJuridictionsMutation(options: { userId: string }) {
         queryKey: membreKeys.detailsMembre({ userId: options.userId }),
       });
       await queryClient.invalidateQueries({ queryKey: membreKeys.allListedMembres() });
-      // the files serve the conflicts with the excluded juridictions
-      await queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles() });
+      // the propositions serve the conflicts with the excluded juridictions
+      await queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions() });
       await queryClient.invalidateQueries({
-        queryKey: sessionKeys.detailSessionNominationFile({
-          nominationFileId: undefined,
+        queryKey: sessionKeys.detailSessionProposition({
+          propositionId: undefined,
           sessionId: undefined,
         }),
       });
@@ -206,11 +206,11 @@ export function useExcludedMagistratsMutation(options: { userId: string }) {
         throwOnError: true,
       });
     },
-    // the files serve the membres who excluded their proposed magistrat
+    // the propositions serve the membres who excluded their proposed magistrat
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: membreKeys.detailsMembre({ userId: options.userId }) }),
-        queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles() }),
+        queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions() }),
       ]),
   });
 }
@@ -250,54 +250,54 @@ export function useListMembreSessionRapports(input: {
   });
 }
 
-export function useUpdateNominationFileCommentMutation() {
+export function useUpdatePropositionCommentMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (mutation: { sessionId: string; nominationFileId: string; comment: string | null }) => {
-      await $api.sessions.updateNominationFileComment({
+    mutationFn: async (mutation: { sessionId: string; propositionId: string; comment: string | null }) => {
+      await $api.sessions.updatePropositionComment({
         body: { comment: mutation.comment },
-        path: { nominationFileId: mutation.nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
-    onSettled: (_data, _error, { nominationFileId, sessionId }) => {
+    onSettled: (_data, _error, { propositionId, sessionId }) => {
       // not awaited: "Valider" would wait for every loaded page
-      void queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) });
-      // the side panel reads a file left out of the loaded list on its own
+      void queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
+      // the side panel reads a proposition left out of the loaded list on its own
       void queryClient.invalidateQueries({
-        queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
+        queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
       });
     },
-    onSuccess: (_, { comment, nominationFileId, sessionId }) => {
+    onSuccess: (_, { comment, propositionId, sessionId }) => {
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId
-            ? { ...file, comment, commentLastChange: comment ? file.commentLastChange : null }
-            : file,
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? { ...proposition, comment, commentLastChange: comment ? proposition.commentLastChange : null }
+            : proposition,
         ),
       );
     },
   });
 }
 
-export function useUpdateNominationFileAuditionDateMutation() {
+export function useUpdatePropositionAuditionDateMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (mutation: UpdateAuditionDateDto & { sessionId: string; nominationFileId: string }) => {
-      await $api.sessions.updateNominationFileAuditionDate({
+    mutationFn: async (mutation: UpdateAuditionDateDto & { sessionId: string; propositionId: string }) => {
+      await $api.sessions.updatePropositionAuditionDate({
         body: { auditionDate: mutation.auditionDate, auditionTime: mutation.auditionTime },
-        path: { nominationFileId: mutation.nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
-    onSuccess: (_, { sessionId, nominationFileId, auditionDate, auditionTime }) => {
+    onSuccess: (_, { sessionId, propositionId, auditionDate, auditionTime }) => {
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
             ? {
-                ...file,
+                ...proposition,
                 auditionDate,
                 auditionTime: auditionTime
                   ? {
@@ -307,161 +307,161 @@ export function useUpdateNominationFileAuditionDateMutation() {
                     }
                   : null,
               }
-            : file,
+            : proposition,
         ),
       );
 
       queryClient.setQueryData(
-        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         (old: DetailedSyntheseDto | undefined) => (old ? { ...old, auditionDate, auditionTime } : old),
       );
     },
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
         queryClient.invalidateQueries({
-          queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
         }),
       ]),
   });
 }
 
-export function useUpdateNominationFileAuditionRequestMutation() {
+export function useUpdatePropositionAuditionRequestMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (
-      mutation: UpdateAuditionRequestDto & { nominationFileId: string; sessionId: string },
-    ) => {
-      await $api.sessions.updateNominationFileAuditionRequest({
+    mutationFn: async (mutation: UpdateAuditionRequestDto & { propositionId: string; sessionId: string }) => {
+      await $api.sessions.updatePropositionAuditionRequest({
         body: { requested: mutation.requested },
-        path: { nominationFileId: mutation.nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
-    onSuccess: (_, { nominationFileId, requested, sessionId }) =>
+    onSuccess: (_, { propositionId, requested, sessionId }) =>
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
             ? {
-                ...file,
-                auditionDate: requested ? file.auditionDate : null,
+                ...proposition,
+                auditionDate: requested ? proposition.auditionDate : null,
                 auditionRequired: requested,
                 // the toggle is locked where the poste sets the audition: only the secretariat adds one
                 auditionRequirement: requested ? 'SECRETARIAT' : null,
-                auditionTime: requested ? file.auditionTime : null,
+                auditionTime: requested ? proposition.auditionTime : null,
               }
-            : file,
+            : proposition,
         ),
       ),
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
         queryClient.invalidateQueries({
-          queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
         }),
         queryClient.invalidateQueries({
-          queryKey: syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+          queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         }),
       ]),
   });
 }
 
-export function useUpdateNominationFileMissingEvaluationMutation() {
+export function useUpdatePropositionMissingEvaluationMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (
-      mutation: UpdateMissingEvaluationDto & { sessionId: string; nominationFileId: string },
+      mutation: UpdateMissingEvaluationDto & { sessionId: string; propositionId: string },
     ) => {
-      await $api.sessions.updateNominationFileMissingEvaluation({
+      await $api.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: mutation.missingEvaluation },
-        path: { nominationFileId: mutation.nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
-    onSuccess: (_, { sessionId, nominationFileId, missingEvaluation }) => {
+    onSuccess: (_, { sessionId, propositionId, missingEvaluation }) => {
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
             ? {
-                ...file,
+                ...proposition,
                 missingEvaluation,
-                missingEvaluationComment: missingEvaluation ? file.missingEvaluationComment : null,
+                missingEvaluationComment: missingEvaluation ? proposition.missingEvaluationComment : null,
               }
-            : file,
+            : proposition,
         ),
       );
 
       queryClient.setQueryData(
-        syntheseKeys.detailsSynthese({ nominationFileId, sessionId }),
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
         (old: DetailedSyntheseDto | undefined) => (old ? { ...old, missingEvaluation } : old),
       );
     },
     onSettled: (_data, _error, { sessionId }) =>
       Promise.all([
         queryClient.invalidateQueries({
-          queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
+          queryKey: sessionKeys.listSessionPropositions({ sessionId }),
         }),
         queryClient.invalidateQueries({
-          queryKey: sessionKeys.nominationFilesStatusCounts({ sessionId }),
+          queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
         }),
       ]),
   });
 }
 
-export function useUpdateNominationFileMissingEvaluationCommentMutation() {
+export function useUpdatePropositionMissingEvaluationCommentMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (
-      mutation: UpdateMissingEvaluationCommentDto & { sessionId: string; nominationFileId: string },
+      mutation: UpdateMissingEvaluationCommentDto & { sessionId: string; propositionId: string },
     ) => {
-      await $api.sessions.updateNominationFileMissingEvaluationComment({
+      await $api.sessions.updatePropositionMissingEvaluationComment({
         body: { comment: mutation.comment },
-        path: { nominationFileId: mutation.nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
-    onSuccess: (_, { sessionId, nominationFileId, comment }) =>
+    onSuccess: (_, { sessionId, propositionId, comment }) =>
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId ? { ...file, missingEvaluationComment: comment } : file,
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? { ...proposition, missingEvaluationComment: comment }
+            : proposition,
         ),
       ),
     onSettled: (_data, _error, { sessionId }) =>
       queryClient.invalidateQueries({
-        queryKey: sessionKeys.nominationFilesStatusCounts({ sessionId }),
+        queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
       }),
   });
 }
 
-export function useWriteNominationFileMembreMemoMutation() {
+export function useWritePropositionMembreMemoMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mutation: { memo: string; nominationFileId: string; sessionId: string; userId: string }) =>
-      $api.membres.writeNominationFileMembreMemo({
+    mutationFn: (mutation: { memo: string; propositionId: string; sessionId: string; userId: string }) =>
+      $api.membres.writePropositionMembreMemo({
         body: { memo: mutation.memo },
         path: {
-          nominationFileId: mutation.nominationFileId,
+          propositionId: mutation.propositionId,
           sessionId: mutation.sessionId,
           userId: mutation.userId,
         },
       }),
-    // a membre who became a rapporteur of the file is refused: the reload removes the memo from the panel,
+    // a membre who became a rapporteur of the proposition is refused: the reload removes the memo from the panel,
     // while a success, patched below, does not refetch every loaded page
     onError: (_error, { sessionId }) =>
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) }),
-    // the side panel reads a file left out of the loaded list on its own
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
+    // the side panel reads a proposition left out of the loaded list on its own
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       queryClient.invalidateQueries({
-        queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
+        queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
       }),
-    onSuccess: (_, { memo, nominationFileId, sessionId }) =>
+    onSuccess: (_, { memo, propositionId, sessionId }) =>
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((item) =>
-          item.id === nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((item) =>
+          item.id === propositionId
             ? { ...item, memo: { value: memo.trim() || null, visibility: 'VISIBLE' } }
             : item,
         ),

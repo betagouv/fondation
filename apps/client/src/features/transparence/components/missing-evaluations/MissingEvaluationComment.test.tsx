@@ -8,7 +8,7 @@ import { MissingEvaluationCommentCell, MissingEvaluationCommentProvider } from '
 const mocks = vi.hoisted(() => ({ mutate: vi.fn(), isError: false }));
 
 vi.mock('@queries/membres.queries', () => ({
-  useUpdateNominationFileMissingEvaluationCommentMutation: () => ({
+  useUpdatePropositionMissingEvaluationCommentMutation: () => ({
     mutate: mocks.mutate,
     isPending: false,
     isError: mocks.isError,
@@ -27,7 +27,7 @@ function renderCell(props: { comment?: string | null; disabled?: boolean } = {})
           comment={props.comment ?? null}
           disabled={props.disabled ?? false}
           magistrat="DUPONT Marie"
-          nominationFileId="dossier-1"
+          propositionId="proposition-1"
         />
       </MissingEvaluationCommentProvider>
     </IntlProvider>,
@@ -53,7 +53,7 @@ describe('MissingEvaluationCommentCell', () => {
     expect(screen.getByRole('button', { name: 'Modifier le commentaire de DUPONT Marie' })).toBeEnabled();
   });
 
-  it('should show the comment as plain text on a file that can no longer be updated', () => {
+  it('should show the comment as plain text on a proposition that can no longer be updated', () => {
     renderCell({ comment: 'Relancée le 12 août', disabled: true });
 
     expect(screen.getByText('Relancée le 12 août')).toBeVisible();
@@ -62,7 +62,7 @@ describe('MissingEvaluationCommentCell', () => {
 });
 
 describe('MissingEvaluationCommentModal', () => {
-  it('should save the comment typed for the edited file', async () => {
+  it('should save the comment typed for the edited proposition', async () => {
     const user = userEvent.setup();
     renderCell();
 
@@ -71,7 +71,7 @@ describe('MissingEvaluationCommentModal', () => {
     await user.click(saveButton());
 
     expect(mocks.mutate).toHaveBeenCalledWith(
-      { comment: 'Relancée le 12 août', nominationFileId: 'dossier-1', sessionId: 'session-1' },
+      { comment: 'Relancée le 12 août', propositionId: 'proposition-1', sessionId: 'session-1' },
       expect.any(Object),
     );
   });
@@ -85,7 +85,7 @@ describe('MissingEvaluationCommentModal', () => {
     await user.click(saveButton());
 
     expect(mocks.mutate).toHaveBeenCalledWith(
-      { comment: null, nominationFileId: 'dossier-1', sessionId: 'session-1' },
+      { comment: null, propositionId: 'proposition-1', sessionId: 'session-1' },
       expect.any(Object),
     );
   });

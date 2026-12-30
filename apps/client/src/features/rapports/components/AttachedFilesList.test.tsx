@@ -20,7 +20,7 @@ function renderAttachments(visibility: 'PRIVATE' | 'VISIBLE' | null) {
             {
               addedAt: '2026-11-20T09:00:00.000Z',
               addedBy: null,
-              id: 'file-1',
+              id: 'proposition-1',
               name: 'avis.pdf',
               size: 1_000,
             },

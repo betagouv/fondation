@@ -63,7 +63,7 @@ test.describe('Notice', () => {
     const atWriting = await agent.docs.detailsNoticeDeRestitutionMetadata({ path: { noticeDeRestitutionId } });
     expect(atWriting.data!.outdated).toBe(false);
 
-    const [keptProposition] = session.files;
+    const [keptProposition] = session.propositions;
     const dropped = await agent.docs.updateOrdreDuJourPropositions({
       body: { propositionIds: [keptProposition!.id] },
       path: { ordreDuJourId },
@@ -341,7 +341,7 @@ test.describe('Notice', () => {
     expect,
   }) => {
     const session = await docs.session();
-    const [firstProposition, secondProposition] = session.files;
+    const [firstProposition, secondProposition] = session.propositions;
     const firstOrdreDuJour = await docs.ordreDuJour(session, { propositions: [firstProposition!] });
     const secondOrdreDuJour = await docs.ordreDuJour(session, { propositions: [secondProposition!] });
 
@@ -405,7 +405,7 @@ test.describe('Notice', () => {
   }) => {
     const session = await docs.session();
     const [deletedOrdreDuJour, keptOrdreDuJour] = await Promise.all(
-      session.files.map((proposition) => docs.ordreDuJour(session, { propositions: [proposition] })),
+      session.propositions.map((proposition) => docs.ordreDuJour(session, { propositions: [proposition] })),
     );
     const { id: noticeDeRestitutionId } = await docs.notice([deletedOrdreDuJour!, keptOrdreDuJour!]);
 

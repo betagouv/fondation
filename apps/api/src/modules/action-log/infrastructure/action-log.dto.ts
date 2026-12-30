@@ -34,7 +34,7 @@ export class ListedActionLogsDto extends createPaginatedZodDto(
       page: z
         .discriminatedUnion('type', [
           z.object({ type: z.literal('SESSION'), sessionId: z.uuid() }),
-          z.object({ type: z.literal('NOMINATION_FILE'), sessionId: z.uuid(), nominationFileId: z.uuid() }),
+          z.object({ type: z.literal('PROPOSITION'), sessionId: z.uuid(), propositionId: z.uuid() }),
           z.object({ type: z.literal('ORDRE_DU_JOUR'), sessionId: z.uuid(), documentId: z.uuid() }),
           z.object({ type: z.literal('PROCES_VERBAL'), sessionId: z.uuid(), documentId: z.uuid() }),
           z.object({ type: z.literal('NOTICE_DE_RESTITUTION'), documentId: z.uuid() }),

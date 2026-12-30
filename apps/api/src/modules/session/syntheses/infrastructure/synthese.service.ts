@@ -30,7 +30,7 @@ export class SyntheseService {
   ) {}
 
   @Transactional()
-  async create(command: { sessionId: string; nominationFileId: string }): Promise<{ id: string }> {
+  async create(command: { sessionId: string; propositionId: string }): Promise<{ id: string }> {
     const synthese = Synthese.create({
       ...command,
       sessionIsArchived: await this.syntheseRepository.isSessionArchived(command),
@@ -42,7 +42,7 @@ export class SyntheseService {
   @Transactional()
   async attachFiles(command: {
     fileIds: readonly string[];
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; role: RoleEnum };
   }): Promise<void> {
@@ -54,14 +54,14 @@ export class SyntheseService {
   @Transactional()
   async detachFiles(command: {
     fileIds: readonly string[];
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; role: RoleEnum };
   }): Promise<void> {
     const synthese = await this.syntheseRepository.find(command);
     synthese.detachFiles({
       ...command,
-      isNominationFileLocked: await this.syntheseRepository.isNominationFileLocked(command),
+      isPropositionLocked: await this.syntheseRepository.isPropositionLocked(command),
     });
     await this.syntheseRepository.persist(synthese);
   }
@@ -70,21 +70,21 @@ export class SyntheseService {
   async renameFile(command: {
     fileId: string;
     name: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; role: RoleEnum };
   }): Promise<void> {
     const synthese = await this.syntheseRepository.find(command);
     synthese.renameFile({
       ...command,
-      isNominationFileLocked: await this.syntheseRepository.isNominationFileLocked(command),
+      isPropositionLocked: await this.syntheseRepository.isPropositionLocked(command),
     });
     await this.syntheseRepository.persist(synthese);
   }
 
   async includeFilesIntoContent(command: {
     files: readonly { id: string; name: string }[];
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; role: RoleEnum };
   }): Promise<IncludedFilesInSyntheseContentDto> {
@@ -118,7 +118,7 @@ export class SyntheseService {
   @Transactional()
   async writeContent(command: {
     content: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; role: RoleEnum };
   }): Promise<void> {
@@ -129,7 +129,7 @@ export class SyntheseService {
 
   @Transactional()
   async updateReadersList(command: {
-    nominationFileId: string;
+    propositionId: string;
     readerIds: readonly string[];
     sessionId: string;
     userId: string;
@@ -147,7 +147,7 @@ export class SyntheseService {
   @Transactional()
   detailSynthese(query: {
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
     userId: string;
@@ -157,7 +157,7 @@ export class SyntheseService {
 
   generateSyntheseAttachmentPublicUrl(query: {
     fileId: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }): Promise<GeneratedSyntheseAttachmentPublicUrlDto> {
@@ -166,7 +166,7 @@ export class SyntheseService {
 
   @Transactional()
   listReaders(query: {
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     userId: string;
   }): Promise<ListedSyntheseReadersDto> {

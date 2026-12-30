@@ -5,23 +5,27 @@ import { generateLolfiArchive, type LolfiCandidate } from 'lolfi';
 import type {
   AffectRapporteursDto,
   CreateObservationDto,
-  DefineNominationFilesOutcomeDto,
+  DefinePropositionsOutcomeDto,
   IngestedLolfiArchiveDto,
-  PaginatedNominationFiles,
+  PaginatedPropositions,
 } from '../../src/generated/api/types';
 import { importLolfiSessions } from '../utils/lolfi-import.util';
 
 type Candidates = readonly [LolfiCandidate, ...LolfiCandidate[]];
 
-/** what the session has gone through before the test starts, the same for each of its nomination files */
+/** what the session has gone through before the test starts, the same for each of its propositions */
 export type SessionStage = {
-  outcome?: { comment: string | null; value: NonNullable<DefineNominationFilesOutcomeDto['outcome']> };
-  /** affected to every nomination file, then published to the membres */
+  outcome?: { comment: string | null; value: NonNullable<DefinePropositionsOutcomeDto['outcome']> };
+  /** affected to every proposition, then published to the membres */
   rapporteurs?: readonly [{ id: string }, ...{ id: string }[]];
 };
 
-/** the nomination files come in the order of the candidates, the name is unique to find the session in a list */
-export type CreatedSession = { files: { id: string; magistratId: string }[]; id: string; name: string };
+/** the propositions come in the order of the candidates, the name is unique to find the session in a list */
+export type CreatedSession = {
+  id: string;
+  name: string;
+  propositions: { id: string; magistratId: string }[];
+};
 
 // TODO: see apps/api-e2e/src/fixtures/session.fixture.ts, the same stages on the generated SDK
 export class SessionFixture {
@@ -44,27 +48,27 @@ export class SessionFixture {
       send: () => this.sendArchive(archive),
     });
     const id = sessionIds[0]!;
-    const files = await this.findFiles(id, candidates);
-    await this.bringTo(id, files, stage);
+    const propositions = await this.findPropositions(id, candidates);
+    await this.bringTo(id, propositions, stage);
 
-    return { files, id, name };
+    return { id, name, propositions };
   }
 
   /** received today */
   async addObservation({
-    file,
     observant,
+    proposition,
     session,
   }: {
-    file: { id: string };
     observant: { magistratId: string };
+    proposition: { id: string };
     session: { id: string };
   }): Promise<void> {
     const form: CreateObservationDto['form'] = {
       dateReception: new Date().toISOString().split('T')[0],
       magistratId: observant.magistratId,
     };
-    await this.http.post(`/api/sessions/v2/${session.id}/files/${file.id}/observations`, {
+    await this.http.post(`/api/sessions/v2/${session.id}/propositions/${proposition.id}/observations`, {
       multipart: {
         form: { buffer: Buffer.from(JSON.stringify(form)), mimeType: 'application/json', name: 'form' },
       },
@@ -82,45 +86,48 @@ export class SessionFixture {
     return { jobId: id };
   }
 
-  private async findFiles(sessionId: string, candidates: Candidates): Promise<CreatedSession['files']> {
-    const response = await this.http.get(`/api/sessions/v2/${sessionId}/files`, {
+  private async findPropositions(
+    sessionId: string,
+    candidates: Candidates,
+  ): Promise<CreatedSession['propositions']> {
+    const response = await this.http.get(`/api/sessions/v2/${sessionId}/propositions`, {
       params: { limit: candidates.length },
     });
-    const { items }: PaginatedNominationFiles = await response.json();
+    const { items }: PaginatedPropositions = await response.json();
 
     return candidates.map(({ firstName, lastName }) => {
       const magistrat = `${lastName} ${firstName}`.toLowerCase();
-      const file = items.find(({ content }) => content.nomMagistrat.toLowerCase() === magistrat);
-      if (!file?.content.detectedMagistratId) {
-        throw new Error(`no nomination file of the session ${sessionId} is about ${magistrat}`);
+      const proposition = items.find(({ content }) => content.nomMagistrat.toLowerCase() === magistrat);
+      if (!proposition?.content.detectedMagistratId) {
+        throw new Error(`no proposition of the session ${sessionId} is about ${magistrat}`);
       }
 
-      return { id: file.id, magistratId: file.content.detectedMagistratId };
+      return { id: proposition.id, magistratId: proposition.content.detectedMagistratId };
     });
   }
 
   private async bringTo(
     sessionId: string,
-    files: CreatedSession['files'],
+    propositions: CreatedSession['propositions'],
     { outcome, rapporteurs }: SessionStage,
   ): Promise<void> {
     if (rapporteurs) {
       const rapporteurIds = rapporteurs.map(({ id }) => id);
-      await this.http.post(`/api/sessions/v2/${sessionId}/files/rapporteurs`, {
+      await this.http.post(`/api/sessions/v2/${sessionId}/propositions/rapporteurs`, {
         data: {
-          items: files.map(({ id }) => ({ nominationFileId: id, rapporteurIds })),
+          items: propositions.map(({ id }) => ({ propositionId: id, rapporteurIds })),
         } satisfies AffectRapporteursDto,
       });
-      await this.http.post(`/api/sessions/v2/${sessionId}/files/rapporteurs/versions`);
+      await this.http.post(`/api/sessions/v2/${sessionId}/propositions/rapporteurs/versions`);
     }
 
     if (outcome) {
       const { comment, value } = outcome;
-      await this.http.put(`/api/sessions/v2/${sessionId}/files/outcome`, {
+      await this.http.put(`/api/sessions/v2/${sessionId}/propositions/outcome`, {
         data: {
-          items: files.map(({ id }) => ({ comment, nominationFileId: id })),
+          items: propositions.map(({ id }) => ({ comment, propositionId: id })),
           outcome: value,
-        } satisfies DefineNominationFilesOutcomeDto,
+        } satisfies DefinePropositionsOutcomeDto,
       });
     }
   }

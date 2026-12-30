@@ -6,7 +6,7 @@ import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
+import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 import { FINAL_DOC_PROPOSITION_OUTCOMES } from '../../domain/doc-proposition-outcome';
 
 /** the business closes a proposition with its notice restituée, not with the procès-verbal, see PropositionsInProcesVerbalFinder */
@@ -38,9 +38,9 @@ export class ActedPropositionsFinder {
     if (restitueIds.size === 0) return restitueIds;
 
     // a proposition restituée once may since have been given a non final outcome again
-    const outcomes = await this.sessions.internalFindNominationFileOutcomes({
-      nominationFileIds: restitueIds,
+    const outcomes = await this.sessions.internalFindPropositionOutcomes({
+      propositionIds: restitueIds,
     });
-    return new Set([...restitueIds].filter((id) => NominationFileOutcome.isFinal(outcomes.get(id) ?? null)));
+    return new Set([...restitueIds].filter((id) => PropositionOutcome.isFinal(outcomes.get(id) ?? null)));
   }
 }

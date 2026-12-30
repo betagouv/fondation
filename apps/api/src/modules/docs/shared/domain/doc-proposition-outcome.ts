@@ -1,9 +1,6 @@
 import { assertNever } from '../../../../utils/assert-never';
 import { FormationEnum } from '../../../shared/formation.enum';
-import {
-  NominationFileOutcomeEnum,
-  nominationFileOutcomeLabel,
-} from '../../../shared/nomination-file-outcome.enum';
+import { PropositionOutcomeEnum, propositionOutcomeLabel } from '../../../shared/proposition-outcome.enum';
 
 export const FINAL_DOC_PROPOSITION_OUTCOMES = ['NON_VALIDATED', 'VALIDATED', 'WITHDRAWN'] as const;
 export type FinalDocPropositionOutcomeEnum = (typeof FINAL_DOC_PROPOSITION_OUTCOMES)[number];
@@ -18,7 +15,7 @@ export function isFinalDocPropositionOutcome(
 }
 
 export function propositionOutcomeToDocPropositionOutcome(
-  value: NominationFileOutcomeEnum,
+  value: PropositionOutcomeEnum,
 ): DocPropositionOutcomeEnum {
   switch (value) {
     case 'WAITING_DSJ':
@@ -47,7 +44,7 @@ export function docPropositionOutcomeLabel(props: {
   switch (props.outcome) {
     case 'VALIDATED':
     case 'NON_VALIDATED':
-      return nominationFileOutcomeLabel(props);
+      return propositionOutcomeLabel(props);
 
     case 'SUSPENDED':
       return 'sursis à statuer';

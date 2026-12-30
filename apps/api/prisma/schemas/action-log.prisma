@@ -9,8 +9,8 @@ model ActionLog {
   id               String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The administrator who acted while logged in as `userId`
   impersonatorId   String?                    @map("impersonator_id") @db.Uuid
-  /// No foreign key on the target, its session and its nomination file: the line outlives them
-  nominationFileId String?                    @map("nomination_file_id") @db.Uuid
+  /// No foreign key on the target, its session and its proposition: the line outlives them
+  propositionId String?                    @map("proposition_id") @db.Uuid
   sessionId        String?                    @map("session_id") @db.Uuid
   targetId         String                     @map("target_id") @db.Uuid
   targetType       PrismaActionTargetTypeEnum @map("target_type")
@@ -58,8 +58,8 @@ enum PrismaLoggedActionEnum {
   IMPERSONATION_STARTED
   LOGGED_IN
   LOGGED_OUT
-  NOMINATION_FILE_COMMENT_DEFINED
-  NOMINATION_FILE_OUTCOME_DEFINED
+  PROPOSITION_COMMENT_DEFINED
+  PROPOSITION_OUTCOME_DEFINED
   NOTICE_DE_RESTITUTION_RESTITUEE
   OBSERVATION_ADDED
   OBSERVATION_DELETED
@@ -83,7 +83,7 @@ enum PrismaLoggedActionEnum {
 
 enum PrismaActionTargetTypeEnum {
   APPEL_A_CANDIDATURES
-  NOMINATION_FILE
+  PROPOSITION
   NOTICE_DE_RESTITUTION
   OBSERVATION
   ORDRE_DU_JOUR

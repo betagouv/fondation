@@ -22,7 +22,7 @@ import { PRESIDENT_FONCTION_ID } from '../../domain/tribunal-judiciaire-presiden
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListTribunalJudiciairePresidentsDto } from '../dtos/veille-des-postes.dto';
-import { HolderProposalsFinder } from '../finders/holder-proposals.finder';
+import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
 import {
   alertJson,
   countedStatusAndAlertFacets,
@@ -38,7 +38,7 @@ export class ListTribunalJudiciairePresidentsQuery {
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly proposals: HolderProposalsFinder,
+    private readonly propositions: HolderPropositionsFinder,
   ) {}
 
   @Transactional()
@@ -64,7 +64,7 @@ export class ListTribunalJudiciairePresidentsQuery {
       ),
     );
     const searched = juridictions.filter(({ matchesSearch }) => matchesSearch);
-    const proposals = await this.proposals.byHolders({
+    const propositions = await this.propositions.byHolders({
       magistratIds: searched.flatMap(({ id }) => (id ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
@@ -86,7 +86,7 @@ export class ListTribunalJudiciairePresidentsQuery {
               birthDate: DateOnly.fromOptionalUtcDate(juridiction.birthDate),
               civility: civilityOf(juridiction.civility),
               installationDate,
-              proposal: proposals.get(juridiction.id) ?? null,
+              proposition: propositions.get(juridiction.id) ?? null,
             },
             alertRulesOf('TRIBUNAL_JUDICIAIRE_PRESIDENT'),
             today,

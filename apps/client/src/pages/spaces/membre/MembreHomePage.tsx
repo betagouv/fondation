@@ -14,20 +14,22 @@ import { useUser } from '@queries/auth.queries';
 import { useListMembreGdsSessions } from '@queries/membres.queries';
 
 /** the look of the DSFR tabs on links: the DSFR only draws the current one from aria-selected, reserved to real tabs */
-const PROPOSAL_POWER_CLASS =
+const POUVOIR_DE_PROPOSITION_CLASS =
   'fr-tabs__tab w-full! justify-center bg-(--background-action-low-blue-france) text-(--text-action-high-blue-france) aria-[current=page]:bg-(--background-default-grey) aria-[current=page]:text-(--text-active-blue-france) aria-[current=page]:shadow-[inset_0_2px_0_0_var(--border-active-blue-france)]';
 
 export function MembreHomePage() {
   const { formatMessage } = useIntl();
   const { user } = useUser();
   const [searchParams] = useSearchParams();
-  const choosesProposalPower = isAuthorized(user, AUTHORIZED_ROLES.CSM_MEMBRE);
-  const isCsm = choosesProposalPower && searchParams.get('pouvoir') === 'csm';
+  const choosesPouvoirDeProposition = isAuthorized(user, AUTHORIZED_ROLES.CSM_MEMBRE);
+  const isCsm = choosesPouvoirDeProposition && searchParams.get('pouvoir') === 'csm';
 
   return (
     <div className="grow">
       <div className="bg-(--blue-france-925-125)">
-        <div className={clsx('fr-container flex flex-col gap-16 pt-20', !choosesProposalPower && 'pb-12')}>
+        <div
+          className={clsx('fr-container flex flex-col gap-16 pt-20', !choosesPouvoirDeProposition && 'pb-12')}
+        >
           <div>
             <h1 className="fr-h3 text-(--text-title-blue-france)">
               <FormattedMessage
@@ -35,20 +37,20 @@ export function MembreHomePage() {
                 values={{ civility: user?.civility }}
               />
             </h1>
-            {choosesProposalPower && (
+            {choosesPouvoirDeProposition && (
               <p className="fr-text--lg fr-mb-0">
                 <FormattedMessage defaultMessage="Sur quel pouvoir de proposition souhaitez-vous travailler ?" />
               </p>
             )}
           </div>
 
-          {choosesProposalPower && (
+          {choosesPouvoirDeProposition && (
             <nav aria-label={formatMessage({ defaultMessage: 'Pouvoir de proposition' })}>
               <ul className="fr-tabs__list m-0 gap-6 p-0 [&>li]:flex-1 md:[&>li]:max-w-sm">
                 <li>
                   <Link
                     aria-current={isCsm ? undefined : 'page'}
-                    className={PROPOSAL_POWER_CLASS}
+                    className={POUVOIR_DE_PROPOSITION_CLASS}
                     to={ROUTE_PATHS.TRANSPARENCES.DASHBOARD}
                   >
                     <FormattedMessage defaultMessage="Garde des Sceaux" />
@@ -57,7 +59,7 @@ export function MembreHomePage() {
                 <li>
                   <Link
                     aria-current={isCsm ? 'page' : undefined}
-                    className={PROPOSAL_POWER_CLASS}
+                    className={POUVOIR_DE_PROPOSITION_CLASS}
                     to={MEMBRE_CSM_HOME_PATH}
                   >
                     <FormattedMessage defaultMessage="CSM" />

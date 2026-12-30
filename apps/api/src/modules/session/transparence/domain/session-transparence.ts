@@ -4,43 +4,40 @@ import { isDefined } from '../../../../utils/is-defined';
 import { partition } from '../../../../utils/iterables';
 import { TimeOnly } from '../../../../utils/time-only';
 import { FormationEnum } from '../../../shared/formation.enum';
-import { NominationFileAttachmentTypeEnum } from '../../../shared/nomination-file-attachment-type.enum';
-import {
-  NominationFileOutcome,
-  NominationFileOutcomeEnum,
-} from '../../../shared/nomination-file-outcome.enum';
-import * as policies from '../../../shared/policies/nomination-file.policies';
 import type { Impersonation } from '../../../shared/policies/personal-content.policies';
+import * as policies from '../../../shared/policies/proposition.policies';
 import { PriorityEnum } from '../../../shared/priority.enum';
+import { PropositionAttachmentTypeEnum } from '../../../shared/proposition-attachment-type.enum';
+import { PropositionOutcome, PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../shared/type-de-saisine.enum';
 import { UserStatus } from '../../../shared/user-status.enum';
 
 import type { PublishableAuditions } from './audition-publication';
 import { AutoAffectations } from './auto-affectation';
-import { type FileRapporteurs, nonDeportableMembres, refusedRapporteurs } from './membre-deport';
-import { NominationFileSnapshot } from './nomination-file-snapshot';
+import { nonDeportableMembres, type PropositionRapporteurs, refusedRapporteurs } from './membre-deport';
+import { PropositionSnapshot } from './proposition-snapshot';
 import {
-  LodamTransparenceFile,
-  LodamTransparenceFileEntity,
-  LolfiTransparenceFile,
-} from './transparence-file';
+  LodamTransparenceProposition,
+  LodamTransparencePropositionEntity,
+  LolfiTransparenceProposition,
+} from './transparence-proposition';
 
-export class SessionTransparenceFileRapporteursAffected {
+export class SessionTransparencePropositionRapporteursAffected {
   constructor(
     readonly sessionId: string,
     readonly versionId: string | null,
     readonly affectations: readonly {
-      nominationFileId: string;
+      propositionId: string;
       rapporteurIds: readonly string[];
     }[],
   ) {}
 }
 
-export class SessionTransparenceFilePrioritiesUpdated {
+export class SessionTransparencePropositionPrioritiesUpdated {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly priorities: readonly PriorityEnum[],
   ) {}
 }
@@ -76,24 +73,24 @@ export class SessionTransparenceCreated {
   ) {}
 }
 
-export class LodamSessionTransparenceFilesCreated {
+export class LodamSessionTransparencePropositionsCreated {
   constructor(
     readonly sessionId: string,
-    readonly files: readonly LodamTransparenceFileEntity[],
+    readonly propositions: readonly LodamTransparencePropositionEntity[],
   ) {}
 }
 
-export class SessionTransparenceLolfiFilesAssociated {
+export class SessionTransparenceLolfiPropositionsAssociated {
   constructor(
     readonly sessionId: string,
-    readonly files: readonly LolfiTransparenceFile[],
+    readonly propositions: readonly LolfiTransparenceProposition[],
   ) {}
 }
 
-export class SessionTransparenceFilesObserversUpdated {
+export class SessionTransparencePropositionsObserversUpdated {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileObservers: readonly {
+    readonly propositionObservers: readonly {
       id: string;
       observers: readonly string[];
     }[],
@@ -122,24 +119,24 @@ export class SessionTransparenceAttachmentRenamed {
   ) {}
 }
 
-export class SessionTransparenceFileAttachmentAdded {
+export class SessionTransparencePropositionAttachmentAdded {
   constructor(
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly file: { id: string },
-    readonly type: NominationFileAttachmentTypeEnum,
+    readonly type: PropositionAttachmentTypeEnum,
   ) {}
 }
 
-export class SessionTransparenceFileAttachmentRemoved {
+export class SessionTransparencePropositionAttachmentRemoved {
   constructor(
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly fileId: string,
   ) {}
 }
 
-export class SessionTransparenceFileAttachmentRenamed {
+export class SessionTransparencePropositionAttachmentRenamed {
   constructor(
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly fileId: string,
     readonly name: string,
   ) {}
@@ -170,8 +167,8 @@ export class SessionTransparenceCommentWritten {
 
 export class SessionTransparenceOutcomeDefined {
   constructor(
-    readonly nominationFileId: string,
-    readonly outcome: NominationFileOutcomeEnum | null,
+    readonly propositionId: string,
+    readonly outcome: PropositionOutcomeEnum | null,
     readonly comment: string | null,
   ) {}
 }
@@ -179,7 +176,7 @@ export class SessionTransparenceOutcomeDefined {
 export class SessionTransparenceAuditionScheduled {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly auditionDateTime: { date: DateOnly; time: TimeOnly },
     readonly userId: string,
     readonly impersonatorId: string | null,
@@ -189,7 +186,7 @@ export class SessionTransparenceAuditionScheduled {
 export class SessionTransparenceAuditionRequestDefined {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly requested: boolean,
     readonly userId: string,
     readonly impersonatorId: string | null,
@@ -208,52 +205,52 @@ export class SessionTransparenceAuditionsPublished {
 export class SessionTransparenceAuditionUnScheduled {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly userId: string,
     readonly impersonatorId: string | null,
   ) {}
 }
 
-export class SessionTransparenceFileMembreMemoWritten {
+export class SessionTransparencePropositionMembreMemoWritten {
   constructor(
     readonly userId: string,
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly memo: string | null,
   ) {}
 }
 
-export class SessionTransparenceFileMembresDeportesUpdated {
+export class SessionTransparencePropositionMembresDeportesUpdated {
   constructor(
     readonly sessionId: string,
     readonly changes: readonly {
       addedMembreIds: readonly string[];
-      nominationFileId: string;
+      propositionId: string;
       removedMembreIds: readonly string[];
     }[],
     readonly authorId: string,
   ) {}
 }
 
-export class SessionTransparenceFileAlertHidden {
+export class SessionTransparencePropositionAlertHidden {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
   ) {}
 }
 
-export class SessionTransparenceFileMissingEvaluationUpdated {
+export class SessionTransparencePropositionMissingEvaluationUpdated {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly missingEvaluation: boolean,
   ) {}
 }
 
-export class SessionTransparenceFileMissingEvaluationCommentUpdated {
+export class SessionTransparencePropositionMissingEvaluationCommentUpdated {
   constructor(
     readonly sessionId: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly comment: string | null,
   ) {}
 }
@@ -280,31 +277,31 @@ export class SessionTransparenceArchived {
 }
 
 type NominationSessionEvent =
-  | LodamSessionTransparenceFilesCreated
-  | SessionTransparenceFileAlertHidden
+  | LodamSessionTransparencePropositionsCreated
+  | SessionTransparencePropositionAlertHidden
   | SessionTransparenceAuditionRequestDefined
   | SessionTransparenceAuditionScheduled
   | SessionTransparenceAuditionsPublished
   | SessionTransparenceAuditionUnScheduled
   | SessionTransparenceCommentWritten
-  | SessionTransparenceFileMembreMemoWritten
-  | SessionTransparenceFileMembresDeportesUpdated
-  | SessionTransparenceFileMissingEvaluationUpdated
-  | SessionTransparenceFileMissingEvaluationCommentUpdated
+  | SessionTransparencePropositionMembreMemoWritten
+  | SessionTransparencePropositionMembresDeportesUpdated
+  | SessionTransparencePropositionMissingEvaluationUpdated
+  | SessionTransparencePropositionMissingEvaluationCommentUpdated
   | SessionTransparenceOutcomeDefined
-  | SessionTransparenceLolfiFilesAssociated
+  | SessionTransparenceLolfiPropositionsAssociated
   | SessionTransparenceAffectationVersionCreated
   | SessionTransparenceAffectationVersionPublished
   | SessionTransparenceAttachmentAdded
   | SessionTransparenceAttachmentRemoved
   | SessionTransparenceAttachmentRenamed
-  | SessionTransparenceFileAttachmentAdded
-  | SessionTransparenceFileAttachmentRemoved
-  | SessionTransparenceFileAttachmentRenamed
+  | SessionTransparencePropositionAttachmentAdded
+  | SessionTransparencePropositionAttachmentRemoved
+  | SessionTransparencePropositionAttachmentRenamed
   | SessionTransparenceCreated
-  | SessionTransparenceFilePrioritiesUpdated
-  | SessionTransparenceFileRapporteursAffected
-  | SessionTransparenceFilesObserversUpdated
+  | SessionTransparencePropositionPrioritiesUpdated
+  | SessionTransparencePropositionRapporteursAffected
+  | SessionTransparencePropositionsObserversUpdated
   | SessionTransparenceUpdated
   | SessionTransparenceValidated
   | SessionTransparenceDeleted
@@ -348,20 +345,20 @@ export class MagistratExcludedMembreAffected extends Error {
   }
 }
 
-/** a membre deactivated since keeps their place on a file, without being offered for other ones */
+/** a membre deactivated since keeps their place on a proposition, without being offered for other ones */
 function isFormationMembreOrKept(
   membreId: string,
   formationMembreIds: ReadonlySet<string>,
-  fileMembreIds: ReadonlySet<string> | undefined,
+  propositionMembreIds: ReadonlySet<string> | undefined,
 ): boolean {
-  return formationMembreIds.has(membreId) || !!fileMembreIds?.has(membreId);
+  return formationMembreIds.has(membreId) || !!propositionMembreIds?.has(membreId);
 }
 
 export class SessionTransparenceAffectationHasUnassignableRapporteurs extends Error {
   constructor(
     readonly errors: readonly {
       deactivatedRapporteurs: readonly string[];
-      fileNumber: number;
+      propositionNumber: number;
       unknownRapporteurs: readonly string[];
     }[],
   ) {
@@ -369,20 +366,20 @@ export class SessionTransparenceAffectationHasUnassignableRapporteurs extends Er
   }
 }
 
-export class UnknownNominationFiles extends Error {
-  constructor(readonly unknownFileNumbers: number[]) {
-    super(unknownFileNumbers.length > 1 ? `Dossiers inconnus` : 'Dossier inconnu');
+export class UnknownPropositions extends Error {
+  constructor(readonly unknownPropositionNumbers: number[]) {
+    super(unknownPropositionNumbers.length > 1 ? `Dossiers inconnus` : 'Dossier inconnu');
   }
 }
 
-export class CantUpdateNominationFiles extends Error {
-  constructor(readonly fileIds: Set<string>) {
+export class CantUpdatePropositions extends Error {
+  constructor(readonly propositionIds: Set<string>) {
     super();
   }
 }
 
-export class NominationFilesNotFound extends Error {
-  constructor(readonly fileIds: Set<string>) {
+export class PropositionsNotFound extends Error {
+  constructor(readonly propositionIds: Set<string>) {
     super();
   }
 }
@@ -394,7 +391,7 @@ export class SessionTransparenceIsNotDeletable extends Error {
 }
 
 export class SessionTransparenceIsNotArchivable extends Error {
-  constructor(readonly remainingFilesCount: number) {
+  constructor(readonly remainingPropositionsCount: number) {
     super();
   }
 }
@@ -405,26 +402,26 @@ export class SessionTransparenceIsArchived extends Error {
   }
 }
 
-export class CannotScheduleAuditionOnNominationFile extends Error {
-  constructor(readonly nominationFileId: string) {
+export class CannotScheduleAuditionOnProposition extends Error {
+  constructor(readonly propositionId: string) {
     super();
   }
 }
 
 export class UnrequestedAuditionCannotBeScheduled extends Error {
-  constructor(readonly nominationFileId: string) {
+  constructor(readonly propositionId: string) {
     super();
   }
 }
 
 export class PosteAuditionCannotBeDismissed extends Error {
-  constructor(readonly nominationFileId: string) {
+  constructor(readonly propositionId: string) {
     super();
   }
 }
 
 export class MembreMemoNotAllowed extends Error {
-  constructor(readonly nominationFileId: string) {
+  constructor(readonly propositionId: string) {
     super();
   }
 }
@@ -434,7 +431,7 @@ export class SessionTransparence {
     readonly id: string,
     readonly formation: FormationEnum,
     readonly version: SessionTransparenceAffectationVersion | null,
-    private files: Map<
+    private propositions: Map<
       string,
       {
         auditionRequired: boolean;
@@ -448,25 +445,25 @@ export class SessionTransparence {
   static from(props: {
     formation: FormationEnum;
     id: string;
-    nominationFiles: readonly NominationFileSnapshot[];
+    propositions: readonly PropositionSnapshot[];
     version: SessionTransparenceAffectationVersion | null;
   }) {
-    const files = new Map(
-      props.nominationFiles.map(
-        (file) =>
+    const propositions = new Map(
+      props.propositions.map(
+        (proposition) =>
           [
-            file.id,
+            proposition.id,
             {
-              auditionRequired: file.auditionRequired,
-              canScheduleAudition: policies.canScheduleAudition(file, { isArchived: false }),
-              canUpdate: !policies.nominationFileLock(file, { isArchived: false }),
-              posteRequiresAudition: file.posteRequiresAudition,
+              auditionRequired: proposition.auditionRequired,
+              canScheduleAudition: policies.canScheduleAudition(proposition, { isArchived: false }),
+              canUpdate: !policies.propositionLock(proposition, { isArchived: false }),
+              posteRequiresAudition: proposition.posteRequiresAudition,
             },
           ] as const,
       ),
     );
 
-    return new SessionTransparence(props.id, props.formation, props.version, files);
+    return new SessionTransparence(props.id, props.formation, props.version, propositions);
   }
 
   static create(command: {
@@ -482,7 +479,7 @@ export class SessionTransparence {
     const session = SessionTransparence.from({
       formation: command.formation,
       id: makeId('NominationSessionId'),
-      nominationFiles: [],
+      propositions: [],
       version: null,
     });
 
@@ -514,42 +511,42 @@ export class SessionTransparence {
     const membrePerFullName = new Map(
       command.formationMembres.map((membre) => [membre.fullName.toLowerCase(), membre] as const),
     );
-    const nominationFileEntities: LodamTransparenceFileEntity[] = [];
+    const propositionEntities: LodamTransparencePropositionEntity[] = [];
     const unassignableRapporteurs: {
       deactivatedRapporteurs: string[];
-      fileNumber: number;
+      propositionNumber: number;
       unknownRapporteurs: string[];
     }[] = [];
     const affectations: {
-      nominationFileId: string;
+      propositionId: string;
       rapporteurIds: readonly string[];
     }[] = [];
 
-    for (const file of command.files) {
+    for (const proposition of command.propositions) {
       const rapporteurIds: string[] = [];
-      const fileUnknownRapporteurs: string[] = [];
-      const fileDeactivatedRapporteurs: string[] = [];
+      const propositionUnknownRapporteurs: string[] = [];
+      const propositionDeactivatedRapporteurs: string[] = [];
 
-      for (const rapporteur of file.rapporteurs) {
+      for (const rapporteur of proposition.rapporteurs) {
         const membre = membrePerFullName.get(rapporteur.toLowerCase());
 
-        if (!membre) fileUnknownRapporteurs.push(rapporteur);
-        else if (membre.status === 'DEACTIVATED') fileDeactivatedRapporteurs.push(rapporteur);
+        if (!membre) propositionUnknownRapporteurs.push(rapporteur);
+        else if (membre.status === 'DEACTIVATED') propositionDeactivatedRapporteurs.push(rapporteur);
         else rapporteurIds.push(membre.id);
       }
 
-      if (fileUnknownRapporteurs.length || fileDeactivatedRapporteurs.length) {
+      if (propositionUnknownRapporteurs.length || propositionDeactivatedRapporteurs.length) {
         unassignableRapporteurs.push({
-          deactivatedRapporteurs: fileDeactivatedRapporteurs,
-          fileNumber: file.fileNumber,
-          unknownRapporteurs: fileUnknownRapporteurs,
+          deactivatedRapporteurs: propositionDeactivatedRapporteurs,
+          propositionNumber: proposition.propositionNumber,
+          unknownRapporteurs: propositionUnknownRapporteurs,
         });
       } else {
-        const nominationFileId = makeId('NominationFileId');
-        nominationFileEntities.push({ ...file, id: nominationFileId });
+        const propositionId = makeId('PropositionId');
+        propositionEntities.push({ ...proposition, id: propositionId });
 
         if (rapporteurIds.length > 0) {
-          affectations.push({ nominationFileId, rapporteurIds });
+          affectations.push({ propositionId, rapporteurIds });
         }
       }
     }
@@ -558,8 +555,8 @@ export class SessionTransparence {
       throw new SessionTransparenceAffectationHasUnassignableRapporteurs(unassignableRapporteurs);
     }
 
-    session.files = new Map(
-      nominationFileEntities.map(
+    session.propositions = new Map(
+      propositionEntities.map(
         (x) =>
           [
             x.id,
@@ -573,48 +570,48 @@ export class SessionTransparence {
       ),
     );
 
-    session.#messages.push(new LodamSessionTransparenceFilesCreated(session.id, nominationFileEntities));
+    session.#messages.push(new LodamSessionTransparencePropositionsCreated(session.id, propositionEntities));
 
     if (affectations.length > 0) {
-      session.affectNominationFileRapporteurs({
+      session.affectPropositionRapporteurs({
         affectations,
         authorId: null,
         formationMembreIds: new Set(command.formationMembres.map(({ id }) => id)),
-        // the magistrat is identified when the files are inserted: an imported rapporteur who excluded
+        // the magistrat is identified when the propositions are inserted: an imported rapporteur who excluded
         // them stays in place with a warning, like one who excludes them afterwards
-        magistratExcludedMembreIdsByFile: new Map(),
+        magistratExcludedMembreIdsByProposition: new Map(),
         // nobody can be déporté on a session that does not exist yet
-        membreDeporteIdsByFile: new Map(),
+        membreDeporteIdsByProposition: new Map(),
       });
     }
 
     return session;
   }
 
-  associateLolfiFiles(command: { files: readonly LolfiTransparenceFile[] }): void {
-    this.#messages.push(new SessionTransparenceLolfiFilesAssociated(this.id, command.files));
+  associateLolfiPropositions(command: { propositions: readonly LolfiTransparenceProposition[] }): void {
+    this.#messages.push(new SessionTransparenceLolfiPropositionsAssociated(this.id, command.propositions));
   }
 
-  setNominationFilePriority(props: { nominationFileId: string; priorities: PriorityEnum[] }) {
-    this.assertsCanUpdateFiles(props.nominationFileId);
+  setPropositionPriority(props: { priorities: PriorityEnum[]; propositionId: string }) {
+    this.assertsCanUpdatePropositions(props.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceFilePrioritiesUpdated(this.id, props.nominationFileId, props.priorities),
+      new SessionTransparencePropositionPrioritiesUpdated(this.id, props.propositionId, props.priorities),
     );
   }
 
-  affectNominationFileRapporteurs(command: {
+  affectPropositionRapporteurs(command: {
     affectations: readonly {
-      nominationFileId: string;
+      propositionId: string;
       rapporteurIds: readonly string[];
     }[];
     assignedRapporteurIds?: ReadonlyMap<string, ReadonlySet<string>>;
     authorId: string | null;
     formationMembreIds: Set<string>;
-    magistratExcludedMembreIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
-    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    magistratExcludedMembreIdsByProposition: ReadonlyMap<string, ReadonlySet<string>>;
+    membreDeporteIdsByProposition: ReadonlyMap<string, ReadonlySet<string>>;
   }) {
-    this.assertsCanUpdateFiles(...command.affectations.map(({ nominationFileId }) => nominationFileId));
+    this.assertsCanUpdatePropositions(...command.affectations.map(({ propositionId }) => propositionId));
     this.assertsNoRefusedRapporteur(command);
 
     let versionId = this.version?.id;
@@ -630,15 +627,14 @@ export class SessionTransparence {
       );
     }
 
-    const allRapporteursAreFormationMembres = command.affectations.every(
-      ({ nominationFileId, rapporteurIds }) =>
-        rapporteurIds.every((rapporteurId) =>
-          isFormationMembreOrKept(
-            rapporteurId,
-            command.formationMembreIds,
-            command.assignedRapporteurIds?.get(nominationFileId),
-          ),
+    const allRapporteursAreFormationMembres = command.affectations.every(({ propositionId, rapporteurIds }) =>
+      rapporteurIds.every((rapporteurId) =>
+        isFormationMembreOrKept(
+          rapporteurId,
+          command.formationMembreIds,
+          command.assignedRapporteurIds?.get(propositionId),
         ),
+      ),
     );
 
     if (!allRapporteursAreFormationMembres) {
@@ -646,7 +642,7 @@ export class SessionTransparence {
     }
 
     this.#messages.push(
-      new SessionTransparenceFileRapporteursAffected(this.id, versionId ?? null, command.affectations),
+      new SessionTransparencePropositionRapporteursAffected(this.id, versionId ?? null, command.affectations),
     );
   }
 
@@ -658,45 +654,47 @@ export class SessionTransparence {
     );
   }
 
-  autoAffectNominationFileRapporteurs(command: {
+  autoAffectPropositionRapporteurs(command: {
     authorId: string;
     autoAffectations: AutoAffectations;
     formationMembreIds: Set<string>;
   }) {
     const affectations = command.autoAffectations.distribute();
-    this.affectNominationFileRapporteurs({
+    this.affectPropositionRapporteurs({
       affectations,
       authorId: command.authorId,
       formationMembreIds: command.formationMembreIds,
-      magistratExcludedMembreIdsByFile: command.autoAffectations.magistratExcludedMembreIdsByFile,
-      membreDeporteIdsByFile: command.autoAffectations.membreDeporteIdsByFile,
+      magistratExcludedMembreIdsByProposition:
+        command.autoAffectations.magistratExcludedMembreIdsByProposition,
+      membreDeporteIdsByProposition: command.autoAffectations.membreDeporteIdsByProposition,
     });
   }
 
-  updateNominationFileObservers(command: {
-    existingNominationFiles: readonly { id: string; fileNumber: number }[];
-    nominationFiles: readonly { fileNumber: number; observers: string[] }[];
+  updatePropositionObservers(command: {
+    existingPropositions: readonly { id: string; propositionNumber: number }[];
+    propositions: readonly { observers: string[]; propositionNumber: number }[];
   }): void {
-    const existingNominationFiles = new Map(
-      command.existingNominationFiles.map((x) => [x.fileNumber, x.id] as const),
+    const existingPropositions = new Map(
+      command.existingPropositions.map((x) => [x.propositionNumber, x.id] as const),
     );
 
-    const files = command.nominationFiles.map((file) => {
-      const existingId = existingNominationFiles.get(file.fileNumber);
-      return existingId ? { id: existingId, observers: file.observers } : file;
+    const propositions = command.propositions.map((proposition) => {
+      const existingId = existingPropositions.get(proposition.propositionNumber);
+      return existingId ? { id: existingId, observers: proposition.observers } : proposition;
     });
 
-    const [knownFiles, unknownFiles] = partition(
-      files,
-      (file): file is { id: string; observers: string[] } => 'id' in file && isDefined(file.id),
+    const [knownPropositions, unknownPropositions] = partition(
+      propositions,
+      (proposition): proposition is { id: string; observers: string[] } =>
+        'id' in proposition && isDefined(proposition.id),
     );
 
-    if (unknownFiles.length > 0) {
-      throw new UnknownNominationFiles(unknownFiles.map(({ fileNumber }) => fileNumber));
+    if (unknownPropositions.length > 0) {
+      throw new UnknownPropositions(unknownPropositions.map(({ propositionNumber }) => propositionNumber));
     }
 
-    this.assertsCanUpdateFiles(...knownFiles.map(({ id }) => id));
-    this.#messages.push(new SessionTransparenceFilesObserversUpdated(this.id, knownFiles));
+    this.assertsCanUpdatePropositions(...knownPropositions.map(({ id }) => id));
+    this.#messages.push(new SessionTransparencePropositionsObserversUpdated(this.id, knownPropositions));
   }
 
   addAttachments(command: { files: { id: string }[] }) {
@@ -735,23 +733,23 @@ export class SessionTransparence {
     );
   }
 
-  defineNominationFileOutcome(command: { nominationFileId: string; outcome: NominationFileOutcome | null }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  definePropositionOutcome(command: { outcome: PropositionOutcome | null; propositionId: string }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
       new SessionTransparenceOutcomeDefined(
-        command.nominationFileId,
+        command.propositionId,
         command.outcome?.outcome ?? null,
         command.outcome?.comment ?? null,
       ),
     );
   }
 
-  unscheduleAudition(command: { impersonatorId: string | null; nominationFileId: string; userId: string }) {
+  unscheduleAudition(command: { impersonatorId: string | null; propositionId: string; userId: string }) {
     this.#messages.push(
       new SessionTransparenceAuditionUnScheduled(
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.userId,
         command.impersonatorId,
       ),
@@ -760,19 +758,19 @@ export class SessionTransparence {
 
   defineAuditionRequest(command: {
     impersonatorId: string | null;
-    nominationFileId: string;
+    propositionId: string;
     requested: boolean;
     userId: string;
   }) {
-    this.assertsCanScheduleAudition(command.nominationFileId);
-    if (!command.requested && this.files.get(command.nominationFileId)?.posteRequiresAudition) {
-      throw new PosteAuditionCannotBeDismissed(command.nominationFileId);
+    this.assertsCanScheduleAudition(command.propositionId);
+    if (!command.requested && this.propositions.get(command.propositionId)?.posteRequiresAudition) {
+      throw new PosteAuditionCannotBeDismissed(command.propositionId);
     }
 
     this.#messages.push(
       new SessionTransparenceAuditionRequestDefined(
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.requested,
         command.userId,
         command.impersonatorId,
@@ -801,19 +799,19 @@ export class SessionTransparence {
   scheduleAudition(command: {
     auditionDateTime: { date: DateOnly; time: TimeOnly };
     impersonatorId: string | null;
-    nominationFileId: string;
+    propositionId: string;
     userId: string;
   }) {
-    this.assertsCanScheduleAudition(command.nominationFileId);
+    this.assertsCanScheduleAudition(command.propositionId);
     // a date only comes once the audition is planned, by the poste or the secretariat
-    if (!this.files.get(command.nominationFileId)?.auditionRequired) {
-      throw new UnrequestedAuditionCannotBeScheduled(command.nominationFileId);
+    if (!this.propositions.get(command.propositionId)?.auditionRequired) {
+      throw new UnrequestedAuditionCannotBeScheduled(command.propositionId);
     }
 
     this.#messages.push(
       new SessionTransparenceAuditionScheduled(
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.auditionDateTime,
         command.userId,
         command.impersonatorId,
@@ -821,54 +819,58 @@ export class SessionTransparence {
     );
   }
 
-  writeNominationFileMembreMemo(command: {
+  writePropositionMembreMemo(command: {
     memo: string;
-    nominationFileId: string;
+    propositionId: string;
     rapporteurIds: readonly string[];
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }) {
     if (
-      !this.files.has(command.nominationFileId) ||
+      !this.propositions.has(command.propositionId) ||
       policies.membreMemoVisibility(command, command.user) !== 'VISIBLE'
     ) {
-      throw new MembreMemoNotAllowed(command.nominationFileId);
+      throw new MembreMemoNotAllowed(command.propositionId);
     }
 
     this.#messages.push(
-      new SessionTransparenceFileMembreMemoWritten(
+      new SessionTransparencePropositionMembreMemoWritten(
         command.user.id,
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.memo.trim() || null,
       ),
     );
   }
 
-  updateMissingEvaluation(command: { nominationFileId: string; missingEvaluation: boolean }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  updateMissingEvaluation(command: { propositionId: string; missingEvaluation: boolean }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceFileMissingEvaluationUpdated(
+      new SessionTransparencePropositionMissingEvaluationUpdated(
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.missingEvaluation,
       ),
     );
 
     if (!command.missingEvaluation) {
       this.#messages.push(
-        new SessionTransparenceFileMissingEvaluationCommentUpdated(this.id, command.nominationFileId, null),
+        new SessionTransparencePropositionMissingEvaluationCommentUpdated(
+          this.id,
+          command.propositionId,
+          null,
+        ),
       );
     }
   }
 
-  updateMissingEvaluationComment(command: { nominationFileId: string; comment: string | null }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  updateMissingEvaluationComment(command: { propositionId: string; comment: string | null }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceFileMissingEvaluationCommentUpdated(
+      new SessionTransparencePropositionMissingEvaluationCommentUpdated(
         this.id,
-        command.nominationFileId,
+        command.propositionId,
         command.comment,
       ),
     );
@@ -876,42 +878,42 @@ export class SessionTransparence {
 
   updateMembresDeportes(command: {
     authorId: string;
-    deports: readonly { membreIds: readonly string[]; nominationFileId: string }[];
+    deports: readonly { membreIds: readonly string[]; propositionId: string }[];
     formationMembreIds: ReadonlySet<string>;
-    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
-    rapporteursByFile: ReadonlyMap<string, FileRapporteurs>;
+    membreDeporteIdsByProposition: ReadonlyMap<string, ReadonlySet<string>>;
+    rapporteursByProposition: ReadonlyMap<string, PropositionRapporteurs>;
   }) {
-    this.assertsCanUpdateFiles(...command.deports.map(({ nominationFileId }) => nominationFileId));
+    this.assertsCanUpdatePropositions(...command.deports.map(({ propositionId }) => propositionId));
 
-    const deports = command.deports.map(({ membreIds, nominationFileId }) => ({
+    const deports = command.deports.map(({ membreIds, propositionId }) => ({
       membreIds: [...new Set(membreIds)],
-      nominationFileId,
+      propositionId,
     }));
-    const allDeportesAreFormationMembres = deports.every(({ membreIds, nominationFileId }) =>
+    const allDeportesAreFormationMembres = deports.every(({ membreIds, propositionId }) =>
       membreIds.every((id) =>
         isFormationMembreOrKept(
           id,
           command.formationMembreIds,
-          command.membreDeporteIdsByFile.get(nominationFileId),
+          command.membreDeporteIdsByProposition.get(propositionId),
         ),
       ),
     );
     if (!allDeportesAreFormationMembres) throw new NonFormationMembreDeporte();
 
     const changes = deports
-      .map(({ membreIds, nominationFileId }) => {
-        const formerMembreIds = command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set<string>();
+      .map(({ membreIds, propositionId }) => {
+        const formerMembreIds = command.membreDeporteIdsByProposition.get(propositionId) ?? new Set<string>();
         return {
           addedMembreIds: membreIds.filter((id) => !formerMembreIds.has(id)),
-          nominationFileId,
+          propositionId,
           removedMembreIds: [...formerMembreIds.difference(new Set(membreIds))],
         };
       })
       .filter(
         ({ addedMembreIds, removedMembreIds }) => addedMembreIds.length > 0 || removedMembreIds.length > 0,
       );
-    const addsARapporteur = changes.some(({ addedMembreIds, nominationFileId }) => {
-      const rapporteurs = command.rapporteursByFile.get(nominationFileId);
+    const addsARapporteur = changes.some(({ addedMembreIds, propositionId }) => {
+      const rapporteurs = command.rapporteursByProposition.get(propositionId);
       if (!rapporteurs) return false;
       const nonDeportableIds = new Set(nonDeportableMembres(rapporteurs).map(({ id }) => id));
       return addedMembreIds.some((id) => nonDeportableIds.has(id));
@@ -920,43 +922,47 @@ export class SessionTransparence {
     if (changes.length === 0) return;
 
     this.#messages.push(
-      new SessionTransparenceFileMembresDeportesUpdated(this.id, changes, command.authorId),
+      new SessionTransparencePropositionMembresDeportesUpdated(this.id, changes, command.authorId),
     );
   }
 
-  hideAlert(command: { nominationFileId: string }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  hideAlert(command: { propositionId: string }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
-    this.#messages.push(new SessionTransparenceFileAlertHidden(this.id, command.nominationFileId));
+    this.#messages.push(new SessionTransparencePropositionAlertHidden(this.id, command.propositionId));
   }
 
-  addNominationFileAttachments(command: {
+  addPropositionAttachments(command: {
     files: { id: string }[];
-    nominationFileId: string;
-    type: NominationFileAttachmentTypeEnum;
+    propositionId: string;
+    type: PropositionAttachmentTypeEnum;
   }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     for (const file of command.files) {
       this.#messages.push(
-        new SessionTransparenceFileAttachmentAdded(command.nominationFileId, file, command.type),
+        new SessionTransparencePropositionAttachmentAdded(command.propositionId, file, command.type),
       );
     }
   }
 
-  removeNominationFileAttachment(command: { nominationFileId: string; fileId: string }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  removePropositionAttachment(command: { propositionId: string; fileId: string }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceFileAttachmentRemoved(command.nominationFileId, command.fileId),
+      new SessionTransparencePropositionAttachmentRemoved(command.propositionId, command.fileId),
     );
   }
 
-  renameNominationFileAttachment(command: { fileId: string; name: string; nominationFileId: string }) {
-    this.assertsCanUpdateFiles(command.nominationFileId);
+  renamePropositionAttachment(command: { fileId: string; name: string; propositionId: string }) {
+    this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceFileAttachmentRenamed(command.nominationFileId, command.fileId, command.name),
+      new SessionTransparencePropositionAttachmentRenamed(
+        command.propositionId,
+        command.fileId,
+        command.name,
+      ),
     );
   }
 
@@ -964,9 +970,9 @@ export class SessionTransparence {
     this.#messages.push(new SessionTransparenceValidated(this.id, command.userId));
   }
 
-  archive(command: { userId: string; remainingFilesCount: number }): void {
-    if (command.remainingFilesCount > 0) {
-      throw new SessionTransparenceIsNotArchivable(command.remainingFilesCount);
+  archive(command: { userId: string; remainingPropositionsCount: number }): void {
+    if (command.remainingPropositionsCount > 0) {
+      throw new SessionTransparenceIsNotArchivable(command.remainingPropositionsCount);
     }
 
     this.#messages.push(new SessionTransparenceArchived(this.id, command.userId));
@@ -984,25 +990,25 @@ export class SessionTransparence {
     this.#messages.push(new SessionTransparenceDeleted(this.id, command.userId));
   }
 
-  private assertsCanScheduleAudition(nominationFileId: string): void {
-    this.assertsCanUpdateFiles(nominationFileId);
+  private assertsCanScheduleAudition(propositionId: string): void {
+    this.assertsCanUpdatePropositions(propositionId);
 
-    if (!this.files.get(nominationFileId)?.canScheduleAudition) {
-      throw new CannotScheduleAuditionOnNominationFile(nominationFileId);
+    if (!this.propositions.get(propositionId)?.canScheduleAudition) {
+      throw new CannotScheduleAuditionOnProposition(propositionId);
     }
   }
 
   private assertsNoRefusedRapporteur(command: {
-    affectations: readonly { nominationFileId: string; rapporteurIds: readonly string[] }[];
+    affectations: readonly { propositionId: string; rapporteurIds: readonly string[] }[];
     assignedRapporteurIds?: ReadonlyMap<string, ReadonlySet<string>>;
-    magistratExcludedMembreIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
-    membreDeporteIdsByFile: ReadonlyMap<string, ReadonlySet<string>>;
+    magistratExcludedMembreIdsByProposition: ReadonlyMap<string, ReadonlySet<string>>;
+    membreDeporteIdsByProposition: ReadonlyMap<string, ReadonlySet<string>>;
   }): void {
-    const refused = command.affectations.flatMap(({ nominationFileId, rapporteurIds }) =>
+    const refused = command.affectations.flatMap(({ propositionId, rapporteurIds }) =>
       refusedRapporteurs({
-        assignedIds: command.assignedRapporteurIds?.get(nominationFileId) ?? new Set(),
-        deporteIds: command.membreDeporteIdsByFile.get(nominationFileId) ?? new Set(),
-        magistratExcludedIds: command.magistratExcludedMembreIdsByFile.get(nominationFileId) ?? new Set(),
+        assignedIds: command.assignedRapporteurIds?.get(propositionId) ?? new Set(),
+        deporteIds: command.membreDeporteIdsByProposition.get(propositionId) ?? new Set(),
+        magistratExcludedIds: command.magistratExcludedMembreIdsByProposition.get(propositionId) ?? new Set(),
         rapporteurIds,
       }),
     );
@@ -1010,18 +1016,18 @@ export class SessionTransparence {
     if (refused.length > 0) throw new MagistratExcludedMembreAffected();
   }
 
-  private assertsCanUpdateFiles(...nominationFileIds: readonly string[]): void {
+  private assertsCanUpdatePropositions(...propositionIds: readonly string[]): void {
     const unknownIds = new Set<string>();
     const nonUpdatableIds = new Set<string>();
-    for (const id of nominationFileIds) {
-      const file = this.files.get(id);
-      if (!file) unknownIds.add(id);
-      else if (!file.canUpdate) nonUpdatableIds.add(id);
+    for (const id of propositionIds) {
+      const proposition = this.propositions.get(id);
+      if (!proposition) unknownIds.add(id);
+      else if (!proposition.canUpdate) nonUpdatableIds.add(id);
     }
 
-    if (unknownIds.size) throw new NominationFilesNotFound(unknownIds);
+    if (unknownIds.size) throw new PropositionsNotFound(unknownIds);
     if (nonUpdatableIds.size) {
-      throw new CantUpdateNominationFiles(nonUpdatableIds);
+      throw new CantUpdatePropositions(nonUpdatableIds);
     }
   }
 
@@ -1034,12 +1040,12 @@ export class SessionTransparence {
 export type CreateLodamSessionTransparenceCommand = {
   date: DateOnly;
   dueDate: DateOnly | null;
-  files: readonly LodamTransparenceFile[];
   formation: FormationEnum;
   formationMembres: readonly { id: string; fullName: string; status: UserStatus }[];
   name: string;
   observationClosingDate: DateOnly;
   posteStartDate: DateOnly | null;
+  propositions: readonly LodamTransparenceProposition[];
   typeDeSaisine: 'TRANSPARENCE_GDS';
   userId: string | null;
 };

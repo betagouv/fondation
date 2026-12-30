@@ -150,9 +150,9 @@ export class OrdreDuJourFinder {
         (ordreDuJourContentOf(versions)?.propositions ?? []).map(({ propositionId }) => propositionId),
       ]),
     );
-    const progress = await this.transparences.internalFindNominationFilesProgress({
+    const progress = await this.transparences.internalFindPropositionsProgress({
       affectationVersionId: query.affectationVersionId,
-      nominationFileIds: [...new Set([...propositionIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
+      propositionIds: [...new Set([...propositionIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
     });
 
     return new Map(

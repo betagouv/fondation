@@ -78,7 +78,7 @@ export async function makeDocsFixture({
   }
 
   async function ordreDuJour(
-    { files: propositions, id: sessionId }: CreatedSession,
+    { id: sessionId, propositions }: CreatedSession,
     {
       propositions: listed = propositions,
       status = 'DRAFT',

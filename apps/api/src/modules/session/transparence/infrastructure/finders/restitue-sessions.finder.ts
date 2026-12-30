@@ -1,22 +1,22 @@
 import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
-import { RestitueFilesFinder } from './restitue-files.finder';
+import { PropositionsRestitueesFinder } from './propositions-restituees.finder';
 
 @Injectable()
 export class RestitueSessionsFinder {
-  constructor(private readonly restitueFiles: RestitueFilesFinder) {}
+  constructor(private readonly propositionsRestituees: PropositionsRestitueesFinder) {}
 
   @Transactional()
   async restitueSessionIds(query: { sessionIds: readonly string[] }): Promise<Set<string>> {
-    const remaining = await this.restitueFiles.remainingFilesCountBySession(query);
+    const remaining = await this.propositionsRestituees.remainingPropositionsCountBySession(query);
 
     return new Set(query.sessionIds.filter((sessionId) => !remaining.has(sessionId)));
   }
 
   @Transactional()
-  async remainingFilesCount(query: { sessionId: string }): Promise<number> {
-    const remaining = await this.restitueFiles.remainingFilesCountBySession({
+  async remainingPropositionsCount(query: { sessionId: string }): Promise<number> {
+    const remaining = await this.propositionsRestituees.remainingPropositionsCountBySession({
       sessionIds: [query.sessionId],
     });
 

@@ -8,10 +8,10 @@ import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
 export function ObservationAttachmentsCard(props: {
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
   onDownloadFile: (file: { id: string; name: string }) => void;
   onOpenFile: (file: { id: string; name: string }) => void;
+  propositionId: string;
   sessionId: string;
 }) {
   const { canEdit, canManageAttachments, files } = props.observation;
@@ -19,7 +19,7 @@ export function ObservationAttachmentsCard(props: {
     description: props.observation.description,
     id: props.observation.id,
     magistratId: props.observation.observant.id,
-    nominationFileId: props.nominationFileId,
+    propositionId: props.propositionId,
     receptionDate: props.observation.receptionDate,
     sessionId: props.sessionId,
   });

@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
-import { getMySessionFilesPath } from '@/features/rapports/hooks/useMyFilesFilter';
+import { getMySessionPropositionsPath } from '@/features/rapports/hooks/useMyPropositionsFilter';
 import { frFormat } from '@/i18n/formats';
 import type { ListedMembreSession } from '@queries/membres.queries';
 
@@ -14,8 +14,8 @@ import { MembreOngoingSessions } from './MembreOngoingSessions';
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'membre' } }) }));
 
 const REPORTED: ListedMembreSession = {
+  assignedPropositionCount: 3,
   date: { day: 20, month: 2, year: 2028 },
-  fileCount: 3,
   formation: 'PARQUET',
   id: 'reported',
   isAffected: true,
@@ -26,7 +26,7 @@ const REPORTED: ListedMembreSession = {
 
 const NOT_REPORTED: ListedMembreSession = {
   ...REPORTED,
-  fileCount: 0,
+  assignedPropositionCount: 0,
   id: 'not-reported',
   isAffected: false,
   name: 'Transparence XYZ',
@@ -82,12 +82,12 @@ describe('MembreOngoingSessions', () => {
     );
   });
 
-  it('opens the session on the files of the membre from "Vos dossiers"', () => {
+  it('opens the session on the propositions of the membre from "Vos dossiers"', () => {
     renderSessions([REPORTED]);
 
     expect(screen.getByRole('link', { name: 'Vos dossiers de la session Transparence ABC' })).toHaveAttribute(
       'href',
-      getMySessionFilesPath({ sessionId: 'reported', userId: 'membre' }),
+      getMySessionPropositionsPath({ sessionId: 'reported', userId: 'membre' }),
     );
   });
 

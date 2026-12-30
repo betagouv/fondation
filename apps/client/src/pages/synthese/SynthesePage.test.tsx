@@ -29,7 +29,10 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 document.elementFromPoint = () => null;
 
 const SYNTHESE = makeSynthese({ name: 'Camille DURAND', synthese: { content: '' } });
-const PATH = ROUTE_PATHS.SYNTHESE.replace(':sessionId', 'session-1').replace(':fileId', 'file-1');
+const PATH = ROUTE_PATHS.SYNTHESE.replace(':sessionId', 'session-1').replace(
+  ':propositionId',
+  'proposition-1',
+);
 const SAVE_DELAY_MS = 2_000;
 const NOT_SAVED = "La synthèse sur Camille DURAND n'a pas pu être enregistrée";
 
@@ -180,7 +183,7 @@ describe('SynthesePage', () => {
 
     expect(writeSynthese).toHaveBeenCalledExactlyOnceWith({
       body: { content: expect.stringContaining('Parcours solide') },
-      path: { nominationFileId: 'file-1', sessionId: 'session-1' },
+      path: { propositionId: 'proposition-1', sessionId: 'session-1' },
     });
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });

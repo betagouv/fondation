@@ -23,10 +23,10 @@ function renderList() {
   return render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <ObservationsList
-        nominationFileId="nomination-file-1"
         onAdd={mocks.onAdd}
         onEdit={mocks.onEdit}
         onRequestDelete={mocks.onRequestDelete}
+        propositionId="proposition-1"
         sessionId="session-1"
       />
     </IntlProvider>,

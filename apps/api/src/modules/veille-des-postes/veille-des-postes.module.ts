@@ -5,7 +5,7 @@ import { TransparenceModule } from '../session/transparence/transparence.module'
 
 import { CommentedPosteFinder } from './infrastructure/finders/commented-poste.finder';
 import { HeldPosteFinder } from './infrastructure/finders/held-poste.finder';
-import { HolderProposalsFinder } from './infrastructure/finders/holder-proposals.finder';
+import { HolderPropositionsFinder } from './infrastructure/finders/holder-propositions.finder';
 import { FindPosteCommentQuery } from './infrastructure/queries/find-poste-comment.query';
 import { FindPosteVacancyQuery } from './infrastructure/queries/find-poste-vacancy.query';
 import { ListCourDAppelFirstPresidentsQuery } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
@@ -27,7 +27,7 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
     FindPosteCommentQuery,
     FindPosteVacancyQuery,
     HeldPosteFinder,
-    HolderProposalsFinder,
+    HolderPropositionsFinder,
     ListCourDAppelFirstPresidentsQuery,
     ListCourDeCassationHoldersQuery,
     ListTribunalJudiciairePresidentsQuery,

@@ -7,7 +7,7 @@ import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import {
   useExportFailure,
   useExportFailureAdvice,
-} from '@/features/nomination-files-table/hooks/useExportFailure';
+} from '@/features/propositions-table/hooks/useExportFailure';
 import { Modal } from '@/shared/ui/modal';
 import {
   useListVivierAsExcelMutation,

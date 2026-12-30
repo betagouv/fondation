@@ -10,8 +10,8 @@ import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
-import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { canReadSession } from '../../../../shared/policies/session.policies';
+import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { sessionLabel } from '../../domain/session-label';
@@ -67,10 +67,10 @@ export class DetailNominationSessionQuery {
     const affectationsCount = session.affectationVersions[0]?._count.affectations ?? 0;
     const isDeletable = session._count.attachments === 0 && affectationsCount === 0;
 
-    const remainingFilesCount = await this.restitueSessionsFinder.remainingFilesCount({
+    const remainingPropositionsCount = await this.restitueSessionsFinder.remainingPropositionsCount({
       sessionId: query.sessionId,
     });
-    const isArchivable = !!session.validatedAt && !session.archivedAt && remainingFilesCount === 0;
+    const isArchivable = !!session.validatedAt && !session.archivedAt && remainingPropositionsCount === 0;
 
     const formation = prismaFormationEnumToFormationEnum(session.formation);
     const date = DateOnly.fromUtcDate(session.date);
@@ -81,7 +81,7 @@ export class DetailNominationSessionQuery {
       name: session.name,
       label: sessionLabel({ date, name: session.name }),
       formation,
-      outcomes: NominationFileOutcome.selectableOutcomes(formation),
+      outcomes: PropositionOutcome.selectableOutcomes(formation),
       observationsClosingDate: DateOnly.fromUtcDate(
         assertIsDefined(
           session.transparenceGds?.observationsClosingDate,
@@ -113,7 +113,7 @@ export class DetailedNominationSessionDto extends createZodDto(
       z.object({
         commentRequired: z.boolean(),
         label: z.string(),
-        value: z.enum(NominationFileOutcome.enum),
+        value: z.enum(PropositionOutcome.enum),
       }),
     ),
     date: dateOnlyJsonSchema,

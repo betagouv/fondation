@@ -2,16 +2,16 @@ import { createColumnHelper, type CellContext } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { NominationFilesExportButton } from '@/features/nomination-files-table/components/NominationFilesExportButton';
-import { SessionFilesTable } from '@/features/nomination-files-table/components/SessionFilesTable';
+import { PropositionsExportButton } from '@/features/propositions-table/components/PropositionsExportButton';
+import { SessionPropositionsTable } from '@/features/propositions-table/components/SessionPropositionsTable';
 import {
-  useNominationFilesTable,
+  usePropositionsTable,
   type SessionOutcome,
-} from '@/features/nomination-files-table/context/files-table.context';
-import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
-import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
-import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
-import { useSessionFilesTable } from '@/features/nomination-files-table/hooks/useSessionFilesTable';
+} from '@/features/propositions-table/context/propositions-table.context';
+import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
+import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
+import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
+import { useSessionPropositionsTable } from '@/features/propositions-table/hooks/useSessionPropositionsTable';
 import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
@@ -19,50 +19,60 @@ import { rowCell } from '@/shared/ui/data-table';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import {
   useListMissingEvaluationsAsExcelMutation,
-  useNominationFilesStatusCountsQuery,
-  type SessionNominationFile,
+  usePropositionsStatusCountsQuery,
+  type SessionProposition,
 } from '@queries/nomination-sessions.queries';
 
 import { MissingEvaluationCommentCell, MissingEvaluationCommentProvider } from './MissingEvaluationComment';
 import { MissingEvaluationDoneButton } from './MissingEvaluationDoneButton';
 
-const h = createColumnHelper<SessionNominationFile>();
+const h = createColumnHelper<SessionProposition>();
 
-const fileNumberCell = rowCell<SessionNominationFile>((file) => file.content.numeroDeDossier);
+const propositionNumberCell = rowCell<SessionProposition>(
+  (proposition) => proposition.content.numeroDeProposition,
+);
 
-const magistratCell = rowCell<SessionNominationFile>((file) => (
+const magistratCell = rowCell<SessionProposition>((proposition) => (
   <div className="flex flex-col items-start gap-y-0.5">
-    <span className="font-medium text-(--text-default-grey)">{file.content.nomMagistrat}</span>
+    <span className="font-medium text-(--text-default-grey)">{proposition.content.nomMagistrat}</span>
     <span className="text-xs leading-5">
-      <GradeAndPoste boldGrade={false} grade={file.content.grade} poste={file.content.posteActuel} />
+      <GradeAndPoste
+        boldGrade={false}
+        grade={proposition.content.grade}
+        poste={proposition.content.posteActuel}
+      />
     </span>
   </div>
 ));
 
-const posteCibleCell = rowCell<SessionNominationFile>((file) => (
-  <GradeAndPoste boldGrade={false} grade={file.content.gradeCible} poste={file.content.posteCible} />
+const posteCibleCell = rowCell<SessionProposition>((proposition) => (
+  <GradeAndPoste
+    boldGrade={false}
+    grade={proposition.content.gradeCible}
+    poste={proposition.content.posteCible}
+  />
 ));
-const rapporteursCell = rowCell<SessionNominationFile>((file) => (
-  <RapporteurTagList rapporteurs={file.rapporteurs} />
+const rapporteursCell = rowCell<SessionProposition>((proposition) => (
+  <RapporteurTagList rapporteurs={proposition.rapporteurs} />
 ));
-const commentCell = rowCell<SessionNominationFile>((file) => (
+const commentCell = rowCell<SessionProposition>((proposition) => (
   <MissingEvaluationCommentCell
-    comment={file.missingEvaluationComment}
-    disabled={!file.canUpdate}
-    magistrat={file.content.nomMagistrat}
-    nominationFileId={file.id}
+    comment={proposition.missingEvaluationComment}
+    disabled={!proposition.canUpdate}
+    magistrat={proposition.content.nomMagistrat}
+    propositionId={proposition.id}
   />
 ));
 
-function EvaluationStatusCell(props: CellContext<SessionNominationFile, unknown>) {
-  const { sessionId } = useNominationFilesTable();
-  const file = props.row.original;
+function EvaluationStatusCell(props: CellContext<SessionProposition, unknown>) {
+  const { sessionId } = usePropositionsTable();
+  const proposition = props.row.original;
 
   return (
     <MissingEvaluationDoneButton
-      disabled={!file.canUpdate}
-      magistrat={file.content.nomMagistrat}
-      nominationFileId={file.id}
+      disabled={!proposition.canUpdate}
+      magistrat={proposition.content.nomMagistrat}
+      propositionId={proposition.id}
       sessionId={sessionId}
     />
   );
@@ -70,13 +80,13 @@ function EvaluationStatusCell(props: CellContext<SessionNominationFile, unknown>
 
 function useMissingEvaluationsColumns() {
   const { formatMessage } = useIntl();
-  const filters = useSessionFilesFilters();
+  const filters = useSessionPropositionsFilters();
 
   return useMemo(
     () => [
-      h.accessor('content.numeroDeDossier', {
-        id: 'fileNumber',
-        cell: fileNumberCell,
+      h.accessor('content.numeroDeProposition', {
+        id: 'propositionNumber',
+        cell: propositionNumberCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
         size: 42,
@@ -134,18 +144,18 @@ function MissingEvaluationsTableInner(props: {
   const columns = useMissingEvaluationsColumns();
   const exportAsExcel = useListMissingEvaluationsAsExcelMutation();
   const onExportFailure = useExportFailure();
-  const { data: counts } = useNominationFilesStatusCountsQuery({ sessionId: props.sessionId });
-  const filesTable = useSessionFilesTable({
+  const { data: counts } = usePropositionsStatusCountsQuery({ sessionId: props.sessionId });
+  const propositionsTable = useSessionPropositionsTable({
     columns,
     restrictTo: { missingEvaluation: true },
     sessionId: props.sessionId,
   });
 
   return (
-    <SessionFilesTable
+    <SessionPropositionsTable
       emptyLabel={formatMessage({ defaultMessage: 'Aucune évaluation manquante' })}
-      filesTable={filesTable}
       filtersSlot={props.filtersSlot}
+      propositionsTable={propositionsTable}
       scrollsWithPage={props.scrollsWithPage}
       summary={
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -162,7 +172,7 @@ function MissingEvaluationsTableInner(props: {
           </div>
 
           {counts?.missingEvaluation !== 0 && (
-            <NominationFilesExportButton
+            <PropositionsExportButton
               disabled={exportAsExcel.isPending}
               onExport={() =>
                 exportAsExcel.mutate({ sessionId: props.sessionId }, { onError: onExportFailure })
@@ -186,7 +196,7 @@ export function MissingEvaluationsTable(props: {
   toolbarSlot: Element | null;
 }) {
   return (
-    <NominationFilesTableProvider
+    <PropositionsTableProvider
       canManage={props.canManage}
       formation={props.formation}
       outcomes={props.outcomes}
@@ -200,6 +210,6 @@ export function MissingEvaluationsTable(props: {
           toolbarSlot={props.toolbarSlot}
         />
       </MissingEvaluationCommentProvider>
-    </NominationFilesTableProvider>
+    </PropositionsTableProvider>
   );
 }

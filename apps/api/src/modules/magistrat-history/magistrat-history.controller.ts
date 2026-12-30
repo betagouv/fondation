@@ -6,8 +6,8 @@ import { ApiPaginated, Pagination, QueryPagination } from '../framework/paginati
 import type { RoleEnum } from '../shared/role.enum';
 import { AuthedUser, HasRole } from '../simple-auth';
 
-import { ListedMagistratNominationFilesDto } from './infrastructure/queries/list-magistrat-nomination-files.query';
 import { ListedMagistratObservationsDto } from './infrastructure/queries/list-magistrat-observations.query';
+import { ListedMagistratPropositionsDto } from './infrastructure/queries/list-magistrat-propositions.query';
 import { MagistratHistoryService } from './magistrat-history.service';
 
 @ApiTags('Magistrats')
@@ -15,19 +15,19 @@ import { MagistratHistoryService } from './magistrat-history.service';
 export class MagistratHistoryController {
   constructor(private readonly history: MagistratHistoryService) {}
 
-  @Get('/:magistratId/nomination-files')
+  @Get('/:magistratId/propositions')
   @HasRole()
   @ApiPaginated()
   @ZodResponse({
     status: HttpStatus.OK,
-    type: ListedMagistratNominationFilesDto,
+    type: ListedMagistratPropositionsDto,
   })
-  listMagistratNominationFiles(
+  listMagistratPropositions(
     @AuthedUser() user: { role: RoleEnum },
     @Param('magistratId') magistratId: string,
     @QueryPagination({ defaultLimit: 5 }) pagination: Pagination,
-  ): Promise<ListedMagistratNominationFilesDto> {
-    return this.history.listNominationFiles({ magistratId, pagination, role: user.role });
+  ): Promise<ListedMagistratPropositionsDto> {
+    return this.history.listPropositions({ magistratId, pagination, role: user.role });
   }
 
   @Get('/:magistratId/observations')

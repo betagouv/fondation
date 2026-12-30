@@ -20,8 +20,8 @@ export class GetObservationFileUrlQuery {
 
   async handle(query: {
     fileId: string;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<GetObservationFileUrlResponseDto> {
@@ -29,7 +29,7 @@ export class GetObservationFileUrlQuery {
 
     const observationFile = await this.db.tx.observationFile.findUnique({
       where: {
-        observation: { nominationFileId: query.nominationFileId, sessionId: query.sessionId },
+        observation: { propositionId: query.propositionId, sessionId: query.sessionId },
         observationId_fileId: {
           observationId: query.observationId,
           fileId: query.fileId,

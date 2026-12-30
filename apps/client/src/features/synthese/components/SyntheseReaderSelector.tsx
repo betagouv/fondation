@@ -87,7 +87,7 @@ export function SyntheseReaderSelector(
 }
 
 function SyntheseReaderModal(props: { onClose: () => void; onClosed: () => void; open: boolean }) {
-  const { synthese, sessionId, nominationFileId } = useSynthese();
+  const { synthese, sessionId, propositionId } = useSynthese();
   const originalReaderIds = useMemo(() => synthese.synthese.readers.map(({ id }) => id), [synthese]);
   const [state, setState] = useState<{ readers: string[]; isDirty: boolean }>({
     isDirty: false,
@@ -109,10 +109,10 @@ function SyntheseReaderModal(props: { onClose: () => void; onClosed: () => void;
 
   const onConfirm = useCallback(() => {
     updateSyntheseReaders(
-      { sessionId, nominationFileId, readerIds: state.readers },
+      { sessionId, propositionId, readerIds: state.readers },
       { onSuccess: props.onClose },
     );
-  }, [nominationFileId, props, sessionId, state, updateSyntheseReaders]);
+  }, [propositionId, props, sessionId, state, updateSyntheseReaders]);
 
   return (
     <Modal
@@ -139,10 +139,10 @@ function SyntheseReaderModal(props: { onClose: () => void; onClosed: () => void;
 
 function SyntheseReaderPicker(props: { onChange: (readers: string[]) => void; readers: string[] }) {
   const intl = useIntl();
-  const { nominationFileId, sessionId } = useSynthese();
+  const { propositionId, sessionId } = useSynthese();
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState(() => new Set(props.readers));
-  const { data, isError, isLoading, refetch } = useSyntheseReadersQuery({ nominationFileId, sessionId });
+  const { data, isError, isLoading, refetch } = useSyntheseReadersQuery({ propositionId, sessionId });
 
   const matching = useMemo(
     () =>

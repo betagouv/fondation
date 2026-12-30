@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
-import { sessionFiles, sessionMembres } from '@/shared/storybook/session-files.fixtures';
+import { sessionMembres, sessionPropositions } from '@/shared/storybook/session-propositions.fixtures';
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
@@ -13,24 +13,26 @@ import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.fac
 import { MissingEvaluationsTable } from './MissingEvaluationsTable';
 
 const sessions: Record<string, SessionDataset> = {
-  empty: { files: sessionFiles.map((file) => ({ ...file, missingEvaluation: false })) },
+  empty: {
+    propositions: sessionPropositions.map((proposition) => ({ ...proposition, missingEvaluation: false })),
+  },
   few: {
-    files: sessionFiles.map((file, index) => ({
-      ...file,
+    membres: sessionMembres,
+    propositions: sessionPropositions.map((proposition, index) => ({
+      ...proposition,
       missingEvaluation: index % 2 === 0,
       missingEvaluationComment: index === 0 ? 'Relance envoyée à la cour d’appel le 2 juin' : null,
     })),
-    membres: sessionMembres,
   },
 };
 
 const missingEvaluationHandlers = [
   http.patch(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/missing-evaluation',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/missing-evaluation',
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.put(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/missing-evaluation/comment',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/missing-evaluation/comment',
     () => new HttpResponse(null, { status: 204 }),
   ),
 ];

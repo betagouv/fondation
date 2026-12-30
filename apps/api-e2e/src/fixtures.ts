@@ -17,7 +17,7 @@ import { applications } from './generated/api/sdk.ts';
 import { CreateAppelACandidaturesDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMembre } from './steps.ts';
 import { makeFile } from './utils/files.ts';
-import { attachmentForm } from './utils/nomination-file-attachment.ts';
+import { attachmentForm } from './utils/proposition-attachment.ts';
 import * as seed from './utils/seed.ts';
 
 /** a magistrat of the CA de Lyon unless the test names another juridiction */

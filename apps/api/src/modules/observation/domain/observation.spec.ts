@@ -22,7 +22,7 @@ describe('Observation', () => {
       id: 'obs-1',
       dateReception: new Date(),
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
 
@@ -50,7 +50,7 @@ describe('Observation', () => {
       id: 'obs-1',
       dateReception: new Date(),
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
 
@@ -71,7 +71,7 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
@@ -136,28 +136,28 @@ describe('Observation', () => {
       sessionId: 'session-1',
     };
 
-    it('refuses an observant who already observed the dossier', () => {
+    it('refuses an observant who already observed the proposition', () => {
       expect(() =>
         Observation.create({
           ...CREATION,
-          nominationFile: { id: 'file-1', observations: [{ magistratId: 'magistrat-1' }] },
+          proposition: { id: 'proposition-1', observations: [{ magistratId: 'magistrat-1' }] },
         }),
-      ).toThrow(new ObservationAlreadyExist(['file-1'], 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['proposition-1'], 'magistrat-1'));
     });
 
     it('creates one observation on each proposition', () => {
       const created = Observation.createOnEach({
         ...CREATION,
-        nominationFiles: [
-          { id: 'file-1', observations: [] },
-          { id: 'file-2', observations: [{ magistratId: 'magistrat-2' }] },
+        propositions: [
+          { id: 'proposition-1', observations: [] },
+          { id: 'proposition-2', observations: [{ magistratId: 'magistrat-2' }] },
         ],
       });
 
       expect(created.flatMap(({ messages }) => messages)).toEqual([
         new ObservationCreated(
           created[0]!.id,
-          'file-1',
+          'proposition-1',
           'session-1',
           'magistrat-1',
           new Date(2026, 4, 2),
@@ -167,7 +167,7 @@ describe('Observation', () => {
         new ObservationBlockReopened('session-1', 'magistrat-1'),
         new ObservationCreated(
           created[1]!.id,
-          'file-2',
+          'proposition-2',
           'session-1',
           'magistrat-1',
           new Date(2026, 4, 2),
@@ -186,10 +186,10 @@ describe('Observation', () => {
         ...CREATION,
         files: [{ id: 'file-scan' }],
         linkedFiles: [letter],
-        nominationFiles: [
-          { id: 'file-1', observations: [] },
-          { id: 'file-2', observations: [] },
-          { id: 'file-3', observations: [] },
+        propositions: [
+          { id: 'proposition-1', observations: [] },
+          { id: 'proposition-2', observations: [] },
+          { id: 'proposition-3', observations: [] },
         ],
       });
 
@@ -214,12 +214,12 @@ describe('Observation', () => {
       expect(() =>
         Observation.createOnEach({
           ...CREATION,
-          nominationFiles: [
-            { id: 'file-1', observations: [] },
-            { id: 'file-2', observations: [{ magistratId: 'magistrat-1' }] },
+          propositions: [
+            { id: 'proposition-1', observations: [] },
+            { id: 'proposition-2', observations: [{ magistratId: 'magistrat-1' }] },
           ],
         }),
-      ).toThrow(new ObservationAlreadyExist(['file-2'], 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['proposition-2'], 'magistrat-1'));
     });
   });
 
@@ -232,7 +232,7 @@ describe('Observation', () => {
         files: [],
         linkedFiles: [],
         magistratId: 'magistrat-1',
-        nominationFile: { id: 'file-1', observations: [] },
+        proposition: { id: 'proposition-1', observations: [] },
         sessionId: 'session-1',
       });
 
@@ -244,7 +244,7 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
@@ -261,24 +261,24 @@ describe('Observation', () => {
     });
   });
 
-  it('keeps the attachments of a figé dossier as they are', () => {
+  it('keeps the attachments of a proposition figée as they are', () => {
     const observation = Observation.from({
       dateReception: new Date(2026, 4, 2),
       id: 'obs-1',
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
-    const isNominationFileLocked = true;
+    const isPropositionLocked = true;
 
-    expect(() => observation.detachFiles({ fileIds: ['f-1'], isNominationFileLocked })).toThrow(
+    expect(() => observation.detachFiles({ fileIds: ['f-1'], isPropositionLocked })).toThrow(
       ObservationAttachmentsLocked,
     );
-    expect(() => observation.renameFile({ fileId: 'f-1', isNominationFileLocked, name: 'Avis' })).toThrow(
+    expect(() => observation.renameFile({ fileId: 'f-1', isPropositionLocked, name: 'Avis' })).toThrow(
       ObservationAttachmentsLocked,
     );
     // an update that detaches nothing goes through
-    observation.detachFiles({ fileIds: [], isNominationFileLocked });
+    observation.detachFiles({ fileIds: [], isPropositionLocked });
     expect(observation.messages).toEqual([]);
   });
 
@@ -288,13 +288,13 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
     const impersonation = { impersonatorId: 'admin-1' };
 
-    it('lets a rapporteur of the nomination file comment', () => {
+    it('lets a rapporteur of the proposition comment', () => {
       const commented = observation();
 
       commented.writeMembreComment({
@@ -309,7 +309,7 @@ describe('Observation', () => {
       ]);
     });
 
-    it('refuses the comment of a membre who does not report on the nomination file', () => {
+    it('refuses the comment of a membre who does not report on the proposition', () => {
       expect(() =>
         observation().writeMembreComment({
           comment: 'À vérifier',
@@ -331,7 +331,7 @@ describe('Observation', () => {
       ).toThrow(UserNotAllowedToWriteCommentError);
     });
 
-    it('refuses the screenshots of a membre who does not report on the nomination file', () => {
+    it('refuses the screenshots of a membre who does not report on the proposition', () => {
       expect(() =>
         observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],

@@ -36,7 +36,7 @@ export class DocsPropositionsFinder {
     ids?: readonly string[];
     sessionId: string;
   }): Promise<FoundDocsPropositions> {
-    const found = await this.sessions.internalFindNominationFiles({
+    const found = await this.sessions.internalFindPropositions({
       ids: query.ids,
       sessionId: query.sessionId,
     });
@@ -51,13 +51,13 @@ export class DocsPropositionsFinder {
   }): Promise<ReadonlyMap<string, string>> {
     if (query.ids.length === 0) return new Map();
 
-    const { items } = await this.sessions.internalFindNominationFiles(query);
+    const { items } = await this.sessions.internalFindPropositions(query);
     return new Map(items.map((proposition) => [proposition.id, proposition.magistrat.name]));
   }
 
   @Transactional()
   async findForOrdreDuJour(query: { sessionId: string }): Promise<FoundOrdreDuJourPropositions> {
-    const found = await this.sessions.internalFindNominationFiles({ sessionId: query.sessionId });
+    const found = await this.sessions.internalFindPropositions({ sessionId: query.sessionId });
 
     const actedPropositions = await this.actedPropositionsFinder.find({
       propositionIds: new Set(found.items.map(({ id }) => id)),

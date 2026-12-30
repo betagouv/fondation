@@ -22,7 +22,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 ### DTO
 
 - Ne mettre dans un DTO que ce que le client affiche : masquer une donnée dans l'interface ne la protège pas, elle reste lisible dans l'onglet Réseau
-- Réutiliser la forme existante d'un concept avant d'en inventer une : par exemple, l'issue d'un dossier voyage partout en `{ value, comment }`
+- Réutiliser la forme existante d'un concept avant d'en inventer une : par exemple, l'issue d'une proposition voyage partout en `{ value, comment }`
 - Préférer un statut à un booléen, des sous-objets à un `extend`, des objets `{ id, ... }` à des chaînes dans les tableaux et des noms compréhensibles hors de leur contexte (`session: { id, name, date }` plutôt que `dateTransparence`)
 - Les libellés d'affichage voyagent dans le DTO (`{ id, label }`) : ils ne sont ni reconstruits par jointure côté front ni concaténés en SQL
 - Un `if` côté front sur une valeur métier qui décide de ce que l'utilisateur peut ou doit faire est une capacité manquante dans le contrat (`canX`, `xRequired` ou un statut), calculée par le domaine du back (voir [l'ADR](docs/adr/2026-10-19-regles-metier-servies-comme-capacites.md))
@@ -48,7 +48,6 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Appel à candidatures
 - Candidat
 - Candidature
-- Dossier
 - Fonction
 - Garde des Sceaux
 - Juridiction

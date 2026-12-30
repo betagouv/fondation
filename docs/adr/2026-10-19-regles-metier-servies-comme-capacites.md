@@ -23,9 +23,9 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
 ## Décision
 
 - **Une règle, un endroit** : une fonction pure du domaine, testée unitairement
-  (`shared/policies/nomination-file.policies.ts` ou l'objet orchestrateur). La query l'appelle pour la
+  (`shared/policies/proposition.policies.ts` ou l'objet orchestrateur). La query l'appelle pour la
   servir, la mutation pour la faire respecter. `canScheduleAudition` est servi par
-  `list-nomination-files.query.ts` et revérifié par `SessionTransparence.assertsCanScheduleAudition`.
+  `list-propositions.query.ts` et revérifié par `SessionTransparence.assertsCanScheduleAudition`.
   Le SQL charge les faits, il ne décide pas.
 - **Trois formes dans le contrat**, et aucune autre :
   - `can<Action>: boolean` quand le client montre ou masque, active ou désactive une action

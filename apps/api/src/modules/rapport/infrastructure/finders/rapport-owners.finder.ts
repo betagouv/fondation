@@ -9,15 +9,15 @@ import { Db } from '../../../framework/database';
 export class RapportOwnersFinder {
   constructor(private readonly db: Db) {}
 
-  /** The nomination file and the session of each rapport found, by its id */
+  /** The proposition and the session of each rapport found, by its id */
   @Transactional()
   async find(query: {
     rapportIds: readonly string[];
-  }): Promise<Map<string, { nominationFileId: string; sessionId: string }>> {
+  }): Promise<Map<string, { propositionId: string; sessionId: string }>> {
     assertPgParams(query.rapportIds);
 
     const rapports = await this.db.tx.rapport.findMany({
-      select: { id: true, nominationFileId: true, sessionId: true } satisfies Prisma.RapportSelect,
+      select: { id: true, propositionId: true, sessionId: true } satisfies Prisma.RapportSelect,
       where: { id: { in: [...query.rapportIds] } },
     });
 

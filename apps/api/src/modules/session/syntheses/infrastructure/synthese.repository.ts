@@ -36,17 +36,17 @@ export class SyntheseRepository {
     return state === 'ARCHIVED';
   }
 
-  isNominationFileLocked(query: { nominationFileId: string }): Promise<boolean> {
-    return this.sessions.internalIsNominationFileLocked(query);
+  isPropositionLocked(query: { propositionId: string }): Promise<boolean> {
+    return this.sessions.internalIsPropositionLocked(query);
   }
 
-  async find(query: { sessionId: string; nominationFileId: string }) {
+  async find(query: { sessionId: string; propositionId: string }) {
     const sessionIsArchived = await this.isSessionArchived(query);
     const synthese = await this.db.tx.synthese.findUnique({
-      where: { nominationFileId: query.nominationFileId, nominationFile: { sessionId: query.sessionId } },
+      where: { propositionId: query.propositionId, proposition: { sessionId: query.sessionId } },
       select: {
         authorId: true,
-        nominationFileId: true,
+        propositionId: true,
         readers: { select: { userId: true } },
       } satisfies Prisma.SyntheseSelect,
     });
@@ -54,7 +54,7 @@ export class SyntheseRepository {
 
     return Synthese.from({
       authorId: synthese.authorId,
-      id: synthese.nominationFileId,
+      id: synthese.propositionId,
       readerIds: synthese.readers.map(({ userId }) => userId),
       sessionId: query.sessionId,
       sessionIsArchived,
@@ -79,8 +79,8 @@ export class SyntheseRepository {
   }
 
   private persistSyntheseCreated(message: SyntheseCreated) {
-    return this.db.tx.dossierDeNomination.update({
-      where: { id: message.nominationFileId, sessionId: message.sessionId },
+    return this.db.tx.proposition.update({
+      where: { id: message.propositionId, sessionId: message.sessionId },
       data: {
         synthese: { upsert: { create: { content: '' }, update: {} } },
       },
@@ -89,7 +89,7 @@ export class SyntheseRepository {
 
   private persistAttachedFilesToSynthese(message: AttachedFilesToSynthese) {
     return this.db.tx.synthese.update({
-      where: { nominationFileId: message.id },
+      where: { propositionId: message.id },
       data: {
         attachments: {
           createMany: { data: message.fileIds.map((fileId) => ({ fileId })) },
@@ -123,7 +123,7 @@ export class SyntheseRepository {
 
   private persistIncludedFilesInSyntheseContent(message: IncludedFilesInSyntheseContent) {
     return this.db.tx.synthese.update({
-      where: { nominationFileId: message.id },
+      where: { propositionId: message.id },
       data: {
         screenshots: {
           createMany: { data: message.fileIds.map((fileId) => ({ fileId })) },
@@ -138,7 +138,7 @@ export class SyntheseRepository {
         content: message.content,
         ...(message.newAuthorId ? { authorId: message.newAuthorId } : {}),
       },
-      where: { nominationFileId: message.id },
+      where: { propositionId: message.id },
     });
     await this.syncScreenshotsWith(message);
   }
@@ -158,7 +158,7 @@ export class SyntheseRepository {
 
   private persistUpdatedSyntheseReaderList(message: UpdatedSyntheseReaderList) {
     return this.db.tx.synthese.update({
-      where: { nominationFileId: message.id },
+      where: { propositionId: message.id },
       data: {
         readers: {
           deleteMany: {},

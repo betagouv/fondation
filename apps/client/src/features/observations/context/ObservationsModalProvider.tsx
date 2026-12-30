@@ -11,43 +11,52 @@ import { useDeleteObservationMutation, type Observation } from '@queries/observa
 
 import {
   ObservationsModalContext,
-  type ActiveFile,
+  type ActiveProposition,
   type ActivePropositions,
 } from './ObservationsModalContext';
 
 export type ModalState =
   | { status: 'closed' }
-  | { status: 'view'; file: ActiveFile }
-  | { status: 'create'; file: ActiveFile; standalone: boolean }
+  | { status: 'view'; proposition: ActiveProposition }
+  | { status: 'create'; proposition: ActiveProposition; standalone: boolean }
   | { status: 'createBatch'; propositions: ActivePropositions }
-  | { status: 'edit'; file: ActiveFile; observation: Observation; standalone: boolean };
+  | { proposition: ActiveProposition; status: 'edit'; observation: Observation; standalone: boolean };
 
 type ModalAction =
-  | { type: 'open'; file: ActiveFile; mode: 'view' | 'create' }
+  | { proposition: ActiveProposition; type: 'open'; mode: 'view' | 'create' }
   | { type: 'openBatch'; propositions: ActivePropositions }
   | { type: 'goCreate' }
-  | { type: 'edit'; observation: Observation; file?: ActiveFile }
+  | { type: 'edit'; observation: Observation; proposition?: ActiveProposition }
   | { type: 'exit' }
   | { type: 'close' };
 
 // A standalone action was opened directly bypassing the list: leaving it closes the modal
 const leave = (state: ModalState): ModalState =>
-  'standalone' in state && !state.standalone ? { status: 'view', file: state.file } : { status: 'closed' };
+  'standalone' in state && !state.standalone
+    ? { status: 'view', proposition: state.proposition }
+    : { status: 'closed' };
 
 export function modalReducer(state: ModalState, action: ModalAction): ModalState {
   switch (action.type) {
     case 'open':
       return action.mode === 'create'
-        ? { status: 'create', file: action.file, standalone: true }
-        : { status: 'view', file: action.file };
+        ? { status: 'create', proposition: action.proposition, standalone: true }
+        : { status: 'view', proposition: action.proposition };
     case 'openBatch':
       return { status: 'createBatch', propositions: action.propositions };
     case 'goCreate':
-      return 'file' in state ? { status: 'create', file: state.file, standalone: false } : state;
+      return 'proposition' in state
+        ? { status: 'create', proposition: state.proposition, standalone: false }
+        : state;
     case 'edit': {
-      const file = action.file ?? ('file' in state ? state.file : null);
-      if (!file) return state;
-      return { status: 'edit', file, observation: action.observation, standalone: Boolean(action.file) };
+      const proposition = action.proposition ?? ('proposition' in state ? state.proposition : null);
+      if (!proposition) return state;
+      return {
+        proposition,
+        status: 'edit',
+        observation: action.observation,
+        standalone: Boolean(action.proposition),
+      };
     }
     case 'exit':
       return leave(state);
@@ -95,7 +104,7 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
   );
 
   const requestDelete = useCallback(
-    async (observation: Observation, file: ActiveFile) => {
+    async (observation: Observation, proposition: ActiveProposition) => {
       // the audition of the observant goes away with their last observation of the transparence
       const removesAudition = !!observation.audition && observation.observantObservationsCount === 1;
 
@@ -125,8 +134,8 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
       if (!isConfirmed) return;
 
       deleteObservation({
-        sessionId: file.sessionId,
-        nominationFileId: file.id,
+        propositionId: proposition.id,
+        sessionId: proposition.sessionId,
         observationId: observation.id,
       });
     },
@@ -137,8 +146,10 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
     () => ({
       createOnPropositions: (propositions: ActivePropositions) =>
         transition({ type: 'openBatch', propositions }),
-      edit: (observation: Observation, file: ActiveFile) => transition({ type: 'edit', observation, file }),
-      open: (file: ActiveFile, mode: 'view' | 'create' = 'view') => transition({ type: 'open', file, mode }),
+      edit: (observation: Observation, proposition: ActiveProposition) =>
+        transition({ type: 'edit', observation, proposition }),
+      open: (proposition: ActiveProposition, mode: 'view' | 'create' = 'view') =>
+        transition({ proposition, type: 'open', mode }),
       requestDelete,
     }),
     [requestDelete, transition],
@@ -149,18 +160,21 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
       case 'closed':
         return '';
       case 'view':
-        return intl.formatMessage({ defaultMessage: 'Observations - {name}' }, { name: state.file.name });
+        return intl.formatMessage(
+          { defaultMessage: 'Observations - {name}' },
+          { name: state.proposition.name },
+        );
       case 'create':
         return intl.formatMessage(
           { defaultMessage: 'Nouvelle observation - {name}' },
-          { name: state.file.name },
+          { name: state.proposition.name },
         );
       case 'createBatch':
         return intl.formatMessage({ defaultMessage: 'Nouvelle observation' });
       case 'edit':
         return intl.formatMessage(
           { defaultMessage: "Éditer l'observation - {name}" },
-          { name: state.file.name },
+          { name: state.proposition.name },
         );
     }
   })();
@@ -216,11 +230,11 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
       >
         {state.status === 'view' ? (
           <ObservationsList
-            nominationFileId={state.file.id}
             onAdd={() => transition({ type: 'goCreate' })}
             onEdit={(observation) => transition({ type: 'edit', observation })}
-            onRequestDelete={(observation) => requestDelete(observation, state.file)}
-            sessionId={state.file.sessionId}
+            onRequestDelete={(observation) => requestDelete(observation, state.proposition)}
+            propositionId={state.proposition.id}
+            sessionId={state.proposition.sessionId}
           />
         ) : state.status === 'closed' ? null : state.status === 'createBatch' ? (
           <ObservationForm
@@ -235,11 +249,11 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
             onFormStateChange={setForm}
             onPending={setIsPending}
             onSuccess={() => transition({ type: 'exit' })}
-            sessionId={state.file.sessionId}
+            sessionId={state.proposition.sessionId}
             target={{
-              kind: 'nominationFile',
-              nominationFileId: state.file.id,
+              kind: 'proposition',
               observation: state.status === 'edit' ? state.observation : undefined,
+              propositionId: state.proposition.id,
             }}
           />
         )}

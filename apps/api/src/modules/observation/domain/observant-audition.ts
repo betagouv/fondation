@@ -34,17 +34,17 @@ export class CannotScheduleObservantAudition extends Error {
   }
 }
 
-type ObservedNominationFile = { allowsAudition: boolean; isLocked: boolean };
+type ObservedProposition = { allowsAudition: boolean; isLocked: boolean };
 
 // an observant is heard once per session, whatever the number of observations they made in it,
-// as long as one of the nomination files they observed is still being processed
+// as long as one of the propositions they observed is still being processed
 export class ObservantAudition {
   readonly #messages: ObservantAuditionEvent[] = [];
 
   private constructor(
     readonly sessionId: string,
     readonly magistratId: string,
-    private readonly observedNominationFiles: readonly ObservedNominationFile[],
+    private readonly observedPropositions: readonly ObservedProposition[],
   ) {}
 
   get messages(): readonly ObservantAuditionEvent[] {
@@ -53,16 +53,16 @@ export class ObservantAudition {
 
   static from(props: {
     magistratId: string;
-    observedNominationFiles: readonly ObservedNominationFile[];
+    observedPropositions: readonly ObservedProposition[];
     sessionId: string;
   }): ObservantAudition {
-    return new ObservantAudition(props.sessionId, props.magistratId, props.observedNominationFiles);
+    return new ObservantAudition(props.sessionId, props.magistratId, props.observedPropositions);
   }
 
-  static unschedulableReason(files: readonly ObservedNominationFile[]): UnschedulableReason | null {
-    if (files.some((file) => file.allowsAudition && !file.isLocked)) return null;
-    if (files.every((file) => file.isLocked)) return 'LOCKED';
-    if (files.every((file) => !file.allowsAudition)) return 'FINAL_OUTCOME';
+  static unschedulableReason(propositions: readonly ObservedProposition[]): UnschedulableReason | null {
+    if (propositions.some((proposition) => proposition.allowsAudition && !proposition.isLocked)) return null;
+    if (propositions.every((proposition) => proposition.isLocked)) return 'LOCKED';
+    if (propositions.every((proposition) => !proposition.allowsAudition)) return 'FINAL_OUTCOME';
     return 'NOT_IN_PROGRESS';
   }
 
@@ -71,7 +71,7 @@ export class ObservantAudition {
     impersonatorId: string | null;
     userId: string;
   }): void {
-    const reason = ObservantAudition.unschedulableReason(this.observedNominationFiles);
+    const reason = ObservantAudition.unschedulableReason(this.observedPropositions);
     if (reason) throw new CannotScheduleObservantAudition(this.magistratId, reason);
 
     this.#messages.push(

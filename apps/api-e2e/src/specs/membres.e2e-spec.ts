@@ -32,7 +32,7 @@ test.describe('Membres E2E', () => {
           },
         ],
       });
-      magistratId = session.files[0]!.magistratId;
+      magistratId = session.propositions[0]!.magistratId;
 
       const juridictions = await agent.juridictions.search({ query: { search: 'LYON' } });
       expect(juridictions.response?.status).toBe(200);
@@ -139,7 +139,7 @@ test.describe('Membres E2E', () => {
   });
 
   test.describe('Given a user with role MEMBRE_COMMUN', () => {
-    test('writes, reads back then erases their notes on a file', async ({ logIn, sessions, expect }) => {
+    test('writes, reads back then erases their notes on a proposition', async ({ logIn, sessions, expect }) => {
       const session = await sessions.createOne({
         name: `Notes (${randomUUID()})`,
         createdAt: '22/04/2026',
@@ -161,15 +161,15 @@ test.describe('Membres E2E', () => {
         ],
       });
       const membre = await logIn('MEMBRE_COMMUN');
-      const file = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const path = { ...file, userId: membre['@user']!.id };
+      const proposition = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const path = { ...proposition, userId: membre['@user']!.id };
 
-      await membre.membres.writeNominationFileMembreMemo({ body: { memo: 'À relire' }, path, throwOnError: true });
-      const written = await membre.sessions.detailNominationFile({ path: file });
+      await membre.membres.writePropositionMembreMemo({ body: { memo: 'À relire' }, path, throwOnError: true });
+      const written = await membre.sessions.detailProposition({ path: proposition });
       expect(written.data!.memo).toEqual({ value: 'À relire', visibility: 'VISIBLE' });
 
-      await membre.membres.writeNominationFileMembreMemo({ body: { memo: '' }, path, throwOnError: true });
-      const erased = await membre.sessions.detailNominationFile({ path: file });
+      await membre.membres.writePropositionMembreMemo({ body: { memo: '' }, path, throwOnError: true });
+      const erased = await membre.sessions.detailProposition({ path: proposition });
       expect(erased.data!.memo).toEqual({ value: null, visibility: 'VISIBLE' });
     });
 
@@ -200,23 +200,27 @@ test.describe('Membres E2E', () => {
         name: `Notes (${randomUUID()})`,
       });
       const membre = await logIn('MEMBRE_COMMUN');
-      const file = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const path = { ...file, userId: membre['@user']!.id };
-      await membre.membres.writeNominationFileMembreMemo({ body: { memo: 'À relire' }, path, throwOnError: true });
+      const proposition = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const path = { ...proposition, userId: membre['@user']!.id };
+      await membre.membres.writePropositionMembreMemo({ body: { memo: 'À relire' }, path, throwOnError: true });
 
       const impersonator = await impersonate(membre['@user']!);
 
-      const read = await impersonator.sessions.detailNominationFile({ path: file });
+      const read = await impersonator.sessions.detailProposition({ path: proposition });
       expect(read.data!.memo).toEqual({ visibility: 'PRIVATE' });
-      const refused = await impersonator.membres.writeNominationFileMembreMemo({ body: { memo: '' }, path });
+      const refused = await impersonator.membres.writePropositionMembreMemo({ body: { memo: '' }, path });
       expect(refused.response?.status).toBe(403);
-      const kept = await membre.sessions.detailNominationFile({ path: file });
+      const kept = await membre.sessions.detailProposition({ path: proposition });
       expect(kept.data!.memo).toEqual({ value: 'À relire', visibility: 'VISIBLE' });
     });
   });
 
   test.describe('Given a user with role MEMBRE_DU_SIEGE', () => {
-    test('cannot find a file of a PARQUET session to write their notes on', async ({ logIn, sessions, expect }) => {
+    test('cannot find a proposition of a PARQUET session to write their notes on', async ({
+      logIn,
+      sessions,
+      expect,
+    }) => {
       const session = await sessions.createOne({
         name: `Notes (${randomUUID()})`,
         createdAt: '22/04/2026',
@@ -238,9 +242,9 @@ test.describe('Membres E2E', () => {
         ],
       });
       const membre = await logIn('MEMBRE_DU_SIEGE');
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id, userId: membre['@user']!.id };
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id, userId: membre['@user']!.id };
 
-      const refused = await membre.membres.writeNominationFileMembreMemo({ body: { memo: 'À relire' }, path });
+      const refused = await membre.membres.writePropositionMembreMemo({ body: { memo: 'À relire' }, path });
       expect(refused.response?.status).toBe(404);
     });
   });

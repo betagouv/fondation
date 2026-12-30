@@ -7,9 +7,9 @@ import type { DetailedMagistratDto } from '@api/types';
 import { MagistratDetailsHeader } from './MagistratDetailsHeader';
 import { MagistratEmailsSection } from './MagistratEmailsSection';
 import { MagistratIdentityCard } from './MagistratIdentityCard';
-import { MagistratNominationFilesSection } from './MagistratNominationFilesSection';
 import { MagistratObservationsSection } from './MagistratObservationsSection';
 import { MagistratPhoneNumbersSection } from './MagistratPhoneNumbersSection';
+import { MagistratPropositionsSection } from './MagistratPropositionsSection';
 
 type MagistratDetailsContentProps = {
   context: 'sg' | 'membre';
@@ -50,7 +50,7 @@ export function MagistratDetailsContent({ context, magistrat }: MagistratDetails
         <h2 className="fr-h4">
           <FormattedMessage defaultMessage="Propositions" />
         </h2>
-        <MagistratNominationFilesSection context={context} magistratId={magistrat.id} />
+        <MagistratPropositionsSection context={context} magistratId={magistrat.id} />
       </DetailsCard>
 
       <DetailsCard>

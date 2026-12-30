@@ -73,8 +73,8 @@ export default definePreview({
             'Transparence',
             [
               'SessionHeader',
-              'SgSessionFilesTable',
-              'MembreSessionFilesTable',
+              'SgSessionPropositionsTable',
+              'MembreSessionPropositionsTable',
               'SessionAuditionsTable',
               'MissingEvaluationsTable',
               'SessionDocumentsTable',

@@ -10,7 +10,7 @@ import { prismaStatutAffectationEnumToStatutAffectationEnum } from '../../../../
 import type { PublicationStatus } from '../../../../shared/publication-status.enum';
 import type { StatutAffectationEnum } from '../../../../shared/statut-affectation.enum';
 import { PublishableAffectations } from '../../domain/affectations-publication';
-import type { FileRapporteurs } from '../../domain/membre-deport';
+import type { PropositionRapporteurs } from '../../domain/membre-deport';
 import { publicationStatusOf } from '../../domain/publication';
 
 @Injectable()
@@ -62,13 +62,13 @@ export class AffectationVersionFinder {
   }
 
   private async affectations(query: { versionId: string }): Promise<PublishableAffectations> {
-    const affectations = await this.db.tx.nominationFileToRapporteur.findMany({
-      select: { nominationFileId: true, userId: true } satisfies Prisma.NominationFileToRapporteurSelect,
+    const affectations = await this.db.tx.propositionToRapporteur.findMany({
+      select: { propositionId: true, userId: true } satisfies Prisma.PropositionToRapporteurSelect,
       where: { versionId: query.versionId },
     });
 
     return PublishableAffectations.from(
-      affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, rapporteurId: userId })),
+      affectations.map(({ propositionId, userId }) => ({ propositionId, rapporteurId: userId })),
     );
   }
 
@@ -101,15 +101,15 @@ export class AffectationVersionFinder {
     });
   }
 
-  /** the rapporteurs of each file in the last published version of its session */
+  /** the rapporteurs of each proposition in the last published version of its session */
   @Transactional()
   async findPublishedRapporteurs(query: {
-    nominationFileIds: readonly string[];
+    propositionIds: readonly string[];
   }): Promise<Map<string, { firstName: string; id: string; lastName: string }[]>> {
     const versions = await this.db.tx.affectationVersion.findMany({
       select: { id: true, sessionId: true, version: true } satisfies Prisma.AffectationVersionSelect,
       where: {
-        session: { dossierDeNominations: { some: { id: { in: [...query.nominationFileIds] } } } },
+        session: { propositions: { some: { id: { in: [...query.propositionIds] } } } },
         statut: 'PUBLIEE',
       },
     });
@@ -120,50 +120,50 @@ export class AffectationVersionFinder {
     }
     if (lastBySessionId.size === 0) return new Map();
 
-    const rapporteurs = await this.db.tx.nominationFileToRapporteur.findMany({
+    const rapporteurs = await this.db.tx.propositionToRapporteur.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         user: { select: { firstName: true, id: true, lastName: true } },
-      } satisfies Prisma.NominationFileToRapporteurSelect,
+      } satisfies Prisma.PropositionToRapporteurSelect,
       where: {
-        nominationFileId: { in: [...query.nominationFileIds] },
+        propositionId: { in: [...query.propositionIds] },
         versionId: { in: [...lastBySessionId.values()].map(({ id }) => id) },
       },
     });
 
-    const byNominationFileId = new Map<string, { firstName: string; id: string; lastName: string }[]>();
-    for (const { nominationFileId, user } of rapporteurs) {
-      const list = byNominationFileId.get(nominationFileId) ?? [];
+    const byPropositionId = new Map<string, { firstName: string; id: string; lastName: string }[]>();
+    for (const { propositionId, user } of rapporteurs) {
+      const list = byPropositionId.get(propositionId) ?? [];
       list.push(user);
-      byNominationFileId.set(nominationFileId, list);
+      byPropositionId.set(propositionId, list);
     }
 
-    return byNominationFileId;
+    return byPropositionId;
   }
 
-  /** the rapporteurs of each file in the last published version and in the latest version of its session */
+  /** the rapporteurs of each proposition in the last published version and in the latest version of its session */
   @Transactional()
   async findPublishedAndLatestRapporteurs(query: {
-    nominationFileIds: readonly string[];
-  }): Promise<Map<string, FileRapporteurs>> {
-    if (query.nominationFileIds.length === 0) return new Map();
+    propositionIds: readonly string[];
+  }): Promise<Map<string, PropositionRapporteurs>> {
+    if (query.propositionIds.length === 0) return new Map();
 
     const rows = await this.db.tx.$queryRawTyped(
-      findPublishedAndLatestRapporteursRawQuery(query.nominationFileIds as string[]),
+      findPublishedAndLatestRapporteursRawQuery(query.propositionIds as string[]),
     );
 
-    const byNominationFileId = new Map<string, { latestIds: Set<string>; publishedIds: Set<string> }>();
-    for (const { isLatest, isPublished, nominationFileId, userId } of rows) {
-      const rapporteurs = byNominationFileId.get(nominationFileId) ?? {
+    const byPropositionId = new Map<string, { latestIds: Set<string>; publishedIds: Set<string> }>();
+    for (const { isLatest, isPublished, propositionId, userId } of rows) {
+      const rapporteurs = byPropositionId.get(propositionId) ?? {
         latestIds: new Set(),
         publishedIds: new Set(),
       };
       if (isLatest) rapporteurs.latestIds.add(userId);
       if (isPublished) rapporteurs.publishedIds.add(userId);
-      byNominationFileId.set(nominationFileId, rapporteurs);
+      byPropositionId.set(propositionId, rapporteurs);
     }
 
-    return byNominationFileId;
+    return byPropositionId;
   }
 }
 

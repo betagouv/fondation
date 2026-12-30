@@ -11,12 +11,12 @@ import { MagistratObservationsSection } from './MagistratObservationsSection';
 const OBSERVATION: ListedMagistratObservationsDto['items'][number] = {
   dateReception: { day: 10, month: 3, year: 2026 },
   id: 'observation-1',
-  nominationFile: {
+  proposition: {
     auditionDate: null,
     auditionRequired: false,
     auditionTime: null,
     canScheduleAudition: true,
-    id: 'dossier-1',
+    id: 'proposition-1',
     name: 'VALROSE Honorine',
     number: 12,
     outcome: null,
@@ -52,10 +52,10 @@ describe('MagistratObservationsSection', () => {
   });
 
   it.each([
-    ['sg', '/secretariat-general/gds/session/session-1/dossiers/dossier-1/observations/observation-1'],
+    ['sg', '/secretariat-general/gds/session/session-1/dossiers/proposition-1/observations/observation-1'],
     [
       'membre',
-      '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1/dossiers/dossier-1/observations/observation-1',
+      '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/session-1/dossiers/proposition-1/observations/observation-1',
     ],
   ] as const)('opens the observation rather than the proposition it is about: %s', (context, path) => {
     render(

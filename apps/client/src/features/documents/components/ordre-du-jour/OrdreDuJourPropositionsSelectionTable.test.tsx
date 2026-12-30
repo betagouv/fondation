@@ -8,8 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionNominationFile } from '@/test-utils/factories/session-nomination-file.factory';
 import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
 import type { FoundOrdreDuJourPropositions } from '@api/types';
 
@@ -38,14 +38,14 @@ function mockQueries(ordreDuJour: {
     data: ordreDuJour,
   } as Awaited<ReturnType<typeof $api.docs.findOrdreDuJourPropositions>>);
 
-  vi.spyOn($api.sessions, 'listNominationFiles').mockResolvedValue({
+  vi.spyOn($api.sessions, 'listPropositions').mockResolvedValue({
     data: {
       items: ordreDuJour.items.map(({ id }) =>
-        makeSessionNominationFile({ content: { nomMagistrat: `Magistrat ${id}` }, id }),
+        makeSessionProposition({ content: { nomMagistrat: `Magistrat ${id}` }, id }),
       ),
       totalCount: ordreDuJour.items.length,
     },
-  } as Awaited<ReturnType<typeof $api.sessions.listNominationFiles>>);
+  } as Awaited<ReturnType<typeof $api.sessions.listPropositions>>);
 }
 
 function TableUnderTest(props: {
@@ -158,9 +158,9 @@ describe('OrdreDuJourPropositionsSelectionTable', () => {
 
   it('should refuse any selection when the eligible propositions cannot be loaded', async () => {
     vi.spyOn($api.docs, 'findOrdreDuJourPropositions').mockRejectedValue(new Error('unreachable'));
-    vi.spyOn($api.sessions, 'listNominationFiles').mockResolvedValue({
-      data: { items: [makeSessionNominationFile({ id: 'proposition-1' })], totalCount: 1 },
-    } as Awaited<ReturnType<typeof $api.sessions.listNominationFiles>>);
+    vi.spyOn($api.sessions, 'listPropositions').mockResolvedValue({
+      data: { items: [makeSessionProposition({ id: 'proposition-1' })], totalCount: 1 },
+    } as Awaited<ReturnType<typeof $api.sessions.listPropositions>>);
 
     renderTable();
 

@@ -71,7 +71,7 @@ describe('MembreHomePage', () => {
     },
   );
 
-  it('shows a membre of the parquet their sessions without a choice of proposal power', () => {
+  it('shows a membre of the parquet their sessions without a choice of pouvoir de proposition', () => {
     useUser.mockReturnValue({
       user: { civility: 'Madame BASSELIN', id: 'membre', isAdmin: false, role: 'MEMBRE_DU_PARQUET' },
     });
@@ -95,8 +95,8 @@ describe('MembreHomePage', () => {
       data: {
         items: [
           {
+            assignedPropositionCount: 2,
             date: { day: 20, month: 2, year: 2028 },
-            fileCount: 2,
             formation: 'PARQUET',
             id: 'abc',
             isAffected: true,

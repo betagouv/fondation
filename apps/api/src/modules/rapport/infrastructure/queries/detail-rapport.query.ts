@@ -55,7 +55,7 @@ export class DetailRapportQuery {
           where: { detachedAt: null },
         },
         id: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
         state: true,
       } satisfies Prisma.RapportSelect,
@@ -99,7 +99,7 @@ export class DetailRapportQuery {
       comment: rapport.comment,
       id: rapport.id,
       lockedReason: rapportLock({ isOpen: sessionState === 'OPEN' }, query.user),
-      nominationFileId: rapport.nominationFileId,
+      propositionId: rapport.propositionId,
       screenshots: screenshots.map((f) => ({
         id: f.id,
         name: f.name,
@@ -132,7 +132,7 @@ export class DetailedRapportDto extends createZodDto(
   z.object({
     id: z.string(),
     sessionId: z.string(),
-    nominationFileId: z.string(),
+    propositionId: z.string(),
     comment: z.string().nullable(),
     state: z.enum(RapportStateEnum),
     lockedReason: z.enum(RapportLockEnum).nullable(),

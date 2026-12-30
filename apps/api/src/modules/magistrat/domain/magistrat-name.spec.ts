@@ -45,18 +45,18 @@ describe('magistratDocumentName', () => {
 
 describe('proposedMagistratName', () => {
   it('should write the full name of the detected magistrat', () => {
-    const nominationFile = {
+    const proposition = {
       detectedMagistrat: { firstName: 'BRIGITTE', lastName: 'ROUSSEL', marriedName: 'HOFFMANN' },
       name: 'ROUSSEL BRIGITTE ep. HOFFMANN',
     };
 
-    expect(proposedMagistratName(nominationFile)).toBe('ROUSSEL Brigitte (ép. HOFFMANN)');
+    expect(proposedMagistratName(proposition)).toBe('ROUSSEL Brigitte (ép. HOFFMANN)');
   });
 
   it('should keep the name sent by LODAM when no magistrat is detected', () => {
-    const nominationFile = { detectedMagistrat: null, name: 'ROUSSEL BRIGITTE ep. HOFFMANN' };
+    const proposition = { detectedMagistrat: null, name: 'ROUSSEL BRIGITTE ep. HOFFMANN' };
 
-    expect(proposedMagistratName(nominationFile)).toBe('ROUSSEL BRIGITTE ep. HOFFMANN');
+    expect(proposedMagistratName(proposition)).toBe('ROUSSEL BRIGITTE ep. HOFFMANN');
   });
 });
 

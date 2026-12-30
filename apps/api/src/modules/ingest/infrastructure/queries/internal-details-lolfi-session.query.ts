@@ -18,53 +18,53 @@ export class InternalDetailsLolfiSessionQuery {
 
   @Transactional()
   async handle(sessionId: number): Promise<DetailedLolfiSession> {
-    const nominationFiles = await this.db.tx.$queryRawTyped(detailLolfiSessionRawQuery(sessionId));
-    const perPosteId = Map.groupBy(nominationFiles, (file) => file.detectedTargetedPosteId);
+    const propositions = await this.db.tx.$queryRawTyped(detailLolfiSessionRawQuery(sessionId));
+    const perPosteId = Map.groupBy(propositions, (proposition) => proposition.detectedTargetedPosteId);
 
     const GradeSchema = z.enum(GradeEnum);
     const items: DetailedLolfiSession['items'] = [];
     for (const [posteId, files] of perPosteId) {
-      const designatedFiles = files.filter(({ isDesignated }) => isDesignated);
-      if (!designatedFiles.length) {
+      const designatedPropositions = files.filter(({ isDesignated }) => isDesignated);
+      if (!designatedPropositions.length) {
         this.logger.warn(`no designated nomination in session ${sessionId} on poste ${posteId}`);
         continue;
       }
 
-      for (const file of designatedFiles) {
-        if (!file.formation) {
-          this.logger.warn(`Magistrat ${file.magistratExternalId} has no formation`);
+      for (const proposition of designatedPropositions) {
+        if (!proposition.formation) {
+          this.logger.warn(`Magistrat ${proposition.magistratExternalId} has no formation`);
           continue;
         }
 
-        if (!file.targetedPoste) {
-          this.logger.warn(`Magistrat ${file.magistratExternalId} has no targeted poste`);
+        if (!proposition.targetedPoste) {
+          this.logger.warn(`Magistrat ${proposition.magistratExternalId} has no targeted poste`);
           continue;
         }
 
         items.push({
-          externalId: file.externalId,
-          lastRankingDate: file.lastRankingDate,
-          lastPosteDate: file.lastPosteDate,
-          detectedJuridictionId: file.detectedJuridictionId,
-          detectedTargetedFonctionId: file.detectedTargetedFonctionId,
-          detectedTargetedPosteId: file.detectedTargetedPosteId,
-          sortableTargetedGrade: file.sortableTargetedGrade,
-          targetedGrade: GradeSchema.parse(file.targetedGrade),
-          targetedPoste: file.targetedPoste,
-          formation: prismaFormationEnumToFormationEnum(file.formation),
-          rank: `(${file.rank} sur une liste de ${files.length})`,
+          externalId: proposition.externalId,
+          lastRankingDate: proposition.lastRankingDate,
+          lastPosteDate: proposition.lastPosteDate,
+          detectedJuridictionId: proposition.detectedJuridictionId,
+          detectedTargetedFonctionId: proposition.detectedTargetedFonctionId,
+          detectedTargetedPosteId: proposition.detectedTargetedPosteId,
+          sortableTargetedGrade: proposition.sortableTargetedGrade,
+          targetedGrade: GradeSchema.parse(proposition.targetedGrade),
+          targetedPoste: proposition.targetedPoste,
+          formation: prismaFormationEnumToFormationEnum(proposition.formation),
+          rank: `(${proposition.rank} sur une liste de ${files.length})`,
           priorities: ([] as PriorityEnum[]).concat(
-            file.isOutreMer ? ['OUTRE_MER'] : [],
-            file.isProfiled ? ['PROFILE'] : [],
+            proposition.isOutreMer ? ['OUTRE_MER'] : [],
+            proposition.isProfiled ? ['PROFILE'] : [],
           ),
           magistrat: {
-            id: file.magistratId,
-            externalId: assertIsDefined(file.magistratExternalId),
-            name: assertIsDefined(file.magistratFullName),
-            birthDate: file.magistratBirthDate,
-            biography: file.magistratBiography,
-            grade: await GradeSchema.parseAsync(file.magistratGrade),
-            currentPoste: file.magistratCurrentPoste,
+            id: proposition.magistratId,
+            externalId: assertIsDefined(proposition.magistratExternalId),
+            name: assertIsDefined(proposition.magistratFullName),
+            birthDate: proposition.magistratBirthDate,
+            biography: proposition.magistratBiography,
+            grade: await GradeSchema.parseAsync(proposition.magistratGrade),
+            currentPoste: proposition.magistratCurrentPoste,
           },
         });
       }

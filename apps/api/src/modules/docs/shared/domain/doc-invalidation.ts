@@ -1,5 +1,5 @@
 import { DateOnlyJson } from '../../../../utils/date-only';
-import { NominationFileOutcomeEnum } from '../../../shared/nomination-file-outcome.enum';
+import { PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
 
 export type DocInvalidation =
   | {
@@ -33,7 +33,7 @@ export type DocInvalidation =
       payload: {
         propositions: readonly {
           comment: string | null;
-          outcome: NominationFileOutcomeEnum | null;
+          outcome: PropositionOutcomeEnum | null;
           propositionId: string;
         }[];
       };

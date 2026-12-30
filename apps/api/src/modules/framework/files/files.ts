@@ -52,7 +52,7 @@ import { isStorageFailure, timeStorageCalls } from './storage-calls';
 /** @internal */
 class RollbackFilePathOperationError {
   constructor(
-    readonly filesToDelete: readonly ({ id: string; path: readonly string[] } | string)[],
+    readonly propositionsToDelete: readonly ({ id: string; path: readonly string[] } | string)[],
     readonly cause: Error,
   ) {}
 }
@@ -435,7 +435,7 @@ export class Files implements OnApplicationBootstrap {
         if (err instanceof RollbackDeleteFilesCommandError) {
           versionsToDelete.push(...err.pathsToDelete);
         } else {
-          for (const file of err.filesToDelete) {
+          for (const file of err.propositionsToDelete) {
             try {
               const objectVersion = await this.client.send(
                 new ListObjectVersionsCommand({

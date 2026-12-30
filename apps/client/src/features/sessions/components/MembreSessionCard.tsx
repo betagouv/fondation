@@ -2,7 +2,7 @@ import type { BadgeProps } from '@codegouvfr/react-dsfr/Badge';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
-import { getMySessionFilesPath } from '@/features/rapports/hooks/useMyFilesFilter';
+import { getMySessionPropositionsPath } from '@/features/rapports/hooks/useMyPropositionsFilter';
 import { FormationBadge } from '@/shared/components/formation-badge';
 import {
   RAPPORT_STATUSES,
@@ -48,9 +48,9 @@ export function MembreSessionCard(props: { session: ListedMembreSession }) {
           </h3>
           <p className="fr-text--sm fr-mb-0 text-(--text-mention-grey)">
             <FormattedMessage
-              defaultMessage="{fileCount, plural, one {# dossier} other {# dossiers}} sur {propositionCount, plural, one {# proposition} other {# propositions}}"
+              defaultMessage="{assignedPropositionCount, plural, one {# dossier} other {# dossiers}} sur {propositionCount, plural, one {# proposition} other {# propositions}}"
               values={{
-                fileCount: props.session.fileCount,
+                assignedPropositionCount: props.session.assignedPropositionCount,
                 propositionCount: props.session.propositionCount,
               }}
             />
@@ -64,7 +64,7 @@ export function MembreSessionCard(props: { session: ListedMembreSession }) {
                 <span aria-hidden className="fr-icon-file-text-line fr-icon--sm" />
                 <Link
                   className="fr-link fr-link--sm font-medium underline-offset-4 before:hidden! hover:bg-transparent! hover:underline"
-                  to={getMySessionFilesPath({ sessionId: props.session.id, userId: user.id })}
+                  to={getMySessionPropositionsPath({ sessionId: props.session.id, userId: user.id })}
                   viewTransition
                 >
                   <FormattedMessage defaultMessage="Vos dossiers" />{' '}

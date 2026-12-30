@@ -10,7 +10,7 @@ import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 
 // the observant is repeated on each row of their bloc: each row opens its own observation
 export function ObservantCell(props: { observation: ListedObservation; sessionId: string }) {
-  const { id, nominationFile, observant } = props.observation;
+  const { id, observant, proposition } = props.observation;
 
   return (
     <div className="flex flex-col items-start gap-1 leading-6">
@@ -20,8 +20,8 @@ export function ObservantCell(props: { observation: ListedObservation; sessionId
           className="fr-link fr-link--sm box-decoration-clone"
           to={getObservationDetailsPath({
             context: 'sg',
-            nominationFileId: nominationFile.id,
             observationId: id,
+            propositionId: proposition.id,
             sessionId: props.sessionId,
           })}
         >
@@ -35,7 +35,7 @@ export function ObservantCell(props: { observation: ListedObservation; sessionId
 
 // as in the auditions tab: the profile icon marks a link to the magistrat page
 export function ObservedCell(props: { observation: ListedObservation }) {
-  const { magistrat } = props.observation.nominationFile;
+  const { magistrat } = props.observation.proposition;
 
   return (
     <div className="flex flex-col items-start gap-1 leading-6">
@@ -59,7 +59,7 @@ export function ObservedCell(props: { observation: ListedObservation }) {
 }
 
 export function TargetedCell(props: { observation: ListedObservation }) {
-  const { targeted } = props.observation.nominationFile;
+  const { targeted } = props.observation.proposition;
 
   return (
     <span className="leading-6">

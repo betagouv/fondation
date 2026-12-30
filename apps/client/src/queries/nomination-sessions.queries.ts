@@ -7,8 +7,8 @@ import {
 } from '@tanstack/react-query';
 
 import type { FormationEnum } from '@/shared/enums/formation.enum';
-import type { NominationFileOutcomeEnum } from '@/shared/enums/nomination-file-outcome.enum';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
+import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { HttpException } from '@/utils/http-exception';
 import { multipartJson } from '@/utils/multipart-json';
@@ -16,14 +16,14 @@ import * as $api from '@api/sdk';
 import type {
   AffectRapporteursDto,
   ImportNominationSessionFromLodamXlsxDto,
-  ListedNominationFileAttachmentDto,
   ListedNominationSessionsDto,
-  ListNominationFilesData,
+  ListedPropositionAttachmentDto,
+  ListPropositionsData,
   ListSessionsOfTypeGardeDesSceauxData,
-  PaginatedNominationFiles,
-  UpdateNominationFilesMembresDeportesDto,
-  UpdateNominationFilesPrioritiesDto,
-  UploadNominationFileAttachmentsDto,
+  PaginatedPropositions,
+  UpdatePropositionsMembresDeportesDto,
+  UpdatePropositionsPrioritiesDto,
+  UploadPropositionAttachmentsDto,
 } from '@api/types';
 
 import { observationKeys } from './observations.queries';
@@ -59,8 +59,8 @@ export type GdsSessionsSorting =
     ];
 
 export const sessionKeys = {
-  countUnaffectedFiles: (props?: { sessionId: string }) =>
-    key('sessions', 'countUnaffectedFiles', props?.sessionId),
+  countUnaffectedPropositions: (props?: { sessionId: string }) =>
+    key('sessions', 'countUnaffectedPropositions', props?.sessionId),
   countUsersNewSessions: () => key('sessions', 'countUsersNewSessions'),
   detailAffectationHistory: (props: { sessionId: string }) =>
     key('sessions', 'detailAffectationHistory', props.sessionId),
@@ -68,26 +68,24 @@ export const sessionKeys = {
     key('sessions', 'detailSession', props?.sessionId),
   detailSessionComment: (props: { sessionId: string }) =>
     key('sessions', 'detailSessionComment', props.sessionId),
-  detailSessionNominationFile: (props: {
-    nominationFileId: string | undefined;
-    sessionId: string | undefined;
-  }) => key('sessions', 'detailSessionNominationFile', props.sessionId, props.nominationFileId),
+  detailSessionProposition: (props: { propositionId: string | undefined; sessionId: string | undefined }) =>
+    key('sessions', 'detailSessionProposition', props.sessionId, props.propositionId),
   listCurrentlyAffectedRapporteurs: (props?: { sessionId: string }) =>
     key('sessions', 'listCurrentlyAffectedRapporteurs', props?.sessionId),
   listGdsSessions: (props?: { filters: GdsSessionsFilters; sorting: GdsSessionsSorting }) =>
     key('sessions', 'listGdsSessions', props),
-  listNominationFileAttachments: (props: { nominationFileId: string; sessionId: string }) =>
-    key('sessions', 'listNominationFileAttachments', props.sessionId, props.nominationFileId),
+  listPropositionAttachments: (props: { propositionId: string; sessionId: string }) =>
+    key('sessions', 'listPropositionAttachments', props.sessionId, props.propositionId),
   listSessionAttachments: (props: { sessionId: string }) =>
     key('sessions', 'listSessionAttachments', props.sessionId),
-  listSessionNominationFiles: (props?: { sessionId: string; [k: string]: unknown }) => {
+  listSessionPropositions: (props?: { sessionId: string; [k: string]: unknown }) => {
     const { sessionId, ...rest } = props ?? {};
-    return key('sessions', 'listSessionNominationFiles', sessionId, rest);
+    return key('sessions', 'listSessionPropositions', sessionId, rest);
   },
-  lolfiMagistratUrl: (props?: { nominationFileId?: string; sessionId: string }) =>
-    key('sessions', 'lolfiMagistratUrl', props?.sessionId, props?.nominationFileId),
-  nominationFilesStatusCounts: (props?: { sessionId: string }) =>
-    key('sessions', 'nominationFilesStatusCounts', props?.sessionId),
+  lolfiMagistratUrl: (props?: { propositionId?: string; sessionId: string }) =>
+    key('sessions', 'lolfiMagistratUrl', props?.sessionId, props?.propositionId),
+  propositionsStatusCounts: (props?: { sessionId: string }) =>
+    key('sessions', 'propositionsStatusCounts', props?.sessionId),
 };
 
 const doesQueryKey = {
@@ -110,51 +108,49 @@ export const useDetailAffectationHistoryQuery = (sessionId: string) =>
     queryKey: sessionKeys.detailAffectationHistory({ sessionId }),
   });
 
-export type SessionNominationFile = PaginatedNominationFiles['items'][number];
-export type SessionNominationFileStatus = SessionNominationFile['content']['status'];
-export type SessionNominationFileLockedReason = SessionNominationFile['content']['lockedReason'];
+export type SessionProposition = PaginatedPropositions['items'][number];
+export type SessionPropositionStatus = SessionProposition['content']['status'];
+export type SessionPropositionLockedReason = SessionProposition['content']['lockedReason'];
 
-const SESSION_NOMINATION_FILES_PAGE_SIZE = 100;
+const SESSION_PROPOSITIONS_PAGE_SIZE = 100;
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectSessionNominationFiles(data: InfiniteData<PaginatedNominationFiles | null>) {
+function selectSessionPropositions(data: InfiniteData<PaginatedPropositions | null>) {
   return {
     items: data.pages.filter((page) => !!page).flatMap((page) => page.items),
     totalCount: data.pages.at(-1)?.totalCount ?? 0,
   };
 }
 
-export type SessionNominationFilesFilters = {
+export type SessionPropositionsFilters = {
   missingEvaluation?: boolean;
-  nominationFileIds?: readonly string[];
-  outcomes?: (NominationFileOutcomeEnum | null)[];
+  outcomes?: (PropositionOutcomeEnum | null)[];
   priorities?: (PrioriteEnum | 'null')[];
+  propositionIds?: readonly string[];
   rapporteurIds?: string[];
   search?: string | null;
 };
 
-export const useInfiniteSessionNominationFilesQuery = (options: {
-  filters: SessionNominationFilesFilters | undefined;
+export const useInfiniteSessionPropositionsQuery = (options: {
+  filters: SessionPropositionsFilters | undefined;
   sessionId: string;
-  sorting: [] | [{ desc: boolean; id: NonNullable<ListNominationFilesData['query']>['sortBy'] }] | undefined;
+  sorting: [] | [{ desc: boolean; id: NonNullable<ListPropositionsData['query']>['sortBy'] }] | undefined;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedNominationFiles | null) => lastPage?.nextPageIndex,
+    getNextPageParam: (lastPage: PaginatedPropositions | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (prev) => prev,
     queryFn: ({ pageParam }) => {
       return $api.sessions
-        .listNominationFiles({
+        .listPropositions({
           path: { sessionId: options.sessionId },
           query: {
-            limit: SESSION_NOMINATION_FILES_PAGE_SIZE,
+            limit: SESSION_PROPOSITIONS_PAGE_SIZE,
             missingEvaluation: options.filters?.missingEvaluation,
-            nominationFileIds: options.filters?.nominationFileIds
-              ? [...options.filters.nominationFileIds]
-              : undefined,
             outcomes: options.filters?.outcomes?.join(','),
             page: pageParam,
             priorities: options.filters?.priorities,
+            propositionIds: options.filters?.propositionIds ? [...options.filters.propositionIds] : undefined,
             rapporteurIds: options.filters?.rapporteurIds,
             search: options.filters?.search?.trim() || undefined,
             sortBy: options.sorting?.[0]?.id,
@@ -163,34 +159,34 @@ export const useInfiniteSessionNominationFilesQuery = (options: {
         })
         .then(({ data = null }) => data);
     },
-    queryKey: sessionKeys.listSessionNominationFiles(options),
-    select: selectSessionNominationFiles,
+    queryKey: sessionKeys.listSessionPropositions(options),
+    select: selectSessionPropositions,
     staleTime: 30_000,
   });
 
-export const useSessionNominationFileQuery = (options: {
+export const useSessionPropositionQuery = (options: {
   enabled: boolean;
-  nominationFileId: string | undefined;
+  propositionId: string | undefined;
   sessionId: string | undefined;
 }) =>
   useQuery({
-    enabled: options.enabled && !!options.nominationFileId && !!options.sessionId,
+    enabled: options.enabled && !!options.propositionId && !!options.sessionId,
     queryFn: async () => {
-      if (!options.nominationFileId || !options.sessionId) return null;
+      if (!options.propositionId || !options.sessionId) return null;
 
-      const { data } = await $api.sessions.detailNominationFile({
-        path: { nominationFileId: options.nominationFileId, sessionId: options.sessionId },
+      const { data } = await $api.sessions.detailProposition({
+        path: { propositionId: options.propositionId, sessionId: options.sessionId },
       });
 
       return data ?? null;
     },
-    queryKey: sessionKeys.detailSessionNominationFile(options),
+    queryKey: sessionKeys.detailSessionProposition(options),
     staleTime: 30_000,
   });
 
-export const mapCachedNominationFiles =
-  (mapItem: (item: SessionNominationFile) => SessionNominationFile) =>
-  (old: InfiniteData<PaginatedNominationFiles | null> | undefined) => {
+export const mapCachedPropositions =
+  (mapItem: (item: SessionProposition) => SessionProposition) =>
+  (old: InfiniteData<PaginatedPropositions | null> | undefined) => {
     if (!old) return old;
 
     return {
@@ -199,7 +195,7 @@ export const mapCachedNominationFiles =
     };
   };
 
-export function useAffectNominationFilesRapporteursMutation() {
+export function useAffectPropositionsRapporteursMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -215,53 +211,53 @@ export function useAffectNominationFilesRapporteursMutation() {
     onSettled: (_data, _error, { sessionId }) =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
-          sessionKeys.countUnaffectedFiles({ sessionId }),
-          sessionKeys.nominationFilesStatusCounts({ sessionId }),
+          sessionKeys.countUnaffectedPropositions({ sessionId }),
+          sessionKeys.propositionsStatusCounts({ sessionId }),
           sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId }),
         ),
       }),
   });
 }
 
-export function useUpdateMembresDeportesMutation(nominationFileId: string) {
+export function useUpdateMembresDeportesMutation(propositionId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: { membreIds: string[]; sessionId: string }) => {
       const { data } = await $api.sessions.updateMembresDeportes({
         body: { membreIds: mutation.membreIds },
-        path: { nominationFileId, sessionId: mutation.sessionId },
+        path: { propositionId, sessionId: mutation.sessionId },
         throwOnError: true,
       });
       return data;
     },
-    // each save sends the whole list of the file, so a later one must not overtake an earlier one
-    scope: { id: `membres-deportes-${nominationFileId}` },
+    // each save sends the whole list of the proposition, so a later one must not overtake an earlier one
+    scope: { id: `membres-deportes-${propositionId}` },
     onSuccess: ({ membresDeportes }, { sessionId }) => {
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((file) =>
-          file.id === nominationFileId ? { ...file, membresDeportes } : file,
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId ? { ...proposition, membresDeportes } : proposition,
         ),
       );
       queryClient.setQueryData(
-        sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId }),
-        (old: SessionNominationFile | null | undefined) => (old ? { ...old, membresDeportes } : old),
+        sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+        (old: SessionProposition | null | undefined) => (old ? { ...old, membresDeportes } : old),
       );
     },
   });
 }
 
-export function useUpdateNominationFilesMembresDeportesMutation(input: { sessionId: string }) {
+export function useUpdatePropositionsMembresDeportesMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      items: readonly UpdateNominationFilesMembresDeportesDto['items'][number][];
+      items: readonly UpdatePropositionsMembresDeportesDto['items'][number][];
     }): Promise<void> => {
-      await $api.sessions.updateNominationFilesMembresDeportes({
+      await $api.sessions.updatePropositionsMembresDeportes({
         body: { items: [...mutation.items] },
         path: { sessionId: input.sessionId },
         throwOnError: true,
@@ -270,30 +266,30 @@ export function useUpdateNominationFilesMembresDeportesMutation(input: { session
     onSettled: (_data, _error, { items }) =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
-          ...items.map(({ nominationFileId }) =>
-            sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId: input.sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId: input.sessionId }),
+          ...items.map(({ propositionId }) =>
+            sessionKeys.detailSessionProposition({ propositionId, sessionId: input.sessionId }),
           ),
         ),
       }),
   });
 }
 
-export function useUpdateNominationFilesPrioritiesMutation() {
+export function useUpdatePropositionsPrioritiesMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      items: readonly UpdateNominationFilesPrioritiesDto['items'][number][];
+      items: readonly UpdatePropositionsPrioritiesDto['items'][number][];
       sessionId: string;
     }): Promise<void> => {
-      await $api.sessions.updateNominationFilesPriorities({
+      await $api.sessions.updatePropositionsPriorities({
         body: { items: [...mutation.items] },
         path: { sessionId: mutation.sessionId },
       });
     },
     onSettled: (_data, _error, { sessionId }) =>
-      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) }),
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
   });
 }
 
@@ -310,7 +306,7 @@ export function usePublishVersionMutation() {
     onSettled: (_data, _error, { sessionId }) =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
           ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId }),
           procesVerbalKeys.all(),
@@ -332,10 +328,10 @@ export function useAutoAffectationMutation() {
     onSettled: (_data, _error, { sessionId }) =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId }),
-          sessionKeys.countUnaffectedFiles({ sessionId }),
-          sessionKeys.nominationFilesStatusCounts({ sessionId }),
+          sessionKeys.countUnaffectedPropositions({ sessionId }),
+          sessionKeys.propositionsStatusCounts({ sessionId }),
           sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId }),
         ),
       }),
@@ -452,28 +448,28 @@ export const useCreateNominationSessionAttachmentUrlMutation = () =>
         .then(({ data = null }) => data),
   });
 
-export const useAddNominationFileAttachmentsMutation = () => {
+export const useAddPropositionAttachmentsMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
       files: readonly File[] | FileList;
-      nominationFileId: string;
+      propositionId: string;
       sessionId: string;
-      type: UploadNominationFileAttachmentsDto['form']['type'];
+      type: UploadPropositionAttachmentsDto['form']['type'];
     }) => {
-      await $api.sessions.uploadNominationFileAttachments({
+      await $api.sessions.uploadPropositionAttachments({
         body: {
           files: [...input.files],
-          form: multipartJson({ type: input.type } satisfies UploadNominationFileAttachmentsDto['form']),
+          form: multipartJson({ type: input.type } satisfies UploadPropositionAttachmentsDto['form']),
         },
-        path: { nominationFileId: input.nominationFileId, sessionId: input.sessionId },
+        path: { propositionId: input.propositionId, sessionId: input.sessionId },
       });
     },
-    onSuccess: (_data, { nominationFileId, sessionId, type }) =>
+    onSuccess: (_data, { propositionId, sessionId, type }) =>
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) },
-        mapCachedNominationFiles((item) =>
-          item.id === nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((item) =>
+          item.id === propositionId
             ? {
                 ...item,
                 juridictionSheetRequired: item.juridictionSheetRequired && type !== 'FICHE_DE_JURIDICTION',
@@ -481,97 +477,89 @@ export const useAddNominationFileAttachmentsMutation = () => {
             : item,
         ),
       ),
-    onSettled: (_data, error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, error, { propositionId, sessionId }) =>
       Promise.all([
         queryClient.invalidateQueries({
-          queryKey: sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId }),
+          queryKey: sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
         }),
-        // refused, most likely because the dossier was figé meanwhile: let the listing say it
+        // refused, most likely because the proposition was figée meanwhile: let the listing say it
         error &&
-          queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionNominationFiles({ sessionId }) }),
+          queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
       ]),
   });
 };
 
-export const useRemoveNominationFileAttachmentMutation = () => {
+export const useRemovePropositionAttachmentMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (props: { fileId: string; nominationFileId: string; sessionId: string }) => {
-      await $api.sessions.removeNominationFileAttachment({
-        path: { fileId: props.fileId, nominationFileId: props.nominationFileId, sessionId: props.sessionId },
+    mutationFn: async (props: { fileId: string; propositionId: string; sessionId: string }) => {
+      await $api.sessions.removePropositionAttachment({
+        path: { fileId: props.fileId, propositionId: props.propositionId, sessionId: props.sessionId },
       });
     },
-    onSettled: async (_data, error, { fileId, nominationFileId, sessionId }) => {
-      const attachments = queryClient.getQueryData<ListedNominationFileAttachmentDto>(
-        sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId }),
+    onSettled: async (_data, error, { fileId, propositionId, sessionId }) => {
+      const attachments = queryClient.getQueryData<ListedPropositionAttachmentDto>(
+        sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
       );
 
       const sheetLeft =
         !error &&
         attachments?.items.some((item) => item.id !== fileId && item.type === 'FICHE_DE_JURIDICTION');
 
-      // refused, nothing tells what is left on that file, or its last sheet gone, which may bring the
+      // refused, nothing tells what is left on that proposition, or its last sheet gone, which may bring the
       // alert back: let the listing say it
       if (!sheetLeft) {
         await queryClient.invalidateQueries({
-          queryKey: sessionKeys.listSessionNominationFiles({ sessionId }),
+          queryKey: sessionKeys.listSessionPropositions({ sessionId }),
         });
       }
 
       await queryClient.invalidateQueries({
-        queryKey: sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId }),
+        queryKey: sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
       });
     },
   });
 };
 
-export function useRenameNominationFileAttachmentMutation() {
+export function useRenamePropositionAttachmentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (props: {
-      fileId: string;
-      name: string;
-      nominationFileId: string;
-      sessionId: string;
-    }) => {
-      await $api.sessions.renameNominationFileAttachment({
+    mutationFn: async (props: { fileId: string; name: string; propositionId: string; sessionId: string }) => {
+      await $api.sessions.renamePropositionAttachment({
         body: { name: props.name },
-        path: { fileId: props.fileId, nominationFileId: props.nominationFileId, sessionId: props.sessionId },
+        path: { fileId: props.fileId, propositionId: props.propositionId, sessionId: props.sessionId },
       });
     },
-    onSettled: (_data, _error, { nominationFileId, sessionId }) =>
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
       queryClient.invalidateQueries({
-        queryKey: sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId }),
+        queryKey: sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
       }),
   });
 }
 
-export const useListNominationFileAttachmentsQuery = (props: {
-  nominationFileId: string;
-  sessionId: string;
-}) =>
+export const useListPropositionAttachmentsQuery = (props: { propositionId: string; sessionId: string }) =>
   useQuery({
     placeholderData: (prev) => prev,
     queryFn: () =>
       $api.sessions
-        .listNominationFileAttachments({
-          path: { nominationFileId: props.nominationFileId, sessionId: props.sessionId },
+        .listPropositionAttachments({
+          path: { propositionId: props.propositionId, sessionId: props.sessionId },
         })
         .then(({ data = null }) => data),
-    queryKey: sessionKeys.listNominationFileAttachments({
-      nominationFileId: props.nominationFileId,
+    queryKey: sessionKeys.listPropositionAttachments({
+      propositionId: props.propositionId,
       sessionId: props.sessionId,
     }),
   });
 
-export const useCreateNominationFileAttachmentUrlMutation = () =>
+export const useCreatePropositionAttachmentUrlMutation = () =>
   useMutation({
-    mutationFn: (props: { fileId: string; nominationFileId: string; sessionId: string }) =>
+    mutationFn: (props: { fileId: string; propositionId: string; sessionId: string }) =>
       $api.sessions
-        .createNominationFileAttachmentUrl({
+        .createPropositionAttachmentUrl({
           path: {
             fileId: props.fileId,
-            nominationFileId: props.nominationFileId,
+            propositionId: props.propositionId,
             sessionId: props.sessionId,
           },
         })
@@ -674,23 +662,20 @@ export const useInfiniteGdsNominationSessionsQuery = (options: {
     select: selectGdsSessions,
   });
 
-export function useDefineNominationFileOutcomeMutation(input: {
-  nominationFileId: string;
-  sessionId: string;
-}) {
+export function useDefinePropositionOutcomeMutation(input: { propositionId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (props: { comment: string | null; outcome: NominationFileOutcomeEnum | null }) =>
-      $api.sessions.defineNominationFileOutcome({
+    mutationFn: (props: { comment: string | null; outcome: PropositionOutcomeEnum | null }) =>
+      $api.sessions.definePropositionOutcome({
         body: { comment: props.comment, outcome: props.outcome },
-        path: { nominationFileId: input.nominationFileId, sessionId: input.sessionId },
+        path: { propositionId: input.propositionId, sessionId: input.sessionId },
       }),
-    mutationKey: ['defineNominationFileOutcomeMutation', input],
+    mutationKey: ['definePropositionOutcomeMutation', input],
     onSuccess: (_, { comment, outcome }) =>
       queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }) },
-        mapCachedNominationFiles((item) =>
-          item.id === input.nominationFileId
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId: input.sessionId }) },
+        mapCachedPropositions((item) =>
+          item.id === input.propositionId
             ? {
                 ...item,
                 content: {
@@ -704,11 +689,11 @@ export function useDefineNominationFileOutcomeMutation(input: {
     onSettled: () =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
-          sessionKeys.detailSessionNominationFile(input),
-          sessionKeys.listNominationFileAttachments(input),
-          sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
-          sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId: input.sessionId }),
+          sessionKeys.detailSessionProposition(input),
+          sessionKeys.listPropositionAttachments(input),
+          sessionKeys.countUnaffectedPropositions({ sessionId: input.sessionId }),
+          sessionKeys.propositionsStatusCounts({ sessionId: input.sessionId }),
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
           ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: input.sessionId }),
@@ -719,15 +704,15 @@ export function useDefineNominationFileOutcomeMutation(input: {
   });
 }
 
-export function useDefineNominationFilesOutcomeMutation(input: { sessionId: string }) {
+export function useDefinePropositionsOutcomeMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
-      items: readonly { comment: string | null; nominationFileId: string }[];
-      outcome: NominationFileOutcomeEnum | null;
+      items: readonly { comment: string | null; propositionId: string }[];
+      outcome: PropositionOutcomeEnum | null;
     }): Promise<void> => {
-      await $api.sessions.defineNominationFilesOutcome({
+      await $api.sessions.definePropositionsOutcome({
         body: { items: [...mutation.items], outcome: mutation.outcome },
         path: { sessionId: input.sessionId },
       });
@@ -736,24 +721,24 @@ export function useDefineNominationFilesOutcomeMutation(input: { sessionId: stri
     onSettled: (_data, _error, { items }) =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
-          sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
-          sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId: input.sessionId }),
+          sessionKeys.countUnaffectedPropositions({ sessionId: input.sessionId }),
+          sessionKeys.propositionsStatusCounts({ sessionId: input.sessionId }),
           ordreDuJourKeys.isSessionReadyForDocGeneration(input.sessionId),
           ordreDuJourKeys.findSessionDocs(input.sessionId),
           ordreDuJourKeys.findOrdreDuJourPropositions({ sessionId: input.sessionId }),
           procesVerbalKeys.all(),
           observationKeys.allPriorFollowUps(),
-          ...items.flatMap(({ nominationFileId }) => [
-            sessionKeys.detailSessionNominationFile({ nominationFileId, sessionId: input.sessionId }),
-            sessionKeys.listNominationFileAttachments({ nominationFileId, sessionId: input.sessionId }),
+          ...items.flatMap(({ propositionId }) => [
+            sessionKeys.detailSessionProposition({ propositionId, sessionId: input.sessionId }),
+            sessionKeys.listPropositionAttachments({ propositionId, sessionId: input.sessionId }),
           ]),
         ),
       }),
   });
 }
 
-export const useLolfiMagistratUrlQuery = (input: { nominationFileId: string; sessionId: string }) =>
+export const useLolfiMagistratUrlQuery = (input: { propositionId: string; sessionId: string }) =>
   useQuery({
     queryFn: async () => {
       const { data } = await $api.sessions.getLolfiMagistratUrl({ path: input });
@@ -773,23 +758,23 @@ export const getListCurrentlyAffectedRapporteursQueryOptions = (options: { sessi
     queryKey: sessionKeys.listCurrentlyAffectedRapporteurs(options),
   }) as const;
 
-export const useCountUnaffectedFilesQuery = (options: { enabled?: boolean; sessionId: string }) =>
+export const useCountUnaffectedPropositionsQuery = (options: { enabled?: boolean; sessionId: string }) =>
   useQuery({
     enabled: options.enabled,
     queryFn: async () => {
-      const { data } = await $api.sessions.countUnaffectedNominationFiles({
+      const { data } = await $api.sessions.countUnaffectedPropositions({
         path: { sessionId: options.sessionId },
       });
 
       return data ?? null;
     },
-    queryKey: sessionKeys.countUnaffectedFiles(options),
+    queryKey: sessionKeys.countUnaffectedPropositions(options),
   });
 
-export const useListNominationFilesAsExcelMutation = () =>
+export const useListPropositionsAsExcelMutation = () =>
   useMutation({
     mutationFn: async (options: { sessionId: string }): Promise<void> => {
-      const { data, response } = await $api.sessions.listNominationFilesAsExcel({
+      const { data, response } = await $api.sessions.listPropositionsAsExcel({
         parseAs: 'blob',
         path: { sessionId: options.sessionId },
       });
@@ -810,16 +795,16 @@ export const useListMissingEvaluationsAsExcelMutation = () =>
     },
   });
 
-export const useNominationFilesStatusCountsQuery = (options: { sessionId: string }) =>
+export const usePropositionsStatusCountsQuery = (options: { sessionId: string }) =>
   useQuery({
     queryFn: async () => {
-      const { data } = await $api.sessions.countNominationFilesByStatus({
+      const { data } = await $api.sessions.countPropositionsByStatus({
         path: { sessionId: options.sessionId },
         priority: 'low',
       });
       return data ?? null;
     },
-    queryKey: sessionKeys.nominationFilesStatusCounts(options),
+    queryKey: sessionKeys.propositionsStatusCounts(options),
   });
 
 export const useCountUsersNewSessionsQuery = () =>
@@ -849,22 +834,22 @@ export function useValidateSessionMutation() {
   });
 }
 
-export function useNominationFilesAlertMutation(input: { sessionId: string }) {
+export function usePropositionsAlertMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mutation: { nominationFileId: string }) =>
-      $api.sessions.hideNominationFileAlert({
-        path: { nominationFileId: mutation.nominationFileId, sessionId: input.sessionId },
+    mutationFn: (mutation: { propositionId: string }) =>
+      $api.sessions.hidePropositionAlert({
+        path: { propositionId: mutation.propositionId, sessionId: input.sessionId },
       }),
-    onSettled: (_data, error, { nominationFileId }) => {
-      const queryKey = sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId });
-      // refused, most likely because the dossier was figé meanwhile: let the listing say it
+    onSettled: (_data, error, { propositionId }) => {
+      const queryKey = sessionKeys.listSessionPropositions({ sessionId: input.sessionId });
+      // refused, most likely because the proposition was figée meanwhile: let the listing say it
       if (error) return queryClient.invalidateQueries({ queryKey });
 
       queryClient.setQueriesData(
         { queryKey },
-        mapCachedNominationFiles((item) =>
-          item.id === nominationFileId ? { ...item, juridictionSheetRequired: false } : item,
+        mapCachedPropositions((item) =>
+          item.id === propositionId ? { ...item, juridictionSheetRequired: false } : item,
         ),
       );
     },
@@ -877,7 +862,7 @@ export function useArchiveNominationSessionMutation(input: { sessionId: string }
     mutationFn: () => $api.sessions.archiveSession({ path: { sessionId: input.sessionId } }),
     onSettled: () => {
       const isSession = doesQueryKey.matchesAny(sessionKeys.detailSession({ sessionId: input.sessionId }));
-      // archiving freezes every view of the session (files, auditions, observations, synthèses, documents),
+      // archiving freezes every view of the session (propositions, auditions, observations, synthèses, documents),
       // whose queries are spread across the query files: only the displayed ones refetch, without delaying the toast
       void queryClient.invalidateQueries({ predicate: (query) => !isSession(query) });
       // the banner and the read-only actions come with the reloaded session
@@ -893,14 +878,14 @@ export function useDeleteNominationSessionMutation(input: { sessionId: string })
     onSuccess: () =>
       queryClient.removeQueries({
         predicate: doesQueryKey.matchesAny(
-          sessionKeys.countUnaffectedFiles({ sessionId: input.sessionId }),
+          sessionKeys.countUnaffectedPropositions({ sessionId: input.sessionId }),
           sessionKeys.detailAffectationHistory({ sessionId: input.sessionId }),
           sessionKeys.detailSession({ sessionId: input.sessionId }),
           sessionKeys.listCurrentlyAffectedRapporteurs({ sessionId: input.sessionId }),
           sessionKeys.listSessionAttachments({ sessionId: input.sessionId }),
-          sessionKeys.listSessionNominationFiles({ sessionId: input.sessionId }),
+          sessionKeys.listSessionPropositions({ sessionId: input.sessionId }),
           sessionKeys.lolfiMagistratUrl({ sessionId: input.sessionId }),
-          sessionKeys.nominationFilesStatusCounts({ sessionId: input.sessionId }),
+          sessionKeys.propositionsStatusCounts({ sessionId: input.sessionId }),
         ),
       }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: sessionKeys.countUsersNewSessions() }),

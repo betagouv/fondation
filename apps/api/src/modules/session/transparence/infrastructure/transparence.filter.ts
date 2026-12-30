@@ -11,25 +11,25 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
-  NominationFileOutcomeRequiresComment,
-  UnknownNominationFileOutcome,
-} from '../../../shared/nomination-file-outcome.enum';
+  PropositionOutcomeRequiresComment,
+  UnknownPropositionOutcome,
+} from '../../../shared/proposition-outcome.enum';
 import {
-  CannotScheduleAuditionOnNominationFile,
-  CantUpdateNominationFiles,
+  CannotScheduleAuditionOnProposition,
+  CantUpdatePropositions,
   MagistratExcludedMembreAffected,
   MembreMemoNotAllowed,
-  NominationFilesNotFound,
   NonFormationMembreDefinedAsRapporteur,
   NonFormationMembreDeporte,
   PosteAuditionCannotBeDismissed,
+  PropositionsNotFound,
   MembreDeporteAffected,
   RapporteurDeporte,
   SessionTransparenceAffectationHasUnassignableRapporteurs,
   SessionTransparenceIsArchived,
   SessionTransparenceIsNotArchivable,
   SessionTransparenceIsNotDeletable,
-  UnknownNominationFiles,
+  UnknownPropositions,
   UnrequestedAuditionCannotBeScheduled,
 } from '../domain/session-transparence';
 
@@ -49,26 +49,26 @@ export class TransparenceExceptionFilter implements NestInterceptor {
           if (err instanceof SessionTransparenceAffectationHasUnassignableRapporteurs) {
             const list = new Intl.ListFormat('fr-FR', { type: 'conjunction' });
             const describe = (
-              fileNumber: number,
+              propositionNumber: number,
               rapporteurs: readonly string[],
               singular: string,
               plural: string,
             ) =>
               rapporteurs.length > 1
-                ? [`n°${fileNumber} ${plural}: ${list.format(rapporteurs)}`]
-                : rapporteurs.map((rapporteur) => `n°${fileNumber} ${singular}: ${rapporteur}`);
+                ? [`n°${propositionNumber} ${plural}: ${list.format(rapporteurs)}`]
+                : rapporteurs.map((rapporteur) => `n°${propositionNumber} ${singular}: ${rapporteur}`);
 
             return new BadRequestException(
               {
                 validationErrors: err.errors.flatMap((error) => [
                   ...describe(
-                    error.fileNumber,
+                    error.propositionNumber,
                     error.unknownRapporteurs,
                     'rapporteur inconnu',
                     'rapporteurs inconnus',
                   ),
                   ...describe(
-                    error.fileNumber,
+                    error.propositionNumber,
                     error.deactivatedRapporteurs,
                     'rapporteur désactivé',
                     'rapporteurs désactivés',
@@ -87,25 +87,25 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             return new BadRequestException({ validationErrors: [err.message] }, { cause: err });
           }
 
-          if (err instanceof UnknownNominationFiles) {
+          if (err instanceof UnknownPropositions) {
             return new BadRequestException(
               {
-                validationErrors: err.unknownFileNumbers.map(
-                  (fileNumber) => `dossier n°${fileNumber} inconnu`,
+                validationErrors: err.unknownPropositionNumbers.map(
+                  (propositionNumber) => `dossier n°${propositionNumber} inconnu`,
                 ),
               },
               { cause: err },
             );
           }
 
-          if (err instanceof UnknownNominationFileOutcome) {
+          if (err instanceof UnknownPropositionOutcome) {
             return new BadRequestException(
               { validationErrors: [`l'issue fournie n'existe pas`] },
               { cause: err },
             );
           }
 
-          if (err instanceof NominationFileOutcomeRequiresComment) {
+          if (err instanceof PropositionOutcomeRequiresComment) {
             return new BadRequestException(
               {
                 validationErrors: [`l'issue définie doit obligatoirement être accompagnée d'un commentaire`],
@@ -114,16 +114,16 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             );
           }
 
-          if (err instanceof NominationFilesNotFound) return new NotFoundException(undefined, { cause: err });
+          if (err instanceof PropositionsNotFound) return new NotFoundException(undefined, { cause: err });
 
-          // a 409 like the observations and the synthèses: the dossier may have been figé after the page loaded
-          if (err instanceof CantUpdateNominationFiles) {
+          // a 409 like the observations and the synthèses: the proposition may have been figée after the page loaded
+          if (err instanceof CantUpdatePropositions) {
             return new ConflictException(
               {
                 validationErrors: [
-                  err.fileIds.size === 1
+                  err.propositionIds.size === 1
                     ? `Un dossier n'est plus modifiable`
-                    : `${err.fileIds.size} dossiers ne sont plus modifiables`,
+                    : `${err.propositionIds.size} dossiers ne sont plus modifiables`,
                 ],
               },
               { cause: err },
@@ -150,7 +150,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof CannotScheduleAuditionOnNominationFile) {
+          if (err instanceof CannotScheduleAuditionOnProposition) {
             return new BadRequestException({
               validationErrors: [
                 `impossible de programmer une audition sur un dossier avec une issue considérée comme étant définitive`,

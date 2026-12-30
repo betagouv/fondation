@@ -17,7 +17,7 @@ import {
   useCreateObservationsMutation,
   useListObservationsAttachments,
   useObservationsQuery,
-  useObservedNominationFilesQuery,
+  useObservedPropositionsQuery,
   useUpdateObservationMutation,
   type Observant,
   type Observation,
@@ -45,9 +45,9 @@ const observationFormSchema = z.object({
 
 type FormSchema = z.infer<typeof observationFormSchema>;
 
-/** an observation is edited on its own nomination file only */
+/** an observation is edited on its own proposition only */
 type ObservationTarget =
-  | { kind: 'nominationFile'; nominationFileId: string; observation?: Observation }
+  | { kind: 'proposition'; observation?: Observation; propositionId: string }
   | { kind: 'propositions'; propositions: ActivePropositions['items'] };
 
 export function ObservationForm({
@@ -66,8 +66,8 @@ export function ObservationForm({
   const intl = useIntl();
   const { waitForConfirmation } = useConfirmModal();
   const [uploadKey, setUploadKey] = useState(0);
-  const nominationFileId = target.kind === 'nominationFile' ? target.nominationFileId : undefined;
-  const observation = target.kind === 'nominationFile' ? target.observation : undefined;
+  const propositionId = target.kind === 'proposition' ? target.propositionId : undefined;
+  const observation = target.kind === 'proposition' ? target.observation : undefined;
   const isEditing = !!observation;
 
   const {
@@ -96,24 +96,24 @@ export function ObservationForm({
   const attachedFiles = observation?.files ?? [];
   const existingFiles = attachedFiles.filter(({ id }) => keptFileIds.includes(id));
   const filesToDetach = attachedFiles.filter(({ id }) => !keptFileIds.includes(id));
-  const { data: listed } = useObservationsQuery({ nominationFileId, sessionId });
+  const { data: listed } = useObservationsQuery({ propositionId, sessionId });
 
   const { data: observationsAttachments } = useListObservationsAttachments({
     sessionId,
     excludeObservationId: observation?.id,
     magistratId: selectedMagistrat?.id,
   });
-  const observedNominationFiles = useObservedNominationFilesQuery({
+  const observedPropositions = useObservedPropositionsQuery({
     magistratId: target.kind === 'propositions' ? selectedMagistrat?.id : undefined,
     sessionId,
   });
   const batch = splitObservedPropositions(
     target.kind === 'propositions' ? target.propositions : [],
-    observedNominationFiles.data?.items ?? [],
+    observedPropositions.data?.items ?? [],
   );
   // the API refuses the whole batch when one proposition is already observed: nothing goes before the list is known
   const batchBlocked =
-    target.kind === 'propositions' && (!observedNominationFiles.isSuccess || batch.remaining.length === 0);
+    target.kind === 'propositions' && (!observedPropositions.isSuccess || batch.remaining.length === 0);
 
   const {
     mutate: createObservation,
@@ -213,19 +213,19 @@ export function ObservationForm({
 
     onPending(true);
     if (target.kind === 'propositions') {
-      createObservations({ ...fields, nominationFileIds: batch.remaining.map(({ id }) => id) }, callbacks);
+      createObservations({ ...fields, propositionIds: batch.remaining.map(({ id }) => id) }, callbacks);
     } else if (target.observation) {
       updateObservation(
         {
           ...fields,
           detachFileIds: filesToDetach.map(({ id }) => id),
-          nominationFileId: target.nominationFileId,
           observationId: target.observation.id,
+          propositionId: target.propositionId,
         },
         callbacks,
       );
     } else {
-      createObservation({ ...fields, nominationFileId: target.nominationFileId }, callbacks);
+      createObservation({ ...fields, propositionId: target.propositionId }, callbacks);
     }
   };
 
@@ -271,11 +271,11 @@ export function ObservationForm({
         />
         {target.kind === 'propositions' && (
           <ObservationAlreadyObservedStatus
-            failure={observedNominationFiles.isError ? describeFailure(observedNominationFiles.error) : null}
-            isRetrying={observedNominationFiles.isFetching}
+            failure={observedPropositions.isError ? describeFailure(observedPropositions.error) : null}
+            isRetrying={observedPropositions.isFetching}
             observant={selectedMagistrat}
             observed={batch.observed}
-            onRetry={() => void observedNominationFiles.refetch()}
+            onRetry={() => void observedPropositions.refetch()}
             remaining={batch.remaining}
           />
         )}

@@ -5,7 +5,7 @@ import type { DetailedSyntheseDto } from '@api/types';
 
 type SyntheseContextType = {
   canWriteSynthese: boolean;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
   synthese: DetailedSyntheseDto | null;
 };

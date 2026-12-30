@@ -53,7 +53,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `JusticeDepartmentContact`                                                     | Représentant de la DSJ                                                                  |
 | `Report`                                                                       | Rapport                                                                                 |
 | `Application`                                                                  | Candidature                                                                             |
-| `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
+| `DossierDeNomination` et `NominationFile`                                      | Proposition                                                                             |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
 | `Function`                                                                     | Fonction                                                                                |
 | `Pool`                                                                         | Vivier                                                                                  |
@@ -61,6 +61,9 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
 | `CallForApplications`, `callId`                                                | Appel à candidatures                                                                    |
 | `Summary`                                                                      | Synthèse                                                                                |
+
+`NominationFile` devait devenir "Dossier". Pour le CSM le dossier est celui du magistrat (son
+parcours et ses évaluations). La ligne d'une transparence est une proposition de nomination.
 
 Les autres termes métier traduits suivront.
 

@@ -27,14 +27,14 @@ export class UserNotAllowedToWriteCommentError extends Error {
 }
 
 export class ObservationAttachmentsLocked extends Error {
-  constructor(readonly nominationFileId: string) {
+  constructor(readonly propositionId: string) {
     super();
   }
 }
 
 export class ObservationAlreadyExist extends Error {
   constructor(
-    readonly nominationFileIds: readonly string[],
+    readonly propositionIds: readonly string[],
     readonly magistratId: string,
   ) {
     super();
@@ -44,7 +44,7 @@ export class ObservationAlreadyExist extends Error {
 export class ObservationCreated {
   constructor(
     readonly id: string,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly sessionId: string,
     readonly magistratId: string,
     readonly dateReception: Date,
@@ -143,7 +143,7 @@ export class ObservationFollowedUp {
 }
 
 /** a proposition with the observations its observant already made on it */
-export type ObservableNominationFile = { id: string; observations: readonly { magistratId: string }[] };
+export type ObservableProposition = { id: string; observations: readonly { magistratId: string }[] };
 
 type ObservationEvent =
   | ObservationCreated
@@ -162,14 +162,14 @@ type ObservationEvent =
 export class Observation {
   private constructor(
     readonly id: Id<'ObservationId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly sessionId: string,
     readonly magistratId: string,
     readonly dateReception: Date,
   ) {}
 
   static create(command: {
-    nominationFile: ObservableNominationFile;
+    proposition: ObservableProposition;
     magistratId: string;
     dateReception: Date;
     createdByUserId: string;
@@ -178,12 +178,12 @@ export class Observation {
     linkedFiles: readonly { observationId: string; fileId: string }[];
     files: readonly { id: string }[];
   }): Observation {
-    this.assertNominationFileIsObservable(command.magistratId, command.nominationFile);
+    this.assertPropositionIsObservable(command.magistratId, command.proposition);
 
     const id = makeId('ObservationId');
     const observation = new Observation(
       id,
-      command.nominationFile.id,
+      command.proposition.id,
       command.sessionId,
       command.magistratId,
       command.dateReception,
@@ -192,7 +192,7 @@ export class Observation {
     observation.#messages.push(
       new ObservationCreated(
         id,
-        command.nominationFile.id,
+        command.proposition.id,
         command.sessionId,
         command.magistratId,
         command.dateReception,
@@ -219,20 +219,20 @@ export class Observation {
     files: readonly { id: string }[];
     linkedFiles: readonly { fileId: string; observationId: string }[];
     magistratId: string;
-    nominationFiles: readonly [ObservableNominationFile, ...ObservableNominationFile[]];
+    propositions: readonly [ObservableProposition, ...ObservableProposition[]];
     sessionId: string;
   }): Observation[] {
-    const [first, ...others] = command.nominationFiles;
-    const holder = Observation.create({ ...command, nominationFile: first });
+    const [first, ...others] = command.propositions;
+    const holder = Observation.create({ ...command, proposition: first });
     const copies = command.files.map(({ id }) => ({ fileId: id, observationId: holder.id }));
     return [
       holder,
-      ...others.map((nominationFile) =>
+      ...others.map((proposition) =>
         Observation.create({
           ...command,
           files: [],
           linkedFiles: [...command.linkedFiles, ...copies],
-          nominationFile,
+          proposition,
         }),
       ),
     ];
@@ -240,14 +240,14 @@ export class Observation {
 
   static from(props: {
     id: string;
-    nominationFileId: string;
+    propositionId: string;
     sessionId: string;
     magistratId: string;
     dateReception: Date;
   }): Observation {
     return new Observation(
       makeId('ObservationId', props.id),
-      props.nominationFileId,
+      props.propositionId,
       props.sessionId,
       props.magistratId,
       props.dateReception,
@@ -258,9 +258,9 @@ export class Observation {
     return !props.isArchived && isSecretariat(props.role);
   }
 
-  /** files are still added to a figé dossier, but those it holds stay as they are */
-  static canManageAttachments(props: { canEdit: boolean; isNominationFileLocked: boolean }): boolean {
-    return props.canEdit && !props.isNominationFileLocked;
+  /** files are still added to a proposition figée, but those it holds stay as they are */
+  static canManageAttachments(props: { canEdit: boolean; isPropositionLocked: boolean }): boolean {
+    return props.canEdit && !props.isPropositionLocked;
   }
 
   attachFiles(command: { files: readonly { id: string }[] }): void {
@@ -310,20 +310,20 @@ export class Observation {
     this.#messages.push(new ObservationBlockReopened(this.sessionId, command.magistratId));
   }
 
-  detachFiles(command: { fileIds: readonly string[]; isNominationFileLocked: boolean }): void {
+  detachFiles(command: { fileIds: readonly string[]; isPropositionLocked: boolean }): void {
     if (command.fileIds.length === 0) return;
     this.assertsAttachmentsUnlocked(command);
 
     this.#messages.push(new ObservationFilesDetached(this.id, command.fileIds));
   }
 
-  renameFile(command: { fileId: string; isNominationFileLocked: boolean; name: string }): void {
+  renameFile(command: { fileId: string; isPropositionLocked: boolean; name: string }): void {
     this.assertsAttachmentsUnlocked(command);
 
     this.#messages.push(new ObservationFileRenamed(this.id, command.fileId, command.name));
   }
 
-  /** a rapporteur of the file comments the observation for themselves; the secrétariat général edits the observation itself */
+  /** a rapporteur of the proposition comments the observation for themselves; the secrétariat général edits the observation itself */
   static canComment(reader: Commenter): boolean {
     return Observation.isRapporteur(reader) && personalContentVisibility(reader) === 'VISIBLE';
   }
@@ -376,23 +376,21 @@ export class Observation {
     this.#messages.push(new ObservationFollowedUp(this.id, followUp, command.userId));
   }
 
-  private assertsAttachmentsUnlocked(command: { isNominationFileLocked: boolean }): void {
-    if (command.isNominationFileLocked) throw new ObservationAttachmentsLocked(this.nominationFileId);
+  private assertsAttachmentsUnlocked(command: { isPropositionLocked: boolean }): void {
+    if (command.isPropositionLocked) throw new ObservationAttachmentsLocked(this.propositionId);
   }
 
   /** an observant observes a proposition once */
-  static canObserve(command: { magistratId: string; nominationFile: ObservableNominationFile }): boolean {
-    return !command.nominationFile.observations.some(
-      ({ magistratId }) => magistratId === command.magistratId,
-    );
+  static canObserve(command: { magistratId: string; proposition: ObservableProposition }): boolean {
+    return !command.proposition.observations.some(({ magistratId }) => magistratId === command.magistratId);
   }
 
-  private static assertNominationFileIsObservable(
+  private static assertPropositionIsObservable(
     magistratId: string,
-    nominationFile: ObservableNominationFile,
-  ): asserts nominationFile {
-    if (!Observation.canObserve({ magistratId, nominationFile })) {
-      throw new ObservationAlreadyExist([nominationFile.id], magistratId);
+    proposition: ObservableProposition,
+  ): asserts proposition {
+    if (!Observation.canObserve({ magistratId, proposition })) {
+      throw new ObservationAlreadyExist([proposition.id], magistratId);
     }
   }
 

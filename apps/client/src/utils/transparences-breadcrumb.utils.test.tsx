@@ -43,7 +43,10 @@ describe('useSessionBreadcrumbRoot', () => {
   });
 
   it('leads the secretariat through the GDS from a page common to both pouvoirs, opened in a new tab', () => {
-    const synthese = generatePath(ROUTE_PATHS.SYNTHESE, { fileId: 'file-1', sessionId: 'session-1' });
+    const synthese = generatePath(ROUTE_PATHS.SYNTHESE, {
+      propositionId: 'proposition-1',
+      sessionId: 'session-1',
+    });
 
     expect(sessionRootOf('SG', { isArchived: true }, synthese)).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.SG.DASHBOARD },

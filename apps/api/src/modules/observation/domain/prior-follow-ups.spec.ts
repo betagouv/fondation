@@ -41,7 +41,7 @@ describe('priorFollowUps', () => {
     ]);
   });
 
-  it('gathers the follow-ups of every bloc before the session of the dossier', () => {
+  it('gathers the follow-ups of every bloc before the session of the proposition', () => {
     const january = session('january', '2026-01-05');
 
     const followUps = values({
@@ -68,7 +68,7 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual([{ comments: ['En janvier', 'En mars'], value: 'ALERT' }]);
   });
 
-  it('ignores the observations made in the session of the dossier itself', () => {
+  it('ignores the observations made in the session of the proposition itself', () => {
     const followUps = values({
       observations: [observation('REFERENCE', march), observation('ALERT', june)],
       propositions: [],
@@ -181,7 +181,7 @@ describe('priorFollowUps', () => {
     expect(followUps).toEqual(['REFERENCE', 'ALERT']);
   });
 
-  it('leaves out the propositions from the session of the dossier on, its own included', () => {
+  it('leaves out the propositions from the session of the proposition on, its own included', () => {
     const september = session('september', '2026-09-01');
 
     const followUps = values({

@@ -47,10 +47,10 @@ _Quand ne pas utiliser l'anglais ?_
 
 ### Nomination
 
-| **Anglais**               | Français                            | Définition                                                                  |
-| ------------------------- | ----------------------------------- | --------------------------------------------------------------------------- |
-| **Nomination File**       | Proposition de nomination / Dossier | La combinaison de la candidature et de l'identité des magistrats concernés. |
-| **Call for applications** | Appel à candidatures (AàC)          | L'appel lancé par le CSM pour que les magistrats candidatent à des postes.  |
+| **Anglais**               | Français                   | Définition                                                                 |
+| ------------------------- | -------------------------- | -------------------------------------------------------------------------- |
+| **Nomination File**       | Proposition de nomination  | Un magistrat proposé pour un poste dans une session.                       |
+| **Call for applications** | Appel à candidatures (AàC) | L'appel lancé par le CSM pour que les magistrats candidatent à des postes. |
 
 ### Éditique et documents
 

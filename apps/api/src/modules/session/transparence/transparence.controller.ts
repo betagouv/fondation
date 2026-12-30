@@ -20,7 +20,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { DateOnly } from '../../../utils/date-only';
-import { LogAction, pathParam, targetOfNominationFiles, when } from '../../action-log';
+import { LogAction, pathParam, targetOfPropositions, when } from '../../action-log';
 import {
   FILE_EXTENSIONS,
   FILE_MIME_TYPES,
@@ -33,59 +33,59 @@ import type { Impersonation } from '../../shared/policies/personal-content.polic
 import type { RoleEnum } from '../../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../../simple-auth';
 
-import { LodamTransparenceFile } from './domain/transparence-file';
+import { LodamTransparenceProposition } from './domain/transparence-proposition';
 import { AutoAffectationDto } from './infrastructure/dtos/auto-affectation.dto';
 import {
   AffectRapporteursDto,
-  ListNominationFilesQueryDto,
+  ListPropositionsQueryDto,
   UpdatedMembresDeportesDto,
   UpdateMembresDeportesDto,
-  UpdateNominationFilesMembresDeportesDto,
+  UpdatePropositionsMembresDeportesDto,
   UpdateAuditionDateDto,
   UpdateAuditionRequestDto,
   UpdateCommentDto,
   UpdateMissingEvaluationCommentDto,
   UpdateMissingEvaluationDto,
-  UpdateNominationFilesPrioritiesDto,
-} from './infrastructure/dtos/nomination-file.dto';
+  UpdatePropositionsPrioritiesDto,
+} from './infrastructure/dtos/proposition.dto';
 import {
   CountedSessionAuditionsDto,
   ListedSessionAuditionsDto,
   ListSessionAuditionsQueryDto,
 } from './infrastructure/dtos/session-audition.dto';
 import {
-  CountUnaffectedFilesQueryDto,
+  CountUnaffectedPropositionsQueryDto,
   CreatedNominationSessionDto,
-  DefineNominationFileOutcomeDto,
-  DefineNominationFilesOutcomeDto,
+  DefinePropositionOutcomeDto,
+  DefinePropositionsOutcomeDto,
   ImportNominationSessionFromLodamXlsxDto,
   ListGdsNominationSessionsQueryDto,
   UpdateNominationSessionDto,
-  UpdateNominationSessionFilesObserversDto,
-  UploadNominationFileAttachmentsDto,
+  UpdateNominationSessionPropositionsObserversDto,
+  UploadPropositionAttachmentsDto,
   UploadSessionAttachmentsDto,
   WriteSessionCommentDto,
 } from './infrastructure/dtos/transparence-session.dto';
 import { LodamXlsxPipe } from './infrastructure/lodam-xlsx.pipe';
-import { NominationFilesStatusCountDto } from './infrastructure/queries/count-nomination-files-by-status.query';
-import { CountedUnaffectedFilesDto } from './infrastructure/queries/count-unaffected-files.query';
+import { PropositionsStatusCountDto } from './infrastructure/queries/count-propositions-by-status.query';
+import { CountedUnaffectedPropositionsDto } from './infrastructure/queries/count-unaffected-propositions.query';
 import { CountUsersNewSessionsDto } from './infrastructure/queries/count-users-new-sessions.query';
 import { DetailedAffectationHistoryDto } from './infrastructure/queries/detail-affectation-history.query';
 import { DetailedAuditionsPublicationDto } from './infrastructure/queries/detail-auditions-publication.query';
-import { DetailedNominationFileAttachmentDto } from './infrastructure/queries/detail-nomination-file-attachment.query';
-import { DetailedNominationFileAuditionHistoryDto } from './infrastructure/queries/detail-nomination-file-audition-history.query';
 import { DetailedNominationSessionAttachmentDto } from './infrastructure/queries/detail-nomination-session-attachment.query';
 import { DetailedNominationSessionDto } from './infrastructure/queries/detail-nomination-session.query';
+import { DetailedPropositionAttachmentDto } from './infrastructure/queries/detail-proposition-attachment.query';
+import { DetailedPropositionAuditionHistoryDto } from './infrastructure/queries/detail-proposition-audition-history.query';
 import { DetailedSessionCommentDto } from './infrastructure/queries/detail-session-comment.query';
 import { LolfiMagistratUrlDto } from './infrastructure/queries/get-lolfi-magistrat-url.query';
 import { ListedCurrentlyAffectedRapporteursDto } from './infrastructure/queries/list-currently-affected-rapporteurs.query';
-import { ListedNominationFileAttachmentDto } from './infrastructure/queries/list-nomination-file-attachments.query';
-import {
-  DetailedNominationFileDto,
-  PaginatedNominationFiles,
-} from './infrastructure/queries/list-nomination-files.query';
 import { ListedNominationSessionAttachmentDto } from './infrastructure/queries/list-nomination-session-attachments.query';
 import { ListedNominationSessionsDto } from './infrastructure/queries/list-nomination-sessions.query';
+import { ListedPropositionAttachmentDto } from './infrastructure/queries/list-proposition-attachments.query';
+import {
+  DetailedPropositionDto,
+  PaginatedPropositions,
+} from './infrastructure/queries/list-propositions.query';
 import { TransparenceExceptionFilter } from './infrastructure/transparence.filter';
 import { TransparenceService } from './infrastructure/transparence.service';
 
@@ -179,43 +179,41 @@ export class SessionController {
   async createSessionFromLodam(
     @AuthedUser() user: { id: string },
     @Body(LodamXlsxPipe)
-    files: LodamTransparenceFile[],
+    propositions: LodamTransparenceProposition[],
     @Body()
     { form }: ImportNominationSessionFromLodamXlsxDto,
   ): Promise<CreatedNominationSessionDto> {
     return this.sessions.createNominationSessionFromLodam({
       ...form,
       dueDate: form.dueDate ?? null,
-      files,
       posteStartDate: form.posteStartDate ?? null,
+      propositions,
       userId: user.id,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
   @Post('/lodam/:sessionId/observers')
-  @UseMultipartBody({ schema: UpdateNominationSessionFilesObserversDto })
+  @UseMultipartBody({ schema: UpdateNominationSessionPropositionsObserversDto })
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateSessionObservers(
     @Param('sessionId') sessionId: string,
     @Body(LodamXlsxPipe)
-    files: LodamTransparenceFile[],
+    propositions: LodamTransparenceProposition[],
   ) {
-    await this.sessions.updateSessionNominationFileObservers({
-      files,
+    await this.sessions.updateSessionPropositionObservers({
+      propositions,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Post('/:sessionId/files/rapporteurs')
+  @Post('/:sessionId/propositions/rapporteurs')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @LogAction('RAPPORTEURS_AFFECTED', (request) => [
-    targetOfNominationFiles({
-      nominationFileIds: (request.body as AffectRapporteursDto).items.map(
-        ({ nominationFileId }) => nominationFileId,
-      ),
+    targetOfPropositions({
+      propositionIds: (request.body as AffectRapporteursDto).items.map(({ propositionId }) => propositionId),
       sessionId: pathParam(request, 'sessionId'),
     }),
   ])
@@ -232,21 +230,21 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/priorities')
+  @Put('/:sessionId/propositions/priorities')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async updateNominationFilesPriorities(
+  async updatePropositionsPriorities(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Body() body: UpdateNominationFilesPrioritiesDto,
+    @Body() body: UpdatePropositionsPrioritiesDto,
   ): Promise<void> {
-    await this.sessions.updateNominationFilesPriorities({ items: body.items, sessionId });
+    await this.sessions.updatePropositionsPriorities({ items: body.items, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
-  @Get('/:sessionId/files.xlsx')
-  listNominationFilesAsExcel(@Param('sessionId', ParseUUIDPipe) sessionId: string): Promise<StreamableFile> {
-    return this.sessions.listNominationFilesAsExcel({ sessionId });
+  @Get('/:sessionId/propositions.xlsx')
+  listPropositionsAsExcel(@Param('sessionId', ParseUUIDPipe) sessionId: string): Promise<StreamableFile> {
+    return this.sessions.listPropositionsAsExcel({ sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -315,7 +313,7 @@ export class SessionController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Header('Content-Type', FILE_MIME_TYPES.xlsx)
-  @Get('/:sessionId/files/missing-evaluations.xlsx')
+  @Get('/:sessionId/propositions/missing-evaluations.xlsx')
   listMissingEvaluationsAsExcel(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
   ): Promise<StreamableFile> {
@@ -323,24 +321,24 @@ export class SessionController {
   }
 
   @HasRole()
-  @Get('/:sessionId/files')
+  @Get('/:sessionId/propositions')
   @ApiPaginated()
   @ZodResponse({
     status: HttpStatus.OK,
-    type: PaginatedNominationFiles,
+    type: PaginatedPropositions,
   })
-  listNominationFiles(
+  listPropositions(
     @Param('sessionId') sessionId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
     @QueryPagination() pagination: Pagination,
-    @Query(ZodValidationPipe) query: ListNominationFilesQueryDto,
+    @Query(ZodValidationPipe) query: ListPropositionsQueryDto,
   ) {
-    return this.sessions.listNominationFiles({
+    return this.sessions.listPropositions({
       filters: {
         missingEvaluation: query.missingEvaluation,
-        nominationFileIds: query.nominationFileIds,
         outcomes: query.outcomes,
         priorities: query.priorities ?? [],
+        propositionIds: query.propositionIds,
         rapporteurIds: query.rapporteurIds ?? [],
         search: query.search || null,
       },
@@ -352,37 +350,35 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/rapporteurs/versions/history')
+  @Get('/:sessionId/propositions/rapporteurs/versions/history')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedAffectationHistoryDto })
   detailAffectationHistory(@Param('sessionId') sessionId: string): Promise<DetailedAffectationHistoryDto> {
     return this.sessions.detailAffectationHistory({ sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/rapporteurs/versions/last/unaffected-count')
+  @Get('/:sessionId/propositions/rapporteurs/versions/last/unaffected-count')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ status: HttpStatus.OK, type: CountedUnaffectedFilesDto })
-  countUnaffectedNominationFiles(
+  @ZodResponse({ status: HttpStatus.OK, type: CountedUnaffectedPropositionsDto })
+  countUnaffectedPropositions(
     @Param('sessionId') sessionId: string,
-    @Query() { nominationFileIds }: CountUnaffectedFilesQueryDto,
-  ): Promise<CountedUnaffectedFilesDto> {
-    return this.sessions.countUnaffectedFiles({
-      nominationFileIds,
+    @Query() { propositionIds }: CountUnaffectedPropositionsQueryDto,
+  ): Promise<CountedUnaffectedPropositionsDto> {
+    return this.sessions.countUnaffectedPropositions({
+      propositionIds,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/status-counts')
-  @ZodResponse({ status: HttpStatus.OK, type: NominationFilesStatusCountDto })
-  countNominationFilesByStatus(
-    @Param('sessionId') sessionId: string,
-  ): Promise<NominationFilesStatusCountDto> {
-    return this.sessions.countNominationFilesByStatus({ sessionId });
+  @Get('/:sessionId/propositions/status-counts')
+  @ZodResponse({ status: HttpStatus.OK, type: PropositionsStatusCountDto })
+  countPropositionsByStatus(@Param('sessionId') sessionId: string): Promise<PropositionsStatusCountDto> {
+    return this.sessions.countPropositionsByStatus({ sessionId });
   }
 
   @HasRole()
-  @Get('/:sessionId/files/rapporteurs/versions/last/membres')
+  @Get('/:sessionId/propositions/rapporteurs/versions/last/membres')
   @ZodResponse({
     status: HttpStatus.OK,
     type: ListedCurrentlyAffectedRapporteursDto,
@@ -395,7 +391,7 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Post('/:sessionId/files/rapporteurs/versions')
+  @Post('/:sessionId/propositions/rapporteurs/versions')
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('AFFECTATIONS_PUBLISHED')
   publishNominationSessionAffectationsVersion(
@@ -421,118 +417,118 @@ export class SessionController {
     await this.sessions.autoAffectation({
       authorId: userId,
       excludedMembreIds: body.excludedMembreIds,
-      nominationFileIds: body.nominationFileIds,
+      propositionIds: body.propositionIds,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/:sessionId/files/:nominationFileId/comment')
+  @Patch('/:sessionId/propositions/:propositionId/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @LogAction('NOMINATION_FILE_COMMENT_DEFINED')
-  async updateNominationFileComment(
+  @LogAction('PROPOSITION_COMMENT_DEFINED')
+  async updatePropositionComment(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Body() body: UpdateCommentDto,
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
   ): Promise<void> {
-    await this.sessions.updateNominationFileComment({
+    await this.sessions.updatePropositionComment({
       comment: body.comment,
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      nominationFileId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/missing-evaluation')
+  @Put('/:sessionId/propositions/:propositionId/missing-evaluation')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async updateNominationFileMissingEvaluation(
+  async updatePropositionMissingEvaluation(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Body() body: UpdateMissingEvaluationDto,
   ): Promise<void> {
-    await this.sessions.updateNominationFileMissingEvaluation({
+    await this.sessions.updatePropositionMissingEvaluation({
       missingEvaluation: body.missingEvaluation,
-      nominationFileId,
+      propositionId,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/:sessionId/files/:nominationFileId/missing-evaluation/comment')
+  @Patch('/:sessionId/propositions/:propositionId/missing-evaluation/comment')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async updateNominationFileMissingEvaluationComment(
+  async updatePropositionMissingEvaluationComment(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Body() body: UpdateMissingEvaluationCommentDto,
   ): Promise<void> {
-    await this.sessions.updateNominationFileMissingEvaluationComment({
+    await this.sessions.updatePropositionMissingEvaluationComment({
       comment: body.comment,
-      nominationFileId,
+      propositionId,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/membres-deportes')
+  @Put('/:sessionId/propositions/:propositionId/membres-deportes')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({ status: HttpStatus.OK, type: UpdatedMembresDeportesDto })
   updateMembresDeportes(
     @AuthedUserId() authorId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() body: UpdateMembresDeportesDto,
   ): Promise<UpdatedMembresDeportesDto> {
     return this.sessions.updateMembresDeportes({
       authorId,
       membreIds: body.membreIds,
-      nominationFileId,
+      propositionId,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/membres-deportes')
+  @Put('/:sessionId/propositions/membres-deportes')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  async updateNominationFilesMembresDeportes(
+  async updatePropositionsMembresDeportes(
     @AuthedUserId() authorId: string,
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Body() body: UpdateNominationFilesMembresDeportesDto,
+    @Body() body: UpdatePropositionsMembresDeportesDto,
   ): Promise<void> {
-    await this.sessions.updateNominationFilesMembresDeportes({ authorId, deports: body.items, sessionId });
+    await this.sessions.updatePropositionsMembresDeportes({ authorId, deports: body.items, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/:sessionId/files/:nominationFileId/audition/history')
-  @ZodResponse({ status: HttpStatus.OK, type: DetailedNominationFileAuditionHistoryDto })
-  detailNominationFileAuditionHistory(
+  @Get('/:sessionId/propositions/:propositionId/audition/history')
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedPropositionAuditionHistoryDto })
+  detailPropositionAuditionHistory(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
-  ): Promise<DetailedNominationFileAuditionHistoryDto> {
-    return this.sessions.detailNominationFileAuditionHistory({ nominationFileId, sessionId });
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
+  ): Promise<DetailedPropositionAuditionHistoryDto> {
+    return this.sessions.detailPropositionAuditionHistory({ propositionId, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/audition/request')
+  @Put('/:sessionId/propositions/:propositionId/audition/request')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   // withdrawing an audition is not one of the actions logged
   @LogAction('AUDITION_ADDED', when((body) => (body as UpdateAuditionRequestDto).requested))
-  async updateNominationFileAuditionRequest(
+  async updatePropositionAuditionRequest(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Body() body: UpdateAuditionRequestDto,
   ): Promise<void> {
-    await this.sessions.updateNominationFileAuditionRequest({
+    await this.sessions.updatePropositionAuditionRequest({
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      nominationFileId,
+      propositionId,
       requested: body.requested,
       sessionId,
       userId: user.id,
@@ -540,14 +536,14 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/audition/schedule')
+  @Put('/:sessionId/propositions/:propositionId/audition/schedule')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   @LogAction('AUDITION_DATE_DEFINED')
-  async updateNominationFileAuditionDate(
+  async updatePropositionAuditionDate(
     @AuthedUser() user: { id: string; impersonation?: { impersonatorId: string } },
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Body() body: UpdateAuditionDateDto,
   ): Promise<void> {
     const auditionDateTime =
@@ -555,26 +551,26 @@ export class SessionController {
         ? null
         : { date: DateOnly.fromJson(body.auditionDate), time: body.auditionTime };
 
-    await this.sessions.updateNominationFileAuditionDate({
+    await this.sessions.updatePropositionAuditionDate({
       auditionDateTime,
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      nominationFileId,
+      propositionId,
       sessionId,
       userId: user.id,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/outcome')
+  @Put('/:sessionId/propositions/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
   // an outcome defined in bulk is told once, on the session
-  @LogAction('NOMINATION_FILE_OUTCOME_DEFINED')
-  async defineNominationFilesOutcome(
+  @LogAction('PROPOSITION_OUTCOME_DEFINED')
+  async definePropositionsOutcome(
     @Param('sessionId') sessionId: string,
-    @Body() body: DefineNominationFilesOutcomeDto,
+    @Body() body: DefinePropositionsOutcomeDto,
   ): Promise<void> {
-    await this.sessions.defineNominationFilesOutcome({
+    await this.sessions.definePropositionsOutcome({
       items: body.items,
       outcome: body.outcome,
       sessionId,
@@ -582,31 +578,31 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/outcome')
+  @Put('/:sessionId/propositions/:propositionId/outcome')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @LogAction('NOMINATION_FILE_OUTCOME_DEFINED')
-  async defineNominationFileOutcome(
+  @LogAction('PROPOSITION_OUTCOME_DEFINED')
+  async definePropositionOutcome(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
-    @Body() body: DefineNominationFileOutcomeDto,
+    @Param('propositionId') propositionId: string,
+    @Body() body: DefinePropositionOutcomeDto,
   ): Promise<void> {
-    await this.sessions.defineNominationFileOutcome({
+    await this.sessions.definePropositionOutcome({
       comment: body.comment,
-      nominationFileId,
       outcome: body.outcome,
+      propositionId,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/:sessionId/file/:nominationFileId/alert')
+  @Delete('/:sessionId/propositions/:propositionId/alert')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async hideNominationFileAlert(
+  async hidePropositionAlert(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
   ): Promise<void> {
-    await this.sessions.hideAlert({ nominationFileId, sessionId });
+    await this.sessions.hideAlert({ propositionId, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -678,94 +674,94 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/files/:nominationFileId/attachments')
+  @Put('/:sessionId/propositions/:propositionId/attachments')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) =>
-      `sessions/${request.params.sessionId}/files/${request.params.nominationFileId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
-    schema: UploadNominationFileAttachmentsDto,
+      `sessions/${request.params.sessionId}/files/${request.params.propositionId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
+    schema: UploadPropositionAttachmentsDto,
   })
-  async uploadNominationFileAttachments(
+  async uploadPropositionAttachments(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
-    @Body() { files, form }: Multipart<typeof UploadNominationFileAttachmentsDto>,
+    @Param('propositionId') propositionId: string,
+    @Body() { files, form }: Multipart<typeof UploadPropositionAttachmentsDto>,
   ) {
-    await this.sessions.addNominationFileAttachments({
+    await this.sessions.addPropositionAttachments({
       files,
-      nominationFileId,
+      propositionId,
       sessionId,
       type: form.type,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/:sessionId/files/:nominationFileId/attachments/:fileId')
+  @Delete('/:sessionId/propositions/:propositionId/attachments/:fileId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async removeNominationFileAttachment(
+  async removePropositionAttachment(
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Param('fileId') fileId: string,
   ) {
-    await this.sessions.removeNominationFileAttachment({ fileId, nominationFileId, sessionId });
+    await this.sessions.removePropositionAttachment({ fileId, propositionId, sessionId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/:sessionId/files/:nominationFileId/attachments/:fileId')
+  @Patch('/:sessionId/propositions/:propositionId/attachments/:fileId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  async renameNominationFileAttachment(
+  async renamePropositionAttachment(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.sessions.renameNominationFileAttachment({ fileId, name, nominationFileId, sessionId });
+    await this.sessions.renamePropositionAttachment({ fileId, name, propositionId, sessionId });
   }
 
   @HasRole()
-  @Get('/:sessionId/files/:nominationFileId/attachments')
+  @Get('/:sessionId/propositions/:propositionId/attachments')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: ListedNominationFileAttachmentDto,
+    type: ListedPropositionAttachmentDto,
   })
-  async listNominationFileAttachments(
+  async listPropositionAttachments(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
-  ): Promise<ListedNominationFileAttachmentDto> {
-    return this.sessions.listNominationFileAttachments({ nominationFileId, role: user.role, sessionId });
+    @Param('propositionId') propositionId: string,
+  ): Promise<ListedPropositionAttachmentDto> {
+    return this.sessions.listPropositionAttachments({ propositionId, role: user.role, sessionId });
   }
 
   /** @warning this is a mutation */
   @HasRole()
-  @Get('/:sessionId/files/:nominationFileId/attachments/:fileId')
+  @Get('/:sessionId/propositions/:propositionId/attachments/:fileId')
   @ZodResponse({
     status: HttpStatus.OK,
-    type: DetailedNominationFileAttachmentDto,
+    type: DetailedPropositionAttachmentDto,
   })
-  async createNominationFileAttachmentUrl(
+  async createPropositionAttachmentUrl(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId') sessionId: string,
-    @Param('nominationFileId') nominationFileId: string,
+    @Param('propositionId') propositionId: string,
     @Param('fileId') fileId: string,
-  ): Promise<DetailedNominationFileAttachmentDto> {
-    return this.sessions.detailNominationFileAttachment({
+  ): Promise<DetailedPropositionAttachmentDto> {
+    return this.sessions.detailPropositionAttachment({
       fileId,
-      nominationFileId,
+      propositionId,
       role: user.role,
       sessionId,
     });
   }
 
   @HasRole()
-  @Get('/:sessionId/files/:nominationFileId')
-  @ZodResponse({ status: HttpStatus.OK, type: DetailedNominationFileDto })
-  detailNominationFile(
+  @Get('/:sessionId/propositions/:propositionId')
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedPropositionDto })
+  detailProposition(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
-  ): Promise<DetailedNominationFileDto> {
-    return this.sessions.detailNominationFile({ nominationFileId, sessionId, user });
+  ): Promise<DetailedPropositionDto> {
+    return this.sessions.detailProposition({ propositionId, sessionId, user });
   }
 
   @HasRole()
@@ -803,15 +799,15 @@ export class SessionController {
     });
   }
 
-  @Get('/:sessionId/files/:nominationFileId/lolfi-url')
+  @Get('/:sessionId/propositions/:propositionId/lolfi-url')
   @HasRole()
   @ZodResponse({ status: HttpStatus.OK, type: LolfiMagistratUrlDto })
   async getLolfiMagistratUrl(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Param('nominationFileId', ParseUUIDPipe) nominationFileId: string,
+    @Param('propositionId', ParseUUIDPipe) propositionId: string,
   ): Promise<LolfiMagistratUrlDto> {
-    return this.sessions.getLolfiMagistratUrl({ nominationFileId, role: user.role, sessionId });
+    return this.sessions.getLolfiMagistratUrl({ propositionId, role: user.role, sessionId });
   }
 
   @Delete('/:sessionId')

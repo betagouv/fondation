@@ -17,7 +17,7 @@ model Juridiction {
   changedInAppels           AppelACandidaturesChangedJuridiction[]
   excludedByUserIds         ExcludedJuridiction[]
   postes                    Poste[]
-  detectedInNominationFiles DossierDeNomination[]
+  detectedInPropositions Proposition[]
 
   @@map("juridictions")
   @@schema("data_administration_context")
@@ -64,7 +64,7 @@ model Fonction {
   label_other_female String?
 
   postes                    Poste[]
-  detectedInNominationFiles DossierDeNomination[]
+  detectedInPropositions Proposition[]
 
   @@index([sort])
   @@map("fonction")
@@ -100,7 +100,7 @@ model Poste {
   nominationsTargeting      Nomination[]          @relation("targetPosteFk")
   nominationsCurrent        Nomination[]          @relation("currentPosteFk")
   comments                  PosteComment[]
-  detectedInNominationFiles DossierDeNomination[]
+  detectedInPropositions Proposition[]
   vacancies                 PosteVacancy[]
 
   @@map("poste")
@@ -237,7 +237,7 @@ model Magistrat {
   publishedObservantAuditions PublishedObservantAudition[]
   candidacies                 Candidate[]
   nominations                 Nomination[]
-  detectedInNominationFiles   DossierDeNomination[]
+  detectedInPropositions   Proposition[]
   excludingMembres            ExcludedMagistrat[]
   attachedEmails              AttachedMagistratEmail[]
   phoneNumbers                MagistratPhoneNumber[]

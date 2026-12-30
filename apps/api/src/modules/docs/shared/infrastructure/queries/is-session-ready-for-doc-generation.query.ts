@@ -74,7 +74,7 @@ export class IsSessionReadyForDocGenerationQuery {
     // acted: a final outcome carried by a notice restituée, whatever the procès-verbal says
     const sessionPropositionIds = new Set(
       (
-        await this.transparences.internalFindSessionNominationFileOutcomes({ sessionId: query.sessionId })
+        await this.transparences.internalFindSessionPropositionOutcomes({ sessionId: query.sessionId })
       ).keys(),
     );
     const actedPropositionIds =
@@ -162,9 +162,9 @@ export class IsSessionReadyForDocGenerationQuery {
     );
     if (ordresDuJourWithoutProcesVerbal.length === 0) return blocker('ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL');
 
-    const progress = await this.transparences.internalFindNominationFilesProgress({
+    const progress = await this.transparences.internalFindPropositionsProgress({
       affectationVersionId: query.affectationVersionId,
-      nominationFileIds: [
+      propositionIds: [
         ...new Set(
           ordresDuJourWithoutProcesVerbal.flatMap(({ published }) =>
             published.propositions.map(({ propositionId }) => propositionId).filter(isDefined),
