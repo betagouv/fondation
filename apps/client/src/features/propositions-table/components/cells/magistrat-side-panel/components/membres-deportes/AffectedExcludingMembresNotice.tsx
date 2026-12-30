@@ -3,7 +3,6 @@ import { FormattedMessage } from 'react-intl';
 import { MembrePropositionsList } from './MembrePropositionsList';
 import type { MembrePropositions } from './rapporteurs-deportes';
 
-/** the membres who excluded the proposed magistrat of selected propositions, which they cannot be affected to */
 export function AffectedExcludingMembresNotice(props: { membres: readonly MembrePropositions[] }) {
   return (
     <>

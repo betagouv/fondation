@@ -44,7 +44,6 @@ export function RapporteurSelect(props: {
   available: readonly Rapporteur[];
   disabled?: boolean;
   excludedTitleByRapporteurId?: ReadonlyMap<string, string>;
-  /** why a membre cannot become a rapporteur of the proposition */
   nonAffectableReason?: (membreId: string) => NonAffectableReason | undefined;
   onChange: (ids: string[]) => void;
   onClear?: () => void;

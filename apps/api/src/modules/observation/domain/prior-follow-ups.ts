@@ -20,8 +20,8 @@ export function priorFollowUps(props: {
   propositions: readonly { issue: IssuePropositionEnum | null; session: Session }[];
   session: Session;
 }): PriorFollowUp[] {
-  // only an avis favorable or conforme nominates the magistrat: a retrait, an avis défavorable or a proposition
-  // still open leaves the suite of their observations relevant (Rémi, 2026-12-17)
+  // only an avis favorable or conforme nominates the magistrat: after a retrait, an avis défavorable or a proposition
+  // still open, the suite of their observations stays relevant (Rémi, 2026-12-17)
   const nominations = props.propositions.filter(
     ({ issue, session }) =>
       issue === 'AVIS_CONFORME_OU_FAVORABLE' && props.session.date.isAfter(session.date),

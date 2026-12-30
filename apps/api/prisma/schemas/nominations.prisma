@@ -85,7 +85,6 @@ model Proposition {
   lastPosteDate     DateTime? @map("last_poste_date") @db.Date
   careerInformation String?   @map("career_information")
 
-  /// might be temporary
   alertHidden Boolean @default(false) @map("alert_hidden")
 
   externalId            Int?                     @map("external_id")
@@ -163,7 +162,7 @@ model Session {
   validatedBy String?   @map("validated_by") @db.Uuid
   validatedAt DateTime? @map("validated_at")
 
-  // wee need to keep the session since LOLFI could update an existing session
+  // the session is kept since LOLFI may still update it
   deletedAt DateTime? @map("deleted_at")
   deletedBy String?   @map("deleted_by") @db.Uuid
 
@@ -451,7 +450,6 @@ model PublishedPropositionAudition {
   @@schema("nominations_context")
 }
 
-// the audition of an observant as published
 model PublishedObservantAudition {
   publicationId String   @map("publication_id") @db.Uuid
   magistratId   String   @map("magistrat_id") @db.Uuid

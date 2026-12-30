@@ -47,7 +47,6 @@ export type ListedObservation = FollowedUpObservation['observation'];
 export type SessionStatus = FollowedUpObservation['session']['status'];
 export type FollowedUpObservationsSorting = [{ desc: boolean; id: 'dateReception' }];
 
-/** the filters, the search and the sort of the tracking table, shared by its two tabs */
 export type FollowedUpObservationsTableState = {
   followUps: string[];
   search: string;
@@ -59,7 +58,6 @@ export type FollowedUpObservationsTableState = {
 
 type FollowedUpObservationsFilters = FollowedUpObservationsTableState & { formation: FormationEnum };
 
-// the list and its export take the same parameters
 const followedUpObservationsQuery = (state: FollowedUpObservationsTableState) => {
   const [sort] = state.sorting;
   return {
@@ -85,7 +83,6 @@ export const observationKeys = {
   /** the list and the count of the observations tab, both stale once an observation of the session changes */
   session: (props: { sessionId: string }) => ['observations', 'session', props] as const,
   sessionCount: (props: { sessionId: string }) => [...observationKeys.session(props), 'count'] as const,
-  /** the propositions of the session the observant already observed */
   sessionObservedPropositions: (props: { magistratId: string; sessionId: string }) =>
     [...observationKeys.session({ sessionId: props.sessionId }), 'observed', props.magistratId] as const,
   sessionList: (props: { filters: SessionObservationsFilters; sessionId: string }) =>
@@ -187,7 +184,6 @@ export const useSessionObservationsCountQuery = (props: { sessionId: string }) =
     queryKey: observationKeys.sessionCount(props),
   });
 
-/** without an observant, nothing to ask */
 export const useObservedPropositionsQuery = (props: { magistratId?: string; sessionId: string }) =>
   useQuery({
     enabled: !!props.magistratId,

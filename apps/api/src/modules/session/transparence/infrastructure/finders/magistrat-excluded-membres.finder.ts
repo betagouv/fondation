@@ -8,8 +8,8 @@ import { Db } from '../../../../framework/database';
 import { MembresService } from '../../../../membres';
 
 /**
- * the membres who excluded the proposed magistrat of each proposition; observants and the other
- * candidates do not count, and a proposition whose magistrat is not identified excludes nobody
+ * observants and the other candidates do not count, and a proposition whose magistrat is not identified excludes
+ * nobody
  */
 @Injectable()
 export class MagistratExcludedMembresFinder {

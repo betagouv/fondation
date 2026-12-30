@@ -52,7 +52,6 @@ export class ObservationFinder {
     return first ? [first, ...others] : null;
   }
 
-  /** the propositions of the session that hold observations, whatever their observant */
   async findSessionObservedPropositions(query: { sessionId: string }): Promise<ObservableProposition[]> {
     const observations = await this.db.tx.observation.findMany({
       select: { magistratId: true, propositionId: true } satisfies Prisma.ObservationSelect,

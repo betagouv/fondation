@@ -26,10 +26,11 @@ type PropositionAffectability = {
 };
 
 /**
- * the mirror of nonDeportableMembres: a membre déporté on a proposition, or who excluded its proposed
- * magistrat, never becomes its rapporteur; a déport says more, so it wins when both apply. A rapporteur
- * in place keeps the proposition when they exclude its magistrat afterwards, until the secretariat removes
- * them, but nobody keeps a proposition they are déporté on
+ * the mirror of nonDeportableMembres: a membre déporté, or who excluded the proposed magistrat, never becomes a
+ * rapporteur. The déport wins when both apply
+ *
+ * A rapporteur in place who excludes the magistrat afterwards keeps the proposition until the secretariat removes
+ * them, never one they are déporté on
  */
 export function nonAffectableMembres(proposition: PropositionAffectability): NonAffectableMembre[] {
   return [
@@ -55,7 +56,6 @@ export function rapporteurWarnings(
   }));
 }
 
-/** the rapporteurs an affectation names that the proposition refuses */
 export function refusedRapporteurs(
   proposition: PropositionAffectability & { rapporteurIds: readonly string[] },
 ): NonAffectableMembre[] {

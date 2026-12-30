@@ -5,7 +5,7 @@ import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { type PriorFollowUp, priorFollowUps } from '../../domain/prior-follow-ups';
 
-// the suite antérieure of the magistrat proposed in each proposition, by proposition
+// by proposition
 @Injectable()
 export class PriorFollowUpsFinder {
   constructor(

@@ -1,7 +1,7 @@
 import type { ListedFollowedUpObservationSessionYearsDto } from '@api/types';
 
-// the years of the sessions with an observation that has a suite, and the values still checked: a year whose
-// last suite was just removed, or a value edited by hand in the link, stays offered, else it could not be unchecked
+// a year whose last suite was just removed, or a value edited by hand in the link, stays offered while checked: it
+// could not be unchecked otherwise
 export function toSessionYearOptions(
   data: ListedFollowedUpObservationSessionYearsDto,
   checked: readonly string[],

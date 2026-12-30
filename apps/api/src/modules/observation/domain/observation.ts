@@ -71,8 +71,7 @@ export class ObservationDeleted {
   constructor(readonly id: string) {}
 }
 
-// the bloc d'observations of an observant in a session has no observation left: their audition and the
-// tracking of the bloc, which exist once per bloc, have no subject anymore
+// the audition of the observant and the tracking of the bloc have no subject anymore
 export class ObservationBlockEmptied {
   constructor(
     readonly sessionId: string,
@@ -82,8 +81,7 @@ export class ObservationBlockEmptied {
   ) {}
 }
 
-// an observation joins the bloc d'observations of an observant in a session: the bloc needs handling again,
-// so its tracking goes back in progress and keeps its comment
+// the bloc needs handling again: its tracking goes back in progress and keeps its comment
 export class ObservationBlockReopened {
   constructor(
     readonly sessionId: string,
@@ -142,7 +140,6 @@ export class ObservationFollowedUp {
   ) {}
 }
 
-/** a proposition with the observations its observant already made on it */
 export type ObservableProposition = { id: string; observations: readonly { magistratId: string }[] };
 
 type ObservationEvent =
@@ -209,8 +206,8 @@ export class Observation {
   }
 
   /**
-   * the same observation on each proposition, refused on all of them when the observant observed one already;
-   * the files are uploaded once, held by the first observation, and the others link copies of them
+   * refused on every proposition when the observant observed one already. The files are uploaded once, held by the
+   * first observation, and the others link copies of them
    */
   static createOnEach(command: {
     createdByUserId: string;

@@ -9,7 +9,6 @@ import { Db } from '../../../framework/database';
 export class RapportOwnersFinder {
   constructor(private readonly db: Db) {}
 
-  /** The proposition and the session of each rapport found, by its id */
   @Transactional()
   async find(query: {
     rapportIds: readonly string[];

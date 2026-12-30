@@ -7,7 +7,7 @@ import { Db } from '../../../../framework/database';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import type { MembreDeporte } from '../dtos/proposition.dto';
 
-/** the membres déportés of each proposition, in protocol order */
+/** in protocol order */
 @Injectable()
 export class MembresDeportesFinder {
   constructor(private readonly db: Db) {}
@@ -35,7 +35,6 @@ export class MembresDeportesFinder {
     return membres;
   }
 
-  /** the membre déporté ids of each proposition, for the rules that only compare them */
   async findIds(query: { propositionIds: ReadonlySet<string> }): Promise<Map<string, ReadonlySet<string>>> {
     const membres = await this.find(query);
     return new Map(

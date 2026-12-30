@@ -6,8 +6,6 @@ import type { ListedObservation } from '@queries/observations.queries';
 
 import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 
-// the cells of a row of observations, shared by the session tab and the observations tracking table
-
 // the observant is repeated on each row of their bloc: each row opens its own observation
 export function ObservantCell(props: { observation: ListedObservation; sessionId: string }) {
   const { id, observant, proposition } = props.observation;

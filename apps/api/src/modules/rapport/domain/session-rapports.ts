@@ -29,10 +29,10 @@ export type SessionRapportsEvent = RapportsCreated | RapportsDeleted | RapportsR
 const keyOf = (affectation: Affectation) => `${affectation.propositionId}:${affectation.rapporteurId}`;
 
 /**
- * a published affectation gives each of its rapporteurs a rapport: the rapports of a rapporteur taken off
- * a proposition are only marked deleted, for their content to come back if the rapporteur is affected again.
- * Older publications left several deleted rapports for a same rapporteur and proposition: only one comes back,
- * the one holding content first, else the latest
+ * a published affectation gives each rapporteur a rapport. The rapport of a rapporteur taken off a proposition is
+ * only marked deleted: it comes back if they are affected again
+ *
+ * Older publications left several deleted rapports: the one holding content comes back first, else the latest
  */
 export class SessionRapports {
   readonly #messages: SessionRapportsEvent[] = [];
