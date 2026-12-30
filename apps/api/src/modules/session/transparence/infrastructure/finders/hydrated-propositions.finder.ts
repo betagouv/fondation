@@ -10,10 +10,10 @@ import type { TimeOnly } from '../../../../../utils/time-only';
 import { Db } from '../../../../framework/database';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { FormationEnum } from '../../../../shared/formation.enum';
+import { IssueProposition, type IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSession } from '../../../../shared/policies/session.policies';
-import { PropositionOutcome, type PropositionOutcomeEnum } from '../../../../shared/proposition-outcome.enum';
 import type { RoleEnum } from '../../../../shared/role.enum';
 
 import { AffectationVersionFinder } from './affectation-version.finder';
@@ -37,7 +37,7 @@ export type HydratedProposition = {
   auditionRequired: boolean;
   auditionTime: TimeOnly | null;
   canScheduleAudition: boolean;
-  outcome: { value: PropositionOutcomeEnum; comment: string | null } | null;
+  issue: { value: IssuePropositionEnum; comment: string | null } | null;
   targetedGrade: string | null;
   targetedPoste: string | null;
 };
@@ -172,10 +172,10 @@ export class HydratedPropositionsFinder {
     const rawPropositions = await this.db.tx.proposition.findMany({
       select: {
         id: true,
+        issue: true,
+        issueComment: true,
         name: true,
         number: true,
-        outcome: true,
-        outcomeComment: true,
         session: {
           select: {
             archivedAt: true,
@@ -215,17 +215,17 @@ export class HydratedPropositionsFinder {
           isArchived: !!proposition.session.archivedAt,
         }),
         id: proposition.id,
-        name: proposition.name,
-        number: proposition.number,
-        outcome: proposition.outcome
+        issue: proposition.issue
           ? {
-              comment: PropositionOutcome.commentSeenBy({
-                comment: proposition.outcomeComment,
+              comment: IssueProposition.commentSeenBy({
+                comment: proposition.issueComment,
                 role: query.role,
               }),
-              value: proposition.outcome,
+              value: proposition.issue,
             }
           : null,
+        name: proposition.name,
+        number: proposition.number,
         rapporteurs: proposition.rapporteurs,
         session: {
           canOpen: canReadSession(proposition.session, query),

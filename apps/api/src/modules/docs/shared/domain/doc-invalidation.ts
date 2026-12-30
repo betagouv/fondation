@@ -1,5 +1,5 @@
 import { DateOnlyJson } from '../../../../utils/date-only';
-import { PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
+import { IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 
 export type DocInvalidation =
   | {
@@ -29,11 +29,11 @@ export type DocInvalidation =
       payload: { change: 'NAME' | 'TITRE_DE_DEPORT'; userId: string };
     }
   | {
-      type: 'PropositionsOutcomeUpdated';
+      type: 'IssuePropositionsUpdated';
       payload: {
         propositions: readonly {
           comment: string | null;
-          outcome: PropositionOutcomeEnum | null;
+          issue: IssuePropositionEnum | null;
           propositionId: string;
         }[];
       };
@@ -52,7 +52,7 @@ export type SessionDocInvalidation = Extract<
   {
     type:
       | 'PropositionsDeportsUpdated'
-      | 'PropositionsOutcomeUpdated'
+      | 'IssuePropositionsUpdated'
       | 'SessionAffectationVersionPublished'
       | 'SessionDateUpdated';
   }

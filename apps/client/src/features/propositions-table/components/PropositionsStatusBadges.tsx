@@ -11,12 +11,12 @@ export function PropositionsStatusBadges(props: { className?: string }) {
 
   if (!counts) return null;
 
-  const { unaffected, inProgress, withOutcome } = counts;
+  const { unaffected, inProgress, withIssue } = counts;
 
   return (
     <ul className={clsx('fr-m-0 fr-p-0 flex list-none gap-6', props.className)}>
       <li className="fr-p-0">
-        <TotalBadge value={unaffected + inProgress + withOutcome}>
+        <TotalBadge value={unaffected + inProgress + withIssue}>
           <FormattedMessage defaultMessage="Total" />
         </TotalBadge>
       </li>
@@ -31,10 +31,10 @@ export function PropositionsStatusBadges(props: { className?: string }) {
         </TotalBadge>
       </li>
       <li className="fr-p-0">
-        <TotalBadge severity="success" value={withOutcome}>
+        <TotalBadge severity="success" value={withIssue}>
           <FormattedMessage
             defaultMessage="{count, plural, one {Issue renseignée} other {Issues renseignées}}"
-            values={{ count: withOutcome }}
+            values={{ count: withIssue }}
           />
         </TotalBadge>
       </li>

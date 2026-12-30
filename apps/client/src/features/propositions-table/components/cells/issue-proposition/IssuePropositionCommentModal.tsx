@@ -4,33 +4,33 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { usePropositionsTable } from '@/features/propositions-table/context/propositions-table.context';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 
-import type { CurrentOutcome } from './OutcomeCommentModalContext';
-import { outcomeRequiresComment, sessionOutcomeLabel } from './proposition-outcome.utils';
+import { issueRequiresComment, sessionIssueLabel } from './issue-proposition.utils';
+import type { CurrentIssue } from './IssueCommentModalContext';
 
-export function PropositionOutcomeCommentModal(props: {
-  current: CurrentOutcome;
+export function IssuePropositionCommentModal(props: {
+  current: CurrentIssue;
+  issue: IssuePropositionEnum;
   onClosed: () => void;
   onComment: (comment: string | null) => void;
   onDrop: () => void;
   open: boolean;
-  outcome: PropositionOutcomeEnum;
 }) {
   const { formatMessage } = useIntl();
-  const { outcomes } = usePropositionsTable();
+  const { issues } = usePropositionsTable();
 
   const [comment, setComment] = useState(props.current.comment);
 
-  const isCommentRequired = outcomeRequiresComment(outcomes, props.outcome);
+  const isCommentRequired = issueRequiresComment(issues, props.issue);
   const isCommentValid = (comment?.trim().length ?? 0) > 0;
   const isUnchanged =
-    props.outcome === props.current.outcome && (comment?.trim() || null) === props.current.comment;
+    props.issue === props.current.issue && (comment?.trim() || null) === props.current.comment;
   const hint = formatMessage(
     { defaultMessage: `L'issue "{label}" nécessite un commentaire` },
-    { label: sessionOutcomeLabel(outcomes, props.outcome) ?? '' },
+    { label: sessionIssueLabel(issues, props.issue) ?? '' },
   );
   const label = <FormattedMessage defaultMessage="Commentaire concernant l'issue de ce dossier" />;
 

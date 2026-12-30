@@ -15,12 +15,12 @@ import { Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
 import { MembresService } from '../../../membres';
 import { FormationEnum } from '../../../shared/formation.enum';
+import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 import type { Impersonation } from '../../../shared/policies/personal-content.policies';
 import * as policies from '../../../shared/policies/proposition.policies';
 import { canReadSession } from '../../../shared/policies/session.policies';
 import { PriorityEnum } from '../../../shared/priority.enum';
 import { PropositionAttachmentTypeEnum } from '../../../shared/proposition-attachment-type.enum';
-import { PropositionOutcome, PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
 import type { PublicationStatus } from '../../../shared/publication-status.enum';
 import { roleToFormation, type RoleEnum } from '../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../shared/type-de-saisine.enum';
@@ -43,10 +43,10 @@ import {
   HydratedPropositionsFinder,
   type MagistratProposition,
 } from './finders/hydrated-propositions.finder';
+import { IssuesPropositionsFinder } from './finders/issues-propositions.finder';
 import { LolfiNominationSessionFinder } from './finders/lolfi-nomination-session.finder';
 import { MagistratExcludedMembresFinder } from './finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './finders/membres-deportes.finder';
-import { PropositionOutcomesFinder } from './finders/proposition-outcomes.finder';
 import { type PropositionProgress, PropositionsProgressFinder } from './finders/propositions-progress.finder';
 import { PropositionsRestitueesFinder } from './finders/propositions-restituees.finder';
 import { RapporteursAffectationFinder } from './finders/rapporteurs-affectation.finder';
@@ -182,7 +182,7 @@ export class TransparenceService {
     private readonly db: Db,
     private readonly versions: AffectationVersionFinder,
     private readonly sessionsFinder: NominationSessionFinder,
-    private readonly propositionOutcomesFinder: PropositionOutcomesFinder,
+    private readonly issuesPropositionsFinder: IssuesPropositionsFinder,
     private readonly propositionsProgressFinder: PropositionsProgressFinder,
     private readonly synchronisedLolfiSessionsFinder: SynchronisedLolfiSessionsFinder,
     private readonly propositionsRestituees: PropositionsRestitueesFinder,
@@ -325,8 +325,8 @@ export class TransparenceService {
 
   async listPropositions(query: {
     filters: {
+      issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation: boolean | undefined;
-      outcomes: readonly (PropositionOutcomeEnum | null)[];
       priorities: readonly (PriorityEnum | null)[];
       propositionIds: readonly string[] | undefined;
       rapporteurIds: readonly (string | null)[];
@@ -785,23 +785,23 @@ export class TransparenceService {
     return this.listNominationSessionsQuery.handle(query);
   }
 
-  definePropositionOutcome(command: {
+  defineIssueProposition(command: {
     comment: string | null;
-    outcome: PropositionOutcomeEnum | null;
+    issue: IssuePropositionEnum | null;
     propositionId: string;
     sessionId: string;
   }): Promise<void> {
-    return this.definePropositionsOutcome({
+    return this.defineIssuePropositions({
+      issue: command.issue,
       items: [{ comment: command.comment, propositionId: command.propositionId }],
-      outcome: command.outcome,
       sessionId: command.sessionId,
     });
   }
 
   @Transactional()
-  async definePropositionsOutcome(command: {
+  async defineIssuePropositions(command: {
+    issue: IssuePropositionEnum | null;
     items: readonly { comment: string | null; propositionId: string }[];
-    outcome: PropositionOutcomeEnum | null;
     sessionId: string;
   }): Promise<void> {
     const session = await this.nominationSessionRepository.find(command.sessionId, {
@@ -809,10 +809,8 @@ export class TransparenceService {
     });
 
     for (const { comment, propositionId } of command.items) {
-      session.definePropositionOutcome({
-        outcome: isDefined(command.outcome)
-          ? PropositionOutcome.from({ comment, outcome: command.outcome })
-          : null,
+      session.defineIssueProposition({
+        issue: isDefined(command.issue) ? IssueProposition.from({ comment, issue: command.issue }) : null,
         propositionId,
       });
     }
@@ -981,10 +979,10 @@ export class TransparenceService {
   }
 
   /** @internal */
-  internalFindSessionPropositionOutcomes(query: {
+  internalFindSessionIssuesPropositions(query: {
     sessionId: string;
-  }): Promise<Map<string, PropositionOutcomeEnum | null>> {
-    return this.propositionOutcomesFinder.bySession(query);
+  }): Promise<Map<string, IssuePropositionEnum | null>> {
+    return this.issuesPropositionsFinder.bySession(query);
   }
 
   /** @internal */
@@ -996,10 +994,10 @@ export class TransparenceService {
   }
 
   /** @internal */
-  internalFindPropositionOutcomes(query: {
+  internalFindIssuesPropositions(query: {
     propositionIds: ReadonlySet<string>;
-  }): Promise<Map<string, PropositionOutcomeEnum | null>> {
-    return this.propositionOutcomesFinder.find(query);
+  }): Promise<Map<string, IssuePropositionEnum | null>> {
+    return this.issuesPropositionsFinder.find(query);
   }
 
   /** @internal */

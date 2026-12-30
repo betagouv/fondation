@@ -140,18 +140,20 @@ describe('alertRulesOf', () => {
 });
 
 describe('propositionStageOf', () => {
-  const NOT_RESTITUE = { isArchived: false, isOnTargetedPoste: false, isRestitue: false, outcome: null };
+  const NOT_RESTITUE = { isArchived: false, isOnTargetedPoste: false, isRestitue: false, issue: null };
 
-  it('leaves a proposition proposed until a validated procès-verbal gives it a final outcome', () => {
+  it('leaves a proposition proposed until a validated procès-verbal gives it a final issue', () => {
     expect(propositionStageOf(NOT_RESTITUE)).toBe('PROPOSED');
   });
 
-  it('awaits nothing more of a proposition restituée with an outcome other than favorable', () => {
-    expect(propositionStageOf({ ...NOT_RESTITUE, isRestitue: true, outcome: 'NON_VALIDATED' })).toBeNull();
+  it('awaits nothing more of a proposition restituée with an issue other than favorable', () => {
+    expect(
+      propositionStageOf({ ...NOT_RESTITUE, isRestitue: true, issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' }),
+    ).toBeNull();
   });
 
   it('names the holder of a proposition restituée as favorable until they are on the poste it targets', () => {
-    const favorable = { ...NOT_RESTITUE, isRestitue: true, outcome: 'VALIDATED' } as const;
+    const favorable = { ...NOT_RESTITUE, isRestitue: true, issue: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
     expect(propositionStageOf(favorable)).toBe('NOMINATED');
     expect(propositionStageOf({ ...favorable, isOnTargetedPoste: true })).toBeNull();

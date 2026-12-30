@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildr
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
-import { usePropositionsTable, type SessionOutcome } from '../context/propositions-table.context';
+import { usePropositionsTable, type SessionIssue } from '../context/propositions-table.context';
 import { PropositionsTableProvider } from '../context/PropositionsTableProvider';
 import { useExportFailure } from '../hooks/useExportFailure';
 import { useSessionPropositionsFilters } from '../hooks/useSessionPropositionsFilters';
@@ -21,9 +21,9 @@ import {
 } from '@queries/nomination-sessions.queries';
 
 import { AffectationVersionStatusBadge } from './AffectationVersionStatusBadge';
+import { IssueProposition } from './cells/issue-proposition/IssueProposition';
 import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePanelTrigger';
 import { ObservantsCell } from './cells/ObservantsCell';
-import { PropositionOutcome } from './cells/proposition-outcome/PropositionOutcome';
 import { PropositionStatusCell } from './cells/PropositionStatusCell';
 import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
 import { PropositionTargetPosteCell } from './cells/targeted-poste/PropositionTargetPosteCell';
@@ -38,8 +38,8 @@ import { SessionPropositionsTable } from './SessionPropositionsTable';
 const h = createColumnHelper<SessionProposition>();
 
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
+  issue: false,
   observants: false,
-  outcome: false,
   priorities: false,
   rapporteurs: false,
   select: false,
@@ -64,8 +64,8 @@ const prioritiesCell = rowCell<SessionProposition>((proposition) => (
 const rapporteursCell = rowCell<SessionProposition>((proposition) => (
   <RapporteursCell proposition={proposition} />
 ));
-const outcomeCell = rowCell<SessionProposition>((proposition) => (
-  <PropositionOutcome proposition={proposition} />
+const issueCell = rowCell<SessionProposition>((proposition) => (
+  <IssueProposition proposition={proposition} />
 ));
 const statusCell = rowCell<SessionProposition>((proposition) => (
   <PropositionStatusCell status={proposition.content.status} />
@@ -129,12 +129,12 @@ function useSgSessionPropositionsColumns() {
         size: 130,
       }),
 
-      h.accessor('content.outcome', {
-        id: 'outcome',
-        cell: outcomeCell,
+      h.accessor('content.issue', {
+        id: 'issue',
+        cell: issueCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Issue' }),
-        meta: { filters: filters.outcomes },
+        meta: { filters: filters.issues },
         size: 80,
       }),
 
@@ -278,8 +278,8 @@ export function SgSessionPropositionsTable(
     filtersSlot?: Element | null;
     formation: FormationEnum;
     headerSlot?: Element | null;
+    issues: readonly SessionIssue[];
     onSelectingChange?: (isSelecting: boolean) => void;
-    outcomes: readonly SessionOutcome[];
     scrollsWithPage?: boolean;
     sessionId: string;
     toolbarSlot?: Element | null;

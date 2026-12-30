@@ -231,7 +231,7 @@ test.describe('Observation', () => {
     membre,
   }) => {
     const session = await docs.session({
-      outcome: { comment: null, value: 'VALIDATED' },
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       rapporteurs: [membre['@user']!],
     });
     const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
@@ -1304,7 +1304,7 @@ test.describe('Observation', () => {
     expect,
     sessions,
   }) => {
-    const june = await proposedInBetween(agent, sessions, 'REMOVED');
+    const june = await proposedInBetween(agent, sessions, 'RETRAIT');
 
     const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
 
@@ -1316,7 +1316,7 @@ test.describe('Observation', () => {
     expect,
     sessions,
   }) => {
-    const june = await proposedInBetween(agent, sessions, 'VALIDATED');
+    const june = await proposedInBetween(agent, sessions, 'AVIS_CONFORME_OU_FAVORABLE');
 
     const { data } = await agent.observations.findPriorFollowUps({ path: june, throwOnError: true });
 
@@ -1497,12 +1497,12 @@ async function observeWithSuite(
   return data.id;
 }
 
-// Daubenton observes in March, is proposed in April with the given outcome, then again in June: the same LOLFI id
+// Daubenton observes in March, is proposed in April with the given issue, then again in June: the same LOLFI id
 // makes him one magistrat in the three sessions, ingested one after the other. Returns his proposition of June
 async function proposedInBetween(
   agent: TestStepsAgent,
   sessions: ReturnType<typeof makeCreateSessionFixture>,
-  outcome: 'REMOVED' | 'VALIDATED',
+  issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT',
 ) {
   const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
   const candidates = [SESSION.candidates[0]!, daubenton];
@@ -1529,8 +1529,8 @@ async function proposedInBetween(
     { propositionId: march!.propositions[0]!.id, sessionId: march!.id },
     { dateReception: '2026-03-10', magistratId: march!.propositions[1]!.magistratId },
   );
-  await agent.sessions.definePropositionOutcome({
-    body: { comment: null, outcome },
+  await agent.sessions.defineIssueProposition({
+    body: { comment: null, issue },
     path: { propositionId: april!.propositions[1]!.id, sessionId: april!.id },
     throwOnError: true,
   });

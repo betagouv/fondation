@@ -56,8 +56,8 @@ import {
 import {
   CountUnaffectedPropositionsQueryDto,
   CreatedNominationSessionDto,
-  DefinePropositionOutcomeDto,
-  DefinePropositionsOutcomeDto,
+  DefineIssuePropositionDto,
+  DefineIssuePropositionsDto,
   ImportNominationSessionFromLodamXlsxDto,
   ListGdsNominationSessionsQueryDto,
   UpdateNominationSessionDto,
@@ -335,8 +335,8 @@ export class SessionController {
   ) {
     return this.sessions.listPropositions({
       filters: {
+        issues: query.issues,
         missingEvaluation: query.missingEvaluation,
-        outcomes: query.outcomes,
         priorities: query.priorities ?? [],
         propositionIds: query.propositionIds,
         rapporteurIds: query.rapporteurIds ?? [],
@@ -561,35 +561,35 @@ export class SessionController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/propositions/outcome')
+  @Put('/:sessionId/propositions/issue')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  // an outcome defined in bulk is told once, on the session
-  @LogAction('PROPOSITION_OUTCOME_DEFINED')
-  async definePropositionsOutcome(
+  // an issue defined in bulk is told once, on the session
+  @LogAction('ISSUE_PROPOSITION_DEFINED')
+  async defineIssuePropositions(
     @Param('sessionId') sessionId: string,
-    @Body() body: DefinePropositionsOutcomeDto,
+    @Body() body: DefineIssuePropositionsDto,
   ): Promise<void> {
-    await this.sessions.definePropositionsOutcome({
+    await this.sessions.defineIssuePropositions({
+      issue: body.issue,
       items: body.items,
-      outcome: body.outcome,
       sessionId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/:sessionId/propositions/:propositionId/outcome')
+  @Put('/:sessionId/propositions/:propositionId/issue')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @LogAction('PROPOSITION_OUTCOME_DEFINED')
-  async definePropositionOutcome(
+  @LogAction('ISSUE_PROPOSITION_DEFINED')
+  async defineIssueProposition(
     @Param('sessionId') sessionId: string,
     @Param('propositionId') propositionId: string,
-    @Body() body: DefinePropositionOutcomeDto,
+    @Body() body: DefineIssuePropositionDto,
   ): Promise<void> {
-    await this.sessions.definePropositionOutcome({
+    await this.sessions.defineIssueProposition({
       comment: body.comment,
-      outcome: body.outcome,
+      issue: body.issue,
       propositionId,
       sessionId,
     });

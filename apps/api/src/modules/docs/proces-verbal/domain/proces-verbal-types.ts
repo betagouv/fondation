@@ -1,5 +1,5 @@
 import { DocInvalidation } from '../../shared/domain/doc-invalidation';
-import { DocPropositionOutcomeEnum } from '../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../shared/domain/doc-issue-proposition';
 import { NamedMembre } from '../../shared/domain/named-membre';
 
 import { ProcesVerbalMembresList } from './proces-verbal-membre-list';
@@ -23,8 +23,8 @@ export type UpdateProcesVerbalCommand = {
     ordreDuJour: ProcesVerbalOrdreDuJour;
     presidentDeSeance: ProcesVerbalPresidentDeSeance;
     propositions: readonly {
+      issue: { comment: string | null; value: DocIssuePropositionEnum };
       membresDeportes: readonly NamedMembre[];
-      outcome: { comment: string | null; value: DocPropositionOutcomeEnum };
       propositionId: string;
       rapporteurs: readonly NamedMembre[];
     }[];
@@ -37,10 +37,10 @@ export type UpdateProcesVerbalCommand = {
 export type InvalidateProcesVerbalCommand = { id: string } & (
   | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'OrdreDuJourDateUpdated' }>
   | {
-      type: 'PropositionsOutcomeUpdated';
+      type: 'IssuePropositionsUpdated';
       payload: {
         propositions: readonly {
-          outcome: { value: DocPropositionOutcomeEnum; comment: string | null };
+          issue: { value: DocIssuePropositionEnum; comment: string | null };
           propositionId: string;
         }[];
       };
@@ -52,7 +52,7 @@ export type InvalidateProcesVerbalCommand = { id: string } & (
           propositionId: string;
           membresDeportes: readonly NamedMembre[];
           rapporteurs: readonly NamedMembre[];
-          outcome: { value: DocPropositionOutcomeEnum; comment: string | null };
+          issue: { value: DocIssuePropositionEnum; comment: string | null };
         }[];
       };
     }
@@ -100,8 +100,8 @@ export type ProcesVerbalSnapshotDiff = {
         action: 'outdate' | 'rename' | 'update';
         propositionId: string;
         rapporteurs: readonly NamedMembre[] | undefined;
-        outcome: DocPropositionOutcomeEnum | undefined;
-        outcomeComment: string | null | undefined;
+        issue: DocIssuePropositionEnum | undefined;
+        issueComment: string | null | undefined;
       }
     | ({
         /** `follow`: the sentence reads the new déport, `outdate`: the hand-written slot is flagged,

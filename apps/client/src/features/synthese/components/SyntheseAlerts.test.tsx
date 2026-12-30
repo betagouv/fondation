@@ -30,15 +30,17 @@ function renderAlerts(synthese: Partial<Omit<DetailedSyntheseDto, 'synthese'>>) 
 }
 
 describe('SyntheseAlerts', () => {
-  it('warns that a synthèse is probably no longer needed once a final outcome is set', () => {
-    renderAlerts({ outcome: { comment: null, label: 'avis conforme', status: 'FINAL', value: 'VALIDATED' } });
+  it('warns that a synthèse is probably no longer needed once a final issue is set', () => {
+    renderAlerts({
+      issue: { comment: null, label: 'avis conforme', status: 'FINAL', value: 'AVIS_CONFORME_OU_FAVORABLE' },
+    });
 
     expect(screen.getByText(/une synthèse n'est probablement plus nécessaire/)).toBeInTheDocument();
   });
 
   it('does not warn while the decision is pending, where a synthèse stays relevant', () => {
     renderAlerts({
-      outcome: { comment: null, label: 'sursis à statuer', status: 'PENDING', value: 'SUSPENDED' },
+      issue: { comment: null, label: 'sursis à statuer', status: 'PENDING', value: 'SURSIS_A_STATUER' },
     });
 
     expect(screen.queryByText(/une synthèse n'est probablement plus nécessaire/)).not.toBeInTheDocument();

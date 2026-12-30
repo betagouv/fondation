@@ -8,10 +8,10 @@ import { DateOnly, dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../../u
 import { assertIsDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { canReadSession } from '../../../../shared/policies/session.policies';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { sessionLabel } from '../../domain/session-label';
@@ -81,7 +81,7 @@ export class DetailNominationSessionQuery {
       name: session.name,
       label: sessionLabel({ date, name: session.name }),
       formation,
-      outcomes: PropositionOutcome.selectableOutcomes(formation),
+      issues: IssueProposition.selectableIssues(formation),
       observationsClosingDate: DateOnly.fromUtcDate(
         assertIsDefined(
           session.transparenceGds?.observationsClosingDate,
@@ -109,11 +109,11 @@ export class DetailedNominationSessionDto extends createZodDto(
     name: z.string(),
     label: z.string(),
     formation: z.enum(FormationEnum),
-    outcomes: z.array(
+    issues: z.array(
       z.object({
         commentRequired: z.boolean(),
         label: z.string(),
-        value: z.enum(PropositionOutcome.enum),
+        value: z.enum(IssueProposition.enum),
       }),
     ),
     date: dateOnlyJsonSchema,

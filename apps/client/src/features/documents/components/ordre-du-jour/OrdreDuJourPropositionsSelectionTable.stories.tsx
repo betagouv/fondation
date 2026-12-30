@@ -7,7 +7,7 @@ import { sessionMembres, sessionPropositions } from '@/shared/storybook/session-
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 
 import { OrdreDuJourPropositionsSelectionTable } from './OrdreDuJourPropositionsSelectionTable';
 
@@ -51,9 +51,9 @@ function OrdreDuJourPropositionsSelectionTableStory(props: { formation: Formatio
             actionsSlot={actionsSlot}
             cancelLabel="Retour"
             formation={props.formation}
+            issues={makeSessionIssues(props.formation)}
             onCancel={() => {}}
             onSubmit={() => {}}
-            outcomes={makeSessionOutcomes(props.formation)}
             renderSubmitLabel={(count) =>
               count === 0 ? 'En attente de sélection' : "Générer l'ordre du jour"
             }

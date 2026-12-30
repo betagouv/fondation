@@ -1,11 +1,11 @@
-import { DocPropositionOutcomeEnum } from '../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../shared/domain/doc-issue-proposition';
 
 /** what the notice puts in front of its reader, and only that: the rest it copies is never rendered */
 export type NoticeDeRestitutionProposition = {
+  issue: DocIssuePropositionEnum;
+  issueComment: string | null;
   name: string;
   number: number;
-  outcome: DocPropositionOutcomeEnum;
-  outcomeComment: string | null;
   propositionId: string;
   targetedGrade: string;
   targetedPoste: string | null;
@@ -30,8 +30,8 @@ export class NoticeDeRestitutionContent {
       if (
         proposition.name !== theirs.name ||
         proposition.number !== theirs.number ||
-        proposition.outcome !== theirs.outcome ||
-        proposition.outcomeComment !== theirs.outcomeComment ||
+        proposition.issue !== theirs.issue ||
+        proposition.issueComment !== theirs.issueComment ||
         proposition.targetedGrade !== theirs.targetedGrade ||
         proposition.targetedPoste !== theirs.targetedPoste
       ) {

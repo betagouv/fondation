@@ -4,8 +4,8 @@
 -- @param {Boolean} $3:hasNoPriority?
 -- @param $4:rapporteurIds?
 -- @param {Boolean} $5:hasNoRapporteur?
--- @param $6:outcomes?
--- @param {Boolean} $7:hasNoOutcome
+-- @param $6:issues?
+-- @param {Boolean} $7:hasNoIssue
 -- @param {String} $8:search?
 
 -- @param {String} $9:sessionId
@@ -60,15 +60,15 @@ WHERE (
     )
   )
 
-  /* -- OUTCOMES -- */
+  /* -- ISSUES -- */
   AND (
-    (/* outcomes */$6::nominations_context.proposition_outcome_enum[] IS NULL AND /* hasNoOutcome */$7::BOOLEAN = FALSE)
+    (/* issues */$6::nominations_context.issue_proposition_enum[] IS NULL AND /* hasNoIssue */$7::BOOLEAN = FALSE)
     OR (
-      ARRAY_LENGTH(/* outcomes */$6::nominations_context.proposition_outcome_enum[], 1) IS NOT NULL
-      AND p.outcome = ANY(/* outcomes */$6::nominations_context.proposition_outcome_enum[])
+      ARRAY_LENGTH(/* issues */$6::nominations_context.issue_proposition_enum[], 1) IS NOT NULL
+      AND p.issue = ANY(/* issues */$6::nominations_context.issue_proposition_enum[])
     ) OR (
-      /* hasNoOutcome */$7::BOOLEAN
-      AND p.outcome IS NULL
+      /* hasNoIssue */$7::BOOLEAN
+      AND p.issue IS NULL
     )
   )
 

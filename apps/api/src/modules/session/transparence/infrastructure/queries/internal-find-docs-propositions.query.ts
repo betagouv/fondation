@@ -14,7 +14,7 @@ import {
 } from '../../../../magistrat/domain/magistrat-name';
 import { GenderEnum } from '../../../../shared/gender.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 import { buildMembreName, buildPoste, buildMembreDeporteName } from '../helpers/magistrat.helper';
@@ -79,6 +79,8 @@ const SqlFonctionSchema = z.object({
 const SqlPropositionsSchema = z
   .object({
     id: z.uuid(),
+    issue: z.enum(IssueProposition.enum).nullable(),
+    issueComment: z.string().trim().nullable(),
     magistrat: z.object({
       civility: z.enum(CIVILITIES),
       externalId: z.number().int().gt(0),
@@ -96,8 +98,6 @@ const SqlPropositionsSchema = z
       usedName: z.string().trim().nullable(),
     }),
     number: z.number().int(),
-    outcome: z.enum(PropositionOutcome.enum).nullable(),
-    outcomeComment: z.string().trim().nullable(),
     rapporteurs: z.preprocess(
       (x) => x ?? [],
       z.array(
@@ -140,12 +140,12 @@ const SqlPropositionsSchema = z
       poste: item.targetPoste,
     });
 
-    const propositionOutcome =
-      item.outcome === null
+    const issueProposition =
+      item.issue === null
         ? null
-        : PropositionOutcome.from({
-            comment: item.outcomeComment,
-            outcome: item.outcome,
+        : IssueProposition.from({
+            comment: item.issueComment,
+            issue: item.issue,
           });
 
     const rapporteurs = item.rapporteurs.map((u) => ({
@@ -166,6 +166,12 @@ const SqlPropositionsSchema = z
 
     return {
       id: item.id,
+      issue: issueProposition
+        ? {
+            comment: issueProposition.comment,
+            value: issueProposition.issue,
+          }
+        : null,
       magistrat: {
         externalId: item.magistrat.externalId,
         fullName: magistratFullName(item.magistrat),
@@ -180,12 +186,6 @@ const SqlPropositionsSchema = z
       },
       membresDeportes,
       number: item.number,
-      outcome: propositionOutcome
-        ? {
-            comment: propositionOutcome.comment,
-            value: propositionOutcome.outcome,
-          }
-        : null,
       rapporteurs,
       targetPoste: {
         fonctionId: item.targetPoste.fonction?.id ?? null,
@@ -235,9 +235,9 @@ export class InternalFoundOrdreDuJourPropositions extends createZodDto(
           }),
         ),
         membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string().trim().nonempty() })),
-        outcome: z
+        issue: z
           .object({
-            value: z.enum(PropositionOutcome.enum),
+            value: z.enum(IssueProposition.enum),
             comment: z.string().nullable(),
           })
           .nullable(),

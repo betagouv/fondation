@@ -14,9 +14,9 @@ function makeProposition(
 ): ProcesVerbalSnapshotProposition {
   return ProcesVerbalSnapshotProposition.from({
     hasManuallyEditedHtml: false,
+    issue: { comment: null, value: 'SURSIS_A_STATUER' },
     membresDeportes: [],
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
-    outcome: { comment: null, value: 'SUSPENDED' },
     propositionId: PROPOSITION_ID,
     rapporteurs: [DURAND],
     ...overrides,
@@ -24,11 +24,11 @@ function makeProposition(
 }
 
 describe('ProcesVerbalSnapshotProposition', () => {
-  it('keeps the suspension it reported when the proposition gets a final outcome', () => {
-    const proposition = makeProposition({ outcome: { comment: null, value: 'SUSPENDED' } });
+  it('keeps the suspension it reported when the proposition gets a final issue', () => {
+    const proposition = makeProposition({ issue: { comment: null, value: 'SURSIS_A_STATUER' } });
 
     const diff = proposition.diff({
-      outcome: { comment: null, value: 'VALIDATED' },
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       propositionId: PROPOSITION_ID,
     });
 
@@ -36,21 +36,21 @@ describe('ProcesVerbalSnapshotProposition', () => {
   });
 
   it('still follows a suspended proposition that stays suspended', () => {
-    const proposition = makeProposition({ outcome: { comment: null, value: 'SUSPENDED' } });
+    const proposition = makeProposition({ issue: { comment: null, value: 'SURSIS_A_STATUER' } });
 
     const diff = proposition.diff({
-      outcome: { comment: 'en attente du complément', value: 'SUSPENDED' },
+      issue: { comment: 'en attente du complément', value: 'SURSIS_A_STATUER' },
       propositionId: PROPOSITION_ID,
     });
 
     expect(diff.map(({ action }) => action)).toEqual(['update']);
   });
 
-  it('follows a proposition whose final outcome changed', () => {
-    const proposition = makeProposition({ outcome: { comment: null, value: 'VALIDATED' } });
+  it('follows a proposition whose final issue changed', () => {
+    const proposition = makeProposition({ issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } });
 
     const diff = proposition.diff({
-      outcome: { comment: 'motivation', value: 'NON_VALIDATED' },
+      issue: { comment: 'motivation', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' },
       propositionId: PROPOSITION_ID,
     });
 
@@ -60,11 +60,11 @@ describe('ProcesVerbalSnapshotProposition', () => {
   it('outdates a manually edited block rather than overwriting it', () => {
     const proposition = makeProposition({
       hasManuallyEditedHtml: true,
-      outcome: { comment: null, value: 'VALIDATED' },
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
     });
 
     const diff = proposition.diff({
-      outcome: { comment: 'motivation', value: 'NON_VALIDATED' },
+      issue: { comment: 'motivation', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' },
       propositionId: PROPOSITION_ID,
     });
 
@@ -73,13 +73,13 @@ describe('ProcesVerbalSnapshotProposition', () => {
 
   it('ignores an unchanged proposition', () => {
     const proposition = makeProposition({
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       membresDeportes: [FORGET],
-      outcome: { comment: null, value: 'VALIDATED' },
     });
 
     const diff = proposition.diff({
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       membresDeportes: [FORGET],
-      outcome: { comment: null, value: 'VALIDATED' },
       propositionId: PROPOSITION_ID,
       rapporteurs: [DURAND],
     });
@@ -267,11 +267,11 @@ describe('ProcesVerbalSnapshotProposition', () => {
     });
 
     it('reports the block and the mention apart when both change', () => {
-      const proposition = makeProposition({ outcome: { comment: null, value: 'VALIDATED' } });
+      const proposition = makeProposition({ issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } });
 
       const diff = proposition.diff({
+        issue: { comment: null, value: 'RETRAIT' },
         membresDeportes: [FORGET],
-        outcome: { comment: null, value: 'WITHDRAWN' },
         propositionId: PROPOSITION_ID,
       });
 

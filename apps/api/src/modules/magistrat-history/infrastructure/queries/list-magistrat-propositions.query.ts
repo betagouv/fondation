@@ -9,7 +9,7 @@ import { createPaginatedZodDto, Pagination } from '../../../framework/pagination
 import { SESSION_STATUSES } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../shared/formation.enum';
-import { PropositionOutcome } from '../../../shared/proposition-outcome.enum';
+import { IssueProposition } from '../../../shared/issue-proposition.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
 
 @Injectable()
@@ -55,9 +55,9 @@ export const MagistratPropositionSchema = z.object({
   canScheduleAudition: z.boolean(),
   targetedGrade: z.string().nullable(),
   targetedPoste: z.string().nullable(),
-  outcome: z
+  issue: z
     .object({
-      value: z.enum(PropositionOutcome.enum),
+      value: z.enum(IssueProposition.enum),
       comment: z.string().nullable(),
     })
     .nullable(),

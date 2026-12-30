@@ -6,8 +6,8 @@ SELECT
   proposition.id,
   m.magistrat,
   proposition.number,
-  proposition.outcome,
-  proposition.outcome_comment AS "outcomeComment",
+  proposition.issue,
+  proposition.issue_comment AS "issueComment",
   rapporteur.users AS rapporteurs,
   deporte.users AS "membresDeportes",
 

@@ -41,8 +41,8 @@ import {
   SessionTransparenceCreated,
   SessionTransparenceDeleted,
   SessionTransparenceIsArchived,
+  SessionTransparenceIssueDefined,
   SessionTransparenceLolfiPropositionsAssociated,
-  SessionTransparenceOutcomeDefined,
   SessionTransparencePropositionAlertHidden,
   SessionTransparencePropositionAttachmentAdded,
   SessionTransparencePropositionAttachmentRemoved,
@@ -193,8 +193,8 @@ export class SessionTransparenceRepository {
         invalidations.push(...(await this.persistSessionTransparenceUpdated(message)));
       } else if (message instanceof SessionTransparenceCommentWritten) {
         await this.persistSessionTransparenceCommentWritten(message);
-      } else if (message instanceof SessionTransparenceOutcomeDefined) {
-        await this.persistSessionTransparenceOutcomeDefined(message);
+      } else if (message instanceof SessionTransparenceIssueDefined) {
+        await this.persistSessionTransparenceIssueDefined(message);
       } else if (message instanceof SessionTransparenceAuditionRequestDefined) {
         await this.persistSessionTransparenceAuditionRequestDefined(message);
       } else if (message instanceof SessionTransparenceAuditionScheduled) {
@@ -228,19 +228,19 @@ export class SessionTransparenceRepository {
 
     await this.persistPropositionsPriorities(session.id, prioritiesByPropositionId);
 
-    const outcomesDefined = session.messages.filter(
-      (message) => message instanceof SessionTransparenceOutcomeDefined,
+    const issuesDefined = session.messages.filter(
+      (message) => message instanceof SessionTransparenceIssueDefined,
     );
-    if (outcomesDefined.length > 0) {
+    if (issuesDefined.length > 0) {
       invalidations.push({
         payload: {
-          propositions: outcomesDefined.map(({ comment, outcome, propositionId }) => ({
+          propositions: issuesDefined.map(({ comment, issue, propositionId }) => ({
             comment,
-            outcome,
+            issue,
             propositionId,
           })),
         },
-        type: 'PropositionsOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
       });
     }
 
@@ -628,9 +628,9 @@ export class SessionTransparenceRepository {
     });
   }
 
-  private persistSessionTransparenceOutcomeDefined(message: SessionTransparenceOutcomeDefined) {
+  private persistSessionTransparenceIssueDefined(message: SessionTransparenceIssueDefined) {
     return this.db.tx.proposition.update({
-      data: { outcome: message.outcome, outcomeComment: message.comment },
+      data: { issue: message.issue, issueComment: message.comment },
       where: { id: message.propositionId },
     });
   }

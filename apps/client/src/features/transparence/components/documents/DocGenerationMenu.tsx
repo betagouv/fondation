@@ -77,14 +77,14 @@ function ProcesVerbalBlockerHint(props: {
   function formatMissing(ordreDuJour: (typeof ordresDuJour)[number]): string {
     return formatList(
       [
-        ordreDuJour.propositionsWithoutOutcome > 0 &&
+        ordreDuJour.propositionsWithoutIssue > 0 &&
           formatMessage(
             {
               defaultMessage: `renseigner l'issue de {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.propositionsWithoutOutcome },
+            { count: ordreDuJour.propositionsWithoutIssue },
           ),
         ordreDuJour.propositionsWithoutRapporteur > 0 &&
           formatMessage(

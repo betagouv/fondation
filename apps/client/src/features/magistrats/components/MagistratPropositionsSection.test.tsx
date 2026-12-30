@@ -27,9 +27,9 @@ function makeProposition(overrides?: Partial<MagistratProposition>): MagistratPr
     auditionTime: null,
     canScheduleAudition: true,
     id: 'proposition-1',
+    issue: null,
     name: 'VALROSE Honorine',
     number: 12,
-    outcome: null,
     rapporteurs: [],
     session: {
       canOpen: true,

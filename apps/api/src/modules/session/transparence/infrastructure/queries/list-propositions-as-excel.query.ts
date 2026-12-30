@@ -8,12 +8,12 @@ import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { ObservationService } from '../../../../observation/observation.service';
+import { issuePropositionLabel } from '../../../../shared/issue-proposition.enum';
 import {
   formationLabel,
   prismaFormationEnumToFormationEnum,
 } from '../../../../shared/mappers/formation.mapper';
 import { PriorityEnumLabels } from '../../../../shared/mappers/priorite.mapper';
-import { propositionOutcomeLabel } from '../../../../shared/proposition-outcome.enum';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
@@ -52,8 +52,8 @@ export class ListPropositionsAsExcelQuery {
               targetedPoste: true,
               priorities: true,
 
-              outcome: true,
-              outcomeComment: true,
+              issue: true,
+              issueComment: true,
 
               observers: true,
 
@@ -139,14 +139,14 @@ export class ListPropositionsAsExcelQuery {
               label: 'Issue',
               type: 'longText',
               valueOf: (proposition) =>
-                proposition.outcome &&
-                capitalize(propositionOutcomeLabel({ formation, outcome: proposition.outcome })),
+                proposition.issue &&
+                capitalize(issuePropositionLabel({ formation, issue: proposition.issue })),
               width: 16,
             },
             {
               label: "Commentaire de l'issue",
               type: 'longText',
-              valueOf: (proposition) => (proposition.outcome ? proposition.outcomeComment : null),
+              valueOf: (proposition) => (proposition.issue ? proposition.issueComment : null),
               width: 30,
             },
           ],

@@ -7,7 +7,7 @@ import { Db } from '../../../../framework/database';
 export type PropositionProgress = {
   /** a rapporteur in any version of the affectations, published or not */
   hasAnyRapporteur: boolean;
-  hasOutcome: boolean;
+  hasIssue: boolean;
   /** a rapporteur in the given version of the affectations */
   isAffected: boolean;
 };
@@ -25,18 +25,18 @@ export class PropositionsProgressFinder {
     const propositions = await this.db.tx.proposition.findMany({
       select: {
         id: true,
-        outcome: true,
+        issue: true,
         rapporteurIds: { select: { versionId: true } },
       } satisfies Prisma.PropositionSelect,
       where: { id: { in: [...query.propositionIds] } },
     });
 
     return new Map(
-      propositions.map(({ id, outcome, rapporteurIds }) => [
+      propositions.map(({ id, issue, rapporteurIds }) => [
         id,
         {
           hasAnyRapporteur: rapporteurIds.length > 0,
-          hasOutcome: outcome !== null,
+          hasIssue: issue !== null,
           isAffected: rapporteurIds.some(({ versionId }) => versionId === query.affectationVersionId),
         },
       ]),

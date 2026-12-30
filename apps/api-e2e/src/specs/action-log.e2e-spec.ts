@@ -208,7 +208,7 @@ test.describe('Action log E2E', () => {
     membre,
   }) => {
     const session = await docs.session({
-      outcome: { comment: null, value: 'VALIDATED' },
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       rapporteurs: [membre['@user']!],
     });
     const path = { procesVerbalId: (await docs.procesVerbal(await docs.ordreDuJour(session))).id };

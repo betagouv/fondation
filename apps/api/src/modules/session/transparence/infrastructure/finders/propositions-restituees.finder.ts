@@ -5,9 +5,9 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { DocsService } from '../../../../docs/docs.service';
 import { Db } from '../../../../framework/database';
-import { PropositionOutcome, type PropositionOutcomeEnum } from '../../../../shared/proposition-outcome.enum';
+import { IssueProposition, type IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
 
-/** a proposition is restituée once a validated procès-verbal acts it and it still holds a final outcome */
+/** a proposition is restituée once a validated procès-verbal acts it and it still holds a final issue */
 @Injectable()
 export class PropositionsRestitueesFinder {
   constructor(
@@ -22,7 +22,7 @@ export class PropositionsRestitueesFinder {
     assertPgParams(query.propositionIds);
 
     const propositions = await this.db.tx.proposition.findMany({
-      select: { id: true, outcome: true } satisfies Prisma.PropositionSelect,
+      select: { id: true, issue: true } satisfies Prisma.PropositionSelect,
       where: { id: { in: [...query.propositionIds] } },
     });
     return this.restitueAmong(propositions);
@@ -37,7 +37,7 @@ export class PropositionsRestitueesFinder {
     assertPgParams(query.sessionIds);
 
     const propositions = await this.db.tx.proposition.findMany({
-      select: { id: true, outcome: true, sessionId: true } satisfies Prisma.PropositionSelect,
+      select: { id: true, issue: true, sessionId: true } satisfies Prisma.PropositionSelect,
       where: { sessionId: { in: [...query.sessionIds] } },
     });
     const propositionRestitueeIds = await this.restitueAmong(propositions);
@@ -51,10 +51,10 @@ export class PropositionsRestitueesFinder {
   }
 
   private async restitueAmong(
-    propositions: readonly { id: string; outcome: PropositionOutcomeEnum | null }[],
+    propositions: readonly { id: string; issue: IssuePropositionEnum | null }[],
   ): Promise<Set<string>> {
     const finalPropositionIds = new Set(
-      propositions.filter(({ outcome }) => PropositionOutcome.isFinal(outcome)).map(({ id }) => id),
+      propositions.filter(({ issue }) => IssueProposition.isFinal(issue)).map(({ id }) => id),
     );
     if (finalPropositionIds.size === 0) return new Set();
 

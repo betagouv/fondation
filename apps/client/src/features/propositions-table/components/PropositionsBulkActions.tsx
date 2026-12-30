@@ -6,22 +6,23 @@ import { excludedJuridictionConflictsOf } from '../context/membre-excluded-jurid
 import { usePropositionsTable } from '../context/propositions-table.context';
 import { useExcludedJuridictionTitles } from '../hooks/useExcludedJuridictionTitles';
 import { useObservationsModal } from '@/features/observations/context/ObservationsModalContext';
-import { OutcomeBadge } from '@/shared/components/outcome-badge';
+import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 import { Dropdown } from '@/shared/ui/dropdown';
 import { useToasts } from '@/shared/ui/toast';
 import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMembreListQuery } from '@queries/membres.queries';
 import {
   useAffectPropositionsRapporteursMutation,
-  useDefinePropositionsOutcomeMutation,
+  useDefineIssuePropositionsMutation,
   useUpdatePropositionsMembresDeportesMutation,
   useUpdatePropositionsPrioritiesMutation,
   type SessionProposition,
 } from '@queries/nomination-sessions.queries';
 
+import { issueRequiresComment } from './cells/issue-proposition/issue-proposition.utils';
 import {
   PrioritySelect,
   RapporteurSelect,
@@ -37,8 +38,7 @@ import {
   type NonAffectableReason,
 } from './cells/magistrat-side-panel/components/membres-deportes/rapporteurs-deportes';
 import { RapporteursDeportesNotice } from './cells/magistrat-side-panel/components/membres-deportes/RapporteursDeportesNotice';
-import { outcomeRequiresComment } from './cells/proposition-outcome/proposition-outcome.utils';
-import { RequiredOutcomeCommentsModal, type OutcomeComment } from './RequiredOutcomeCommentsModal';
+import { RequiredIssueCommentsModal, type IssueComment } from './RequiredIssueCommentsModal';
 
 function applyChange(
   current: readonly string[],
@@ -88,12 +88,12 @@ function sharedMembresDeportes(
   return isShared ? propositions[0]!.membresDeportes : [];
 }
 
-function sharedOutcome(propositions: readonly SessionProposition[]): PropositionOutcomeEnum | null {
-  const outcomes = propositions.map((proposition) => proposition.content.outcome?.value ?? null);
-  const [first] = outcomes;
+function sharedIssue(propositions: readonly SessionProposition[]): IssuePropositionEnum | null {
+  const issues = propositions.map((proposition) => proposition.content.issue?.value ?? null);
+  const [first] = issues;
   if (!first) return null;
 
-  return outcomes.every((outcome) => outcome === first) ? first : null;
+  return issues.every((issue) => issue === first) ? first : null;
 }
 
 export function PropositionsBulkActions(props: {
@@ -102,13 +102,13 @@ export function PropositionsBulkActions(props: {
   selectedPropositions: readonly SessionProposition[];
 }) {
   const { formatMessage } = useIntl();
-  const { formation, outcomes, sessionId } = usePropositionsTable();
+  const { formation, issues, sessionId } = usePropositionsTable();
   const toasts = useToasts();
   const { waitForConfirmation } = useConfirmModal();
   const { createOnPropositions } = useObservationsModal();
 
   const affectRapporteurs = useAffectPropositionsRapporteursMutation();
-  const defineOutcome = useDefinePropositionsOutcomeMutation({ sessionId });
+  const defineIssue = useDefineIssuePropositionsMutation({ sessionId });
   const updateMembresDeportes = useUpdatePropositionsMembresDeportesMutation({ sessionId });
   const updatePriorities = useUpdatePropositionsPrioritiesMutation();
 
@@ -148,8 +148,8 @@ export function PropositionsBulkActions(props: {
 
   const shared = useMemo(
     () => ({
+      issue: sharedIssue(props.selectedPropositions),
       membresDeportes: sharedMembresDeportes(props.selectedPropositions),
-      outcome: sharedOutcome(props.selectedPropositions),
       priorities: sharedList(props.selectedPropositions, (proposition) => proposition.priorities),
       rapporteurIds: sharedList(props.selectedPropositions, (proposition) =>
         proposition.rapporteurs.map(({ id }) => id),
@@ -161,8 +161,8 @@ export function PropositionsBulkActions(props: {
   const [rapporteurIds, setRapporteurIds] = useState(shared.rapporteurIds);
   const [priorities, setPriorities] = useState(shared.priorities);
   const [membreDeporteIds, setMembreDeporteIds] = useState(shared.membresDeportes.map(({ id }) => id));
-  const [outcome, setOutcome] = useState(shared.outcome);
-  const [commentedOutcome, setCommentedOutcome] = useState<PropositionOutcomeEnum | null>(null);
+  const [issue, setIssue] = useState(shared.issue);
+  const [commentedIssue, setCommentedIssue] = useState<IssuePropositionEnum | null>(null);
 
   const hasSelection = props.selectedPropositions.length > 0;
   const canUpdateSelection =
@@ -170,7 +170,7 @@ export function PropositionsBulkActions(props: {
   const hasFrozenPropositions = props.selectedPropositions.some((proposition) => !proposition.canUpdate);
   const isApplying =
     affectRapporteurs.isPending ||
-    defineOutcome.isPending ||
+    defineIssue.isPending ||
     updateMembresDeportes.isPending ||
     updatePriorities.isPending;
   const isUpdateDisabled = isApplying || hasFrozenPropositions;
@@ -179,7 +179,7 @@ export function PropositionsBulkActions(props: {
     setRapporteurIds(shared.rapporteurIds);
     setPriorities(shared.priorities);
     setMembreDeporteIds(shared.membresDeportes.map(({ id }) => id));
-    setOutcome(shared.outcome);
+    setIssue(shared.issue);
   }, [shared]);
 
   const changeRapporteurs = useCallback(
@@ -366,35 +366,35 @@ export function PropositionsBulkActions(props: {
     ],
   );
 
-  const chooseOutcome = useCallback(
+  const chooseIssue = useCallback(
     (value: string | null) => {
       if (!hasSelection) return;
 
-      const next = value as PropositionOutcomeEnum | null;
-      if (next && outcomeRequiresComment(outcomes, next)) return setCommentedOutcome(next);
+      const next = value as IssuePropositionEnum | null;
+      if (next && issueRequiresComment(issues, next)) return setCommentedIssue(next);
 
-      setOutcome(next);
-      defineOutcome.mutate(
+      setIssue(next);
+      defineIssue.mutate(
         {
+          issue: next,
           items: props.selectedPropositions.map((proposition) => ({
-            comment: next ? (proposition.content.outcome?.comment ?? null) : null,
+            comment: next ? (proposition.content.issue?.comment ?? null) : null,
             propositionId: proposition.id,
           })),
-          outcome: next,
         },
         { onError: onFailure },
       );
     },
-    [defineOutcome, hasSelection, onFailure, outcomes, props.selectedPropositions],
+    [defineIssue, hasSelection, onFailure, issues, props.selectedPropositions],
   );
 
-  const saveOutcomeComments = useCallback(
-    (items: readonly OutcomeComment[]) => {
-      defineOutcome.mutate({ items, outcome: commentedOutcome }, { onError: onFailure });
-      setOutcome(commentedOutcome);
-      setCommentedOutcome(null);
+  const saveIssueComments = useCallback(
+    (items: readonly IssueComment[]) => {
+      defineIssue.mutate({ issue: commentedIssue, items }, { onError: onFailure });
+      setIssue(commentedIssue);
+      setCommentedIssue(null);
     },
-    [commentedOutcome, defineOutcome, onFailure],
+    [commentedIssue, defineIssue, onFailure],
   );
 
   return (
@@ -421,13 +421,13 @@ export function PropositionsBulkActions(props: {
         <Dropdown
           disabled={isUpdateDisabled}
           label={<FormattedMessage defaultMessage="Choisir une issue" />}
-          onSelect={chooseOutcome}
-          options={outcomes.map(({ value }) => ({
-            label: <OutcomeBadge formation={formation} outcome={value} small={false} />,
+          onSelect={chooseIssue}
+          options={issues.map(({ value }) => ({
+            label: <IssuePropositionBadge formation={formation} issue={value} small={false} />,
             value,
           }))}
           placeholder={<FormattedMessage defaultMessage="Sélectionner" />}
-          selected={outcome}
+          selected={issue}
         />
         <Button
           disabled={!hasSelection}
@@ -471,13 +471,13 @@ export function PropositionsBulkActions(props: {
         <FormattedMessage defaultMessage="Fermer" />
       </Button>
 
-      {commentedOutcome && (
-        <RequiredOutcomeCommentsModal
-          onClosed={() => setCommentedOutcome(null)}
-          onConfirm={saveOutcomeComments}
-          onDrop={() => setCommentedOutcome(null)}
+      {commentedIssue && (
+        <RequiredIssueCommentsModal
+          issue={commentedIssue}
+          onClosed={() => setCommentedIssue(null)}
+          onConfirm={saveIssueComments}
+          onDrop={() => setCommentedIssue(null)}
           open
-          outcome={commentedOutcome}
           propositions={props.selectedPropositions}
         />
       )}

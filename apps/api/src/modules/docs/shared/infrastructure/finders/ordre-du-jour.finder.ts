@@ -30,7 +30,7 @@ export const procesVerbalReadinessSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.enum(['INCOMPLETE']),
     /** all at zero when the procès-verbal rule fails on something these counts do not see */
-    propositionsWithoutOutcome: z.number().int(),
+    propositionsWithoutIssue: z.number().int(),
     propositionsWithoutRapporteur: z.number().int(),
     propositionsWithUnpublishedRapporteur: z.number().int(),
   }),
@@ -85,7 +85,7 @@ export class OrdreDuJourFinder {
         ordreDuJour.isReadyForProcesVerbal
           ? { status: 'READY' }
           : {
-              propositionsWithoutOutcome: ordreDuJour.propositionsWithoutOutcome,
+              propositionsWithoutIssue: ordreDuJour.propositionsWithoutIssue,
               propositionsWithoutRapporteur: ordreDuJour.propositionsWithoutRapporteur,
               propositionsWithUnpublishedRapporteur: ordreDuJour.propositionsWithUnpublishedRapporteur,
               status: 'INCOMPLETE',

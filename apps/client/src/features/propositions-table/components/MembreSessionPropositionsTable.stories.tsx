@@ -7,7 +7,7 @@ import { sessionMembreRapports, sessionPropositions } from '@/shared/storybook/s
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 
 import { MembreSessionPropositionsTable } from './MembreSessionPropositionsTable';
 
@@ -25,7 +25,7 @@ function MembreSessionPropositionsTableStory(props: { formation: FormationEnum; 
           <div className="fr-container fr-py-4v">
             <MembreSessionPropositionsTable
               formation={props.formation}
-              outcomes={makeSessionOutcomes(props.formation)}
+              issues={makeSessionIssues(props.formation)}
               sessionId={props.sessionId}
             />
           </div>

@@ -36,15 +36,15 @@ model PropositionToRapporteur {
   @@schema("nominations_context")
 }
 
-enum PrismaPropositionOutcomeEnum {
-  VALIDATED
-  NON_VALIDATED
-  SUSPENDED
-  REMOVED
-  WITHDRAWN
-  WAITING_DSJ
+enum PrismaIssuePropositionEnum {
+  AVIS_CONFORME_OU_FAVORABLE
+  AVIS_NON_CONFORME_OU_DEFAVORABLE
+  SURSIS_A_STATUER
+  RETRAIT
+  DESISTEMENT
+  ATTENTE_COMPLEMENT_DSJ
 
-  @@map("proposition_outcome_enum")
+  @@map("issue_proposition_enum")
   @@schema("nominations_context")
 }
 
@@ -60,8 +60,8 @@ model Proposition {
   auditionTime      DateTime?                        @map("audition_time") @db.Time(0)
   /// the secretariat's choice, null to follow the poste: see isAuditionRequired
   auditionRequested Boolean?                         @map("audition_requested")
-  outcome           PrismaPropositionOutcomeEnum?
-  outcomeComment    String?                          @map("outcome_comment")
+  issue             PrismaIssuePropositionEnum?
+  issueComment      String?                          @map("issue_comment")
   missingEvaluation Boolean                          @default(false) @map("missing_evaluation")
 
   missingEvaluationComment String? @map("missing_evaluation_comment")

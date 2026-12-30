@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
-import { OutcomeBadge } from '@/shared/components/outcome-badge';
+import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
 import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import { DataTable } from '@/shared/ui/data-table';
 import { isAuditionMissing } from '@/utils/audition-expectation.util';
@@ -129,17 +129,17 @@ export function MagistratPropositionsTable({
         header: formatMessage({ defaultMessage: 'Poste cible' }),
         size: 280,
       }),
-      columnHelper.accessor('outcome', {
+      columnHelper.accessor('issue', {
         cell: (info) => {
-          const outcome = info.getValue();
+          const issue = info.getValue();
 
           return (
             <span className="flex w-full justify-center">
-              {outcome ? (
-                <OutcomeBadge
+              {issue ? (
+                <IssuePropositionBadge
                   acronym
                   formation={info.row.original.session.formation}
-                  outcome={outcome.value}
+                  issue={issue.value}
                 />
               ) : (
                 '-'

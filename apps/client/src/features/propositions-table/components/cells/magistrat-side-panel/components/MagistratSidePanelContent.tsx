@@ -11,9 +11,9 @@ import { Biography } from './biography/Biography';
 import { CareerInfo } from './career-info/CareerInfo';
 import { FrozenPropositionBanner } from './frozen-proposition/FrozenPropositionBanner';
 import { Header } from './header/Header';
+import { IssueSection } from './issue/IssueSection';
 import { MembreMemo } from './membre-memo/MembreMemo';
 import { MissingEvaluation } from './missing-evaluation/MissingEvaluation';
-import { Outcome } from './outcome/Outcome';
 import { SgComment } from './sg-comment/SgComment';
 
 export function MagistratSidePanelContent(props: { proposition: SessionProposition; sessionId: string }) {
@@ -43,7 +43,7 @@ export function MagistratSidePanelContent(props: { proposition: SessionPropositi
           sessionId={sessionId}
         />
       </div>
-      <Outcome key={`${proposition.id}-outcome`} proposition={proposition} />
+      <IssueSection key={`${proposition.id}-issue`} proposition={proposition} />
       <CareerInfo content={proposition.content} />
       <Biography historique={historique} />
       <Observations

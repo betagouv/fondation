@@ -1,6 +1,6 @@
 import type { Writer } from '../../../utils/user.util';
+import { IssueProposition, IssuePropositionEnum } from '../issue-proposition.enum';
 import { PropositionLockEnum } from '../proposition-lock.enum';
-import { PropositionOutcome, PropositionOutcomeEnum } from '../proposition-outcome.enum';
 import { isSecretariat, type RoleEnum } from '../role.enum';
 
 import { isJuridictionSheetExpected } from './juridiction-sheet.policy';
@@ -21,10 +21,10 @@ export function propositionLock(
 }
 
 export function canScheduleAudition(
-  proposition: { outcome: PropositionOutcomeEnum | null },
+  proposition: { issue: IssuePropositionEnum | null },
   session: { isArchived: boolean },
 ): boolean {
-  return !session.isArchived && PropositionOutcome.allowsAudition(proposition.outcome);
+  return !session.isArchived && IssueProposition.allowsAudition(proposition.issue);
 }
 
 /** any change the secretariat makes to a proposition, from updating the membres déportés to managing its attachments */

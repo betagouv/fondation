@@ -306,7 +306,7 @@ test.describe('Session Affectations E2E', () => {
       missingEvaluationWithComment: 0,
       total: 1,
       unaffected: 1,
-      withOutcome: 0,
+      withIssue: 0,
     });
 
     await agent.sessions.affectRapporteurs({
@@ -321,11 +321,11 @@ test.describe('Session Affectations E2E', () => {
       missingEvaluationWithComment: 0,
       total: 1,
       unaffected: 0,
-      withOutcome: 0,
+      withIssue: 0,
     });
 
-    await agent.sessions.definePropositionOutcome({
-      body: { comment: null, outcome: 'VALIDATED' },
+    await agent.sessions.defineIssueProposition({
+      body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
       path: { propositionId, sessionId },
       throwOnError: true,
     });
@@ -336,7 +336,7 @@ test.describe('Session Affectations E2E', () => {
       missingEvaluationWithComment: 0,
       total: 1,
       unaffected: 0,
-      withOutcome: 1,
+      withIssue: 1,
     });
   });
 

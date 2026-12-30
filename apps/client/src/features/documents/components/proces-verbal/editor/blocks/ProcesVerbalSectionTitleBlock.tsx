@@ -24,7 +24,7 @@ export const ProcesVerbalSectionTitleBlock = {
   map(block: JsonProcesVerbalSectionTitleBlock): JSONContent[] {
     return [
       {
-        attrs: { edited: block.edited, outcome: block.outcome },
+        attrs: { edited: block.edited, issue: block.issue },
         content: [{ text: block.text, type: 'text' }],
         type: this.name,
       },
@@ -53,7 +53,7 @@ export const ProcesVerbalSectionTitleBlockNode = Node.create({
   addAttributes() {
     return {
       edited: { default: false, rendered: false },
-      outcome: { default: null },
+      issue: { default: null },
     };
   },
   addKeyboardShortcuts() {

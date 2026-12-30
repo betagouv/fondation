@@ -31,7 +31,7 @@ export class UnaffectedPropositionsFinder {
         number: true,
       } satisfies Prisma.PropositionSelect,
       where: {
-        outcome: null,
+        issue: null,
         sessionId: predicate.sessionId,
         id: { in: predicate.propositionIds as string[] | undefined },
         rapporteurIds: {

@@ -6,8 +6,8 @@ import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
-import { FINAL_DOC_PROPOSITION_OUTCOMES } from '../../domain/doc-proposition-outcome';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
+import { FINAL_DOC_ISSUES_PROPOSITION } from '../../domain/doc-issue-proposition';
 
 /** the business closes a proposition with its notice restituée, not with the procès-verbal, see PropositionsInProcesVerbalFinder */
 @Injectable()
@@ -24,8 +24,8 @@ export class ActedPropositionsFinder {
 
     const propositions = await this.db.tx.noticeDeRestitutionProposition.findMany({
       where: {
+        issue: { in: [...FINAL_DOC_ISSUES_PROPOSITION] },
         noticeDeRestitution: { hasRestitution: true },
-        outcome: { in: [...FINAL_DOC_PROPOSITION_OUTCOMES] },
         propositionId: { in: [...query.propositionIds] },
       },
       select: { propositionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
@@ -37,10 +37,10 @@ export class ActedPropositionsFinder {
     );
     if (restitueIds.size === 0) return restitueIds;
 
-    // a proposition restituée once may since have been given a non final outcome again
-    const outcomes = await this.sessions.internalFindPropositionOutcomes({
+    // a proposition restituée once may since have been given a non final issue again
+    const issues = await this.sessions.internalFindIssuesPropositions({
       propositionIds: restitueIds,
     });
-    return new Set([...restitueIds].filter((id) => PropositionOutcome.isFinal(outcomes.get(id) ?? null)));
+    return new Set([...restitueIds].filter((id) => IssueProposition.isFinal(issues.get(id) ?? null)));
   }
 }

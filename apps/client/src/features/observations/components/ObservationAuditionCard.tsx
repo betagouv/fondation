@@ -65,7 +65,7 @@ function UnschedulableAuditionMessage(props: {
   }
 
   switch (props.scheduling) {
-    case 'FINAL_OUTCOME':
+    case 'FINAL_ISSUE':
       return (
         <FormattedMessage defaultMessage="Les dossiers observés ont une issue définitive : aucune audition ne peut plus être programmée." />
       );

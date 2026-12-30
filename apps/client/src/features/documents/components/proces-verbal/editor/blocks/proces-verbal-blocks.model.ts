@@ -215,13 +215,13 @@ export class ProcesVerbalBlocksModel {
   }
 }
 
-type DocPropositionOutcomeEnum = EditProcesVerbalSectionTitleData['path']['outcome'];
+type DocIssuePropositionEnum = EditProcesVerbalSectionTitleData['path']['issue'];
 
 type BlockKey =
   | `intro`
   | `conclusion`
-  | `section-title:${DocPropositionOutcomeEnum}`
-  | `section-intro:${DocPropositionOutcomeEnum}`
+  | `section-title:${DocIssuePropositionEnum}`
+  | `section-intro:${DocIssuePropositionEnum}`
   | `proposition:${string}`;
 
 type EditionState = {
@@ -234,8 +234,8 @@ type EditionState = {
 export type ProcesVerbalEditionBlockState =
   | { kind: 'intro'; html: string; outdated: boolean }
   | { kind: 'conclusion'; html: string; outdated: boolean }
-  | { kind: 'section-title'; outcome: DocPropositionOutcomeEnum; text: string }
-  | { kind: 'section-intro'; outcome: DocPropositionOutcomeEnum; html: string }
+  | { issue: DocIssuePropositionEnum; kind: 'section-title'; text: string }
+  | { issue: DocIssuePropositionEnum; kind: 'section-intro'; html: string }
   | { kind: 'proposition'; propositionId: string; html: string; outdated: boolean };
 
 export class ProcesVerbalEditionBlock {
@@ -285,10 +285,10 @@ export class ProcesVerbalEditionBlock {
         return 'conclusion';
 
       case ProcesVerbalSectionTitleBlock.name:
-        return `section-title:${node.attrs.outcome as DocPropositionOutcomeEnum}`;
+        return `section-title:${node.attrs.issue as DocIssuePropositionEnum}`;
 
       case ProcesVerbalSectionIntroBlock.name:
-        return `section-intro:${node.attrs.outcome as DocPropositionOutcomeEnum}`;
+        return `section-intro:${node.attrs.issue as DocIssuePropositionEnum}`;
 
       case ProcesVerbalPropositionBlock.name:
         return `proposition:${node.attrs.propositionId}`;
@@ -314,15 +314,15 @@ export class ProcesVerbalEditionBlock {
         };
       case ProcesVerbalSectionTitleBlock.name:
         return {
+          issue: node.attrs.issue as DocIssuePropositionEnum,
           kind: 'section-title',
-          outcome: node.attrs.outcome as DocPropositionOutcomeEnum,
           text: node.textContent,
         };
       case ProcesVerbalSectionIntroBlock.name:
         return {
           html: tipTapNodeToHtml(node, editor.schema),
+          issue: node.attrs.issue as DocIssuePropositionEnum,
           kind: 'section-intro',
-          outcome: node.attrs.outcome as DocPropositionOutcomeEnum,
         };
       case ProcesVerbalPropositionBlock.name:
         return {
@@ -425,13 +425,13 @@ export class ProcesVerbalEditionBlockPersistor {
 
       case 'section-title':
         return $api.docs.editProcesVerbalSectionTitle({
-          path: { outcome: block.outcome, procesVerbalId: this.procesVerbalId },
+          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
           body: { text: block.text },
         });
 
       case 'section-intro':
         return $api.docs.editProcesVerbalSectionIntro({
-          path: { outcome: block.outcome, procesVerbalId: this.procesVerbalId },
+          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
           body: { html: block.html },
         });
 

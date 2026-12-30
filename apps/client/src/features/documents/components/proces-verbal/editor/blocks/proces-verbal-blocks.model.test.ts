@@ -72,9 +72,9 @@ describe('ProcesVerbalEditionBlock', () => {
     it('compares section titles by text', () => {
       const base = {
         ...UNTOUCHED,
-        key: 'section-title:VALIDATED',
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
+        key: 'section-title:AVIS_CONFORME_OU_FAVORABLE',
         kind: 'section-title',
-        outcome: 'VALIDATED',
       } as const;
       const a = new ProcesVerbalEditionBlock({ ...base, text: 'Titre' });
       const sameText = new ProcesVerbalEditionBlock({ ...base, text: 'Titre' });

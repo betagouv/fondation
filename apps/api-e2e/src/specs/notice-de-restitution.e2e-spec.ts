@@ -1,7 +1,7 @@
 import { test } from '../fixtures.ts';
 import { MEETING_DATE } from '../fixtures/docs.fixture.ts';
 
-const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
+const AVIS_CONFORME_OU_FAVORABLE = { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
 test.describe('Notice', () => {
   test('should delete a validated ordre du jour and its notice, with the pdfs they hold', async ({
@@ -10,7 +10,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const noticeDeRestitution = await docs.notice([ordreDuJour], { status: 'VALIDATED' });
 
@@ -53,7 +53,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const ordreDuJourId = ordreDuJour.id;
 
@@ -297,7 +297,7 @@ test.describe('Notice', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });

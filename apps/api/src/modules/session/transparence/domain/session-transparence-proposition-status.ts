@@ -17,7 +17,7 @@ type LinkedDoc = {
 };
 
 /**
- * the outcome is left out on purpose: changing it must not move the status, only a new document does.
+ * the issue is left out on purpose: changing it must not move the status, only a new document does.
  * Whether a proposition is done (locked, counted as restituée) is another rule, see PropositionsRestitueesFinder
  */
 export function transparencePropositionStatus(proposition: {

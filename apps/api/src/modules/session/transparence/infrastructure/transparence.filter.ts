@@ -11,9 +11,9 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 
 import {
-  PropositionOutcomeRequiresComment,
-  UnknownPropositionOutcome,
-} from '../../../shared/proposition-outcome.enum';
+  IssuePropositionRequiresComment,
+  UnknownIssueProposition,
+} from '../../../shared/issue-proposition.enum';
 import {
   CannotScheduleAuditionOnProposition,
   CantUpdatePropositions,
@@ -98,14 +98,14 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             );
           }
 
-          if (err instanceof UnknownPropositionOutcome) {
+          if (err instanceof UnknownIssueProposition) {
             return new BadRequestException(
               { validationErrors: [`l'issue fournie n'existe pas`] },
               { cause: err },
             );
           }
 
-          if (err instanceof PropositionOutcomeRequiresComment) {
+          if (err instanceof IssuePropositionRequiresComment) {
             return new BadRequestException(
               {
                 validationErrors: [`l'issue définie doit obligatoirement être accompagnée d'un commentaire`],

@@ -128,8 +128,8 @@ export function procesVerbalBlocks(
     },
     {
       edited: false,
+      issue: 'AVIS_CONFORME_OU_FAVORABLE',
       kind: 'section-title',
-      outcome: 'VALIDATED',
       outdated: false,
       text: 'Propositions validées',
       weight: 1,
@@ -137,8 +137,8 @@ export function procesVerbalBlocks(
     {
       edited: false,
       html: 'Les propositions suivantes ont recueilli un avis favorable.',
+      issue: 'AVIS_CONFORME_OU_FAVORABLE',
       kind: 'section-intro',
-      outcome: 'VALIDATED',
       outdated: false,
       weight: 2,
     },

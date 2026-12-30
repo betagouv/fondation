@@ -138,7 +138,7 @@ export class SessionObservationsController {
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  // like an outcome decided in bulk, the line is about the session, not each observation
+  // like an issue decided in bulk, the line is about the session, not each observation
   @LogAction('OBSERVATION_UPDATED')
   async followUpOnObservations(
     @AuthedUserId() userId: string,

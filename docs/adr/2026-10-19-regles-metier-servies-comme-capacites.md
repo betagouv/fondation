@@ -30,7 +30,7 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
 - **Trois formes dans le contrat**, et aucune autre :
   - `can<Action>: boolean` quand le client montre ou masque, active ou désactive une action
     (`canScheduleAudition`, `canCreateOfficialReport`) ;
-  - `<chose>Required: boolean` pour une obligation (`outcome.commentRequired`, `auditionRequired`) ;
+  - `<chose>Required: boolean` pour une obligation (`issue.commentRequired`, `auditionRequired`) ;
   - un statut quand le client doit expliquer pourquoi l'action est impossible
     (`lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null`).
 - **Critère de revue** : un `if` du front sur une valeur métier qui décide de ce que l'utilisateur peut
@@ -38,7 +38,7 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
   alerte) est une capacité manquante dans le contrat.
 - **Restent dans le front** :
   - la présentation d'une valeur servie : un `switch` sur une enum pour choisir une couleur, une icône
-    ou un message (`OutcomeBadge`, le message de `DocActionDelete`) ;
+    ou un message (`IssuePropositionBadge`, le message de `DocActionDelete`) ;
   - la combinaison d'une capacité servie avec un état d'interface pas encore envoyé, comme un
     formulaire en cours de saisie.
 - **Deux duplications acceptées**, le back restant l'autorité à chaque requête :
@@ -54,7 +54,7 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
   quand le client généré ne suit plus le contrat (#472, déplacé après le merge par #475).
 - #473 a appliqué cette règle à l'issue d'un dossier : le contrat sert `{ value, label, commentRequired }`
   et le client a perdu sa copie des libellés et de la règle du commentaire obligatoire.
-  `outcomeRequiresComment` ne fait plus que lire le `commentRequired` servi.
+  `issueRequiresComment` ne fait plus que lire le `commentRequired` servi.
 - Des prédicats restent dans le client, chacun suivi par un ticket :
   - `isAuditionMissing` et `areRapporteursMissing` (`utils/audition-expectation.util.ts`) : FON-646 ;
   - `hasSomethingToLose` (`PresentationPlanProvider`) : FON-647 ;
@@ -64,4 +64,5 @@ vocabulaire. Celui-ci règle celui des prédicats : ce que l'utilisateur peut ou
 - `MemberTitle` a disparu avec FON-658. La distinction d'un membre se règle désormais par son rôle
   dans l'administration.
 - Une capacité peut aussi prendre la forme d'une union discriminée, que le contrat sait déjà exprimer
-  (`ApiOkDiscriminatedByType`) : une issue `NON_VALIDATED` qui porte son commentaire obligatoire.
+  (`ApiOkDiscriminatedByType`) : une issue
+  `AVIS_NON_CONFORME_OU_DEFAVORABLE` qui porte son commentaire obligatoire.

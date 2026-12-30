@@ -3,7 +3,7 @@ import { randomInt } from 'node:crypto';
 
 import type { LolfiArchiveContent } from 'lolfi';
 
-import type { DefinePropositionsOutcomeDto } from '../generated/api/types.ts';
+import type { DefineIssuePropositionsDto } from '../generated/api/types.ts';
 import { TestStepsAdmin } from '../steps.ts';
 import { waitFor } from '../utils/wait-for.ts';
 import type { LolfiFixture } from './lolfi.fixture.ts';
@@ -14,7 +14,7 @@ type Candidate = LolfiArchiveContent['sessions'][number]['candidates'][number];
 
 /** what a session has gone through before the scenario starts, the same for each of its propositions */
 export type SessionStage = {
-  outcome?: { comment: string | null; value: NonNullable<DefinePropositionsOutcomeDto['outcome']> };
+  issue?: { comment: string | null; value: NonNullable<DefineIssuePropositionsDto['issue']> };
   /** affected to every proposition, then published */
   rapporteurs?: readonly [{ id: string }, ...{ id: string }[]];
 };
@@ -74,10 +74,10 @@ export function makeCreateSessionFixture(steps: TestStepsAdmin, lolfi: LolfiFixt
       await steps.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
     }
 
-    if (stage.outcome) {
-      const { comment, value } = stage.outcome;
-      await steps.sessions.definePropositionsOutcome({
-        body: { items: propositions.map(({ id }) => ({ comment, propositionId: id })), outcome: value },
+    if (stage.issue) {
+      const { comment, value } = stage.issue;
+      await steps.sessions.defineIssuePropositions({
+        body: { issue: value, items: propositions.map(({ id }) => ({ comment, propositionId: id })) },
         path: { sessionId },
         throwOnError: true,
       });

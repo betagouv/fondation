@@ -14,13 +14,13 @@ import { AuditionPublicationFinder } from './infrastructure/finders/audition-pub
 import { AuditionsSeenFinder } from './infrastructure/finders/auditions-seen.finder';
 import { AutoAffectationsFinder } from './infrastructure/finders/auto-affectations.finder';
 import { HydratedPropositionsFinder } from './infrastructure/finders/hydrated-propositions.finder';
+import { IssuesPropositionsFinder } from './infrastructure/finders/issues-propositions.finder';
 import { LolfiNominationSessionFinder } from './infrastructure/finders/lolfi-nomination-session.finder';
 import { LolfiTransparencePropositionsFinder } from './infrastructure/finders/lolfi-propositions.finder';
 import { MagistratExcludedMembresFinder } from './infrastructure/finders/magistrat-excluded-membres.finder';
 import { MembresDeportesFinder } from './infrastructure/finders/membres-deportes.finder';
 import { PropositionCommentChangesFinder } from './infrastructure/finders/proposition-comment-changes.finder';
 import { PropositionJuridictionsFinder } from './infrastructure/finders/proposition-juridictions.finder';
-import { PropositionOutcomesFinder } from './infrastructure/finders/proposition-outcomes.finder';
 import { PropositionsProgressFinder } from './infrastructure/finders/propositions-progress.finder';
 import { PropositionsRestitueesFinder } from './infrastructure/finders/propositions-restituees.finder';
 import { RapporteursAffectationFinder } from './infrastructure/finders/rapporteurs-affectation.finder';
@@ -101,7 +101,7 @@ import { SessionController } from './transparence.controller';
     LolfiTransparencePropositionsFinder,
     PropositionCommentChangesFinder,
     PropositionJuridictionsFinder,
-    PropositionOutcomesFinder,
+    IssuesPropositionsFinder,
     PropositionsProgressFinder,
     PropositionsRestitueesFinder,
     TransparencePropositionsFinder,

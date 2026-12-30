@@ -6,7 +6,7 @@ import { assertNever } from '../../../../../utils/assert-never';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { DocInvalidation } from '../../../shared/domain/doc-invalidation';
-import { propositionOutcomeToDocPropositionOutcome } from '../../../shared/domain/doc-proposition-outcome';
+import { issuePropositionToDocIssueProposition } from '../../../shared/domain/doc-issue-proposition';
 import {
   DocsPropositionsFinder,
   type FoundDocsPropositions,
@@ -47,8 +47,8 @@ export class InvalidateProcesVerbalUseCase {
       case 'OrdreDuJourPropositionBlockEdited':
         return this.invalidate(await this.mapOrdreDuJourPropositionBlockEdited({ invalidation }));
 
-      case 'PropositionsOutcomeUpdated':
-        return this.invalidate(await this.mapPropositionsOutcomeUpdated({ invalidation }));
+      case 'IssuePropositionsUpdated':
+        return this.invalidate(await this.mapIssuePropositionsUpdated({ invalidation }));
 
       case 'PropositionsDeportsUpdated':
         return this.invalidate(await this.mapPropositionsDeportsUpdated({ invalidation }));
@@ -91,15 +91,15 @@ export class InvalidateProcesVerbalUseCase {
     }
   }
 
-  private async mapPropositionsOutcomeUpdated(query: {
-    invalidation: Extract<DocInvalidation, { type: 'PropositionsOutcomeUpdated' }>;
+  private async mapIssuePropositionsUpdated(query: {
+    invalidation: Extract<DocInvalidation, { type: 'IssuePropositionsUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const propositions = query.invalidation.payload.propositions.flatMap(
-      ({ comment, outcome, propositionId }) =>
-        isDefined(outcome)
+      ({ comment, issue, propositionId }) =>
+        isDefined(issue)
           ? [
               {
-                outcome: { comment, value: propositionOutcomeToDocPropositionOutcome(outcome) },
+                issue: { comment, value: issuePropositionToDocIssueProposition(issue) },
                 propositionId,
               },
             ]
@@ -123,7 +123,7 @@ export class InvalidateProcesVerbalUseCase {
     }
 
     return [...propositionIdsPerProcesVerbal].map(([procesVerbalId, propositionIds]) => ({
-      type: 'PropositionsOutcomeUpdated',
+      type: 'IssuePropositionsUpdated',
       id: procesVerbalId,
       payload: {
         propositions: propositions.filter(({ propositionId }) => propositionIds.has(propositionId)),
@@ -354,11 +354,11 @@ export class InvalidateProcesVerbalUseCase {
               (
                 proposition,
               ): proposition is typeof proposition & {
-                outcome: NonNullable<(typeof proposition)['outcome']>;
-              } => isDefined(proposition.outcome),
+                issue: NonNullable<(typeof proposition)['issue']>;
+              } => isDefined(proposition.issue),
             )
             .map((proposition) => ({
-              outcome: proposition.outcome,
+              issue: proposition.issue,
               propositionId: proposition.id,
               membresDeportes: namedMembresOf(proposition.membresDeportes),
               rapporteurs: namedMembresOf(proposition.rapporteurs),

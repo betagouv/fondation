@@ -9,7 +9,7 @@ import { sessionMembres, sessionPropositions } from '@/shared/storybook/session-
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 
 import { SgSessionPropositionsTable } from './SgSessionPropositionsTable';
 
@@ -63,10 +63,7 @@ const bulkActionHandlers = [
     '*/api/sessions/v2/:sessionId/propositions/rapporteurs',
     () => new HttpResponse(null, { status: 204 }),
   ),
-  http.put(
-    '*/api/sessions/v2/:sessionId/propositions/outcome',
-    () => new HttpResponse(null, { status: 204 }),
-  ),
+  http.put('*/api/sessions/v2/:sessionId/propositions/issue', () => new HttpResponse(null, { status: 204 })),
   http.put(
     '*/api/sessions/v2/:sessionId/propositions/priorities',
     () => new HttpResponse(null, { status: 204 }),
@@ -100,7 +97,7 @@ function SgSessionPropositionsTableStory(props: {
               filtersSlot={filtersSlot}
               formation={props.formation}
               headerSlot={headerSlot}
-              outcomes={makeSessionOutcomes(props.formation)}
+              issues={makeSessionIssues(props.formation)}
               sessionId={props.sessionId}
               toolbarSlot={toolbarSlot}
             />

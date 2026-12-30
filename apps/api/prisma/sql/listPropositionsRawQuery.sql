@@ -7,8 +7,8 @@
 -- @param {Boolean} $6:hasNoPriority?
 -- @param $7:rapporteurIds?
 -- @param {Boolean} $8:hasNoRapporteur?
--- @param $9:outcomes?
--- @param {Boolean} $10:hasNoOutcome
+-- @param $9:issues?
+-- @param {Boolean} $10:hasNoIssue
 -- @param {String} $11:search?
 
 -- @param {String} $12:sortBy?
@@ -34,8 +34,8 @@ SELECT
   p.targeted_poste AS "targetedPoste",
   p.targeted_grade AS "targetedGrade",
   p.due_date AS "dueDate",
-  p.outcome,
-  p.outcome_comment AS "outcomeComment",
+  p.issue,
+  p.issue_comment AS "issueComment",
   p.alert_hidden AS "alertHidden",
   p.missing_evaluation AS "missingEvaluation",
   p.missing_evaluation_comment AS "missingEvaluationComment",
@@ -161,15 +161,15 @@ WHERE (
     )
   )
 
-  /* -- OUTCOMES -- */
+  /* -- ISSUES -- */
   AND (
-    (/* outcomes */$9::nominations_context.proposition_outcome_enum[] IS NULL AND /* hasNoOutcome */$10::BOOLEAN = FALSE)
+    (/* issues */$9::nominations_context.issue_proposition_enum[] IS NULL AND /* hasNoIssue */$10::BOOLEAN = FALSE)
     OR (
-      ARRAY_LENGTH(/* outcomes */$9::nominations_context.proposition_outcome_enum[], 1) IS NOT NULL
-      AND p.outcome = ANY(/* outcomes */$9::nominations_context.proposition_outcome_enum[])
+      ARRAY_LENGTH(/* issues */$9::nominations_context.issue_proposition_enum[], 1) IS NOT NULL
+      AND p.issue = ANY(/* issues */$9::nominations_context.issue_proposition_enum[])
     ) OR (
-      /* hasNoOutcome */$10::BOOLEAN
-      AND p.outcome IS NULL
+      /* hasNoIssue */$10::BOOLEAN
+      AND p.issue IS NULL
     )
   )
 

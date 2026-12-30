@@ -1,23 +1,23 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import { FormattedMessage } from 'react-intl';
 
-import { useOutcomeCommentDialog } from '../../../proposition-outcome/OutcomeCommentModalContext';
+import { useIssueCommentDialog } from '../../../issue-proposition/IssueCommentModalContext';
 import { MembresDeportes } from '../membres-deportes/MembresDeportes';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { usePropositionsTable } from '@/features/propositions-table/context/propositions-table.context';
-import { OutcomeBadge } from '@/shared/components/outcome-badge';
+import { IssuePropositionBadge } from '@/shared/components/issue-proposition-badge';
 import {
-  useDefinePropositionOutcomeMutation,
+  useDefineIssuePropositionMutation,
   type SessionProposition,
 } from '@queries/nomination-sessions.queries';
 
-import { OutcomeSelect } from './OutcomeSelect';
+import { IssueSelect } from './IssueSelect';
 
-export function Outcome(props: { proposition: SessionProposition }) {
+export function IssueSection(props: { proposition: SessionProposition }) {
   const { formation } = usePropositionsTable();
   const isSg = useIsSgNavigation();
   const { membresDeportes } = props.proposition;
-  const { outcome } = props.proposition.content;
+  const { issue } = props.proposition.content;
 
   const editable = isSg && props.proposition.canUpdate;
 
@@ -33,16 +33,16 @@ export function Outcome(props: { proposition: SessionProposition }) {
       {isSg && <MembresDeportes membresDeportes={membresDeportes} proposition={props.proposition} />}
       <div className="self-start">
         {editable ? (
-          <OutcomeSelect proposition={props.proposition} />
+          <IssueSelect proposition={props.proposition} />
         ) : (
-          <OutcomeBadge formation={formation} outcome={outcome?.value ?? null} small={false} />
+          <IssuePropositionBadge formation={formation} issue={issue?.value ?? null} small={false} />
         )}
       </div>
-      {outcome && (
-        <OutcomeComment
-          comment={outcome.comment}
+      {issue && (
+        <IssueComment
+          comment={issue.comment}
           editable={editable}
-          outcome={outcome.value}
+          issue={issue.value}
           propositionId={props.proposition.id}
         />
       )}
@@ -50,25 +50,25 @@ export function Outcome(props: { proposition: SessionProposition }) {
   );
 }
 
-function OutcomeComment(props: {
+function IssueComment(props: {
   comment: string | null;
   editable: boolean;
-  outcome: NonNullable<SessionProposition['content']['outcome']>['value'];
+  issue: NonNullable<SessionProposition['content']['issue']>['value'];
   propositionId: string;
 }) {
   const { sessionId } = usePropositionsTable();
-  const { waitForOutcomeComment } = useOutcomeCommentDialog();
-  const { mutate } = useDefinePropositionOutcomeMutation({
+  const { waitForIssueComment } = useIssueCommentDialog();
+  const { mutate } = useDefineIssuePropositionMutation({
     propositionId: props.propositionId,
     sessionId,
   });
 
   const edit = async () => {
-    const event = await waitForOutcomeComment(props.outcome, {
+    const event = await waitForIssueComment(props.issue, {
       comment: props.comment,
-      outcome: props.outcome,
+      issue: props.issue,
     });
-    if (event.type === 'comment') mutate({ comment: event.value, outcome: props.outcome });
+    if (event.type === 'comment') mutate({ comment: event.value, issue: props.issue });
   };
 
   if (!props.editable && !props.comment) return null;

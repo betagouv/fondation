@@ -13,7 +13,7 @@ export function MembreAuditionsTab() {
       context="membre"
       filtersSlot={filtersSlot}
       formation={session.formation}
-      outcomes={session.outcomes}
+      issues={session.issues}
       sessionId={session.id}
       toolbarSlot={toolbarSlot}
     />

@@ -11,7 +11,7 @@ import { frFormat } from '@/i18n/formats';
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import { PrioriteEnum } from '@/shared/enums/priorite.enum';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import { getGdsRapportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
@@ -78,7 +78,7 @@ function renderHeader(options: {
             <PropositionsTableProvider
               canManage={options.canManage ?? true}
               formation={FormationEnum.SIEGE}
-              outcomes={makeSessionOutcomes(FormationEnum.SIEGE)}
+              issues={makeSessionIssues(FormationEnum.SIEGE)}
               sessionId={SESSION_ID}
             >
               <Header proposition={options.proposition} sessionId={SESSION_ID} />
@@ -149,7 +149,7 @@ describe('Header rapporteur status', () => {
     expect(screen.getByText('Marie LEFEVRE')).toBeVisible();
   });
 
-  it('leaves the membres déportés to the outcome section for the secrétariat général', () => {
+  it('leaves the membres déportés to the issue section for the secrétariat général', () => {
     renderHeader({
       proposition: makeSessionProposition({
         membresDeportes: [OTHER_RAPPORTEUR],

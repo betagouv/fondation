@@ -25,7 +25,7 @@ export class InvalidateNoticeDeRestitutionUseCase {
           await this.noticeDeRestitutionIdsOfOrdreDuJour(invalidation.payload.ordreDuJourId),
         );
 
-      case 'PropositionsOutcomeUpdated':
+      case 'IssuePropositionsUpdated':
         return this.checkContentOf(
           await this.noticeDeRestitutionIdsOfPropositions(
             invalidation.payload.propositions.map(({ propositionId }) => propositionId),
@@ -76,13 +76,13 @@ export class InvalidateNoticeDeRestitutionUseCase {
       noticeDeRestitution.checkContent({
         current: NoticeDeRestitutionContent.from(
           items.flatMap((proposition) =>
-            isDefined(proposition.outcome)
+            isDefined(proposition.issue)
               ? [
                   {
+                    issue: proposition.issue.value,
+                    issueComment: proposition.issue.comment,
                     name: proposition.magistrat.name,
                     number: proposition.number,
-                    outcome: proposition.outcome.value,
-                    outcomeComment: proposition.outcome.comment,
                     propositionId: proposition.id,
                     targetedGrade: proposition.targetPoste.grade,
                     targetedPoste: proposition.targetPoste.label,

@@ -15,7 +15,7 @@ import { PropositionsBulkActions } from './PropositionsBulkActions';
 const affectRapporteurs = vi.fn();
 const createObservations = vi.fn();
 let createObservationsError: Error | null = null;
-const defineOutcome = vi.fn();
+const defineIssue = vi.fn();
 const observedPropositions = vi.fn();
 let observedPropositionsStatus: 'error' | 'pending' | 'success' = 'success';
 const refetchObservedPropositions = vi.fn();
@@ -81,7 +81,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
 vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAffectPropositionsRapporteursMutation: () => ({ isPending: false, mutate: affectRapporteurs }),
-  useDefinePropositionsOutcomeMutation: () => ({ isPending: false, mutate: defineOutcome }),
+  useDefineIssuePropositionsMutation: () => ({ isPending: false, mutate: defineIssue }),
   useUpdatePropositionsMembresDeportesMutation: () => ({
     isPending: false,
     mutate: updateMembresDeportes,
@@ -89,9 +89,9 @@ vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
   useUpdatePropositionsPrioritiesMutation: () => ({ isPending: false, mutate: updatePriorities }),
 }));
 
-const OUTCOMES = [
-  { commentRequired: false, label: 'Avis favorable', value: 'VALIDATED' as const },
-  { commentRequired: true, label: 'Avis défavorable', value: 'NON_VALIDATED' as const },
+const ISSUES = [
+  { commentRequired: false, label: 'Avis favorable', value: 'AVIS_CONFORME_OU_FAVORABLE' as const },
+  { commentRequired: true, label: 'Avis défavorable', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' as const },
 ];
 
 const CAMILLE = { firstName: 'Camille', id: 'membre-1', lastName: 'COMMUN' };
@@ -100,23 +100,23 @@ const SOPHIE = { firstName: 'Sophie', id: 'membre-2', lastName: 'PARQUET' };
 function proposition(props: {
   canUpdate?: boolean;
   id: string;
+  issue?: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE';
   magistratExcludingIds?: readonly string[];
   membresDeportes?: SessionProposition['membresDeportes'];
   nomMagistrat: string;
   nonAffectableMembreIds?: readonly string[];
   nonDeportableMembreIds?: readonly string[];
   numeroDeProposition?: number | null;
-  outcome?: 'VALIDATED' | 'NON_VALIDATED';
   priorities?: readonly string[];
   rapporteurs?: readonly { id: string }[];
 }): SessionProposition {
   return {
     canUpdate: props.canUpdate ?? true,
     content: {
+      issue: props.issue ? { comment: null, value: props.issue } : null,
       juridictions: { current: null, targeted: null },
       nomMagistrat: props.nomMagistrat,
       numeroDeProposition: props.numeroDeProposition === undefined ? 1 : props.numeroDeProposition,
-      outcome: props.outcome ? { comment: null, value: props.outcome } : null,
       posteCible: 'Substitut du procureur près le TJ de Lyon',
     },
     id: props.id,
@@ -142,7 +142,7 @@ function actions(
       <ToastProvider>
         <ConfirmModalProvider>
           <PropositionsTableContext
-            value={{ canManage: true, formation: 'PARQUET', outcomes: OUTCOMES, sessionId: 'session-1' }}
+            value={{ canManage: true, formation: 'PARQUET', issues: ISSUES, sessionId: 'session-1' }}
           >
             <ObservationsModalProvider>
               <PropositionsBulkActions
@@ -172,7 +172,7 @@ const chooseOption = (name: string) => userEvent.click(screen.getByRole('option'
 describe('PropositionsBulkActions', () => {
   beforeEach(() => {
     affectRapporteurs.mockReset();
-    defineOutcome.mockReset();
+    defineIssue.mockReset();
     updateMembresDeportes.mockReset();
     updatePriorities.mockReset();
   });
@@ -367,19 +367,19 @@ describe('PropositionsBulkActions', () => {
     expect(screen.queryByRole('button', { name: /Membres déportés/ })).toBeNull();
   });
 
-  it('should show the rapporteurs, the priorities and the outcome shared by every selected proposition', () => {
+  it('should show the rapporteurs, the priorities and the issue shared by every selected proposition', () => {
     renderActions([
       proposition({
         id: 'proposition-1',
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'BOURDIEU Pierre',
-        outcome: 'VALIDATED',
         priorities: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
       proposition({
         id: 'proposition-2',
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'HARENDT Anna',
-        outcome: 'VALIDATED',
         priorities: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
@@ -394,8 +394,8 @@ describe('PropositionsBulkActions', () => {
     renderActions([
       proposition({
         id: 'proposition-1',
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
         nomMagistrat: 'BOURDIEU Pierre',
-        outcome: 'VALIDATED',
         priorities: ['ETOILE'],
         rapporteurs: [{ id: 'membre-1' }],
       }),
@@ -677,20 +677,20 @@ describe('PropositionsBulkActions', () => {
     expect(affectRapporteurs).not.toHaveBeenCalled();
   });
 
-  it('should apply an outcome that needs no comment right away', async () => {
+  it('should apply an issue that needs no comment right away', async () => {
     renderActions([proposition({ id: 'proposition-1', nomMagistrat: 'BOURDIEU Pierre' })]);
 
     await openDropdown(/Choisir une issue/);
     await chooseOption('FAVORABLE');
 
-    expect(defineOutcome).toHaveBeenCalledWith(
-      { items: [{ comment: null, propositionId: 'proposition-1' }], outcome: 'VALIDATED' },
+    expect(defineIssue).toHaveBeenCalledWith(
+      { issue: 'AVIS_CONFORME_OU_FAVORABLE', items: [{ comment: null, propositionId: 'proposition-1' }] },
       expect.anything(),
     );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('should ask for the comments before applying an outcome that requires one', async () => {
+  it('should ask for the comments before applying an issue that requires one', async () => {
     renderActions([
       proposition({ id: 'proposition-1', nomMagistrat: 'BOURDIEU Pierre' }),
       proposition({ id: 'proposition-2', nomMagistrat: 'HARENDT Anna' }),
@@ -699,7 +699,7 @@ describe('PropositionsBulkActions', () => {
     await openDropdown(/Choisir une issue/);
     await chooseOption('DÉFAVORABLE');
 
-    expect(defineOutcome).not.toHaveBeenCalled();
+    expect(defineIssue).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: /BOURDIEU Pierre/ })).toBeVisible();
     expect(screen.getByRole('textbox', { name: /HARENDT Anna/ })).toBeVisible();
   });
@@ -717,13 +717,13 @@ describe('PropositionsBulkActions', () => {
     await userEvent.type(screen.getByRole('textbox', { name: /HARENDT Anna/ }), 'Motif Harendt');
     await userEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }));
 
-    expect(defineOutcome).toHaveBeenCalledWith(
+    expect(defineIssue).toHaveBeenCalledWith(
       {
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
         items: [
           { comment: 'Motif Bourdieu', propositionId: 'proposition-1' },
           { comment: 'Motif Harendt', propositionId: 'proposition-2' },
         ],
-        outcome: 'NON_VALIDATED',
       },
       expect.anything(),
     );
@@ -749,7 +749,7 @@ describe('PropositionsBulkActions', () => {
     await openDropdown(/Choisir une issue/);
     await chooseOption('FAVORABLE');
 
-    expect(defineOutcome).not.toHaveBeenCalled();
+    expect(defineIssue).not.toHaveBeenCalled();
   });
 });
 

@@ -12,12 +12,12 @@ import { DataTable, DataTableFilters } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
 import type { SessionProposition } from '@queries/nomination-sessions.queries';
 
+import { IssuePropositionCommentModalProvider } from './cells/issue-proposition/IssuePropositionCommentModalProvider';
 import { MagistratSidePanel } from './cells/magistrat-side-panel/components/MagistratSidePanel';
 import { useSidePanel } from './cells/magistrat-side-panel/context/side-panel.context';
 import { SidePanelProvider } from './cells/magistrat-side-panel/context/SidePanelProvider';
 import { useJustClosedProposition } from './cells/magistrat-side-panel/hooks/use-just-closed-proposition/use-just-closed-proposition.hook';
 import { useOutOfListProposition } from './cells/magistrat-side-panel/hooks/use-out-of-list-proposition/use-out-of-list-proposition.hook';
-import { PropositionOutcomeCommentModalProvider } from './cells/proposition-outcome/PropositionOutcomeCommentModalProvider';
 import { PropositionTargetPosteProvider } from './cells/targeted-poste/PropositionTargetPosteProvider';
 
 function SessionPropositionsDataTable(props: {
@@ -133,7 +133,7 @@ export function SessionPropositionsTable(
         propositions={propositionsTable.propositions}
         totalCount={propositionsTable.totalCount}
       >
-        <PropositionOutcomeCommentModalProvider>
+        <IssuePropositionCommentModalProvider>
           <PropositionTargetPosteProvider sessionId={sessionId}>
             <AddPropositionAttachmentModalProvider>
               <MagistratSidePanel sessionId={sessionId} />
@@ -158,7 +158,7 @@ export function SessionPropositionsTable(
               </div>
             </AddPropositionAttachmentModalProvider>
           </PropositionTargetPosteProvider>
-        </PropositionOutcomeCommentModalProvider>
+        </IssuePropositionCommentModalProvider>
       </SidePanelProvider>
     </ObservationsModalProvider>
   );

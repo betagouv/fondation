@@ -57,12 +57,12 @@ const PROPOSITION: DetailedPropositionDto = {
     historique:
       '- Juge au tribunal judiciaire de Lyon (2008) - Vice-présidente au tribunal judiciaire de Lyon (2014) - Conseillère à la cour d’appel de Lyon (2021)',
     informationCarrière: null,
+    issue: null,
     juridictions: { current: null, targeted: null },
     lockedReason: null,
     nomMagistrat: 'DURAND Camille',
     numeroDeProposition: 12,
     observants: ['BERNARD Paul', 'MARTIN Léa'],
-    outcome: null,
     posteActuel: 'Conseillère à la cour d’appel de Lyon',
     posteCible: 'Présidente de chambre à la cour d’appel de Paris',
     rang: '12 sur 45',

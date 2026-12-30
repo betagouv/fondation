@@ -11,9 +11,9 @@ import {
 } from '../../../../../shared/admin-user-role.enum';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import {
-  DocPropositionOutcomeEnum,
-  docPropositionOutcomeSectionTitle,
-} from '../../../../shared/domain/doc-proposition-outcome';
+  DocIssuePropositionEnum,
+  docIssuePropositionSectionTitle,
+} from '../../../../shared/domain/doc-issue-proposition';
 import {
   commonDocumentCss,
   documentLayout,
@@ -38,10 +38,10 @@ type ProcesVerbalRenderContextProposition = {
   currentGrade: string;
   currentPoste: string | null;
   id: bigint;
+  issue: DocIssuePropositionEnum;
   name: string;
   note: ProcesVerbalPropositionNote;
   number: number;
-  outcome: DocPropositionOutcomeEnum;
   propositionId: PropositionId | null;
   rapporteurs: readonly string[];
   targetedGrade: string;
@@ -68,8 +68,8 @@ export type ProcesVerbalRenderContext = {
   userDefinedBlocks: {
     conclusion: { html: string; isOutdated: boolean } | undefined;
     intro: { html: string; isOutdated: boolean } | undefined;
-    outcomes: {
-      [K in DocPropositionOutcomeEnum]?: {
+    issues: {
+      [K in DocIssuePropositionEnum]?: {
         [KK in 'intro' | 'title']?: { html: string; isOutdated: boolean };
       };
     };
@@ -224,30 +224,30 @@ function displayIntroduction(
   ]);
 }
 
-const OUTCOME_ORDER = new Map<DocPropositionOutcomeEnum, number>([
-  ['WITHDRAWN', 1_000],
-  ['SUSPENDED', 2_000],
-  ['NON_VALIDATED', 3_000],
-  ['VALIDATED', 4_000],
+const ISSUE_ORDER = new Map<DocIssuePropositionEnum, number>([
+  ['RETRAIT', 1_000],
+  ['SURSIS_A_STATUER', 2_000],
+  ['AVIS_NON_CONFORME_OU_DEFAVORABLE', 3_000],
+  ['AVIS_CONFORME_OU_FAVORABLE', 4_000],
 ] as const);
 
-function groupPropositionsByOutcome(
+function groupPropositionsByIssue(
   ctx: ProcesVerbalRenderContext,
-): { outcome: DocPropositionOutcomeEnum; propositions: readonly ProcesVerbalRenderContextProposition[] }[] {
-  return Map.groupBy(ctx.propositions, (proposition) => proposition.outcome)
+): { issue: DocIssuePropositionEnum; propositions: readonly ProcesVerbalRenderContextProposition[] }[] {
+  return Map.groupBy(ctx.propositions, (proposition) => proposition.issue)
     .entries()
-    .map(([outcome, propositions]) => ({
-      outcome,
+    .map(([issue, propositions]) => ({
+      issue,
       propositions: propositions.sort((a, b) => a.number - b.number),
     }))
     .toArray()
-    .sort((a, b) => (OUTCOME_ORDER.get(a.outcome) ?? 10) - (OUTCOME_ORDER.get(b.outcome) ?? 10));
+    .sort((a, b) => (ISSUE_ORDER.get(a.issue) ?? 10) - (ISSUE_ORDER.get(b.issue) ?? 10));
 }
 
 function displaySectionTitle(
   ctx: {
     count: number;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
     root: ProcesVerbalRenderContext;
   },
   opts?: { ignoreUserDefinedContent?: true },
@@ -255,11 +255,11 @@ function displaySectionTitle(
   return (
     (opts?.ignoreUserDefinedContent
       ? undefined
-      : ctx.root.userDefinedBlocks.outcomes[ctx.outcome]?.title?.html) ??
-    docPropositionOutcomeSectionTitle({
+      : ctx.root.userDefinedBlocks.issues[ctx.issue]?.title?.html) ??
+    docIssuePropositionSectionTitle({
       count: ctx.count,
       formation: ctx.root.ordreDuJour.formation,
-      outcome: ctx.outcome,
+      issue: ctx.issue,
     })
   );
 }
@@ -267,12 +267,12 @@ function displaySectionTitle(
 function displaySectionIntro(
   ctx: {
     count: number;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
     root: ProcesVerbalRenderContext;
   },
   opts?: { ignoreUserDefinedContent?: true },
 ): SafeHtml {
-  const userDefinedSectionIntro = ctx.root.userDefinedBlocks.outcomes[ctx.outcome]?.intro?.html;
+  const userDefinedSectionIntro = ctx.root.userDefinedBlocks.issues[ctx.issue]?.intro?.html;
   if (!opts?.ignoreUserDefinedContent && userDefinedSectionIntro)
     return new SafeHtml(userDefinedSectionIntro);
 
@@ -281,21 +281,21 @@ function displaySectionIntro(
       ? html`les propositions de nomination suivantes&nbsp;:`
       : html`la proposition de nomination suivante&nbsp;:`;
 
-  switch (ctx.outcome) {
-    case 'VALIDATED':
-    case 'NON_VALIDATED': {
-      const outcome = docPropositionOutcomeSectionTitle({
+  switch (ctx.issue) {
+    case 'AVIS_CONFORME_OU_FAVORABLE':
+    case 'AVIS_NON_CONFORME_OU_DEFAVORABLE': {
+      const issue = docIssuePropositionSectionTitle({
         count: 1,
         formation: ctx.root.ordreDuJour.formation,
-        outcome: ctx.outcome,
+        issue: ctx.issue,
       }).toLowerCase();
-      return html`<p>Le Conseil a émis un ${outcome} sur ${propositions}</p>`;
+      return html`<p>Le Conseil a émis un ${issue} sur ${propositions}</p>`;
     }
 
-    case 'SUSPENDED':
+    case 'SURSIS_A_STATUER':
       return html`<p>Le Conseil sursoit à statuer sur ${propositions}</p>`;
 
-    case 'WITHDRAWN': {
+    case 'RETRAIT': {
       const withdrawn =
         ctx.count > 1
           ? html`des propositions de nomination suivantes&nbsp;:`
@@ -309,10 +309,10 @@ function content(ctx: ProcesVerbalRenderContext): SafeHtml {
   const introContent = displayIntroduction(ctx);
 
   const sections = SafeHtml.join(
-    groupPropositionsByOutcome(ctx).map(
-      ({ outcome, propositions }) => html`
-        <h2>${displaySectionTitle({ count: propositions.length, outcome, root: ctx })}</h2>
-        ${displaySectionIntro({ count: propositions.length, outcome, root: ctx })}
+    groupPropositionsByIssue(ctx).map(
+      ({ issue, propositions }) => html`
+        <h2>${displaySectionTitle({ count: propositions.length, issue, root: ctx })}</h2>
+        ${displaySectionIntro({ count: propositions.length, issue, root: ctx })}
         <ol>
           ${SafeHtml.join(
             propositions.map((proposition) => {
@@ -477,26 +477,26 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
     weight: 0,
   };
 
-  for (const { outcome, propositions } of groupPropositionsByOutcome(ctx)) {
-    let outcomeWeight = OUTCOME_ORDER.get(outcome);
-    if (!isDefined(outcomeWeight)) continue;
+  for (const { issue, propositions } of groupPropositionsByIssue(ctx)) {
+    let issueWeight = ISSUE_ORDER.get(issue);
+    if (!isDefined(issueWeight)) continue;
 
-    const section = { count: propositions.length, outcome, root: ctx };
+    const section = { count: propositions.length, issue, root: ctx };
     const title = displaySectionTitle(section);
-    const storedTitle = ctx.userDefinedBlocks.outcomes[outcome]?.title?.html;
+    const storedTitle = ctx.userDefinedBlocks.issues[issue]?.title?.html;
     yield {
       edited:
         isDefined(storedTitle) &&
         !readsTheSame(title, displaySectionTitle(section, { ignoreUserDefinedContent: true })),
+      issue,
       kind: 'section-title',
-      outcome,
       outdated: false,
       text: title,
-      weight: outcomeWeight++,
+      weight: issueWeight++,
     };
 
     const sectionIntro = displaySectionIntro(section).toString();
-    const storedSectionIntro = ctx.userDefinedBlocks.outcomes[outcome]?.intro?.html;
+    const storedSectionIntro = ctx.userDefinedBlocks.issues[issue]?.intro?.html;
     yield {
       edited:
         isDefined(storedSectionIntro) &&
@@ -505,10 +505,10 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
           displaySectionIntro(section, { ignoreUserDefinedContent: true }).toString(),
         ),
       html: sectionIntro,
+      issue,
       kind: 'section-intro',
-      outcome,
-      outdated: Boolean(ctx.userDefinedBlocks.outcomes[outcome]?.intro?.isOutdated),
-      weight: outcomeWeight++,
+      outdated: Boolean(ctx.userDefinedBlocks.issues[issue]?.intro?.isOutdated),
+      weight: issueWeight++,
     };
 
     for (const proposition of propositions) {
@@ -546,7 +546,7 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
         name: proposition.name,
         note: proposition.note,
         outdated: Boolean(userDefinedProposition?.isOutdated),
-        weight: outcomeWeight++,
+        weight: issueWeight++,
       };
     }
   }

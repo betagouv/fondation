@@ -19,10 +19,10 @@ import {
 import { createPortal } from 'react-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { PropositionOutcome } from '@/features/propositions-table/components/cells/proposition-outcome/PropositionOutcome';
+import { IssueProposition } from '@/features/propositions-table/components/cells/issue-proposition/IssueProposition';
 import { PropositionStatusCell } from '@/features/propositions-table/components/cells/PropositionStatusCell';
 import { RapporteursCell } from '@/features/propositions-table/components/cells/rapporteurs/RapporteursCell';
-import type { SessionOutcome } from '@/features/propositions-table/context/propositions-table.context';
+import type { SessionIssue } from '@/features/propositions-table/context/propositions-table.context';
 import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
 import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
 import { useSessionPropositionsTable } from '@/features/propositions-table/hooks/useSessionPropositionsTable';
@@ -62,8 +62,8 @@ const prioritiesCell = rowCell<SessionProposition>((proposition) => (
 const rapporteursCell = rowCell<SessionProposition>((proposition) => (
   <RapporteursCell proposition={proposition} />
 ));
-const outcomeCell = rowCell<SessionProposition>((proposition) => (
-  <PropositionOutcome proposition={proposition} />
+const issueCell = rowCell<SessionProposition>((proposition) => (
+  <IssueProposition proposition={proposition} />
 ));
 const statusCell = rowCell<SessionProposition>((proposition) => (
   <PropositionStatusCell status={proposition.content.status} />
@@ -117,11 +117,11 @@ function useOrdreDuJourPropositionsColumns() {
         size: 130,
       }),
 
-      h.accessor('content.outcome', {
-        cell: outcomeCell,
+      h.accessor('content.issue', {
+        cell: issueCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Issue' }),
-        meta: { filters: filters.outcomes },
+        meta: { filters: filters.issues },
         size: 80,
       }),
 
@@ -457,15 +457,11 @@ function OrdreDuJourPropositionsSelectionTableInner(props: OrdreDuJourPropositio
 export function OrdreDuJourPropositionsSelectionTable(
   props: OrdreDuJourPropositionsSelectionTableProps & {
     formation: FormationEnum;
-    outcomes: readonly SessionOutcome[];
+    issues: readonly SessionIssue[];
   },
 ) {
   return (
-    <PropositionsTableProvider
-      formation={props.formation}
-      outcomes={props.outcomes}
-      sessionId={props.sessionId}
-    >
+    <PropositionsTableProvider formation={props.formation} issues={props.issues} sessionId={props.sessionId}>
       <OrdreDuJourPropositionsSelectionTableInner {...props} />
     </PropositionsTableProvider>
   );

@@ -3,12 +3,12 @@ import { createContext, useContext } from 'react';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { DetailedNominationSessionDto } from '@api/types';
 
-export type SessionOutcome = DetailedNominationSessionDto['outcomes'][number];
+export type SessionIssue = DetailedNominationSessionDto['issues'][number];
 
 type PropositionsTableContextType = {
   canManage: boolean;
   formation: FormationEnum;
-  outcomes: readonly SessionOutcome[];
+  issues: readonly SessionIssue[];
   sessionId: string;
 };
 

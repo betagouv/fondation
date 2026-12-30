@@ -8,7 +8,7 @@ import { sessionMembres, sessionPropositions } from '@/shared/storybook/session-
 import { makeSessionHandlers, type SessionDataset } from '@/shared/storybook/session.handlers';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 
 import { MissingEvaluationsTable } from './MissingEvaluationsTable';
 
@@ -46,7 +46,7 @@ function MissingEvaluationsTableStory(props: { canManage: boolean; sessionId: st
             canManage={props.canManage}
             filtersSlot={null}
             formation={FormationEnum.SIEGE}
-            outcomes={makeSessionOutcomes(FormationEnum.SIEGE)}
+            issues={makeSessionIssues(FormationEnum.SIEGE)}
             sessionId={props.sessionId}
             toolbarSlot={null}
           />

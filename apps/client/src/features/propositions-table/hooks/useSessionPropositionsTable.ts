@@ -9,8 +9,8 @@ import {
 } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 import { useDataTableSearch, useDataTableUrlState } from '@/shared/ui/data-table';
 import {
   useInfiniteSessionPropositionsQuery,
@@ -34,14 +34,14 @@ export function useSessionPropositionsTable(options: {
     sorting: [] as
       | []
       | [{ desc: boolean; id: 'name' | 'propositionNumber' | 'targetedGrade' | 'targetedPoste' }],
-    columnFilters: [] as { id: 'priorities' | 'rapporteurs' | 'outcomes'; value: string[] }[],
+    columnFilters: [] as { id: 'priorities' | 'rapporteurs' | 'issues'; value: string[] }[],
   });
 
   const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isLoading } =
     useInfiniteSessionPropositionsQuery({
       filters: {
-        outcomes: tableState.columnFilters.find(({ id }) => id === 'outcomes')
-          ?.value as (PropositionOutcomeEnum | null)[],
+        issues: tableState.columnFilters.find(({ id }) => id === 'issues')
+          ?.value as (IssuePropositionEnum | null)[],
         priorities: tableState.columnFilters.find(({ id }) => id === 'priorities')?.value as PrioriteEnum[],
         rapporteurIds: tableState.columnFilters.find(({ id }) => id === 'rapporteurs')?.value as string[],
         search: tableState.globalFilter,

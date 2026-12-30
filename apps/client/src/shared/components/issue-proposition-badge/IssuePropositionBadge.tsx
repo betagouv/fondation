@@ -2,20 +2,23 @@ import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import React from 'react';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 
-import { outcomeBadge } from './outcome-badge.utils';
+import { issuePropositionBadge } from './issue-proposition-badge.utils';
 
-function InnerOutcomeBadge(props: {
+function InnerIssuePropositionBadge(props: {
   acronym?: boolean;
   formation: FormationEnum;
+  issue: IssuePropositionEnum | null;
   label?: string;
-  outcome: PropositionOutcomeEnum | null;
   small?: boolean;
 }) {
-  if (props.outcome === null) return '-';
+  if (props.issue === null) return '-';
 
-  const { acronym, badge, severity } = outcomeBadge({ formation: props.formation, outcome: props.outcome });
+  const { acronym, badge, severity } = issuePropositionBadge({
+    formation: props.formation,
+    issue: props.issue,
+  });
   const badgeLabel = props.acronym === true ? acronym : badge.toUpperCase();
 
   // ts hack to add the title
@@ -34,8 +37,8 @@ function InnerOutcomeBadge(props: {
   );
 }
 
-export const OutcomeBadge = React.memo(InnerOutcomeBadge, (prev, props) =>
-  (['acronym', 'formation', 'label', 'outcome', 'small'] as const).every((prop) =>
+export const IssuePropositionBadge = React.memo(InnerIssuePropositionBadge, (prev, props) =>
+  (['acronym', 'formation', 'label', 'issue', 'small'] as const).every((prop) =>
     prop === 'acronym' || prop === 'small'
       ? !!prev[prop] === !!props[prop]
       : Object.is(prev[prop], props[prop]),

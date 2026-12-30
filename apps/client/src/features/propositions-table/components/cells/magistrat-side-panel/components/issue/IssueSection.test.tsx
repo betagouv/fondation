@@ -4,73 +4,73 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 
-import { Outcome } from './Outcome';
+import { IssueSection } from './IssueSection';
 
 const mocks = vi.hoisted(() => ({ isSg: vi.fn(() => true) }));
 
 vi.mock('@/features/auth/hooks/roles.hook', () => ({ useIsSgNavigation: () => mocks.isSg() }));
 
 vi.mock('@/features/propositions-table/context/propositions-table.context', async () => {
-  const { makeSessionOutcomes } = await import('@/test-utils/factories/session-outcomes.factory');
+  const { makeSessionIssues } = await import('@/test-utils/factories/session-issues.factory');
 
   return {
     usePropositionsTable: () => ({
       formation: 'SIEGE',
       sessionId: 'session-1',
-      outcomes: makeSessionOutcomes('SIEGE'),
+      issues: makeSessionIssues('SIEGE'),
     }),
   };
 });
 
-vi.mock('../../../proposition-outcome/OutcomeCommentModalContext', () => ({
-  useOutcomeCommentDialog: () => ({ waitForOutcomeComment: vi.fn() }),
+vi.mock('../../../issue-proposition/IssueCommentModalContext', () => ({
+  useIssueCommentDialog: () => ({ waitForIssueComment: vi.fn() }),
 }));
 
 vi.mock('../membres-deportes/MembresDeportes', () => ({ MembresDeportes: () => <p>Membres déportés</p> }));
 
 vi.mock('@queries/nomination-sessions.queries', async (orig) => ({
   ...(await orig<object>()),
-  useDefinePropositionOutcomeMutation: () => ({ mutate: vi.fn(), reset: vi.fn() }),
+  useDefineIssuePropositionMutation: () => ({ mutate: vi.fn(), reset: vi.fn() }),
 }));
 
-const OUTCOME = { value: 'VALIDATED', comment: 'Avis favorable' } as const;
+const ISSUE = { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: 'Avis favorable' } as const;
 
-function renderOutcome(canUpdate: boolean) {
+function renderIssue(canUpdate: boolean) {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
-      <Outcome proposition={makeSessionProposition({ canUpdate, content: { outcome: OUTCOME } })} />
+      <IssueSection proposition={makeSessionProposition({ canUpdate, content: { issue: ISSUE } })} />
     </IntlProvider>,
   );
 }
 
-describe('Outcome', () => {
+describe('IssueSection', () => {
   beforeEach(() => mocks.isSg.mockReturnValue(true));
   afterEach(() => vi.clearAllMocks());
 
-  it('lets the secrétariat général change the outcome and its comment', () => {
-    renderOutcome(true);
+  it('lets the secrétariat général change the issue and its comment', () => {
+    renderIssue(true);
 
     expect(screen.getByRole('button', { name: "Ajouter l'issue CONFORME" })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument();
   });
 
   it('offers no action on a proposition that can no longer be updated', () => {
-    renderOutcome(false);
+    renderIssue(false);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByText('Avis favorable')).toBeVisible();
   });
 
-  it('gathers the déport with the outcome for the secrétariat général', () => {
-    renderOutcome(true);
+  it('gathers the déport with the issue for the secrétariat général', () => {
+    renderIssue(true);
 
     expect(screen.getByRole('heading', { name: 'Déport et issue' })).toBeVisible();
     expect(screen.getByText('Membres déportés')).toBeVisible();
   });
 
-  it('shows a membre the outcome alone, the membres déportés being listed under the rapporteurs', () => {
+  it('shows a membre the issue alone, the membres déportés being listed under the rapporteurs', () => {
     mocks.isSg.mockReturnValue(false);
-    renderOutcome(false);
+    renderIssue(false);
 
     expect(screen.getByRole('heading', { name: 'Issue' })).toBeVisible();
     expect(screen.queryByText('Membres déportés')).not.toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('Outcome', () => {
 
   it('shows the comment in the membre space without letting change it, even to an admin the API lets update the proposition', () => {
     mocks.isSg.mockReturnValue(false);
-    renderOutcome(true);
+    renderIssue(true);
 
     expect(screen.getByText('Avis favorable')).toBeVisible();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

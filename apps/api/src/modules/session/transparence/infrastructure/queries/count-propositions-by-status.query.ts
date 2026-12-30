@@ -4,7 +4,7 @@ import z from 'zod';
 
 import { countPropositionsByStatusRawQuery } from '../../../../../generated/prisma/sql';
 import { Db } from '../../../../framework/database';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
 @Injectable()
@@ -22,8 +22,8 @@ export class CountPropositionsByStatusQuery {
         countPropositionsByStatusRawQuery(
           query.sessionId,
           version.optionalId ?? null,
-          PropositionOutcome.nonFinalOutcomes(),
-          PropositionOutcome.finalOutcomes(),
+          IssueProposition.nonFinalIssues(),
+          IssueProposition.finalIssues(),
         ),
       );
     });
@@ -36,7 +36,7 @@ export class PropositionsStatusCountDto extends createZodDto(
   z.object({
     unaffected: z.number(),
     inProgress: z.number(),
-    withOutcome: z.number(),
+    withIssue: z.number(),
     total: z.number(),
     missingEvaluation: z.number(),
     missingEvaluationWithComment: z.number(),

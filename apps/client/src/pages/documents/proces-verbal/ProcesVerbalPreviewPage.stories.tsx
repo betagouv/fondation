@@ -37,7 +37,7 @@ function ProcesVerbalPreviewPageStory(props: {
     absentMembres: [],
     // the API only tells what the validated version did not follow
     changedSinceValidation:
-      props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['OUTCOME', 'RAPPORTEURS'] : [],
+      props.changedSinceValidation && lifecycle.hasValidatedVersion ? ['ISSUE', 'RAPPORTEURS'] : [],
     hasRenunciation: false,
     id: PROCES_VERBAL_ID,
     isManuallyEdited: blocks.some((block) => block.edited),

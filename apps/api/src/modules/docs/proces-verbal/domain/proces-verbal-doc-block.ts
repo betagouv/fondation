@@ -1,7 +1,7 @@
 import z from 'zod';
 
 import { writerSchema } from '../../../../utils/user.util';
-import { DOC_PROPOSITION_OUTCOMES } from '../../shared/domain/doc-proposition-outcome';
+import { DOC_ISSUES_PROPOSITION } from '../../shared/domain/doc-issue-proposition';
 
 import { PROCES_VERBAL_NOTE_OUTDATED_BY } from './proces-verbal-types';
 
@@ -22,13 +22,13 @@ const BlockIntroSchema = z.object({
 const BlockSectionTitleSchema = z.object({
   ...AbstractDocBlock.shape,
   kind: z.literal('section-title'),
-  outcome: z.enum(DOC_PROPOSITION_OUTCOMES),
+  issue: z.enum(DOC_ISSUES_PROPOSITION),
   text: z.string(),
 });
 
 const BlockSectionIntroSchema = z.object({
   ...AbstractHtmlBlock.shape,
-  outcome: z.enum(DOC_PROPOSITION_OUTCOMES),
+  issue: z.enum(DOC_ISSUES_PROPOSITION),
   kind: z.literal('section-intro'),
 });
 

@@ -83,9 +83,9 @@ export function OrdreDuJourUpdatePropositionsPage() {
           defaultSelectedPropositionIds={propositions?.items}
           formation={session?.formation ?? 'SIEGE'}
           isSubmitting={update.isPending}
+          issues={session?.issues ?? []}
           onCancel={onCancel}
           onSubmit={onSubmit}
-          outcomes={session?.outcomes ?? []}
           renderSubmitLabel={(count) => (
             <FormattedMessage
               defaultMessage={`{count, plural,

@@ -76,7 +76,7 @@ function matchesFilters(proposition: SessionProposition, query: URLSearchParams)
   const search = query.get('search')?.trim().toLowerCase();
   const priorities = query.getAll('priorities');
   const rapporteurIds = query.getAll('rapporteurIds');
-  const outcomes = query.get('outcomes')?.split(',').filter(Boolean) ?? [];
+  const issues = query.get('issues')?.split(',').filter(Boolean) ?? [];
   const propositionIds = query.getAll('propositionIds');
   const propositionRapporteurIds = proposition.rapporteurs.map(({ id }) => id);
 
@@ -85,7 +85,7 @@ function matchesFilters(proposition: SessionProposition, query: URLSearchParams)
   if (search && !matchesSearch(proposition, search)) return false;
   if (priorities.length && !matchesAny(proposition.priorities, priorities)) return false;
   if (rapporteurIds.length && !matchesAny(propositionRapporteurIds, rapporteurIds)) return false;
-  if (outcomes.length && !outcomes.includes(proposition.content.outcome?.value ?? NO_VALUE)) return false;
+  if (issues.length && !issues.includes(proposition.content.issue?.value ?? NO_VALUE)) return false;
 
   return true;
 }
@@ -140,7 +140,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       const { propositions } = datasetOf(params.sessionId);
 
       return HttpResponse.json<PropositionsStatusCountDto>({
-        inProgress: propositions.filter(({ content, rapporteurs }) => rapporteurs.length && !content.outcome)
+        inProgress: propositions.filter(({ content, rapporteurs }) => rapporteurs.length && !content.issue)
           .length,
         missingEvaluation: propositions.filter(({ missingEvaluation }) => missingEvaluation).length,
         missingEvaluationWithComment: propositions.filter(
@@ -149,7 +149,7 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
         ).length,
         total: propositions.length,
         unaffected: propositions.filter(({ rapporteurs }) => !rapporteurs.length).length,
-        withOutcome: propositions.filter(({ content }) => !!content.outcome).length,
+        withIssue: propositions.filter(({ content }) => !!content.issue).length,
       });
     }),
 

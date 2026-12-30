@@ -480,7 +480,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, rapporteurs: [membre['@user']!] },
+      { issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' }, rapporteurs: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -497,7 +497,7 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items).toEqual([expect.objectContaining({ alerts: [] })]);
   });
 
-  test('should leave out the proposition of a holder once a validated procès-verbal gives it an unfavorable outcome', async ({
+  test('should leave out the proposition of a holder once a validated procès-verbal gives it an unfavorable issue', async ({
     admin,
     agent,
     docs,
@@ -519,7 +519,10 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: 'Profil inadapté', value: 'NON_VALIDATED' }, rapporteurs: [membre['@user']!] },
+      {
+        issue: { comment: 'Profil inadapté', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' },
+        rapporteurs: [membre['@user']!],
+      },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });
@@ -877,7 +880,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test('should name the holder of a proposition a validated procès-verbal gives a favorable outcome', async ({
+  test('should name the holder of a proposition a validated procès-verbal gives a favorable issue', async ({
     admin,
     agent,
     docs,
@@ -905,7 +908,7 @@ test.describe('Veille des postes E2E', () => {
         createdAt: '22/04/2026',
         name: `Transparence ${lastName}`,
       },
-      { outcome: { comment: null, value: 'VALIDATED' }, rapporteurs: [membre['@user']!] },
+      { issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' }, rapporteurs: [membre['@user']!] },
     );
     await agent.sessions.validateSession({ path: { sessionId: session.id }, throwOnError: true });
     const presidentDeSeanceId = await siegePresidentDeSeance({ admin, registerUser });

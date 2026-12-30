@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { generatePath } from 'react-router';
 
-import { PropositionOutcomeCommentModalProvider } from '../../proposition-outcome/PropositionOutcomeCommentModalProvider';
+import { IssuePropositionCommentModalProvider } from '../../issue-proposition/IssuePropositionCommentModalProvider';
 import { PropositionTargetPosteProvider } from '../../targeted-poste/PropositionTargetPosteProvider';
 import { SIDE_PANEL_ID, useSidePanel } from '../context/side-panel.context';
 import { SidePanelProvider } from '../context/SidePanelProvider';
@@ -12,14 +12,14 @@ import { ObservationsModalProvider } from '@/features/observations/context/Obser
 import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
 import { AddPropositionAttachmentModalProvider } from '@/features/transparence/components/proposition-attachments/context/AddPropositionAttachmentModalProvider';
 import { ArchiveBannerPortal } from '@/shared/components/banners';
+import { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import type { ObservationFollowUpEnum } from '@/shared/enums/observation-follow-up.enum';
 import { PropositionLockEnum } from '@/shared/enums/proposition-lock.enum';
-import { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { useSeededPropositions } from '@/shared/storybook/seeded-propositions';
 import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
 import { makeSynthese } from '@/shared/storybook/synthese.fixtures';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import { ROUTE_PATHS, SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
 import type {
@@ -53,7 +53,7 @@ const NONE = 'none';
 
 const LOCKED_REASONS = [NONE, ...Object.values(PropositionLockEnum)] as const;
 const AUDITIONS = [NONE, 'missing', 'scheduled'] as const;
-const OUTCOMES = [NONE, ...Object.values(PropositionOutcomeEnum)] as const;
+const ISSUES = [NONE, ...Object.values(IssuePropositionEnum)] as const;
 const SYNTHESES = [NONE, 'readable', 'unavailable'] as const;
 
 type SidePanelArgs = {
@@ -63,9 +63,9 @@ type SidePanelArgs = {
   hasMembresDeportes: boolean;
   hasObservations: boolean;
   isImpersonated: boolean;
+  issue: (typeof ISSUES)[number];
   lockedReason: (typeof LOCKED_REASONS)[number];
   missingEvaluation: boolean;
-  outcome: (typeof OUTCOMES)[number];
   priorFollowUpComment: string;
   priorFollowUps: ObservationFollowUpEnum[];
   synthese: (typeof SYNTHESES)[number];
@@ -75,7 +75,7 @@ type SidePanelArgs = {
 // the order the API serves them in
 const PRIOR_FOLLOW_UPS: ObservationFollowUpEnum[] = ['REFERENCE', 'ALERT', 'INTERESTING'];
 
-const PENDING_OUTCOMES = new Set<PropositionOutcomeEnum>(['SUSPENDED', 'WAITING_DSJ']);
+const PENDING_ISSUES = new Set<IssuePropositionEnum>(['SURSIS_A_STATUER', 'ATTENTE_COMPLEMENT_DSJ']);
 
 const RAPPORTEURS = [
   { firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' },
@@ -232,10 +232,12 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
   const lockedReason = args.lockedReason === NONE ? null : args.lockedReason;
   const isRestitue = lockedReason === 'RESTITUE';
 
-  const chosenOutcome = args.outcome === NONE ? null : args.outcome;
-  // a validated procès-verbal only acts final outcomes, so a proposition restituée never holds a pending one
-  const outcome =
-    isRestitue && (!chosenOutcome || PENDING_OUTCOMES.has(chosenOutcome)) ? 'VALIDATED' : chosenOutcome;
+  const chosenIssue = args.issue === NONE ? null : args.issue;
+  // a validated procès-verbal only acts final issues, so a proposition restituée never holds a pending one
+  const issue =
+    isRestitue && (!chosenIssue || PENDING_ISSUES.has(chosenIssue))
+      ? 'AVIS_CONFORME_OU_FAVORABLE'
+      : chosenIssue;
 
   const id = ['proposition', ...Object.values(args)].join('-');
 
@@ -248,8 +250,7 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
     // the membres are not told who wanted the audition
     auditionRequirement: isSg && isAuditionedPoste ? 'POSTE' : null,
     auditionTime: args.audition === 'scheduled' ? { hours: 14, minutes: 30, seconds: 0 } : null,
-    canScheduleAudition:
-      lockedReason !== 'ARCHIVED_SESSION' && (outcome === null || PENDING_OUTCOMES.has(outcome)),
+    canScheduleAudition: lockedReason !== 'ARCHIVED_SESSION' && (issue === null || PENDING_ISSUES.has(issue)),
     canUpdate,
     comment: 'Candidature soutenue par la cheffe de cour, à rapprocher du profil attendu.',
     content: {
@@ -259,6 +260,13 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
       gradeCible: 'I',
       historique:
         '- Juge au TJ de LYON depuis le 01/09/2018 - Vice-présidente au TJ de LYON depuis le 01/09/2021 - Chargée de la coordination du pôle famille depuis le 01/01/2024',
+      issue: issue && {
+        comment:
+          isSg && issue === 'AVIS_NON_CONFORME_OU_DEFAVORABLE'
+            ? 'Le profil ne correspond pas au poste.'
+            : null,
+        value: issue,
+      },
       juridictions: {
         current: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
         targeted: { id: 'CA  PARIS', label: "Cour d'appel de Paris" },
@@ -268,10 +276,6 @@ function makeProposition(args: SidePanelArgs): SessionProposition {
       numeroDeProposition: 12,
       // the DSJ announces observers in its LODAM file: one of them has no observation recorded yet
       observants: args.hasAnnouncedObservers ? [MARTIN.name, 'ROY Anne'] : null,
-      outcome: outcome && {
-        comment: isSg && outcome === 'NON_VALIDATED' ? 'Le profil ne correspond pas au poste.' : null,
-        value: outcome,
-      },
       posteActuel: 'Vice-présidente au tribunal judiciaire de LYON',
       posteCible: 'Conseillère à la cour d’appel de PARIS',
       rang: '(12 sur 45)',
@@ -518,13 +522,13 @@ function SeededSidePanel(props: { proposition: SessionProposition }) {
       totalCount={propositions.length}
     >
       <OpenSidePanelButton propositionId={props.proposition.id} />
-      <PropositionOutcomeCommentModalProvider>
+      <IssuePropositionCommentModalProvider>
         <PropositionTargetPosteProvider sessionId={SESSION_ID}>
           <AddPropositionAttachmentModalProvider>
             <MagistratSidePanel sessionId={SESSION_ID} />
           </AddPropositionAttachmentModalProvider>
         </PropositionTargetPosteProvider>
-      </PropositionOutcomeCommentModalProvider>
+      </IssuePropositionCommentModalProvider>
     </SidePanelProvider>
   );
 }
@@ -561,7 +565,7 @@ function MagistratSidePanelStory(controls: SidePanelArgs) {
           <PropositionsTableProvider
             canManage={args.view === 'sg' && !isArchived}
             formation="SIEGE"
-            outcomes={makeSessionOutcomes('SIEGE')}
+            issues={makeSessionIssues('SIEGE')}
             sessionId={SESSION_ID}
           >
             <ObservationsModalProvider>
@@ -582,9 +586,9 @@ const meta = {
     hasMembresDeportes: true,
     hasObservations: true,
     isImpersonated: false,
+    issue: NONE,
     lockedReason: NONE,
     missingEvaluation: false,
-    outcome: NONE,
     priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
     priorFollowUps: ['REFERENCE', 'ALERT'],
     synthese: 'readable',
@@ -600,7 +604,7 @@ const meta = {
     hasAttachments: { control: 'boolean' },
     hasMembresDeportes: {
       control: 'boolean',
-      description: 'edited by the SG beside the outcome, listed to a membre under the rapporteurs',
+      description: 'edited by the SG beside the issue, listed to a membre under the rapporteurs',
     },
     hasObservations: { control: 'boolean' },
     isImpersonated: {
@@ -608,18 +612,18 @@ const meta = {
       description:
         'an admin acting as the membre, in the membre view: the notes and the shared synthese stay private',
     },
+    issue: {
+      control: 'inline-radio',
+      description: 'a final issue closes the audition scheduling, membres never see the comment',
+      options: ISSUES,
+    },
     lockedReason: {
       control: 'inline-radio',
       description:
-        'a proposition restituée always holds a final outcome: VALIDATED stands in for a pending or no outcome',
+        'a proposition restituée always holds a final issue: AVIS_CONFORME_OU_FAVORABLE stands in for a pending or no issue',
       options: LOCKED_REASONS,
     },
     missingEvaluation: { control: 'boolean' },
-    outcome: {
-      control: 'inline-radio',
-      description: 'a final outcome closes the audition scheduling, membres never see the comment',
-      options: OUTCOMES,
-    },
     priorFollowUpComment: {
       control: 'text',
       description: 'served with each ticked follow-up, none when empty',

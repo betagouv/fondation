@@ -14,7 +14,7 @@ async function listedOrdreDuJour(agent: TestStepsAgent, { id: ordreDuJourId, ses
   return found?.type === 'ordreDuJour' ? found : undefined;
 }
 
-const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
+const AVIS_CONFORME_OU_FAVORABLE = { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
 test.describe('OrdreDuJour', () => {
   test('should plan a proposition listed in an ordre du jour, and keep it planned until its procès-verbal is validated', async ({
@@ -23,7 +23,7 @@ test.describe('OrdreDuJour', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
 
     const foundPropositions = await agent.docs.findOrdreDuJourPropositions({ path: { sessionId } });
@@ -77,14 +77,14 @@ test.describe('OrdreDuJour', () => {
     });
   });
 
-  test('should plan again a suspended proposition listed in a later ordre du jour, whatever its outcome becomes', async ({
+  test('should plan again a suspended proposition listed in a later ordre du jour, whatever its issue becomes', async ({
     agent,
     docs,
     expect,
     membre,
   }) => {
     const session = await docs.session({
-      outcome: { comment: null, value: 'SUSPENDED' },
+      issue: { comment: null, value: 'SURSIS_A_STATUER' },
       rapporteurs: [membre['@user']!],
     });
     const sessionId = session.id;
@@ -108,8 +108,8 @@ test.describe('OrdreDuJour', () => {
     });
     expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });
 
-    await agent.sessions.definePropositionOutcome({
-      body: { comment: null, outcome: 'VALIDATED' },
+    await agent.sessions.defineIssueProposition({
+      body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
       path: { propositionId: proposition!.id, sessionId },
     });
     expect(await statusOfProposition()).toEqual({ dates: [laterMeetingDate], value: 'DSJ_PLANNED' });

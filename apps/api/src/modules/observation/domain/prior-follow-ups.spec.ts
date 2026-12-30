@@ -122,7 +122,7 @@ describe('priorFollowUps', () => {
 
     const followUps = values({
       observations: [observation('ALERT', march)],
-      propositions: [{ outcome: 'VALIDATED', session: april }],
+      propositions: [{ issue: 'AVIS_CONFORME_OU_FAVORABLE', session: april }],
       session: june,
     });
 
@@ -136,21 +136,28 @@ describe('priorFollowUps', () => {
 
     const followUps = values({
       observations: [observation('ALERT', january), observation('REFERENCE', may)],
-      propositions: [{ outcome: 'VALIDATED', session: april }],
+      propositions: [{ issue: 'AVIS_CONFORME_OU_FAVORABLE', session: april }],
       session: june,
     });
 
     expect(followUps).toEqual(['REFERENCE']);
   });
 
-  it.each(['NON_VALIDATED', 'SUSPENDED', 'REMOVED', 'WITHDRAWN', 'WAITING_DSJ', null] as const)(
+  it.each([
+    'AVIS_NON_CONFORME_OU_DEFAVORABLE',
+    'SURSIS_A_STATUER',
+    'RETRAIT',
+    'DESISTEMENT',
+    'ATTENTE_COMPLEMENT_DSJ',
+    null,
+  ] as const)(
     'keeps the follow-ups when the proposition made in between did not nominate the magistrat (%s)',
-    (outcome) => {
+    (issue) => {
       const april = session('april', '2026-04-01');
 
       const followUps = values({
         observations: [observation('ALERT', march)],
-        propositions: [{ outcome, session: april }],
+        propositions: [{ issue, session: april }],
         session: june,
       });
 
@@ -161,7 +168,7 @@ describe('priorFollowUps', () => {
   it('keeps the follow-ups despite a proposition in the session of the bloc itself', () => {
     const followUps = values({
       observations: [observation('ALERT', march)],
-      propositions: [{ outcome: 'VALIDATED', session: march }],
+      propositions: [{ issue: 'AVIS_CONFORME_OU_FAVORABLE', session: march }],
       session: june,
     });
 
@@ -174,7 +181,7 @@ describe('priorFollowUps', () => {
 
     const followUps = values({
       observations: [observation('ALERT', march, dayBefore), observation('REFERENCE', siege, dayBefore)],
-      propositions: [{ outcome: 'VALIDATED', session: siege }],
+      propositions: [{ issue: 'AVIS_CONFORME_OU_FAVORABLE', session: siege }],
       session: june,
     });
 
@@ -187,8 +194,8 @@ describe('priorFollowUps', () => {
     const followUps = values({
       observations: [observation('ALERT', march)],
       propositions: [
-        { outcome: 'VALIDATED', session: june },
-        { outcome: 'VALIDATED', session: september },
+        { issue: 'AVIS_CONFORME_OU_FAVORABLE', session: june },
+        { issue: 'AVIS_CONFORME_OU_FAVORABLE', session: september },
       ],
       session: june,
     });

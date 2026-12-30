@@ -10,7 +10,7 @@ import { Db } from '../../framework/database';
 import { MembresService } from '../../membres';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import { SimpleAuthService } from '../../simple-auth';
-import { DocPropositionOutcomeEnum } from '../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../shared/domain/doc-issue-proposition';
 import { DocsPropositionsFinder } from '../shared/infrastructure/finders/docs-propositions.finder';
 import {
   OrdreDuJourFinder,
@@ -226,11 +226,11 @@ export class ProcesVerbauxService {
           expectedFormation: procesVerbal.formation,
         }),
         propositions: ordreDuJourPropositions.flatMap((proposition) =>
-          proposition.outcome !== null
+          proposition.issue !== null
             ? [
                 {
+                  issue: proposition.issue,
                   membresDeportes: namedMembresOf(proposition.membresDeportes),
-                  outcome: proposition.outcome,
                   propositionId: proposition.id,
                   rapporteurs: namedMembresOf(proposition.rapporteurs),
                 },
@@ -390,42 +390,42 @@ export class ProcesVerbauxService {
   editProcesVerbalSectionTitle(command: {
     authorId: string;
     id: string;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
     text: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.editSectionTitle({ outcome: command.outcome, text: command.text }),
+      procesVerbal.editSectionTitle({ issue: command.issue, text: command.text }),
     );
   }
 
   resetProcesVerbalSectionTitle(command: {
     authorId: string;
     id: string;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetSectionTitle({ outcome: command.outcome }),
+      procesVerbal.resetSectionTitle({ issue: command.issue }),
     );
   }
 
   editProcesVerbalSectionIntro(command: {
     authorId: string;
     id: string;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
     html: string;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.editSectionIntro({ html: command.html, outcome: command.outcome }),
+      procesVerbal.editSectionIntro({ html: command.html, issue: command.issue }),
     );
   }
 
   resetProcesVerbalSectionIntro(command: {
     authorId: string;
     id: string;
-    outcome: DocPropositionOutcomeEnum;
+    issue: DocIssuePropositionEnum;
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetSectionIntro({ outcome: command.outcome }),
+      procesVerbal.resetSectionIntro({ issue: command.issue }),
     );
   }
 

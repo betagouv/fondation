@@ -102,7 +102,7 @@ export const sidePanelHandlers = [
   http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/schedule', noContent),
   http.patch('*/api/sessions/v2/:sessionId/propositions/:propositionId/comment', noContent),
   http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/missing-evaluation', noContent),
-  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/outcome', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/issue', noContent),
   http.put(
     '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/propositions/:propositionId/memo',
     noContent,

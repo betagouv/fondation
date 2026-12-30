@@ -4,29 +4,29 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { usePropositionsTable } from '../context/propositions-table.context';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import type { SessionProposition } from '@queries/nomination-sessions.queries';
 
-import { sessionOutcomeLabel } from './cells/proposition-outcome/proposition-outcome.utils';
+import { sessionIssueLabel } from './cells/issue-proposition/issue-proposition.utils';
 
-export type OutcomeComment = { comment: string | null; propositionId: string };
+export type IssueComment = { comment: string | null; propositionId: string };
 
-export function RequiredOutcomeCommentsModal(props: {
+export function RequiredIssueCommentsModal(props: {
+  issue: IssuePropositionEnum;
   onClosed: () => void;
-  onConfirm: (comments: readonly OutcomeComment[]) => void;
+  onConfirm: (comments: readonly IssueComment[]) => void;
   onDrop: () => void;
   open: boolean;
-  outcome: PropositionOutcomeEnum;
   propositions: readonly SessionProposition[];
 }) {
   const { formatMessage } = useIntl();
-  const { outcomes } = usePropositionsTable();
+  const { issues } = usePropositionsTable();
 
   const [commentByPropositionId, setCommentByPropositionId] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      props.propositions.map((proposition) => [proposition.id, proposition.content.outcome?.comment ?? '']),
+      props.propositions.map((proposition) => [proposition.id, proposition.content.issue?.comment ?? '']),
     ),
   );
 
@@ -35,7 +35,7 @@ export function RequiredOutcomeCommentsModal(props: {
   );
   const hint = formatMessage(
     { defaultMessage: `L'issue "{label}" nécessite un commentaire` },
-    { label: sessionOutcomeLabel(outcomes, props.outcome) ?? '' },
+    { label: sessionIssueLabel(issues, props.issue) ?? '' },
   );
 
   const confirm = () =>

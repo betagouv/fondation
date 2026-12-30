@@ -1,4 +1,4 @@
-import type { SessionOutcome } from '@/features/propositions-table/context/propositions-table.context';
+import type { SessionIssue } from '@/features/propositions-table/context/propositions-table.context';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import type { PlainDateOnly } from '@/utils/date-only.util';
 
@@ -24,7 +24,7 @@ export type OrdreDuJourContextType = {
     dueDate: PlainDateOnly | null;
     formation: FormationEnum;
     id: string;
-    outcomes: readonly SessionOutcome[];
+    issues: readonly SessionIssue[];
   };
   step: OrdreDuJourStep;
   submit(propositionIds: readonly string[]): unknown;

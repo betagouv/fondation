@@ -12,6 +12,7 @@ import { Files } from '../../../../framework/files';
 import { FILE_MIME_TYPES, filenameToMimeType } from '../../../../framework/files/mime-type';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { GradeEnum } from '../../../../shared/grade.enum';
+import { IssueProposition, issuePropositionLabel } from '../../../../shared/issue-proposition.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
 import { prismaPrioriteEnumToPriorityEnum } from '../../../../shared/mappers/priorite.mapper';
@@ -23,7 +24,6 @@ import type { Impersonation } from '../../../../shared/policies/personal-content
 import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSynthese, canWriteSynthese } from '../../../../shared/policies/synthese.policies';
 import { PriorityEnum } from '../../../../shared/priority.enum';
-import { PropositionOutcome, propositionOutcomeLabel } from '../../../../shared/proposition-outcome.enum';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { TransparenceService } from '../../../transparence/infrastructure/transparence.service';
 import { Synthese } from '../../domain/synthese';
@@ -74,12 +74,12 @@ export class DetailSyntheseQuery {
             detectedMagistratId: true,
             detectedTargetedFonctionId: true,
             grade: true,
+            issue: true,
+            issueComment: true,
             lastPosteDate: true,
             missingEvaluation: true,
             name: true,
             observers: true,
-            outcome: true,
-            outcomeComment: true,
             priorities: true,
             rank: true,
             synthese: {
@@ -168,24 +168,24 @@ export class DetailSyntheseQuery {
       detectedMagistratId: proposition.detectedMagistratId,
       grade: isGrade(proposition.grade) ? proposition.grade : null,
       isArchived: !!session.archivedAt,
+      issue: proposition.issue
+        ? {
+            comment: IssueProposition.commentSeenBy({
+              comment: proposition.issueComment,
+              role: query.role,
+            }),
+            label: issuePropositionLabel({
+              formation: prismaFormationEnumToFormationEnum(session.formation),
+              issue: proposition.issue,
+            }),
+            status: IssueProposition.statusOf(proposition.issue),
+            value: proposition.issue,
+          }
+        : null,
       lastPosteDate: DateOnly.fromOptionalUtcDate(proposition.lastPosteDate)?.toJson() ?? null,
       missingEvaluation: proposition.missingEvaluation,
       name: proposedMagistratName(proposition),
       observers: proposition.observers,
-      outcome: proposition.outcome
-        ? {
-            comment: PropositionOutcome.commentSeenBy({
-              comment: proposition.outcomeComment,
-              role: query.role,
-            }),
-            label: propositionOutcomeLabel({
-              formation: prismaFormationEnumToFormationEnum(session.formation),
-              outcome: proposition.outcome,
-            }),
-            status: PropositionOutcome.statusOf(proposition.outcome),
-            value: proposition.outcome,
-          }
-        : null,
       poste: proposition.currentPoste,
       priorities: proposition.priorities.map(prismaPrioriteEnumToPriorityEnum),
       rank: proposition.rank,
@@ -268,12 +268,12 @@ export class DetailedSyntheseDto extends createZodDto(
 
     observers: z.array(z.string()),
 
-    outcome: z
+    issue: z
       .object({
-        value: z.enum(PropositionOutcome.enum),
+        value: z.enum(IssueProposition.enum),
         label: z.string(),
         comment: z.string().nullable(),
-        status: z.enum(PropositionOutcome.statuses),
+        status: z.enum(IssueProposition.statuses),
       })
       .nullable(),
 

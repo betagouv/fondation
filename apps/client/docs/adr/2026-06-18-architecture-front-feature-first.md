@@ -108,7 +108,7 @@ risque de collision de noms :
   `DataTable`, `Breadcrumb`, les dropdowns, `combobox`, `loaders`...). C'est l'ancien
   `components/shared`.
 - **`shared/components/`** : composants réutilisés qui ont le droit de **toucher un peu de
-  métier** transverse sans appartenir à un domaine précis (`PriorityBadge`, `OutcomeBadge`,
+  métier** transverse sans appartenir à un domaine précis (`PriorityBadge`, `IssuePropositionBadge`,
   les `banners`, `LolfiLink`, `FileList`).
 
 L'intérêt de `ui/` n'est donc pas d'éviter des collisions. Il est d'**isoler une couche sans
