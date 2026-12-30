@@ -1,17 +1,3 @@
-model RapportRule {
-  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ruleGroup PrismaRuleGroupEnum @map("rule_group")
-  ruleName  PrismaRuleNameEnum  @map("rule_name")
-  validated Boolean
-  rapportId String              @map("rapport_id") @db.Uuid
-  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamp(6)
-
-  rapport Rapport @relation(fields: [rapportId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapport_rule_rapport_id_rapports_id_fk")
-
-  @@map("rapport_rule")
-  @@schema("reports_context")
-}
-
 model Rapport {
   id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   state         PrismaRapportStateEnum @default(NOUVEAU)
@@ -21,7 +7,6 @@ model Rapport {
   rapporteurId  String                 @map("rapporteur_id") @db.Uuid
   version       Int                    @default(1)
   sessionId     String                 @map("session_id") @db.Uuid
-  rapportRules  RapportRule[]
   formation     PrismaFormationEnum
   isDeleted     Boolean                @default(false) @map("is_deleted")
 
@@ -54,37 +39,6 @@ enum PrismaRapportFileUsageEnum {
   EMBEDDED_SCREENSHOT
 
   @@map("rapport_file_usage_enum")
-  @@schema("reports_context")
-}
-
-enum PrismaRuleGroupEnum {
-  management
-  statutory
-  qualitative
-
-  @@map("rule_group")
-  @@schema("reports_context")
-}
-
-enum PrismaRuleNameEnum {
-  TRANSFER_TIME
-  GETTING_GRADE_IN_PLACE
-  JUDICIARY_ROLE_CHANGE_IN_SAME_RESSORT
-  JUDICIARY_ROLE_CHANGE_IN_SAME_JURIDICTION
-  GRADE_ON_SITE_AFTER_7_YEARS
-  MINISTRY_OF_JUSTICE_IN_LESS_THAN_3_YEARS
-  MINISTER_CABINET
-  GRADE_REGISTRATION
-  HH_WITHOUT_2_FIRST_GRADE_POSTES
-  LEGAL_PROFESSION_IN_TRIBUNAL_JUDICIAIRE_LESS_THAN_5_YEARS_AGO
-  RETOUR_AVANT_5_ANS_DANS_FONCTION_SPECIALISEE_OCCUPEE_9_ANS
-  NOMINATION_CA_AVANT_4_ANS
-  CONFLICT_OF_INTEREST_PRE_MAGISTRATURE
-  CONFLICT_OF_INTEREST_WITH_RELATIVE_PROFESSION
-  EVALUATIONS
-  DISCIPLINARY_ELEMENTS
-
-  @@map("rule_name")
   @@schema("reports_context")
 }
 
