@@ -29,10 +29,7 @@ export function periodStart(period: ActionLogPeriod, now: Date): Date {
   }
 }
 
-/**
- * A line is kept as long as the longest period one can read, its label written for a sentence rather than for the
- * filter of the periods
- */
+/** As long as the longest period one can read. The label is written for a sentence, unlike those of the periods */
 export const ACTION_LOG_RETENTION = { id: 'LAST_YEAR', label: 'un an' } as const satisfies {
   id: ActionLogPeriod;
   label: string;

@@ -25,7 +25,6 @@ export class ListedActionLogsDto extends createPaginatedZodDto(
     id: z.uuid(),
     at: z.iso.datetime(),
     person: option(z.uuid()),
-    /** The administrator who acted while logged in as `person` */
     impersonator: option(z.uuid()).nullable(),
     action: option(z.enum(LOGGED_ACTIONS)),
     target: z.object({
@@ -51,7 +50,6 @@ export class ListedActionLogFiltersDto extends createZodDto(
   z.object({
     /** Sorted by label */
     actions: z.array(option(z.enum(LOGGED_ACTIONS))),
-    /** The period read when none is asked */
     defaultPeriod: z.enum(ACTION_LOG_PERIODS),
     kinds: z.array(option(z.enum(ACTION_KINDS))),
     /** The log starts with its production and loses its lines after its retention: nothing older is in it. null while empty */

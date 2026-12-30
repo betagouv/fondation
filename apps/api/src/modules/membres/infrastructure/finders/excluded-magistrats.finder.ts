@@ -4,7 +4,6 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { Db } from '../../../framework/database';
 
-/** the membres who excluded each magistrat */
 @Injectable()
 export class ExcludedMagistratsFinder {
   constructor(private readonly db: Db) {}

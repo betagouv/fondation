@@ -5,7 +5,6 @@ import type { Prisma } from '../../../../generated/prisma/client';
 import { ChildProcessJobRunner } from './child-process-job-runner';
 import { ScalingoJobRunner } from './scalingo-job-runner';
 
-/** higher level job runner */
 @Injectable()
 export class JobRunner {
   constructor(

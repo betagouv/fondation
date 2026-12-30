@@ -6,9 +6,8 @@ import { Clock } from '../framework/clock';
 import { ActionLogRepository } from './infrastructure/action-log.repository';
 
 /**
- * The write side of the action log, for the modules it logs the actions of without a route: kept apart from
- * `ActionLogService`, whose reads load the modules they label, the authentication included (see the ADR of the action
- * log)
+ * Kept apart from `ActionLogService`, whose reads load the modules they label, the authentication included (see the
+ * ADR of the action log)
  */
 @Injectable()
 export class ActionLogWriter {
@@ -21,8 +20,10 @@ export class ActionLogWriter {
 
   /**
    * @internal the only line written outside of the interceptor: the login route has no person yet, and OpenID answers
-   * by a redirection. Called once the session is committed, outside of any transaction, it never keeps the person from
-   * logging in: a line it fails to write goes to Sentry
+   * by a redirection
+   *
+   * Called once the session is committed, outside of any transaction: a line it fails to write goes to Sentry and
+   * never keeps the person from logging in
    */
   async internalRecordLogin(command: { userId: string }): Promise<void> {
     try {

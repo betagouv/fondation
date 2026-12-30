@@ -33,7 +33,6 @@ export type SheetOf<T> = {
   count: { one: string; other: string };
   emptyText: string;
   filters?: readonly { label: string; value: string }[];
-  /** the name of the tab */
   name: string;
   rows: readonly T[];
   title: { context?: string; subject: string };

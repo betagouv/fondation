@@ -6,16 +6,12 @@ import { isContinuous, type LoggedAction } from './logged-action';
 export type ActionLine = {
   action: LoggedAction;
   at: Date;
-  /** The administrator who acted while logged in as `userId` */
   impersonatorId: string | null;
   target: ActionTarget;
   userId: string;
 };
 
-/**
- * Who a line names for an action of a person an administrator may be logged in as. Ending that connection is the
- * administrator's own action, not one made in the person's place
- */
+/** Ending the connection as someone is the administrator's own action, not one made in the person's place */
 export function actorsOf(
   action: LoggedAction,
   user: { id: string; impersonatorId: string | null },

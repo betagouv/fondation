@@ -101,7 +101,7 @@ export class MembresService {
     return this.excludedJuridictionsFinder.find(query);
   }
 
-  /** @internal the membres who excluded each magistrat */
+  /** @internal */
   internalFindExcludedMagistrats(query: {
     magistratIds: ReadonlySet<string>;
   }): Promise<Map<string, Set<string>>> {
