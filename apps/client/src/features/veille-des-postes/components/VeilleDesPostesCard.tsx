@@ -1,7 +1,7 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
-import { POSITION_STATUS_SEVERITIES } from '../constants/position-status.constants';
+import { POSTE_STATUS_SEVERITIES } from '../constants/poste-status.constants';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { TotalBadge } from '@/shared/ui/total-badge';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -29,13 +29,13 @@ export function VeilleDesPostesCard() {
             <FormattedMessage defaultMessage="Cours d'appel, tribunaux judiciaires et Cour de cassation" />
           </p>
         </div>
-        <PositionStatusCounts />
+        <PosteStatusCounts />
       </div>
     </article>
   );
 }
 
-function PositionStatusCounts() {
+function PosteStatusCounts() {
   const { formatMessage } = useIntl();
   const tables = [
     useUnfilteredCourDAppelFirstPresidentsQuery(),
@@ -82,7 +82,7 @@ function PositionStatusCounts() {
       {/* the API goes from occupied to vacant: the vacant ones are what the membre looks for */}
       {totals.toReversed().map((status) => (
         <li className="p-0" key={status.id}>
-          <TotalBadge severity={POSITION_STATUS_SEVERITIES[status.id]} value={status.count}>
+          <TotalBadge severity={POSTE_STATUS_SEVERITIES[status.id]} value={status.count}>
             {status.label}
           </TotalBadge>
         </li>

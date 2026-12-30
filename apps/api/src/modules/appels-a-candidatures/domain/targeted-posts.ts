@@ -10,7 +10,7 @@ import {
   targetPickOf,
   targetPositionOf,
 } from './appel-a-candidatures';
-import { HEAD_FUNCTION_GROUP_LABELS, HEAD_FUNCTIONS, headFunctionOf } from './appel-a-candidatures-posts';
+import { HEAD_FONCTION_GROUP_LABELS, HEAD_FONCTIONS, headFonctionOf } from './appel-a-candidatures-posts';
 import type { CandidatureStatus } from './candidature';
 import { courDeCassationChamberOf } from './cour-de-cassation-chamber';
 import { activeCandidatureCountsBy } from './listed-candidature';
@@ -32,7 +32,7 @@ type TargetingAppel = {
 
 function headOf(juridiction: LolfiJuridiction) {
   return {
-    function: headFunctionOf(juridiction.typeJur),
+    fonction: headFonctionOf(juridiction.typeJur),
     id: juridiction.codejur,
     label: targetJuridictionOf(juridiction).label,
   };
@@ -153,8 +153,8 @@ export function appliedPostsOf(
 type Post = { id: string; label: string; shortLabel: string };
 
 /** as an agent reads it: "Président - Tribunal judiciaire de Grasse" */
-function headPostOf(head: { function: { label: string }; id: string; label: string }): Post {
-  return { id: head.id, label: `${head.function.label} - ${head.label}`, shortLabel: head.label };
+function headPostOf(head: { fonction: { label: string }; id: string; label: string }): Post {
+  return { id: head.id, label: `${head.fonction.label} - ${head.label}`, shortLabel: head.label };
 }
 
 function positionPostOf(
@@ -164,12 +164,12 @@ function positionPostOf(
   return { id: line.id, label, shortLabel: label };
 }
 
-export const APPEL_POST_GROUPS = ['ALL', ...HEAD_FUNCTIONS] as const;
+export const APPEL_POST_GROUPS = ['ALL', ...HEAD_FONCTIONS] as const;
 export type AppelPostGroup = (typeof APPEL_POST_GROUPS)[number];
 
 const APPEL_POST_GROUP_LABELS = {
   ALL: 'Poste',
-  ...HEAD_FUNCTION_GROUP_LABELS,
+  ...HEAD_FONCTION_GROUP_LABELS,
 } as const satisfies Record<AppelPostGroup, string>;
 
 type AppelPost = Post & { activeCandidatureCount: number; hasCandidatures: boolean };
@@ -199,10 +199,10 @@ export function appelPostGroupsOf(
   });
 
   return [
-    ...HEAD_FUNCTIONS.map((head) =>
+    ...HEAD_FONCTIONS.map((head) =>
       groupOf(
         head,
-        heads.filter((juridiction) => juridiction.function.id === head).map(({ post }) => post),
+        heads.filter((juridiction) => juridiction.fonction.id === head).map(({ post }) => post),
       ),
     ),
     groupOf('ALL', positions),
@@ -232,7 +232,7 @@ function appelPostsOf(
   const heads = [...targeted.juridictions, ...sortedJuridictions(untargetedJuridictions).map(headOf)];
 
   return {
-    heads: heads.map((head) => ({ function: head.function, post: counted(headPostOf(head)) })),
+    heads: heads.map((head) => ({ fonction: head.fonction, post: counted(headPostOf(head)) })),
     positions: [
       ...sortedTargetPositions(appel.targetPositions),
       ...sortedTargetPositions(untargetedPositions),

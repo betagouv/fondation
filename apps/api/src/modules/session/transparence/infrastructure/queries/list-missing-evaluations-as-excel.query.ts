@@ -39,9 +39,9 @@ export class ListMissingEvaluationsAsExcelQuery {
               name: true,
               number: true,
               grade: true,
-              currentPosition: true,
+              currentPoste: true,
               targetedGrade: true,
-              targetedPosition: true,
+              targetedPoste: true,
               missingEvaluationComment: true,
 
               rapporteurIds: {
@@ -72,9 +72,9 @@ export class ListMissingEvaluationsAsExcelQuery {
               width: 25,
             },
             { label: 'Grade actuel', type: 'text', valueOf: (nf) => nf.grade, width: 8 },
-            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPosition, width: 35 },
+            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPoste, width: 35 },
             { label: 'Grade cible', type: 'text', valueOf: (nf) => nf.targetedGrade, width: 8 },
-            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPosition, width: 35 },
+            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPoste, width: 35 },
             {
               label: 'Rapporteurs',
               type: 'longText',

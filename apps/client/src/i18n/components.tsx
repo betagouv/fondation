@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 
 import { type PlainDateOnly } from '@/utils/date-only.util';
 
-import { useIntlAge, useIntlBirthDate, useIntlPositionDuration } from './hooks';
+import { useIntlAge, useIntlBirthDate, useIntlPosteDuration } from './hooks';
 
 function Formatted(props: React.PropsWithChildren) {
   const { textComponent } = useIntl();
@@ -17,8 +17,8 @@ export function FormattedAge(props: { value: PlainDateOnly }) {
   return <Formatted>{format(props.value)}</Formatted>;
 }
 
-export function FormattedPositionDuration(props: { value: PlainDateOnly | null | undefined }) {
-  const formatDuration = useIntlPositionDuration();
+export function FormattedPosteDuration(props: { value: PlainDateOnly | null | undefined }) {
+  const formatDuration = useIntlPosteDuration();
   const formatted = formatDuration(props.value);
 
   return <Formatted>{formatted}</Formatted>;

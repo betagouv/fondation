@@ -16,7 +16,7 @@ model Juridiction {
   targetedByAppels          AppelACandidaturesTargetJuridiction[]
   changedInAppels           AppelACandidaturesChangedJuridiction[]
   excludedByUserIds         ExcludedJuridiction[]
-  positions                 Position[]
+  postes                    Poste[]
   detectedInNominationFiles DossierDeNomination[]
 
   @@map("juridictions")
@@ -28,7 +28,7 @@ model JuridictionType {
   label String
   sort  Int
 
-  positions Position[]
+  postes Poste[]
 
   @@index([sort])
   @@map("juridiction_type")
@@ -44,14 +44,14 @@ model Grade {
   massGrade Grade?  @relation(fields: [massGradeId], references: [grade], onDelete: SetNull, onUpdate: NoAction, name: "parentGrade")
   grades    Grade[] @relation("parentGrade")
 
-  positions Position[]
+  postes Poste[]
 
   @@index([sort])
   @@map("grade")
   @@schema("data_administration_context")
 }
 
-model Function {
+model Fonction {
   id        String               @id
   sort      Int                  @db.SmallInt
   formation PrismaFormationEnum?
@@ -63,47 +63,47 @@ model Function {
   label_other_male   String?
   label_other_female String?
 
-  positions                 Position[]
+  postes                    Poste[]
   detectedInNominationFiles DossierDeNomination[]
 
   @@index([sort])
-  @@map("function")
+  @@map("fonction")
   @@schema("data_administration_context")
 }
 
-model AdministrativePosition {
+model PositionAdministrative {
   id    String  @id
   rate  Float
   label String?
 
-  @@map("administrative_position")
+  @@map("position_administrative")
   @@schema("data_administration_context")
 }
 
-model Position {
+model Poste {
   id        Int     @id @db.Integer
   profile   String?
   profileId String? @map("profile_id")
   bbis      Boolean @default(false)
 
   gradeId           String  @map("grade_id")
-  functionId        String? @map("function_id")
+  fonctionId        String? @map("fonction_id")
   juridictionId     String  @map("juridiction_id")
   juridictionTypeId String  @map("juridiction_type_id")
 
   grade           Grade           @relation(fields: [gradeId], references: [grade], onDelete: Cascade, onUpdate: Cascade)
-  function        Function?       @relation(fields: [functionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  fonction        Fonction?       @relation(fields: [fonctionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   juridictionType JuridictionType @relation(fields: [juridictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   juridiction     Juridiction     @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
   candidateWishes           CandidateWish[]
-  nominationsTargeting      Nomination[]          @relation("targetPositionFk")
-  nominationsCurrent        Nomination[]          @relation("currentPositionFk")
-  comments                  PositionComment[]
+  nominationsTargeting      Nomination[]          @relation("targetPosteFk")
+  nominationsCurrent        Nomination[]          @relation("currentPosteFk")
+  comments                  PosteComment[]
   detectedInNominationFiles DossierDeNomination[]
-  vacancies                 PositionVacancy[]
+  vacancies                 PosteVacancy[]
 
-  @@map("position")
+  @@map("poste")
   @@schema("data_administration_context")
 }
 
@@ -146,14 +146,14 @@ model Candidate {
 model CandidateWish {
   id          Int       @id @db.Integer
   candidateId Int       @map("candidate_id") @db.Integer
-  positionId  Int       @map("position_id") @db.Integer
+  posteId     Int       @map("poste_id") @db.Integer
   createdAt   DateTime  @map("created_at") @db.Date
   /// Day of the first import that read the file without error and found wishes in it but not this one, null while the file holds it.
   /// The wishes gone before the migration bear the day of the first such import after it
   absentSince DateTime? @map("absent_since") @db.Date
 
   candidat Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  position Position  @relation(fields: [positionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  poste    Poste     @relation(fields: [posteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("candidate_wish")
   @@schema("data_administration_context")
@@ -168,24 +168,24 @@ enum PrismaNominationTypeEnum {
 }
 
 model Nomination {
-  id                 Int                      @id @db.Integer
-  magistratId        String                   @map("magistrat_id")
-  sessionId          Int                      @map("session_id") @db.Integer
-  targetedPositionId Int                      @map("targeted_position_id") @db.Integer
-  currentPositionId  Int?                     @map("current_position_id") @db.Integer
-  type               PrismaNominationTypeEnum @default(EQUIVALENT)
-  isDesignated       Boolean                  @default(false) @map("is_designated")
-  rank               Int                      @db.SmallInt
-  lastRankingDate    DateTime?                @map("last_ranking_date") @db.Date
-  lastPromotionYear  Int?                     @map("last_promotion_year")
-  positionSort       BigInt                   @map("position_sort")
+  id                Int                      @id @db.Integer
+  magistratId       String                   @map("magistrat_id")
+  sessionId         Int                      @map("session_id") @db.Integer
+  targetedPosteId   Int                      @map("targeted_poste_id") @db.Integer
+  currentPosteId    Int?                     @map("current_poste_id") @db.Integer
+  type              PrismaNominationTypeEnum @default(EQUIVALENT)
+  isDesignated      Boolean                  @default(false) @map("is_designated")
+  rank              Int                      @db.SmallInt
+  lastRankingDate   DateTime?                @map("last_ranking_date") @db.Date
+  lastPromotionYear Int?                     @map("last_promotion_year")
+  posteSort         BigInt                   @map("poste_sort")
 
-  magistrat        Magistrat    @relation(fields: [magistratId], references: [externalId], onDelete: Cascade, onUpdate: NoAction)
-  session          LolfiSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  targetedPosition Position     @relation(fields: [targetedPositionId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "targetPositionFk")
-  currentPosition  Position?    @relation(fields: [currentPositionId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "currentPositionFk")
+  magistrat     Magistrat    @relation(fields: [magistratId], references: [externalId], onDelete: Cascade, onUpdate: NoAction)
+  session       LolfiSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  targetedPoste Poste        @relation(fields: [targetedPosteId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "targetPosteFk")
+  currentPoste  Poste?       @relation(fields: [currentPosteId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "currentPosteFk")
 
-  @@index([positionSort])
+  @@index([posteSort])
   @@map("nomination")
   @@schema("data_administration_context")
 }
@@ -210,20 +210,20 @@ model Magistrat {
   birthPlace      String?   @map("birth_place")
   birthDepartment String?   @map("birth_department")
 
-  grade             String?
-  gradeDate         DateTime? @map("grade_date") @db.Date
-  currentPositionId String?   @map("current_position_id")
-  installationDate  DateTime? @map("installation_date") @db.Date
-  nominationDate    DateTime? @map("nomination_date") @db.Date
-  advancementYear   Int?      @map("advancement_year")
-  careerHistory     String?   @map("career_history") @db.Text
+  grade            String?
+  gradeDate        DateTime? @map("grade_date") @db.Date
+  currentPosteId   String?   @map("current_poste_id")
+  installationDate DateTime? @map("installation_date") @db.Date
+  nominationDate   DateTime? @map("nomination_date") @db.Date
+  advancementYear  Int?      @map("advancement_year")
+  careerHistory    String?   @map("career_history") @db.Text
 
-  adminPosition          String?   @map("admin_position")
-  adminPositionPrev      String?   @map("admin_position_prev")
-  adminPositionPrevStart DateTime? @map("admin_position_prev_start") @db.Date
-  adminPositionPrevEnd   DateTime? @map("admin_position_prev_end") @db.Date
-  adminPositionPrev2     String?   @map("admin_position_prev2")
-  adminPositionPrev2Date DateTime? @map("admin_position_prev2_date") @db.Date
+  positionAdministrative          String?   @map("position_administrative")
+  positionAdministrativePrev      String?   @map("position_administrative_prev")
+  positionAdministrativePrevStart DateTime? @map("position_administrative_prev_start") @db.Date
+  positionAdministrativePrevEnd   DateTime? @map("position_administrative_prev_end") @db.Date
+  positionAdministrativePrev2     String?   @map("position_administrative_prev2")
+  positionAdministrativePrev2Date DateTime? @map("position_administrative_prev2_date") @db.Date
 
   lolfiUpdatedAt DateTime? @map("lolfi_updated_at") @db.Date
 
@@ -241,8 +241,8 @@ model Magistrat {
   excludingMembres            ExcludedMagistrat[]
   attachedEmails              AttachedMagistratEmail[]
   phoneNumbers                MagistratPhoneNumber[]
-  positionComments            PositionComment[]
-  positionVacancies           PositionVacancy[]
+  posteComments               PosteComment[]
+  posteVacancies              PosteVacancy[]
 
   search Unsupported("tsvector")? @default(dbgenerated("((((setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(first_name, ''::text))), 'A'::\"char\") || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(used_name, ''::text))), 'A'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(last_name, ''::text))), 'B'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(married_name, ''::text))), 'B'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(professional_email, ''::text))), 'C'::\"char\"))"))
 

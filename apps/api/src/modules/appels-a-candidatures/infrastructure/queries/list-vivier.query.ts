@@ -17,19 +17,19 @@ import {
 import { courDeCassationChamberSchema } from '../appel-a-candidatures.dto';
 import { candidatureAppelOf, candidatureAppelSchema } from '../candidature-appel';
 import {
-  candidatureMagistratGradeAndPositionSchema,
+  candidatureMagistratGradeAndPosteSchema,
   candidatureMagistratOf,
   candidatureMagistratSchema,
 } from '../candidature-magistrat';
 import { candidatureMagistratStatusSchema } from '../candidature-status.dto';
-import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
+import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
 import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
 
 @Injectable()
 export class ListVivierQuery {
   constructor(
     private readonly clock: Clock,
-    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
+    private readonly magistratCurrentPosteFinder: MagistratCurrentPosteFinder,
     private readonly vivierFinder: VivierFinder,
   ) {}
 
@@ -43,8 +43,8 @@ export class ListVivierQuery {
     const today = DateOnly.fromInstantInParis(now);
 
     const page = pageOf(matching, query.pagination);
-    const currentPositions = await this.magistratCurrentPositionFinder.among(
-      page.map(({ magistrat }) => magistrat.currentPositionId),
+    const currentPostes = await this.magistratCurrentPosteFinder.among(
+      page.map(({ magistrat }) => magistrat.currentPosteId),
     );
 
     return {
@@ -54,7 +54,7 @@ export class ListVivierQuery {
           id: candidature.id,
           magistrat: {
             ...candidatureMagistratOf(candidature.magistrat),
-            currentPosition: currentPositions.get(candidature.magistrat.currentPositionId ?? '') ?? null,
+            currentPoste: currentPostes.get(candidature.magistrat.currentPosteId ?? '') ?? null,
             grade: candidature.magistrat.grade,
           },
           magistratStatus: magistratStatusOf(candidature.magistratStatus),
@@ -106,7 +106,7 @@ export class ListedVivierDto extends createPaginatedZodDto(
     id: z.uuid(),
     magistrat: z.object({
       ...candidatureMagistratSchema.shape,
-      ...candidatureMagistratGradeAndPositionSchema.shape,
+      ...candidatureMagistratGradeAndPosteSchema.shape,
     }),
     magistratStatus: candidatureMagistratStatusSchema,
     /** the day of the last change of the candidature, null while it is as Fondation first received it */

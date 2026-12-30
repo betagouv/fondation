@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 
 import { FormattedBirthDate } from '@/i18n/components';
 import type { PlainDateOnly } from '@/utils/date-only.util';
-import { gradeAndPositionLabel } from '@/utils/position.utils';
+import { gradeAndPosteLabel } from '@/utils/poste.utils';
 
 function TextValue(props: { label: string; value: ReactNode }) {
   return (
@@ -17,17 +17,17 @@ function TextValue(props: { label: string; value: ReactNode }) {
 
 export function IdentityList(props: {
   birthDate: PlainDateOnly | null;
-  currentPosition: string | null;
+  currentPoste: string | null;
   grade: string | null;
-  positionDuration?: ReactNode;
+  posteDuration?: ReactNode;
   rank: string | null;
   targetedGrade: string | null;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 }) {
   const { formatMessage } = useIntl();
 
-  const currentPosition = gradeAndPositionLabel(props.grade, props.currentPosition);
-  const targetedPosition = gradeAndPositionLabel(props.targetedGrade, props.targetedPosition);
+  const currentPoste = gradeAndPosteLabel(props.grade, props.currentPoste);
+  const targetedPoste = gradeAndPosteLabel(props.targetedGrade, props.targetedPoste);
 
   return (
     <div className="flex flex-col gap-2">
@@ -38,19 +38,19 @@ export function IdentityList(props: {
         />
       )}
 
-      {currentPosition && (
-        <TextValue label={formatMessage({ defaultMessage: 'Poste actuel' })} value={currentPosition} />
+      {currentPoste && (
+        <TextValue label={formatMessage({ defaultMessage: 'Poste actuel' })} value={currentPoste} />
       )}
 
-      {props.positionDuration && (
+      {props.posteDuration && (
         <TextValue
           label={formatMessage({ defaultMessage: 'Durée sur le poste' })}
-          value={props.positionDuration}
+          value={props.posteDuration}
         />
       )}
 
-      {targetedPosition && (
-        <TextValue label={formatMessage({ defaultMessage: 'Poste cible' })} value={targetedPosition} />
+      {targetedPoste && (
+        <TextValue label={formatMessage({ defaultMessage: 'Poste cible' })} value={targetedPoste} />
       )}
 
       {props.rank && (

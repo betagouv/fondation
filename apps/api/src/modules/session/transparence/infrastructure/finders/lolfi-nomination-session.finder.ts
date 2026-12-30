@@ -46,7 +46,7 @@ export class LolfiNominationSessionFinder {
             props.name ?? `Transparence du ${format(props.creationDate.toLocalStartOfDay(), 'dd/MM/yyyy')}`,
 
           dueDate: null,
-          positionStartDate: null,
+          posteStartDate: null,
           observationClosingDate: null,
         });
 

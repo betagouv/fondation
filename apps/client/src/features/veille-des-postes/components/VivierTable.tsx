@@ -16,7 +16,7 @@ import {
   OpenCandidatureButton,
   useFocusOpenButtonOnClose,
 } from '@/features/appels-a-candidatures/components/CandidatureSidePanel';
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
@@ -31,12 +31,12 @@ const NO_FACETS: VivierFacets = { magistratStatuses: [] };
 const h = createColumnHelper<VivierItem>();
 const idOf = (candidature: VivierItem) => candidature.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPosition: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPoste: false };
 
-function CurrentPositionCell(props: { magistrat: VivierItem['magistrat'] }) {
-  if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
+function CurrentPosteCell(props: { magistrat: VivierItem['magistrat'] }) {
+  if (!props.magistrat.currentPoste && !props.magistrat.grade) return '-';
 
-  return <MagistratGradeAndPosition {...props.magistrat} />;
+  return <MagistratGradeAndPoste {...props.magistrat} />;
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
@@ -72,11 +72,11 @@ function useVivierColumns(onOpen: (candidature: VivierItem) => void, facets: Viv
         },
         size: 260,
       }),
-      h.accessor('magistrat.currentPosition', {
-        cell: ({ row }) => <CurrentPositionCell magistrat={row.original.magistrat} />,
+      h.accessor('magistrat.currentPoste', {
+        cell: ({ row }) => <CurrentPosteCell magistrat={row.original.magistrat} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Poste actuel' }),
-        id: 'currentPosition',
+        id: 'currentPoste',
         size: 280,
       }),
       h.accessor('submittedOn', {

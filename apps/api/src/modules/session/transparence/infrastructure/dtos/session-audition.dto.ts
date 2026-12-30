@@ -37,7 +37,7 @@ const ListedSessionAuditionSchema = z.object({
     .nullable(),
   id: z.string(),
   magistrat: z.object({
-    currentPosition: z.string().nullable(),
+    currentPoste: z.string().nullable(),
     id: z.string().nullable(),
     name: z.string(),
   }),

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { candidatureAppelNameOf } from '../utils/candidature-appel-name.utils';
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { hasFocusLeftFor, SidePanel } from '@/shared/ui/side-panel';
@@ -163,9 +163,9 @@ function CandidatureSidePanelContent(props: { appelId: string; candidatureId: st
         }
         title={data.magistrat.name}
       >
-        {(data.magistrat.currentPosition || data.magistrat.grade) && (
+        {(data.magistrat.currentPoste || data.magistrat.grade) && (
           <span className="text-xs leading-5">
-            <MagistratGradeAndPosition {...data.magistrat} />
+            <MagistratGradeAndPoste {...data.magistrat} />
           </span>
         )}
         <CandidatureDates candidature={data} />

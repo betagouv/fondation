@@ -19,15 +19,15 @@ test.describe('Membres E2E', () => {
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
-            position: {
+            poste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
-            targetPosition: {
+            targetPoste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
           },
         ],
@@ -71,8 +71,8 @@ test.describe('Membres E2E', () => {
       const { data } = await agent.membres.detailsMembre({ path: { userId: membreId }, throwOnError: true });
       expect(data.excludedMagistrats).toEqual([
         {
-          currentPosition: {
-            function: expect.objectContaining({ id: seed.functions.PR.id }),
+          currentPoste: {
+            fonction: expect.objectContaining({ id: seed.fonctions.PR.id }),
             juridiction: expect.objectContaining({ id: seed.juridictions['CA  LYON'].id }),
           },
           grade: 'G3',
@@ -94,9 +94,9 @@ test.describe('Membres E2E', () => {
             {
               firstName: 'ETIENNE',
               lastName: 'TREVOUX',
-              position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-              targetPosition: {
-                function: seed.functions.PR,
+              poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+              targetPoste: {
+                fonction: seed.fonctions.PR,
                 grade: 'G3',
                 juridiction: seed.juridictions['CA  GRENOBLE'],
               },
@@ -147,15 +147,15 @@ test.describe('Membres E2E', () => {
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
-            position: {
+            poste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
-            targetPosition: {
+            targetPoste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
           },
         ],
@@ -184,13 +184,13 @@ test.describe('Membres E2E', () => {
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
-            position: {
-              function: seed.functions.PR,
+            poste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
             },
-            targetPosition: {
-              function: seed.functions.PR,
+            targetPoste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
             },
@@ -224,15 +224,15 @@ test.describe('Membres E2E', () => {
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
-            position: {
+            poste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
-            targetPosition: {
+            targetPoste: {
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              function: seed.functions.PR,
+              fonction: seed.fonctions.PR,
             },
           },
         ],

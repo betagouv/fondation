@@ -16,7 +16,7 @@ import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-can
 import { JuridictionCandidaturesFinder } from './infrastructure/finders/juridiction-candidatures.finder';
 import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedAppelsFinder } from './infrastructure/finders/logged-appels.finder';
-import { MagistratCurrentPositionFinder } from './infrastructure/finders/magistrat-current-position.finder';
+import { MagistratCurrentPosteFinder } from './infrastructure/finders/magistrat-current-poste.finder';
 import { VivierFinder } from './infrastructure/finders/vivier.finder';
 import { ProfiledPosts } from './infrastructure/profiled-posts';
 import { FindAppelACandidaturesDocumentQuery } from './infrastructure/queries/find-appel-a-candidatures-document.query';
@@ -70,7 +70,7 @@ import { ValidateAppelACandidaturesDocumentUseCase } from './infrastructure/use-
     ListVivierAsExcelQuery,
     ListVivierQuery,
     LoggedAppelsFinder,
-    MagistratCurrentPositionFinder,
+    MagistratCurrentPosteFinder,
     OpenAppelACandidaturesAttachmentQuery,
     VivierFinder,
     ProfiledPosts,

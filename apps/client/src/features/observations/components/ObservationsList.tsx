@@ -60,7 +60,7 @@ function ObservationCard(props: {
             <FormattedMessage
               defaultMessage="Observant : {name}"
               values={{
-                name: [props.observation.magistrat.name, props.observation.magistrat.currentPosition]
+                name: [props.observation.magistrat.name, props.observation.magistrat.currentPoste]
                   .filter(Boolean)
                   .join(' - '),
               }}

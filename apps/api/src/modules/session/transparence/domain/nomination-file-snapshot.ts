@@ -5,5 +5,5 @@ export type NominationFileSnapshot = {
   id: string;
   isRestitue: boolean;
   outcome: NominationFileOutcomeEnum | null;
-  positionRequiresAudition: boolean;
+  posteRequiresAudition: boolean;
 };

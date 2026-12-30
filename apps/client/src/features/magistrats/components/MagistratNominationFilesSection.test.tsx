@@ -40,7 +40,7 @@ function makeNominationFile(overrides?: Partial<MagistratNominationFile>): Magis
       status: 'ONGOING',
     },
     targetedGrade: 'G3',
-    targetedPosition: 'Président de chambre CA AIX EN PROVENCE',
+    targetedPoste: 'Président de chambre CA AIX EN PROVENCE',
     ...overrides,
   };
 }
@@ -135,10 +135,10 @@ describe('MagistratNominationFilesSection', () => {
     );
   });
 
-  it('links the session only when the proposition has no targeted position', () => {
+  it('links the session only when the proposition has no targeted poste', () => {
     query = {
       ...query,
-      data: { pages: [{ items: [makeNominationFile({ targetedGrade: null, targetedPosition: null })] }] },
+      data: { pages: [{ items: [makeNominationFile({ targetedGrade: null, targetedPoste: null })] }] },
     };
     renderSection();
 

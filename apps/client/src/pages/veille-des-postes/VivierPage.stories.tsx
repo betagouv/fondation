@@ -30,17 +30,17 @@ const APPELS: FoundCandidatureDto['appel'][] = [
   },
 ];
 
-const CURRENT_POSITIONS = [
+const CURRENT_POSTES = [
   {
-    function: { id: 'PP', label: 'Premier président' },
+    fonction: { id: 'PP', label: 'Premier président' },
     juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   },
   {
-    function: { id: 'P', label: 'Président' },
+    fonction: { id: 'P', label: 'Président' },
     juridiction: { id: 'TJ  BORDEAUX', label: 'Tribunal judiciaire de Bordeaux' },
   },
   {
-    function: { id: 'PCH', label: 'Président de chambre' },
+    fonction: { id: 'PCH', label: 'Président de chambre' },
     juridiction: { id: 'CA  DOUAI', label: "Cour d'appel de Douai" },
   },
 ];
@@ -73,10 +73,10 @@ function vivierOf(candidatureCount: number): VivierItem[] {
     id: `candidature-${index}`,
     magistrat: {
       // now and then a magistrat whose grade and position LOLFI does not give
-      currentPosition:
+      currentPoste:
         Math.floor(index / 2) % 4 === 3
           ? null
-          : CURRENT_POSITIONS[Math.floor(index / 2) % CURRENT_POSITIONS.length]!,
+          : CURRENT_POSTES[Math.floor(index / 2) % CURRENT_POSTES.length]!,
       grade: Math.floor(index / 2) % 4 === 3 ? null : 'HH',
       id: `magistrat-${Math.floor(index / 2)}`,
       lolfiId: `${10_000 + Math.floor(index / 2)}`,
@@ -226,7 +226,7 @@ const meta = {
           comment: declared ? 'Disponible dès le 1er septembre.\nMobilité géographique possible.' : null,
           contact: { email: 'magistrat@example.fr', phone: '06 12 34 56 78' },
           magistrat: {
-            currentPosition: candidature.magistrat.currentPosition,
+            currentPoste: candidature.magistrat.currentPoste,
             grade: candidature.magistrat.grade,
             name: candidature.magistrat.name,
           },

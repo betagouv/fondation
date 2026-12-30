@@ -47,7 +47,7 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
     id: 'magistrat-2',
     name: 'LEROY Paul',
   },
-  observedMagistrat: { detectedMagistratId: null, name: 'DURAND Camille', proposedPosition: null },
+  observedMagistrat: { detectedMagistratId: null, name: 'DURAND Camille', proposedPoste: null },
   receptionDate: { day: 10, month: 3, year: 2026 },
   relatedPropositions: [],
 };

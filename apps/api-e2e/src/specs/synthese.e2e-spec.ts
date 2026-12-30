@@ -16,8 +16,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -44,8 +44,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -68,7 +68,7 @@ test.describe('Synthese E2E', () => {
     expect(await isStored(sql, removed!.id)).toBe(true);
   });
 
-  test('should remind the audition and the rapporteurs expected on an auditioned position', async ({
+  test('should remind the audition and the rapporteurs expected on an auditioned poste', async ({
     agent,
     expect,
     sessions,
@@ -78,9 +78,9 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: {
-            function: seed.functions.PG,
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: {
+            fonction: seed.fonctions.PG,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
           },
@@ -108,8 +108,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -140,14 +140,14 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
         {
           firstName: 'AUGUSTIN',
           lastName: 'MERCIER',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -190,8 +190,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -237,8 +237,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -278,8 +278,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -336,8 +336,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',
@@ -364,8 +364,8 @@ test.describe('Synthese E2E', () => {
         {
           firstName: 'HONORINE',
           lastName: 'VALROSE',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
         },
       ],
       createdAt: '22/04/2026',

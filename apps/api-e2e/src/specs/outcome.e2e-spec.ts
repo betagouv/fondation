@@ -8,15 +8,15 @@ function candidate(firstName: string, lastName: string): LolfiArchiveContent['se
   return {
     firstName,
     lastName,
-    position: {
+    poste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
-    targetPosition: {
+    targetPoste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
   };
 }

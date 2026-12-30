@@ -46,9 +46,9 @@ export class LolfiFilesIngestor {
     private readonly typeJuridictionIngestor: LolfiTypeJuridictionIngestor,
     private readonly juridictionIngestor: LolfiJuridictionIngestor,
     private readonly gradeIngestor: LolfiGradesIngestor,
-    private readonly functionsIngestor: LolfiFonctionsIngestor,
+    private readonly fonctionsIngestor: LolfiFonctionsIngestor,
     private readonly pausesIngestor: LolfiPosadsIngestor,
-    private readonly positionsIngestor: LolfiPostesIngestor,
+    private readonly postesIngestor: LolfiPostesIngestor,
     private readonly sessionsIngestor: LolfiSessionsIngestor,
     private readonly magistratIngestor: LolfiMagistratsIngestor,
     private readonly candidatesIngestor: LolfiCandidatsIngestor,
@@ -94,11 +94,9 @@ export class LolfiFilesIngestor {
   private async deleteLapsedVacanciesAndComments(): Promise<void> {
     await this.db
       .withTransaction(() => this.veilleDesPostes.internalDeleteLapsedVacanciesAndComments())
-      .then(
-        (count) => count > 0 && this.logger.log(`${count} lapsed position vacancies and comments deleted`),
-      )
+      .then((count) => count > 0 && this.logger.log(`${count} lapsed poste vacancies and comments deleted`))
       .catch((error) => {
-        this.logger.error(`error while deleting the lapsed position vacancies and comments`, error);
+        this.logger.error(`error while deleting the lapsed poste vacancies and comments`, error);
         Sentry.captureException(error);
       });
   }
@@ -312,8 +310,8 @@ export class LolfiFilesIngestor {
       return this.gradeIngestor.ingest(props);
     }
 
-    if (this.functionsIngestor.handles(props.file)) {
-      return this.functionsIngestor.ingest(props);
+    if (this.fonctionsIngestor.handles(props.file)) {
+      return this.fonctionsIngestor.ingest(props);
     }
 
     if (this.pausesIngestor.handles(props.file)) {
@@ -328,8 +326,8 @@ export class LolfiFilesIngestor {
       return this.juridictionIngestor.ingest(props);
     }
 
-    if (this.positionsIngestor.handles(props.file)) {
-      return this.positionsIngestor.ingest(props);
+    if (this.postesIngestor.handles(props.file)) {
+      return this.postesIngestor.ingest(props);
     }
 
     if (this.sessionsIngestor.handles(props.file)) {

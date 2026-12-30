@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl';
 
 import { SIDE_PANEL_ID, useSidePanel } from '../context/side-panel.context';
 import { useAuditionExpectation } from '../hooks/use-audition-expectation/use-audition-expectation.hook';
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { splitNameEnd } from '@/utils/magistrat-name.utils';
 import { isPastSchedule, type PlainTimeOnly } from '@/utils/time-only.util';
@@ -134,9 +134,9 @@ export function SidePanelTrigger(props: { nominationFile: SessionNominationFile 
       </div>
       {props.nominationFile.content.posteActuel ? (
         <span className="text-xs leading-5">
-          <GradeAndPosition
+          <GradeAndPoste
             grade={props.nominationFile.content.grade}
-            position={props.nominationFile.content.posteActuel}
+            poste={props.nominationFile.content.posteActuel}
           />
         </span>
       ) : null}

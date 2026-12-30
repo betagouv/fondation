@@ -96,7 +96,7 @@ export type OrdreDuJourNominationFile = {
   number: number;
   name: string;
   targetedGrade: string;
-  targetedPosition: string;
+  targetedPoste: string;
   outcome: DocNominationFileOutcomeEnum;
   outcomeComment: string | null;
 };
@@ -109,10 +109,10 @@ function displayOutcome(ctx: {
 }
 
 function nominationFileParagraph(file: OrdreDuJourNominationFile): SafeHtml {
-  const position = `${requiresElision(file.targetedPosition) ? `d'` : 'de '}${file.targetedPosition}`;
+  const poste = `${requiresElision(file.targetedPoste) ? `d'` : 'de '}${file.targetedPoste}`;
   return html`
     <li>
-      <strong>${file.name}</strong>, pour la proposition au poste ${position}
+      <strong>${file.name}</strong>, pour la proposition au poste ${poste}
       (${file.targetedGrade})${file.outcomeComment ? html`, aux motifs que&nbsp;: ${file.outcomeComment}` : ''}.
     </li>
   `;

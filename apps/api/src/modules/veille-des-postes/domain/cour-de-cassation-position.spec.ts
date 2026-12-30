@@ -1,13 +1,13 @@
 import {
   courDeCassationPositionOfRank,
   holderServiceOf,
-  rankedLolfiPositions,
+  rankedLolfiPostes,
 } from './cour-de-cassation-position';
 
-describe('rankedLolfiPositions', () => {
+describe('rankedLolfiPostes', () => {
   it('ranks every LOLFI position by the hierarchy, the counsellors in extraordinary service among the counsellors and the auditors on either grade scale', () => {
-    expect(rankedLolfiPositions()).toEqual({
-      functionIds: ['PP', 'PC', 'C', 'C SE', 'CR', 'ACC', 'ACC', 'ACC', 'ACC'],
+    expect(rankedLolfiPostes()).toEqual({
+      fonctionIds: ['PP', 'PC', 'C', 'C SE', 'CR', 'ACC', 'ACC', 'ACC', 'ACC'],
       gradeIds: [null, null, null, null, null, 'G2', 'I', 'G1', 'II'],
       ranks: [0, 1, 2, 2, 3, 4, 4, 5, 5],
     });
@@ -24,7 +24,7 @@ describe('holderServiceOf', () => {
   it.each([
     ['C SE', 'EXTRAORDINARY'],
     ['C', 'ORDINARY'],
-  ] as const)('gives the function %s an %s service', (functionId, service) => {
-    expect(holderServiceOf(functionId).id).toBe(service);
+  ] as const)('gives the function %s an %s service', (fonctionId, service) => {
+    expect(holderServiceOf(fonctionId).id).toBe(service);
   });
 });

@@ -72,8 +72,8 @@ test.describe('Candidatures E2E', () => {
       comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: {
-        currentPosition: {
-          function: { id: 'PR', label: 'Procureur de la République' },
+        currentPoste: {
+          fonction: { id: 'PR', label: 'Procureur de la République' },
           juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         },
         grade: 'G3',
@@ -488,8 +488,8 @@ test.describe('Candidatures E2E', () => {
     };
 
     const before = await statusOfCandidature();
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
@@ -500,8 +500,8 @@ test.describe('Candidatures E2E', () => {
             ...name,
             id: Number(nominated.externalId),
             nominationDate: '01/12/2026',
-            position,
-            targetPosition: position,
+            poste,
+            targetPoste: poste,
           },
         ],
         createdAt: '22/04/2026',

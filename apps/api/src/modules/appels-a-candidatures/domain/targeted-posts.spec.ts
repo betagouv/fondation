@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { headFunctionOf } from './appel-a-candidatures-posts';
+import { headFonctionOf } from './appel-a-candidatures-posts';
 import { appliedPostsOf, appelPostGroupsOf, appelSheetGroupsOf, targetedPostsOf } from './targeted-posts';
 
 const AGEN = { codejur: 'CA  AGEN', libelle: "Cour d'appel d'Agen", typeJur: 'CA', ville_jur: 'AGEN' };
@@ -33,13 +33,13 @@ const SOCIAL_CHAMBER_PRESIDENT = {
   position: 'CHAMBER_PRESIDENT',
 } as const;
 
-describe('headFunctionOf', () => {
+describe('headFonctionOf', () => {
   it("makes a first president the head of a cour d'appel", () => {
-    expect(headFunctionOf('CA')).toEqual({ id: 'FIRST_PRESIDENT', label: 'Premier président' });
+    expect(headFonctionOf('CA')).toEqual({ id: 'FIRST_PRESIDENT', label: 'Premier président' });
   });
 
   it.each(['TJ', 'TPI', 'TSA'])('makes a president the head of a %s', (typeJur) => {
-    expect(headFunctionOf(typeJur)).toEqual({ id: 'PRESIDENT', label: 'Président' });
+    expect(headFonctionOf(typeJur)).toEqual({ id: 'PRESIDENT', label: 'Président' });
   });
 });
 
@@ -49,13 +49,13 @@ describe('targetedPostsOf', () => {
       juridictions: [
         {
           adaptsGuidelines: false,
-          function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+          fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
           id: 'CA  AGEN',
           label: "Cour d'appel d'Agen",
         },
         {
           adaptsGuidelines: false,
-          function: { id: 'PRESIDENT', label: 'Président' },
+          fonction: { id: 'PRESIDENT', label: 'Président' },
           id: 'TJ  AUCH',
           label: 'Tribunal judiciaire d’Auch',
         },
@@ -88,7 +88,7 @@ describe('targetedPostsOf', () => {
       juridictions: [
         {
           adaptsGuidelines: true,
-          function: { id: 'PRESIDENT', label: 'Président' },
+          fonction: { id: 'PRESIDENT', label: 'Président' },
           id: 'TSA MAMOUDZOU',
           label: "Tribunal supérieur d'appel de Mamoudzou",
         },

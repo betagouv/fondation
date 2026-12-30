@@ -1,14 +1,14 @@
 import { http, HttpResponse } from 'msw';
 
-import type { FoundPositionCommentDto, FoundPositionVacancyDto } from '@api/types';
+import type { FoundPosteCommentDto, FoundPosteVacancyDto } from '@api/types';
 import type {
   AlertDeadline,
   CommentPreview,
   HolderAlert,
   HolderStatus,
-  PositionAlert,
-  PositionStatus,
-  PositionVacancy,
+  PosteAlert,
+  PosteStatus,
+  PosteVacancy,
   VacancyReason,
 } from '@queries/veille-des-postes.queries';
 
@@ -21,12 +21,12 @@ const STATUSES = [
   { id: 'OCCUPIED', label: 'Occupé' },
   { id: 'MAY_BECOME_VACANT', label: 'Susceptible de devenir vacant' },
   { id: 'VACANT', label: 'Vacant' },
-] as const satisfies readonly { id: PositionStatus; label: string }[];
+] as const satisfies readonly { id: PosteStatus; label: string }[];
 const ALERTS = [
   { id: 'RETIREMENT', label: 'Départ en retraite prévisionnel' },
-  { id: 'SEVEN_YEARS_ON_POSITION', label: 'Mouvement obligatoire après 7 ans' },
+  { id: 'SEVEN_YEARS_ON_POSTE', label: 'Mouvement obligatoire après 7 ans' },
   { id: 'PROPOSED_IN_SESSION', label: 'Magistrat proposé sur une session en cours' },
-] as const satisfies readonly { id: PositionAlert; label: string }[];
+] as const satisfies readonly { id: PosteAlert; label: string }[];
 const DEADLINES = [
   { id: 'WITHIN_SIX_MONTHS', label: '6 prochains mois' },
   { id: 'WITHIN_TWELVE_MONTHS', label: '12 prochains mois' },
@@ -54,7 +54,7 @@ const REACHED_RETIREMENT: HolderAlert = {
   shortLabel: 'Âge limite atteint le 05/01/2026',
 };
 const SEVEN_YEARS: HolderAlert = {
-  id: 'SEVEN_YEARS_ON_POSITION',
+  id: 'SEVEN_YEARS_ON_POSTE',
   label: 'En poste depuis plus de 7 ans à partir du 01/02/2027',
   shortLabel: '7 ans en poste le 01/02/2027',
 };
@@ -83,9 +83,9 @@ const SAMPLES: HolderAlert[][] = [
   [PROPOSAL, RETIREMENT],
 ];
 
-type StoryVacancy = Pick<PositionVacancy, 'reasonDetail' | 'startDate'> & { reason: VacancyReason };
+type StoryVacancy = Pick<PosteVacancy, 'reasonDetail' | 'startDate'> & { reason: VacancyReason };
 
-const REASONS: FoundPositionVacancyDto['reasons'] = [
+const REASONS: FoundPosteVacancyDto['reasons'] = [
   { detailRequired: false, id: 'DISCHARGE', label: 'Décharge' },
   { detailRequired: false, id: 'DEATH', label: 'Décès' },
   { detailRequired: false, id: 'DISCIPLINARY_DISMISSAL', label: 'Révocation disciplinaire' },
@@ -159,7 +159,7 @@ export function storyHolderOf(
     };
 
   const alerts = SAMPLES[index % SAMPLES.length]!.filter(
-    ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSITION',
+    ({ id }) => options.movesAfterSevenYears || id !== 'SEVEN_YEARS_ON_POSTE',
   );
   // now and then a vacancy declared by an agent with the alerts that go with it
   if (index % 9 === 1) return { alerts: [PROPOSAL], status: DECLARED_NOMINATION.status };
@@ -225,7 +225,7 @@ const HOLDER_COMMENT_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/
 const VACANCY_PATH = '*/api/veille-des-postes/v1/titulaires/:magistratId/vacance';
 const ATTACHMENT_PATH = `${VACANCY_PATH}/pieces-jointes/:fileId`;
 
-function reasonOf(id: VacancyReason): PositionVacancy['reason'] {
+function reasonOf(id: VacancyReason): PosteVacancy['reason'] {
   const { label } = REASONS.find((reason) => reason.id === id)!;
   return { id, label };
 }
@@ -236,10 +236,10 @@ export function storyStatusFor(status: HolderStatus, reader: { asSecretariat: bo
 }
 
 /**
- * the side panel of the positions of a story as the API would answer it: the declared vacancies are kept
+ * the side panel of the postes of a story as the API would answer it: the declared vacancies are kept
  * while the story runs and the tables keep their rows as they were
  */
-export function positionVacancyHandlers(
+export function posteVacancyHandlers(
   rows: readonly (StoryRow & {
     commentPreview?: CommentPreview | null;
     juridiction?: { id: string };
@@ -254,7 +254,7 @@ export function positionVacancyHandlers(
     lastChange: options.asSecretariat ? { at, by: writer } : null,
   });
   const fullTextOf = (preview: CommentPreview) => (preview.isCut ? LONG_COMMENT : preview.text);
-  const comments = new Map<string, Pick<FoundPositionCommentDto, 'comment' | 'lastChange'>>(
+  const comments = new Map<string, Pick<FoundPosteCommentDto, 'comment' | 'lastChange'>>(
     rows.flatMap(({ commentPreview, juridiction, magistrat }) => [
       ...(juridiction && commentPreview
         ? [[`juridiction ${juridiction.id}`, written(fullTextOf(commentPreview))] as const]
@@ -264,13 +264,13 @@ export function positionVacancyHandlers(
         : []),
     ]),
   );
-  const vacancies = new Map<string, PositionVacancy>(
+  const vacancies = new Map<string, PosteVacancy>(
     rows.flatMap((row) => {
       const declared = [DECLARED_DETACHMENT, DECLARED_NOMINATION, DECLARED_RETIREMENT].find(
         ({ status }) => status === row.status,
       );
       if (!row.magistrat || !declared) return [];
-      const vacancy: PositionVacancy = {
+      const vacancy: PosteVacancy = {
         ...declared.vacancy,
         attachments: Array.from({ length: declared.attachmentCount }, (_, index) => ({
           addedAt: '2026-11-10T09:30:00.000Z',
@@ -286,7 +286,7 @@ export function positionVacancyHandlers(
       return [[row.magistrat.id, vacancy] as const];
     }),
   );
-  const found = (magistratId: string): FoundPositionVacancyDto => {
+  const found = (magistratId: string): FoundPosteVacancyDto => {
     const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
     return {
       alerts: row?.alerts ?? [],
@@ -316,7 +316,7 @@ export function positionVacancyHandlers(
         HttpResponse.json({
           ...(comments.get(key(params)) ?? { comment: null, lastChange: null }),
           maxLength: 50_000,
-        } satisfies FoundPositionCommentDto),
+        } satisfies FoundPosteCommentDto),
       ),
       // kept as sent: the API trims and erases. The stories do not copy its rule
       http.put(path, async ({ params, request }) => {

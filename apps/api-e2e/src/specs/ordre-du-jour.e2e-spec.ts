@@ -535,7 +535,7 @@ test.describe('OrdreDuJour', () => {
     expect(await draftOf()).toBe('PERSON_AND_SYSTEM');
   });
 
-  test('should name the administrative position of a magistrat without affectation', async ({
+  test('should name the position administrative of a magistrat without affectation', async ({
     agent,
     docs,
     expect,
@@ -544,11 +544,11 @@ test.describe('OrdreDuJour', () => {
     const session = await sessions.createOne({
       candidates: [
         {
-          administrativePosition: 'D47-2',
           firstName: 'SIMONE',
           lastName: 'WEIL',
-          position: { grade: 'G3', juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' } },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          positionAdministrative: 'D47-2',
+          poste: { grade: 'G3', juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' } },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
         },
       ],
       createdAt: '23/04/2026',

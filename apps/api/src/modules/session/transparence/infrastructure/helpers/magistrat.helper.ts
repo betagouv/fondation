@@ -41,83 +41,84 @@ const DETACHED_SECTION_PRESIDENCY = {
   male: "vice-président chargé de la présidence d'une section détachée",
 };
 
-export function buildPosition(options: {
+export function buildPoste(options: {
   civility: Civility;
-  position: {
-    administrativePositionId?: string | null;
+  poste: {
     arrondissement: { id: string; label: string } | null;
-    function: {
-      addition: string | null;
+    fonction: {
+      addition: null | string;
       id: string;
       label: string;
       labelOneFemale: string | null;
       labelOneMale: string | null;
     } | null;
     juridiction: { id: string; label: string };
+    positionAdministrativeId?: null | string;
   };
 }): string | null {
-  const { civility, position } = options;
+  const { civility, poste } = options;
 
-  if (['DETACHEMENT', 'SANS AFFECTATION'].includes(position.juridiction.id)) {
+  if (['DETACHEMENT', 'SANS AFFECTATION'].includes(poste.juridiction.id)) {
     const placed =
-      PLACEMENTS.get(position.administrativePositionId ?? '') ??
-      (position.juridiction.id === 'DETACHEMENT' ? 'détachement' : null);
+      PLACEMENTS.get(poste.positionAdministrativeId ?? '') ??
+      (poste.juridiction.id === 'DETACHEMENT' ? 'détachement' : null);
 
     return placed ? `magistrat placé en position de ${placed}` : 'sans affectation';
   }
 
-  if (position.function === null) return null;
+  if (poste.fonction === null) return null;
 
   const codejur =
-    position.juridiction.id === 'CC  PARIS'
-      ? position.juridiction.label
-      : position.juridiction.label[0]!.toLowerCase() + position.juridiction.label.slice(1);
+    poste.juridiction.id === 'CC  PARIS'
+      ? poste.juridiction.label
+      : poste.juridiction.label[0]!.toLowerCase() + poste.juridiction.label.slice(1);
 
-  if (position.function.id === 'VPSEC') {
+  if (poste.fonction.id === 'VPSEC') {
     return `${DETACHED_SECTION_PRESIDENCY[civility === 'M.' ? 'male' : 'female']} au ${codejur}`;
   }
 
   // LOLFI keeps "des fonctions" for the premier vice-président only, not for the vice-président
-  const gendered = (
-    civility === 'M.' ? position.function.labelOneMale : position.function.labelOneFemale
-  )?.replace("des fonctions de l'application des peines", "de l'application des peines");
+  const gendered = (civility === 'M.' ? poste.fonction.labelOneMale : poste.fonction.labelOneFemale)?.replace(
+    "des fonctions de l'application des peines",
+    "de l'application des peines",
+  );
   // LOLFI capitalizes a few labels, which always sit mid-sentence
   let label = gendered
     ? gendered[0]!.toLowerCase() + gendered.slice(1)
-    : position.function.label.toLowerCase().replace('république', 'République');
+    : poste.fonction.label.toLowerCase().replace('république', 'République');
 
   // the CSM writes "Justice" with a capital for the head of the inspection only
-  if (position.function.id === 'IG-CIGJ') label = label.replace('de la justice', 'de la Justice');
+  if (poste.fonction.id === 'IG-CIGJ') label = label.replace('de la justice', 'de la Justice');
 
-  if (NATIONAL_PROSECUTOR_OFFICES.has(position.juridiction.id)) {
+  if (NATIONAL_PROSECUTOR_OFFICES.has(poste.juridiction.id)) {
     return `${label} près le tribunal judiciaire de Paris`;
   }
 
   if (!gendered) return `${label}, ${codejur}`;
 
-  if (position.function.id === 'JCP' || position.function.id === 'VPCP' || position.function.id === '1VPCP') {
-    if (position.arrondissement) {
+  if (poste.fonction.id === 'JCP' || poste.fonction.id === 'VPCP' || poste.fonction.id === '1VPCP') {
+    if (poste.arrondissement) {
       const arrondissement =
-        position.arrondissement!.label[0]!.toLowerCase() + position.arrondissement!.label.slice(1);
+        poste.arrondissement!.label[0]!.toLowerCase() + poste.arrondissement!.label.slice(1);
       label += ` au ${arrondissement},`;
     } else {
       return label + ` au ${codejur}`;
     }
   }
 
-  if (['AC  PARIS', 'IGSJPARIS'].includes(position.juridiction.id)) {
+  if (['AC  PARIS', 'IGSJPARIS'].includes(poste.juridiction.id)) {
     return label;
   }
 
-  if (position.juridiction.id === 'CC  PARIS' && ['1AG', 'AG'].includes(position.function.id)) {
+  if (poste.juridiction.id === 'CC  PARIS' && ['1AG', 'AG'].includes(poste.fonction.id)) {
     return `${label} à la Cour de cassation`;
   }
 
-  if (!position.function.addition) {
+  if (!poste.fonction.addition) {
     return `${label}, ${codejur}`;
   }
 
-  const juridiction = position.function.addition
+  const juridiction = poste.fonction.addition
     .replace('affecté', () => (civility === 'MME' ? 'affectée' : 'affecté'))
     .replace('{codejur}', codejur);
 

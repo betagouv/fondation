@@ -98,7 +98,7 @@ export class ListedFollowedUpObservationsDto extends createPaginatedZodDto(
         id: z.string(),
         number: z.number().int().nullable(),
         session: z.object({ id: z.string(), name: z.string(), date: dateOnlyJsonSchema }),
-        targeted: z.object({ grade: z.string().nullable(), position: z.string().nullable() }),
+        targeted: z.object({ grade: z.string().nullable(), poste: z.string().nullable() }),
       }),
     ),
   }),

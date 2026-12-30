@@ -731,8 +731,8 @@ const APPEL: FoundCandidatureDto['appel'] = {
 const FOUND_CANDIDATURES = {
   COMPLETE: {
     magistrat: {
-      currentPosition: {
-        function: { id: 'PP', label: 'Premier président' },
+      currentPoste: {
+        fonction: { id: 'PP', label: 'Premier président' },
         juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'HH',
@@ -765,7 +765,7 @@ const FOUND_CANDIDATURES = {
     targetPosition: null,
   },
   NOTHING_DECLARED: {
-    magistrat: { currentPosition: null, grade: null, name: 'MARTIN Paul' },
+    magistrat: { currentPoste: null, grade: null, name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
     status: { id: 'INACTIVE', label: 'Candidature retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
@@ -783,8 +783,8 @@ const FOUND_CANDIDATURES = {
   },
   CLOSED: {
     magistrat: {
-      currentPosition: {
-        function: { id: 'P', label: 'Président' },
+      currentPoste: {
+        fonction: { id: 'P', label: 'Président' },
         juridiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
       },
       grade: 'G1',

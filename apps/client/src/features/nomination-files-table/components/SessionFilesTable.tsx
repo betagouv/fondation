@@ -18,7 +18,7 @@ import { SidePanelProvider } from './cells/magistrat-side-panel/context/SidePane
 import { useJustClosedFile } from './cells/magistrat-side-panel/hooks/use-just-closed-file/use-just-closed-file.hook';
 import { useOutOfListFile } from './cells/magistrat-side-panel/hooks/use-out-of-list-file/use-out-of-list-file.hook';
 import { NominationFileOutcomeCommentModalProvider } from './cells/nomination-file-outcome/NominationFileOutcomeCommentModalProvider';
-import { NominationFileTargetPositionProvider } from './cells/targeted-position/NominationFileTargetPositionProvider';
+import { NominationFileTargetPosteProvider } from './cells/targeted-poste/NominationFileTargetPosteProvider';
 
 function SessionFilesDataTable(props: {
   emptyLabel: string;
@@ -134,7 +134,7 @@ export function SessionFilesTable(
         totalCount={filesTable.totalCount}
       >
         <NominationFileOutcomeCommentModalProvider>
-          <NominationFileTargetPositionProvider sessionId={sessionId}>
+          <NominationFileTargetPosteProvider sessionId={sessionId}>
             <AddNominationFileAttachmentModalProvider>
               <MagistratSidePanel sessionId={sessionId} />
               <div className="flex flex-col gap-y-4">
@@ -157,7 +157,7 @@ export function SessionFilesTable(
                 />
               </div>
             </AddNominationFileAttachmentModalProvider>
-          </NominationFileTargetPositionProvider>
+          </NominationFileTargetPosteProvider>
         </NominationFileOutcomeCommentModalProvider>
       </SidePanelProvider>
     </ObservationsModalProvider>

@@ -23,15 +23,15 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
         {
           firstName: 'ETIENNE',
           lastName: 'TREVOUX',
-          position: {
+          poste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
-          targetPosition: {
+          targetPoste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
         },
       ],
@@ -53,17 +53,17 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           id: crypto.randomInt(1_000, 9_999),
           firstName: 'ETIENNE',
           lastName: 'TREVOUX',
-          position: {
+          poste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
-          targetPosition: {
+          targetPoste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
             profile: 'profil assise',
             profileId: null,
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
         },
       ],
@@ -85,15 +85,15 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           id: crypto.randomInt(1_000, 9_999),
           firstName: 'ETIENNE',
           lastName: 'TREVOUX',
-          position: {
+          poste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
-          targetPosition: {
+          targetPoste: {
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
         },
       ],
@@ -107,12 +107,12 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
         {
           firstName: 'MICHEL',
           lastName: 'BERGER',
-          position: {
-            function: seed.functions.P,
+          poste: {
+            fonction: seed.fonctions.P,
             juridiction: seed.juridictions['CA  LYON'],
           },
-          targetPosition: {
-            function: seed.functions.P,
+          targetPoste: {
+            fonction: seed.fonctions.P,
             juridiction: seed.juridictions['TPR CANNES'],
           },
         },
@@ -141,15 +141,15 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       id: crypto.randomInt(1_000, 9_999),
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
-      position: {
+      poste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        function: seed.functions.P,
+        fonction: seed.fonctions.P,
       },
-      targetPosition: {
+      targetPoste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
-        function: seed.functions.P,
+        fonction: seed.fonctions.P,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
@@ -157,15 +157,15 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       id: crypto.randomInt(1_000, 9_999),
       firstName: 'MICHEL',
       lastName: 'BERGER',
-      position: {
+      poste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        function: seed.functions.PR,
+        fonction: seed.fonctions.PR,
       },
-      targetPosition: {
+      targetPoste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  MONTPELLIER'],
-        function: seed.functions.PR,
+        fonction: seed.fonctions.PR,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
@@ -238,15 +238,15 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const candidate = {
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
-      position: {
+      poste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        function: seed.functions.PR,
+        fonction: seed.fonctions.PR,
       },
-      targetPosition: {
+      targetPoste: {
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
-        function: seed.functions.PR,
+        fonction: seed.fonctions.PR,
       },
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
@@ -276,31 +276,31 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
   });
 
   test('should attach new files when the sessions file did not change', async ({ admin, expect, lolfi }) => {
-    const position = {
+    const poste = {
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      function: seed.functions.PR,
-    } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['position'];
+      fonction: seed.fonctions.PR,
+    } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['poste'];
 
-    const targetPosition = {
+    const targetPoste = {
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      function: seed.functions.PR,
-    } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['targetPosition'];
+      fonction: seed.fonctions.PR,
+    } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['targetPoste'];
 
     const etienne = {
       id: crypto.randomInt(1_000, 9_999),
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
-      position,
-      targetPosition,
+      poste,
+      targetPoste,
     };
     const michel = {
       id: crypto.randomInt(10_000, 19_999),
       firstName: 'MICHEL',
       lastName: 'BERGER',
-      position,
-      targetPosition,
+      poste,
+      targetPoste,
     };
 
     const unchangedSession = {
@@ -543,7 +543,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [rejected, leaving] });
     await ingestUntilEnded(lolfi, {
       createdAt: '22/04/2026',
-      candidates: [{ ...rejected, administrativePosition: 'UNKNOWN' }],
+      candidates: [{ ...rejected, positionAdministrative: 'UNKNOWN' }],
     });
 
     expect(await statusesOf(admin, lastName)).toEqual([
@@ -744,15 +744,15 @@ function trevoux() {
     id: crypto.randomInt(1_000, 9_999),
     firstName: 'ETIENNE',
     lastName: 'TREVOUX',
-    position: {
+    poste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
-    targetPosition: {
+    targetPoste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 }
@@ -762,15 +762,15 @@ function berger() {
     id: crypto.randomInt(10_000, 19_999),
     firstName: 'MICHEL',
     lastName: 'BERGER',
-    position: {
+    poste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  REIMS'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
-    targetPosition: {
+    targetPoste: {
       grade: 'G3',
       juridiction: seed.juridictions['CA  AMIENS'],
-      function: seed.functions.PR,
+      fonction: seed.fonctions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 }

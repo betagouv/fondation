@@ -1,5 +1,5 @@
 -- @param {String} $1:juridictionId
--- @param $2:functionIds
+-- @param $2:fonctionIds
 -- @param $3:gradeIds
 -- @param $4:ranks
 -- @param {String} $5:search?
@@ -7,12 +7,12 @@
 -- @param {Boolean} $7:sortDesc
 
 -- an empty grade stands for any grade: TypedSQL types the list without null
-WITH ranked_position AS (
+WITH ranked_poste AS (
   SELECT
-    r.function_id,
+    r.fonction_id,
     r.rank,
     NULLIF(r.grade_id, '') AS grade_id
-  FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT[]) AS r (function_id, grade_id, rank)
+  FROM UNNEST($2::TEXT[], $3::TEXT[], $4::INT[]) AS r (fonction_id, grade_id, rank)
 )
 
 -- TypedSQL ignores the LEFT JOINs: NULLIF types the comment, the reason and the date of the vacancy as nullable
@@ -25,21 +25,21 @@ SELECT
   m.installation_date AS "installationDate",
   m.last_name AS "lastName",
   m.married_name AS "marriedName",
-  p.function_id AS "functionId",
+  p.fonction_id AS "fonctionId",
   rp.rank,
   NULLIF(pv.reason, NULL) AS "vacancyReason",
   pv.reason_detail AS "vacancyReasonDetail",
   NULLIF(pv.start_date, NULL) AS "vacancyStartDate"
 FROM data_administration_context.magistrat AS m
-  INNER JOIN data_administration_context."position" AS p
-    ON p.id = NULLIF(m.current_position_id, '')::INT
-  INNER JOIN ranked_position AS rp
-    ON rp.function_id = p.function_id AND (rp.grade_id IS NULL OR rp.grade_id = p.grade_id)
-  -- a vacancy declared on another position of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.position_vacancy AS pv
-    ON pv.magistrat_id = m.id AND pv.position_id = p.id
-  LEFT JOIN nominations_context.position_comment AS pc
-    ON pc.magistrat_id = m.id AND pc.position_id = p.id
+  INNER JOIN data_administration_context."poste" AS p
+    ON p.id = NULLIF(m.current_poste_id, '')::INT
+  INNER JOIN ranked_poste AS rp
+    ON rp.fonction_id = p.fonction_id AND (rp.grade_id IS NULL OR rp.grade_id = p.grade_id)
+  -- a vacancy declared on another poste of the magistrat lapsed when LOLFI moved them
+  LEFT JOIN nominations_context.poste_vacancy AS pv
+    ON pv.magistrat_id = m.id AND pv.poste_id = p.id
+  LEFT JOIN nominations_context.poste_comment AS pc
+    ON pc.magistrat_id = m.id AND pc.poste_id = p.id
 
 WHERE (
   m.status = 'ACTIVE'

@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, juridictions } from '../utils/seed';
+import { fonctions, juridictions } from '../utils/seed';
 
 test.describe('Gérer les membres', () => {
   test("j'exclus une juridiction", async ({ registerUser, app, sessions }) => {
@@ -10,8 +10,8 @@ test.describe('Gérer les membres', () => {
         {
           firstName: 'simone',
           lastName: 'weil',
-          position: { function: functions.PG, grade: 'G2', juridiction: juridictions['CA  MARSEILLE'] },
-          targetPosition: { function: functions.PG, grade: 'G2', juridiction: juridictions['CA  LYON'] },
+          poste: { fonction: fonctions.PG, grade: 'G2', juridiction: juridictions['CA  MARSEILLE'] },
+          targetPoste: { fonction: fonctions.PG, grade: 'G2', juridiction: juridictions['CA  LYON'] },
         },
       ],
     });

@@ -5,10 +5,7 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
-import {
-  isAuditionExpected,
-  isAuditionRequired,
-} from '../../../../shared/policies/auditioned-position.policy';
+import { isAuditionExpected, isAuditionRequired } from '../../../../shared/policies/auditioned-poste.policy';
 import { NominationFileSnapshot } from '../../domain/nomination-file-snapshot';
 
 import { RestitueFilesFinder } from './restitue-files.finder';
@@ -65,10 +62,10 @@ export class TransparenceFilesFinder {
         auditionRequested: true,
         detectedJuridiction: { select: { typeJur: true } },
         detectedJuridictionId: true,
-        detectedTargetedFunctionId: true,
+        detectedTargetedFonctionId: true,
         id: true,
         outcome: true,
-        targetedPosition: true,
+        targetedPoste: true,
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: inIds, sessionId: query.sessionId },
     });
@@ -78,13 +75,13 @@ export class TransparenceFilesFinder {
     });
 
     return snapshots.map((file) => {
-      const position = { ...file, detectedJuridictionType: file.detectedJuridiction?.typeJur ?? null };
+      const poste = { ...file, detectedJuridictionType: file.detectedJuridiction?.typeJur ?? null };
       return {
-        auditionRequired: isAuditionRequired(position),
+        auditionRequired: isAuditionRequired(poste),
         id: file.id,
         isRestitue: restitueFileIds.has(file.id),
         outcome: file.outcome,
-        positionRequiresAudition: isAuditionExpected(position),
+        posteRequiresAudition: isAuditionExpected(poste),
       };
     });
   }

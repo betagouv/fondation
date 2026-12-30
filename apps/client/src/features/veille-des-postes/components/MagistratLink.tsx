@@ -6,11 +6,11 @@ import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import type { CommentPreview } from '@queries/veille-des-postes.queries';
 
-import { PositionCommentPreview } from './PositionCommentPreview';
+import { PosteCommentPreview } from './PosteCommentPreview';
 
 export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
-  /** LOLFI keeps them as holder of a vacant position until it names a new one */
+  /** LOLFI keeps them as holder of a vacant poste until it names a new one */
   isFormerHolder?: boolean;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, magistratId: string) => void;
@@ -32,7 +32,7 @@ export function MagistratLink(props: {
         >
           {name}
         </Link>
-        <PositionCommentPreview
+        <PosteCommentPreview
           className="fr-ml-1v"
           commentPreview={props.commentPreview}
           onOpen={props.onCommentOpened}

@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertAdministrativePositionsRawQuery } from '../../../../generated/prisma/sql';
+import { insertPositionsAdministrativesRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { LolfiJob } from '../lolfi-job.type';
 
@@ -66,7 +66,7 @@ export class LolfiPosadsIngestor {
 
   @Transactional()
   private flush(props: { items: RawPause[]; jobId: number; fileId: string; result: { success: boolean } }) {
-    return this.db.tx.$queryRawTyped(insertAdministrativePositionsRawQuery(props.items)).catch((error) => {
+    return this.db.tx.$queryRawTyped(insertPositionsAdministrativesRawQuery(props.items)).catch((error) => {
       this.logger.error(`Failed flushing POSADS.xml chunk`, error);
       props.result.success = false;
     });

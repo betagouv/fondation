@@ -18,8 +18,8 @@ const EMAILS: ListedUnrecognisedMagistratEmailsDto['items'] = [
 
 const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
   {
-    currentPosition: {
-      function: { id: 'PR', label: 'Procureur de la République' },
+    currentPoste: {
+      fonction: { id: 'PR', label: 'Procureur de la République' },
       juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'Claire',
@@ -32,7 +32,7 @@ const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
     usedName: null,
   },
   {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'Claude',
     grade: 'HH',
     gradeAndJuridiction: null,

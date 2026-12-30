@@ -169,7 +169,7 @@ export class GetObservationDetailsQuery {
         observedMagistrat: {
           detectedMagistratId: observedFile.detectedMagistratId,
           name: observedFile.name,
-          proposedPosition: observedFile.targetedPosition,
+          proposedPoste: observedFile.targetedPoste,
         },
         receptionDate: DateOnly.fromUtcDate(observation.dateReception).toJson(),
         relatedPropositions: relatedPropositions.map((related) => ({
@@ -178,7 +178,7 @@ export class GetObservationDetailsQuery {
           number: related.number,
           observationDate: DateOnly.fromUtcDate(related.dateReception).toJson(),
           observationId: related.observationId,
-          proposedPosition: related.proposedPosition,
+          proposedPoste: related.proposedPoste,
         })),
       };
     });
@@ -247,7 +247,7 @@ const RelatedPropositionSchema = z.object({
   nominationFileId: z.string(),
   number: z.number().nullable(),
   magistratName: z.string(),
-  proposedPosition: z.string().nullable(),
+  proposedPoste: z.string().nullable(),
   observationDate: dateOnlyJsonSchema,
 });
 
@@ -269,7 +269,7 @@ export class GetObservationDetailsResponseDto extends createZodDto(
     }),
     observedMagistrat: z.object({
       name: z.string(),
-      proposedPosition: z.string().nullable(),
+      proposedPoste: z.string().nullable(),
       detectedMagistratId: z.string().nullable(),
     }),
     description: z.string(),

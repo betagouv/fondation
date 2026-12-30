@@ -135,7 +135,7 @@ export function parseLodamXlsxLine(
   for (const [field, dateI18n] of [
     ['birthDate', 'La date de naissance'],
     ['lastRankingDate', 'La date de passage au grade'],
-    ['lastPositionDate', 'La date de prise de fonction'],
+    ['lastPosteDate', 'La date de prise de fonction'],
   ] as const) {
     try {
       output.set(field, toDateOnly(line[field]));
@@ -145,22 +145,22 @@ export function parseLodamXlsxLine(
   }
 
   output.set('biography', (line.biography ?? '').trim() || null);
-  output.set('currentPosition', (line.currentPosition ?? '').trim() || null);
+  output.set('currentPoste', (line.currentPoste ?? '').trim() || null);
   output.set('careerInformation', (line.careerInformation ?? '').trim() || null);
 
-  const targetedPositionAndGrade = (line.targetedPosition ?? '').trim();
-  if (targetedPositionAndGrade.length === 0) {
+  const targetedPosteAndGrade = (line.targetedPoste ?? '').trim();
+  if (targetedPosteAndGrade.length === 0) {
     errors.push(`Le poste cible est vide`);
   }
 
-  const splitted = targetedPositionAndGrade.split(/\s+-\s+/);
+  const splitted = targetedPosteAndGrade.split(/\s+-\s+/);
   const targetedGrade = splitted.at(-1)?.trim() ?? '';
   const isGrade = Object.values(GradeEnum).includes(targetedGrade as any);
   if (!isGrade) {
     errors.push(`Grade inconnu: "${targetedGrade}"`);
   }
 
-  output.set('targetedPosition', splitted.slice(0, -1).join(' - '));
+  output.set('targetedPoste', splitted.slice(0, -1).join(' - '));
   output.set('targetedGrade', targetedGrade);
 
   let grade: string | undefined = undefined;
@@ -220,10 +220,10 @@ export function parseLodamXlsxLine(
 const RAW_LODAM_HEADERS = [
   'fileNumber',
   'name',
-  'targetedPosition',
+  'targetedPoste',
   'birthDate',
-  'currentPosition',
-  'lastPositionDate',
+  'currentPoste',
+  'lastPosteDate',
   'lastRankingDate',
   '_eqav',
   'observers',

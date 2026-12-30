@@ -8,10 +8,10 @@ type InternalTransparenceFile = {
   rank: string | null;
   grade: GradeEnum;
   targetedGrade: GradeEnum;
-  targetedPosition: string;
+  targetedPoste: string;
   birthDate: DateOnly | null;
-  currentPosition: string;
-  lastPositionDate: DateOnly | null;
+  currentPoste: string;
+  lastPosteDate: DateOnly | null;
   lastRankingDate: DateOnly | null;
   biography: string | null;
   careerInformation: string | null;
@@ -29,8 +29,8 @@ export type TransparenceFile = InternalTransparenceFile & {
   sortableTargetedGrade: number;
   detectedMagistratId: string | null;
   detectedJuridictionId: string | null;
-  detectedTargetedFunctionId: string | null;
-  detectedTargetedPositionId: number | null;
+  detectedTargetedFonctionId: string | null;
+  detectedTargetedPosteId: number | null;
 };
 
 export type LolfiTransparenceFile = TransparenceFile & { externalId: number };

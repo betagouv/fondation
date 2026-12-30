@@ -138,16 +138,16 @@ model OrdreDuJourNominationFile {
   versionId        String  @map("version_id") @db.Uuid
   nominationFileId String? @map("nomination_file_id") @db.Uuid
 
-  number           Int
-  name             String
-  grade            String
-  position         String?
-  targetedPosition String?                    @map("targeted_position")
-  targetedGrade    String                     @map("targeted_grade")
-  outcome          PrismaDocsFileOutcomeEnum?
-  outcomeComment   String?                    @map("outcome_comment")
+  number         Int
+  name           String
+  grade          String
+  poste          String?
+  targetedPoste  String?                    @map("targeted_poste")
+  targetedGrade  String                     @map("targeted_grade")
+  outcome        PrismaDocsFileOutcomeEnum?
+  outcomeComment String?                    @map("outcome_comment")
   // `{ id, name }[]`, like the procès-verbal's
-  rapporteurs      Json                       @db.JsonB
+  rapporteurs    Json                       @db.JsonB
 
   htmlEdited   String?   @map("html_edited")
   htmlOutdated Boolean   @default(false) @map("html_outdated")
@@ -283,16 +283,16 @@ model ProcesVerbalNominationFile {
 
   nominationFileId String? @map("nomination_file_id") @db.Uuid
 
-  number           Int
-  name             String
-  grade            String
-  position         String?
-  targetedPosition String?                   @map("targeted_position")
-  targetedGrade    String                    @map("targeted_grade")
-  outcome          PrismaDocsFileOutcomeEnum
-  outcomeComment   String?                   @map("outcome_comment")
+  number         Int
+  name           String
+  grade          String
+  poste          String?
+  targetedPoste  String?                   @map("targeted_poste")
+  targetedGrade  String                    @map("targeted_grade")
+  outcome        PrismaDocsFileOutcomeEnum
+  outcomeComment String?                   @map("outcome_comment")
   // `{ id, name }[]`, like `membresDeportes`
-  rapporteurs      Json                      @db.JsonB
+  rapporteurs    Json                      @db.JsonB
 
   htmlEdited          String?   @map("html_edited")
   htmlOutdated        Boolean   @default(false) @map("html_outdated")
@@ -422,15 +422,15 @@ model NoticeDeRestitutionNominationFile {
   sessionId        String  @map("session_id") @db.Uuid
   sessionName      String  @map("session_name")
 
-  number           Int
-  name             String
-  grade            String
-  position         String?
-  targetedPosition String?                   @map("targeted_position")
-  targetedGrade    String                    @map("targeted_grade")
-  outcome          PrismaDocsFileOutcomeEnum
-  outcomeComment   String?                   @map("outcome_comment")
-  rapporteurs      String[]
+  number         Int
+  name           String
+  grade          String
+  poste          String?
+  targetedPoste  String?                   @map("targeted_poste")
+  targetedGrade  String                    @map("targeted_grade")
+  outcome        PrismaDocsFileOutcomeEnum
+  outcomeComment String?                   @map("outcome_comment")
+  rapporteurs    String[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

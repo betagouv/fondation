@@ -17,13 +17,13 @@ const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
       lastName: 'VALROSE',
       marriedName: 'DUBOIS',
       phone: '06.12.34.56.78',
-      position: {
-        function: seed.functions.PR,
+      poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
       },
-      targetPosition: {
-        function: seed.functions.PR,
+      targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
       },
@@ -31,13 +31,13 @@ const VALROSE_SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'GERTRUDE',
       lastName: 'MONTFERRAND',
-      position: {
-        function: seed.functions.PR,
+      poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  AMIENS'],
       },
-      targetPosition: {
-        function: seed.functions.PG,
+      targetPoste: {
+        fonction: seed.fonctions.PG,
         grade: 'G3',
         juridiction: seed.juridictions['CA  MONTPELLIER'],
       },
@@ -67,8 +67,8 @@ test.describe('Magistrat E2E', () => {
 
     expect(details.response?.status).toBe(200);
     expect(details.data).toMatchObject({
-      currentPosition: {
-        function: { label: expect.any(String) },
+      currentPoste: {
+        fonction: { label: expect.any(String) },
         id: expect.any(Number),
         juridiction: { id: expect.any(String) },
       },
@@ -87,12 +87,12 @@ test.describe('Magistrat E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(97 + crypto.randomInt(26))).join('');
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
-    const candidate = { position, targetPosition: position };
+    const candidate = { poste, targetPoste: poste };
     await sessions.createOne({
       candidates: [
         { ...candidate, firstName: 'ALINE', lastName: `${lastName}B` },
@@ -119,8 +119,8 @@ test.describe('Magistrat E2E', () => {
       `${lastName.toUpperCase()}B Aline`,
     ]);
     expect(data.items[0]).toMatchObject({
-      currentPosition: {
-        function: { id: 'PR', label: 'Procureur de la République' },
+      currentPoste: {
+        fonction: { id: 'PR', label: 'Procureur de la République' },
         juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'G3',
@@ -134,13 +134,13 @@ test.describe('Magistrat E2E', () => {
     sessions,
   }) => {
     const lastName = `LE${Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('')}`;
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
-      candidates: [{ firstName: 'PAUL', lastName, position, targetPosition: position }],
+      candidates: [{ firstName: 'PAUL', lastName, poste, targetPoste: poste }],
       createdAt: '22/04/2026',
       name: 'Transparence annuelle',
     });
@@ -160,15 +160,15 @@ test.describe('Magistrat E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
       candidates: [
-        { firstName: 'JEANNE', lastName, position, targetPosition: position },
-        { firstName: 'PAUL', lastName, position, targetPosition: position },
+        { firstName: 'JEANNE', lastName, poste, targetPoste: poste },
+        { firstName: 'PAUL', lastName, poste, targetPoste: poste },
       ],
       createdAt: '22/04/2026',
       name: 'Transparence annuelle',
@@ -189,13 +189,13 @@ test.describe('Magistrat E2E', () => {
     sessions,
   }) => {
     const name = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
     await sessions.createOne({
-      candidates: [{ firstName: 'PAUL', lastName: `D'${name}`, position, targetPosition: position }],
+      candidates: [{ firstName: 'PAUL', lastName: `D'${name}`, poste, targetPoste: poste }],
       createdAt: '22/04/2026',
       name: 'Transparence annuelle',
     });
@@ -215,8 +215,8 @@ test.describe('Magistrat E2E', () => {
     sessions,
   }) => {
     const marriedName = Array.from({ length: 12 }, () => String.fromCharCode(97 + crypto.randomInt(26))).join('');
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
@@ -226,8 +226,8 @@ test.describe('Magistrat E2E', () => {
           firstName: 'ISABELLE',
           lastName: 'GAUTHIER',
           marriedName,
-          position,
-          targetPosition: position,
+          poste,
+          targetPoste: poste,
           usedName: 'LEFEBVRE',
         },
       ],
@@ -433,7 +433,7 @@ test.describe('Magistrat E2E', () => {
     });
   });
 
-  test('should expect an audition on an auditioned position', async ({ agent, expect, valrose }) => {
+  test('should expect an audition on an auditioned poste', async ({ agent, expect, valrose }) => {
     const nominationFiles = await agent.magistrats.listMagistratNominationFiles({
       path: { magistratId: valrose.otherNominationFile.magistratId },
     });

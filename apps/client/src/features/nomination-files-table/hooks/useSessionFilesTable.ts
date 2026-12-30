@@ -31,7 +31,7 @@ export function useSessionFilesTable(options: {
 }) {
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     globalFilter: '',
-    sorting: [] as [] | [{ id: 'fileNumber' | 'name' | 'targetedGrade' | 'targetedPosition'; desc: boolean }],
+    sorting: [] as [] | [{ id: 'fileNumber' | 'name' | 'targetedGrade' | 'targetedPoste'; desc: boolean }],
     columnFilters: [] as { id: 'priorities' | 'rapporteurs' | 'outcomes'; value: string[] }[],
   });
 

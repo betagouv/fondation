@@ -3,7 +3,7 @@ import { DocNominationFileOutcomeEnum } from '../../shared/domain/doc-nomination
 import { NamedMembre } from '../../shared/domain/named-membre';
 
 export type OrdreDuJourNominationFile = {
-  currentPosition: string | null;
+  currentPoste: string | null;
   grade: GradeEnum;
   id: string;
   name: string;
@@ -11,5 +11,5 @@ export type OrdreDuJourNominationFile = {
   outcome: { comment: string | null; value: DocNominationFileOutcomeEnum } | null;
   rapporteurs: readonly NamedMembre[];
   targetedGrade: GradeEnum;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };

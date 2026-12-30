@@ -35,7 +35,7 @@ export class LolfiDesiderataIngestor {
   }): Promise<{ success: boolean }> {
     const self = this; // oxlint-disable-line @typescript-eslint/no-this-alias
     const mappingResult = { success: true };
-    // Read from the file rather than from the inserted rows: a wish rejected for an unknown candidate or position is not absent
+    // Read from the file rather than from the inserted rows: a wish rejected for an unknown candidate or poste is not absent
     let presentIds: number[] = [];
 
     // oxlint-disable-next-line require-yield
@@ -127,8 +127,8 @@ export class LolfiDesiderataIngestor {
           const error =
             u.unknownCandidateId !== null
               ? `candidat "${u.unknownCandidateId}" inconnu`
-              : u.unknownPositionId !== null
-                ? `poste souhaité "${u.unknownPositionId}" inconnu`
+              : u.unknownPosteId !== null
+                ? `poste souhaité "${u.unknownPosteId}" inconnu`
                 : null;
 
           if (!error) continue;

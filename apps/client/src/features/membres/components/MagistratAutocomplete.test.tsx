@@ -16,7 +16,7 @@ function found(id: string, name: string) {
   return {
     data: {
       currentPageIndex: 1,
-      items: [{ currentPosition: null, grade: null, id, name, status: 'ACTIVE' }],
+      items: [{ currentPoste: null, grade: null, id, name, status: 'ACTIVE' }],
       totalCount: 1,
     },
   } as unknown as Awaited<ReturnType<typeof $api.magistrats.searchMagistrats>>;

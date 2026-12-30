@@ -23,13 +23,13 @@ import {
   courDeCassationPositions,
   HOLDER_SERVICES,
   holderServiceOf,
-  rankedLolfiPositions,
+  rankedLolfiPostes,
 } from '../../domain/cour-de-cassation-position';
 import { civilityOf, courDeCassationHolderTitle } from '../../domain/holder-title';
-import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
-import { commentPreviewOf } from '../../domain/position-comment';
-import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
-import { sortedByUrgency } from '../../domain/position-urgency';
+import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
+import { commentPreviewOf } from '../../domain/poste-comment';
+import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
+import { sortedByUrgency } from '../../domain/poste-urgency';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
@@ -38,7 +38,7 @@ import {
   alertJson,
   countedStatusAndAlertFacets,
   holderAlertSchema,
-  positionStatusSchema,
+  posteStatusSchema,
   statusAndAlertFacetsSchema,
   statusAndAlertValues,
 } from '../holder-alerts';
@@ -54,22 +54,22 @@ export class ListCourDeCassationHoldersQuery {
 
   @Transactional()
   async handle(query: {
-    alerts: readonly PositionAlert[];
+    alerts: readonly PosteAlert[];
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
     positions: readonly CourDeCassationPosition[];
     reader: VeilleReader;
     search: string | undefined;
     sorting: Sortable<ListCourDeCassationHoldersDto>;
-    statuses: readonly PositionStatus[];
+    statuses: readonly PosteStatus[];
   }): Promise<ListedCourDeCassationHoldersDto> {
     const withDetails = readsVacancyDetails(query.reader);
-    const { functionIds, gradeIds, ranks } = rankedLolfiPositions();
+    const { fonctionIds, gradeIds, ranks } = rankedLolfiPostes();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const holders = await this.db.tx.$queryRawTyped(
       listCourDeCassationHoldersRawQuery(
         COUR_DE_CASSATION_ID,
-        functionIds,
+        fonctionIds,
         // an empty grade stands for any grade: TypedSQL types the list without null
         gradeIds.map((gradeId) => gradeId ?? ''),
         ranks,
@@ -82,8 +82,8 @@ export class ListCourDeCassationHoldersQuery {
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
     const rows = holders.map((holder) => {
-      const positionId = courDeCassationPositionOfRank(holder.rank!);
-      const service = holderServiceOf(holder.functionId);
+      const posteId = courDeCassationPositionOfRank(holder.rank!);
+      const service = holderServiceOf(holder.fonctionId);
       const installationDate = DateOnly.fromOptionalUtcDate(holder.installationDate);
       const vacancyStartDate = DateOnly.fromOptionalUtcDate(holder.vacancyStartDate);
       const vacancy =
@@ -101,7 +101,7 @@ export class ListCourDeCassationHoldersQuery {
           installationDate,
           proposal: proposals.get(holder.id) ?? null,
         },
-        alertRulesOf(positionId),
+        alertRulesOf(posteId),
         today,
       );
       return {
@@ -113,13 +113,13 @@ export class ListCourDeCassationHoldersQuery {
           name: magistratFullName(holder),
           title: courDeCassationHolderTitle({
             civility: civilityOf(holder.civility),
-            position: positionId,
+            position: posteId,
             service: service.id,
           }),
         },
-        positionId,
+        posteId,
         service,
-        status: positionStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
+        status: posteStatusOf({ alertCount: alerts.length, held: true, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -127,7 +127,7 @@ export class ListCourDeCassationHoldersQuery {
     const { counts, matching } = facetedRows(
       rows,
       { alert: query.alerts, deadline: query.deadlines, position: query.positions, status: query.statuses },
-      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.positionId] }),
+      (asked) => ({ ...statusAndAlertValues(asked, today), position: (row) => [row.posteId] }),
     );
     const sorted =
       query.sorting.sortBy === 'status'
@@ -175,7 +175,7 @@ export class ListedCourDeCassationHoldersDto extends createPaginatedZodDto(
       title: z.string(),
     }),
     service: z.object({ id: z.enum(HOLDER_SERVICES), label: z.string() }),
-    status: positionStatusSchema,
+    status: posteStatusSchema,
   }),
   statusAndAlertFacetsSchema.extend({
     positions: z.array(

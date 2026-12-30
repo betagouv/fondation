@@ -46,7 +46,7 @@ export class ListSessionAuditionsAsExcelQuery {
             {
               label: 'Poste actuel',
               type: 'longText',
-              valueOf: (audition) => audition.magistrat.currentPosition,
+              valueOf: (audition) => audition.magistrat.currentPoste,
               width: 35,
             },
             { label: 'Qualité', type: 'text', valueOf: (audition) => ROLE_LABELS[audition.role], width: 10 },

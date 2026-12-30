@@ -46,7 +46,7 @@ export class FindNoticeDeRestitutionDocumentQuery {
             number: true,
             name: true,
             targetedGrade: true,
-            targetedPosition: true,
+            targetedPoste: true,
             outcome: true,
             outcomeComment: true,
             sessionId: true,
@@ -110,8 +110,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
           .map((group) => {
             const ordreDuJourIds = new Set(group.map((a) => a.ordreDuJourId));
             const nominationFiles = noticeDeRestitution.nominationFiles.filter(
-              (f): f is typeof f & { targetedPosition: string; outcome: DocNominationFileOutcomeEnum } =>
-                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPosition) && isDefined(f.outcome),
+              (f): f is typeof f & { targetedPoste: string; outcome: DocNominationFileOutcomeEnum } =>
+                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPoste) && isDefined(f.outcome),
             );
 
             const { ordreDuJour: firstOrdreDuJour } = assertIsDefined(

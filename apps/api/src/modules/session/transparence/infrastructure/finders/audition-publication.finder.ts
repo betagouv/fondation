@@ -21,7 +21,7 @@ export class AuditionPublicationFinder {
     private readonly observations: ObservationService,
   ) {}
 
-  // the files the secretariat never acted on follow their position, which the membres see right away
+  // the files the secretariat never acted on follow their poste, which the membres see right away
   async current(query: { sessionId: string }): Promise<PublishableAuditions> {
     const files = await this.db.tx.dossierDeNomination.findMany({
       select: {

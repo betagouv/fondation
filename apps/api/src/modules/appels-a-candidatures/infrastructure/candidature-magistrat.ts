@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { Prisma } from '../../../generated/prisma/client';
 import { magistratFullName } from '../../magistrat/domain/magistrat-name';
-import { PositionSchema } from '../../magistrat/infrastructure/queries/detail-magistrat.query';
+import { PosteSchema } from '../../magistrat/infrastructure/queries/detail-magistrat.query';
 
 export const CANDIDATURE_MAGISTRAT_SELECT = {
   externalId: true,
@@ -15,13 +15,13 @@ export const CANDIDATURE_MAGISTRAT_SELECT = {
 
 export const candidatureMagistratSchema = z.object({ id: z.uuid(), lolfiId: z.string(), name: z.string() });
 
-const candidatureMagistratPositionSchema = PositionSchema.pick({ function: true, juridiction: true });
+const candidatureMagistratPosteSchema = PosteSchema.pick({ fonction: true, juridiction: true });
 
-export type CandidatureMagistratPosition = z.infer<typeof candidatureMagistratPositionSchema>;
+export type CandidatureMagistratPoste = z.infer<typeof candidatureMagistratPosteSchema>;
 
 /** the grade and the current position as the card of the magistrat shows them */
-export const candidatureMagistratGradeAndPositionSchema = z.object({
-  currentPosition: candidatureMagistratPositionSchema.nullable(),
+export const candidatureMagistratGradeAndPosteSchema = z.object({
+  currentPoste: candidatureMagistratPosteSchema.nullable(),
   grade: z.string().nullable(),
 });
 

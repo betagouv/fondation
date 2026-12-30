@@ -52,11 +52,11 @@ function observation(props: {
     id: props.id,
     nominationFile: {
       id: `file-${props.id}`,
-      magistrat: { currentPosition: null, grade: null, id: null, name: 'CORVISART Blanche' },
+      magistrat: { currentPoste: null, grade: null, id: null, name: 'CORVISART Blanche' },
       number: props.number,
-      targeted: { grade: null, position: null },
+      targeted: { grade: null, poste: null },
     },
-    observant: { currentPosition: null, id: `observant-${props.observant}`, name: props.observant },
+    observant: { currentPoste: null, id: `observant-${props.observant}`, name: props.observant },
   };
 }
 

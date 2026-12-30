@@ -54,7 +54,7 @@ export const MagistratNominationFileSchema = z.object({
   auditionTime: timeOnlySchema.nullable(),
   canScheduleAudition: z.boolean(),
   targetedGrade: z.string().nullable(),
-  targetedPosition: z.string().nullable(),
+  targetedPoste: z.string().nullable(),
   outcome: z
     .object({
       value: z.enum(NominationFileOutcome.enum),

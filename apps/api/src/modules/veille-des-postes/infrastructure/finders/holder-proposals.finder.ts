@@ -4,8 +4,8 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
-import { currentPositionIdOf } from '../../../shared/current-position';
-import { type HolderProposal, proposalStageOf } from '../../domain/position-alert';
+import { currentPosteIdOf } from '../../../shared/current-poste';
+import { type HolderProposal, proposalStageOf } from '../../domain/poste-alert';
 
 @Injectable()
 export class HolderProposalsFinder {
@@ -29,11 +29,11 @@ export class HolderProposalsFinder {
     const holderIds = [...propositions.keys()];
     assertPgParams(holderIds);
     const holders = await this.db.tx.magistrat.findMany({
-      select: { currentPositionId: true, id: true } satisfies Prisma.MagistratSelect,
+      select: { currentPosteId: true, id: true } satisfies Prisma.MagistratSelect,
       where: { id: { in: holderIds } },
     });
-    const currentPositionIds = new Map(
-      holders.map(({ currentPositionId, id }) => [id, currentPositionIdOf(currentPositionId)]),
+    const currentPosteIds = new Map(
+      holders.map(({ currentPosteId, id }) => [id, currentPosteIdOf(currentPosteId)]),
     );
 
     const earliest = new Map<string, HolderProposal>();
@@ -41,7 +41,7 @@ export class HolderProposalsFinder {
       for (const proposition of ofMagistrat) {
         const stage = proposalStageOf({
           isArchived: sessionStatuses.get(proposition.session.id) === 'ARCHIVED',
-          isOnTargetedPosition: currentPositionIds.get(magistratId) === proposition.targetedPositionId,
+          isOnTargetedPoste: currentPosteIds.get(magistratId) === proposition.targetedPosteId,
           isRestitue: restitueIds.has(proposition.id),
           outcome: outcomes.get(proposition.id) ?? null,
         });
@@ -51,7 +51,7 @@ export class HolderProposalsFinder {
           sessionDate: proposition.session.date,
           sessionName: proposition.session.name,
           stage,
-          targetedPosition: proposition.targetedPosition,
+          targetedPoste: proposition.targetedPoste,
         });
         break;
       }

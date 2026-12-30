@@ -50,8 +50,8 @@ const GAUTHIER: ListedVivierDto['items'][number] = {
   appel: APPEL,
   id: 'candidature-1',
   magistrat: {
-    currentPosition: {
-      function: { id: 'PP', label: 'Premier président' },
+    currentPoste: {
+      fonction: { id: 'PP', label: 'Premier président' },
       juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     },
     grade: 'HH',
@@ -175,7 +175,7 @@ describe('VivierPage', () => {
             publishedOn: { day: 27, month: 11, year: 2026 },
           },
           id: 'candidature-0',
-          magistrat: { ...GAUTHIER.magistrat, currentPosition: null, grade: null },
+          magistrat: { ...GAUTHIER.magistrat, currentPoste: null, grade: null },
         },
       ],
       1,
@@ -218,8 +218,8 @@ describe('VivierPage', () => {
         ...GAUTHIER,
         magistrat: {
           ...GAUTHIER.magistrat,
-          currentPosition: {
-            ...GAUTHIER.magistrat.currentPosition!,
+          currentPoste: {
+            ...GAUTHIER.magistrat.currentPoste!,
             juridiction: { id: 'CA  LYON', label: null },
           },
         },
@@ -782,7 +782,7 @@ function candidature(): FoundCandidatureDto {
     comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
     magistrat: {
-      currentPosition: GAUTHIER.magistrat.currentPosition,
+      currentPoste: GAUTHIER.magistrat.currentPoste,
       grade: GAUTHIER.magistrat.grade,
       name: GAUTHIER.magistrat.name,
     },

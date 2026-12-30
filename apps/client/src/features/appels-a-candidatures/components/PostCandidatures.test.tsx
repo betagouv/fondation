@@ -60,7 +60,7 @@ const AGEN: Post = {
   label: "Premier président - Cour d'appel d'Agen",
   shortLabel: "Cour d'appel d'Agen",
 };
-const BY_FUNCTION: Group[] = [
+const BY_FONCTION: Group[] = [
   { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN] },
   { id: 'PRESIDENT', label: 'Président de tribunal', posts: [GRASSE, NICE] },
 ];
@@ -103,7 +103,7 @@ function foundCandidature(status: FoundCandidatureDto['status'] = ACTIVE.status)
       closedOn: null,
       comment: null,
       contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-      magistrat: { currentPosition: null, grade: null, name: 'GAUTHIER Isabelle (ép. ROBERT)' },
+      magistrat: { currentPoste: null, grade: null, name: 'GAUTHIER Isabelle (ép. ROBERT)' },
       magistratStatus: ACTIVE.magistratStatus,
       modifiedOn: null,
       priorProfession: null,
@@ -137,7 +137,7 @@ describe('PostCandidatures', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('lists the candidatures of the post chosen in the field', async () => {
-    groups(BY_FUNCTION);
+    groups(BY_FONCTION);
     const list = candidatures([ACTIVE]);
     renderPostCandidatures();
     const user = userEvent.setup();
@@ -204,7 +204,7 @@ describe('PostCandidatures', () => {
   });
 
   it('keeps the search when the label of a group is clicked', async () => {
-    groups(BY_FUNCTION);
+    groups(BY_FONCTION);
     candidatures([ACTIVE]);
     renderPostCandidatures();
     const user = userEvent.setup();
@@ -265,7 +265,7 @@ describe('PostCandidatures', () => {
   });
 
   it('lists beside the table only the posts that received candidatures under their function', async () => {
-    groups(BY_FUNCTION);
+    groups(BY_FONCTION);
     const list = candidatures([ACTIVE]);
     renderPostCandidatures();
     const user = userEvent.setup();

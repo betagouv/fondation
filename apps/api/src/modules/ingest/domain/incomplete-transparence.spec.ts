@@ -48,7 +48,7 @@ describe('incompleteTransparenceReason', () => {
     ).toBe('1 proposition au siège sans session, 4 propositions au parquet sans session');
   });
 
-  it('stays quiet on a transparence whose positions are simply left unfilled', () => {
+  it('stays quiet on a transparence whose postes are simply left unfilled', () => {
     expect(
       incompleteTransparenceReason(
         {

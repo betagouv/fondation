@@ -36,7 +36,7 @@ type NominationFileId = Id<'NominationFileId'>;
 
 type ProcesVerbalRenderContextNominationFile = {
   currentGrade: string;
-  currentPosition: string | null;
+  currentPoste: string | null;
   id: bigint;
   name: string;
   nominationFileId: NominationFileId | null;
@@ -45,7 +45,7 @@ type ProcesVerbalRenderContextNominationFile = {
   outcome: DocNominationFileOutcomeEnum;
   rapporteurs: readonly string[];
   targetedGrade: string;
-  targetedPosition: string;
+  targetedPoste: string;
 };
 
 export type ProcesVerbalRenderContext = {
@@ -112,18 +112,18 @@ function displayFileContent(ctx: {
     : undefined;
   if (!ctx.ignoreUserDefinedContent && userDefinedFileContent) return new SafeHtml(userDefinedFileContent);
 
-  const currentPosition = ctx.file.currentPosition
-    ? `, actuellement ${ctx.file.currentPosition} (${ctx.file.currentGrade})`
+  const currentPoste = ctx.file.currentPoste
+    ? `, actuellement ${ctx.file.currentPoste} (${ctx.file.currentGrade})`
     : '';
 
-  const targetedPosition = ctx.file.targetedPosition
-    ? `, au poste ${requiresElision(ctx.file.targetedPosition) ? `d'` : 'de '}${ctx.file.targetedPosition} (${ctx.file.targetedGrade})`
+  const targetedPoste = ctx.file.targetedPoste
+    ? `, au poste ${requiresElision(ctx.file.targetedPoste) ? `d'` : 'de '}${ctx.file.targetedPoste} (${ctx.file.targetedGrade})`
     : '';
 
   const rapporteurs =
     ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetedPosition}${rapporteurs}.`;
+  return html`<strong>${ctx.file.name}</strong>${currentPoste}${targetedPoste}${rapporteurs}.`;
 }
 
 function presidentDeSeanceRole(

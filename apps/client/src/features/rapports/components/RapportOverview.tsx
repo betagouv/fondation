@@ -143,13 +143,13 @@ export function RapportOverview({ id }: { id: string }) {
               rapport={{
                 biography: nominationFile.content.historique,
                 birthDate: nominationFile.content.dateDeNaissance,
-                currentPosition: nominationFile.content.posteActuel,
+                currentPoste: nominationFile.content.posteActuel,
                 grade: nominationFile.content.grade,
                 missingEvaluation: nominationFile.missingEvaluation,
-                positionStartDate: nominationFile.content.datePriseDeFonctionPosteActuel,
+                posteStartDate: nominationFile.content.datePriseDeFonctionPosteActuel,
                 rank: nominationFile.content.rang,
                 targetedGrade: nominationFile.content.gradeCible,
-                targetedPosition: nominationFile.content.posteCible,
+                targetedPoste: nominationFile.content.posteCible,
               }}
             />
             <ObservationsCard

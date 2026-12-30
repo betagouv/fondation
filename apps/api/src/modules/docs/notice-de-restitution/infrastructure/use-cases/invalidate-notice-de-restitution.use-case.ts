@@ -86,8 +86,8 @@ export class InvalidateNoticeDeRestitutionUseCase {
                     number: file.number,
                     outcome: file.outcome.value,
                     outcomeComment: file.outcome.comment,
-                    targetedGrade: file.targetPosition.grade,
-                    targetedPosition: file.targetPosition.label,
+                    targetedGrade: file.targetPoste.grade,
+                    targetedPoste: file.targetPoste.label,
                   },
                 ]
               : [],

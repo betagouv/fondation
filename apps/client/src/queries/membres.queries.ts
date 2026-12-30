@@ -347,7 +347,7 @@ export function useUpdateNominationFileAuditionRequestMutation() {
                 ...file,
                 auditionDate: requested ? file.auditionDate : null,
                 auditionRequired: requested,
-                // the toggle is locked where the position sets the audition: only the secretariat adds one
+                // the toggle is locked where the poste sets the audition: only the secretariat adds one
                 auditionRequirement: requested ? 'SECRETARIAT' : null,
                 auditionTime: requested ? file.auditionTime : null,
               }

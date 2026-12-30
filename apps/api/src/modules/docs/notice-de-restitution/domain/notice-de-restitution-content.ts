@@ -8,7 +8,7 @@ export type NoticeDeRestitutionFile = {
   outcome: DocNominationFileOutcomeEnum;
   outcomeComment: string | null;
   targetedGrade: string;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };
 
 export class NoticeDeRestitutionContent {
@@ -31,7 +31,7 @@ export class NoticeDeRestitutionContent {
         file.outcome !== theirs.outcome ||
         file.outcomeComment !== theirs.outcomeComment ||
         file.targetedGrade !== theirs.targetedGrade ||
-        file.targetedPosition !== theirs.targetedPosition
+        file.targetedPoste !== theirs.targetedPoste
       ) {
         return true;
       }

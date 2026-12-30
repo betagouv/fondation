@@ -45,7 +45,7 @@ describe('VeilleDesPostesCard', () => {
     queries.useUnfilteredTribunalJudiciairePresidentsQuery.mockReturnValue(counted(118, 45, 5));
   });
 
-  it('adds up the statuses of the three tables with the vacant positions first', async () => {
+  it('adds up the statuses of the three tables with the vacant postes first', async () => {
     const { container } = renderCard();
 
     const statuses = within(screen.getByRole('list', { name: 'Postes par statut' })).getAllByRole('listitem');

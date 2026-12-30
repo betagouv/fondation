@@ -110,8 +110,8 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: {
-            function: { id: 'PR', label: 'Procureur de la République' },
+          currentPoste: {
+            fonction: { id: 'PR', label: 'Procureur de la République' },
             juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
           },
           grade: 'G3',
@@ -120,8 +120,8 @@ describe('MagistratSearch', () => {
           name: 'VALROSE Honorine',
         },
         {
-          currentPosition: {
-            function: null,
+          currentPoste: {
+            fonction: null,
             juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
           },
           grade: 'G2',
@@ -156,7 +156,7 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
           gradeAndJuridiction: null,
           id: 'magistrat-1',
@@ -176,7 +176,7 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
           gradeAndJuridiction: null,
           id: 'magistrat-1',
@@ -219,7 +219,7 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
           gradeAndJuridiction: null,
           id: 'magistrat-1',
@@ -237,7 +237,7 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
           gradeAndJuridiction: null,
           id: 'magistrat-1',
@@ -337,7 +337,7 @@ describe('MagistratSearch', () => {
 });
 
 function found(
-  items: Pick<FoundMagistrat, 'currentPosition' | 'grade' | 'gradeAndJuridiction' | 'id' | 'name'>[],
+  items: Pick<FoundMagistrat, 'currentPoste' | 'grade' | 'gradeAndJuridiction' | 'id' | 'name'>[],
   page?: { nextPageIndex?: number; totalCount: number },
 ) {
   return {
@@ -360,7 +360,7 @@ function firstPageOfValrose() {
   return found(
     [
       {
-        currentPosition: null,
+        currentPoste: null,
         grade: null,
         gradeAndJuridiction: null,
         id: 'magistrat-1',
@@ -378,7 +378,7 @@ function lastPageOfValrose() {
   return found(
     [
       {
-        currentPosition: null,
+        currentPoste: null,
         grade: null,
         gradeAndJuridiction: null,
         id: 'magistrat-2',

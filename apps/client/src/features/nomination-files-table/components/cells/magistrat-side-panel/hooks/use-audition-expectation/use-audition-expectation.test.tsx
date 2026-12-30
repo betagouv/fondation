@@ -17,7 +17,7 @@ const MEMBRE_ROUTE = '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/
 const SCHEDULED = { day: 15, month: 6, year: 2029 };
 const AUDITIONED = {
   auditionRequired: true,
-  auditionRequirement: 'POSITION',
+  auditionRequirement: 'POSTE',
   expectedRapporteursCount: 2,
 } as const;
 
@@ -94,7 +94,7 @@ describe('useAuditionExpectation', () => {
     ).toEqual({ auditionAnnounced: false, auditionMissing: false, labels: [], rapporteursMissing: false });
   });
 
-  it('does not credit the position with an audition the secretariat added', () => {
+  it('does not credit the poste with an audition the secretariat added', () => {
     expect(renderExpectation({ auditionRequired: true, auditionRequirement: 'SECRETARIAT' }).labels).toEqual([
       'Magistrat à convoquer en audition',
     ]);

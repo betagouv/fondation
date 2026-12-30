@@ -34,7 +34,7 @@ export function AuditionBanner(props: {
         className={BANNER_LAYOUT}
         icon="fr-icon-warning-fill"
         message={
-          props.auditionRequirement === 'POSITION' ? (
+          props.auditionRequirement === 'POSTE' ? (
             <FormattedMessage defaultMessage="Une audition est à prévoir pour ce poste" />
           ) : (
             <FormattedMessage defaultMessage="Magistrat à convoquer en audition" />

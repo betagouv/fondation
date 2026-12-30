@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import type { CommentPreview } from '../domain/position-comment';
+import type { CommentPreview } from '../domain/poste-comment';
 
 export const commentPreviewSchema = z.object({
   isCut: z.boolean(),

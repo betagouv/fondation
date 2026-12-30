@@ -7,7 +7,7 @@ import { PrismaMagistratStatusEnum } from '../../../../generated/prisma/enums';
 import { buildMagistratLolfiUrl } from '../../../../utils/build-magistrat-lolfi-url';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
-import { currentPositionIdOf } from '../../../shared/current-position';
+import { currentPosteIdOf } from '../../../shared/current-poste';
 import { GradeEnum } from '../../../shared/grade.enum';
 import { isGrade } from '../../../shared/mappers/grade.mapper';
 import { magistratTitledFullName } from '../../domain/magistrat-name';
@@ -34,7 +34,7 @@ export class DetailMagistratQuery {
           installationDate: true,
           professionalEmail: true,
           careerHistory: true,
-          currentPositionId: true,
+          currentPosteId: true,
           externalId: true,
           status: true,
         } satisfies Prisma.MagistratSelect,
@@ -42,7 +42,7 @@ export class DetailMagistratQuery {
 
       if (!magistrat) throw new NotFoundException();
 
-      const currentPosition = await this.currentPosition(magistrat.currentPositionId);
+      const currentPoste = await this.currentPoste(magistrat.currentPosteId);
 
       return {
         id: magistrat.id,
@@ -61,7 +61,7 @@ export class DetailMagistratQuery {
           ? DateOnly.fromUtcDate(magistrat.installationDate).toJson()
           : null,
         professionalEmail: magistrat.professionalEmail,
-        currentPosition,
+        currentPoste,
         careerHistory: magistrat.careerHistory,
         externalUrl: buildMagistratLolfiUrl(magistrat.externalId),
         status: magistrat.status,
@@ -69,35 +69,35 @@ export class DetailMagistratQuery {
     });
   }
 
-  private async currentPosition(currentPositionId: string | null) {
-    const positionId = currentPositionIdOf(currentPositionId);
-    if (!Number.isFinite(positionId)) return null;
+  private async currentPoste(currentPosteId: string | null) {
+    const posteId = currentPosteIdOf(currentPosteId);
+    if (!Number.isFinite(posteId)) return null;
 
-    const position = await this.db.tx.position.findUnique({
-      where: { id: positionId },
+    const poste = await this.db.tx.poste.findUnique({
+      where: { id: posteId },
       select: {
         id: true,
         gradeId: true,
-        function: { select: { id: true, label: true } },
+        fonction: { select: { id: true, label: true } },
         juridiction: { select: { codejur: true, libelle: true } },
-      } satisfies Prisma.PositionSelect,
+      } satisfies Prisma.PosteSelect,
     });
 
-    if (!position) return null;
+    if (!poste) return null;
 
     return {
-      id: position.id,
-      grade: isGrade(position.gradeId) ? position.gradeId : null,
-      function: position.function,
-      juridiction: { id: position.juridiction.codejur, label: position.juridiction.libelle },
+      id: poste.id,
+      grade: isGrade(poste.gradeId) ? poste.gradeId : null,
+      fonction: poste.fonction,
+      juridiction: { id: poste.juridiction.codejur, label: poste.juridiction.libelle },
     };
   }
 }
 
-export const PositionSchema = z.object({
+export const PosteSchema = z.object({
   id: z.number().int(),
   grade: z.enum(GradeEnum).nullable(),
-  function: z.object({ id: z.string(), label: z.string() }).nullable(),
+  fonction: z.object({ id: z.string(), label: z.string() }).nullable(),
   juridiction: z.object({ id: z.string(), label: z.string().nullable() }),
 });
 
@@ -115,7 +115,7 @@ export class DetailedMagistratDto extends createZodDto(
     nominationDate: dateOnlyJsonSchema.nullable(),
     installationDate: dateOnlyJsonSchema.nullable(),
     professionalEmail: z.string().nullable(),
-    currentPosition: PositionSchema.nullable(),
+    currentPoste: PosteSchema.nullable(),
     careerHistory: z.string().nullable(),
     externalUrl: z.url(),
     status: z.enum(PrismaMagistratStatusEnum),

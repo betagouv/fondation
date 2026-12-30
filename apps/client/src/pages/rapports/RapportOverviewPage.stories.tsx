@@ -40,7 +40,7 @@ const RAPPORT: DetailedRapportDto = {
 const NOMINATION_FILE: DetailedNominationFileDto = {
   auditionDate: { day: 15, month: 10, year: 2026 },
   auditionRequired: true,
-  auditionRequirement: 'POSITION',
+  auditionRequirement: 'POSTE',
   auditionTime: { hours: 14, minutes: 30, seconds: 0 },
   canScheduleAudition: true,
   canUpdate: false,

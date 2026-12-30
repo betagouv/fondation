@@ -3,17 +3,17 @@ import { forwardRef, Module } from '@nestjs/common';
 import { AppelsACandidaturesModule } from '../appels-a-candidatures/appels-a-candidatures.module';
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
-import { CommentedPositionFinder } from './infrastructure/finders/commented-position.finder';
-import { HeldPositionFinder } from './infrastructure/finders/held-position.finder';
+import { CommentedPosteFinder } from './infrastructure/finders/commented-poste.finder';
+import { HeldPosteFinder } from './infrastructure/finders/held-poste.finder';
 import { HolderProposalsFinder } from './infrastructure/finders/holder-proposals.finder';
-import { FindPositionCommentQuery } from './infrastructure/queries/find-position-comment.query';
-import { FindPositionVacancyQuery } from './infrastructure/queries/find-position-vacancy.query';
+import { FindPosteCommentQuery } from './infrastructure/queries/find-poste-comment.query';
+import { FindPosteVacancyQuery } from './infrastructure/queries/find-poste-vacancy.query';
 import { ListCourDAppelFirstPresidentsQuery } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
 import { ListCourDeCassationHoldersQuery } from './infrastructure/queries/list-cour-de-cassation-holders.query';
 import { ListTribunalJudiciairePresidentsQuery } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
-import { OpenPositionVacancyAttachmentQuery } from './infrastructure/queries/open-position-vacancy-attachment.query';
-import { PositionCommentRepository } from './infrastructure/repositories/position-comment.repository';
-import { PositionVacancyRepository } from './infrastructure/repositories/position-vacancy.repository';
+import { OpenPosteVacancyAttachmentQuery } from './infrastructure/queries/open-poste-vacancy-attachment.query';
+import { PosteCommentRepository } from './infrastructure/repositories/poste-comment.repository';
+import { PosteVacancyRepository } from './infrastructure/repositories/poste-vacancy.repository';
 import { VeilleDesPostesInternalService } from './veille-des-postes-internal.service';
 import { VeilleDesPostesController } from './veille-des-postes.controller';
 import { VeilleDesPostesService } from './veille-des-postes.service';
@@ -23,17 +23,17 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
   exports: [VeilleDesPostesInternalService],
   imports: [AppelsACandidaturesModule, forwardRef(() => TransparenceModule)],
   providers: [
-    CommentedPositionFinder,
-    FindPositionCommentQuery,
-    FindPositionVacancyQuery,
-    HeldPositionFinder,
+    CommentedPosteFinder,
+    FindPosteCommentQuery,
+    FindPosteVacancyQuery,
+    HeldPosteFinder,
     HolderProposalsFinder,
     ListCourDAppelFirstPresidentsQuery,
     ListCourDeCassationHoldersQuery,
     ListTribunalJudiciairePresidentsQuery,
-    OpenPositionVacancyAttachmentQuery,
-    PositionCommentRepository,
-    PositionVacancyRepository,
+    OpenPosteVacancyAttachmentQuery,
+    PosteCommentRepository,
+    PosteVacancyRepository,
     VeilleDesPostesInternalService,
     VeilleDesPostesService,
   ],

@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertFunctionsRawQuery } from '../../../../generated/prisma/sql';
+import { insertFonctionsRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { formationEnumToPrismaFormationEnum } from '../../../shared/mappers/formation.mapper';
 import { LolfiJob } from '../lolfi-job.type';
@@ -30,8 +30,8 @@ export class LolfiFonctionsIngestor {
     const mappingResult = { success: true };
 
     // oxlint-disable-next-line require-yield
-    async function* mapper(source: AsyncIterable<{ data: RawFunction; success: boolean }>) {
-      const accumulator: RawFunction[] = [];
+    async function* mapper(source: AsyncIterable<{ data: RawFonction; success: boolean }>) {
+      const accumulator: RawFonction[] = [];
 
       for await (const { data, success } of source) {
         if (!success) continue;
@@ -49,7 +49,7 @@ export class LolfiFonctionsIngestor {
     const { success } = await this.ingestor.ingest({
       mapper,
       tag: 'fonctions',
-      schema: RawFunctionSchema,
+      schema: RawFonctionSchema,
       job: options.job,
       file: options.file,
     });
@@ -59,19 +59,19 @@ export class LolfiFonctionsIngestor {
 
   @Transactional()
   private flush(props: {
-    items: RawFunction[];
+    items: RawFonction[];
     jobId: number;
     fileId: string;
     result: { success: boolean };
   }) {
-    return this.db.tx.$queryRawTyped(insertFunctionsRawQuery(props.items)).catch((error) => {
+    return this.db.tx.$queryRawTyped(insertFonctionsRawQuery(props.items)).catch((error) => {
       this.logger.error(`Failed flushing FONCTIONS.xml chunk`, error);
       props.result.success = false;
     });
   }
 }
 
-const RawFunctionSchema = z.object({
+const RawFonctionSchema = z.object({
   fonction: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty(),
   tri: z.coerce.number().int().gte(-32_768).lte(32_767),
@@ -95,4 +95,4 @@ const RawFunctionSchema = z.object({
     .transform((x) => x?.replace(/:codejur/, '{codejur}') ?? null),
 });
 
-type RawFunction = z.infer<typeof RawFunctionSchema>;
+type RawFonction = z.infer<typeof RawFonctionSchema>;

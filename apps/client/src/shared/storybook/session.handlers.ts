@@ -49,7 +49,7 @@ const sortValues = {
   name: (file: SessionNominationFile) => file.content.nomMagistrat,
   targetedGrade: (file: SessionNominationFile) =>
     file.content.gradeCible ? SORTABLE_TARGETED_GRADE[file.content.gradeCible] : 0,
-  targetedPosition: (file: SessionNominationFile) => file.content.posteCible ?? '',
+  targetedPoste: (file: SessionNominationFile) => file.content.posteCible ?? '',
 };
 
 function isSortable(sortBy: string | null): sortBy is keyof typeof sortValues {

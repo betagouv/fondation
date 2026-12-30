@@ -5,7 +5,7 @@ import RadioButtons from '@codegouvfr/react-dsfr/RadioButtons';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import {
   OBSERVATION_BLOCK_TRACKING_STATUSES,
   ObservationBlockTrackingStatusEnumMessages,
@@ -46,10 +46,10 @@ export function ObservationBlockTrackingCell(props: { row: FollowedUpObservation
                   <li key={proposition.id}>
                     {proposition.session.name} ({formatDateOnly(proposition.session.date)})
                     {proposition.number !== null && `, n° ${proposition.number}`} :{' '}
-                    <GradeAndPosition
+                    <GradeAndPoste
                       boldGrade={false}
                       grade={proposition.targeted.grade}
-                      position={proposition.targeted.position}
+                      poste={proposition.targeted.poste}
                     />
                   </li>
                 ))}

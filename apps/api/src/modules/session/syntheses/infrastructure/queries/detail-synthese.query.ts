@@ -22,7 +22,7 @@ import {
 import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
-} from '../../../../shared/policies/auditioned-position.policy';
+} from '../../../../shared/policies/auditioned-poste.policy';
 import { canScheduleAudition } from '../../../../shared/policies/nomination-file.policies';
 import type { Impersonation } from '../../../../shared/policies/personal-content.policies';
 import { canReadSynthese, canWriteSynthese } from '../../../../shared/policies/synthese.policies';
@@ -69,14 +69,14 @@ export class DetailSyntheseQuery {
           select: {
             biography: true,
             birthDate: true,
-            currentPosition: true,
+            currentPoste: true,
             detectedJuridiction: { select: { typeJur: true } },
             detectedJuridictionId: true,
             detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
             detectedMagistratId: true,
-            detectedTargetedFunctionId: true,
+            detectedTargetedFonctionId: true,
             grade: true,
-            lastPositionDate: true,
+            lastPosteDate: true,
             missingEvaluation: true,
             name: true,
             observers: true,
@@ -123,7 +123,7 @@ export class DetailSyntheseQuery {
               },
             },
             targetedGrade: true,
-            targetedPosition: true,
+            targetedPoste: true,
           },
           where: { id: query.nominationFileId },
         },
@@ -159,7 +159,7 @@ export class DetailSyntheseQuery {
       nominationFileId: query.nominationFileId,
       role: query.role,
     });
-    const auditionedPosition = {
+    const auditionedPoste = {
       ...nominationFile,
       detectedJuridictionType: nominationFile.detectedJuridiction?.typeJur ?? null,
     };
@@ -174,7 +174,7 @@ export class DetailSyntheseQuery {
       detectedMagistratId: nominationFile.detectedMagistratId,
       grade: isGrade(nominationFile.grade) ? nominationFile.grade : null,
       isArchived: !!session.archivedAt,
-      lastPositionDate: DateOnly.fromOptionalUtcDate(nominationFile.lastPositionDate)?.toJson() ?? null,
+      lastPosteDate: DateOnly.fromOptionalUtcDate(nominationFile.lastPosteDate)?.toJson() ?? null,
       missingEvaluation: nominationFile.missingEvaluation,
       name: proposedMagistratName(nominationFile),
       observers: nominationFile.observers,
@@ -192,11 +192,11 @@ export class DetailSyntheseQuery {
             value: nominationFile.outcome,
           }
         : null,
-      position: nominationFile.currentPosition,
+      poste: nominationFile.currentPoste,
       priorities: nominationFile.priorities.map(prismaPrioriteEnumToPriorityEnum),
       rank: nominationFile.rank,
       rapporteursMissing: await this.areRapporteursMissing({
-        expectedRapporteursCount: expectedRapporteursCount(auditionedPosition),
+        expectedRapporteursCount: expectedRapporteursCount(auditionedPoste),
         isArchived: !!session.archivedAt,
         nominationFileId: query.nominationFileId,
         sessionId: query.sessionId,
@@ -245,7 +245,7 @@ export class DetailSyntheseQuery {
           }),
       },
       targetedGrade: isGrade(nominationFile.targetedGrade) ? nominationFile.targetedGrade : null,
-      targetedPosition: nominationFile.targetedPosition,
+      targetedPoste: nominationFile.targetedPoste,
     };
   }
 }
@@ -265,12 +265,12 @@ export class DetailedSyntheseDto extends createZodDto(
     rapporteursMissing: z.boolean(),
     missingEvaluation: z.boolean(),
     grade: z.enum(GradeEnum).nullable(),
-    position: z.string().nullable(),
+    poste: z.string().nullable(),
     targetedGrade: z.enum(GradeEnum).nullable(),
-    targetedPosition: z.string().nullable(),
+    targetedPoste: z.string().nullable(),
     priorities: z.array(z.enum(PriorityEnum)),
     biography: z.string(),
-    lastPositionDate: dateOnlyJsonSchema.nullable(),
+    lastPosteDate: dateOnlyJsonSchema.nullable(),
 
     observers: z.array(z.string()),
 

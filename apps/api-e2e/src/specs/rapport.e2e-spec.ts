@@ -5,13 +5,13 @@ import * as seed from '../utils/seed.ts';
 const CANDIDATE = {
   firstName: 'ETIENNE',
   lastName: 'TREVOUX',
-  position: {
-    function: seed.functions.PR,
+  poste: {
+    fonction: seed.fonctions.PR,
     grade: 'G3' as const,
     juridiction: seed.juridictions['CA  LYON'],
   },
-  targetPosition: {
-    function: seed.functions.PR,
+  targetPoste: {
+    fonction: seed.fonctions.PR,
     grade: 'G3' as const,
     juridiction: seed.juridictions['CA  GRENOBLE'],
   },
@@ -90,13 +90,13 @@ test.describe('Rapport E2E', () => {
     const parquetCandidate = (firstName: string, lastName: string) => ({
       firstName,
       lastName,
-      position: {
-        function: seed.functions.PR,
+      poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3' as const,
         juridiction: seed.juridictions['CA  LYON'],
       },
-      targetPosition: {
-        function: seed.functions.PR,
+      targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3' as const,
         juridiction: seed.juridictions['CA  GRENOBLE'],
       },

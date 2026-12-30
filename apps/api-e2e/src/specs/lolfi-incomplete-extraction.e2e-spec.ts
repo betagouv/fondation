@@ -76,8 +76,8 @@ function magistrat(firstName: string, lastName: string): LolfiArchiveContent['se
     id: crypto.randomInt(20_000, 900_000),
     firstName,
     lastName,
-    position: { grade: 'G3', juridiction: seed.juridictions['CA  LYON'], function: seed.functions.PR },
-    targetPosition: { grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'], function: seed.functions.PR },
+    poste: { grade: 'G3', juridiction: seed.juridictions['CA  LYON'], fonction: seed.fonctions.PR },
+    targetPoste: { grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'], fonction: seed.fonctions.PR },
   };
 }
 

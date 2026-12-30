@@ -187,7 +187,7 @@ export class SessionController {
       ...form,
       dueDate: form.dueDate ?? null,
       files,
-      positionStartDate: form.positionStartDate ?? null,
+      posteStartDate: form.posteStartDate ?? null,
       userId: user.id,
     });
   }
@@ -797,9 +797,7 @@ export class SessionController {
           : null,
         dueDate: data.dueDate ? DateOnly.fromString(data.dueDate, 'yyyy-MM-dd') : null,
         observationsClosingDate: DateOnly.fromString(data.observationsClosingDate, 'yyyy-MM-dd'),
-        positionStartDate: data.positionStartDate
-          ? DateOnly.fromString(data.positionStartDate, 'yyyy-MM-dd')
-          : null,
+        posteStartDate: data.posteStartDate ? DateOnly.fromString(data.posteStartDate, 'yyyy-MM-dd') : null,
       },
       sessionId,
     });

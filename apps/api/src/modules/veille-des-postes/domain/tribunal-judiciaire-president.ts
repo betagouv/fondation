@@ -1,1 +1,1 @@
-export const PRESIDENT_FUNCTION_ID = 'P';
+export const PRESIDENT_FONCTION_ID = 'P';

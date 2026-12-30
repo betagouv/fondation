@@ -23,15 +23,15 @@ SELECT
   ddn."comment",
   ddn.biography,
   ddn.birth_date AS "birthDate",
-  ddn.current_position AS "currentPosition",
+  ddn.current_poste AS "currentPoste",
   ddn.grade,
-  ddn.last_position_date AS "lastPositionDate",
+  ddn.last_poste_date AS "lastPosteDate",
   ddn.last_ranking_date AS "lastRankingDate",
   ddn."name",
   ddn.number,
   ddn.observers,
   ddn.rank,
-  ddn.targeted_position AS "targetedPosition",
+  ddn.targeted_poste AS "targetedPoste",
   ddn.targeted_grade AS "targetedGrade",
   ddn.due_date AS "dueDate",
   ddn.outcome,
@@ -41,7 +41,7 @@ SELECT
   ddn.missing_evaluation_comment AS "missingEvaluationComment",
   ddn.detected_juridiction_id AS "detectedJuridictionId",
   detected_juridiction.type_jur AS "detectedJuridictionType",
-  ddn.detected_targeted_function_id AS "detectedTargetedFunctionId",
+  ddn.detected_targeted_fonction_id AS "detectedTargetedFonctionId",
   ddn.detected_magistrat_id AS "detectedMagistratId",
   CASE WHEN detected_magistrat.id IS NOT NULL THEN JSON_BUILD_OBJECT(
     'firstName', detected_magistrat.first_name,
@@ -198,7 +198,7 @@ ORDER BY
   /* DESC */
   (CASE WHEN $12::TEXT = 'name' AND $13::TEXT = 'desc' THEN COALESCE(detected_magistrat.last_name, ddn."name") END) DESC,
   (CASE WHEN $12::TEXT = 'name' AND $13::TEXT = 'desc' THEN detected_magistrat.first_name END) DESC,
-  (CASE WHEN $12::TEXT = 'targetedPosition' AND $13::TEXT = 'desc' THEN "targeted_position" END) DESC,
+  (CASE WHEN $12::TEXT = 'targetedPoste' AND $13::TEXT = 'desc' THEN "targeted_poste" END) DESC,
   (CASE WHEN $12::TEXT = 'targetedGrade' AND $13::TEXT = 'desc' THEN "sortable_targeted_grade" END) DESC,
   (CASE WHEN $12::TEXT = 'targetedGrade' AND $13::TEXT = 'desc' THEN "number" END) ASC,
   (CASE WHEN ($12::TEXT = 'fileNumber' OR $12::TEXT IS NULL) AND $13::TEXT = 'desc' THEN "number" END) DESC,
@@ -206,7 +206,7 @@ ORDER BY
   /* ASC */
   (CASE WHEN $12::TEXT = 'name' AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN COALESCE(detected_magistrat.last_name, ddn."name") END) ASC,
   (CASE WHEN $12::TEXT = 'name' AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN detected_magistrat.first_name END) ASC,
-  (CASE WHEN $12::TEXT = 'targetedPosition' AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN "targeted_position" END) ASC,
+  (CASE WHEN $12::TEXT = 'targetedPoste' AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN "targeted_poste" END) ASC,
   (CASE WHEN $12::TEXT = 'targetedGrade' AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN "sortable_targeted_grade" END) ASC,
   (CASE WHEN ($12::TEXT = ANY('{targetedGrade,fileNumber}'::TEXT[]) OR $12::TEXT IS NULL) AND ($13::TEXT = 'asc' OR $13::TEXT IS NULL) THEN "number" END) ASC
 

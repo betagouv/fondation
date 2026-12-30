@@ -172,18 +172,18 @@ export class FoundDocsNominationFiles extends createZodDto(
           id: z.string(),
           externalId: z.number().int().gt(0),
           name: z.string(),
-          position: z.object({
+          poste: z.object({
             grade: z.enum(GradeEnum),
             label: z.string(),
-            functionId: z.string().nullable(),
+            fonctionId: z.string().nullable(),
             juridictionId: z.string().nullable(),
           }),
         }),
 
-        targetPosition: z.object({
+        targetPoste: z.object({
           grade: z.enum(GradeEnum),
           label: z.string(),
-          functionId: z.string().nullable(),
+          fonctionId: z.string().nullable(),
           juridictionId: z.string().nullable(),
         }),
       }),

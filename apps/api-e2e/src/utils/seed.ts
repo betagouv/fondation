@@ -1,10 +1,10 @@
-import { LolfiFunction, LolfiJuridiction } from 'lolfi';
+import { LolfiFonction, LolfiJuridiction } from 'lolfi';
 
 /**
  * @warning this is the test seed data, and should be preferred in tests.
  */
 
-export const functions = {
+export const fonctions = {
   C: {
     formation: 'SIEGE',
     id: 'C',
@@ -48,7 +48,7 @@ export const functions = {
     labelOneFemale: 'procureure de la République',
     labelOneMale: 'procureur de la République',
   },
-} as const satisfies Record<string, LolfiFunction>;
+} as const satisfies Record<string, LolfiFonction>;
 
 export const juridictions = {
   'CA  AIX EN PROVENCE': { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix en Provence" },

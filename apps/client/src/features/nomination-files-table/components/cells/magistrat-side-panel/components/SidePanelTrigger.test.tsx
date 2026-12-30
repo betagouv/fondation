@@ -111,7 +111,7 @@ describe('SidePanelTrigger', () => {
   });
 
   it('should gather the expected audition and the missing evaluation in a single warning', () => {
-    renderTrigger({ auditionRequired: true, auditionRequirement: 'POSITION', missingEvaluation: true });
+    renderTrigger({ auditionRequired: true, auditionRequirement: 'POSTE', missingEvaluation: true });
 
     expect(screen.getByRole('button')).toHaveAccessibleDescription(
       'Une audition est à prévoir pour ce poste. Évaluation manquante dans le dossier administratif LOLFI',
@@ -121,7 +121,7 @@ describe('SidePanelTrigger', () => {
   it('should list the warnings one per line in the tooltip', () => {
     const { container } = renderTrigger({
       auditionRequired: true,
-      auditionRequirement: 'POSITION',
+      auditionRequirement: 'POSTE',
       missingEvaluation: true,
     });
 

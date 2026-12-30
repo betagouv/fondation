@@ -10,7 +10,7 @@ import type { ListedTribunalJudiciairePresidentsDto } from '@api/types';
 
 import { TribunalJudiciairePresidentsTable } from './TribunalJudiciairePresidentsTable';
 import {
-  positionVacancyHandlers,
+  posteVacancyHandlers,
   storyStatusFor,
   storyCountOf,
   storyCommentPreviewOf,
@@ -192,10 +192,7 @@ function TribunalJudiciairePresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(
-      juridictionsHandlerFor({ asSecretariat: true }),
-      ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES),
-    );
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...posteVacancyHandlers(TRIBUNAUX_JUDICIAIRES));
   },
   component: TribunalJudiciairePresidentsStory,
   parameters: {
@@ -219,7 +216,7 @@ export const Membre: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       juridictionsHandlerFor({ asSecretariat: false }),
-      ...positionVacancyHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
+      ...posteVacancyHandlers(TRIBUNAUX_JUDICIAIRES, { asSecretariat: false }),
     );
   },
   parameters: {

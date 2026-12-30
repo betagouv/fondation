@@ -22,7 +22,7 @@ import type {
 import type { AppelACandidaturesSignatory } from '../../domain/appel-a-candidatures-document';
 import {
   courDeCassationPostsOf,
-  generalAppelHeadFunctionsOf,
+  generalAppelHeadFonctionsOf,
   generalAppelHeadOfJuridictionTitlesOf,
   postsInSentence,
   targetPostsOf,
@@ -183,7 +183,7 @@ function generalContent(ctx: Context): SafeHtml {
     <p>
       <strong>
         Les magistrats candidats à des postes
-        ${postsInSentence(generalAppelHeadFunctionsOf(ctx.targetJuridictionTypes))} ne doivent pas limiter
+        ${postsInSentence(generalAppelHeadFonctionsOf(ctx.targetJuridictionTypes))} ne doivent pas limiter
         leurs candidatures aux seuls postes susceptibles de se libérer, mais doivent les envisager pour
         l'ensemble des postes existants. En effet, une proposition arrêtée par le Conseil peut être le point
         de départ de propositions en chaîne.

@@ -127,7 +127,7 @@ describe('VeilleDesPostesPage', () => {
   it.each([
     [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel de Lyon"],
     [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire de Lyon'],
-  ])('names the position in the buttons of its row from %s', async (path, juridiction) => {
+  ])('names the poste in the buttons of its row from %s', async (path, juridiction) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
       { ...ROW, ...commented },

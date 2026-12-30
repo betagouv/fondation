@@ -12,14 +12,14 @@ describe('ordreDuJourTemplate', () => {
     nominationFiles: [
       {
         currentGrade: 'G3',
-        currentPosition: "présidente à la cour d'appel de Lyon",
+        currentPoste: "présidente à la cour d'appel de Lyon",
         id: 1n,
         name: `MME Émilie du CHÂTELET`,
         nominationFileId: 'nf-1',
         number: 1,
         rapporteurs: ['MME Rosalind FRANKLIN'],
         targetedGrade: 'G3',
-        targetedPosition: "présidente à la cour d'appel de Grenoble",
+        targetedPoste: "présidente à la cour d'appel de Grenoble",
       },
     ],
     presidentDeSeance: {

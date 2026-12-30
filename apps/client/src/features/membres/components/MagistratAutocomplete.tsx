@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDebounce } from 'use-debounce';
 
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { MagistratStatusBadge } from '@/features/magistrats/components/MagistratStatusBadge';
 import { SearchableCheckboxList } from '@/shared/ui/searchable-checkbox-list';
 import { useToasts } from '@/shared/ui/toast';
@@ -95,7 +95,7 @@ export function MagistratAutocomplete(props: {
       }}
       onSearchChange={setSearch}
       options={magistrats.map((magistrat) => ({
-        hint: (magistrat.grade || magistrat.currentPosition) && <MagistratGradeAndPosition {...magistrat} />,
+        hint: (magistrat.grade || magistrat.currentPoste) && <MagistratGradeAndPoste {...magistrat} />,
         id: magistrat.id,
         label: <MagistratOptionLabel magistrat={magistrat} />,
       }))}

@@ -40,8 +40,8 @@ function renderAudition(overrides: NominationFileOverrides) {
 }
 
 describe('AuditionDate', () => {
-  it('plans the audition a position asks for, ready to be scheduled', () => {
-    renderAudition({ auditionRequired: true, auditionRequirement: 'POSITION' });
+  it('plans the audition a poste asks for, ready to be scheduled', () => {
+    renderAudition({ auditionRequired: true, auditionRequirement: 'POSTE' });
 
     const toggle = screen.getByRole('checkbox', { name: 'Prévoir une audition' });
     expect(toggle).toBeChecked();
@@ -52,11 +52,11 @@ describe('AuditionDate', () => {
     expect(screen.getByLabelText('Date')).toBeInTheDocument();
   });
 
-  it('keeps the audition a position asks for once scheduled', () => {
+  it('keeps the audition a poste asks for once scheduled', () => {
     renderAudition({
       auditionDate: { day: 12, month: 12, year: 2028 },
       auditionRequired: true,
-      auditionRequirement: 'POSITION',
+      auditionRequirement: 'POSTE',
       auditionTime: { hours: 9, minutes: 30, seconds: 0 },
     });
 

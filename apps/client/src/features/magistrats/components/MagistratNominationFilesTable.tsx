@@ -98,12 +98,12 @@ export function MagistratNominationFilesTable({
         ),
         size: 90,
       }),
-      columnHelper.accessor('targetedPosition', {
+      columnHelper.accessor('targetedPoste', {
         cell: (info) => {
-          const { id, observationId, session, targetedGrade, targetedPosition } = info.row.original;
-          const position = [targetedGrade, targetedPosition].filter(Boolean).join(' - ');
-          if (!position) return '-';
-          if (!session.canOpen) return position;
+          const { id, observationId, session, targetedGrade, targetedPoste } = info.row.original;
+          const poste = [targetedGrade, targetedPoste].filter(Boolean).join(' - ');
+          if (!poste) return '-';
+          if (!session.canOpen) return poste;
 
           return (
             <Link
@@ -122,7 +122,7 @@ export function MagistratNominationFilesTable({
                     }
               }
             >
-              {position}
+              {poste}
             </Link>
           );
         },

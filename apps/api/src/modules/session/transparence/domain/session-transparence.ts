@@ -71,7 +71,7 @@ export class SessionTransparenceCreated {
     readonly date: DateOnly,
     readonly observationClosingDate: DateOnly,
     readonly dueDate: DateOnly | null,
-    readonly positionStartDate: DateOnly | null,
+    readonly posteStartDate: DateOnly | null,
     readonly lolfiSessionId: number | null,
   ) {}
 }
@@ -154,7 +154,7 @@ export class SessionTransparenceUpdated {
       dueDate: DateOnly | null;
       name: string;
       observationsClosingDate: DateOnly;
-      positionStartDate: DateOnly | null;
+      posteStartDate: DateOnly | null;
     },
   ) {}
 }
@@ -417,7 +417,7 @@ export class UnrequestedAuditionCannotBeScheduled extends Error {
   }
 }
 
-export class PositionAuditionCannotBeDismissed extends Error {
+export class PosteAuditionCannotBeDismissed extends Error {
   constructor(readonly nominationFileId: string) {
     super();
   }
@@ -440,7 +440,7 @@ export class SessionTransparence {
         auditionRequired: boolean;
         canScheduleAudition: boolean;
         canUpdate: boolean;
-        positionRequiresAudition: boolean;
+        posteRequiresAudition: boolean;
       }
     >,
   ) {}
@@ -460,7 +460,7 @@ export class SessionTransparence {
               auditionRequired: file.auditionRequired,
               canScheduleAudition: policies.canScheduleAudition(file, { isArchived: false }),
               canUpdate: !policies.nominationFileLock(file, { isArchived: false }),
-              positionRequiresAudition: file.positionRequiresAudition,
+              posteRequiresAudition: file.posteRequiresAudition,
             },
           ] as const,
       ),
@@ -476,7 +476,7 @@ export class SessionTransparence {
     lolfiSessionId: number | null;
     name: string;
     observationClosingDate: DateOnly | null;
-    positionStartDate: DateOnly | null;
+    posteStartDate: DateOnly | null;
     typeDeSaisine: 'TRANSPARENCE_GDS';
   }): SessionTransparence {
     const session = SessionTransparence.from({
@@ -497,7 +497,7 @@ export class SessionTransparence {
         command.date,
         observationClosingDate,
         command.dueDate,
-        command.positionStartDate,
+        command.posteStartDate,
         command.lolfiSessionId,
       ),
     );
@@ -567,7 +567,7 @@ export class SessionTransparence {
               auditionRequired: false,
               canScheduleAudition: true,
               canUpdate: true,
-              positionRequiresAudition: false,
+              posteRequiresAudition: false,
             },
           ] as const,
       ),
@@ -719,7 +719,7 @@ export class SessionTransparence {
     dueDate: DateOnly | null;
     name: string;
     observationsClosingDate: DateOnly;
-    positionStartDate: DateOnly | null;
+    posteStartDate: DateOnly | null;
   }): void {
     this.#messages.push(new SessionTransparenceUpdated(this.id, command));
   }
@@ -765,8 +765,8 @@ export class SessionTransparence {
     userId: string;
   }) {
     this.assertsCanScheduleAudition(command.nominationFileId);
-    if (!command.requested && this.files.get(command.nominationFileId)?.positionRequiresAudition) {
-      throw new PositionAuditionCannotBeDismissed(command.nominationFileId);
+    if (!command.requested && this.files.get(command.nominationFileId)?.posteRequiresAudition) {
+      throw new PosteAuditionCannotBeDismissed(command.nominationFileId);
     }
 
     this.#messages.push(
@@ -805,7 +805,7 @@ export class SessionTransparence {
     userId: string;
   }) {
     this.assertsCanScheduleAudition(command.nominationFileId);
-    // a date only comes once the audition is planned, by the position or the secretariat
+    // a date only comes once the audition is planned, by the poste or the secretariat
     if (!this.files.get(command.nominationFileId)?.auditionRequired) {
       throw new UnrequestedAuditionCannotBeScheduled(command.nominationFileId);
     }
@@ -1039,7 +1039,7 @@ export type CreateLodamSessionTransparenceCommand = {
   formationMembres: readonly { id: string; fullName: string; status: UserStatus }[];
   name: string;
   observationClosingDate: DateOnly;
-  positionStartDate: DateOnly | null;
+  posteStartDate: DateOnly | null;
   typeDeSaisine: 'TRANSPARENCE_GDS';
   userId: string | null;
 };

@@ -107,11 +107,11 @@ export const test = base
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          position: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], function: seed.functions.PR },
-          targetPosition: {
+          poste: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], fonction: seed.fonctions.PR },
+          targetPoste: {
             grade: 'G3' as const,
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
         }));
         await lolfi.ingest([{ createdAt: '22/04/2026', candidates }]);

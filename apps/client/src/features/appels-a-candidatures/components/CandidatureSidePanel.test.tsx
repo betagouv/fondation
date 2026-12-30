@@ -21,8 +21,8 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 
 const COMPLETE: FoundCandidatureDto = {
   magistrat: {
-    currentPosition: {
-      function: { id: 'PP', label: 'Premier président' },
+    currentPoste: {
+      fonction: { id: 'PP', label: 'Premier président' },
       juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     },
     grade: 'HH',

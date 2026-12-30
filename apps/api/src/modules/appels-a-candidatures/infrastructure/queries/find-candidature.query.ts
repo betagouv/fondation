@@ -9,21 +9,21 @@ import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
 import { CANDIDATURE_APPEL_SELECT, candidatureAppelOf, candidatureAppelSchema } from '../candidature-appel';
-import { candidatureMagistratGradeAndPositionSchema } from '../candidature-magistrat';
+import { candidatureMagistratGradeAndPosteSchema } from '../candidature-magistrat';
 import { candidatureMagistratStatusSchema, candidatureStateSchema } from '../candidature-status.dto';
 import {
   CANDIDATURE_TARGET_POSITION_SELECT,
   candidatureTargetPositionOf,
   candidatureTargetPositionSchema,
 } from '../candidature-target-position';
-import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
+import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
 
 @Injectable()
 export class FindCandidatureQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
+    private readonly magistratCurrentPosteFinder: MagistratCurrentPosteFinder,
   ) {}
 
   async handle(query: { appelId: string; candidatureId: string }): Promise<FoundCandidatureDto> {
@@ -37,7 +37,7 @@ export class FindCandidatureQuery {
         contactPhone: true,
         magistrat: {
           select: {
-            currentPositionId: true,
+            currentPosteId: true,
             firstName: true,
             grade: true,
             lastName: true,
@@ -64,8 +64,8 @@ export class FindCandidatureQuery {
       where: { appelId: query.appelId, id: query.candidatureId },
     });
     if (!candidature) throw new NotFoundException();
-    const { currentPositionId, grade } = candidature.magistrat;
-    const currentPositions = await this.magistratCurrentPositionFinder.among([currentPositionId]);
+    const { currentPosteId, grade } = candidature.magistrat;
+    const currentPostes = await this.magistratCurrentPosteFinder.among([currentPosteId]);
     const { closedOn, modifiedOn, status, withdrawnOn } = candidatureStateOf(
       candidature,
       DateOnly.fromOptionalUtcDate(candidature.magistrat.nominationDate),
@@ -77,7 +77,7 @@ export class FindCandidatureQuery {
 
     return {
       magistrat: {
-        currentPosition: currentPositions.get(currentPositionId ?? '') ?? null,
+        currentPoste: currentPostes.get(currentPosteId ?? '') ?? null,
         grade,
         name: magistratFullName(candidature.magistrat),
       },
@@ -112,7 +112,7 @@ export class FindCandidatureQuery {
 /** the last version of a candidature, as the magistrat typed it on the CSM website */
 export class FoundCandidatureDto extends createZodDto(
   z.object({
-    magistrat: z.object({ ...candidatureMagistratGradeAndPositionSchema.shape, name: z.string() }),
+    magistrat: z.object({ ...candidatureMagistratGradeAndPosteSchema.shape, name: z.string() }),
     magistratStatus: candidatureMagistratStatusSchema,
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,

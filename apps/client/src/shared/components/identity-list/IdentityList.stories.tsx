@@ -1,29 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { FormattedPositionDuration } from '@/i18n/components';
+import { FormattedPosteDuration } from '@/i18n/components';
 
 import { IdentityList } from './IdentityList';
 
 function IdentityListStory(props: {
-  currentPosition: string;
+  currentPoste: string;
   grade: string;
   hasBirthDate: boolean;
-  hasPositionDuration: boolean;
+  hasPosteDuration: boolean;
   rank: string;
   targetedGrade: string;
-  targetedPosition: string;
+  targetedPoste: string;
 }) {
   return (
     <IdentityList
       birthDate={props.hasBirthDate ? { year: 1962, month: 6, day: 22 } : null}
-      currentPosition={props.currentPosition || null}
+      currentPoste={props.currentPoste || null}
       grade={props.grade || null}
-      positionDuration={
-        props.hasPositionDuration && <FormattedPositionDuration value={{ year: 2022, month: 9, day: 1 }} />
+      posteDuration={
+        props.hasPosteDuration && <FormattedPosteDuration value={{ year: 2022, month: 9, day: 1 }} />
       }
       rank={props.rank || null}
       targetedGrade={props.targetedGrade || null}
-      targetedPosition={props.targetedPosition || null}
+      targetedPoste={props.targetedPoste || null}
     />
   );
 }
@@ -34,13 +34,13 @@ const meta = {
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   args: {
-    currentPosition: 'Avocat général CC PARIS',
+    currentPoste: 'Avocat général CC PARIS',
     grade: 'G3sup',
     hasBirthDate: true,
-    hasPositionDuration: true,
+    hasPosteDuration: true,
     rank: '(2 sur une liste de 6)',
     targetedGrade: 'G3sup',
-    targetedPosition: 'Premier avocat général CC PARIS',
+    targetedPoste: 'Premier avocat général CC PARIS',
   },
 } satisfies Meta<typeof IdentityListStory>;
 

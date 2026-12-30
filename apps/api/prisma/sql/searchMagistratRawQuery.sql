@@ -12,14 +12,14 @@ SELECT
   m.grade,
   m.status,
 
-  f.id AS "functionId",
-  f.label AS "functionLabel",
+  f.id AS "fonctionId",
+  f.label AS "fonctionLabel",
   j.codejur AS "juridictionId",
   j.libelle AS "juridictionLabel"
 
 FROM data_administration_context."magistrat" m
-  LEFT JOIN data_administration_context."position" p ON p.id = NULLIF(m.current_position_id, '')::INT
-  LEFT JOIN data_administration_context."function" f ON f.id = p.function_id
+  LEFT JOIN data_administration_context."poste" p ON p.id = NULLIF(m.current_poste_id, '')::INT
+  LEFT JOIN data_administration_context."fonction" f ON f.id = p.fonction_id
   LEFT JOIN data_administration_context."juridictions" j ON j.codejur = p.juridiction_id
 
 WHERE (

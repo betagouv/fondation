@@ -60,8 +60,8 @@ model User {
   authorOfFeedbackStatusChanges                FeedbackStatusChange[]                  @relation("feedback_status_change_author")
   authorOfMagistratPhoneNumbers                MagistratPhoneNumber[]
   authorOfJuridictionComments                  JuridictionComment[]
-  authorOfPositionComments                     PositionComment[]
-  authorOfPositionVacancies                    PositionVacancy[]
+  authorOfPosteComments                        PosteComment[]
+  authorOfPosteVacancies                       PosteVacancy[]
   authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]         @relation("nomination_file_audition_version_author")
   authorOfNominationFileCommentVersions        NominationFileCommentVersion[]          @relation("nomination_file_comment_version_author")
   authorOfNoticesDeRestitution                 NoticeDeRestitution[]                   @relation("notice_de_restitution_author")

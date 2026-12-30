@@ -23,9 +23,9 @@ async function ingestMagistrat(lolfi: LolfiFixture, sql: Sql, lolfiEmail = rando
           firstName: 'ETIENNE',
           id: crypto.randomInt(1_000, 900_000),
           lastName: 'TREVOUX',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: {
-            function: seed.functions.PR,
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
           },
@@ -46,9 +46,9 @@ function sharingCandidate(email: string, firstName: string, lastName: string) {
     firstName,
     id: crypto.randomInt(1_000, 900_000),
     lastName,
-    position: { function: seed.functions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
-    targetPosition: {
-      function: seed.functions.PR,
+    poste: { fonction: seed.fonctions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
+    targetPoste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  GRENOBLE'],
     },

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Outlet, Route, Routes } from 'react-router';
 
 import {
-  positionVacancyHandlers,
+  posteVacancyHandlers,
   storyCountOf,
   storyCommentPreviewOf,
   storyCounts,
@@ -21,9 +21,9 @@ import type { CourDeCassationPosition, CourDeCassationVivier } from '@queries/ve
 import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
-type Holder = ListedCourDeCassationHoldersDto['items'][number] & { positionId: CourDeCassationPosition };
+type Holder = ListedCourDeCassationHoldersDto['items'][number] & { posteId: CourDeCassationPosition };
 
-const POSITIONS = [
+const POSTES = [
   { id: 'FIRST_PRESIDENT', label: 'Premier président' },
   { id: 'CHAMBER_PRESIDENT', label: 'Présidents de chambre' },
   { id: 'COUNSELLOR', label: 'Conseillers' },
@@ -89,7 +89,7 @@ const HOLDERS: Holder[] = HOLDERS_PER_POSITION.flatMap((count, rank) =>
       name: `${LAST_NAMES[(index + rank * 5) % LAST_NAMES.length]} ${FIRST_NAMES[(index * 3 + rank) % FIRST_NAMES.length]}`,
       title: HOLDER_TITLES[rank]!,
     },
-    positionId: POSITIONS[rank]!.id,
+    posteId: POSTES[rank]!.id,
     service:
       rank === 2 && index % 9 === 4
         ? { id: 'EXTRAORDINARY', label: 'Service extraordinaire' }
@@ -140,7 +140,7 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
 
   const positions = params.getAll('positions');
   const bySearch = HOLDERS.filter((h) => !search || h.magistrat.name.toLowerCase().includes(search));
-  const searched = bySearch.filter((h) => positions.length === 0 || positions.includes(h.positionId));
+  const searched = bySearch.filter((h) => positions.length === 0 || positions.includes(h.posteId));
   const counts = storyCounts(searched);
 
   return HttpResponse.json<ListedCourDeCassationHoldersDto>({
@@ -148,9 +148,9 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
     currentPageIndex: page,
     items: searched.slice((page - 1) * limit, page * limit),
     nextPageIndex: page * limit < searched.length ? page + 1 : undefined,
-    positions: POSITIONS.map((position, rank) => ({
+    positions: POSTES.map((position, rank) => ({
       ...position,
-      count: storyCountOf(bySearch, (h) => [h.positionId], position.id),
+      count: storyCountOf(bySearch, (h) => [h.posteId], position.id),
       viviers: [
         ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chamber) => ({
           candidatureCount,
@@ -213,7 +213,7 @@ function CourDeCassationHoldersStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(holdersHandler, ...positionVacancyHandlers(HOLDERS));
+    msw.use(holdersHandler, ...posteVacancyHandlers(HOLDERS));
   },
   component: CourDeCassationHoldersStory,
   parameters: {

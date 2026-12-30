@@ -5,7 +5,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { generatePath } from 'react-router';
 
 import { NominationFileOutcomeCommentModalProvider } from '../../nomination-file-outcome/NominationFileOutcomeCommentModalProvider';
-import { NominationFileTargetPositionProvider } from '../../targeted-position/NominationFileTargetPositionProvider';
+import { NominationFileTargetPosteProvider } from '../../targeted-poste/NominationFileTargetPosteProvider';
 import { SIDE_PANEL_ID, useSidePanel } from '../context/side-panel.context';
 import { SidePanelProvider } from '../context/SidePanelProvider';
 import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
@@ -117,7 +117,7 @@ const ATTACHMENTS: ListedNominationFileAttachmentDto['items'] = [
 type ObservationMagistrat = NonNullable<Observation['magistrat']>;
 
 const MARTIN: ObservationMagistrat = {
-  currentPosition: 'Juge au tribunal judiciaire de Nantes',
+  currentPoste: 'Juge au tribunal judiciaire de Nantes',
   firstName: 'Léa',
   id: 'magistrat-martin',
   lastName: 'Martin',
@@ -125,7 +125,7 @@ const MARTIN: ObservationMagistrat = {
 };
 
 const BENALI: ObservationMagistrat = {
-  currentPosition: 'Vice-procureur au tribunal judiciaire de Marseille',
+  currentPoste: 'Vice-procureur au tribunal judiciaire de Marseille',
   firstName: 'Karim',
   id: 'magistrat-benali',
   lastName: 'Benali',
@@ -135,8 +135,8 @@ const BENALI: ObservationMagistrat = {
 const FOUND_MAGISTRATS: FoundMagistrat[] = [
   {
     ...MARTIN,
-    currentPosition: {
-      function: { id: 'J', label: 'Juge' },
+    currentPoste: {
+      fonction: { id: 'J', label: 'Juge' },
       juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
     },
     grade: 'G2',
@@ -146,8 +146,8 @@ const FOUND_MAGISTRATS: FoundMagistrat[] = [
   },
   {
     ...BENALI,
-    currentPosition: {
-      function: { id: 'VPR', label: 'Vice-procureur de la République' },
+    currentPoste: {
+      fonction: { id: 'VPR', label: 'Vice-procureur de la République' },
       juridiction: { id: 'TJ  MARSEILLE', label: 'Tribunal judiciaire de Marseille' },
     },
     grade: 'G1',
@@ -239,14 +239,14 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
 
   const id = ['dossier', ...Object.values(args)].join('-');
 
-  const isAuditionedPosition = args.audition !== NONE;
+  const isAuditionedPoste = args.audition !== NONE;
   const canUpdate = isSg && lockedReason === null;
 
   return makeSessionNominationFile({
     auditionDate: args.audition === 'scheduled' ? { day: 17, month: 11, year: 2026 } : null,
-    auditionRequired: isAuditionedPosition,
+    auditionRequired: isAuditionedPoste,
     // the membres are not told who wanted the audition
-    auditionRequirement: isSg && isAuditionedPosition ? 'POSITION' : null,
+    auditionRequirement: isSg && isAuditionedPoste ? 'POSTE' : null,
     auditionTime: args.audition === 'scheduled' ? { hours: 14, minutes: 30, seconds: 0 } : null,
     canScheduleAudition:
       lockedReason !== 'ARCHIVED_SESSION' && (outcome === null || PENDING_OUTCOMES.has(outcome)),
@@ -280,7 +280,7 @@ function makeNominationFile(args: SidePanelArgs): SessionNominationFile {
         : { dates: [], value: 'A_RESTITUER' },
     },
     excludedJuridictionConflicts: [],
-    expectedRapporteursCount: isAuditionedPosition ? 2 : null,
+    expectedRapporteursCount: isAuditionedPoste ? 2 : null,
     hasAttachment: args.hasAttachments,
     id,
     isArchived: lockedReason === 'ARCHIVED_SESSION',
@@ -513,11 +513,11 @@ function SeededSidePanel(props: { nominationFile: SessionNominationFile }) {
     >
       <OpenSidePanelButton nominationFileId={props.nominationFile.id} />
       <NominationFileOutcomeCommentModalProvider>
-        <NominationFileTargetPositionProvider sessionId={SESSION_ID}>
+        <NominationFileTargetPosteProvider sessionId={SESSION_ID}>
           <AddNominationFileAttachmentModalProvider>
             <MagistratSidePanel sessionId={SESSION_ID} />
           </AddNominationFileAttachmentModalProvider>
-        </NominationFileTargetPositionProvider>
+        </NominationFileTargetPosteProvider>
       </NominationFileOutcomeCommentModalProvider>
     </SidePanelProvider>
   );
@@ -587,7 +587,7 @@ const meta = {
   argTypes: {
     audition: {
       control: 'inline-radio',
-      description: 'missing and scheduled describe a position that requires an audition, and 2 rapporteurs',
+      description: 'missing and scheduled describe a poste that requires an audition, and 2 rapporteurs',
       options: AUDITIONS,
     },
     hasAnnouncedObservers: { control: 'boolean' },
@@ -647,9 +647,9 @@ const meta = {
           : HttpResponse.json<DetailedSyntheseDto>(
               makeSynthese({
                 name: 'DURAND Camille',
-                position: 'Vice-présidente au tribunal judiciaire de LYON',
+                poste: 'Vice-présidente au tribunal judiciaire de LYON',
                 synthese: { canWrite: args.view === 'sg', readers: [READER] },
-                targetedPosition: 'Conseillère à la cour d’appel de PARIS',
+                targetedPoste: 'Conseillère à la cour d’appel de PARIS',
               }),
             ),
       ),

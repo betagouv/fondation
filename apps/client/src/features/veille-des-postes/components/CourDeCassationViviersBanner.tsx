@@ -29,7 +29,7 @@ export function CourDeCassationViviersBanner(props: {
   );
 
   const besideProfiledPosts = profiledPosts.length > 0;
-  const positionCount =
+  const posteCount =
     chambers.length > 0 ? (
       <ChambersCount
         besideProfiledPosts={besideProfiledPosts}
@@ -51,7 +51,7 @@ export function CourDeCassationViviersBanner(props: {
       </VivierCount>
     );
   const counts = [
-    positionCount,
+    posteCount,
     ...profiledPosts.map(({ candidatureCount, profiledPost }) => (
       <VivierCount
         count={candidatureCount}

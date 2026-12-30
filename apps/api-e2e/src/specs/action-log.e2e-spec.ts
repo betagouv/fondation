@@ -10,8 +10,8 @@ import * as seed from '../utils/seed.ts';
 const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] = {
   firstName: 'SIMONE',
   lastName: 'WEIL',
-  position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-  targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
+  poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+  targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
 };
 
 /** The action of each line and the account it is about */
@@ -267,11 +267,11 @@ test.describe('Action log E2E', () => {
     expect,
     sessions,
   }) => {
-    // the position of a président is not auditioned of itself: its audition can be withdrawn
+    // the poste of a président is not auditioned of itself: its audition can be withdrawn
     const president = {
       ...CANDIDATE,
-      position: { ...CANDIDATE.position, function: seed.functions.P },
-      targetPosition: { ...CANDIDATE.targetPosition, function: seed.functions.P },
+      poste: { ...CANDIDATE.poste, fonction: seed.fonctions.P },
+      targetPoste: { ...CANDIDATE.targetPoste, fonction: seed.fonctions.P },
     };
     const session = await sessions.createOne({ candidates: [president], createdAt: '28/04/2026', name: 'Journal' });
     const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };

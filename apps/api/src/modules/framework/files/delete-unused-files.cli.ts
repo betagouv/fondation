@@ -54,7 +54,7 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
           attachedToNominationFiles: { none: {} },
           attachedToObservationMembreComments: { none: embedding },
           attachedToObservations: { none: {} },
-          attachedToPositionVacancies: { none: {} },
+          attachedToPosteVacancies: { none: {} },
           attachedToRapports: { none: embedding },
           attachedToSessions: { none: {} },
           attachedToSyntheses: { none: {} },

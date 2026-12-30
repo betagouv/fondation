@@ -19,8 +19,8 @@ const MAGISTRAT: DetailedMagistratDto = {
   birthDate: { day: 24, month: 3, year: 1971 },
   careerHistory:
     '- Juge au tribunal judiciaire de Lyon (2008) - Vice-présidente au tribunal judiciaire de Lyon (2014) - Conseillère à la cour d’appel de Lyon (2021)',
-  currentPosition: {
-    function: { id: 'C', label: 'Conseiller' },
+  currentPoste: {
+    fonction: { id: 'C', label: 'Conseiller' },
     grade: 'G2',
     id: 1,
     juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
@@ -68,7 +68,7 @@ const NOMINATION_FILES: MagistratNominationFile[] = [
       status: 'ONGOING',
     },
     targetedGrade: 'G1',
-    targetedPosition: 'Présidente de chambre CA Aix-en-Provence',
+    targetedPoste: 'Présidente de chambre CA Aix-en-Provence',
   },
   {
     auditionDate: null,
@@ -89,7 +89,7 @@ const NOMINATION_FILES: MagistratNominationFile[] = [
       status: 'ARCHIVED',
     },
     targetedGrade: 'G2',
-    targetedPosition: 'Conseillère CA Lyon',
+    targetedPoste: 'Conseillère CA Lyon',
   },
 ];
 

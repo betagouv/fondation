@@ -1,4 +1,4 @@
-import { FormattedPositionDuration } from '@/i18n/components';
+import { FormattedPosteDuration } from '@/i18n/components';
 import { IdentityList } from '@/shared/components/identity-list';
 import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
 
@@ -16,14 +16,14 @@ export function CareerInfo(props: { content: SessionNominationFile['content'] })
   return (
     <IdentityList
       birthDate={dateDeNaissance}
-      currentPosition={posteActuel}
+      currentPoste={posteActuel}
       grade={grade}
-      positionDuration={
-        datePriseDeFonctionPosteActuel && <FormattedPositionDuration value={datePriseDeFonctionPosteActuel} />
+      posteDuration={
+        datePriseDeFonctionPosteActuel && <FormattedPosteDuration value={datePriseDeFonctionPosteActuel} />
       }
       rank={rang}
       targetedGrade={gradeCible}
-      targetedPosition={posteCible}
+      targetedPoste={posteCible}
     />
   );
 }

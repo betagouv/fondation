@@ -28,7 +28,7 @@ function toNullableArray(value: unknown): undefined | unknown[] {
 
 export class ListNominationFilesQueryDto extends createSortableDto(
   z.object({
-    sortBy: z.enum(['fileNumber', 'name', 'targetedPosition', 'targetedGrade']).optional(),
+    sortBy: z.enum(['fileNumber', 'name', 'targetedPoste', 'targetedGrade']).optional(),
 
     outcomes: z
       .string()

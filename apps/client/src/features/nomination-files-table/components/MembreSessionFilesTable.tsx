@@ -20,7 +20,7 @@ import { MembreRapportStateCell } from './cells/MembreRapportStateCell';
 import { NominationFileOutcome } from './cells/nomination-file-outcome/NominationFileOutcome';
 import { ObservantsCell } from './cells/ObservantsCell';
 import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
-import { NominationFileTargetPositionCell } from './cells/targeted-position/NominationFileTargetPositionCell';
+import { NominationFileTargetPosteCell } from './cells/targeted-poste/NominationFileTargetPosteCell';
 import { SessionFilesTable } from './SessionFilesTable';
 
 const h = createColumnHelper<SessionNominationFile>();
@@ -65,7 +65,7 @@ function useMembreSessionFilesColumns() {
 
       h.accessor('content.posteCible', {
         id: 'targetedGrade',
-        cell: ({ row }) => <NominationFileTargetPositionCell nominationFile={row.original} />,
+        cell: ({ row }) => <NominationFileTargetPosteCell nominationFile={row.original} />,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Poste cible' }),
         size: 240,

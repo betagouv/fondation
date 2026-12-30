@@ -4,10 +4,10 @@ import type { CourDeCassationPosition } from '../../shared/cour-de-cassation-pos
 import type { LolfiJuridiction, TargetJuridictionType } from './appel-a-candidatures';
 import { postTitleOf, type TargetPosition } from './target-position';
 
-export const HEAD_FUNCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
-export type HeadFunction = (typeof HEAD_FUNCTIONS)[number];
+export const HEAD_FONCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
+export type HeadFonction = (typeof HEAD_FONCTIONS)[number];
 
-const HEAD_FUNCTION_LABELS: Record<HeadFunction, string> = {
+const HEAD_FONCTION_LABELS: Record<HeadFonction, string> = {
   FIRST_PRESIDENT: 'Premier président',
   PRESIDENT: 'Président',
 };
@@ -52,20 +52,20 @@ function kindOf(typeJur: string): JuridictionKind {
   return JURIDICTION_KINDS.find((kind) => kind.typeJur === typeJur) ?? JURIDICTION_KINDS[2];
 }
 
-export function headFunctionOf(typeJur: string) {
-  const id: HeadFunction = kindOf(typeJur).head;
-  return { id, label: HEAD_FUNCTION_LABELS[id] };
+export function headFonctionOf(typeJur: string) {
+  const id: HeadFonction = kindOf(typeJur).head;
+  return { id, label: HEAD_FONCTION_LABELS[id] };
 }
 
 function titleOf(kind: JuridictionKind): string {
-  return `${HEAD_FUNCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
+  return `${HEAD_FONCTION_LABELS[kind.head]} de ${lowerFirst(kind.name)}`;
 }
 
 /** the selectors of the posts of a general appel, one per head function: a president also heads a TSA or a TPI */
-export const HEAD_FUNCTION_GROUP_LABELS = {
+export const HEAD_FONCTION_GROUP_LABELS = {
   FIRST_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
-  PRESIDENT: `${HEAD_FUNCTION_LABELS.PRESIDENT} de tribunal`,
-} as const satisfies Record<HeadFunction, string>;
+  PRESIDENT: `${HEAD_FONCTION_LABELS.PRESIDENT} de tribunal`,
+} as const satisfies Record<HeadFonction, string>;
 
 /** a general appel targets no juridiction but the heads of the cours d'appel or of the tribunaux judiciaires, or both */
 const GENERAL_APPEL_HEADS = {
@@ -82,8 +82,8 @@ export function generalAppelHeadOfJuridictionTitlesOf(types: readonly TargetJuri
 }
 
 /** "premier président", "président" */
-export function generalAppelHeadFunctionsOf(types: readonly TargetJuridictionType[]): string[] {
-  return types.map((type) => lowerFirst(HEAD_FUNCTION_LABELS[GENERAL_APPEL_HEADS[type].kind.head]));
+export function generalAppelHeadFonctionsOf(types: readonly TargetJuridictionType[]): string[] {
+  return types.map((type) => lowerFirst(HEAD_FONCTION_LABELS[GENERAL_APPEL_HEADS[type].kind.head]));
 }
 
 /** each head once in the order of the kinds */
@@ -105,7 +105,7 @@ const list = new Intl.ListFormat('fr');
 
 /** "président des tribunaux judiciaires de Carpentras, du Mans et de Limoges" */
 function postOf(kind: JuridictionKind, places: readonly string[]): string {
-  const head = lowerFirst(HEAD_FUNCTION_LABELS[kind.head]);
+  const head = lowerFirst(HEAD_FONCTION_LABELS[kind.head]);
   return places.length === 1
     ? `${head} ${kind.ofOne} ${places[0]}`
     : `${head} ${kind.ofMany} ${list.format(places)}`;

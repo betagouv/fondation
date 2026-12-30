@@ -42,11 +42,11 @@ export type HydratedNominationFile = {
   canScheduleAudition: boolean;
   outcome: { value: NominationFileOutcomeEnum; comment: string | null } | null;
   targetedGrade: string | null;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };
 
 export type FoundNominationFile = {
-  currentPosition: string | null;
+  currentPoste: string | null;
   detectedMagistrat: { firstName: string; lastName: string } | null;
   detectedMagistratId: string | null;
   grade: string | null;
@@ -55,7 +55,7 @@ export type FoundNominationFile = {
   number: number | null;
   sessionId: string;
   targetedGrade: string | null;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };
 
 export type MagistratProposition = {
@@ -64,8 +64,8 @@ export type MagistratProposition = {
   number: number | null;
   session: { date: DateOnly; id: string; name: string };
   targetedGrade: string | null;
-  targetedPosition: string | null;
-  targetedPositionId: number | null;
+  targetedPoste: string | null;
+  targetedPosteId: number | null;
 };
 
 @Injectable()
@@ -83,7 +83,7 @@ export class HydratedNominationFilesFinder {
 
     const files = await this.db.tx.dossierDeNomination.findMany({
       select: {
-        currentPosition: true,
+        currentPoste: true,
         detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
         detectedMagistratId: true,
         grade: true,
@@ -92,7 +92,7 @@ export class HydratedNominationFilesFinder {
         number: true,
         sessionId: true,
         targetedGrade: true,
-        targetedPosition: true,
+        targetedPoste: true,
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });
@@ -123,19 +123,19 @@ export class HydratedNominationFilesFinder {
       orderBy: [{ session: { date: 'asc' } }, { number: { nulls: 'last', sort: 'asc' } }],
       select: {
         detectedMagistratId: true,
-        detectedTargetedPositionId: true,
+        detectedTargetedPosteId: true,
         id: true,
         number: true,
         session: { select: { date: true, id: true, name: true } },
         targetedGrade: true,
-        targetedPosition: true,
+        targetedPoste: true,
       } satisfies Prisma.DossierDeNominationSelect,
       where: { detectedMagistratId: { in: [...query.magistratIds] }, session: { deletedAt: null } },
     });
 
     return Map.groupBy(
       // the filter on the magistrats already leaves out the files without one
-      files.flatMap(({ detectedMagistratId, detectedTargetedPositionId, session, ...file }) =>
+      files.flatMap(({ detectedMagistratId, detectedTargetedPosteId, session, ...file }) =>
         detectedMagistratId === null
           ? []
           : [
@@ -143,7 +143,7 @@ export class HydratedNominationFilesFinder {
                 ...file,
                 magistratId: detectedMagistratId,
                 session: { ...session, date: DateOnly.fromUtcDate(session.date) },
-                targetedPositionId: detectedTargetedPositionId,
+                targetedPosteId: detectedTargetedPosteId,
               },
             ],
       ),
@@ -189,7 +189,7 @@ export class HydratedNominationFilesFinder {
           },
         },
         targetedGrade: true,
-        targetedPosition: true,
+        targetedPoste: true,
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });
@@ -237,7 +237,7 @@ export class HydratedNominationFilesFinder {
           status,
         },
         targetedGrade: file.targetedGrade,
-        targetedPosition: file.targetedPosition,
+        targetedPoste: file.targetedPoste,
       };
     });
   }

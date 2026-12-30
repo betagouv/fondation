@@ -19,14 +19,14 @@ import { OrdreDuJourBlockFile } from '../../../domain/ordre-du-jour-doc-block';
 
 type OrdreDuJourRenderContextNominationFile = {
   currentGrade: string;
-  currentPosition: string | null;
+  currentPoste: string | null;
   id: bigint;
   name: string;
   nominationFileId: string | null;
   number: number;
   rapporteurs: readonly string[];
   targetedGrade: string;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };
 
 export type OrdreDuJourRenderContext = {
@@ -79,16 +79,16 @@ function displayFileContent(ctx: {
   const userDefinedContent = ctx.root.userDefinedBlocks.files.get(ctx.file.id)?.html;
   if (!ctx.ignoreUserDefinedContent && userDefinedContent) return new SafeHtml(userDefinedContent);
 
-  const currentPosition = ctx.file.currentPosition
-    ? `, actuellement ${ctx.file.currentPosition} (${ctx.file.currentGrade})`
+  const currentPoste = ctx.file.currentPoste
+    ? `, actuellement ${ctx.file.currentPoste} (${ctx.file.currentGrade})`
     : '';
-  const targetPosition = ctx.file.targetedPosition
-    ? `, au poste ${requiresElision(ctx.file.targetedPosition) ? `d'` : 'de '}${ctx.file.targetedPosition} (${ctx.file.targetedGrade})`
+  const targetPoste = ctx.file.targetedPoste
+    ? `, au poste ${requiresElision(ctx.file.targetedPoste) ? `d'` : 'de '}${ctx.file.targetedPoste} (${ctx.file.targetedGrade})`
     : '';
   const rapporteurs =
     ctx.file.rapporteurs.length > 0 ? `, au rapport de ${conjunctionList(ctx.file.rapporteurs)}` : '';
 
-  return html`<strong>${ctx.file.name}</strong>${currentPosition}${targetPosition}${rapporteurs}.`;
+  return html`<strong>${ctx.file.name}</strong>${currentPoste}${targetPoste}${rapporteurs}.`;
 }
 
 function ordreDuJourNominationParagraph(ctx: {

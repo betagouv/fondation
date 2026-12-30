@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 import { facetedRows } from '../../../utils/faceted-rows';
-import { alertsOf, type HolderFacts } from '../domain/position-alert';
+import { alertsOf, type HolderFacts } from '../domain/poste-alert';
 
 import { statusAndAlertValues } from './holder-alerts';
 
@@ -27,7 +27,7 @@ const IN_TEN_MONTHS_RETIREMENT = holder('retirement in ten months, proposal next
     sessionDate: new DateOnly(2026, 12, 10),
     sessionName: 'Décembre',
     stage: 'PROPOSED',
-    targetedPosition: null,
+    targetedPoste: null,
   },
 });
 const SOON_RETIREMENT = holder('retirement in three months', { birthDate: new DateOnly(1960, 2, 13) });

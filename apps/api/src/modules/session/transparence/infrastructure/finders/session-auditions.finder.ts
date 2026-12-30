@@ -25,7 +25,7 @@ export type SessionAudition = {
   audition: AuditionSchedule | null;
   contact: { email: string | null; phoneNumber: { label: string | null; number: string } | null } | null;
   id: string;
-  magistrat: { currentPosition: string | null; id: string | null; name: string };
+  magistrat: { currentPoste: string | null; id: string | null; name: string };
   propositions: { label: string; nominationFileId: string; observationId: string | null }[];
   rapporteurs: Rapporteur[];
   role: AuditionRole;
@@ -53,7 +53,7 @@ export class SessionAuditionsFinder {
         archivedAt: true,
         dossierDeNominations: {
           select: {
-            currentPosition: true,
+            currentPoste: true,
             detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
             detectedMagistratId: true,
             grade: true,
@@ -61,7 +61,7 @@ export class SessionAuditionsFinder {
             name: true,
             outcome: true,
             targetedGrade: true,
-            targetedPosition: true,
+            targetedPoste: true,
           },
         },
         formation: true,
@@ -121,7 +121,7 @@ export class SessionAuditionsFinder {
     });
     const propositionLabel = (fileId: string) => {
       const file = files.get(fileId);
-      return [file?.targetedGrade, file?.targetedPosition].filter(Boolean).join(' - ');
+      return [file?.targetedGrade, file?.targetedPoste].filter(Boolean).join(' - ');
     };
 
     const proposed = proposedFiles.map((file): SessionAudition => {
@@ -131,9 +131,8 @@ export class SessionAuditionsFinder {
         contact: contactOf(profile),
         id: `PROPOSED-${file.id}`,
         magistrat: {
-          currentPosition:
-            profile?.currentPosition ??
-            ([file.grade, file.currentPosition].filter(Boolean).join(' - ') || null),
+          currentPoste:
+            profile?.currentPoste ?? ([file.grade, file.currentPoste].filter(Boolean).join(' - ') || null),
           id: file.detectedMagistratId,
           name: proposedMagistratName(file),
         },
@@ -156,7 +155,7 @@ export class SessionAuditionsFinder {
           contact: contactOf(profile),
           id: `OBSERVANT-${observant.magistratId}`,
           magistrat: {
-            currentPosition: profile.currentPosition,
+            currentPoste: profile.currentPoste,
             id: observant.magistratId,
             name: profile.name,
           },

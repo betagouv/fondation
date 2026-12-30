@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, juridictions, publicationDates } from '../utils/seed';
+import { fonctions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer une liste de sessions', () => {
   test.describe('Soit 2 sessions', () => {
@@ -7,8 +7,8 @@ test.describe('Gérer une liste de sessions', () => {
       {
         firstName: 'antoine',
         lastName: 'dupond',
-        position: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
-        targetPosition: { function: functions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+        poste: { fonction: fonctions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+        targetPoste: { fonction: fonctions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
       },
     ] as const;
 

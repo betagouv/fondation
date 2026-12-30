@@ -44,7 +44,7 @@ export function ObservationIdentityCard(props: {
           </TitleNameIcons>
         </InfoItem>
         <InfoItem label={<FormattedMessage defaultMessage="Poste observé" />}>
-          {observedMagistrat.proposedPosition ?? '-'}
+          {observedMagistrat.proposedPoste ?? '-'}
         </InfoItem>
       </dl>
       <h2 className="fr-h4 fr-mt-8v">

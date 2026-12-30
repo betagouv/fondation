@@ -356,7 +356,7 @@ describe('Header missing second rapporteur', () => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('stays silent on a position expecting no particular rapporteurs', () => {
+  it('stays silent on a poste expecting no particular rapporteurs', () => {
     renderHeader({
       nominationFile: makeSessionNominationFile({ expectedRapporteursCount: null, rapporteurs: [] }),
     });

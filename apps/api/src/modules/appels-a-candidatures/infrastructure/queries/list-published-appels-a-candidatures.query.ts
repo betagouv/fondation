@@ -18,7 +18,7 @@ import {
   isVisibleToCandidates,
   periodOf,
 } from '../../domain/appel-a-candidatures-period';
-import { HEAD_FUNCTIONS } from '../../domain/appel-a-candidatures-posts';
+import { HEAD_FONCTIONS } from '../../domain/appel-a-candidatures-posts';
 import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/published-documents';
 import { targetedPostsOf } from '../../domain/targeted-posts';
 import {
@@ -98,7 +98,7 @@ export class ListPublishedAppelsACandidaturesQuery {
           period: appelACandidaturesPeriodOf(periodOf(appel, today)),
           publishedOn: dayOf(appel.publishedOn!.toDate()),
           target: {
-            courts: posts.juridictions,
+            courts: posts.juridictions.map(({ fonction, ...court }) => ({ ...court, function: fonction })),
             label: targetLabelOf(appel),
             positions: posts.positions,
           },
@@ -160,7 +160,7 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                       'whether the call waives, for this court, the time on the current post the management guidelines ask',
                   }),
                   function: z
-                    .object({ id: z.enum(HEAD_FUNCTIONS), label: z.string() })
+                    .object({ id: z.enum(HEAD_FONCTIONS), label: z.string() })
                     .meta({ description: 'the head of the court, the post a candidate applies to' }),
                   id: z.string(),
                   label: z.string(),

@@ -45,7 +45,7 @@ describe('OrdreDuJour', () => {
     nominationFileIds: new Set(['nf-1']),
     nominationFiles: [
       {
-        currentPosition: faker.lorem.sentence(10),
+        currentPoste: faker.lorem.sentence(10),
         grade: 'G3',
         id: 'nf-1',
         name: faker.person.fullName(),
@@ -53,7 +53,7 @@ describe('OrdreDuJour', () => {
         outcome: { comment: null, value: 'VALIDATED' },
         rapporteurs: [],
         targetedGrade: 'G3',
-        targetedPosition: faker.lorem.sentence(10),
+        targetedPoste: faker.lorem.sentence(10),
       },
     ],
     presidentDeSeance: {

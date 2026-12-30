@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe('AuditionRequestToggle', () => {
-  it('requests an audition the position does not expect', async () => {
+  it('requests an audition the poste does not expect', async () => {
     const save = vi
       .spyOn($api.sessions, 'updateNominationFileAuditionRequest')
       .mockResolvedValue({} as RequestResponse);
@@ -75,7 +75,7 @@ describe('AuditionRequestToggle', () => {
     );
   });
 
-  it('asks to summon the magistrat for an audition the position does not ask for', () => {
+  it('asks to summon the magistrat for an audition the poste does not ask for', () => {
     renderCheckbox({ auditionRequired: true });
 
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent(

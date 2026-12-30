@@ -60,7 +60,7 @@ export class VivierFinder {
         appel: { select: CANDIDATURE_APPEL_SELECT },
         changedAt: true,
         id: true,
-        magistrat: { select: { ...CANDIDATURE_MAGISTRAT_SELECT, currentPositionId: true, grade: true } },
+        magistrat: { select: { ...CANDIDATURE_MAGISTRAT_SELECT, currentPosteId: true, grade: true } },
         magistratId: true,
         magistratStatus: true,
         positionProfiled: true,

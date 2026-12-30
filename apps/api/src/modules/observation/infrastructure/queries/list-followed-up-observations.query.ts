@@ -44,11 +44,11 @@ export class ListFollowedUpObservationsQuery {
       return paginate({
         items: pageItems.map((observation) => ({
           laterPropositions: (propositions.get(observation.id) ?? []).map(
-            ({ id, number, session, targetedGrade, targetedPosition }) => ({
+            ({ id, number, session, targetedGrade, targetedPoste }) => ({
               id,
               number,
               session: { date: session.date.toJson(), id: session.id, name: session.name },
-              targeted: { grade: targetedGrade, position: targetedPosition },
+              targeted: { grade: targetedGrade, poste: targetedPoste },
             }),
           ),
           observation: toListedSessionObservation(observation, files),

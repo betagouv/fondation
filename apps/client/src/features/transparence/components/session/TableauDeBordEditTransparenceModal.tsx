@@ -20,7 +20,7 @@ import {
 } from '@queries/nomination-sessions.queries';
 
 const FORM_ID = 'edit-transparence-form';
-const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'positionStartDate'] as const;
+const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'posteStartDate'] as const;
 
 /** a date typed halfway has an empty value like a cleared one: only its validity tells them apart */
 function incompleteDatesOf(form: HTMLFormElement): (typeof CLEARABLE_DATES)[number][] {
@@ -68,7 +68,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         observationsClosingDate: typedDate,
         dueDate: clearableDate,
         dsjPresentationDate: clearableDate,
-        positionStartDate: clearableDate,
+        posteStartDate: clearableDate,
       }),
     ),
     defaultValues: {
@@ -79,7 +79,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         : '',
       dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
       dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
-      positionStartDate: session.positionStartDate ? dateOnlyToIso(session.positionStartDate) : null,
+      posteStartDate: session.posteStartDate ? dateOnlyToIso(session.posteStartDate) : null,
     },
   });
 
@@ -90,7 +90,7 @@ export function TableauDeBordEditTransparenceModal(props: {
       observationsClosingDate: string;
       dueDate: string | null;
       dsjPresentationDate: string | null;
-      positionStartDate: string | null;
+      posteStartDate: string | null;
     },
     event?: BaseSyntheticEvent,
   ) => {
@@ -104,7 +104,7 @@ export function TableauDeBordEditTransparenceModal(props: {
           ...data,
           dsjPresentationDate: data.dsjPresentationDate || null,
           dueDate: data.dueDate || null,
-          positionStartDate: data.positionStartDate || null,
+          posteStartDate: data.posteStartDate || null,
         },
         sessionId: session.id,
       },
@@ -270,7 +270,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         />
         <Controller
           control={control}
-          name="positionStartDate"
+          name="posteStartDate"
           render={({ field: { onChange, value, ...field } }) => (
             <Input
               className="w-full"
@@ -284,8 +284,8 @@ export function TableauDeBordEditTransparenceModal(props: {
                 value: value ?? undefined,
                 ...field,
               }}
-              state={errors.positionStartDate ? 'error' : 'default'}
-              stateRelatedMessage={errors.positionStartDate?.message}
+              state={errors.posteStartDate ? 'error' : 'default'}
+              stateRelatedMessage={errors.posteStartDate?.message}
             />
           )}
         />

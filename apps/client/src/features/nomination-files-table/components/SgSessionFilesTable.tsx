@@ -26,7 +26,7 @@ import { NominationFileOutcome } from './cells/nomination-file-outcome/Nominatio
 import { NominationFileStatusCell } from './cells/NominationFileStatusCell';
 import { ObservantsCell } from './cells/ObservantsCell';
 import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
-import { NominationFileTargetPositionCell } from './cells/targeted-position/NominationFileTargetPositionCell';
+import { NominationFileTargetPosteCell } from './cells/targeted-poste/NominationFileTargetPosteCell';
 import { NominationFilesAutoAffectationButton } from './NominationFilesAutoAffectationButton';
 import { NominationFilesBulkActions } from './NominationFilesBulkActions';
 import { NominationFilesExportButton } from './NominationFilesExportButton';
@@ -49,7 +49,7 @@ const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
 const fileNumberCell = rowCell<SessionNominationFile>((file) => file.content.numeroDeDossier);
 const magistratCell = rowCell<SessionNominationFile>((file) => <SidePanelTrigger nominationFile={file} />);
 const posteCibleCell = rowCell<SessionNominationFile>((file) => (
-  <NominationFileTargetPositionCell nominationFile={file} />
+  <NominationFileTargetPosteCell nominationFile={file} />
 ));
 const observantsCell = rowCell<SessionNominationFile>((file) => <ObservantsCell nominationFile={file} />);
 const prioritiesCell = rowCell<SessionNominationFile>((file) => (

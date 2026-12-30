@@ -23,7 +23,7 @@ const AUDITIONS: Auditions = [
     contact: { email: 'marie-helene.de-la-rochefoucauld@justice.fr', phoneNumber: null },
     id: 'PROPOSED-file-1',
     magistrat: {
-      currentPosition: 'Présidente du tribunal judiciaire de VALENCIENNES',
+      currentPoste: 'Présidente du tribunal judiciaire de VALENCIENNES',
       id: 'magistrat-1',
       name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
     },
@@ -38,7 +38,7 @@ const AUDITIONS: Auditions = [
     contact: { email: null, phoneNumber: { label: null, number: '01 02 03 04 05' } },
     id: 'PROPOSED-file-2',
     magistrat: {
-      currentPosition: 'Procureur de la République TJ LILLE',
+      currentPoste: 'Procureur de la République TJ LILLE',
       id: 'magistrat-2',
       name: 'KOFFI Aminata',
     },
