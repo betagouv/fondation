@@ -46,7 +46,7 @@ async function main() {
     if (!LOCAL_AND_STAGING_DATABASES.includes(database))
       throw new Error(`Refusing to empty the database "${database}"`);
 
-    const bucket = process.env.S3_BUCKET || process.env.S3_REPORTS_ATTACHED_FILES_BUCKET;
+    const bucket = process.env.S3_BUCKET;
     if (!LOCAL_AND_STAGING_BUCKET_PREFIXES.some((prefix) => bucket?.startsWith(prefix))) {
       throw new Error(`Refusing to empty the bucket "${bucket}"`);
     }
@@ -137,8 +137,8 @@ async function tablesToEmpty(db) {
 function s3Client() {
   return new S3Client({
     credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY || process.env.SCW_ACCESS_KEY,
-      secretAccessKey: process.env.S3_SECRET_KEY || process.env.SCW_SECRET_KEY,
+      accessKeyId: process.env.S3_ACCESS_KEY,
+      secretAccessKey: process.env.S3_SECRET_KEY,
     },
     endpoint: process.env.S3_ENDPOINT || 'https://s3.fr-par.scw.cloud',
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
