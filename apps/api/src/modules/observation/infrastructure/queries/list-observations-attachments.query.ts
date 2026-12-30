@@ -7,7 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 
-const OBSERVATIONS_PER_FILE = 6;
+const OBSERVATIONS_PER_PROPOSITION = 6;
 
 @Injectable()
 export class ListObservationsAttachmentsQuery {
@@ -47,11 +47,11 @@ export class ListObservationsAttachmentsQuery {
       },
     });
 
-    const keptPerFile = new Map<string, number>();
+    const keptPerProposition = new Map<string, number>();
     const items = observations.flatMap((observation) => {
-      const kept = keptPerFile.get(observation.propositionId) ?? 0;
-      if (kept === OBSERVATIONS_PER_FILE) return [];
-      keptPerFile.set(observation.propositionId, kept + 1);
+      const kept = keptPerProposition.get(observation.propositionId) ?? 0;
+      if (kept === OBSERVATIONS_PER_PROPOSITION) return [];
+      keptPerProposition.set(observation.propositionId, kept + 1);
 
       return observation.files.map(({ file }) => ({
         fileId: file.id,

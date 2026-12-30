@@ -58,24 +58,38 @@ describe('sortByObservationBlock', () => {
 
   it('orders the rows of a bloc by their own reception date, in the requested order', () => {
     const rows = [
-      observation('early-first-file', { date: '2026-03-01', observantId: 'Martin', propositionRank: 0 }),
-      observation('late-second-file', { date: '2026-03-10', observantId: 'Martin', propositionRank: 1 }),
+      observation('early-first-proposition', {
+        date: '2026-03-01',
+        observantId: 'Martin',
+        propositionRank: 0,
+      }),
+      observation('late-second-proposition', {
+        date: '2026-03-10',
+        observantId: 'Martin',
+        propositionRank: 1,
+      }),
     ];
 
-    expect(ids(sortByObservationBlock(rows, 'desc'))).toEqual(['late-second-file', 'early-first-file']);
-    expect(ids(sortByObservationBlock(rows, 'asc'))).toEqual(['early-first-file', 'late-second-file']);
+    expect(ids(sortByObservationBlock(rows, 'desc'))).toEqual([
+      'late-second-proposition',
+      'early-first-proposition',
+    ]);
+    expect(ids(sortByObservationBlock(rows, 'asc'))).toEqual([
+      'early-first-proposition',
+      'late-second-proposition',
+    ]);
   });
 
   it('orders the rows of a bloc received the same day by proposition', () => {
     const sorted = sortByObservationBlock(
       [
-        observation('second-file', { date: '2026-03-01', observantId: 'Martin', propositionRank: 1 }),
-        observation('first-file', { date: '2026-03-01', observantId: 'Martin', propositionRank: 0 }),
+        observation('second-proposition', { date: '2026-03-01', observantId: 'Martin', propositionRank: 1 }),
+        observation('first-proposition', { date: '2026-03-01', observantId: 'Martin', propositionRank: 0 }),
       ],
       'desc',
     );
 
-    expect(ids(sorted)).toEqual(['first-file', 'second-file']);
+    expect(ids(sorted)).toEqual(['first-proposition', 'second-proposition']);
   });
 
   it('breaks a tie on the bloc date by observant name, ignoring accents and case', () => {
@@ -217,7 +231,7 @@ describe('sortByObservedMagistrat', () => {
   it('keeps the rows of a proposition together, most recent first, in both orders', () => {
     // the other proposition holds the most recent observation, and the oldest row's observant comes first
     const observations = [
-      observed('other-file', { date: '2026-03-10', lastName: 'MARTIN', propositionRank: 2 }),
+      observed('other-proposition', { date: '2026-03-10', lastName: 'MARTIN', propositionRank: 2 }),
       observed('early', {
         date: '2026-03-01',
         lastName: 'MARTIN',
@@ -226,7 +240,7 @@ describe('sortByObservedMagistrat', () => {
       }),
       observed('late', { date: '2026-03-05', lastName: 'MARTIN', observantName: 'Zola', propositionRank: 1 }),
     ];
-    const expected = ['late', 'early', 'other-file'];
+    const expected = ['late', 'early', 'other-proposition'];
 
     expect(ids(sortByObservedMagistrat(observations, 'asc'))).toEqual(expected);
     expect(ids(sortByObservedMagistrat(observations, 'desc'))).toEqual(expected);

@@ -55,7 +55,7 @@ const ObservationSchema = z.object({
       }),
     )
     .describe(
-      'the other propositions of the session the observant observed, most recent reception first, then by file number',
+      'the other propositions of the session the observant observed, most recent reception first, then by proposition number',
     ),
 });
 

@@ -2643,7 +2643,7 @@ export type ListObservationsResponseDto = {
         }>;
         createdAt: string;
         /**
-         * the other propositions of the session the observant observed, most recent reception first, then by file number
+         * the other propositions of the session the observant observed, most recent reception first, then by proposition number
          */
         relatedPropositions: Array<{
             observationId: string;
