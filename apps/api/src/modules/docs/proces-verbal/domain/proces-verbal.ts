@@ -105,25 +105,11 @@ export class ProcesVerbalSectionTitleEdited {
   ) {}
 }
 
-export class ProcesVerbalSectionTitleReset {
-  constructor(
-    readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly issue: DocIssuePropositionEnum,
-  ) {}
-}
-
 export class ProcesVerbalSectionIntroEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
     readonly issue: DocIssuePropositionEnum,
     readonly html: string,
-  ) {}
-}
-
-export class ProcesVerbalSectionIntroReset {
-  constructor(
-    readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly issue: DocIssuePropositionEnum,
   ) {}
 }
 
@@ -197,9 +183,7 @@ export type ProcesVerbalEvent =
   | ProcesVerbalPropositionNoteDeleted
   | ProcesVerbalPropositionNoteReset
   | ProcesVerbalSectionTitleEdited
-  | ProcesVerbalSectionTitleReset
   | ProcesVerbalSectionIntroEdited
-  | ProcesVerbalSectionIntroReset
   | ProcesVerbalValidated
   | ProcesVerbalInvalidated
   | ProcesVerbalDraftOpened
@@ -490,18 +474,8 @@ export class ProcesVerbal {
     this.#messages.push(new ProcesVerbalSectionTitleEdited(this.id, command.issue, command.text));
   }
 
-  resetSectionTitle(command: { issue: DocIssuePropositionEnum }): void {
-    this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionTitleReset(this.id, command.issue));
-  }
-
   editSectionIntro(command: { html: string; issue: DocIssuePropositionEnum }): void {
     this.openDraft();
     this.#messages.push(new ProcesVerbalSectionIntroEdited(this.id, command.issue, command.html));
-  }
-
-  resetSectionIntro(command: { issue: DocIssuePropositionEnum }): void {
-    this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionIntroReset(this.id, command.issue));
   }
 }

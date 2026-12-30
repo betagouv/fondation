@@ -16,12 +16,7 @@ import { Db } from '../../framework/database';
 import { Files } from '../../framework/files';
 import { TransparenceService } from '../../session/transparence/infrastructure/transparence.service';
 import type { Impersonation } from '../../shared/policies/personal-content.policies';
-import {
-  Rapport,
-  RapportAttachmentDetached,
-  RapportFilesAttached,
-  RapportUpdated,
-} from '../domain/rapport';
+import { Rapport, RapportAttachmentDetached, RapportFilesAttached, RapportUpdated } from '../domain/rapport';
 import { rapportLock } from '../domain/rapport-lock';
 
 @Injectable()

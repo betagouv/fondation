@@ -61,7 +61,6 @@ import {
   ImportNominationSessionFromLodamXlsxDto,
   ListGdsNominationSessionsQueryDto,
   UpdateNominationSessionDto,
-  UpdateNominationSessionPropositionsObservantsAnnoncesDto,
   UploadPropositionAttachmentsDto,
   UploadSessionAttachmentsDto,
   WriteSessionCommentDto,
@@ -189,21 +188,6 @@ export class SessionController {
       posteStartDate: form.posteStartDate ?? null,
       propositions,
       userId: user.id,
-    });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
-  @Post('/lodam/:sessionId/observants-annonces')
-  @UseMultipartBody({ schema: UpdateNominationSessionPropositionsObservantsAnnoncesDto })
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async updateSessionObservantsAnnonces(
-    @Param('sessionId') sessionId: string,
-    @Body(LodamXlsxPipe)
-    propositions: LodamTransparenceProposition[],
-  ) {
-    await this.sessions.updateSessionPropositionObservantsAnnonces({
-      propositions,
-      sessionId,
     });
   }
 

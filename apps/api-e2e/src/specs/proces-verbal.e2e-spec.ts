@@ -353,7 +353,7 @@ test.describe('Procès-verbal', () => {
     });
   });
 
-  test('should give back the generated text of each part reset after a validation, and the written text when the draft is discarded', async ({
+  test('should give back the generated text of the parts reset after a validation, and the written text when the draft is discarded', async ({
     agent,
     docs,
     expect,
@@ -379,13 +379,16 @@ test.describe('Procès-verbal', () => {
     await agent.docs.editProcesVerbalSectionIntro({ body: { html: '<p>Section écrite</p>' }, path: sectionPath });
     await agent.docs.validateProcesVerbal({ path });
 
-    // the first reset forks a draft whose rows are brand new, and the others have to land there all the same
+    // the first reset forks a draft whose rows are brand new, and the second one has to land there all the same
     await agent.docs.resetProcesVerbalIntro({ path });
     await agent.docs.resetProcesVerbalConclusion({ path });
-    await agent.docs.resetProcesVerbalSectionTitle({ path: sectionPath });
-    await agent.docs.resetProcesVerbalSectionIntro({ path: sectionPath });
 
-    expect(await partsOf()).toEqual(generated);
+    expect(await partsOf()).toMatchObject([
+      generated.at(0)!,
+      { edited: true, text: 'Titre écrit' },
+      { edited: true, html: '<p>Section écrite</p>' },
+      generated.at(-1)!,
+    ]);
     const reset = await agent.docs.detailsProcesVerbal({ path });
     expect(reset.data).toMatchObject({ hasValidatedVersion: true, status: 'DRAFT' });
 
@@ -883,15 +886,21 @@ test.describe('Procès-verbal', () => {
     docs,
     expect,
     membre,
+    sql,
   }) => {
     const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour);
-    await agent.docs.generateProcesVerbalPdf({
-      parseAs: 'arrayBuffer',
-      path: { procesVerbalId },
-      throwOnError: true,
-    });
+    // a validation that failed halfway leaves its PDF on the draft
+    await sql`
+      with pdf as (
+        insert into files_context.files (bucket, name, path)
+        values ('bucket-de-test', 'proces-verbal.pdf', array['proces-verbal.pdf'])
+        returning id
+      )
+      update docs.proces_verbal_version set pdf_id = (select id from pdf)
+      where proces_verbal_id = ${procesVerbalId}
+    `;
 
     await agent.docs.updateOrdreDuJourMetadata({
       body: {

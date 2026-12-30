@@ -24,8 +24,6 @@ import {
   SessionTransparencePropositionMissingEvaluationUpdated,
   SessionTransparencePropositionPrioritesUpdated,
   SessionTransparencePropositionRapporteursAffected,
-  SessionTransparencePropositionsObservantsAnnoncesUpdated,
-  UnknownPropositions,
   MembreDeporteAffected,
   RapporteurDeporte,
   SessionTransparence,
@@ -676,75 +674,6 @@ describe('SessionTransparence', () => {
         }),
       );
     });
-  });
-
-  it('should update the announced observants', () => {
-    const session = SessionTransparence.from({
-      formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
-      propositions: [
-        {
-          auditionRequired: false,
-          id: 'proposition-1',
-          isRestitue: false,
-          issue: null,
-          posteRequiresAudition: false,
-        },
-      ],
-      version: null,
-    });
-
-    session.updatePropositionObservantsAnnonces({
-      existingPropositions: [{ id: 'proposition-1', propositionNumber: 1 }],
-      propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
-    });
-
-    const [message] = session.messages;
-    expect(message).toEqual(
-      new SessionTransparencePropositionsObservantsAnnoncesUpdated(session.id, [
-        { id: 'proposition-1', observantsAnnonces: ['BOURDIEU Pierre'] },
-      ]),
-    );
-  });
-
-  it('should throw when updating the announced observants, but proposition number is unknown', () => {
-    const session = SessionTransparence.from({
-      formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
-      propositions: [],
-      version: null,
-    });
-
-    expect(() =>
-      session.updatePropositionObservantsAnnonces({
-        existingPropositions: [],
-        propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
-      }),
-    ).toThrow(new UnknownPropositions([1]));
-  });
-
-  it('should throw when updating the announced observants on propositions already restituées', () => {
-    const session = SessionTransparence.from({
-      formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
-      propositions: [
-        {
-          auditionRequired: false,
-          id: 'proposition-id-1',
-          isRestitue: true,
-          issue: 'AVIS_CONFORME_OU_FAVORABLE',
-          posteRequiresAudition: false,
-        },
-      ],
-      version: null,
-    });
-
-    expect(() =>
-      session.updatePropositionObservantsAnnonces({
-        existingPropositions: [{ id: 'proposition-id-1', propositionNumber: 1 }],
-        propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
-      }),
-    ).toThrow(CantUpdatePropositions);
   });
 
   it('should define the proposition issue', () => {

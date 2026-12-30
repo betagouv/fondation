@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
-import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { isAuditionExpected, isAuditionRequired } from '../../../../shared/policies/auditioned-poste.policy';
 import { PropositionSnapshot } from '../../domain/proposition-snapshot';
@@ -17,24 +16,6 @@ export class TransparencePropositionsFinder {
 
     private readonly propositionsRestituees: PropositionsRestitueesFinder,
   ) {}
-
-  @Transactional()
-  async bySessionAndPropositionNumber(query: {
-    propositionNumbers: readonly number[];
-    sessionId: string;
-  }): Promise<{ id: string; propositionNumber: number }[]> {
-    const propositions = await this.db.tx.proposition.findMany({
-      select: { id: true, number: true } satisfies Prisma.PropositionSelect,
-      where: {
-        number: { in: query.propositionNumbers as number[] },
-        sessionId: query.sessionId,
-      },
-    });
-
-    return propositions
-      .filter((x): x is { id: string; number: number } => isDefined(x.number))
-      .map(({ id, number: propositionNumber }) => ({ id, propositionNumber }));
-  }
 
   @Transactional()
   async idsInSession(query: { ids: readonly string[]; sessionId: string }): Promise<Set<string>> {

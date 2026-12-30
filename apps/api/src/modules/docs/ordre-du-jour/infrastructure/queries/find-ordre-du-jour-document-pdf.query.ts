@@ -1,9 +1,9 @@
-import { Injectable, Logger, NotFoundException, StreamableFile } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES, Files } from '../../../../framework/files';
+import { FILE_MIME_TYPES, Files } from '../../../../framework/files';
 import { PdfRenderer } from '../../../../framework/pdf';
 import { docFileName } from '../../../shared/domain/doc-file-name';
 import { OrdreDuJourVersionFinder } from '../finders/ordre-du-jour-version.finder';
@@ -22,25 +22,14 @@ export class FindOrdreDuJourDocumentPdfQuery {
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
   ) {}
 
-  /** makes sure the version carries its PDF, without opening a stream nobody reads */
+  /** makes sure the version carries its PDF */
   async ensure(query: { id: string }): Promise<void> {
-    const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
-    const version = await this.db.tx.ordreDuJourVersion.findUnique({
-      select: { pdfFileId: true } satisfies Prisma.OrdreDuJourVersionSelect,
-      where: { id: versionId },
-    });
-
-    if (version?.pdfFileId) return;
-    await this.handle({ forceNew: true, id: query.id });
-  }
-
-  async handle(query: { forceNew?: boolean; id: string }): Promise<StreamableFile> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: query.id });
 
     const version = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
         ordreDuJour: { select: { formation: true, sessionId: true, sessionName: true } },
-        pdf: { select: { id: true, name: true } },
+        pdfFileId: true,
         presidentDeSeanceFirstName: true,
         presidentDeSeanceLastName: true,
         seanceDate: true,
@@ -49,21 +38,10 @@ export class FindOrdreDuJourDocumentPdfQuery {
     });
 
     if (!version) throw new NotFoundException();
-    const ordreDuJour = version.ordreDuJour;
+    if (version.pdfFileId) return;
+    const { ordreDuJour } = version;
 
-    // Stream the cached PDF from S3 outside of any transaction.
-    if (!query.forceNew && version.pdf?.id) {
-      const file$ = await this.files.getFile({ fileId: version.pdf.id });
-      if (file$) {
-        return new StreamableFile(file$, {
-          disposition: contentDisposition({ name: version.pdf.name }),
-          type: FILE_MIME_TYPES.pdf,
-        });
-      }
-      // the storage lost it: rendered again from the HTML the version froze
-    }
-
-    const html = await this.findOrdreDuJourDocumentQuery.handle(query);
+    const html = await this.findOrdreDuJourDocumentQuery.handle({ forceNew: true, id: query.id });
     const buffer = await this.pdfRenderer.render(html);
 
     const name = docFileName({
@@ -88,16 +66,11 @@ export class FindOrdreDuJourDocumentPdfQuery {
       // a validation sent twice renders twice: the PDF the other one attached meanwhile stays
       const { count } = await this.db.tx.ordreDuJourVersion.updateMany({
         data: { pdfFileId },
-        where: { id: versionId, pdfFileId: version.pdf?.id ?? null },
+        where: { id: versionId, pdfFileId: null },
       });
       if (count === 0) this.files.delete([{ id: pdfFileId, path: path.split('/') }]);
     } else {
       this.logger.warn(`Failed storing the PDF file`);
     }
-
-    return new StreamableFile(buffer, {
-      disposition: contentDisposition({ name }),
-      type: FILE_MIME_TYPES.pdf,
-    });
   }
 }

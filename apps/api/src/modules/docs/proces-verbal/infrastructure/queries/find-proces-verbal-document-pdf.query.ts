@@ -1,9 +1,9 @@
-import { Injectable, Logger, NotFoundException, StreamableFile } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
 import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
-import { contentDisposition, FILE_MIME_TYPES, Files } from '../../../../framework/files';
+import { FILE_MIME_TYPES, Files } from '../../../../framework/files';
 import { PdfRenderer } from '../../../../framework/pdf';
 import { docFileName } from '../../../shared/domain/doc-file-name';
 import { ProcesVerbalVersionFinder } from '../finders/proces-verbal-version.finder';
@@ -23,24 +23,13 @@ export class FindProcesVerbalDocumentPdfQuery {
     private readonly procesVerbalVersionFinder: ProcesVerbalVersionFinder,
   ) {}
 
-  /** makes sure the version carries its PDF, without opening a stream nobody reads */
+  /** makes sure the version carries its PDF */
   async ensure(query: { id: string }): Promise<void> {
     const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id });
     const version = await this.db.tx.procesVerbalVersion.findUnique({
       where: { id: versionId },
-      select: { pdfId: true } satisfies Prisma.ProcesVerbalVersionSelect,
-    });
-
-    if (version?.pdfId) return;
-    await this.handle({ id: query.id, forceNew: true });
-  }
-
-  async handle(query: { id: string; forceNew?: boolean }): Promise<StreamableFile> {
-    const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id });
-    const procesVerbal = await this.db.tx.procesVerbalVersion.findUnique({
-      where: { id: versionId },
       select: {
-        pdf: { select: { id: true, name: true } },
+        pdfId: true,
         presidentDeSeance: { select: { firstName: true, lastName: true } },
         presidentDeSeanceFirstName: true,
         presidentDeSeanceLastName: true,
@@ -52,30 +41,19 @@ export class FindProcesVerbalDocumentPdfQuery {
       } satisfies Prisma.ProcesVerbalVersionSelect,
     });
 
-    if (!procesVerbal) throw new NotFoundException();
+    if (!version) throw new NotFoundException();
+    if (version.pdfId) return;
 
-    // Stream the cached PDF from S3 outside of any transaction.
-    if (!query.forceNew && procesVerbal.pdf?.id) {
-      const file$ = await this.files.getFile({ fileId: procesVerbal.pdf.id });
-      if (file$) {
-        return new StreamableFile(file$, {
-          type: FILE_MIME_TYPES.pdf,
-          disposition: contentDisposition({ name: procesVerbal.pdf.name }),
-        });
-      }
-      // the storage lost it: rendered again from the HTML the version froze
-    }
-
-    const html = await this.findProcesVerbalDocumentQuery.handle(query);
+    const html = await this.findProcesVerbalDocumentQuery.handle({ forceNew: true, id: query.id });
     const buffer = await this.pdfRenderer.render(html);
 
-    const { ordreDuJour } = procesVerbal.procesVerbal;
+    const { ordreDuJour } = version.procesVerbal;
     if (!ordreDuJour) throw new NotFoundException();
 
     const name = docFileName({
-      date: DateOnly.fromUtcDate(procesVerbal.seanceDate),
+      date: DateOnly.fromUtcDate(version.seanceDate),
       formation: ordreDuJour.formation,
-      presidentDeSeance: printedPresidentDeSeanceName(procesVerbal),
+      presidentDeSeance: printedPresidentDeSeanceName(version),
       sessionName: ordreDuJour.sessionName,
       type: 'PROCES_VERBAL',
       typeDeSaisine: 'TRANSPARENCE_GDS',
@@ -91,16 +69,11 @@ export class FindProcesVerbalDocumentPdfQuery {
       // a validation sent twice renders twice: the PDF the other one attached meanwhile stays
       const { count } = await this.db.tx.procesVerbalVersion.updateMany({
         data: { pdfId: pdfFileId },
-        where: { id: versionId, pdfId: procesVerbal.pdf?.id ?? null },
+        where: { id: versionId, pdfId: null },
       });
       if (count === 0) this.files.delete([{ id: pdfFileId, path: path.split('/') }]);
     } else {
       this.logger.warn(`Failed storing the PDF file`);
     }
-
-    return new StreamableFile(buffer, {
-      disposition: contentDisposition({ name }),
-      type: FILE_MIME_TYPES.pdf,
-    });
   }
 }

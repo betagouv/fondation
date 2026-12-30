@@ -39,7 +39,7 @@ describe('FindOrdreDuJourDocumentPdfQuery', () => {
 
     tx.ordreDuJourVersion.findUnique.mockResolvedValue({
       ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
-      pdf: null,
+      pdfFileId: null,
       presidentDeSeanceFirstName: 'Jeanne',
       presidentDeSeanceLastName: 'Martin',
       seanceDate: new Date('2026-02-10'),
@@ -49,7 +49,7 @@ describe('FindOrdreDuJourDocumentPdfQuery', () => {
   it('should attach the rendered PDF to a version that holds none', async () => {
     tx.ordreDuJourVersion.updateMany.mockResolvedValue({ count: 1 });
 
-    await query.handle({ forceNew: true, id: 'ordre-du-jour-id' });
+    await query.ensure({ id: 'ordre-du-jour-id' });
 
     expect(tx.ordreDuJourVersion.updateMany).toHaveBeenCalledWith({
       data: { pdfFileId: 'rendered-id' },
@@ -61,7 +61,7 @@ describe('FindOrdreDuJourDocumentPdfQuery', () => {
   it('should delete the rendered PDF when another validation attached one meanwhile', async () => {
     tx.ordreDuJourVersion.updateMany.mockResolvedValue({ count: 0 });
 
-    await query.handle({ forceNew: true, id: 'ordre-du-jour-id' });
+    await query.ensure({ id: 'ordre-du-jour-id' });
 
     expect(files.delete).toHaveBeenCalledExactlyOnceWith([
       {

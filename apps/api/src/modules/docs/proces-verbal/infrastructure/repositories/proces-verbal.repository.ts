@@ -54,9 +54,7 @@ import {
   ProcesVerbalDraftUpdatedBySystem,
   ProcesVerbalInvalidated,
   ProcesVerbalSectionIntroEdited,
-  ProcesVerbalSectionIntroReset,
   ProcesVerbalSectionTitleEdited,
-  ProcesVerbalSectionTitleReset,
   ProcesVerbalSkippedUpdateSettled,
   ProcesVerbalUpdated,
   ProcesVerbalUpdateSkipped,
@@ -328,12 +326,8 @@ export class ProcesVerbalRepository {
         await this.persistProcesVerbalPropositionNoteReset(message);
       } else if (message instanceof ProcesVerbalSectionTitleEdited) {
         await this.persistProcesVerbalSectionTitleEdited(message);
-      } else if (message instanceof ProcesVerbalSectionTitleReset) {
-        await this.persistProcesVerbalSectionTitleReset(message);
       } else if (message instanceof ProcesVerbalSectionIntroEdited) {
         await this.persistProcesVerbalSectionIntroEdited(message);
-      } else if (message instanceof ProcesVerbalSectionIntroReset) {
-        await this.persistProcesVerbalSectionIntroReset(message);
       } else if (message instanceof ProcesVerbalValidated) {
         await this.persistProcesVerbalValidated(message);
       } else if (message instanceof ProcesVerbalInvalidated) {
@@ -813,30 +807,12 @@ export class ProcesVerbalRepository {
     await this.recomputeState(versionId);
   }
 
-  private async persistProcesVerbalSectionTitleReset(message: ProcesVerbalSectionTitleReset) {
-    const versionId = await this.procesVerbalVersionFinder.latest(message);
-    await this.db.tx.procesVerbalSectionTitle.deleteMany({
-      where: { issue: message.issue, versionId },
-    });
-
-    await this.recomputeState(versionId);
-  }
-
   private async persistProcesVerbalSectionIntroEdited(message: ProcesVerbalSectionIntroEdited) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
     await this.db.tx.procesVerbalSectionIntro.upsert({
       create: { html: message.html, issue: message.issue, versionId },
       update: { html: message.html },
       where: { primaryKey: { issue: message.issue, versionId } },
-    });
-
-    await this.recomputeState(versionId);
-  }
-
-  private async persistProcesVerbalSectionIntroReset(message: ProcesVerbalSectionIntroReset) {
-    const versionId = await this.procesVerbalVersionFinder.latest(message);
-    await this.db.tx.procesVerbalSectionIntro.deleteMany({
-      where: { issue: message.issue, versionId },
     });
 
     await this.recomputeState(versionId);
@@ -1059,8 +1035,8 @@ export class ProcesVerbalRepository {
   }
 
   /**
-   * a rewritten part makes the stored document stale, so it is dropped and rendered again on the
-   * next read. The validation is left alone: editing a validated procès-verbal forks a draft instead.
+   * a rewritten part makes the stored document stale, so it is dropped and rendered again when it
+   * is next needed. The validation is left alone: editing a validated procès-verbal forks a draft instead.
    */
   private async resetDocumentData(versionId: string): Promise<void> {
     const version = await this.db.tx.procesVerbalVersion.findUnique({

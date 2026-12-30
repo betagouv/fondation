@@ -28,10 +28,7 @@ export class RapportUpdated {
   ) {}
 }
 
-type RapportEvent =
-  | RapportFilesAttached
-  | RapportAttachmentDetached
-  | RapportUpdated;
+type RapportEvent = RapportFilesAttached | RapportAttachmentDetached | RapportUpdated;
 
 export class Rapport {
   private constructor(readonly id: Id<'RapportId'>) {}

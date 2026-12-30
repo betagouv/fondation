@@ -1,5 +1,5 @@
 import { Transactional } from '@nestjs-cls/transactional';
-import { forwardRef, Inject, Injectable, StreamableFile } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
 import { lockOrdresDuJourRawQuery } from '../../../generated/prisma/sql';
@@ -190,10 +190,6 @@ export class OrdresDuJourService {
 
   getOrCreateOrdreDuJourDocument(query: { id: string }): Promise<string> {
     return this.findOrdreDuJourDocumentQuery.handle(query);
-  }
-
-  getOrCreateOrdreDuJourDocumentPdf(query: { id: string }): Promise<StreamableFile> {
-    return this.findOrdreDuJourDocumentPdfQuery.handle(query);
   }
 
   detailsSessionOrdreDuJour(query: {

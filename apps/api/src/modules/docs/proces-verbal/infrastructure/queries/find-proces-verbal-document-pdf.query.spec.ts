@@ -38,7 +38,7 @@ describe('FindProcesVerbalDocumentPdfQuery', () => {
     );
 
     tx.procesVerbalVersion.findUnique.mockResolvedValue({
-      pdf: null,
+      pdfId: null,
       presidentDeSeanceFirstName: 'Jeanne',
       presidentDeSeanceLastName: 'Martin',
       procesVerbal: {
@@ -51,7 +51,7 @@ describe('FindProcesVerbalDocumentPdfQuery', () => {
   it('should attach the rendered PDF to a version that holds none', async () => {
     tx.procesVerbalVersion.updateMany.mockResolvedValue({ count: 1 });
 
-    await query.handle({ forceNew: true, id: 'proces-verbal-id' });
+    await query.ensure({ id: 'proces-verbal-id' });
 
     expect(tx.procesVerbalVersion.updateMany).toHaveBeenCalledWith({
       data: { pdfId: 'rendered-id' },
@@ -63,7 +63,7 @@ describe('FindProcesVerbalDocumentPdfQuery', () => {
   it('should delete the rendered PDF when another validation attached one meanwhile', async () => {
     tx.procesVerbalVersion.updateMany.mockResolvedValue({ count: 0 });
 
-    await query.handle({ forceNew: true, id: 'proces-verbal-id' });
+    await query.ensure({ id: 'proces-verbal-id' });
 
     expect(files.delete).toHaveBeenCalledExactlyOnceWith([
       {

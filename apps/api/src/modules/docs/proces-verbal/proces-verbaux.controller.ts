@@ -11,7 +11,6 @@ import {
   Post,
   Put,
   Query,
-  StreamableFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
@@ -19,7 +18,6 @@ import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
-import { FILE_MIME_TYPES } from '../../framework/files';
 import { AuthedUser, HasRole } from '../../simple-auth';
 import { DOC_ISSUES_PROPOSITION, DocIssuePropositionEnum } from '../shared/domain/doc-issue-proposition';
 import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
@@ -110,14 +108,6 @@ export class ProcesVerbauxController {
   @Get('/proces-verbaux/:procesVerbalId.html')
   generateProcesVerbalHtml(@Param('procesVerbalId') procesVerbalId: string): Promise<string> {
     return this.procesVerbaux.getOrCreateProcesVerbalDocument({ id: procesVerbalId });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
-  @ApiProduces(FILE_MIME_TYPES.pdf)
-  @ApiOkResponse({ content: { [FILE_MIME_TYPES.pdf]: {} } })
-  @Get('/proces-verbaux/:procesVerbalId.pdf')
-  generateProcesVerbalPdf(@Param('procesVerbalId') procesVerbalId: string): Promise<StreamableFile> {
-    return this.procesVerbaux.getOrCreateProcesVerbalDocumentPdf({ id: procesVerbalId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -270,24 +260,6 @@ export class ProcesVerbauxController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/:issue/title')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
-  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  resetProcesVerbalSectionTitle(
-    @AuthedUser() authUser: { id: string },
-    @Param('procesVerbalId') procesVerbalId: string,
-    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
-    issue: DocIssuePropositionEnum,
-  ): Promise<void> {
-    return this.procesVerbaux.resetProcesVerbalSectionTitle({
-      authorId: authUser.id,
-      id: procesVerbalId,
-      issue,
-    });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
   @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
@@ -305,24 +277,6 @@ export class ProcesVerbauxController {
       issue,
       html: body.html,
       id: procesVerbalId,
-    });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
-  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
-  resetProcesVerbalSectionIntro(
-    @AuthedUser() authUser: { id: string },
-    @Param('procesVerbalId') procesVerbalId: string,
-    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
-    issue: DocIssuePropositionEnum,
-  ): Promise<void> {
-    return this.procesVerbaux.resetProcesVerbalSectionIntro({
-      authorId: authUser.id,
-      id: procesVerbalId,
-      issue,
     });
   }
 
