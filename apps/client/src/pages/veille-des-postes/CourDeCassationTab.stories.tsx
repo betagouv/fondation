@@ -24,12 +24,12 @@ import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-co
 type Magistrat = ListedMagistratsCourDeCassationDto['items'][number] & { posteId: CourDeCassationFonction };
 
 const POSTES = [
-  { id: 'FIRST_PRESIDENT', label: 'Premier président' },
-  { id: 'CHAMBER_PRESIDENT', label: 'Présidents de chambre' },
-  { id: 'COUNSELLOR', label: 'Conseillers' },
-  { id: 'REFERENDARY_COUNSELLOR', label: 'Conseillers référendaires' },
-  { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeurs 2e grade' },
-  { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeurs 1er grade' },
+  { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
+  { id: 'PRESIDENT_DE_CHAMBRE', label: 'Présidents de chambre' },
+  { id: 'CONSEILLER', label: 'Conseillers' },
+  { id: 'CONSEILLER_REFERENDAIRE', label: 'Conseillers référendaires' },
+  { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeurs 2e grade' },
+  { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeurs 1er grade' },
 ] as const satisfies readonly { id: CourDeCassationFonction; label: string }[];
 
 const MAGISTRAT_TITLES = [
@@ -98,21 +98,21 @@ const MAGISTRATS: Magistrat[] = MAGISTRATS_PER_FONCTION.flatMap((count, rank) =>
 
 const CANDIDATURE_COUNTS = [[0], [2, 0, 0, 1, 0, 0], [12], [5], [2], [1]];
 
-const CHAMBERS = [
-  { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
-  { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
-  { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
-  { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
-  { id: 'SOCIAL', label: 'Chambre sociale' },
-  { id: 'CRIMINAL', label: 'Chambre criminelle' },
+const CHAMBRES = [
+  { id: 'PREMIERE_CIVILE', label: 'Première chambre civile' },
+  { id: 'DEUXIEME_CIVILE', label: 'Deuxième chambre civile' },
+  { id: 'TROISIEME_CIVILE', label: 'Troisième chambre civile' },
+  { id: 'COMMERCIALE', label: 'Chambre commerciale, financière et économique' },
+  { id: 'SOCIALE', label: 'Chambre sociale' },
+  { id: 'CRIMINELLE', label: 'Chambre criminelle' },
 ] as const;
 
 /** the viviers of profiled postes stay apart from the vivier of their fonction */
 const PROFILED_VIVIERS: Partial<Record<CourDeCassationFonction, CourDeCassationVivier[]>> = {
-  COUNSELLOR: [
+  CONSEILLER: [
     {
       candidatureCount: 3,
-      chamber: null,
+      chambre: null,
       posteProfile: {
         id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
         precision:
@@ -121,7 +121,7 @@ const PROFILED_VIVIERS: Partial<Record<CourDeCassationFonction, CourDeCassationV
     },
     {
       candidatureCount: 1,
-      chamber: null,
+      chambre: null,
       posteProfile: {
         id: '2e8f9a0b-1c2d-4e3f-8a5b-6c7d8e9f0a1b',
         precision: 'affecté au service de documentation, des études et du rapport (SDER)',
@@ -148,9 +148,9 @@ const magistratsHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation
       ...fonction,
       count: storyCountOf(bySearch, (m) => [m.posteId], fonction.id),
       viviers: [
-        ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chamber) => ({
+        ...CANDIDATURE_COUNTS[rank]!.map((candidatureCount, chambre) => ({
           candidatureCount,
-          chamber: fonction.id === 'CHAMBER_PRESIDENT' ? CHAMBERS[chamber]! : null,
+          chambre: fonction.id === 'PRESIDENT_DE_CHAMBRE' ? CHAMBRES[chambre]! : null,
           posteProfile: null,
         })),
         ...(PROFILED_VIVIERS[fonction.id] ?? []),

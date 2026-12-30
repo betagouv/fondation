@@ -185,7 +185,7 @@ export class ListedMagistratsCourDeCassationDto extends createPaginatedZodDto(
         count: z.number(),
         id: z.enum(COUR_DE_CASSATION_FONCTIONS),
         label: z.string(),
-        /** one per chamber for the chamber presidents: their candidatures still in the running whatever the filters */
+        /** one per chambre for the présidents de chambre: their candidatures still in the running whatever the filters */
         viviers: z.array(courDeCassationVivierSchema),
       }),
     ),

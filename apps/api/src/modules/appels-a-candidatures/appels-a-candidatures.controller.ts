@@ -95,7 +95,7 @@ function metadataOf(body: CreateAppelACandidaturesDto | UpdateAppelACandidatures
     targetJuridictionTypes: body.targetJuridictionTypes ?? [],
     targetPostes: (body.targetPostes ?? []).map((line) => ({
       ...line,
-      chamber: line.chamber ?? null,
+      chambre: line.chambre ?? null,
       id: line.id ?? null,
       posteProfileId: line.posteProfileId,
       precision: line.precision ?? null,

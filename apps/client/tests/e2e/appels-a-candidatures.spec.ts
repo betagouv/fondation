@@ -7,7 +7,7 @@ test.describe('appels à candidatures', () => {
     const precision = `chargé de mission ${search}`;
     await http.http.post('/api/appels-a-candidatures/v1', {
       data: {
-        targetPostes: [{ adaptsGuidelines: false, fonction: 'COUNSELLOR', precision, profiled: true }],
+        targetPostes: [{ adaptsGuidelines: false, fonction: 'CONSEILLER', precision, profiled: true }],
         type: 'CCASS',
       } satisfies CreateAppelACandidaturesDto,
     });

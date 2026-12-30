@@ -723,7 +723,7 @@ describe('AppelACandidaturesDetailsPage', () => {
   it('marks the postes the appel profiles and writes under the targets only the precisions filled', async () => {
     const poste = {
       adaptsGuidelines: false,
-      chamber: null,
+      chambre: null,
       posteProfileId: null,
       precision: null,
       precisionLabel: null,
@@ -738,14 +738,14 @@ describe('AppelACandidaturesDetailsPage', () => {
         targetPostes: [
           {
             ...poste,
-            fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+            fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
             id: 'poste-1',
             label: 'Premier président',
             title: 'Premier président',
           },
           {
             ...poste,
-            fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+            fonction: { id: 'CONSEILLER', label: 'Conseiller' },
             id: 'poste-2',
             label: 'Conseiller (profilé)',
             posteProfileId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
@@ -756,7 +756,7 @@ describe('AppelACandidaturesDetailsPage', () => {
           },
           {
             ...poste,
-            fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+            fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
             id: 'poste-3',
             label: 'Auditeur 1er grade (profilé)',
             precisionLabel: "Précision du poste profilé d'auditeur 1er grade",

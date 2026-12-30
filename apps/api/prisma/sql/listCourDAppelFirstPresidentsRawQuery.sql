@@ -54,7 +54,7 @@ FROM data_administration_context.juridictions AS j
 WHERE (
   j.type_jur = ANY($1::TEXT[])
   AND (j.date_suppression IS NULL OR j.date_suppression > CURRENT_DATE)
-  -- one vector for all, so that "lyon martin" finds the first president of Lyon named Martin. The city
+  -- one vector for all, so that "lyon martin" finds the premier président of Lyon named Martin. The city
   -- is hyphenated too, so that "aix-en-provence" finds "AIX EN PROVENCE"
   AND (
     $3::TEXT IS NULL

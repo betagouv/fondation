@@ -2989,12 +2989,12 @@ export type ListedMagistratsCourDeCassationDto = {
     }>;
     fonctions: Array<{
         count: number;
-        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         label: string;
         viviers: Array<{
             candidatureCount: number;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             posteProfile: {
@@ -3241,8 +3241,8 @@ export type CreateAppelACandidaturesDto = {
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
         adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;
         posteProfileId?: string | null;
         precision?: string | null;
@@ -3280,12 +3280,12 @@ export type FoundAppelACandidaturesFormDto = {
         typeInSentence: string;
     }>;
     targetPostes: Array<{
-        chamber: {
-            id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre: {
+            id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
             label: string;
         } | null;
         fonction: {
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
             label: string;
         };
         label: string;
@@ -3411,12 +3411,12 @@ export type ListedAppelsACandidaturesDto = {
         targetLabel: string;
         targetPostes: Array<{
             adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             fonction: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
                 label: string;
             };
             id: string;
@@ -3550,12 +3550,12 @@ export type FoundAppelACandidaturesDto = {
         targetLabel: string;
         targetPostes: Array<{
             adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             fonction: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
                 label: string;
             };
             id: string;
@@ -3787,10 +3787,10 @@ export type OpenedAppelACandidaturesAttachmentDto = {
 
 export type ListedAppelACandidaturesPostesDto = {
     /**
-     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the postes of the Cour de cassation. A group without postes is left out.
+     * PREMIER_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the postes of the Cour de cassation. A group without postes is left out.
      */
     groups: Array<{
-        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
+        id: 'ALL' | 'PREMIER_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
          * The postes with an active candidature come first. A poste the appel no longer targets stays listed when it received candidatures.
@@ -3814,8 +3814,8 @@ export type UpdateAppelACandidaturesDto = {
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
         adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;
         posteProfileId?: string | null;
         precision?: string | null;
@@ -7699,7 +7699,7 @@ export type ListMagistratsCourDeCassationData = {
         deadlines?: Array<'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS'>;
         search?: string;
         statuses?: Array<'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT'>;
-        fonctions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'>;
+        fonctions?: Array<'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE'>;
         sortBy?: 'installationDate' | 'name' | 'status';
         /**
          * 'true' sorts from the highest value
@@ -7837,13 +7837,13 @@ export type ListVivierOfJuridictionAsExcelResponses = {
 export type ListVivierOfCourDeCassationData = {
     body?: never;
     path: {
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
         posteProfileId?: string;
         /**
          * 'true' sorts from the highest value
@@ -7864,13 +7864,13 @@ export type ListVivierOfCourDeCassationResponse = ListVivierOfCourDeCassationRes
 export type ListVivierOfCourDeCassationAsExcelData = {
     body?: never;
     path: {
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
         posteProfileId?: string;
         /**
          * 'true' sorts from the highest value

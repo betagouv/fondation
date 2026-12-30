@@ -5,7 +5,7 @@ import {
 } from './cour-de-cassation-fonction';
 
 describe('rankedLolfiPostes', () => {
-  it('ranks every LOLFI fonction by the hierarchy, the counsellors in extraordinary service among the counsellors and the auditors on either grade scale', () => {
+  it('ranks every LOLFI fonction by the hierarchy, the conseillers in extraordinary service among the conseillers and the auditeurs on either grade scale', () => {
     expect(rankedLolfiPostes()).toEqual({
       fonctionIds: ['PP', 'PC', 'C', 'C SE', 'CR', 'ACC', 'ACC', 'ACC', 'ACC'],
       gradeIds: [null, null, null, null, null, 'G2', 'I', 'G1', 'II'],
@@ -16,7 +16,7 @@ describe('rankedLolfiPostes', () => {
 
 describe('courDeCassationFonctionOfRank', () => {
   it('gives the fonction of a rank', () => {
-    expect(courDeCassationFonctionOfRank(2)).toBe('COUNSELLOR');
+    expect(courDeCassationFonctionOfRank(2)).toBe('CONSEILLER');
   });
 });
 

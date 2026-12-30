@@ -23,7 +23,7 @@ export class CandidatureRepository {
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
         magistratId: true,
-        posteChamber: true,
+        posteChambre: true,
         postePrecision: true,
         posteProfiled: true,
         posteProfileId: true,
@@ -38,7 +38,7 @@ export class CandidatureRepository {
     const {
       fonction,
       juridictionId,
-      posteChamber,
+      posteChambre,
       postePrecision,
       posteProfiled,
       posteProfileId,
@@ -56,7 +56,7 @@ export class CandidatureRepository {
         : {
             id: targetPosteId!,
             poste: {
-              chamber: posteChamber,
+              chambre: posteChambre,
               fonction: fonction!,
               posteProfileId,
               precision: postePrecision,
@@ -87,7 +87,7 @@ export class CandidatureRepository {
         magistratId: candidature.magistratId,
         ...(target.type === 'POSTE' && {
           fonction: target.poste.fonction,
-          posteChamber: target.poste.chamber,
+          posteChambre: target.poste.chambre,
           postePrecision: target.poste.precision,
           posteProfiled: target.poste.profiled,
           posteProfileId: target.poste.posteProfileId,

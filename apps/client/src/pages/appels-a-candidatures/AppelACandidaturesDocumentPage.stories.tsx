@@ -144,7 +144,7 @@ type TargetPoste = FoundAppelACandidaturesDto['appel']['targetPostes'][number];
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
     precision: null,
@@ -185,12 +185,12 @@ const FOUND = {
     [
       poste({
         adaptsGuidelines: true,
-        fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+        fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2e grade' },
         id: 'poste-1',
       }),
       poste({
         adaptsGuidelines: true,
-        fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+        fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
         id: 'poste-2',
       }),
     ],
@@ -199,7 +199,7 @@ const FOUND = {
   COUR_DE_CASSATION_PROFILED: courDeCassationOf(
     [
       poste({
-        fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+        fonction: { id: 'CONSEILLER_REFERENDAIRE', label: 'Conseiller référendaire' },
         id: 'poste-1',
         label: 'Conseiller référendaire (profilé)',
         posteProfileId: '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f',

@@ -37,9 +37,9 @@ export function magistratCourDeCassationTitle(magistrat: {
   service: ServiceType;
 }): string {
   const title = titleOf(COUR_DE_CASSATION_FONCTION_TITLES[magistrat.fonction], magistrat.civility);
-  // the first president presides over the juridiction: the others sit in it
+  // the premier président presides over the juridiction: the others sit in it
   const juridiction =
-    magistrat.fonction === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
+    magistrat.fonction === 'PREMIER_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
   return magistrat.service === 'EXTRAORDINARY'
     ? `${title} en service extraordinaire ${juridiction}`
     : `${title} ${juridiction}`;

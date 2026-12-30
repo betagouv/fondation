@@ -259,9 +259,9 @@ test.describe('Veille des postes E2E', () => {
     expect(found.vacance).toBeNull();
   });
 
-  test("should find a cour d'appel by its ressort and its first president", async ({ agent, expect, sessions }) => {
+  test("should find a cour d'appel by its ressort and its premier président", async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const firstPresident = {
+    const premierPresident = {
       fonction: seed.fonctions.PP,
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CA  LYON'],
@@ -273,8 +273,8 @@ test.describe('Veille des postes E2E', () => {
           firstName: 'ZOE',
           installationDate: lolfiDateIn(TWO_YEARS_AGO),
           lastName,
-          poste: firstPresident,
-          targetPoste: firstPresident,
+          poste: premierPresident,
+          targetPoste: premierPresident,
         },
       ],
       createdAt: '22/04/2026',
@@ -291,7 +291,7 @@ test.describe('Veille des postes E2E', () => {
         alerts: [
           expect.objectContaining({ id: 'PROPOSED_IN_SESSION', shortLabel: 'Proposé en session du 22/04/2026' }),
         ],
-        // other scenarios send candidatures to the first president of Lyon
+        // other scenarios send candidatures to the premier président of Lyon
         candidatureCount: expect.any(Number),
         commentPreview: null,
         installationDate: dateOnlyIn(TWO_YEARS_AGO),
@@ -609,7 +609,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test("should list the president of a tribunal supérieur d'appel with the first presidents by city", async ({
+  test("should list the president of a tribunal supérieur d'appel with the premiers présidents by city", async ({
     agent,
     expect,
     sessions,
@@ -670,7 +670,7 @@ test.describe('Veille des postes E2E', () => {
     ]);
   });
 
-  test("should list a cour d'appel without first president as vacant", async ({ agent, expect, sessions }) => {
+  test("should list a cour d'appel without premier président as vacant", async ({ agent, expect, sessions }) => {
     const prosecutor = {
       fonction: seed.fonctions.PG,
       grade: 'G3sup' as const,
@@ -706,13 +706,16 @@ test.describe('Veille des postes E2E', () => {
     });
   });
 
-  test("should filter a cour d'appel without first president within the next six months", async ({ agent, expect }) => {
+  test("should filter a cour d'appel without premier président within the next six months", async ({
+    agent,
+    expect,
+  }) => {
     const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
       query: { deadlines: ['WITHIN_SIX_MONTHS'], search: 'Reims' },
       throwOnError: true,
     });
 
-    // no test names a first president of Reims
+    // no test names a premier président of Reims
     expect(data.items).toEqual([
       expect.objectContaining({ juridiction: expect.objectContaining({ id: 'CA  REIMS' }), magistrat: null }),
     ]);
@@ -720,7 +723,7 @@ test.describe('Veille des postes E2E', () => {
 
   test('should list only the magistrats of the postes asked', async ({ agent, expect, sessions }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const counsellor = {
+    const conseiller = {
       fonction: seed.fonctions.C,
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CC  PARIS'],
@@ -731,15 +734,15 @@ test.describe('Veille des postes E2E', () => {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'ALINE',
           lastName: `${lastName}A`,
-          poste: counsellor,
-          targetPoste: counsellor,
+          poste: conseiller,
+          targetPoste: conseiller,
         },
         {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'CAMILLE',
           lastName: `${lastName}B`,
-          poste: { ...counsellor, fonction: seed.fonctions.PC },
-          targetPoste: counsellor,
+          poste: { ...conseiller, fonction: seed.fonctions.PC },
+          targetPoste: conseiller,
         },
       ],
       createdAt: '22/04/2026',
@@ -747,19 +750,19 @@ test.describe('Veille des postes E2E', () => {
     });
 
     const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({
-      query: { fonctions: ['CHAMBER_PRESIDENT'], search: lastName },
+      query: { fonctions: ['PRESIDENT_DE_CHAMBRE'], search: lastName },
       throwOnError: true,
     });
 
     expect(data.items.map(({ magistrat }) => magistrat.name)).toEqual([`${lastName}B Camille`]);
     expect(data.totalCount).toBe(1);
     expect(data.fonctions.map(({ count, id }) => [id, count])).toEqual([
-      ['FIRST_PRESIDENT', 0],
-      ['CHAMBER_PRESIDENT', 1],
-      ['COUNSELLOR', 1],
-      ['REFERENDARY_COUNSELLOR', 0],
-      ['AUDITOR_SECOND_GRADE', 0],
-      ['AUDITOR_FIRST_GRADE', 0],
+      ['PREMIER_PRESIDENT', 0],
+      ['PRESIDENT_DE_CHAMBRE', 1],
+      ['CONSEILLER', 1],
+      ['CONSEILLER_REFERENDAIRE', 0],
+      ['AUDITEUR_SECOND_GRADE', 0],
+      ['AUDITEUR_PREMIER_GRADE', 0],
     ]);
   });
 
@@ -769,7 +772,7 @@ test.describe('Veille des postes E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const counsellor = {
+    const conseiller = {
       fonction: seed.fonctions.C,
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CC  PARIS'],
@@ -781,29 +784,29 @@ test.describe('Veille des postes E2E', () => {
           firstName: 'ZOE',
           installationDate: lolfiDateIn(TWO_YEARS_AGO),
           lastName: `${lastName}B`,
-          poste: counsellor,
-          targetPoste: counsellor,
+          poste: conseiller,
+          targetPoste: conseiller,
         },
         {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'ALINE',
           lastName: `${lastName}A`,
-          poste: counsellor,
-          targetPoste: counsellor,
+          poste: conseiller,
+          targetPoste: conseiller,
         },
         {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'CAMILLE',
           lastName: `${lastName}D`,
-          poste: { ...counsellor, fonction: seed.fonctions.PC },
-          targetPoste: counsellor,
+          poste: { ...conseiller, fonction: seed.fonctions.PC },
+          targetPoste: conseiller,
         },
         {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'BRUNO',
           lastName: `${lastName}C`,
-          poste: { ...counsellor, fonction: seed.fonctions.P },
-          targetPoste: counsellor,
+          poste: { ...conseiller, fonction: seed.fonctions.P },
+          targetPoste: conseiller,
         },
       ],
       createdAt: '22/04/2026',
@@ -937,7 +940,7 @@ test.describe('Veille des postes E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const counsellor = {
+    const conseiller = {
       fonction: seed.fonctions.C,
       grade: 'G3' as const,
       juridiction: seed.juridictions['TJ  GRASSE'],
@@ -948,8 +951,8 @@ test.describe('Veille des postes E2E', () => {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'ALINE',
           lastName,
-          poste: counsellor,
-          targetPoste: counsellor,
+          poste: conseiller,
+          targetPoste: conseiller,
         },
       ],
       createdAt: '22/04/2026',
@@ -1017,7 +1020,7 @@ test.describe('Veille des postes E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const firstPresident = {
+    const premierPresident = {
       fonction: seed.fonctions.PP,
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CA  MONTPELLIER'],
@@ -1028,8 +1031,8 @@ test.describe('Veille des postes E2E', () => {
           birthDate: YOUNG_BIRTH_DATE,
           firstName: 'ZOE',
           lastName,
-          poste: firstPresident,
-          targetPoste: firstPresident,
+          poste: premierPresident,
+          targetPoste: premierPresident,
         },
       ],
       createdAt: '22/04/2026',
@@ -1069,14 +1072,14 @@ test.describe('Veille des postes E2E', () => {
     sessions,
   }) => {
     const lastName = Array.from({ length: 12 }, () => String.fromCharCode(65 + crypto.randomInt(26))).join('');
-    const counsellor = {
+    const conseiller = {
       fonction: seed.fonctions.C,
       grade: 'G3sup' as const,
       juridiction: seed.juridictions['CC  PARIS'],
     };
     const { propositions } = await sessions.createOne({
       candidates: [
-        { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName, poste: counsellor, targetPoste: counsellor },
+        { birthDate: YOUNG_BIRTH_DATE, firstName: 'ZOE', lastName, poste: conseiller, targetPoste: conseiller },
       ],
       createdAt: '22/04/2026',
       name: `Transparence ${lastName}`,
@@ -1180,7 +1183,7 @@ test.describe('Veille des postes E2E', () => {
       query: { search: 'Reims' },
       throwOnError: true,
     });
-    // no test names a first president of Reims
+    // no test names a premier président of Reims
     expect(data.items).toEqual([
       expect.objectContaining({
         commentPreview: { isCut: false, text: `Poste à pourvoir ${lastName}` },
@@ -1486,7 +1489,7 @@ test.describe('Veille des postes E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('COUNSELLOR'), targetPoste('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER'), targetPoste('CONSEILLER', { precision, profiled: true })],
       type: 'CCASS',
     });
     const postes = await postesOf(appelId);
@@ -1501,7 +1504,7 @@ test.describe('Veille des postes E2E', () => {
 
     const { data, response } = await agent.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
       parseAs: 'arrayBuffer',
-      path: { fonction: 'COUNSELLOR' },
+      path: { fonction: 'CONSEILLER' },
       query: { posteProfileId: posteProfileId! },
       throwOnError: true,
     });
@@ -1609,39 +1612,39 @@ test.describe('Veille des postes E2E', () => {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPostes: [
-        targetPoste('COUNSELLOR'),
-        targetPoste('COUNSELLOR', { precision, profiled: true }),
-        targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPoste('CONSEILLER'),
+        targetPoste('CONSEILLER', { precision, profiled: true }),
+        targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
       ],
       type: 'CCASS',
     });
     const targeted = await postesOf(appelId);
-    const [counsellor, profiledCounsellor, chamberPresident]: [string, string, string] = [
+    const [conseiller, profiledConseiller, presidentDeChambre]: [string, string, string] = [
       crypto.randomUUID(),
       crypto.randomUUID(),
       crypto.randomUUID(),
     ];
     const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId } };
-    await sendCandidature({ ...sent, candidatureId: counsellor, target: { id: targeted.get('Conseiller')!.id } });
+    await sendCandidature({ ...sent, candidatureId: conseiller, target: { id: targeted.get('Conseiller')!.id } });
     await sendCandidature({
       ...sent,
-      candidatureId: profiledCounsellor,
+      candidatureId: profiledConseiller,
       target: { id: targeted.get('Conseiller (profilé)')!.id },
     });
     await sendCandidature({
       ...sent,
-      candidatureId: chamberPresident,
+      candidatureId: presidentDeChambre,
       target: { id: targeted.get('Président de la chambre sociale')!.id },
     });
 
-    // other scenarios also apply to the counsellors of the Cour de cassation
+    // other scenarios also apply to the conseillers of the Cour de cassation
     const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'COUNSELLOR' },
+      path: { fonction: 'CONSEILLER' },
       query: { limit: 200 },
       throwOnError: true,
     });
     const opened = await agent.appelsACandidatures.findCandidature({
-      path: { appelId, candidatureId: profiledCounsellor },
+      path: { appelId, candidatureId: profiledConseiller },
       throwOnError: true,
     });
 
@@ -1650,12 +1653,12 @@ test.describe('Veille des postes E2E', () => {
       opened: opened.data.targetPoste,
       poste: data.poste,
     }).toEqual({
-      ids: expect.arrayContaining([counsellor]),
+      ids: expect.arrayContaining([conseiller]),
       opened: { label: `Conseiller (profilé) - ${precision}` },
-      poste: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+      poste: { id: 'CONSEILLER', label: 'Conseillers de la Cour de cassation' },
     });
-    expect(data.items.map(({ id }) => id)).not.toContain(profiledCounsellor);
-    expect(data.items.map(({ id }) => id)).not.toContain(chamberPresident);
+    expect(data.items.map(({ id }) => id)).not.toContain(profiledConseiller);
+    expect(data.items.map(({ id }) => id)).not.toContain(presidentDeChambre);
   });
 
   test('should count in the tab of a fonction of the Cour de cassation its candidatures but not those of its profiled postes', async ({
@@ -1671,19 +1674,19 @@ test.describe('Veille des postes E2E', () => {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPostes: [
-        targetPoste('REFERENDARY_COUNSELLOR'),
-        targetPoste('REFERENDARY_COUNSELLOR', { precision, profiled: true }),
+        targetPoste('CONSEILLER_REFERENDAIRE'),
+        targetPoste('CONSEILLER_REFERENDAIRE', { precision, profiled: true }),
       ],
       type: 'CCASS',
     });
     const postes = await postesOf(appelId);
     const target = { id: postes.get('Conseiller référendaire')!.id };
-    const referendaryCounsellors = async () => {
+    const conseillersReferendaires = async () => {
       const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
-      return data.fonctions.find(({ id }) => id === 'REFERENDARY_COUNSELLOR')!.viviers[0]!.candidatureCount;
+      return data.fonctions.find(({ id }) => id === 'CONSEILLER_REFERENDAIRE')!.viviers[0]!.candidatureCount;
     };
-    // other scenarios also apply to the referendary counsellors
-    const before = await referendaryCounsellors();
+    // other scenarios also apply to the conseillers référendaires
+    const before = await conseillersReferendaires();
     const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId }, target };
     await sendCandidature({ ...sent, candidatureId: crypto.randomUUID() });
     const withdrawn = { ...sent, candidatureId: crypto.randomUUID() };
@@ -1695,7 +1698,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: postes.get('Conseiller référendaire (profilé)')!.id },
     });
 
-    expect(await referendaryCounsellors()).toBe(before + 1);
+    expect(await conseillersReferendaires()).toBe(before + 1);
   });
 
   test('should count and list the candidatures of a profiled poste from one appel to the next', async ({
@@ -1710,12 +1713,12 @@ test.describe('Veille des postes E2E', () => {
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const first = await publishedAppel({
       ...form,
-      targetPostes: [targetPoste('COUNSELLOR'), targetPoste('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER'), targetPoste('CONSEILLER', { precision, profiled: true })],
     });
     const { posteProfileId } = (await postesOf(first)).get('Conseiller (profilé)')!;
     const second = await publishedAppel({
       ...form,
-      targetPostes: [targetPoste('COUNSELLOR', { posteProfileId, precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { posteProfileId, precision, profiled: true })],
     });
     const [inFirst, inSecond, notProfiled]: [string, string, string] = [
       crypto.randomUUID(),
@@ -1744,16 +1747,16 @@ test.describe('Veille des postes E2E', () => {
 
     const { data: magistrats } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
     const { data: vivier } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'COUNSELLOR' },
+      path: { fonction: 'CONSEILLER' },
       query: { limit: 200, posteProfileId: posteProfileId! },
       throwOnError: true,
     });
 
     expect(
       magistrats.fonctions
-        .find(({ id }) => id === 'COUNSELLOR')!
+        .find(({ id }) => id === 'CONSEILLER')!
         .viviers.find(({ posteProfile }) => posteProfile?.id === posteProfileId),
-    ).toEqual({ candidatureCount: 2, chamber: null, posteProfile: { id: posteProfileId, precision } });
+    ).toEqual({ candidatureCount: 2, chambre: null, posteProfile: { id: posteProfileId, precision } });
     expect({ ids: vivier.items.map(({ id }) => id).toSorted(), poste: vivier.poste }).toEqual({
       ids: [inFirst, inSecond].toSorted(),
       poste: { id: posteProfileId, label: `Conseiller (profilé) de la Cour de cassation - ${precision}` },
@@ -1769,20 +1772,20 @@ test.describe('Veille des postes E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { precision: uniquePrecision('chargé de mission'), profiled: true })],
       type: 'CCASS',
     });
     const { posteProfileId } = (await postesOf(appelId)).get('Conseiller (profilé)')!;
 
     const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'REFERENDARY_COUNSELLOR' },
+      path: { fonction: 'CONSEILLER_REFERENDAIRE' },
       query: { posteProfileId: posteProfileId! },
     });
 
     expect(response?.status).toBe(404);
   });
 
-  test('should not find a profiled poste in the vivier of a chamber', async ({
+  test('should not find a profiled poste in the vivier of a chambre', async ({
     agent,
     expect,
     postesOf,
@@ -1791,20 +1794,20 @@ test.describe('Veille des postes E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('COUNSELLOR', { precision: uniquePrecision('chargé de mission'), profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { precision: uniquePrecision('chargé de mission'), profiled: true })],
       type: 'CCASS',
     });
     const { posteProfileId } = (await postesOf(appelId)).get('Conseiller (profilé)')!;
 
     const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'COUNSELLOR' },
-      query: { chamber: 'SOCIAL', posteProfileId: posteProfileId! },
+      path: { fonction: 'CONSEILLER' },
+      query: { chambre: 'SOCIALE', posteProfileId: posteProfileId! },
     });
 
     expect(response?.status).toBe(404);
   });
 
-  test('should list in the vivier of a chamber the candidatures of its president only', async ({
+  test('should list in the vivier of a chambre the candidatures of its president only', async ({
     agent,
     expect,
     magistratId,
@@ -1816,47 +1819,47 @@ test.describe('Veille des postes E2E', () => {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPostes: [
-        targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
-        targetPoste('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+        targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
+        targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'CRIMINELLE' }),
       ],
       type: 'CCASS',
     });
     const targeted = await postesOf(appelId);
-    const [social, criminal]: [string, string] = [crypto.randomUUID(), crypto.randomUUID()];
+    const [sociale, criminelle]: [string, string] = [crypto.randomUUID(), crypto.randomUUID()];
     const sent = { callForApplications: { id: appelId }, magistrat: { id: magistratId } };
     await sendCandidature({
       ...sent,
-      candidatureId: social,
+      candidatureId: sociale,
       target: { id: targeted.get('Président de la chambre sociale')!.id },
     });
     await sendCandidature({
       ...sent,
-      candidatureId: criminal,
+      candidatureId: criminelle,
       target: { id: targeted.get('Président de la chambre criminelle')!.id },
     });
 
     const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'CHAMBER_PRESIDENT' },
-      query: { chamber: 'SOCIAL', limit: 200 },
+      path: { fonction: 'PRESIDENT_DE_CHAMBRE' },
+      query: { chambre: 'SOCIALE', limit: 200 },
       throwOnError: true,
     });
 
     expect({ ids: data.items.map(({ id }) => id), poste: data.poste }).toEqual({
-      ids: expect.arrayContaining([social]),
-      poste: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+      ids: expect.arrayContaining([sociale]),
+      poste: { id: 'SOCIALE', label: 'Président de la chambre sociale de la Cour de cassation' },
     });
-    expect(data.items.map(({ id }) => id)).not.toContain(criminal);
+    expect(data.items.map(({ id }) => id)).not.toContain(criminelle);
   });
 
-  test('should not find one vivier for all the chamber presidents', async ({ agent, expect }) => {
+  test('should not find one vivier for all the présidents de chambre', async ({ agent, expect }) => {
     const { response } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'CHAMBER_PRESIDENT' },
+      path: { fonction: 'PRESIDENT_DE_CHAMBRE' },
     });
 
     expect(response?.status).toBe(404);
   });
 
-  test('should count the candidatures of each chamber in the tab of the chamber presidents', async ({
+  test('should count the candidatures of each chambre in the tab of the présidents de chambre', async ({
     agent,
     expect,
     magistratId,
@@ -1867,18 +1870,18 @@ test.describe('Veille des postes E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('CHAMBER_PRESIDENT', { chamber: 'THIRD_CIVIL' })],
+      targetPostes: [targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'TROISIEME_CIVILE' })],
       type: 'CCASS',
     });
     const target = { id: (await postesOf(appelId)).get('Président de la troisième chambre civile')!.id };
-    const chambers = async () => {
+    const chambres = async () => {
       const { data } = await agent.veilleDesPostes.listMagistratsCourDeCassation({ throwOnError: true });
       return data.fonctions
-        .find(({ id }) => id === 'CHAMBER_PRESIDENT')!
-        .viviers.map(({ candidatureCount, chamber }) => [chamber?.id, candidatureCount] as const);
+        .find(({ id }) => id === 'PRESIDENT_DE_CHAMBRE')!
+        .viviers.map(({ candidatureCount, chambre }) => [chambre?.id, candidatureCount] as const);
     };
-    // other scenarios apply to the chamber presidents too: only the difference counts
-    const before = new Map(await chambers());
+    // other scenarios apply to the présidents de chambre too: only the difference counts
+    const before = new Map(await chambres());
     await sendCandidature({
       callForApplications: { id: appelId },
       candidatureId: crypto.randomUUID(),
@@ -1886,11 +1889,10 @@ test.describe('Veille des postes E2E', () => {
       target,
     });
 
-    expect(await chambers()).toEqual(
-      (['FIRST_CIVIL', 'SECOND_CIVIL', 'THIRD_CIVIL', 'COMMERCIAL', 'SOCIAL', 'CRIMINAL'] as const).map((chamber) => [
-        chamber,
-        before.get(chamber)! + (chamber === 'THIRD_CIVIL' ? 1 : 0),
-      ]),
+    expect(await chambres()).toEqual(
+      (['PREMIERE_CIVILE', 'DEUXIEME_CIVILE', 'TROISIEME_CIVILE', 'COMMERCIALE', 'SOCIALE', 'CRIMINELLE'] as const).map(
+        (chambre) => [chambre, before.get(chambre)! + (chambre === 'TROISIEME_CIVILE' ? 1 : 0)],
+      ),
     );
   });
 

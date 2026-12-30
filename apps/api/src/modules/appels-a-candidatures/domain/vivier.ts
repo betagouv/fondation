@@ -7,12 +7,12 @@ import {
 
 import type { CandidatureStatus } from './candidature';
 import {
-  COUR_DE_CASSATION_CHAMBERS,
-  type CourDeCassationChamber,
-  courDeCassationChamberOf,
-} from './cour-de-cassation-chamber';
+  COUR_DE_CASSATION_CHAMBRES,
+  type CourDeCassationChambre,
+  courDeCassationChambreOf,
+} from './cour-de-cassation-chambre';
 import { stateOf } from './listed-candidature';
-import { headsChamber, posteTitleOf, targetPosteLabelOf } from './target-poste';
+import { headsChambre, posteTitleOf, targetPosteLabelOf } from './target-poste';
 
 type VivierItem = {
   magistratNominatedOn: DateOnly | null;
@@ -53,16 +53,16 @@ function isInTheRunning(candidature: VivierItem, on: DateOnly): boolean {
 }
 
 export type CourDeCassationVivierPoste = {
-  chamber: CourDeCassationChamber | null;
+  chambre: CourDeCassationChambre | null;
   fonction: CourDeCassationFonction;
 };
 
 export function hasVivier(poste: CourDeCassationVivierPoste): boolean {
-  return headsChamber(poste.fonction) === (poste.chamber !== null);
+  return headsChambre(poste.fonction) === (poste.chambre !== null);
 }
 
 export function fonctionVivierLabelOf(poste: CourDeCassationVivierPoste): string {
-  return poste.chamber
+  return poste.chambre
     ? `${posteTitleOf(poste)} de la Cour de cassation`
     : `${COUR_DE_CASSATION_FONCTION_PLURALS[poste.fonction]} de la Cour de cassation`;
 }
@@ -73,14 +73,14 @@ export function posteProfileVivierLabelOf(poste: PosteProfile): string {
 
 /** the precision of the poste is too long for the name of a file */
 export function profiledFonctionVivierLabelOf(fonction: CourDeCassationFonction): string {
-  return `${targetPosteLabelOf({ chamber: null, fonction, profiled: true })} de la Cour de cassation`;
+  return `${targetPosteLabelOf({ chambre: null, fonction, profiled: true })} de la Cour de cassation`;
 }
 
 export type PosteProfile = { fonction: CourDeCassationFonction; id: string; precision: string };
 
 export type CourDeCassationVivier = {
   candidatureCount: number;
-  chamber: { id: CourDeCassationChamber; label: string } | null;
+  chambre: { id: CourDeCassationChambre; label: string } | null;
   posteProfile: { id: string; precision: string } | null;
 };
 
@@ -93,17 +93,17 @@ export function courDeCassationViviersOf(
     COUR_DE_CASSATION_FONCTIONS.map((fonction) => [
       fonction,
       [
-        ...(headsChamber(fonction) ? COUR_DE_CASSATION_CHAMBERS : [null]).map((chamber) => ({
-          candidatureCount: postes.filter((poste) => poste.fonction === fonction && poste.chamber === chamber)
+        ...(headsChambre(fonction) ? COUR_DE_CASSATION_CHAMBRES : [null]).map((chambre) => ({
+          candidatureCount: postes.filter((poste) => poste.fonction === fonction && poste.chambre === chambre)
             .length,
-          chamber: chamber && courDeCassationChamberOf(chamber),
+          chambre: chambre && courDeCassationChambreOf(chambre),
           posteProfile: null,
         })),
         ...profiledViviers
           .filter(({ candidatureCount, poste }) => candidatureCount > 0 && poste.fonction === fonction)
           .map(({ candidatureCount, poste }) => ({
             candidatureCount,
-            chamber: null,
+            chambre: null,
             posteProfile: { id: poste.id, precision: poste.precision },
           })),
       ],

@@ -132,7 +132,7 @@ model AppelACandidaturesChangedJuridiction {
 }
 
 model AppelACandidaturesChangedPoste {
-  chamber       PrismaCourDeCassationChamberEnum?
+  chambre       PrismaCourDeCassationChambreEnum?
   changeId      String                                  @map("change_id") @db.Uuid
   field         PrismaAppelACandidaturesFieldEnum       @default(TARGET_POSTES)
   fieldChange   PrismaAppelACandidaturesFieldChangeEnum @map("field_change")
@@ -279,7 +279,7 @@ model CourDeCassationPosteProfile {
 model AppelACandidaturesTargetPoste {
   adaptsGuidelines Boolean                           @default(false) @map("adapts_guidelines")
   appelId          String                            @map("appel_id") @db.Uuid
-  chamber          PrismaCourDeCassationChamberEnum?
+  chambre          PrismaCourDeCassationChambreEnum?
   fonction         PrismaCourDeCassationFonctionEnum
   // kept while the line stays the same poste: the candidatures name it
   id               String                            @id @db.Uuid
@@ -299,25 +299,25 @@ model AppelACandidaturesTargetPoste {
   @@schema("nominations_context")
 }
 
-enum PrismaCourDeCassationChamberEnum {
-  COMMERCIAL
-  CRIMINAL
-  FIRST_CIVIL
-  SECOND_CIVIL
-  SOCIAL
-  THIRD_CIVIL
+enum PrismaCourDeCassationChambreEnum {
+  COMMERCIALE
+  CRIMINELLE
+  DEUXIEME_CIVILE
+  PREMIERE_CIVILE
+  SOCIALE
+  TROISIEME_CIVILE
 
-  @@map("cour_de_cassation_chamber_enum")
+  @@map("cour_de_cassation_chambre_enum")
   @@schema("nominations_context")
 }
 
 enum PrismaCourDeCassationFonctionEnum {
-  AUDITOR_FIRST_GRADE
-  AUDITOR_SECOND_GRADE
-  CHAMBER_PRESIDENT
-  COUNSELLOR
-  FIRST_PRESIDENT
-  REFERENDARY_COUNSELLOR
+  AUDITEUR_PREMIER_GRADE
+  AUDITEUR_SECOND_GRADE
+  CONSEILLER
+  CONSEILLER_REFERENDAIRE
+  PREMIER_PRESIDENT
+  PRESIDENT_DE_CHAMBRE
 
   @@map("cour_de_cassation_fonction_enum")
   @@schema("nominations_context")
@@ -343,7 +343,7 @@ model Candidature {
   magistratStatus        PrismaCandidatureMagistratStatusEnum @map("magistrat_status")
   // the poste of the Cour de cassation as the line of the appel named it: it outlives a line removed since
   fonction               PrismaCourDeCassationFonctionEnum?
-  posteChamber           PrismaCourDeCassationChamberEnum?    @map("poste_chamber")
+  posteChambre           PrismaCourDeCassationChambreEnum?    @map("poste_chambre")
   postePrecision         String?                              @map("poste_precision")
   posteProfiled          Boolean?                             @map("poste_profiled")
   // the profiled poste of its line that it follows when the appel corrects its precision

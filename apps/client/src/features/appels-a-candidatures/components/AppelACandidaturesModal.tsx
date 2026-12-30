@@ -352,7 +352,7 @@ function draftOf(appel: AppelACandidatures): Draft {
       appel.targetJuridictionTypes.length > 0 ? appel.targetJuridictionTypes.map(({ id }) => id) : undefined,
     targetPostes: appel.targetPostes.map((poste) => ({
       adaptsGuidelines: poste.adaptsGuidelines,
-      chamber: poste.chamber?.id ?? null,
+      chambre: poste.chambre?.id ?? null,
       fonction: poste.fonction.id,
       id: poste.id,
       key: poste.id,

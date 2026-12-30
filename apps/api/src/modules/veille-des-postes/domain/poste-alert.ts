@@ -22,9 +22,9 @@ const DEADLINE_LABELS: Record<AlertDeadline, string> = {
   WITHIN_TWELVE_MONTHS: '12 prochains mois',
 };
 
-/** art. 76 of the ordonnance n° 58-1270: 68 for the first president of the Cour de cassation only */
+/** art. 76 of the ordonnance n° 58-1270: 68 for the premier président of the Cour de cassation only */
 const RETIREMENT_AGE = 67;
-const COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE = 68;
+const COUR_DE_CASSATION_PREMIER_PRESIDENT_RETIREMENT_AGE = 68;
 const RETIREMENT_NOTICE_MONTHS = 12;
 const YEARS_BEFORE_A_MOVE = 7;
 const MOVE_NOTICE_MONTHS = 6;
@@ -48,7 +48,7 @@ export function alertRulesOf(poste: WatchedPoste): AlertRules {
   return {
     movesAfterSevenYears: false,
     retirementAge:
-      poste === 'FIRST_PRESIDENT' ? COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
+      poste === 'PREMIER_PRESIDENT' ? COUR_DE_CASSATION_PREMIER_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
   };
 }
 

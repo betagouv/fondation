@@ -10,7 +10,7 @@ import {
 } from './target-poste';
 
 describe('targetPosteOptions', () => {
-  it('offers each chamber president then a profiled poste after the one not profiled of a fonction', () => {
+  it('offers each président de chambre then a profiled poste after the one not profiled of a fonction', () => {
     expect(targetPosteOptions().map(({ label, repeatable }) => [label, repeatable])).toEqual([
       ['Premier président', false],
       ['Président de la première chambre civile', false],
@@ -40,10 +40,10 @@ describe('targetPosteOptions', () => {
 });
 
 describe('preciseTargetPosteLabelOf', () => {
-  it('names a profiled poste with its precision and a chamber president by its chamber', () => {
-    const lines: Pick<TargetPoste, 'chamber' | 'fonction' | 'precision' | 'profiled'>[] = [
-      { chamber: null, fonction: 'COUNSELLOR', precision: 'chargé de mission', profiled: true },
-      { chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT', precision: null, profiled: false },
+  it('names a profiled poste with its precision and a président de chambre by its chambre', () => {
+    const lines: Pick<TargetPoste, 'chambre' | 'fonction' | 'precision' | 'profiled'>[] = [
+      { chambre: null, fonction: 'CONSEILLER', precision: 'chargé de mission', profiled: true },
+      { chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE', precision: null, profiled: false },
     ];
 
     expect(lines.map(preciseTargetPosteLabelOf)).toEqual([
@@ -56,15 +56,15 @@ describe('preciseTargetPosteLabelOf', () => {
 describe('withKnownPostesProfiles', () => {
   const line = (props: Partial<TargetPoste>): TargetPoste => ({
     adaptsGuidelines: false,
-    chamber: null,
-    fonction: 'COUNSELLOR',
+    chambre: null,
+    fonction: 'CONSEILLER',
     id: 'line',
     posteProfileId: null,
     precision: 'chef du SRI',
     profiled: true,
     ...props,
   });
-  const sri = { fonction: 'COUNSELLOR' as const, id: 'sri', precision: 'Chef du SRI' };
+  const sri = { fonction: 'CONSEILLER' as const, id: 'sri', precision: 'Chef du SRI' };
 
   it('names the known poste of its fonction a precision names whatever its case', () => {
     expect(withKnownPostesProfiles([line({})], [sri])).toEqual([line({ posteProfileId: 'sri' })]);
@@ -92,7 +92,7 @@ describe('withKnownPostesProfiles', () => {
     ['a line that names a poste', line({ posteProfileId: 'sder' })],
     ['a line not profiled', line({ precision: null, profiled: false })],
     ['a line without precision', line({ precision: null })],
-    ['a line of another fonction', line({ fonction: 'AUDITOR_FIRST_GRADE' })],
+    ['a line of another fonction', line({ fonction: 'AUDITEUR_PREMIER_GRADE' })],
   ])('leaves %s as it is', (_, kept) => {
     expect(withKnownPostesProfiles([kept], [sri])).toEqual([kept]);
   });

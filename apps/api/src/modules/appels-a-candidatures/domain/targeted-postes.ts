@@ -12,7 +12,7 @@ import {
 } from './appel-a-candidatures';
 import { HEAD_FONCTION_GROUP_LABELS, HEAD_FONCTIONS, headFonctionOf } from './appel-a-candidatures-postes';
 import type { CandidatureStatus } from './candidature';
-import { courDeCassationChamberOf } from './cour-de-cassation-chamber';
+import { courDeCassationChambreOf } from './cour-de-cassation-chambre';
 import { activeCandidatureCountsBy } from './listed-candidature';
 import {
   preciseTargetPosteLabelOf,
@@ -60,7 +60,7 @@ export function targetedPostesOf(appel: TargetingAppel, openJuridictions: readon
       pick === 'POSTES'
         ? sortedTargetPostes(appel.targetPostes).map((line) => ({
             adaptsGuidelines: line.adaptsGuidelines,
-            chamber: line.chamber && courDeCassationChamberOf(line.chamber),
+            chambre: line.chambre && courDeCassationChambreOf(line.chambre),
             fonction: targetFonctionOf(line.fonction),
             id: line.id,
             label: targetPosteLabelOf(line),
@@ -74,7 +74,7 @@ export function targetedPostesOf(appel: TargetingAppel, openJuridictions: readon
 export type AppliedPostes = {
   juridictions: readonly (LolfiJuridiction & { activeCandidatureCount: number })[];
   /** a poste removed from the appel keeps what the candidature recorded of it */
-  postes: readonly (Pick<TargetPoste, 'chamber' | 'fonction' | 'id' | 'precision' | 'profiled'> & {
+  postes: readonly (Pick<TargetPoste, 'chambre' | 'fonction' | 'id' | 'precision' | 'profiled'> & {
     activeCandidatureCount: number;
   })[];
 };
@@ -83,7 +83,7 @@ type PosteCandidature = {
   fonction: TargetPoste['fonction'] | null;
   juridictionId: null | string;
   magistrat: { nominationDate: Date | null };
-  posteChamber: TargetPoste['chamber'];
+  posteChambre: TargetPoste['chambre'];
   postePrecision: string | null;
   posteProfiled: boolean | null;
   status: CandidatureStatus;
@@ -109,13 +109,13 @@ export function appliedPostesOf(
   const activeCandidatureCount = (poste: string) => activeCandidatureCounts.get(poste) ?? 0;
   // what a candidature recorded of its poste: the appel may have removed it since
   const postes = new Map(
-    candidatures.flatMap(({ fonction, posteChamber, postePrecision, posteProfiled, targetPosteId }) =>
+    candidatures.flatMap(({ fonction, posteChambre, postePrecision, posteProfiled, targetPosteId }) =>
       fonction && targetPosteId
         ? [
             [
               targetPosteId,
               {
-                chamber: posteChamber,
+                chambre: posteChambre,
                 fonction,
                 precision: postePrecision,
                 profiled: posteProfiled === true,
@@ -148,7 +148,7 @@ function headPosteOf(head: { fonction: { label: string }; id: string; label: str
 }
 
 function linePosteOf(
-  line: Pick<TargetPoste, 'chamber' | 'fonction' | 'id' | 'precision' | 'profiled'>,
+  line: Pick<TargetPoste, 'chambre' | 'fonction' | 'id' | 'precision' | 'profiled'>,
 ): Poste {
   const label = preciseTargetPosteLabelOf(line);
   return { id: line.id, label, shortLabel: label };

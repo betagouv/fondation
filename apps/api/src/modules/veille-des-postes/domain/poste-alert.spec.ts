@@ -32,7 +32,7 @@ describe('alertsOf', () => {
     });
   });
 
-  it('gives the first president of the Cour de cassation one more year', () => {
+  it('gives the premier président of the Cour de cassation one more year', () => {
     const magistrat = { ...NO_DATES, birthDate: new DateOnly(1959, 11, 13) };
 
     expect(alertsOf(magistrat, { movesAfterSevenYears: false, retirementAge: 68 }, TODAY)).toHaveLength(1);
@@ -132,8 +132,8 @@ describe('alertRulesOf', () => {
   it.each([
     ['COUR_D_APPEL_FIRST_PRESIDENT', { movesAfterSevenYears: true, retirementAge: 67 }],
     ['TRIBUNAL_JUDICIAIRE_PRESIDENT', { movesAfterSevenYears: true, retirementAge: 67 }],
-    ['FIRST_PRESIDENT', { movesAfterSevenYears: false, retirementAge: 68 }],
-    ['COUNSELLOR', { movesAfterSevenYears: false, retirementAge: 67 }],
+    ['PREMIER_PRESIDENT', { movesAfterSevenYears: false, retirementAge: 68 }],
+    ['CONSEILLER', { movesAfterSevenYears: false, retirementAge: 67 }],
   ] as const)('gives the %s poste its rules', (poste, rules) => {
     expect(alertRulesOf(poste)).toEqual(rules);
   });
@@ -215,8 +215,8 @@ describe('isHeadOfJuridiction', () => {
   it.each([
     ['COUR_D_APPEL_FIRST_PRESIDENT', true],
     ['TRIBUNAL_JUDICIAIRE_PRESIDENT', true],
-    ['COUNSELLOR', false],
-    ['FIRST_PRESIDENT', false],
+    ['CONSEILLER', false],
+    ['PREMIER_PRESIDENT', false],
   ] as const)('tells whether %s heads a juridiction: %s', (poste, head) => {
     expect(isHeadOfJuridiction(poste)).toBe(head);
   });

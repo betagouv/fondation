@@ -4,17 +4,17 @@ import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fon
 import type { LolfiJuridiction, TargetJuridictionType } from './appel-a-candidatures';
 import { posteTitleOf, type TargetPoste } from './target-poste';
 
-export const HEAD_FONCTIONS = ['FIRST_PRESIDENT', 'PRESIDENT'] as const;
+export const HEAD_FONCTIONS = ['PREMIER_PRESIDENT', 'PRESIDENT'] as const;
 export type HeadFonction = (typeof HEAD_FONCTIONS)[number];
 
 const HEAD_FONCTION_LABELS: Record<HeadFonction, string> = {
-  FIRST_PRESIDENT: 'Premier président',
+  PREMIER_PRESIDENT: 'Premier président',
   PRESIDENT: 'Président',
 };
 
 const JURIDICTION_KINDS = [
   {
-    head: 'FIRST_PRESIDENT',
+    head: 'PREMIER_PRESIDENT',
     name: "Cour d'appel",
     ofMany: "des cours d'appel",
     ofOne: "de la cour d'appel",
@@ -62,7 +62,7 @@ function titleOf(kind: JuridictionKind): string {
 
 /** a president also heads a TSA or a TPI */
 export const HEAD_FONCTION_GROUP_LABELS = {
-  FIRST_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
+  PREMIER_PRESIDENT: titleOf(JURIDICTION_KINDS[0]),
   PRESIDENT: `${HEAD_FONCTION_LABELS.PRESIDENT} de tribunal`,
 } as const satisfies Record<HeadFonction, string>;
 
@@ -121,31 +121,31 @@ export function postesInSentence(postes: readonly string[]): string {
   return list.format(postes.map((poste) => `${requiresElision(poste) ? "d'" : 'de '}${poste}`));
 }
 
-const AUDITOR_GRADES = { AUDITOR_FIRST_GRADE: 'G1', AUDITOR_SECOND_GRADE: 'G2' } as const;
+const AUDITEUR_GRADES = { AUDITEUR_PREMIER_GRADE: 'G1', AUDITEUR_SECOND_GRADE: 'G2' } as const;
 
-type Auditor = keyof typeof AUDITOR_GRADES;
+type Auditeur = keyof typeof AUDITEUR_GRADES;
 
-function isAuditor(fonction: CourDeCassationFonction): fonction is Auditor {
-  return fonction in AUDITOR_GRADES;
+function isAuditeur(fonction: CourDeCassationFonction): fonction is Auditeur {
+  return fonction in AUDITEUR_GRADES;
 }
 
-type Line = Pick<TargetPoste, 'chamber' | 'fonction' | 'precision' | 'profiled'>;
+type Line = Pick<TargetPoste, 'chambre' | 'fonction' | 'precision' | 'profiled'>;
 
 /**
- * the two grades of auditor make one poste "auditeur (G1 et G2)" while they share their profiling and their precision
+ * the two grades of auditeur make one poste "auditeur (G1 et G2)" while they share their profiling and their precision
  */
 export function courDeCassationPostesOf(lines: readonly Line[]): string[] {
   const withPrecision = (poste: string, precision: string | null) =>
     precision ? `${poste} - ${precision}` : poste;
-  const auditors = Map.groupBy(
-    lines.filter((line): line is Line & { fonction: Auditor } => isAuditor(line.fonction)),
+  const auditeurs = Map.groupBy(
+    lines.filter((line): line is Line & { fonction: Auditeur } => isAuditeur(line.fonction)),
     ({ precision, profiled }) => `${profiled} ${precision}`,
   );
   return lines.flatMap((line) => {
-    if (!isAuditor(line.fonction)) return [withPrecision(lowerFirst(posteTitleOf(line)), line.precision)];
-    const together = auditors.get(`${line.profiled} ${line.precision}`)!;
+    if (!isAuditeur(line.fonction)) return [withPrecision(lowerFirst(posteTitleOf(line)), line.precision)];
+    const together = auditeurs.get(`${line.profiled} ${line.precision}`)!;
     if (together[0] !== line) return [];
-    const grades = [...new Set(together.map(({ fonction }) => AUDITOR_GRADES[fonction]))].toSorted();
+    const grades = [...new Set(together.map(({ fonction }) => AUDITEUR_GRADES[fonction]))].toSorted();
     return [withPrecision(`auditeur (${list.format(grades)})`, line.precision)];
   });
 }

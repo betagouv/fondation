@@ -28,16 +28,16 @@ const LYON = {
 const TODAY = new DateOnly(2026, 12, 5);
 const NOT_PROFILED = {
   adaptsGuidelines: false,
-  chamber: null,
+  chambre: null,
   posteProfileId: null,
   precision: null,
   profiled: false,
 };
-const FIRST_PRESIDENT = { ...NOT_PROFILED, fonction: 'FIRST_PRESIDENT', id: 'first-president' } as const;
-const PROFILED_COUNSELLOR = {
+const PREMIER_PRESIDENT = { ...NOT_PROFILED, fonction: 'PREMIER_PRESIDENT', id: 'first-president' } as const;
+const PROFILED_CONSEILLER = {
   ...NOT_PROFILED,
-  fonction: 'COUNSELLOR',
-  id: 'profiled-counsellor',
+  fonction: 'CONSEILLER',
+  id: 'profiled-conseiller',
   posteProfileId: 'charge-de-mission',
   precision: 'chargé de mission',
   profiled: true,
@@ -100,17 +100,17 @@ describe('Candidature', () => {
     const appel: AppelForCandidates = {
       ...SPECIFIC_APPEL,
       targetJuridictions: [],
-      targetPostes: [FIRST_PRESIDENT, PROFILED_COUNSELLOR],
+      targetPostes: [PREMIER_PRESIDENT, PROFILED_CONSEILLER],
       type: 'CCASS',
     };
 
-    const [message] = received({ ...DEPOSIT, targetId: PROFILED_COUNSELLOR.id }, { appel });
+    const [message] = received({ ...DEPOSIT, targetId: PROFILED_CONSEILLER.id }, { appel });
 
     expect(message?.candidature.target).toEqual({
-      id: PROFILED_COUNSELLOR.id,
+      id: PROFILED_CONSEILLER.id,
       poste: {
-        chamber: null,
-        fonction: 'COUNSELLOR',
+        chambre: null,
+        fonction: 'CONSEILLER',
         posteProfileId: 'charge-de-mission',
         precision: 'chargé de mission',
         profiled: true,
@@ -148,7 +148,7 @@ describe('Candidature', () => {
 
   it.each<[string, Partial<AppelForCandidates>, string]>([
     ['a juridiction a specific appel does not target', {}, 'CA  RENNES'],
-    ['a poste of the Cour de cassation for a specific appel', {}, PROFILED_COUNSELLOR.id],
+    ['a poste of the Cour de cassation for a specific appel', {}, PROFILED_CONSEILLER.id],
     [
       'a juridiction no longer open for a general appel',
       { targetJuridictions: [], type: 'GENERAL' },
@@ -166,8 +166,8 @@ describe('Candidature', () => {
     ],
     [
       'a poste an appel of the Cour de cassation does not target',
-      { targetJuridictions: [], targetPostes: [FIRST_PRESIDENT], type: 'CCASS' },
-      PROFILED_COUNSELLOR.id,
+      { targetJuridictions: [], targetPostes: [PREMIER_PRESIDENT], type: 'CCASS' },
+      PROFILED_CONSEILLER.id,
     ],
   ])('refuses a deposit on %s', (_, appel, targetId) => {
     expect(() => received({ ...DEPOSIT, targetId }, { appel: { ...SPECIFIC_APPEL, ...appel } })).toThrow(

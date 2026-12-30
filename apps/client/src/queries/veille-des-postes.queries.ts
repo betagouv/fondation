@@ -45,7 +45,7 @@ export type MagistratCourDeCassation = ListedMagistratsCourDeCassationDto['items
 export type CourDeCassationFonction = CourDeCassationFonctionCount['id'];
 export type CourDeCassationFonctionCount = ListedMagistratsCourDeCassationDto['fonctions'][number];
 export type CourDeCassationVivier = CourDeCassationFonctionCount['viviers'][number];
-export type CourDeCassationChamber = NonNullable<CourDeCassationVivier['chamber']>['id'];
+export type CourDeCassationChambre = NonNullable<CourDeCassationVivier['chambre']>['id'];
 export type AlertDeadline = AlertDeadlineCount['id'];
 export type AlertDeadlineCount = ListedMagistratsCourDeCassationDto['deadlines'][number];
 export type MagistratAlert = MagistratCourDeCassation['alerts'][number];
@@ -104,7 +104,7 @@ export type VivierFilters = {
 };
 export type VivierPoste =
   | { juridictionId: string }
-  | { chamber: CourDeCassationChamber | null; fonction: CourDeCassationFonction }
+  | { chambre: CourDeCassationChambre | null; fonction: CourDeCassationFonction }
   | { fonction: CourDeCassationFonction; posteProfileId: string };
 type Vivier = VivierFilters & { poste: VivierPoste };
 
@@ -456,7 +456,7 @@ function vivierFiltersQuery(filters: VivierFilters) {
 function courDeCassationPosteQuery(poste: Exclude<VivierPoste, { juridictionId: string }>) {
   return 'posteProfileId' in poste
     ? { posteProfileId: poste.posteProfileId }
-    : { chamber: poste.chamber ?? undefined };
+    : { chambre: poste.chambre ?? undefined };
 }
 
 export function useVivierQuery(props: Vivier) {

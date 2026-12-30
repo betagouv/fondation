@@ -5,7 +5,7 @@ import { preciseTargetPosteLabelOf } from '../domain/target-poste';
 
 export const CANDIDATURE_TARGET_POSTE_SELECT = {
   fonction: true,
-  posteChamber: true,
+  posteChambre: true,
   postePrecision: true,
   posteProfiled: true,
 } satisfies Prisma.CandidatureSelect;
@@ -20,7 +20,7 @@ export function candidatureTargetPosteOf(
 
   return {
     label: preciseTargetPosteLabelOf({
-      chamber: candidature.posteChamber,
+      chambre: candidature.posteChambre,
       fonction: candidature.fonction,
       precision: candidature.postePrecision,
       profiled: candidature.posteProfiled === true,

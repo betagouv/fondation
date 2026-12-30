@@ -100,15 +100,15 @@ publicTest.describe('public appels à candidatures routes', () => {
   );
 
   publicTest(
-    'should list an appel of the Cour de cassation with each poste it targets, its chamber, its precision and its adaptation',
+    'should list an appel of the Cour de cassation with each poste it targets, its chambre, its precision and its adaptation',
     async ({ expect, listPublished, postesOf, publishedAppel }) => {
       const precision = uniquePrecision('chargé de mission');
       const id = await publishedAppel({
         deadline: '2100-01-15',
         publishedOn: '2020-01-06',
         targetPostes: [
-          targetPoste('COUNSELLOR', { adaptsGuidelines: true, precision, profiled: true }),
-          targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+          targetPoste('CONSEILLER', { adaptsGuidelines: true, precision, profiled: true }),
+          targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
         ],
         type: 'CCASS',
       });

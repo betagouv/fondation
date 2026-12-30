@@ -26,7 +26,7 @@ import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-postes';
 import { targetPosteOptions } from '../../domain/target-poste';
 import {
   appelACandidaturesTypeSchema,
-  courDeCassationChamberSchema,
+  courDeCassationChambreSchema,
   targetFonctionSchema,
   targetJuridictionSchema,
   targetJuridictionTypeSchema,
@@ -100,7 +100,7 @@ export class FoundAppelACandidaturesFormDto extends createZodDto(
     ),
     targetPostes: z.array(
       z.object({
-        chamber: courDeCassationChamberSchema.nullable(),
+        chambre: courDeCassationChambreSchema.nullable(),
         fonction: targetFonctionSchema,
         label: z.string(),
         postesProfiles: z.array(

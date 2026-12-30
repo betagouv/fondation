@@ -80,7 +80,7 @@ export class AppelACandidaturesDocumentRepository {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
-            chamber: true,
+            chambre: true,
             fonction: true,
             id: true,
             posteProfileId: true,

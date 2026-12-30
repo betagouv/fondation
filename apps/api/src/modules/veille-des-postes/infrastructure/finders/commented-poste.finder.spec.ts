@@ -64,7 +64,7 @@ describe('CommentedPosteFinder', () => {
   });
 
   it('gives a magistrat of the Cour de cassation a comment of their own', async () => {
-    heldPostes.byMagistrat.mockResolvedValue({ ...HELD, juridictionId: 'CC  PARIS', watched: 'COUNSELLOR' });
+    heldPostes.byMagistrat.mockResolvedValue({ ...HELD, juridictionId: 'CC  PARIS', watched: 'CONSEILLER' });
 
     await expect(ofMagistrat('magistrat')).resolves.toEqual({ magistratId: 'magistrat', posteId: 7 });
   });

@@ -85,65 +85,65 @@ describe('postesInSentence', () => {
 describe('courDeCassationPostesOf', () => {
   const poste = (
     fonction: CourDeCassationFonction,
-    props: Partial<Pick<TargetPoste, 'chamber' | 'precision' | 'profiled'>> = {},
-  ) => ({ chamber: null, fonction, precision: null, profiled: false, ...props });
+    props: Partial<Pick<TargetPoste, 'chambre' | 'precision' | 'profiled'>> = {},
+  ) => ({ chambre: null, fonction, precision: null, profiled: false, ...props });
 
-  it('names the postes in their order with the chamber of a chamber president', () => {
+  it('names the postes in their order with the chambre of a président de chambre', () => {
     expect(
       courDeCassationPostesOf([
-        poste('FIRST_PRESIDENT'),
-        poste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
-        poste('COUNSELLOR'),
+        poste('PREMIER_PRESIDENT'),
+        poste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
+        poste('CONSEILLER'),
       ]),
     ).toEqual(['premier président', 'président de la chambre sociale', 'conseiller']);
   });
 
   it.each([
-    [['AUDITOR_FIRST_GRADE'], ['auditeur (G1)']],
-    [['AUDITOR_SECOND_GRADE'], ['auditeur (G2)']],
-    [['AUDITOR_SECOND_GRADE', 'AUDITOR_FIRST_GRADE'], ['auditeur (G1 et G2)']],
-  ] as const)('gives the grades of the auditors %j', (fonctions, postes) => {
+    [['AUDITEUR_PREMIER_GRADE'], ['auditeur (G1)']],
+    [['AUDITEUR_SECOND_GRADE'], ['auditeur (G2)']],
+    [['AUDITEUR_SECOND_GRADE', 'AUDITEUR_PREMIER_GRADE'], ['auditeur (G1 et G2)']],
+  ] as const)('gives the grades of the auditeurs %j', (fonctions, postes) => {
     expect(courDeCassationPostesOf(fonctions.map((fonction) => poste(fonction)))).toEqual(postes);
   });
 
   it('adds the precision of each profiled poste beside the poste not profiled of its fonction', () => {
     expect(
       courDeCassationPostesOf([
-        poste('COUNSELLOR'),
-        poste('COUNSELLOR', { precision: 'affecté au SRI', profiled: true }),
-        poste('COUNSELLOR', { precision: 'affecté au SDER', profiled: true }),
+        poste('CONSEILLER'),
+        poste('CONSEILLER', { precision: 'affecté au SRI', profiled: true }),
+        poste('CONSEILLER', { precision: 'affecté au SDER', profiled: true }),
       ]),
     ).toEqual(['conseiller', 'conseiller - affecté au SRI', 'conseiller - affecté au SDER']);
   });
 
-  it('keeps both grades of auditor together while they share their precision', () => {
+  it('keeps both grades of auditeur together while they share their precision', () => {
     expect(
       courDeCassationPostesOf([
-        poste('AUDITOR_SECOND_GRADE', { precision: 'chargé de mission', profiled: true }),
-        poste('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
+        poste('AUDITEUR_SECOND_GRADE', { precision: 'chargé de mission', profiled: true }),
+        poste('AUDITEUR_PREMIER_GRADE', { precision: 'chargé de mission', profiled: true }),
       ]),
     ).toEqual(['auditeur (G1 et G2) - chargé de mission']);
   });
 
-  it('splits the grades of auditor once their precisions differ', () => {
+  it('splits the grades of auditeur once their precisions differ', () => {
     expect(
       courDeCassationPostesOf([
-        poste('AUDITOR_SECOND_GRADE'),
-        poste('AUDITOR_FIRST_GRADE', { precision: 'chargé de mission', profiled: true }),
+        poste('AUDITEUR_SECOND_GRADE'),
+        poste('AUDITEUR_PREMIER_GRADE', { precision: 'chargé de mission', profiled: true }),
       ]),
     ).toEqual(['auditeur (G2)', 'auditeur (G1) - chargé de mission']);
   });
 
-  it('keeps apart an auditor profiled without precision from one not profiled', () => {
+  it('keeps apart an auditeur profiled without precision from one not profiled', () => {
     expect(
       courDeCassationPostesOf([
-        poste('AUDITOR_FIRST_GRADE'),
-        poste('AUDITOR_FIRST_GRADE', { profiled: true }),
+        poste('AUDITEUR_PREMIER_GRADE'),
+        poste('AUDITEUR_PREMIER_GRADE', { profiled: true }),
       ]),
     ).toEqual(['auditeur (G1)', 'auditeur (G1)']);
   });
 
   it('names a profiled poste without precision by its title alone', () => {
-    expect(courDeCassationPostesOf([poste('COUNSELLOR', { profiled: true })])).toEqual(['conseiller']);
+    expect(courDeCassationPostesOf([poste('CONSEILLER', { profiled: true })])).toEqual(['conseiller']);
   });
 });

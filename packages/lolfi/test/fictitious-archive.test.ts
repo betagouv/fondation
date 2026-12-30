@@ -105,10 +105,10 @@ describe('fictitious archive', () => {
     }
   });
 
-  it('should keep the auditors on the first grade', () => {
-    const auditors = content.sessions[0]!.candidates.filter((c) => c.designated);
+  it('should keep the auditeurs on the first grade', () => {
+    const auditeurs = content.sessions[0]!.candidates.filter((c) => c.designated);
 
-    assert.ok(auditors.every((c) => c.targetPoste.grade === 'G1'));
+    assert.ok(auditeurs.every((c) => c.targetPoste.grade === 'G1'));
   });
 
   it('should keep the transparences of a single kind of poste to their fonctions', () => {
@@ -416,10 +416,10 @@ describe('fictitious archive', () => {
   });
 
   it('should write the biography as LOLFI does', () => {
-    const auditor = String.raw`- (Aud|Auditric) Just \d\d/\d\d/\d{4} \(ins\.\d\d/\d\d/\d{4}\)\.`;
+    const auditeur = String.raw`- (Aud|Auditric) Just \d\d/\d\d/\d{4} \(ins\.\d\d/\d\d/\d{4}\)\.`;
 
     for (const c of magistrats.filter((c) => c.careerHistory)) {
-      assert.match(c.careerHistory!, new RegExp(`^${auditor}( - [^-].*\\.)*$`));
+      assert.match(c.careerHistory!, new RegExp(`^${auditeur}( - [^-].*\\.)*$`));
     }
   });
 

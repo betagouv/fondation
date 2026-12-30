@@ -54,8 +54,8 @@ const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false
 const h = createColumnHelper<CourDAppelFirstPresident>();
 
 /** a magistrat holds one poste only, and a juridiction without one is listed once */
-function rowIdOf(firstPresident: CourDAppelFirstPresident): string {
-  return firstPresident.magistrat?.id ?? firstPresident.juridiction.id;
+function rowIdOf(premierPresident: CourDAppelFirstPresident): string {
+  return premierPresident.magistrat?.id ?? premierPresident.juridiction.id;
 }
 
 function editedPosteOf(row: CourDAppelFirstPresident): EditedPoste {

@@ -207,7 +207,7 @@ export class VeilleDesPostesController {
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedVivierDto> {
     return this.veilleDesPostes.listVivierOfCourDeCassation({
-      chamber: query.chamber ?? null,
+      chambre: query.chambre ?? null,
       fonction,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
@@ -231,7 +231,7 @@ export class VeilleDesPostesController {
     @Query() query: ListVivierOfCourDeCassationDto,
   ): Promise<StreamableFile> {
     return this.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
-      chamber: query.chamber ?? null,
+      chambre: query.chambre ?? null,
       fonction,
       magistratStatuses: query.magistratStatuses ?? [],
       posteProfileId: query.posteProfileId ?? null,

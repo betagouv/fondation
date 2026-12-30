@@ -100,8 +100,8 @@ describe('AppHeader', () => {
       juridictionId: 'TJ  REIMS',
     }),
     generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, { fonction: 'conseillers' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER, {
-      chamber: 'chambre-sociale',
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER, {
+      chambre: 'chambre-sociale',
     }),
   ])('highlights Veille des postes on the vivier page %s', (pathname) => {
     renderHeader(pathname);

@@ -222,11 +222,11 @@ export class VeilleDesPostesService {
 }
 
 function courDeCassationVivierPosteOf({
-  chamber,
+  chambre,
   fonction,
   posteProfileId,
 }: CourDeCassationPoste): VivierPoste {
-  // a profiled poste has no chamber: the address of the vivier names one or the other
-  if (posteProfileId && chamber) throw new NotFoundException();
-  return posteProfileId ? { fonction, posteProfileId } : { chamber, fonction };
+  // a profiled poste has no chambre: the address of the vivier names one or the other
+  if (posteProfileId && chambre) throw new NotFoundException();
+  return posteProfileId ? { fonction, posteProfileId } : { chambre, fonction };
 }

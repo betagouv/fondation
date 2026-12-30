@@ -39,7 +39,7 @@ type TargetPoste = ListedAppelsACandidaturesDto['items'][number]['targetPostes']
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
     precision: null,
@@ -203,25 +203,25 @@ describe('AppelsACandidaturesTable', () => {
   );
 
   it('shows five postes of an appel for the Cour de cassation and names the others on hover with their profiling', async () => {
-    const chamberPresident = (id: 'CRIMINAL' | 'SOCIAL', chamber: string) =>
+    const presidentDeChambre = (id: 'CRIMINELLE' | 'SOCIALE', chambre: string) =>
       poste({
-        chamber: { id, label: chamber },
-        fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+        chambre: { id, label: chambre },
+        fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
         id: `poste-${id}`,
-        title: `Président de la ${chamber.toLowerCase()}`,
+        title: `Président de la ${chambre.toLowerCase()}`,
       });
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
         {
           ...APPEL,
           targetPostes: [
-            poste({ fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
-            chamberPresident('SOCIAL', 'Chambre sociale'),
-            chamberPresident('CRIMINAL', 'Chambre criminelle'),
-            poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-2' }),
-            poste({ fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' }, id: 'poste-3' }),
+            poste({ fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
+            presidentDeChambre('SOCIALE', 'Chambre sociale'),
+            presidentDeChambre('CRIMINELLE', 'Chambre criminelle'),
+            poste({ fonction: { id: 'CONSEILLER', label: 'Conseiller' }, id: 'poste-2' }),
+            poste({ fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2nd grade' }, id: 'poste-3' }),
             poste({
-              fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
               id: 'poste-4',
               label: 'Auditeur 1er grade (profilé)',
               profiled: true,
@@ -283,12 +283,12 @@ describe('AppelsACandidaturesTable', () => {
           targetPostes: [
             poste({
               adaptsGuidelines: true,
-              fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+              fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
               id: 'poste-1',
             }),
-            poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-2' }),
+            poste({ fonction: { id: 'CONSEILLER', label: 'Conseiller' }, id: 'poste-2' }),
             poste({
-              fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+              fonction: { id: 'CONSEILLER', label: 'Conseiller' },
               id: 'poste-3',
               label: 'Conseiller (profilé)',
               precision: 'chargé de mission à la première présidence',
@@ -296,7 +296,7 @@ describe('AppelsACandidaturesTable', () => {
               profiled: true,
             }),
             poste({
-              fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
               id: 'poste-4',
               label: 'Auditeur 1er grade (profilé)',
               precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
@@ -311,15 +311,15 @@ describe('AppelsACandidaturesTable', () => {
     );
     renderTable();
 
-    const [firstPresident, counsellor, profiledCounsellor, auditor] = within(
+    const [premierPresident, conseiller, profiledConseiller, auditeur] = within(
       (await screen.findByText('Premier président')).closest('ul')!,
     ).getAllByRole('listitem');
 
-    expect(firstPresident).toHaveTextContent('Lignes directrices de gestion adaptées');
-    expect(counsellor).toHaveTextContent(/^Conseiller$/);
-    expect(profiledCounsellor).toHaveTextContent('Profilé chargé de mission à la première présidence');
-    expect(profiledCounsellor).not.toHaveTextContent('Lignes directrices de gestion adaptées');
-    expect(auditor).toHaveTextContent(/^ProfiléAuditeur 1er grade$/);
+    expect(premierPresident).toHaveTextContent('Lignes directrices de gestion adaptées');
+    expect(conseiller).toHaveTextContent(/^Conseiller$/);
+    expect(profiledConseiller).toHaveTextContent('Profilé chargé de mission à la première présidence');
+    expect(profiledConseiller).not.toHaveTextContent('Lignes directrices de gestion adaptées');
+    expect(auditeur).toHaveTextContent(/^ProfiléAuditeur 1er grade$/);
   });
 
   it('marks only the appels that have a comment', async () => {

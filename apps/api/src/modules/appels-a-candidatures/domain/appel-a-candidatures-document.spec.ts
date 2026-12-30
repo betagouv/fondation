@@ -63,18 +63,18 @@ function profiled(precision: string | null): TargetPoste[] {
   return [
     {
       adaptsGuidelines: false,
-      chamber: null,
-      fonction: 'COUNSELLOR',
-      id: 'counsellor',
+      chambre: null,
+      fonction: 'CONSEILLER',
+      id: 'conseiller',
       posteProfileId: null,
       precision,
       profiled: true,
     },
     {
       adaptsGuidelines: false,
-      chamber: null,
-      fonction: 'REFERENDARY_COUNSELLOR',
-      id: 'referendary',
+      chambre: null,
+      fonction: 'CONSEILLER_REFERENDAIRE',
+      id: 'referendaire',
       posteProfileId: null,
       precision: null,
       profiled: false,
@@ -312,7 +312,7 @@ describe('AppelACandidaturesDocument', () => {
           ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
-          precisions: [{ id: 'counsellor', precision: '  ' }],
+          precisions: [{ id: 'conseiller', precision: '  ' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRequired);
@@ -321,7 +321,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses the precision of a profiled poste typed as that of another poste of its fonction', () => {
       const document = documentOf({
         appel: {
-          targetPostes: [...profiled(null), { ...profiled('chargé de mission')[0]!, id: 'other-counsellor' }],
+          targetPostes: [...profiled(null), { ...profiled('chargé de mission')[0]!, id: 'other-conseiller' }],
           type: 'CCASS',
         },
         document: null,
@@ -332,7 +332,7 @@ describe('AppelACandidaturesDocument', () => {
           ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
-          precisions: [{ id: 'counsellor', precision: 'chargé de mission' }],
+          precisions: [{ id: 'conseiller', precision: 'chargé de mission' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRepeated);
@@ -347,14 +347,14 @@ describe('AppelACandidaturesDocument', () => {
       document.generate({
         ...DATES,
         actor: AGENT,
-        knownPostesProfiles: [{ fonction: 'COUNSELLOR', id: 'sri', precision: 'Chef du SRI' }],
-        precisions: [{ id: 'counsellor', precision: 'chef du SRI' }],
+        knownPostesProfiles: [{ fonction: 'CONSEILLER', id: 'sri', precision: 'Chef du SRI' }],
+        precisions: [{ id: 'conseiller', precision: 'chef du SRI' }],
         today: TODAY,
       });
 
-      const [counsellor, referendary] = profiled('chef du SRI');
+      const [conseiller, referendaire] = profiled('chef du SRI');
       expect(document.messages).toMatchObject([
-        { metadata: { targetPostes: [{ ...counsellor, posteProfileId: 'sri' }, referendary] } },
+        { metadata: { targetPostes: [{ ...conseiller, posteProfileId: 'sri' }, referendaire] } },
       ]);
     });
 
@@ -368,7 +368,7 @@ describe('AppelACandidaturesDocument', () => {
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        precisions: [{ id: 'counsellor', precision: ' chargé de mission ' }],
+        precisions: [{ id: 'conseiller', precision: ' chargé de mission ' }],
         today: TODAY,
       });
 
@@ -376,7 +376,7 @@ describe('AppelACandidaturesDocument', () => {
         {
           fields: [{ field: 'POSTE_PRECISION' }],
           metadata: { targetPostes: profiled('chargé de mission') },
-          precisions: [{ change: 'ADDED', line: { id: 'counsellor' } }],
+          precisions: [{ change: 'ADDED', line: { id: 'conseiller' } }],
         },
       ]);
     });
@@ -521,7 +521,7 @@ describe('AppelACandidaturesDocument', () => {
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        precisions: [{ id: 'counsellor', precision: 'affecté au service de documentation' }],
+        precisions: [{ id: 'conseiller', precision: 'affecté au service de documentation' }],
         today: TODAY,
       });
 
@@ -529,7 +529,7 @@ describe('AppelACandidaturesDocument', () => {
         {
           fields: [{ field: 'POSTE_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          precisions: [{ change: 'CHANGED', line: { id: 'counsellor' } }],
+          precisions: [{ change: 'CHANGED', line: { id: 'conseiller' } }],
         },
       ]);
     });

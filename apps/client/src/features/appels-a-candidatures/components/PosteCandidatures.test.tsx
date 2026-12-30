@@ -61,7 +61,7 @@ const AGEN: Poste = {
   shortLabel: "Cour d'appel d'Agen",
 };
 const BY_FONCTION: Group[] = [
-  { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN] },
+  { id: 'PREMIER_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN] },
   { id: 'PRESIDENT', label: 'Président de tribunal', postes: [GRASSE, NICE] },
 ];
 const STATUSES: ListedCandidaturesDto['statuses'] = [

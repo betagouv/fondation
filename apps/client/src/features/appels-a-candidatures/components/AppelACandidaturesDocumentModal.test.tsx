@@ -15,10 +15,10 @@ const APPEL = {
   guidelinesAdaptationCheckRequired: false,
 };
 
-const PROFILED_COUNSELLOR = {
+const PROFILED_CONSEILLER = {
   adaptsGuidelines: false,
-  chamber: null,
-  fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+  chambre: null,
+  fonction: { id: 'CONSEILLER', label: 'Conseiller' },
   id: 'poste-1',
   label: 'Conseiller (profilé)',
   posteProfileId: '0b6f5c1e-3a52-4c7e-9a1d-2f8e4b7c9d10',
@@ -40,7 +40,7 @@ function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
     printedFields?: readonly ('deadline' | 'precisions' | 'signatory')[];
-    targetPostes?: readonly (typeof PROFILED_COUNSELLOR)[];
+    targetPostes?: readonly (typeof PROFILED_CONSEILLER)[];
     guidelinesAdaptationCheckRequired?: boolean;
     signatories?: readonly (typeof SIGNATORIES)[number][];
   } = {},
@@ -160,7 +160,7 @@ describe('AppelACandidaturesDocumentModal', () => {
       .mockResolvedValue({} as never);
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { targetPostes: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_CONSEILLER] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -205,7 +205,7 @@ describe('AppelACandidaturesDocumentModal', () => {
   it('limits each precision to the length the API accepts', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { targetPostes: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_CONSEILLER] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -217,7 +217,7 @@ describe('AppelACandidaturesDocumentModal', () => {
   it('warns that a rewritten text gives way to a new generated one once a precision changes', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: true },
-      { targetPostes: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_CONSEILLER] },
     );
     const user = userEvent.setup();
 

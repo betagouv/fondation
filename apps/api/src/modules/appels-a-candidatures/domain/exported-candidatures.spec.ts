@@ -34,7 +34,7 @@ describe('exportedCandidaturesOf', () => {
 
   it('keeps each group apart, a poste without any candidature left out, the deposits of a day by name', () => {
     const groups = [
-      { id: 'FIRST_PRESIDENT' as const, postes: [{ id: 'CA  LYON', label: 'Lyon' }] },
+      { id: 'PREMIER_PRESIDENT' as const, postes: [{ id: 'CA  LYON', label: 'Lyon' }] },
       {
         id: 'PRESIDENT' as const,
         postes: [
@@ -50,7 +50,7 @@ describe('exportedCandidaturesOf', () => {
     ];
 
     expect(rowsOf(exportedCandidaturesOf(groups, candidatures))).toEqual([
-      { id: 'FIRST_PRESIDENT', rows: ['Lyon: lyon'] },
+      { id: 'PREMIER_PRESIDENT', rows: ['Lyon: lyon'] },
       { id: 'PRESIDENT', rows: ['Grasse: grasse-abel', 'Grasse: grasse-zola'] },
     ]);
   });

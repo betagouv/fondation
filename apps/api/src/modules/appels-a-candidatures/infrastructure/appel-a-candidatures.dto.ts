@@ -25,7 +25,7 @@ import {
 import { APPEL_A_CANDIDATURES_PERIODS } from '../domain/appel-a-candidatures-period';
 import { RECIPIENT_OFFICES } from '../domain/appel-a-candidatures-recipients';
 import { APPEL_A_CANDIDATURES_SORTABLE_COLUMNS } from '../domain/appel-a-candidatures-sorting';
-import { COUR_DE_CASSATION_CHAMBERS } from '../domain/cour-de-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBRES } from '../domain/cour-de-cassation-chambre';
 
 export const appelACandidaturesTypeSchema = z.object({
   id: z.enum(APPEL_A_CANDIDATURES_TYPES),
@@ -48,13 +48,13 @@ export const targetJuridictionTypeSchema = z.object({
 });
 export const changedTargetSchema = z.object({ label: z.string() });
 export const targetFonctionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_FONCTIONS), label: z.string() });
-export const courDeCassationChamberSchema = z.object({
-  id: z.enum(COUR_DE_CASSATION_CHAMBERS),
+export const courDeCassationChambreSchema = z.object({
+  id: z.enum(COUR_DE_CASSATION_CHAMBRES),
   label: z.string(),
 });
 export const targetPosteSchema = z.object({
   adaptsGuidelines: z.boolean(),
-  chamber: courDeCassationChamberSchema.nullable(),
+  chambre: courDeCassationChambreSchema.nullable(),
   fonction: targetFonctionSchema,
   id: z.uuid(),
   label: z.string(),
@@ -154,8 +154,8 @@ const appelACandidaturesForm = z.object({
     .array(
       z.object({
         adaptsGuidelines: z.boolean(),
-        /** required for a chamber president and ignored for another fonction */
-        chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).nullish(),
+        /** required for a président de chambre and ignored for another fonction */
+        chambre: z.enum(COUR_DE_CASSATION_CHAMBRES).nullish(),
         fonction: z.enum(COUR_DE_CASSATION_FONCTIONS),
         /** absent for a new line */
         id: z.uuid().nullish(),

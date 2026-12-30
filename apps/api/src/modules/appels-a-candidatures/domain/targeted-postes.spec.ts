@@ -17,25 +17,25 @@ const NO_TARGET = {
   targetPostes: [],
 };
 
-const COUNSELLOR = {
+const CONSEILLER = {
   adaptsGuidelines: false,
-  chamber: null,
-  fonction: 'COUNSELLOR',
-  id: 'counsellor',
+  chambre: null,
+  fonction: 'CONSEILLER',
+  id: 'conseiller',
   posteProfileId: null,
   precision: null,
   profiled: false,
 } as const;
-const SOCIAL_CHAMBER_PRESIDENT = {
-  ...COUNSELLOR,
-  chamber: 'SOCIAL',
-  fonction: 'CHAMBER_PRESIDENT',
-  id: 'social-chamber-president',
+const PRESIDENT_CHAMBRE_SOCIALE = {
+  ...CONSEILLER,
+  chambre: 'SOCIALE',
+  fonction: 'PRESIDENT_DE_CHAMBRE',
+  id: 'social-chambre-president',
 } as const;
 
 describe('headFonctionOf', () => {
-  it("makes a first president the head of a cour d'appel", () => {
-    expect(headFonctionOf('CA')).toEqual({ id: 'FIRST_PRESIDENT', label: 'Premier président' });
+  it("makes a premier président the head of a cour d'appel", () => {
+    expect(headFonctionOf('CA')).toEqual({ id: 'PREMIER_PRESIDENT', label: 'Premier président' });
   });
 
   it.each(['TJ', 'TPI', 'TSA'])('makes a president the head of a %s', (typeJur) => {
@@ -49,7 +49,7 @@ describe('targetedPostesOf', () => {
       juridictions: [
         {
           adaptsGuidelines: false,
-          fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+          fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
           id: 'CA  AGEN',
           label: "Cour d'appel d'Agen",
         },
@@ -101,8 +101,8 @@ describe('targetedPostesOf', () => {
     const appel = {
       ...NO_TARGET,
       targetPostes: [
-        { ...COUNSELLOR, adaptsGuidelines: true, precision: 'SRI', profiled: true },
-        SOCIAL_CHAMBER_PRESIDENT,
+        { ...CONSEILLER, adaptsGuidelines: true, precision: 'SRI', profiled: true },
+        PRESIDENT_CHAMBRE_SOCIALE,
       ],
       type: 'CCASS' as const,
     };
@@ -112,17 +112,17 @@ describe('targetedPostesOf', () => {
       postes: [
         {
           adaptsGuidelines: false,
-          chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-          fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
-          id: 'social-chamber-president',
+          chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
+          fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
+          id: 'social-chambre-president',
           label: 'Président de la chambre sociale',
           precision: null,
         },
         {
           adaptsGuidelines: true,
-          chamber: null,
-          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
-          id: 'counsellor',
+          chambre: null,
+          fonction: { id: 'CONSEILLER', label: 'Conseiller' },
+          id: 'conseiller',
           label: 'Conseiller (profilé)',
           precision: 'SRI',
         },
@@ -137,7 +137,7 @@ describe('appliedPostesOf', () => {
     fonction: null,
     juridictionId: null,
     magistrat: { nominationDate: null },
-    posteChamber: null,
+    posteChambre: null,
     postePrecision: null,
     posteProfiled: null,
     status: 'SUBMITTED',
@@ -165,8 +165,8 @@ describe('appliedPostesOf', () => {
   it('keeps a poste of the Cour de cassation as its candidatures recorded it, without any active one when all were withdrawn', () => {
     const removed = {
       ...SUBMITTED,
-      fonction: 'CHAMBER_PRESIDENT' as const,
-      posteChamber: 'CRIMINAL' as const,
+      fonction: 'PRESIDENT_DE_CHAMBRE' as const,
+      posteChambre: 'CRIMINELLE' as const,
       status: 'WITHDRAWN' as const,
       targetPosteId: 'removed',
     };
@@ -176,8 +176,8 @@ describe('appliedPostesOf', () => {
       postes: [
         {
           activeCandidatureCount: 0,
-          chamber: 'CRIMINAL',
-          fonction: 'CHAMBER_PRESIDENT',
+          chambre: 'CRIMINELLE',
+          fonction: 'PRESIDENT_DE_CHAMBRE',
           id: 'removed',
           precision: null,
           profiled: false,
@@ -206,7 +206,7 @@ describe('appelPosteGroupsOf', () => {
 
     expect(appelPosteGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN, MAMOUDZOU], applied)).toEqual([
       {
-        id: 'FIRST_PRESIDENT',
+        id: 'PREMIER_PRESIDENT',
         label: "Premier président de cour d'appel",
         postes: [
           {
@@ -262,7 +262,7 @@ describe('appelPosteGroupsOf', () => {
         postes: postes.map((poste) => poste.id),
       })),
     ).toEqual([
-      { id: 'FIRST_PRESIDENT', postes: ['CA  BASTIA', 'CA  AGEN'] },
+      { id: 'PREMIER_PRESIDENT', postes: ['CA  BASTIA', 'CA  AGEN'] },
       { id: 'PRESIDENT', postes: ['TJ  AUCH'] },
     ]);
   });
@@ -272,7 +272,7 @@ describe('appelPosteGroupsOf', () => {
 
     expect(
       appelPosteGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], noCandidature).map(({ id }) => id),
-    ).toEqual(['FIRST_PRESIDENT']);
+    ).toEqual(['PREMIER_PRESIDENT']);
   });
 
   it('lists first the postes with an active candidature, each part in its own order', () => {
@@ -284,20 +284,20 @@ describe('appelPosteGroupsOf', () => {
       postes: [],
     };
 
-    const [firstPresidents] = appelPosteGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], applied);
+    const [premiersPresidents] = appelPosteGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AGEN], applied);
 
-    expect(firstPresidents!.postes.map(({ id }) => id)).toEqual(['CA  BASTIA', 'CA  AGEN']);
+    expect(premiersPresidents!.postes.map(({ id }) => id)).toEqual(['CA  BASTIA', 'CA  AGEN']);
   });
 
   it('keeps one group for an appel of the Cour de cassation with a poste removed since applied first under what it was', () => {
-    const appel = { ...NO_TARGET, targetPostes: [COUNSELLOR], type: 'CCASS' as const };
+    const appel = { ...NO_TARGET, targetPostes: [CONSEILLER], type: 'CCASS' as const };
     const applied = {
       juridictions: [],
       postes: [
         {
           activeCandidatureCount: 3,
-          chamber: 'CRIMINAL',
-          fonction: 'CHAMBER_PRESIDENT',
+          chambre: 'CRIMINELLE',
+          fonction: 'PRESIDENT_DE_CHAMBRE',
           id: 'removed',
           precision: null,
           profiled: false,
@@ -320,7 +320,7 @@ describe('appelPosteGroupsOf', () => {
           {
             activeCandidatureCount: 0,
             hasCandidatures: false,
-            id: 'counsellor',
+            id: 'conseiller',
             label: 'Conseiller',
             shortLabel: 'Conseiller',
           },
@@ -330,7 +330,7 @@ describe('appelPosteGroupsOf', () => {
   });
 
   it('names each profiled poste with its precision whether the appel still targets it or not', () => {
-    const profiled = (id: string, precision: string) => ({ ...COUNSELLOR, id, precision, profiled: true });
+    const profiled = (id: string, precision: string) => ({ ...CONSEILLER, id, precision, profiled: true });
     const appel = {
       ...NO_TARGET,
       targetPostes: [
@@ -380,6 +380,6 @@ describe('appelSheetGroupsOf', () => {
   it('splits a general appel as its page does', () => {
     const groups = appelSheetGroupsOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN], applied);
 
-    expect(groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
+    expect(groups.map(({ id }) => id)).toEqual(['PREMIER_PRESIDENT', 'PRESIDENT']);
   });
 });

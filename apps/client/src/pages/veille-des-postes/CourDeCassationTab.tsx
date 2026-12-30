@@ -42,7 +42,7 @@ export function CourDeCassationTab() {
                   posteProfileVivierPathOf={(posteProfileId) =>
                     courDeCassationPosteProfileVivierPath(fonction, posteProfileId, paths)
                   }
-                  vivierPathOf={(chamber) => courDeCassationVivierPath(fonction, chamber, paths)}
+                  vivierPathOf={(chambre) => courDeCassationVivierPath(fonction, chambre, paths)}
                   viviers={viviers}
                 />
               )

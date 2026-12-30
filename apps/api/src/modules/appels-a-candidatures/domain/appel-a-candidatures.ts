@@ -16,7 +16,7 @@ import {
   headOfJuridictionTitlesOf,
 } from './appel-a-candidatures-postes';
 import {
-  headsChamber,
+  headsChambre,
   isProfilable,
   type KnownPosteProfile,
   type KnownPostesProfiles,
@@ -231,7 +231,7 @@ function juridictionTypesLabelOf(types: readonly TargetJuridictionType[]): strin
 export function targetLabelOf(appel: {
   targetJuridictions: readonly { label: string }[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPostes: readonly Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>[];
+  targetPostes: readonly Pick<TargetPoste, 'chambre' | 'fonction' | 'profiled'>[];
   type: AppelACandidaturesType;
 }) {
   switch (targetPickOf(appel.type)) {
@@ -370,7 +370,7 @@ export class PrecisionRequired extends Error {}
 export class MissingTargetJuridiction extends Error {}
 export class MissingTargetJuridictionType extends Error {}
 export class MissingTargetPoste extends Error {}
-export class ChamberRequired extends Error {}
+export class ChambreRequired extends Error {}
 export class TargetPosteRepeated extends Error {}
 export class OnlineAppelPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
@@ -563,12 +563,12 @@ function targetPostesOf(
 ): { foundPosteProfileIds: string[]; lines: TargetPoste[] } {
   const ids = new Set<string>();
   const picked = requested.map(({ id, ...line }) => {
-    const chamber = headsChamber(line.fonction) ? line.chamber : null;
+    const chambre = headsChambre(line.fonction) ? line.chambre : null;
     const same = previous.find(
       (before) =>
         (!line.profiled || before.id === id) &&
         before.fonction === line.fonction &&
-        before.chamber === chamber &&
+        before.chambre === chambre &&
         before.profiled === line.profiled,
     );
     const kept = same && !ids.has(same.id) ? same.id : makeId();
@@ -581,7 +581,7 @@ function targetPostesOf(
         : line.posteProfileId;
     return {
       ...line,
-      chamber,
+      chambre,
       id: kept,
       posteProfileId: line.profiled ? posteProfileId : null,
       precision: line.profiled ? line.precision?.trim() || null : null,
@@ -591,10 +591,10 @@ function targetPostesOf(
   if (lines.length === 0) throw new MissingTargetPoste();
   if (lines.some(({ fonction, profiled }) => profiled && !isProfilable(fonction)))
     throw new UnprofilableFonction();
-  if (lines.some(({ chamber, fonction }) => headsChamber(fonction) && !chamber)) throw new ChamberRequired();
+  if (lines.some(({ chambre, fonction }) => headsChambre(fonction) && !chambre)) throw new ChambreRequired();
   const postes = lines
     .filter(({ profiled }) => !profiled)
-    .map(({ chamber, fonction }) => `${fonction} ${chamber}`);
+    .map(({ chambre, fonction }) => `${fonction} ${chambre}`);
   if (new Set(postes).size < postes.length) throw new TargetPosteRepeated();
   ensureDistinctPrecisions(lines);
   const postesProfiles = lines.flatMap(({ posteProfileId }) => (posteProfileId ? [posteProfileId] : []));

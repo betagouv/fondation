@@ -8,11 +8,11 @@ describe('watchedPosteOf', () => {
     ],
     [
       { fonctionId: 'ACC', gradeId: 'II', juridictionId: 'CC  PARIS', juridictionTypeId: 'CC' },
-      'AUDITOR_FIRST_GRADE',
+      'AUDITEUR_PREMIER_GRADE',
     ],
     [
       { fonctionId: 'PP', gradeId: 'HH', juridictionId: 'CC  PARIS', juridictionTypeId: 'CC' },
-      'FIRST_PRESIDENT',
+      'PREMIER_PRESIDENT',
     ],
     [
       { fonctionId: 'P', gradeId: 'I', juridictionId: 'TJ  AGEN', juridictionTypeId: 'TJ' },

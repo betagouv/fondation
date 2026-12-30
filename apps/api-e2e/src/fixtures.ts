@@ -172,11 +172,11 @@ export const test = base
       throwOnError: true,
     });
     return new Map(
-      data.appel.targetPostes.map(({ chamber, label, fonction, ...line }) => [
+      data.appel.targetPostes.map(({ chambre, label, fonction, ...line }) => [
         label,
         {
           adaptsGuidelines: line.adaptsGuidelines,
-          chamber: chamber?.id ?? null,
+          chambre: chambre?.id ?? null,
           fonction: fonction.id,
           id: line.id,
           posteProfileId: line.posteProfileId,

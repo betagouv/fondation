@@ -301,7 +301,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       props: Partial<Omit<TargetPoste, 'fonction' | 'id'>> = {},
     ) => ({
       adaptsGuidelines: false,
-      chamber: null,
+      chambre: null,
       fonction,
       posteProfileId: null,
       precision: null,
@@ -316,7 +316,7 @@ describe('appelACandidaturesDocumentHtml', () => {
     };
 
     it('speaks of one poste that may become vacant', () => {
-      expect(textOf([poste('COUNSELLOR')]).slice(2)).toEqual([
+      expect(textOf([poste('CONSEILLER')]).slice(2)).toEqual([
         'Objet : Appel à candidatures pour le poste relevant du pouvoir de proposition du Conseil supérieur de la magistrature - conseiller à la Cour de cassation',
         "La formation du Conseil supérieur de la magistrature compétente à l'égard des magistrats du siège doit prochainement établir une proposition de nomination à la fonction de conseiller à la Cour de cassation, poste susceptible de devenir vacant.",
         'Il appartient aux personnes souhaitant se porter candidates à cette fonction de le faire avant le :',
@@ -324,8 +324,8 @@ describe('appelACandidaturesDocumentHtml', () => {
       ]);
     });
 
-    it('speaks of several postes with the grades of the auditors', () => {
-      const text = textOf([poste('AUDITOR_SECOND_GRADE'), poste('AUDITOR_FIRST_GRADE')]);
+    it('speaks of several postes with the grades of the auditeurs', () => {
+      const text = textOf([poste('AUDITEUR_SECOND_GRADE'), poste('AUDITEUR_PREMIER_GRADE')]);
 
       expect(text[2]).toContain('pour les postes relevant');
       expect(text[3]).toContain(
@@ -334,10 +334,10 @@ describe('appelACandidaturesDocumentHtml', () => {
       expect(text[4]).toContain('à ces fonctions de le faire');
     });
 
-    it('names the chamber of each chamber president', () => {
+    it('names the chambre of each président de chambre', () => {
       const text = textOf([
-        poste('CHAMBER_PRESIDENT', { chamber: 'FIRST_CIVIL' }),
-        poste('CHAMBER_PRESIDENT', { chamber: 'CRIMINAL' }),
+        poste('PRESIDENT_DE_CHAMBRE', { chambre: 'PREMIERE_CIVILE' }),
+        poste('PRESIDENT_DE_CHAMBRE', { chambre: 'CRIMINELLE' }),
       ]);
 
       expect(text[3]).toContain(
@@ -347,7 +347,7 @@ describe('appelACandidaturesDocumentHtml', () => {
 
     it('details a profiled poste without saying it may become vacant', () => {
       const text = textOf([
-        poste('REFERENDARY_COUNSELLOR', { precision: 'affecté au secrétariat général', profiled: true }),
+        poste('CONSEILLER_REFERENDAIRE', { precision: 'affecté au secrétariat général', profiled: true }),
       ]);
 
       expect(text[2]).toMatch(
@@ -360,8 +360,8 @@ describe('appelACandidaturesDocumentHtml', () => {
 
     it('says no poste may become vacant once one of them is profiled', () => {
       const text = textOf([
-        poste('COUNSELLOR'),
-        poste('COUNSELLOR', { precision: 'chargé de mission', profiled: true }),
+        poste('CONSEILLER'),
+        poste('CONSEILLER', { precision: 'chargé de mission', profiled: true }),
       ]);
 
       expect(text[3]).toMatch(
@@ -369,11 +369,11 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('adapts the guidelines for both grades of auditor as two movements', () => {
+    it('adapts the guidelines for both grades of auditeur as two movements', () => {
       const text = textOf([
-        poste('COUNSELLOR'),
-        poste('AUDITOR_SECOND_GRADE', { adaptsGuidelines: true }),
-        poste('AUDITOR_FIRST_GRADE', { adaptsGuidelines: true }),
+        poste('CONSEILLER'),
+        poste('AUDITEUR_SECOND_GRADE', { adaptsGuidelines: true }),
+        poste('AUDITEUR_PREMIER_GRADE', { adaptsGuidelines: true }),
       ]);
 
       expect(text[4]).toBe(
@@ -383,8 +383,8 @@ describe('appelACandidaturesDocumentHtml', () => {
 
     it('adapts the guidelines for a single poste with its precision', () => {
       const text = textOf([
-        poste('COUNSELLOR', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
-        poste('REFERENDARY_COUNSELLOR'),
+        poste('CONSEILLER', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+        poste('CONSEILLER_REFERENDAIRE'),
       ]);
 
       expect(text[4]).toMatch(
@@ -393,7 +393,7 @@ describe('appelACandidaturesDocumentHtml', () => {
     });
 
     it('leaves the guidelines alone without a poste to adapt them for', () => {
-      expect(textOf([poste('COUNSELLOR')]).join()).not.toContain('lignes directrices');
+      expect(textOf([poste('CONSEILLER')]).join()).not.toContain('lignes directrices');
     });
   });
 

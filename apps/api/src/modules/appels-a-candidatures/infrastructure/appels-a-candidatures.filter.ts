@@ -11,7 +11,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   APPEL_WITH_CANDIDATURES_KEPT,
-  ChamberRequired,
+  ChambreRequired,
   AppelAlreadyPublished,
   AppelHasCandidatures,
   DeadlineBeforePublication,
@@ -78,7 +78,7 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             });
           if (err instanceof MissingTargetPoste)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
-          if (err instanceof ChamberRequired)
+          if (err instanceof ChambreRequired)
             return new BadRequestException({
               validationError:
                 "Un président de chambre n'a pas de chambre. Retirez-le puis ajoutez le président de sa chambre",

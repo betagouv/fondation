@@ -140,7 +140,7 @@ describe('expectedRapporteursCount', () => {
     ).toBe(2);
   });
 
-  it('expects a single rapporteur on a referendary advocate general at the Cour de cassation', () => {
+  it('expects a single rapporteur on an avocat général référendaire at the Cour de cassation', () => {
     expect(
       expectedRapporteursCount(
         proposition({ detectedJuridictionId: 'CC  PARIS', detectedTargetedFonctionId: 'AGR' }),

@@ -260,7 +260,7 @@ function courDeCassationContent(ctx: Context): SafeHtml {
   const postes = courDeCassationPostesOf(ctx.targetPostes);
   const several = ctx.targetPostes.length > 1;
   const adaptedPostes = ctx.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines);
-  // both grades of auditor make one poste but two movements
+  // both grades of auditeur make one poste but two movements
   const adapted = adaptedPostes.length > 1;
   const vacance = several
     ? ', postes susceptibles de devenir vacants'

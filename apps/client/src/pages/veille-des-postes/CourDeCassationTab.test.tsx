@@ -83,36 +83,36 @@ describe('CourDeCassationTab', () => {
         fonctions: [
           {
             count: 1,
-            id: 'FIRST_PRESIDENT',
+            id: 'PREMIER_PRESIDENT',
             label: 'Premier président',
-            viviers: [{ candidatureCount: 3, chamber: null, posteProfile: null }],
+            viviers: [{ candidatureCount: 3, chambre: null, posteProfile: null }],
           },
           {
             count: 6,
-            id: 'CHAMBER_PRESIDENT',
+            id: 'PRESIDENT_DE_CHAMBRE',
             label: 'Présidents de chambre',
             viviers: [
               {
                 candidatureCount: 0,
-                chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+                chambre: { id: 'PREMIERE_CIVILE', label: 'Première chambre civile' },
                 posteProfile: null,
               },
               {
                 candidatureCount: 2,
-                chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+                chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
                 posteProfile: null,
               },
             ],
           },
           {
             count: 28,
-            id: 'COUNSELLOR',
+            id: 'CONSEILLER',
             label: 'Conseillers',
             viviers: [
-              { candidatureCount: 12, chamber: null, posteProfile: null },
+              { candidatureCount: 12, chambre: null, posteProfile: null },
               {
                 candidatureCount: 3,
-                chamber: null,
+                chambre: null,
                 posteProfile: {
                   id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
                   precision: 'chef du service des relations internationales',
@@ -143,7 +143,7 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('leads to the vivier of each chamber from the tab of the chamber presidents', async () => {
+  it('leads to the vivier of each chambre from the tab of the présidents de chambre', async () => {
     magistrats();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
 

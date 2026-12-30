@@ -19,16 +19,16 @@ export type DraftPoste = TargetPoste & { key: string; label: string };
 
 function isPosteOf(
   option: PosteOption,
-  poste: Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>,
+  poste: Pick<TargetPoste, 'chambre' | 'fonction' | 'profiled'>,
 ): boolean {
   return (
     option.fonction.id === poste.fonction &&
-    (option.chamber?.id ?? null) === poste.chamber &&
+    (option.chambre?.id ?? null) === poste.chambre &&
     option.profiled === poste.profiled
   );
 }
 
-export function sortedPostes<T extends Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>>(
+export function sortedPostes<T extends Pick<TargetPoste, 'chambre' | 'fonction' | 'profiled'>>(
   postes: readonly T[],
   options: readonly PosteOption[],
 ): T[] {
@@ -181,7 +181,7 @@ export function TargetPostesPicker(props: {
             }
             onPick={(option) => {
               const picked = {
-                chamber: option.chamber?.id ?? null,
+                chambre: option.chambre?.id ?? null,
                 fonction: option.fonction.id,
                 // the API gives back its id to a poste not profiled picked again
                 id: null,
