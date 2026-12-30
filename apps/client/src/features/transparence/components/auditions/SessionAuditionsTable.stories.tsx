@@ -101,7 +101,7 @@ function SessionAuditionsTableStory(props: {
           context={props.view === 'sg' ? 'sg' : 'membre'}
           filtersSlot={null}
           formation="PARQUET"
-          outcomes={[]}
+          issues={[]}
           sessionId={sessionId}
           toolbarSlot={null}
         />

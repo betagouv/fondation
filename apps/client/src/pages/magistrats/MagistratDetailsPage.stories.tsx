@@ -52,9 +52,9 @@ const PROPOSITIONS: MagistratProposition[] = [
     auditionTime: { hours: 14, minutes: 30, seconds: 0 },
     canScheduleAudition: true,
     id: 'proposition-1',
+    issue: null,
     name: 'VASSEUR Nathalie',
     number: 12,
-    outcome: null,
     rapporteurs: [
       { firstName: 'Rachel', id: 'user-1', lastName: 'Bernard' },
       { firstName: 'Antoine', id: 'user-2', lastName: 'Roche' },
@@ -76,9 +76,9 @@ const PROPOSITIONS: MagistratProposition[] = [
     auditionTime: null,
     canScheduleAudition: false,
     id: 'proposition-2',
+    issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
     name: 'VASSEUR Nathalie',
     number: 4,
-    outcome: { comment: null, value: 'VALIDATED' },
     rapporteurs: [{ firstName: 'Marie', id: 'user-3', lastName: 'Lefevre' }],
     session: {
       canOpen: false,

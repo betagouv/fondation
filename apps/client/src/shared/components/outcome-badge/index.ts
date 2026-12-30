@@ -1,1 +1,0 @@
-export { OutcomeBadge } from './OutcomeBadge';

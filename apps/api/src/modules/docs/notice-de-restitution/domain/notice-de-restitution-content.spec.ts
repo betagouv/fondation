@@ -51,8 +51,8 @@ describe('NoticeDeRestitutionContent', () => {
   it.each<[string, Partial<NoticeDeRestitutionProposition>]>([
     ['the magistrat name', { name: 'Jean-Michel JARRE' }],
     ['the rank the propositions are read in', { number: 12 }],
-    ['the outcome', { outcome: 'NON_VALIDATED' }],
-    ['the reason given for the outcome', { outcomeComment: `l'intéressée a renoncé` }],
+    ['the issue', { issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' }],
+    ['the reason given for the issue', { issueComment: `l'intéressée a renoncé` }],
     ['the targeted grade', { targetedGrade: 'I' }],
     ['the targeted poste', { targetedPoste: `Premier président de la cour d'appel de Paris` }],
   ])('should differ when %s changes', (_, change) => {
@@ -68,10 +68,10 @@ function aProposition(
   overrides: Partial<NoticeDeRestitutionProposition> = {},
 ): NoticeDeRestitutionProposition {
   return {
+    issue: 'AVIS_CONFORME_OU_FAVORABLE',
+    issueComment: null,
     name: 'Jeanne MAS',
     number: 1,
-    outcome: 'VALIDATED',
-    outcomeComment: null,
     propositionId: 'proposition-1',
     targetedGrade: 'HH',
     targetedPoste: 'Président du tribunal judiciaire de Marseille',

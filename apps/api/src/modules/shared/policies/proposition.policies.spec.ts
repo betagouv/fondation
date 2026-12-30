@@ -1,4 +1,4 @@
-import { PropositionOutcome } from '../proposition-outcome.enum';
+import { IssueProposition } from '../issue-proposition.enum';
 
 import {
   canScheduleAudition,
@@ -39,29 +39,29 @@ describe('canScheduleAudition', () => {
   describe('given a non-archived session', () => {
     const session = { isArchived: false };
 
-    it('allows an audition when no outcome is defined yet', () => {
-      expect(canScheduleAudition({ outcome: null }, session)).toBe(true);
+    it('allows an audition when no issue is defined yet', () => {
+      expect(canScheduleAudition({ issue: null }, session)).toBe(true);
     });
 
-    it.each(PropositionOutcome.nonFinalOutcomes())(
-      'allows an audition while the outcome is still pending (%s)',
-      (outcome) => {
-        expect(canScheduleAudition({ outcome }, session)).toBe(true);
+    it.each(IssueProposition.nonFinalIssues())(
+      'allows an audition while the issue is still pending (%s)',
+      (issue) => {
+        expect(canScheduleAudition({ issue }, session)).toBe(true);
       },
     );
 
-    it.each(PropositionOutcome.finalOutcomes())(
+    it.each(IssueProposition.finalIssues())(
       'forbids an audition once the decision is final (%s)',
-      (outcome) => {
-        expect(canScheduleAudition({ outcome }, session)).toBe(false);
+      (issue) => {
+        expect(canScheduleAudition({ issue }, session)).toBe(false);
       },
     );
   });
 
   describe('given an archived session', () => {
     const session = { isArchived: true };
-    it.each(PropositionOutcome.enum)(`prevents to schedule an audition with outcome: %s`, (outcome) => {
-      expect(canScheduleAudition({ outcome }, session)).toBe(false);
+    it.each(IssueProposition.enum)(`prevents to schedule an audition with issue: %s`, (issue) => {
+      expect(canScheduleAudition({ issue }, session)).toBe(false);
     });
   });
 });

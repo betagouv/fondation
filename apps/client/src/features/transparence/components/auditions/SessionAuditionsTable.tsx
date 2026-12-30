@@ -7,7 +7,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
 import {
-  type SessionOutcome,
+  type SessionIssue,
   usePropositionsTable,
 } from '@/features/propositions-table/context/propositions-table.context';
 import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
@@ -50,7 +50,7 @@ export function SessionAuditionsTable(props: {
   context: AuditionsContext;
   filtersSlot: Element | null;
   formation: FormationEnum;
-  outcomes: readonly SessionOutcome[];
+  issues: readonly SessionIssue[];
   sessionId: string;
   toolbarSlot: Element | null;
 }) {
@@ -58,7 +58,7 @@ export function SessionAuditionsTable(props: {
     <PropositionsTableProvider
       canManage={props.canManage}
       formation={props.formation}
-      outcomes={props.outcomes}
+      issues={props.issues}
       sessionId={props.sessionId}
     >
       <SessionAuditionsContent

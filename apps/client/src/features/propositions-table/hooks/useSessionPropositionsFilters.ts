@@ -9,21 +9,21 @@ import type { ListedCurrentlyAffectedRapporteursDto } from '@api/types';
 import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/nomination-sessions.queries';
 
 export function useSessionPropositionsFilters(): {
-  outcomes: TableMetaFilterEnum;
+  issues: TableMetaFilterEnum;
   priorities: TableMetaFilterEnum;
   rapporteurs: TableMetaFilterAsyncList;
 } {
   const { formatMessage } = useIntl();
-  const { outcomes, sessionId } = usePropositionsTable();
+  const { issues, sessionId } = usePropositionsTable();
 
   return useMemo(
     () => ({
-      outcomes: {
-        filterId: 'outcomes',
+      issues: {
+        filterId: 'issues',
         label: formatMessage({ defaultMessage: 'Issue(s)' }),
         type: 'enum',
         values: [{ id: 'null', label: formatMessage({ defaultMessage: 'Aucune' }) }].concat(
-          outcomes.map(({ value, label }) => ({
+          issues.map(({ value, label }) => ({
             id: value,
             label: label.charAt(0).toUpperCase() + label.slice(1),
           })),
@@ -50,7 +50,7 @@ export function useSessionPropositionsFilters(): {
         type: 'asyncList',
       },
     }),
-    [formatMessage, outcomes, sessionId],
+    [formatMessage, issues, sessionId],
   );
 }
 

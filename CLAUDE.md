@@ -46,10 +46,16 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 ## Vocabulaire métier
 
 - Appel à candidatures
+- Avis conforme
+- Avis défavorable
+- Avis favorable
+- Avis non conforme
 - Candidat
 - Candidature
+- Désistement
 - Fonction
 - Garde des Sceaux
+- Issue
 - Juridiction
 - Magistrat
 - Membre
@@ -59,13 +65,17 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Position administrative
 - Poste
 - Poste profilé
+- Président de séance
 - Procès-verbal
 - Proposition
 - Rapport
 - Rapporteur
 - Représentant de la DSJ
+- Retrait
+- Secrétaire de séance
 - Secrétariat général
 - Session
+- Sursis à statuer
 - Synthèse
 - Transparence
 - Vivier

@@ -8,9 +8,9 @@ import { fullname } from '../../../../../../utils/user.util';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import { TypeDeSaisineEnum } from '../../../../../shared/type-de-saisine.enum';
 import {
-  DocPropositionOutcomeEnum,
-  docPropositionOutcomeLabel,
-} from '../../../../shared/domain/doc-proposition-outcome';
+  DocIssuePropositionEnum,
+  docIssuePropositionLabel,
+} from '../../../../shared/domain/doc-issue-proposition';
 import { sanitizeEditedHtml } from '../../../../shared/infrastructure/edited-html';
 import {
   commonDocumentCss,
@@ -97,15 +97,15 @@ export type OrdreDuJourProposition = {
   name: string;
   targetedGrade: string;
   targetedPoste: string;
-  outcome: DocPropositionOutcomeEnum;
-  outcomeComment: string | null;
+  issue: DocIssuePropositionEnum;
+  issueComment: string | null;
 };
 
-function displayOutcome(ctx: {
+function displayIssue(ctx: {
   formation: FormationEnum;
-  outcome: Extract<DocPropositionOutcomeEnum, 'VALIDATED' | 'NON_VALIDATED'>;
+  issue: Extract<DocIssuePropositionEnum, 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE'>;
 }): string {
-  return docPropositionOutcomeLabel(ctx);
+  return docIssuePropositionLabel(ctx);
 }
 
 function propositionParagraph(proposition: OrdreDuJourProposition): SafeHtml {
@@ -113,7 +113,7 @@ function propositionParagraph(proposition: OrdreDuJourProposition): SafeHtml {
   return html`
     <li>
       <strong>${proposition.name}</strong>, pour la proposition au poste ${poste}
-      (${proposition.targetedGrade})${proposition.outcomeComment ? html`, aux motifs que&nbsp;: ${proposition.outcomeComment}` : ''}.
+      (${proposition.targetedGrade})${proposition.issueComment ? html`, aux motifs que&nbsp;: ${proposition.issueComment}` : ''}.
     </li>
   `;
 }
@@ -123,7 +123,7 @@ function suspendedPagraphs(ctx: {
   propositions: readonly OrdreDuJourProposition[];
 }): SafeHtml | null {
   const propositions = ctx.propositions
-    .filter(({ outcome }) => outcome === 'SUSPENDED')
+    .filter(({ issue }) => issue === 'SURSIS_A_STATUER')
     .sort((a, b) => a.number - b.number);
   if (propositions.length === 0) return null;
 
@@ -150,7 +150,7 @@ function nonValidatedParagraph(ctx: {
   propositions: readonly OrdreDuJourProposition[];
 }): SafeHtml | null {
   const propositions = ctx.propositions
-    .filter(({ outcome }) => outcome === 'NON_VALIDATED')
+    .filter(({ issue }) => issue === 'AVIS_NON_CONFORME_OU_DEFAVORABLE')
     .sort((a, b) => a.number - b.number);
   if (propositions.length === 0) return null;
 
@@ -159,9 +159,9 @@ function nonValidatedParagraph(ctx: {
   const intro = html`<p>
     Le Conseil supérieur de la magistrature émet un
     <strong
-      >${displayOutcome({
+      >${displayIssue({
         formation: ctx.formation,
-        outcome: 'NON_VALIDATED',
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
       })}</strong
     >
     ${
@@ -193,14 +193,17 @@ function presidentDeSeanceBlock(ctx: {
 }): SafeHtml {
   const nonValidated = nonValidatedParagraph(ctx);
 
-  const nonValidatedCount = pluralCount(ctx.propositions, ({ outcome }) => outcome === 'NON_VALIDATED');
+  const nonValidatedCount = pluralCount(
+    ctx.propositions,
+    ({ issue }) => issue === 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
+  );
   const suspended = suspendedPagraphs({
     previousCount: nonValidatedCount,
     propositions: ctx.propositions,
   });
 
-  const validatedCount = pluralCount(ctx.propositions, ({ outcome }) => outcome === 'VALIDATED');
-  const otherCount = pluralCount(ctx.propositions, ({ outcome }) => outcome !== 'VALIDATED');
+  const validatedCount = pluralCount(ctx.propositions, ({ issue }) => issue === 'AVIS_CONFORME_OU_FAVORABLE');
+  const otherCount = pluralCount(ctx.propositions, ({ issue }) => issue !== 'AVIS_CONFORME_OU_FAVORABLE');
   const validatedParagraph =
     validatedCount > 0
       ? html`<p>
@@ -211,7 +214,7 @@ function presidentDeSeanceBlock(ctx: {
                 ? `Par ailleurs, le Conseil émet un`
                 : `Le Conseil supérieur de la magistrature émet un`
           }
-          <strong>${displayOutcome({ formation: ctx.formation, outcome: 'VALIDATED' })}</strong>
+          <strong>${displayIssue({ formation: ctx.formation, issue: 'AVIS_CONFORME_OU_FAVORABLE' })}</strong>
           ${
             otherCount === 0
               ? validatedCount > 1
@@ -224,7 +227,7 @@ function presidentDeSeanceBlock(ctx: {
         </p> `
       : html`<p>
           Le Conseil supérieur de la magistrature n'émet un
-          ${displayOutcome({ formation: ctx.formation, outcome: 'VALIDATED' })} pour
+          ${displayIssue({ formation: ctx.formation, issue: 'AVIS_CONFORME_OU_FAVORABLE' })} pour
           <strong>aucune proposition</strong>.
         </p>`;
 

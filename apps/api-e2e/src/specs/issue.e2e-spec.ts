@@ -21,7 +21,7 @@ function candidate(firstName: string, lastName: string): LolfiArchiveContent['se
   };
 }
 
-test.describe('Session Outcomes E2E', () => {
+test.describe('Session Issues E2E', () => {
   let sessionId: string;
   let propositionIds: string[];
 
@@ -35,92 +35,92 @@ test.describe('Session Outcomes E2E', () => {
     propositionIds = session.propositions.map(({ id }) => id);
   });
 
-  function outcomesByPropositionId(agent: TestStepsAgent) {
+  function issuesByPropositionId(agent: TestStepsAgent) {
     return agent.sessions
       .listPropositions({ path: { sessionId } })
-      .then(({ data }) => new Map(data!.items.map((proposition) => [proposition.id, proposition.content.outcome])));
+      .then(({ data }) => new Map(data!.items.map((proposition) => [proposition.id, proposition.content.issue])));
   }
 
-  test('applies one outcome to several propositions at once', async ({ agent, expect }) => {
-    const response = await agent.sessions.definePropositionsOutcome({
+  test('applies one issue to several propositions at once', async ({ agent, expect }) => {
+    const response = await agent.sessions.defineIssuePropositions({
       path: { sessionId },
       body: {
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
         items: [
           { comment: null, propositionId: propositionIds[0]! },
           { comment: null, propositionId: propositionIds[1]! },
         ],
-        outcome: 'VALIDATED',
       },
     });
     expect(response.response?.status).toBe(204);
 
-    const outcomes = await outcomesByPropositionId(agent);
-    expect(outcomes.get(propositionIds[0]!)?.value).toBe('VALIDATED');
-    expect(outcomes.get(propositionIds[1]!)?.value).toBe('VALIDATED');
-    expect(outcomes.get(propositionIds[2]!)).toBeNull();
+    const issues = await issuesByPropositionId(agent);
+    expect(issues.get(propositionIds[0]!)?.value).toBe('AVIS_CONFORME_OU_FAVORABLE');
+    expect(issues.get(propositionIds[1]!)?.value).toBe('AVIS_CONFORME_OU_FAVORABLE');
+    expect(issues.get(propositionIds[2]!)).toBeNull();
   });
 
-  test('keeps one comment per proposition for the same outcome', async ({ agent, expect }) => {
-    await agent.sessions.definePropositionsOutcome({
+  test('keeps one comment per proposition for the same issue', async ({ agent, expect }) => {
+    await agent.sessions.defineIssuePropositions({
       path: { sessionId },
       body: {
+        issue: 'SURSIS_A_STATUER',
         items: [
           { comment: 'Sursis pour TREVOUX', propositionId: propositionIds[0]! },
           { comment: 'Sursis pour BERNARD', propositionId: propositionIds[1]! },
         ],
-        outcome: 'SUSPENDED',
       },
       throwOnError: true,
     });
 
-    const outcomes = await outcomesByPropositionId(agent);
-    expect(outcomes.get(propositionIds[0]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour TREVOUX' });
-    expect(outcomes.get(propositionIds[1]!)).toEqual({ value: 'SUSPENDED', comment: 'Sursis pour BERNARD' });
+    const issues = await issuesByPropositionId(agent);
+    expect(issues.get(propositionIds[0]!)).toEqual({ value: 'SURSIS_A_STATUER', comment: 'Sursis pour TREVOUX' });
+    expect(issues.get(propositionIds[1]!)).toEqual({ value: 'SURSIS_A_STATUER', comment: 'Sursis pour BERNARD' });
   });
 
-  test('clears the outcome of every listed proposition', async ({ agent, expect }) => {
+  test('clears the issue of every listed proposition', async ({ agent, expect }) => {
     const items = propositionIds.map((propositionId) => ({ comment: null, propositionId }));
 
-    await agent.sessions.definePropositionsOutcome({
+    await agent.sessions.defineIssuePropositions({
       path: { sessionId },
-      body: { items, outcome: 'VALIDATED' },
+      body: { issue: 'AVIS_CONFORME_OU_FAVORABLE', items },
       throwOnError: true,
     });
 
-    await agent.sessions.definePropositionsOutcome({
+    await agent.sessions.defineIssuePropositions({
       path: { sessionId },
-      body: { items, outcome: null },
+      body: { issue: null, items },
       throwOnError: true,
     });
 
-    const outcomes = await outcomesByPropositionId(agent);
-    for (const propositionId of propositionIds) expect(outcomes.get(propositionId)).toBeNull();
+    const issues = await issuesByPropositionId(agent);
+    for (const propositionId of propositionIds) expect(issues.get(propositionId)).toBeNull();
   });
 
   test('refuses a batch without any proposition', async ({ agent, expect }) => {
-    const response = await agent.sessions.definePropositionsOutcome({
+    const response = await agent.sessions.defineIssuePropositions({
       path: { sessionId },
-      body: { items: [], outcome: 'VALIDATED' },
+      body: { issue: 'AVIS_CONFORME_OU_FAVORABLE', items: [] },
     });
 
     expect(response.response?.status).toBe(400);
   });
 
-  test('refuses an outcome that requires a comment when one proposition has none', async ({ agent, expect }) => {
-    const response = await agent.sessions.definePropositionsOutcome({
+  test('refuses an issue that requires a comment when one proposition has none', async ({ agent, expect }) => {
+    const response = await agent.sessions.defineIssuePropositions({
       path: { sessionId },
       body: {
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
         items: [
           { comment: 'Motif du premier', propositionId: propositionIds[0]! },
           { comment: null, propositionId: propositionIds[1]! },
         ],
-        outcome: 'NON_VALIDATED',
       },
     });
 
     expect(response.response?.status).toBe(400);
 
-    const outcomes = await outcomesByPropositionId(agent);
-    for (const propositionId of propositionIds) expect(outcomes.get(propositionId)).toBeNull();
+    const issues = await issuesByPropositionId(agent);
+    for (const propositionId of propositionIds) expect(issues.get(propositionId)).toBeNull();
   });
 });

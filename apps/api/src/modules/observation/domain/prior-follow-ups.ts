@@ -1,5 +1,5 @@
 import type { DateOnly } from '../../../utils/date-only';
-import type { PropositionOutcomeEnum } from '../../shared/proposition-outcome.enum';
+import type { IssuePropositionEnum } from '../../shared/issue-proposition.enum';
 
 import { laterPropositions } from './observation-block';
 import { ObservationFollowUp, type ObservationFollowUpEnum } from './observation-follow-up';
@@ -17,13 +17,14 @@ export function priorFollowUps(props: {
     followUpComment: string | null;
     session: Session;
   }[];
-  propositions: readonly { outcome: PropositionOutcomeEnum | null; session: Session }[];
+  propositions: readonly { issue: IssuePropositionEnum | null; session: Session }[];
   session: Session;
 }): PriorFollowUp[] {
   // only an avis favorable or conforme nominates the magistrat: a retrait, an avis défavorable or a proposition
   // still open leaves the suite of their observations relevant (Rémi, 2026-12-17)
   const nominations = props.propositions.filter(
-    ({ outcome, session }) => outcome === 'VALIDATED' && props.session.date.isAfter(session.date),
+    ({ issue, session }) =>
+      issue === 'AVIS_CONFORME_OU_FAVORABLE' && props.session.date.isAfter(session.date),
   );
   // two sessions published the same day make one bloc: a proposition in either of them is not a later one
   const blocks = Map.groupBy(

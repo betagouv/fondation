@@ -29,7 +29,7 @@ export class InvalidateOrdresDuJourUseCase {
       case 'OrdreDuJourPropositionBlockEdited':
       case 'OrdreDuJourPropositionsUpdated':
       case 'OrdreDuJourValidated':
-      case 'PropositionsOutcomeUpdated':
+      case 'IssuePropositionsUpdated':
       case 'PropositionsDeportsUpdated':
       case 'SessionDateUpdated':
         return;

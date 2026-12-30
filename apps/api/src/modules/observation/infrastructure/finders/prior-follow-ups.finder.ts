@@ -45,7 +45,7 @@ export class PriorFollowUpsFinder {
       ],
     });
     const propositionsByMagistrat = await this.sessions.internalFindMagistratsPropositions({ magistratIds });
-    const outcomes = await this.sessions.internalFindPropositionOutcomes({
+    const issues = await this.sessions.internalFindIssuesPropositions({
       propositionIds: new Set(
         propositionsByMagistrat.values().flatMap((proposed) => proposed.map(({ id }) => id)),
       ),
@@ -71,7 +71,7 @@ export class PriorFollowUpsFinder {
             propositions: (propositionsByMagistrat.get(proposition.detectedMagistratId) ?? []).map(
               (proposition) => ({
                 ...proposition,
-                outcome: outcomes.get(proposition.id) ?? null,
+                issue: issues.get(proposition.id) ?? null,
               }),
             ),
             session,

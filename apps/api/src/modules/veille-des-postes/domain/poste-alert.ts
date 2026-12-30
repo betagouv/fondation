@@ -4,7 +4,7 @@ import { DateOnly } from '../../../utils/date-only';
 import { frenchDate } from '../../../utils/french-date';
 import type { Civility } from '../../magistrat/domain/magistrat-name';
 import type { CourDeCassationFonction } from '../../shared/cour-de-cassation-fonction.enum';
-import type { PropositionOutcomeEnum } from '../../shared/proposition-outcome.enum';
+import type { IssuePropositionEnum } from '../../shared/issue-proposition.enum';
 
 export const POSTE_ALERTS = ['RETIREMENT', 'SEVEN_YEARS_ON_POSTE', 'PROPOSED_IN_SESSION'] as const;
 export type PosteAlert = (typeof POSTE_ALERTS)[number];
@@ -65,7 +65,7 @@ export type HolderProposition = {
 };
 
 /**
- * proposed until a validated procès-verbal gives it a final outcome, whatever the date of its session. A
+ * proposed until a validated procès-verbal gives it a final issue, whatever the date of its session. A
  * favorable one names the holder, who is leaving, until LOLFI puts them on the poste it targets. Null once
  * nothing is awaited
  */
@@ -73,11 +73,13 @@ export function propositionStageOf(proposition: {
   isArchived: boolean;
   isOnTargetedPoste: boolean;
   isRestitue: boolean;
-  outcome: PropositionOutcomeEnum | null;
+  issue: IssuePropositionEnum | null;
 }): PropositionStage | null {
   if (proposition.isArchived) return null;
   if (!proposition.isRestitue) return 'PROPOSED';
-  return proposition.outcome === 'VALIDATED' && !proposition.isOnTargetedPoste ? 'NOMINATED' : null;
+  return proposition.issue === 'AVIS_CONFORME_OU_FAVORABLE' && !proposition.isOnTargetedPoste
+    ? 'NOMINATED'
+    : null;
 }
 
 export type HolderFacts = {

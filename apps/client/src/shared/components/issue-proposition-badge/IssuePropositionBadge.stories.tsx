@@ -1,32 +1,32 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
+import { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 
-import { OutcomeBadge } from './OutcomeBadge';
+import { IssuePropositionBadge } from './IssuePropositionBadge';
 
 const formations = Object.values(FormationEnum);
-const outcomes = Object.values(PropositionOutcomeEnum);
+const issues = Object.values(IssuePropositionEnum);
 
 const meta = {
-  title: 'Shared/OutcomeBadge',
-  component: OutcomeBadge,
+  title: 'Shared/IssuePropositionBadge',
+  component: IssuePropositionBadge,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
     acronym: { control: 'boolean' },
     formation: { control: 'inline-radio', options: formations },
+    issue: { control: 'inline-radio', options: issues },
     label: { table: { disable: true } },
-    outcome: { control: 'inline-radio', options: outcomes },
     small: { control: 'boolean' },
   },
   args: {
     acronym: false,
     formation: FormationEnum.SIEGE,
-    outcome: PropositionOutcomeEnum.VALIDATED,
+    issue: IssuePropositionEnum.AVIS_CONFORME_OU_FAVORABLE,
     small: true,
   },
-} satisfies Meta<typeof OutcomeBadge>;
+} satisfies Meta<typeof IssuePropositionBadge>;
 
 export default meta;
 

@@ -1,6 +1,6 @@
 import { assertNever } from '../../../../../utils/assert-never';
 import { DateOnly } from '../../../../../utils/date-only';
-import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { type CurrentNames, NamedMembre, namesOf } from '../../../shared/domain/named-membre';
 import { ProcesVerbalMembresList } from '../proces-verbal-membre-list';
 import { ProcesVerbalOrdreDuJour } from '../proces-verbal-ordre-du-jour';
@@ -63,12 +63,12 @@ export class ProcesVerbalSnapshot {
   ): boolean {
     switch (command.type) {
       // a suspension decided since then leaves the propositions as they are, yet it did happen
-      case 'PropositionsOutcomeUpdated':
-        return command.payload.propositions.some(({ outcome, propositionId }) =>
-          this.propositionsSnapshot.propositions.get(propositionId)?.outcomeDiffers(outcome),
+      case 'IssuePropositionsUpdated':
+        return command.payload.propositions.some(({ issue, propositionId }) =>
+          this.propositionsSnapshot.propositions.get(propositionId)?.issueDiffers(issue),
         );
 
-      // the ordre du jour adds or removes propositions: a renaming, a rapporteur or an outcome tells its own cause
+      // the ordre du jour adds or removes propositions: a renaming, a rapporteur or an issue tells its own cause
       case 'OrdreDuJourPropositionsUpdated': {
         const propositionIds = new Set(
           command.payload.propositions.map(({ propositionId }) => propositionId),
@@ -125,7 +125,7 @@ export class ProcesVerbalSnapshot {
           ),
         );
 
-      case 'PropositionsOutcomeUpdated':
+      case 'IssuePropositionsUpdated':
         return this.invalidatePropositions(
           command.payload.propositions.flatMap((proposition) =>
             this.propositionsSnapshot.diffProposition(proposition),
@@ -194,8 +194,8 @@ class ProcesVerbalSnapshotPropositionsCollection {
   constructor(readonly propositions: ReadonlyMap<string, ProcesVerbalSnapshotProposition>) {}
 
   diffProposition(next: {
+    issue?: { comment: string | null; value: DocIssuePropositionEnum };
     membresDeportes?: readonly NamedMembre[];
-    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
     propositionId: string;
     rapporteurs?: readonly NamedMembre[];
   }): ProcesVerbalSnapshotDiff['propositions'] {
@@ -216,8 +216,8 @@ class ProcesVerbalSnapshotPropositionsCollection {
 
   diff(next: {
     propositions: readonly {
+      issue?: { comment: string | null; value: DocIssuePropositionEnum };
       membresDeportes?: readonly NamedMembre[];
-      outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
       propositionId: string;
       rapporteurs?: readonly NamedMembre[];
     }[];

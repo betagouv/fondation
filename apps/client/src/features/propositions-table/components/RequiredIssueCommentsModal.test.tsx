@@ -6,19 +6,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { PropositionsTableContext } from '../context/propositions-table.context';
 import type { SessionProposition } from '@queries/nomination-sessions.queries';
 
-import { RequiredOutcomeCommentsModal } from './RequiredOutcomeCommentsModal';
+import { RequiredIssueCommentsModal } from './RequiredIssueCommentsModal';
 
-const OUTCOMES = [
-  { commentRequired: true, label: 'Avis défavorable', value: 'NON_VALIDATED' as const },
-  { commentRequired: false, label: 'Avis favorable', value: 'VALIDATED' as const },
+const ISSUES = [
+  { commentRequired: true, label: 'Avis défavorable', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' as const },
+  { commentRequired: false, label: 'Avis favorable', value: 'AVIS_CONFORME_OU_FAVORABLE' as const },
 ];
 
 function proposition(id: string, nomMagistrat: string, comment: string | null = null): SessionProposition {
   return {
     id,
     content: {
+      issue: comment ? { comment, value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' } : null,
       nomMagistrat,
-      outcome: comment ? { comment, value: 'NON_VALIDATED' } : null,
     },
   } as SessionProposition;
 }
@@ -30,14 +30,14 @@ function renderModal(propositions: readonly SessionProposition[]) {
   render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <PropositionsTableContext
-        value={{ canManage: true, formation: 'PARQUET', outcomes: OUTCOMES, sessionId: 'session-1' }}
+        value={{ canManage: true, formation: 'PARQUET', issues: ISSUES, sessionId: 'session-1' }}
       >
-        <RequiredOutcomeCommentsModal
+        <RequiredIssueCommentsModal
+          issue="AVIS_NON_CONFORME_OU_DEFAVORABLE"
           onClosed={vi.fn()}
           onConfirm={onConfirm}
           onDrop={onDrop}
           open
-          outcome="NON_VALIDATED"
           propositions={propositions}
         />
       </PropositionsTableContext>
@@ -49,7 +49,7 @@ function renderModal(propositions: readonly SessionProposition[]) {
 
 const save = () => screen.getByRole('button', { name: 'Sauvegarder' });
 
-describe('RequiredOutcomeCommentsModal', () => {
+describe('RequiredIssueCommentsModal', () => {
   it('should ask for one comment per magistrate', () => {
     renderModal([
       proposition('proposition-1', 'BOURDIEU Pierre'),
@@ -61,7 +61,7 @@ describe('RequiredOutcomeCommentsModal', () => {
     expect(screen.getByRole('textbox', { name: /HARENDT Anna/ })).toBeVisible();
   });
 
-  it('should name the outcome that requires a comment', () => {
+  it('should name the issue that requires a comment', () => {
     renderModal([proposition('proposition-1', 'BOURDIEU Pierre')]);
 
     expect(screen.getByText(`L'issue "Avis défavorable" nécessite un commentaire`)).toBeVisible();

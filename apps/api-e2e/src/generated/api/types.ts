@@ -597,8 +597,8 @@ export type PaginatedPropositions = {
                 } | null;
             };
             detectedMagistratId: string | null;
-            outcome: {
-                value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+            issue: {
+                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
                 comment: string | null;
             } | null;
             lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
@@ -621,7 +621,7 @@ export type PaginatedPropositions = {
         } | null;
         canScheduleAudition: boolean;
         /**
-         * updating the membres déportés, defining the outcome, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+         * updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
          */
         canUpdate: boolean;
         auditionDate: {
@@ -772,7 +772,7 @@ export type CountedUnaffectedPropositionsDto = {
 export type PropositionsStatusCountDto = {
     unaffected: number;
     inProgress: number;
-    withOutcome: number;
+    withIssue: number;
     total: number;
     missingEvaluation: number;
     missingEvaluationWithComment: number;
@@ -852,16 +852,16 @@ export type UpdateAuditionDateDto = {
     } | null;
 };
 
-export type DefinePropositionsOutcomeDto = {
+export type DefineIssuePropositionsDto = {
     items: Array<{
         comment: string | null;
         propositionId: string;
     }>;
-    outcome: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ' | null;
+    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
 };
 
-export type DefinePropositionOutcomeDto = {
-    outcome: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ' | null;
+export type DefineIssuePropositionDto = {
+    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
     comment: string | null;
 };
 
@@ -976,8 +976,8 @@ export type DetailedPropositionDto = {
             } | null;
         };
         detectedMagistratId: string | null;
-        outcome: {
-            value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+        issue: {
+            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
             comment: string | null;
         } | null;
         lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
@@ -1000,7 +1000,7 @@ export type DetailedPropositionDto = {
     } | null;
     canScheduleAudition: boolean;
     /**
-     * updating the membres déportés, defining the outcome, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+     * updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
      */
     canUpdate: boolean;
     auditionDate: {
@@ -1120,10 +1120,10 @@ export type DetailedNominationSessionDto = {
     name: string;
     label: string;
     formation: 'SIEGE' | 'PARQUET';
-    outcomes: Array<{
+    issues: Array<{
         commentRequired: boolean;
         label: string;
-        value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
     }>;
     date: {
         year: number;
@@ -1247,8 +1247,8 @@ export type DetailedSyntheseDto = {
         day: number;
     } | null;
     observers: Array<string>;
-    outcome: {
-        value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+    issue: {
+        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
         label: string;
         comment: string | null;
         status: 'FINAL' | 'PENDING';
@@ -1510,7 +1510,7 @@ export type FoundSessionDocsDto = {
             status: 'NEVER_PUBLISHED';
         } | {
             status: 'INCOMPLETE';
-            propositionsWithoutOutcome: number;
+            propositionsWithoutIssue: number;
             propositionsWithoutRapporteur: number;
             propositionsWithUnpublishedRapporteur: number;
         } | null;
@@ -1563,7 +1563,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1594,7 +1594,7 @@ export type FoundSessionDocsDto = {
                 id: string;
                 name: string;
             } | null;
-            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
         createdAt: string;
@@ -1627,7 +1627,7 @@ export type DocGenerationSessionReadinessDto = {
                 month: number;
                 day: number;
             };
-            propositionsWithoutOutcome: number;
+            propositionsWithoutIssue: number;
             propositionsWithoutRapporteur: number;
             propositionsWithUnpublishedRapporteur: number;
         }>;
@@ -1711,7 +1711,7 @@ export type DetailedOrdreDuJourMetadata = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1922,7 +1922,7 @@ export type DetailedProcesVerbalMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -1930,7 +1930,7 @@ export type DetailedProcesVerbalMetadataDto = {
             name: string;
         } | null;
     } | null;
-    changedSinceValidation: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+    changedSinceValidation: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
     validation: {
         at: string;
         by: {
@@ -1980,7 +1980,7 @@ export type DetailedProcesVerbalDocumentDto = {
         outdated: boolean;
         generatedHtml?: string;
         kind: 'section-title';
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
         text: string;
     } | {
         weight: number;
@@ -1988,7 +1988,7 @@ export type DetailedProcesVerbalDocumentDto = {
         outdated: boolean;
         generatedHtml?: string;
         html: string;
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
         kind: 'section-intro';
     } | {
         weight: number;
@@ -2133,7 +2133,7 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
             id: string;
             name: string;
         } | null;
-        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'OUTCOME' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+        systemCauses: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
         systemUpdatedAt: string | null;
         updatedAt: string | null;
         updatedBy: {
@@ -2681,7 +2681,7 @@ export type GetObservationDetailsResponseDto = {
                 seconds: number;
             };
         } | null;
-        auditionScheduling: 'SCHEDULABLE' | 'FINAL_OUTCOME' | 'LOCKED' | 'NOT_IN_PROGRESS';
+        auditionScheduling: 'SCHEDULABLE' | 'FINAL_ISSUE' | 'LOCKED' | 'NOT_IN_PROGRESS';
         externalUrl: string;
     };
     observedMagistrat: {
@@ -4236,8 +4236,8 @@ export type ListedMagistratPropositionsDto = {
         canScheduleAudition: boolean;
         targetedGrade: string | null;
         targetedPoste: string | null;
-        outcome: {
-            value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+        issue: {
+            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
             comment: string | null;
         } | null;
     }>;
@@ -4294,8 +4294,8 @@ export type ListedMagistratObservationsDto = {
             canScheduleAudition: boolean;
             targetedGrade: string | null;
             targetedPoste: string | null;
-            outcome: {
-                value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
+            issue: {
+                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
                 comment: string | null;
             } | null;
         };
@@ -4585,7 +4585,7 @@ export type ListedActionLogsDto = {
             label: string;
         } | null;
         action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'ISSUE_PROPOSITION_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
         target: {
@@ -4629,7 +4629,7 @@ export type ListedActionLogsDto = {
 
 export type ListedActionLogFiltersDto = {
     actions: Array<{
-        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+        id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'ISSUE_PROPOSITION_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
         label: string;
     }>;
     defaultPeriod: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
@@ -5421,7 +5421,7 @@ export type ListPropositionsData = {
     };
     query?: {
         sortBy?: 'propositionNumber' | 'name' | 'targetedPoste' | 'targetedGrade';
-        outcomes?: string;
+        issues?: string;
         priorities?: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE' | 'null'>;
         rapporteurIds?: Array<string | null>;
         propositionIds?: Array<string>;
@@ -5662,36 +5662,36 @@ export type UpdatePropositionAuditionDateResponses = {
 
 export type UpdatePropositionAuditionDateResponse = UpdatePropositionAuditionDateResponses[keyof UpdatePropositionAuditionDateResponses];
 
-export type DefinePropositionsOutcomeData = {
-    body: DefinePropositionsOutcomeDto;
+export type DefineIssuePropositionsData = {
+    body: DefineIssuePropositionsDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/propositions/outcome';
+    url: '/api/sessions/v2/{sessionId}/propositions/issue';
 };
 
-export type DefinePropositionsOutcomeResponses = {
+export type DefineIssuePropositionsResponses = {
     204: void;
 };
 
-export type DefinePropositionsOutcomeResponse = DefinePropositionsOutcomeResponses[keyof DefinePropositionsOutcomeResponses];
+export type DefineIssuePropositionsResponse = DefineIssuePropositionsResponses[keyof DefineIssuePropositionsResponses];
 
-export type DefinePropositionOutcomeData = {
-    body: DefinePropositionOutcomeDto;
+export type DefineIssuePropositionData = {
+    body: DefineIssuePropositionDto;
     path: {
         sessionId: string;
         propositionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/outcome';
+    url: '/api/sessions/v2/{sessionId}/propositions/{propositionId}/issue';
 };
 
-export type DefinePropositionOutcomeResponses = {
+export type DefineIssuePropositionResponses = {
     204: void;
 };
 
-export type DefinePropositionOutcomeResponse = DefinePropositionOutcomeResponses[keyof DefinePropositionOutcomeResponses];
+export type DefineIssuePropositionResponse = DefineIssuePropositionResponses[keyof DefineIssuePropositionResponses];
 
 export type HidePropositionAlertData = {
     body?: never;
@@ -6801,10 +6801,10 @@ export type ResetProcesVerbalSectionTitleData = {
     body?: never;
     path: {
         procesVerbalId: string;
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/title';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/title';
 };
 
 export type ResetProcesVerbalSectionTitleResponses = {
@@ -6817,10 +6817,10 @@ export type EditProcesVerbalSectionTitleData = {
     body: EditProcesVerbalSectionTitleDto;
     path: {
         procesVerbalId: string;
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/title';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/title';
 };
 
 export type EditProcesVerbalSectionTitleResponses = {
@@ -6833,10 +6833,10 @@ export type ResetProcesVerbalSectionIntroData = {
     body?: never;
     path: {
         procesVerbalId: string;
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/intro';
 };
 
 export type ResetProcesVerbalSectionIntroResponses = {
@@ -6849,10 +6849,10 @@ export type EditProcesVerbalSectionIntroData = {
     body: EditProcesVerbalSectionIntroBlockDto;
     path: {
         procesVerbalId: string;
-        outcome: 'NON_VALIDATED' | 'VALIDATED' | 'WITHDRAWN' | 'SUSPENDED';
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
     };
     query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{outcome}/intro';
+    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/intro';
 };
 
 export type EditProcesVerbalSectionIntroResponses = {
@@ -9181,7 +9181,7 @@ export type ListActionLogsData = {
     body?: never;
     path?: never;
     query?: {
-        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'PROPOSITION_OUTCOME_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
+        actions?: Array<'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'ISSUE_PROPOSITION_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED'>;
         kinds?: Array<'ADDITION' | 'UPDATE' | 'DELETION' | 'VALIDATION' | 'CONNECTION'>;
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;

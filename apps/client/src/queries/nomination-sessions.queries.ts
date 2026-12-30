@@ -7,8 +7,8 @@ import {
 } from '@tanstack/react-query';
 
 import type { FormationEnum } from '@/shared/enums/formation.enum';
+import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import type { PrioriteEnum } from '@/shared/enums/priorite.enum';
-import type { PropositionOutcomeEnum } from '@/shared/enums/proposition-outcome.enum';
 import { fileNameFromResponse, saveBlob } from '@/utils/file.utils';
 import { HttpException } from '@/utils/http-exception';
 import { multipartJson } from '@/utils/multipart-json';
@@ -123,8 +123,8 @@ function selectSessionPropositions(data: InfiniteData<PaginatedPropositions | nu
 }
 
 export type SessionPropositionsFilters = {
+  issues?: (IssuePropositionEnum | null)[];
   missingEvaluation?: boolean;
-  outcomes?: (PropositionOutcomeEnum | null)[];
   priorities?: (PrioriteEnum | 'null')[];
   propositionIds?: readonly string[];
   rapporteurIds?: string[];
@@ -145,9 +145,9 @@ export const useInfiniteSessionPropositionsQuery = (options: {
         .listPropositions({
           path: { sessionId: options.sessionId },
           query: {
+            issues: options.filters?.issues?.join(','),
             limit: SESSION_PROPOSITIONS_PAGE_SIZE,
             missingEvaluation: options.filters?.missingEvaluation,
-            outcomes: options.filters?.outcomes?.join(','),
             page: pageParam,
             priorities: options.filters?.priorities,
             propositionIds: options.filters?.propositionIds ? [...options.filters.propositionIds] : undefined,
@@ -662,16 +662,16 @@ export const useInfiniteGdsNominationSessionsQuery = (options: {
     select: selectGdsSessions,
   });
 
-export function useDefinePropositionOutcomeMutation(input: { propositionId: string; sessionId: string }) {
+export function useDefineIssuePropositionMutation(input: { propositionId: string; sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (props: { comment: string | null; outcome: PropositionOutcomeEnum | null }) =>
-      $api.sessions.definePropositionOutcome({
-        body: { comment: props.comment, outcome: props.outcome },
+    mutationFn: (props: { comment: string | null; issue: IssuePropositionEnum | null }) =>
+      $api.sessions.defineIssueProposition({
+        body: { comment: props.comment, issue: props.issue },
         path: { propositionId: input.propositionId, sessionId: input.sessionId },
       }),
-    mutationKey: ['definePropositionOutcomeMutation', input],
-    onSuccess: (_, { comment, outcome }) =>
+    mutationKey: ['defineIssuePropositionMutation', input],
+    onSuccess: (_, { comment, issue }) =>
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId: input.sessionId }) },
         mapCachedPropositions((item) =>
@@ -680,7 +680,7 @@ export function useDefinePropositionOutcomeMutation(input: { propositionId: stri
                 ...item,
                 content: {
                   ...item.content,
-                  outcome: outcome === null ? null : { comment, value: outcome },
+                  issue: issue === null ? null : { comment, value: issue },
                 },
               }
             : item,
@@ -704,16 +704,16 @@ export function useDefinePropositionOutcomeMutation(input: { propositionId: stri
   });
 }
 
-export function useDefinePropositionsOutcomeMutation(input: { sessionId: string }) {
+export function useDefineIssuePropositionsMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (mutation: {
+      issue: IssuePropositionEnum | null;
       items: readonly { comment: string | null; propositionId: string }[];
-      outcome: PropositionOutcomeEnum | null;
     }): Promise<void> => {
-      await $api.sessions.definePropositionsOutcome({
-        body: { items: [...mutation.items], outcome: mutation.outcome },
+      await $api.sessions.defineIssuePropositions({
+        body: { issue: mutation.issue, items: [...mutation.items] },
         path: { sessionId: input.sessionId },
       });
     },

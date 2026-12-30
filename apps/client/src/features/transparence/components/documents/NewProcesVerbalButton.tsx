@@ -20,14 +20,14 @@ function MissingForProcesVerbal(props: { readiness: Exclude<Readiness, { status:
   }
 
   const missing = [
-    readiness.propositionsWithoutOutcome > 0 &&
+    readiness.propositionsWithoutIssue > 0 &&
       formatMessage(
         {
           defaultMessage: `renseigner l'issue de {count, plural,
             one {1 proposition}
             other {{count, number} propositions}}`,
         },
-        { count: readiness.propositionsWithoutOutcome },
+        { count: readiness.propositionsWithoutIssue },
       ),
     readiness.propositionsWithoutRapporteur > 0 &&
       formatMessage(

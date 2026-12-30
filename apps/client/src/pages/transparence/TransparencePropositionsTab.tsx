@@ -14,8 +14,8 @@ export function TransparencePropositionsTab() {
       filtersSlot={filtersSlot}
       formation={transparence.formation}
       headerSlot={headerSlot}
+      issues={transparence.issues}
       onSelectingChange={onSelectingChange}
-      outcomes={transparence.outcomes}
       scrollsWithPage
       sessionId={transparence.id}
       toolbarSlot={toolbarSlot}

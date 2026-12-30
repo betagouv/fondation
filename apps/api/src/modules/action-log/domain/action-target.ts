@@ -59,7 +59,7 @@ export function targetOfRoute({
   return propositionId ? { propositionId, sessionId, type: 'PROPOSITION' } : { sessionId, type: 'SESSION' };
 }
 
-/** An action on several propositions of a session is told once, on the session, like an outcome defined in bulk */
+/** An action on several propositions of a session is told once, on the session, like an issue defined in bulk */
 export function targetOfPropositions(props: {
   propositionIds: readonly string[];
   sessionId: string;

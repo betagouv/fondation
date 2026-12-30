@@ -15,11 +15,11 @@ export const STORY_SESSION: DetailedNominationSessionDto = {
   isArchivable: false,
   isArchived: false,
   isDeletable: false,
+  issues: [],
   isValidated: true,
   label: 'T 20/02/2026 (Transparence annuelle)',
   name: 'Transparence annuelle',
   observationsClosingDate: { day: 27, month: 2, year: 2026 },
-  outcomes: [],
   posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };

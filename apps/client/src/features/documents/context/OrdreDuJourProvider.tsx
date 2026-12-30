@@ -126,7 +126,7 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
           dueDate: session?.dueDate ?? null,
           formation: session?.formation ?? 'SIEGE',
           id: sessionId,
-          outcomes: session?.outcomes ?? [],
+          issues: session?.issues ?? [],
         },
         step: steps[state.stepIndex],
         submit,

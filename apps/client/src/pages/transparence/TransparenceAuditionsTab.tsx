@@ -13,7 +13,7 @@ export function TransparenceAuditionsTab() {
       context="sg"
       filtersSlot={filtersSlot}
       formation={transparence.formation}
-      outcomes={transparence.outcomes}
+      issues={transparence.issues}
       sessionId={transparence.id}
       toolbarSlot={toolbarSlot}
     />

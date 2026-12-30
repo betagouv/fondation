@@ -70,10 +70,10 @@ describe('procesVerbalTemplate', () => {
         currentGrade: 'G3',
         currentPoste: "présidente à la cour d'Appel de Lyon",
         id: 0n,
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
         name: 'MME Françoise BARRÉ-SINOUSSI',
         note: EMPTY_NOTE,
         number: 100_0,
-        outcome: 'VALIDATED',
         propositionId: makeId('PropositionId', 'proposition-0'),
         rapporteurs: ['MME Marguerite PEREY'],
         targetedGrade: 'G3',
@@ -83,10 +83,10 @@ describe('procesVerbalTemplate', () => {
         currentGrade: 'G3',
         currentPoste: "présidente à la cour d'Appel de Amiens",
         id: 1n,
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
         name: 'MME Jacqueline FERRAND',
         note: EMPTY_NOTE,
         number: 100_1,
-        outcome: 'NON_VALIDATED',
         propositionId: makeId('PropositionId', 'proposition-1'),
         rapporteurs: ['MME Sophie GERMAIN'],
         targetedGrade: 'G3',
@@ -96,10 +96,10 @@ describe('procesVerbalTemplate', () => {
         currentGrade: 'G3',
         currentPoste: "président à la cour d'Appel de Valence",
         id: 2n,
+        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
         name: 'MME Barbara McCLINTOCK',
         note: EMPTY_NOTE,
         number: 100_2,
-        outcome: 'NON_VALIDATED',
         propositionId: makeId('PropositionId', 'proposition-2'),
         rapporteurs: ['MME Marguerite PEREY'],
         targetedGrade: 'G3',
@@ -109,10 +109,10 @@ describe('procesVerbalTemplate', () => {
         currentGrade: 'G3',
         currentPoste: "présidente à la cour d'Appel de Lille",
         id: 3n,
+        issue: 'SURSIS_A_STATUER',
         name: 'MME Marthe GAUTIER',
         note: EMPTY_NOTE,
         number: 100_3,
-        outcome: 'SUSPENDED',
         propositionId: makeId('PropositionId', 'proposition-3'),
         rapporteurs: ['MME Irène JOLIOT-CURIE'],
         targetedGrade: 'G3',
@@ -122,10 +122,10 @@ describe('procesVerbalTemplate', () => {
         currentGrade: 'G3',
         currentPoste: "présidente à la cour d'Appel de Strasbourg",
         id: 4n,
+        issue: 'RETRAIT',
         name: 'MME Marthe GAUTIER',
         note: EMPTY_NOTE,
         number: 100_4,
-        outcome: 'WITHDRAWN',
         propositionId: makeId('PropositionId', 'proposition-4'),
         rapporteurs: ['MME Sophie GERMAIN'],
         targetedGrade: 'G3',
@@ -152,7 +152,7 @@ describe('procesVerbalTemplate', () => {
     }),
 
     userDefinedBlocks: {
-      outcomes: {},
+      issues: {},
       propositions: {},
       intro: undefined,
       conclusion: undefined,
@@ -318,8 +318,8 @@ describe('procesVerbalTemplate', () => {
         ...baseContext,
         userDefinedBlocks: {
           ...baseContext.userDefinedBlocks,
-          outcomes: {
-            WITHDRAWN: {
+          issues: {
+            RETRAIT: {
               intro: { html: '<p>Une section écrite à la main</p>', isOutdated: false },
               title: { html: 'Un titre écrit à la main', isOutdated: false },
             },
@@ -330,7 +330,7 @@ describe('procesVerbalTemplate', () => {
 
     const withdrawn = blocks.filter(
       (block) =>
-        (block.kind === 'section-title' || block.kind === 'section-intro') && block.outcome === 'WITHDRAWN',
+        (block.kind === 'section-title' || block.kind === 'section-intro') && block.issue === 'RETRAIT',
     );
     expect(withdrawn).toMatchObject([{ edited: true }, { edited: true }]);
   });
@@ -339,7 +339,10 @@ describe('procesVerbalTemplate', () => {
     const blocks = Array.from(
       procesVerbalBlocks({
         ...baseContext,
-        propositions: [1, 2, 0].map((x) => ({ ...baseContext.propositions[x]!, outcome: 'VALIDATED' })),
+        propositions: [1, 2, 0].map((x) => ({
+          ...baseContext.propositions[x]!,
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
+        })),
       }),
     );
 

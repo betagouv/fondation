@@ -13,13 +13,13 @@ model RepresentantDsj {
   @@schema("docs")
 }
 
-enum PrismaDocsPropositionOutcomeEnum {
-  VALIDATED
-  NON_VALIDATED
-  SUSPENDED
-  WITHDRAWN
+enum PrismaDocsIssuePropositionEnum {
+  AVIS_CONFORME_OU_FAVORABLE
+  AVIS_NON_CONFORME_OU_DEFAVORABLE
+  SURSIS_A_STATUER
+  RETRAIT
 
-  @@map("ordre_du_jour_proposition_outcome_enum")
+  @@map("ordre_du_jour_issue_proposition_enum")
   @@schema("docs")
 }
 
@@ -37,7 +37,7 @@ enum PrismaDocSystemUpdateCauseEnum {
   ORDRE_DU_JOUR_DATE
   ORDRE_DU_JOUR_PROPOSITIONS
   ORDRE_DU_JOUR_TEXT
-  OUTCOME
+  ISSUE
   RAPPORTEURS
   SESSION_DATE
 
@@ -144,8 +144,8 @@ model OrdreDuJourProposition {
   poste          String?
   targetedPoste  String?                    @map("targeted_poste")
   targetedGrade  String                     @map("targeted_grade")
-  outcome        PrismaDocsPropositionOutcomeEnum?
-  outcomeComment String?                    @map("outcome_comment")
+  issue          PrismaDocsIssuePropositionEnum?
+  issueComment   String?                    @map("issue_comment")
   // `{ id, name }[]`, like the procès-verbal's
   rapporteurs    Json                       @db.JsonB
 
@@ -289,8 +289,8 @@ model ProcesVerbalProposition {
   poste          String?
   targetedPoste  String?                   @map("targeted_poste")
   targetedGrade  String                    @map("targeted_grade")
-  outcome        PrismaDocsPropositionOutcomeEnum
-  outcomeComment String?                   @map("outcome_comment")
+  issue          PrismaDocsIssuePropositionEnum
+  issueComment   String?                   @map("issue_comment")
   // `{ id, name }[]`, like `membresDeportes`
   rapporteurs    Json                      @db.JsonB
 
@@ -326,26 +326,26 @@ model ProcesVerbalProposition {
 
 model ProcesVerbalSectionTitle {
   versionId String                    @map("version_id") @db.Uuid
-  outcome   PrismaDocsPropositionOutcomeEnum
+  issue     PrismaDocsIssuePropositionEnum
   title     String?
 
   version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([versionId, outcome], name: "primaryKey")
+  @@id([versionId, issue], name: "primaryKey")
   @@map("proces_verbal_section_title")
   @@schema("docs")
 }
 
 model ProcesVerbalSectionIntro {
   versionId String                    @map("version_id") @db.Uuid
-  outcome   PrismaDocsPropositionOutcomeEnum
+  issue     PrismaDocsIssuePropositionEnum
   html      String
   createdAt DateTime                  @default(now()) @map("created_at")
   updatedAt DateTime                  @updatedAt @map("updated_at")
 
   version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([versionId, outcome], name: "primaryKey")
+  @@id([versionId, issue], name: "primaryKey")
   @@map("proces_verbal_section_intro")
   @@schema("docs")
 }
@@ -428,8 +428,8 @@ model NoticeDeRestitutionProposition {
   poste          String?
   targetedPoste  String?                   @map("targeted_poste")
   targetedGrade  String                    @map("targeted_grade")
-  outcome        PrismaDocsPropositionOutcomeEnum
-  outcomeComment String?                   @map("outcome_comment")
+  issue          PrismaDocsIssuePropositionEnum
+  issueComment   String?                   @map("issue_comment")
   rapporteurs    String[]
 
   createdAt DateTime @default(now()) @map("created_at")

@@ -14,7 +14,7 @@ export const LOGGED_ACTIONS = [
   'OBSERVATION_ADDED',
   'OBSERVATION_UPDATED',
   'OBSERVATION_DELETED',
-  'PROPOSITION_OUTCOME_DEFINED',
+  'ISSUE_PROPOSITION_DEFINED',
   'DOCUMENT_CREATED',
   'DOCUMENT_METADATA_UPDATED',
   'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED',
@@ -78,6 +78,7 @@ const DEFINITIONS = {
   ADMIN_RIGHT_REVOKED: { kind: 'UPDATE', label: "Retrait du droit d'administrateur" },
   AFFECTATIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication aux membres' },
   AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
+  ISSUE_PROPOSITION_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification d'une issue" },
   ORDRE_DU_JOUR_PROPOSITIONS_UPDATED: {
     kind: 'UPDATE',
     label: "Modification des propositions d'un ordre du jour",
@@ -86,7 +87,6 @@ const DEFINITIONS = {
     kind: 'UPDATE',
     label: 'Renseignement ou modification du complément SG',
   },
-  PROPOSITION_OUTCOME_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification d'une issue" },
   AUDITION_ADDED: { kind: 'ADDITION', label: "Ajout d'une audition" },
   AUDITION_DATE_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification de la date d'une audition" },
   APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED: {

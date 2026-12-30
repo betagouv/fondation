@@ -10,7 +10,7 @@ import {
 
 import {
   Prisma,
-  PrismaDocsPropositionOutcomeEnum,
+  PrismaDocsIssuePropositionEnum,
   PrismaProcesVerbalNoteOutdatedByEnum,
   PrismaProcesVerbalNoteStatusEnum,
 } from '../../../../../generated/prisma/client';
@@ -25,7 +25,7 @@ import { Files } from '../../../../framework/files';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
-import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   currentNamesOf,
@@ -244,12 +244,12 @@ export class ProcesVerbalRepository {
         htmlEdited: string | null;
         htmlFromOrdreDuJour: boolean;
         id: bigint;
+        issue: PrismaDocsIssuePropositionEnum;
+        issueComment: string | null;
         membresDeportes: Prisma.JsonValue;
         note: string | null;
         noteOutdatedBy: PrismaProcesVerbalNoteOutdatedByEnum | null;
         noteStatus: PrismaProcesVerbalNoteStatusEnum;
-        outcome: PrismaDocsPropositionOutcomeEnum;
-        outcomeComment: string | null;
         propositionId: string | null;
         rapporteurs: Prisma.JsonValue;
       }[] = await this.db.tx.procesVerbalProposition.findMany({
@@ -259,12 +259,12 @@ export class ProcesVerbalRepository {
           htmlEdited: true,
           htmlFromOrdreDuJour: true,
           id: true,
+          issue: true,
+          issueComment: true,
           membresDeportes: true,
           note: true,
           noteOutdatedBy: true,
           noteStatus: true,
-          outcome: true,
-          outcomeComment: true,
           propositionId: true,
           rapporteurs: true,
         } satisfies Prisma.ProcesVerbalPropositionSelect,
@@ -284,13 +284,13 @@ export class ProcesVerbalRepository {
             // a sentence taken from the ordre du jour is the ordre du jour's to keep up to date, not the procès-verbal's
             hasManuallyEditedHtml:
               !proposition.htmlFromOrdreDuJour && (proposition.htmlEdited ?? '').trim().length > 0,
+            issue: { comment: proposition.issueComment, value: proposition.issue },
             membresDeportes: parseNamedMembres(proposition.membresDeportes),
             note: {
               html: proposition.note,
               outdatedBy: proposition.noteOutdatedBy,
               status: proposition.noteStatus,
             },
-            outcome: { comment: proposition.outcomeComment, value: proposition.outcome },
             propositionId: proposition.propositionId,
             rapporteurs: parseNamedMembres(proposition.rapporteurs),
           }),
@@ -470,8 +470,8 @@ export class ProcesVerbalRepository {
       await this.db.tx.procesVerbalProposition.updateMany({
         data: {
           htmlOutdated: proposition.action === 'rename' ? undefined : proposition.action === 'outdate',
-          outcome: proposition.outcome,
-          outcomeComment: proposition.outcomeComment,
+          issue: proposition.issue,
+          issueComment: proposition.issueComment,
           rapporteurs: proposition.rapporteurs && [...proposition.rapporteurs],
         },
         where: { propositionId: proposition.propositionId, versionId: editedVersionId },
@@ -601,7 +601,7 @@ export class ProcesVerbalRepository {
     });
 
     return items
-      .filter((proposition) => ProcesVerbalRepository.hasOutcome(proposition))
+      .filter((proposition) => ProcesVerbalRepository.hasIssue(proposition))
       .map((f) => {
         const fromOrdreDuJour = query.ordreDuJourEditions?.get(f.id);
 
@@ -611,11 +611,11 @@ export class ProcesVerbalRepository {
           htmlEditedAt: fromOrdreDuJour?.at ?? null,
           htmlEditedBy: fromOrdreDuJour?.by ?? null,
           htmlFromOrdreDuJour: isDefined(fromOrdreDuJour),
+          issue: f.issue.value,
+          issueComment: f.issue.comment,
           membresDeportes: namedMembresOf(f.membresDeportes),
           name: f.magistrat.name,
           number: f.number,
-          outcome: f.outcome.value,
-          outcomeComment: f.outcome.comment,
           poste: f.magistrat.poste.label,
           propositionId: f.id,
           rapporteurs: namedMembresOf(f.rapporteurs),
@@ -805,9 +805,9 @@ export class ProcesVerbalRepository {
   private async persistProcesVerbalSectionTitleEdited(message: ProcesVerbalSectionTitleEdited) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
     await this.db.tx.procesVerbalSectionTitle.upsert({
-      create: { outcome: message.outcome, title: message.text, versionId },
+      create: { issue: message.issue, title: message.text, versionId },
       update: { title: message.text },
-      where: { primaryKey: { outcome: message.outcome, versionId } },
+      where: { primaryKey: { issue: message.issue, versionId } },
     });
 
     await this.recomputeState(versionId);
@@ -816,7 +816,7 @@ export class ProcesVerbalRepository {
   private async persistProcesVerbalSectionTitleReset(message: ProcesVerbalSectionTitleReset) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
     await this.db.tx.procesVerbalSectionTitle.deleteMany({
-      where: { outcome: message.outcome, versionId },
+      where: { issue: message.issue, versionId },
     });
 
     await this.recomputeState(versionId);
@@ -825,9 +825,9 @@ export class ProcesVerbalRepository {
   private async persistProcesVerbalSectionIntroEdited(message: ProcesVerbalSectionIntroEdited) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
     await this.db.tx.procesVerbalSectionIntro.upsert({
-      create: { html: message.html, outcome: message.outcome, versionId },
+      create: { html: message.html, issue: message.issue, versionId },
       update: { html: message.html },
-      where: { primaryKey: { outcome: message.outcome, versionId } },
+      where: { primaryKey: { issue: message.issue, versionId } },
     });
 
     await this.recomputeState(versionId);
@@ -836,7 +836,7 @@ export class ProcesVerbalRepository {
   private async persistProcesVerbalSectionIntroReset(message: ProcesVerbalSectionIntroReset) {
     const versionId = await this.procesVerbalVersionFinder.latest(message);
     await this.db.tx.procesVerbalSectionIntro.deleteMany({
-      where: { outcome: message.outcome, versionId },
+      where: { issue: message.issue, versionId },
     });
 
     await this.recomputeState(versionId);
@@ -1140,9 +1140,9 @@ export class ProcesVerbalRepository {
     this.files.delete(pdfs);
   }
 
-  private static hasOutcome<
-    T extends { outcome: { comment: string | null; value: DocPropositionOutcomeEnum } | null },
-  >(proposition: T): proposition is T & { outcome: NonNullable<T['outcome']> } {
-    return isDefined(proposition.outcome);
+  private static hasIssue<
+    T extends { issue: { comment: string | null; value: DocIssuePropositionEnum } | null },
+  >(proposition: T): proposition is T & { issue: NonNullable<T['issue']> } {
+    return isDefined(proposition.issue);
   }
 }

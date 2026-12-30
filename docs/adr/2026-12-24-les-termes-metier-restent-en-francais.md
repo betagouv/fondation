@@ -54,6 +54,9 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Report`                                                                       | Rapport                                                                                 |
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Proposition                                                                             |
+| `PropositionOutcome`                                                           | Issue d'une proposition                                                                 |
+| `VALIDATED`, `NON_VALIDATED`                                                   | Avis conforme ou favorable, avis non conforme ou défavorable                            |
+| `SUSPENDED`, `WITHDRAWN`, `REMOVED`                                            | Sursis à statuer, désistement, retrait                                                  |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
 | `Function`                                                                     | Fonction                                                                                |
 | `Pool`                                                                         | Vivier                                                                                  |
@@ -64,6 +67,8 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 
 `NominationFile` devait devenir "Dossier". Pour le CSM le dossier est celui du magistrat (son
 parcours et ses évaluations). La ligne d'une transparence est une proposition de nomination.
+
+Le type de l'issue s'appelle `IssueProposition` et non `Issue` qui se lirait "problème" en anglais.
 
 Les autres termes métier traduits suivront.
 

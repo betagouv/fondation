@@ -36,7 +36,10 @@ test.describe("Rapport d'un membre", () => {
           },
         ],
       },
-      { outcome: { comment: MOTIFS, value: 'NON_VALIDATED' }, rapporteurs: [siegeMembreApp.membre] },
+      {
+        issue: { comment: MOTIFS, value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' },
+        rapporteurs: [siegeMembreApp.membre],
+      },
     );
 
     // Et le dossier d'"Antoine Dupond" observé par "Michel Foucault"
@@ -110,7 +113,7 @@ test.describe("Rapport d'un membre", () => {
     // Alors le tableau montre le statut de mon rapport et l'issue, toujours sans les motifs
     await expect(row.getByRole('cell', { exact: true, name: 'Prêt à soutenir' })).toBeVisible();
     await expect(row.getByText('ANC', { exact: true })).toBeVisible();
-    // counted, not hidden: the table would keep them in the page, in the tooltip of the outcome
+    // counted, not hidden: the table would keep them in the page, in the tooltip of the issue
     await expect(siegeMembreApp.page.getByText(MOTIFS)).toHaveCount(0);
   });
 });

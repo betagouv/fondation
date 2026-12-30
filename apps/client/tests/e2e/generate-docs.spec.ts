@@ -34,7 +34,7 @@ test.describe('Générer un ordre du jour', () => {
     // Soit une session du parquet avec 3 dossiers rapportés, publiés puis mis en sursis
     const rapporteur = await registerUser({ role: 'MEMBRE_COMMUN' });
     const session = await sessions.createOne(transparence, {
-      outcome: { comment: null, value: 'SUSPENDED' },
+      issue: { comment: null, value: 'SURSIS_A_STATUER' },
       rapporteurs: [rapporteur],
     });
 
@@ -91,7 +91,7 @@ test.describe('Générer un ordre du jour', () => {
     // Soit une session du parquet avec 3 dossiers rapportés, publiés puis mis en sursis
     const rapporteur = await registerUser({ role: 'MEMBRE_COMMUN' });
     const session = await sessions.createOne(transparence, {
-      outcome: { comment: null, value: 'SUSPENDED' },
+      issue: { comment: null, value: 'SURSIS_A_STATUER' },
       rapporteurs: [rapporteur],
     });
 

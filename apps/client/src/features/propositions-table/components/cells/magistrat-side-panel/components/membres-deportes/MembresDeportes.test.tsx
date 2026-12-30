@@ -7,7 +7,7 @@ import { axe } from 'vitest-axe';
 
 import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
 import { FormationEnum } from '@/shared/enums/formation.enum';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
 import type { UpdatedMembresDeportesDto } from '@api/types';
@@ -47,7 +47,7 @@ function renderMembresDeportes(
         <PropositionsTableProvider
           canManage
           formation={FormationEnum.SIEGE}
-          outcomes={makeSessionOutcomes(FormationEnum.SIEGE)}
+          issues={makeSessionIssues(FormationEnum.SIEGE)}
           sessionId={SESSION_ID}
         >
           <MembresDeportes

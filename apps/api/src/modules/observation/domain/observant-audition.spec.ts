@@ -32,7 +32,7 @@ describe('ObservantAudition', () => {
   });
 
   it.each([
-    { propositions: [CLOSED_PROPOSITION], reason: 'FINAL_OUTCOME' },
+    { propositions: [CLOSED_PROPOSITION], reason: 'FINAL_ISSUE' },
     { propositions: [LOCKED_PROPOSITION], reason: 'LOCKED' },
     { propositions: [CLOSED_PROPOSITION, LOCKED_PROPOSITION], reason: 'NOT_IN_PROGRESS' },
   ])('refuses the audition with the reason $reason', ({ propositions, reason }) => {

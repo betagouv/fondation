@@ -54,7 +54,7 @@ const LINES: ListedActionLog[] = [
   lineOf(
     'line-3',
     '2026-11-29T16:05:00.000Z',
-    { id: 'PROPOSITION_OUTCOME_DEFINED', label: "Renseignement ou modification d'une issue" },
+    { id: 'ISSUE_PROPOSITION_DEFINED', label: "Renseignement ou modification d'une issue" },
     { label: SESSION.label, page: { sessionId: SESSION.id, type: 'SESSION' } },
     { impersonator: ADMIN, person: MEMBRE },
   ),
@@ -84,7 +84,7 @@ const FILTERS: ListedActionLogFiltersDto = {
     { id: 'LOGGED_OUT', label: 'Déconnexion' },
     { id: 'RAPPORT_UPDATED', label: "Dernière modification d'un rapport" },
     { id: 'AFFECTATIONS_PUBLISHED', label: 'Publication aux membres' },
-    { id: 'PROPOSITION_OUTCOME_DEFINED', label: "Renseignement ou modification d'une issue" },
+    { id: 'ISSUE_PROPOSITION_DEFINED', label: "Renseignement ou modification d'une issue" },
     { id: 'SESSION_DELETED', label: "Suppression d'une session" },
     { id: 'SESSION_VALIDATED', label: "Validation des données d'une nouvelle session" },
   ],

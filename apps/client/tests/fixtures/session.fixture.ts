@@ -5,7 +5,7 @@ import { generateLolfiArchive, type LolfiCandidate } from 'lolfi';
 import type {
   AffectRapporteursDto,
   CreateObservationDto,
-  DefinePropositionsOutcomeDto,
+  DefineIssuePropositionsDto,
   IngestedLolfiArchiveDto,
   PaginatedPropositions,
 } from '../../src/generated/api/types';
@@ -15,7 +15,7 @@ type Candidates = readonly [LolfiCandidate, ...LolfiCandidate[]];
 
 /** what the session has gone through before the test starts, the same for each of its propositions */
 export type SessionStage = {
-  outcome?: { comment: string | null; value: NonNullable<DefinePropositionsOutcomeDto['outcome']> };
+  issue?: { comment: string | null; value: NonNullable<DefineIssuePropositionsDto['issue']> };
   /** affected to every proposition, then published to the membres */
   rapporteurs?: readonly [{ id: string }, ...{ id: string }[]];
 };
@@ -109,7 +109,7 @@ export class SessionFixture {
   private async bringTo(
     sessionId: string,
     propositions: CreatedSession['propositions'],
-    { outcome, rapporteurs }: SessionStage,
+    { issue, rapporteurs }: SessionStage,
   ): Promise<void> {
     if (rapporteurs) {
       const rapporteurIds = rapporteurs.map(({ id }) => id);
@@ -121,13 +121,13 @@ export class SessionFixture {
       await this.http.post(`/api/sessions/v2/${sessionId}/propositions/rapporteurs/versions`);
     }
 
-    if (outcome) {
-      const { comment, value } = outcome;
-      await this.http.put(`/api/sessions/v2/${sessionId}/propositions/outcome`, {
+    if (issue) {
+      const { comment, value } = issue;
+      await this.http.put(`/api/sessions/v2/${sessionId}/propositions/issue`, {
         data: {
+          issue: value,
           items: propositions.map(({ id }) => ({ comment, propositionId: id })),
-          outcome: value,
-        } satisfies DefinePropositionsOutcomeDto,
+        } satisfies DefineIssuePropositionsDto,
       });
     }
   }

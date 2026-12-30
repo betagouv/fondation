@@ -5,9 +5,9 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
-import { FINAL_DOC_PROPOSITION_OUTCOMES } from '../../domain/doc-proposition-outcome';
+import { FINAL_DOC_ISSUES_PROPOSITION } from '../../domain/doc-issue-proposition';
 
-/** the propositions a validated procès-verbal acts with a final outcome: whether the proposition still holds one is for its session to tell */
+/** the propositions a validated procès-verbal acts with a final issue: whether the proposition still holds one is for its session to tell */
 @Injectable()
 export class PropositionsInProcesVerbalFinder {
   constructor(private readonly db: Db) {}
@@ -22,7 +22,7 @@ export class PropositionsInProcesVerbalFinder {
       where: {
         propositionId: { in: [...query.propositionIds] },
         version: { validatedAt: { not: null } },
-        outcome: { in: [...FINAL_DOC_PROPOSITION_OUTCOMES] },
+        issue: { in: [...FINAL_DOC_ISSUES_PROPOSITION] },
       },
     });
 

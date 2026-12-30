@@ -56,7 +56,7 @@ export class ObservationsFilter implements NestInterceptor {
 
 function unschedulableAuditionMessage(reason: UnschedulableReason): string {
   switch (reason) {
-    case 'FINAL_OUTCOME':
+    case 'FINAL_ISSUE':
       return `impossible de programmer l'audition : tous les dossiers observés ont une issue considérée comme étant définitive`;
     case 'LOCKED':
       return `impossible de programmer l'audition : les dossiers observés ne sont plus modifiables`;

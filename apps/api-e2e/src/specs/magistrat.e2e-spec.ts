@@ -398,7 +398,7 @@ test.describe('Magistrat E2E', () => {
       auditionTime: { hours: 14, minutes: 30 },
       canScheduleAudition: true,
       id: valrose.proposition.id,
-      outcome: null,
+      issue: null,
       session: { id: valrose.session.id, status: 'TO_VALIDATE' },
       targetedGrade: 'G3',
     });
@@ -445,12 +445,12 @@ test.describe('Magistrat E2E', () => {
     });
   });
 
-  test('should no longer schedule an audition once the outcome is final', async ({ agent, expect, valrose }) => {
-    const outcomeRes = await agent.sessions.definePropositionOutcome({
-      body: { comment: null, outcome: 'VALIDATED' },
+  test('should no longer schedule an audition once the issue is final', async ({ agent, expect, valrose }) => {
+    const issueRes = await agent.sessions.defineIssueProposition({
+      body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
       path: { propositionId: valrose.otherProposition.id, sessionId: valrose.session.id },
     });
-    expect(outcomeRes.response?.status).toBe(204);
+    expect(issueRes.response?.status).toBe(204);
 
     const propositions = await agent.magistrats.listMagistratPropositions({
       path: { magistratId: valrose.otherProposition.magistratId },

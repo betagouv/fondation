@@ -13,7 +13,7 @@ export function RapportListPage() {
       filtersEnd={<RapportListViewToggle />}
       filtersSlot={filtersSlot}
       formation={session.formation}
-      outcomes={session.outcomes}
+      issues={session.issues}
       scrollsWithPage
       sessionId={session.id}
       toolbarSlot={toolbarSlot}

@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
 import type { SessionPropositionLockedReason } from '@queries/nomination-sessions.queries';
@@ -45,7 +45,7 @@ function renderTable() {
                 <SgSessionPropositionsTable
                   formation="SIEGE"
                   headerSlot={document.body}
-                  outcomes={makeSessionOutcomes('SIEGE')}
+                  issues={makeSessionIssues('SIEGE')}
                   scrollsWithPage
                   sessionId="session-1"
                 />

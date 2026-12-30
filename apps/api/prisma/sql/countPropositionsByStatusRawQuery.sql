@@ -1,7 +1,7 @@
 -- @param {String} $1:sessionId
 -- @param {String} $2:versionId?
--- @param $3:nonFinalOutcomes
--- @param $4:finalOutcomes
+-- @param $3:nonFinalIssues
+-- @param $4:finalIssues
 
 SELECT
   COUNT(*)::INT AS "total",
@@ -10,7 +10,7 @@ SELECT
   /* without a version, '$2 IS NULL' matches the propositions without any rapporteur, regardless of the version */
   COUNT(*) FILTER (
     WHERE
-      p.outcome IS NULL
+      p.issue IS NULL
       AND NOT EXISTS (
         SELECT 1
         FROM nominations_context.proposition_to_rapporteur AS pr
@@ -29,9 +29,9 @@ SELECT
     WHERE
       /* versionId */$2::UUID IS NOT NULL
       AND (
-        p.outcome = ANY(/* nonFinalOutcomes */$3::nominations_context.proposition_outcome_enum[])
+        p.issue = ANY(/* nonFinalIssues */$3::nominations_context.issue_proposition_enum[])
         OR (
-          p.outcome IS NULL
+          p.issue IS NULL
           AND EXISTS (
             SELECT 1
             FROM nominations_context.proposition_to_rapporteur AS pr
@@ -44,12 +44,12 @@ SELECT
       )
   )::INT AS "inProgress",
 
-  /* -- WITH OUTCOME -- */
+  /* -- WITH ISSUE -- */
   COUNT(*) FILTER (
     WHERE
       /* versionId */$2::UUID IS NOT NULL
-      AND p.outcome = ANY(/* finalOutcomes */$4::nominations_context.proposition_outcome_enum[])
-  )::INT AS "withOutcome",
+      AND p.issue = ANY(/* finalIssues */$4::nominations_context.issue_proposition_enum[])
+  )::INT AS "withIssue",
 
   /* -- MISSING EVALUATION -- */
   COUNT(*) FILTER (WHERE p.missing_evaluation)::INT AS "missingEvaluation",

@@ -13,7 +13,7 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.mapper';
-import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import { ProcesVerbalMembre } from '../../domain/proces-verbal-membre';
@@ -112,6 +112,7 @@ export class ProcesVerbalRenderContextFinder {
             htmlFromOrdreDuJour: true,
             htmlOutdated: true,
             id: true,
+            issue: true,
             membresDeportes: true,
             name: true,
             note: true,
@@ -120,7 +121,6 @@ export class ProcesVerbalRenderContextFinder {
             noteOutdatedBy: true,
             noteStatus: true,
             number: true,
-            outcome: true,
             poste: true,
             propositionId: true,
             rapporteurs: true,
@@ -130,8 +130,8 @@ export class ProcesVerbalRenderContextFinder {
         },
         representantDsjName: true,
         secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
-        sectionIntros: { select: { html: true, outcome: true } },
-        sectionTitles: { select: { outcome: true, title: true } },
+        sectionIntros: { select: { html: true, issue: true } },
+        sectionTitles: { select: { issue: true, title: true } },
         sessionMeetingDate: true,
         sessionMeetingEndingTime: true,
         sessionMeetingStartingTime: true,
@@ -221,28 +221,28 @@ export class ProcesVerbalRenderContextFinder {
       ? { html: procesVerbal.conclusionHtml?.trim(), isOutdated: procesVerbal.conclusionOutdated }
       : undefined;
 
-    const sectionTitles = procesVerbal.sectionTitles.flatMap(({ outcome, title }) => {
+    const sectionTitles = procesVerbal.sectionTitles.flatMap(({ issue, title }) => {
       const html = title?.trim();
       if (!html) return [];
 
-      return [{ html, outcome, type: 'title' as const }];
+      return [{ html, issue, type: 'title' as const }];
     });
-    const sectionIntros = procesVerbal.sectionIntros.map(({ html, outcome }) => ({
+    const sectionIntros = procesVerbal.sectionIntros.map(({ html, issue }) => ({
       html,
-      outcome,
+      issue,
       type: 'intro' as const,
     }));
 
-    const userDefinedOutcomes = [...sectionTitles, ...sectionIntros].reduce(
-      (outcomes, x) => ({
-        ...outcomes,
-        [x.outcome]: {
-          ...outcomes[x.outcome],
+    const userDefinedIssues = [...sectionTitles, ...sectionIntros].reduce(
+      (issues, x) => ({
+        ...issues,
+        [x.issue]: {
+          ...issues[x.issue],
           [x.type]: { html: x.html, isOutdated: false },
         },
       }),
       {} as {
-        [K in DocPropositionOutcomeEnum]?: {
+        [K in DocIssuePropositionEnum]?: {
           [KK in 'title' | 'intro']?: { html: string; isOutdated: boolean };
         };
       },
@@ -290,10 +290,10 @@ export class ProcesVerbalRenderContextFinder {
         currentGrade: f.grade,
         currentPoste: f.poste,
         id: f.id,
+        issue: f.issue,
         name: f.name,
         note: procesVerbalPropositionNote(f),
         number: f.number,
-        outcome: f.outcome,
         propositionId: isDefined(f.propositionId) ? makeId('PropositionId', f.propositionId) : null,
         rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
         targetedGrade: f.targetedGrade,
@@ -306,7 +306,7 @@ export class ProcesVerbalRenderContextFinder {
       userDefinedBlocks: {
         conclusion: userDefinedConclusion,
         intro: userDefinedInto,
-        outcomes: userDefinedOutcomes,
+        issues: userDefinedIssues,
         propositions: userDefinedPropositions,
       },
     } satisfies ProcesVerbalRenderContext;

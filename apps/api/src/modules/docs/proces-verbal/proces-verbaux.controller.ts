@@ -21,10 +21,7 @@ import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
 import { FILE_MIME_TYPES } from '../../framework/files';
 import { AuthedUser, HasRole } from '../../simple-auth';
-import {
-  DOC_PROPOSITION_OUTCOMES,
-  DocPropositionOutcomeEnum,
-} from '../shared/domain/doc-proposition-outcome';
+import { DOC_ISSUES_PROPOSITION, DocIssuePropositionEnum } from '../shared/domain/doc-issue-proposition';
 import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
 
 import {
@@ -252,80 +249,80 @@ export class ProcesVerbauxController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/proces-verbaux/:procesVerbalId/blocks/:outcome/title')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
+  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
-    outcome: DocPropositionOutcomeEnum,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
     @Body() body: EditProcesVerbalSectionTitleDto,
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalSectionTitle({
       authorId: authUser.id,
       id: procesVerbalId,
-      outcome,
+      issue,
       text: body.text,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/:outcome/title')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/:issue/title')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
+  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   resetProcesVerbalSectionTitle(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
-    outcome: DocPropositionOutcomeEnum,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
   ): Promise<void> {
     return this.procesVerbaux.resetProcesVerbalSectionTitle({
       authorId: authUser.id,
       id: procesVerbalId,
-      outcome,
+      issue,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/proces-verbaux/:procesVerbalId/blocks/:outcome/intro')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
+  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
-    outcome: DocPropositionOutcomeEnum,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
     @Body() body: EditProcesVerbalSectionIntroBlockDto,
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalSectionIntro({
       authorId: authUser.id,
-      outcome,
+      issue,
       html: body.html,
       id: procesVerbalId,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/proces-verbaux/:procesVerbalId/blocks/:outcome/intro')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'outcome', enum: DOC_PROPOSITION_OUTCOMES })
+  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   resetProcesVerbalSectionIntro(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
-    @Param('outcome', new ParseEnumPipe(DOC_PROPOSITION_OUTCOMES))
-    outcome: DocPropositionOutcomeEnum,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
   ): Promise<void> {
     return this.procesVerbaux.resetProcesVerbalSectionIntro({
       authorId: authUser.id,
       id: procesVerbalId,
-      outcome,
+      issue,
     });
   }
 

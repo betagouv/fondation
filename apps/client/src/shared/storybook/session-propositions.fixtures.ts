@@ -13,9 +13,9 @@ export const sessionPropositions = [
     content: {
       grade: 'I',
       gradeCible: 'HH',
+      issue: { comment: null, value: 'ATTENTE_COMPLEMENT_DSJ' },
       nomMagistrat: 'KOFFI Aminata',
       numeroDeProposition: 1,
-      outcome: { comment: null, value: 'WAITING_DSJ' },
       posteActuel: 'Présidente du tribunal judiciaire de VALENCIENNES',
       posteCible: 'Première présidente CA DOUAI',
       status: { value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] },
@@ -29,10 +29,10 @@ export const sessionPropositions = [
     content: {
       grade: 'I',
       gradeCible: 'HH',
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
       lockedReason: 'RESTITUE',
       nomMagistrat: 'VALROSE Honorine',
       numeroDeProposition: 2,
-      outcome: { comment: null, value: 'VALIDATED' },
       posteActuel: 'Conseillère à la cour d’appel de Lyon',
       posteCible: 'Président de chambre CA AIX EN PROVENCE',
       status: { value: 'DSJ_RESTITUE', dates: [{ year: 2026, month: 6, day: 8 }] },
@@ -62,9 +62,9 @@ export const sessionPropositions = [
     content: {
       grade: 'II',
       gradeCible: 'II',
+      issue: { comment: 'Le profil ne correspond pas au poste.', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' },
       nomMagistrat: 'BENALI Sofia',
       numeroDeProposition: 4,
-      outcome: { comment: 'Le profil ne correspond pas au poste.', value: 'NON_VALIDATED' },
       posteActuel: 'Substitut du procureur TJ AMIENS',
       posteCible: 'Substitut du procureur TJ LILLE',
       status: { value: 'A_RESTITUER', dates: [] },

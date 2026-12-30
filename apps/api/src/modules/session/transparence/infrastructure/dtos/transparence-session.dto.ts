@@ -7,8 +7,8 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { attachmentFiles, FILE_MIME_TYPES } from '../../../../framework/files';
 import { createSortableDto } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { PropositionAttachmentTypeEnum } from '../../../../shared/proposition-attachment-type.enum';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 
 const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
   file: z
@@ -74,14 +74,14 @@ export class UploadPropositionAttachmentsDto extends createZodDto(
   }),
 ) {}
 
-export class DefinePropositionOutcomeDto extends createZodDto(
+export class DefineIssuePropositionDto extends createZodDto(
   z.object({
-    outcome: z.enum(PropositionOutcome.enum).nullable(),
+    issue: z.enum(IssueProposition.enum).nullable(),
     comment: z.string().trim().nonempty().nullable(),
   }),
 ) {}
 
-export class DefinePropositionsOutcomeDto extends createZodDto(
+export class DefineIssuePropositionsDto extends createZodDto(
   z.object({
     items: z
       .array(
@@ -91,7 +91,7 @@ export class DefinePropositionsOutcomeDto extends createZodDto(
         }),
       )
       .nonempty(),
-    outcome: z.enum(PropositionOutcome.enum).nullable(),
+    issue: z.enum(IssueProposition.enum).nullable(),
   }),
 ) {}
 

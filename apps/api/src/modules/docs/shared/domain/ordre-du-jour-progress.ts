@@ -1,14 +1,14 @@
 export type OrdreDuJourPropositionProgress = {
   /** a rapporteur in any version of the affectations, published or not */
   hasAnyRapporteur: boolean;
-  hasOutcome: boolean;
+  hasIssue: boolean;
   /** a rapporteur in the published version of the affectations */
   isAffected: boolean;
 };
 
 export type OrdreDuJourProgress = {
   propositionsCount: number;
-  propositionsWithoutOutcome: number;
+  propositionsWithoutIssue: number;
   propositionsWithoutRapporteur: number;
   propositionsWithUnpublishedRapporteur: number;
   isReadyForProcesVerbal: boolean;
@@ -23,12 +23,12 @@ export function ordreDuJourProgressOf(
 
   return {
     propositionsCount: listed.length,
-    propositionsWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
+    propositionsWithoutIssue: listed.filter(({ hasIssue }) => !hasIssue).length,
     propositionsWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
     propositionsWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur)
       .length,
     isReadyForProcesVerbal:
       listed.length === propositions.length &&
-      listed.every(({ hasOutcome, isAffected }) => hasOutcome && isAffected),
+      listed.every(({ hasIssue, isAffected }) => hasIssue && isAffected),
   };
 }

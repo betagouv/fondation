@@ -44,7 +44,7 @@ describe('canDiscardDraft', () => {
       canDiscardDraft({
         changesBy: 'PERSON_AND_SYSTEM',
         hasValidatedVersion: true,
-        systemCauses: ['DESIGNATION', 'OUTCOME'],
+        systemCauses: ['DESIGNATION', 'ISSUE'],
       }),
     ).toBe(false);
   });

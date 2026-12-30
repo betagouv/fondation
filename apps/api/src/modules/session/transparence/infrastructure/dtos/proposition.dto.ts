@@ -4,8 +4,8 @@ import z from 'zod';
 import { scheduleAuditionSchema } from '../../../../../utils/audition-schedule';
 import { COMMENT_MAX_LENGTH } from '../../../../../utils/comment';
 import { createSortableDto } from '../../../../framework/sorting';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
 import { PriorityEnum } from '../../../../shared/priority.enum';
-import { PropositionOutcome } from '../../../../shared/proposition-outcome.enum';
 
 export class AffectRapporteursDto extends createZodDto(
   z.object({
@@ -30,10 +30,10 @@ export class ListPropositionsQueryDto extends createSortableDto(
   z.object({
     sortBy: z.enum(['propositionNumber', 'name', 'targetedPoste', 'targetedGrade']).optional(),
 
-    outcomes: z
+    issues: z
       .string()
       .optional()
-      .meta({ example: `null,VALIDATED` })
+      .meta({ example: `null,AVIS_CONFORME_OU_FAVORABLE` })
       .transform((x) =>
         (x ?? '').split(',').flatMap((x) => {
           const trimmed = x.trim();
@@ -42,7 +42,7 @@ export class ListPropositionsQueryDto extends createSortableDto(
           return [];
         }),
       )
-      .pipe(z.array(z.enum(PropositionOutcome.enum).nullable())),
+      .pipe(z.array(z.enum(IssueProposition.enum).nullable())),
 
     priorities: z
       .preprocess(

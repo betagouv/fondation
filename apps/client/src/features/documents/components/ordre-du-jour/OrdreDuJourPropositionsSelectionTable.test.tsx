@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ToastProvider } from '@/shared/ui/toast';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
 import type { FoundOrdreDuJourPropositions } from '@api/types';
@@ -62,9 +62,9 @@ function TableUnderTest(props: {
         actionsSlot={actionsSlot}
         defaultSelectedPropositionIds={props.defaultSelectedPropositionIds}
         formation="SIEGE"
+        issues={makeSessionIssues('SIEGE')}
         onCancel={props.onCancel}
         onSubmit={props.onSubmit}
-        outcomes={makeSessionOutcomes('SIEGE')}
         renderSubmitLabel={() => 'Continuer'}
         sessionId="session-1"
       />

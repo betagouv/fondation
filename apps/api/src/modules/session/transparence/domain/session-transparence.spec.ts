@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
-import { PropositionOutcome, PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
+import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 
 import { AutoAffectationProposition } from './auto-affectation/auto-affectation-proposition';
 import { AutoAffectations } from './auto-affectation/auto-affectations';
@@ -37,7 +37,7 @@ import {
   SessionTransparenceAuditionUnScheduled,
   SessionTransparenceCommentWritten,
   SessionTransparenceCreated,
-  SessionTransparenceOutcomeDefined,
+  SessionTransparenceIssueDefined,
   SessionTransparenceValidated,
   UnrequestedAuditionCannotBeScheduled,
 } from './session-transparence';
@@ -53,7 +53,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -93,7 +93,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -125,7 +125,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -170,7 +170,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -201,7 +201,7 @@ describe('SessionTransparence', () => {
         auditionRequired: false,
         id,
         isRestitue: false,
-        outcome: null,
+        issue: null,
         posteRequiresAudition: false,
       })),
       version: { id: 'version-id', isDraft: true, version: 3 },
@@ -240,7 +240,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id,
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         })),
         version: { id: 'version-id', isDraft: true, version: 3 },
@@ -300,7 +300,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id,
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         })),
         version: { id: 'version-id', isDraft: true, version: 3 },
@@ -371,7 +371,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -398,7 +398,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -422,7 +422,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -687,7 +687,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -732,7 +732,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -747,7 +747,7 @@ describe('SessionTransparence', () => {
     ).toThrow(CantUpdatePropositions);
   });
 
-  it('should define the proposition outcome', () => {
+  it('should define the proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -756,26 +756,28 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
       version: null,
     });
 
-    session.definePropositionOutcome({
-      outcome: PropositionOutcome.from({
+    session.defineIssueProposition({
+      issue: IssueProposition.from({
         comment: null,
-        outcome: 'VALIDATED' satisfies PropositionOutcomeEnum,
+        issue: 'AVIS_CONFORME_OU_FAVORABLE' satisfies IssuePropositionEnum,
       }),
       propositionId: 'proposition-id-1',
     });
 
     const messages = session.messages;
-    expect(messages).toEqual([new SessionTransparenceOutcomeDefined('proposition-id-1', 'VALIDATED', null)]);
+    expect(messages).toEqual([
+      new SessionTransparenceIssueDefined('proposition-id-1', 'AVIS_CONFORME_OU_FAVORABLE', null),
+    ]);
   });
 
-  it('should define another proposition outcome', () => {
+  it('should define another proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -784,26 +786,26 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
       version: null,
     });
 
-    session.definePropositionOutcome({
-      outcome: PropositionOutcome.from({
+    session.defineIssueProposition({
+      issue: IssueProposition.from({
         comment: null,
-        outcome: 'WITHDRAWN' satisfies PropositionOutcomeEnum,
+        issue: 'DESISTEMENT' satisfies IssuePropositionEnum,
       }),
       propositionId: 'proposition-id-1',
     });
 
     const messages = session.messages;
-    expect(messages).toEqual([new SessionTransparenceOutcomeDefined('proposition-id-1', 'WITHDRAWN', null)]);
+    expect(messages).toEqual([new SessionTransparenceIssueDefined('proposition-id-1', 'DESISTEMENT', null)]);
   });
 
-  it('should reset the proposition outcome', () => {
+  it('should reset the proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -812,20 +814,20 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
       version: null,
     });
 
-    session.definePropositionOutcome({
-      outcome: null,
+    session.defineIssueProposition({
+      issue: null,
       propositionId: 'proposition-id-1',
     });
 
     const messages = session.messages;
-    expect(messages).toEqual([new SessionTransparenceOutcomeDefined('proposition-id-1', null, null)]);
+    expect(messages).toEqual([new SessionTransparenceIssueDefined('proposition-id-1', null, null)]);
   });
 
   it('should schedule an audition on a pending proposition', () => {
@@ -837,7 +839,7 @@ describe('SessionTransparence', () => {
           auditionRequired: true,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -874,7 +876,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -900,7 +902,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -929,7 +931,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -957,7 +959,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -983,7 +985,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: true,
         },
       ],
@@ -1000,7 +1002,7 @@ describe('SessionTransparence', () => {
     ).toThrow(PosteAuditionCannotBeDismissed);
   });
 
-  it('should clear the audition without checking the outcome when no date is provided', () => {
+  it('should clear the audition without checking the issue when no date is provided', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: 'session-id',
@@ -1009,7 +1011,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1070,7 +1072,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -1096,7 +1098,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -1127,7 +1129,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -1157,7 +1159,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1181,7 +1183,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1205,7 +1207,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -1241,7 +1243,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: false,
-          outcome: null,
+          issue: null,
           posteRequiresAudition: false,
         },
       ],
@@ -1267,7 +1269,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1292,7 +1294,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1316,7 +1318,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1358,7 +1360,7 @@ describe('SessionTransparence', () => {
           auditionRequired: false,
           id: 'proposition-id-1',
           isRestitue: true,
-          outcome: 'VALIDATED',
+          issue: 'AVIS_CONFORME_OU_FAVORABLE',
           posteRequiresAudition: false,
         },
       ],
@@ -1379,7 +1381,7 @@ describe('SessionTransparence', () => {
             auditionRequired: false,
             id: 'proposition-id-1',
             isRestitue: false,
-            outcome: null,
+            issue: null,
             posteRequiresAudition: false,
           },
         ],
@@ -1461,7 +1463,7 @@ describe('SessionTransparence', () => {
   describe('updateMembresDeportes', () => {
     const PROPOSITION_1 = 'proposition-id-1';
     const PROPOSITION_2 = 'proposition-id-2';
-    const session = (...propositions: { isRestitue: boolean; outcome: PropositionOutcomeEnum | null }[]) =>
+    const session = (...propositions: { isRestitue: boolean; issue: IssuePropositionEnum | null }[]) =>
       SessionTransparence.from({
         formation: 'SIEGE',
         id: 'session-id',
@@ -1473,7 +1475,7 @@ describe('SessionTransparence', () => {
         })),
         version: null,
       });
-    const pendingProposition = { isRestitue: false, outcome: null };
+    const pendingProposition = { isRestitue: false, issue: null };
 
     it('records each membre who takes a déport once', () => {
       const transparence = session(pendingProposition);
@@ -1520,7 +1522,7 @@ describe('SessionTransparence', () => {
     });
 
     it('records a déport on a proposition whose decision is final', () => {
-      const transparence = session({ isRestitue: false, outcome: 'VALIDATED' });
+      const transparence = session({ isRestitue: false, issue: 'AVIS_CONFORME_OU_FAVORABLE' });
       transparence.updateMembresDeportes({
         authorId: 'sg-1',
         deports: [{ membreIds: ['membre-1'], propositionId: PROPOSITION_1 }],
@@ -1642,7 +1644,10 @@ describe('SessionTransparence', () => {
     });
 
     it('refuses the whole batch when one proposition is restituée', () => {
-      const transparence = session(pendingProposition, { isRestitue: true, outcome: 'VALIDATED' });
+      const transparence = session(pendingProposition, {
+        isRestitue: true,
+        issue: 'AVIS_CONFORME_OU_FAVORABLE',
+      });
 
       expect(() =>
         transparence.updateMembresDeportes({

@@ -4,11 +4,11 @@ import { isDefined } from '../../../../utils/is-defined';
 import { partition } from '../../../../utils/iterables';
 import { TimeOnly } from '../../../../utils/time-only';
 import { FormationEnum } from '../../../shared/formation.enum';
+import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 import type { Impersonation } from '../../../shared/policies/personal-content.policies';
 import * as policies from '../../../shared/policies/proposition.policies';
 import { PriorityEnum } from '../../../shared/priority.enum';
 import { PropositionAttachmentTypeEnum } from '../../../shared/proposition-attachment-type.enum';
-import { PropositionOutcome, PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../shared/type-de-saisine.enum';
 import { UserStatus } from '../../../shared/user-status.enum';
@@ -165,10 +165,10 @@ export class SessionTransparenceCommentWritten {
   ) {}
 }
 
-export class SessionTransparenceOutcomeDefined {
+export class SessionTransparenceIssueDefined {
   constructor(
     readonly propositionId: string,
-    readonly outcome: PropositionOutcomeEnum | null,
+    readonly issue: IssuePropositionEnum | null,
     readonly comment: string | null,
   ) {}
 }
@@ -288,7 +288,7 @@ type NominationSessionEvent =
   | SessionTransparencePropositionMembresDeportesUpdated
   | SessionTransparencePropositionMissingEvaluationUpdated
   | SessionTransparencePropositionMissingEvaluationCommentUpdated
-  | SessionTransparenceOutcomeDefined
+  | SessionTransparenceIssueDefined
   | SessionTransparenceLolfiPropositionsAssociated
   | SessionTransparenceAffectationVersionCreated
   | SessionTransparenceAffectationVersionPublished
@@ -733,14 +733,14 @@ export class SessionTransparence {
     );
   }
 
-  definePropositionOutcome(command: { outcome: PropositionOutcome | null; propositionId: string }) {
+  defineIssueProposition(command: { issue: IssueProposition | null; propositionId: string }) {
     this.assertsCanUpdatePropositions(command.propositionId);
 
     this.#messages.push(
-      new SessionTransparenceOutcomeDefined(
+      new SessionTransparenceIssueDefined(
         command.propositionId,
-        command.outcome?.outcome ?? null,
-        command.outcome?.comment ?? null,
+        command.issue?.issue ?? null,
+        command.issue?.comment ?? null,
       ),
     );
   }

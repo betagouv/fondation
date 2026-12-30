@@ -38,11 +38,11 @@ const NEW_SESSION: DetailedNominationSessionDto = {
   isArchivable: false,
   isArchived: false,
   isDeletable: true,
+  issues: [],
   isValidated: false,
   label: 'T 12/03/2028 (Transparence du 12 mars 2028)',
   name: 'Transparence du 12 mars 2028',
   observationsClosingDate: { year: 2028, month: 2, day: 1 },
-  outcomes: [],
   posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };

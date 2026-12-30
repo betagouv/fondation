@@ -184,7 +184,7 @@ describe('ProcesVerbalSnapshot', () => {
 
     const updatedProposition = {
       ...proposition,
-      outcome: { value: proposition.outcome.value, comment: 'an updated comment' },
+      issue: { value: proposition.issue.value, comment: 'an updated comment' },
     } satisfies PlainProcesVerbalSnapshotProposition;
 
     const { diff } = snapshot.update({
@@ -198,8 +198,8 @@ describe('ProcesVerbalSnapshot', () => {
     assert.ok(firstProposition.action === 'update');
 
     expect(firstProposition.propositionId).toBe(proposition.propositionId);
-    expect(firstProposition.outcome).toBe('VALIDATED');
-    expect(firstProposition.outcomeComment).toBe('an updated comment');
+    expect(firstProposition.issue).toBe('AVIS_CONFORME_OU_FAVORABLE');
+    expect(firstProposition.issueComment).toBe('an updated comment');
 
     expect(diff.hasAny).toBe(true);
     expect(diff.intro).toBe('NOOP');
@@ -296,10 +296,10 @@ describe('ProcesVerbalSnapshot', () => {
             'proposition-1',
             ProcesVerbalSnapshotProposition.from({
               hasManuallyEditedHtml: true,
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               propositionId: 'proposition-1',
               membresDeportes: [],
-              outcome: { value: 'VALIDATED', comment: null },
               rapporteurs: [helpers.JOHN_DOE],
             }),
           ],
@@ -312,14 +312,14 @@ describe('ProcesVerbalSnapshot', () => {
         payload: {
           propositions: [
             {
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
               membresDeportes: [],
-              outcome: { value: 'VALIDATED', comment: null },
               propositionId: `proposition-1`,
               rapporteurs: [helpers.JOHN_DOE],
             },
             {
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
               membresDeportes: [],
-              outcome: { value: 'VALIDATED', comment: null },
               propositionId: `proposition-2`,
               rapporteurs: [helpers.JOHN_DOE],
             },
@@ -342,8 +342,8 @@ describe('ProcesVerbalSnapshot', () => {
         payload: {
           propositions: [
             {
+              issue: proposition.issue,
               membresDeportes: proposition.membresDeportes,
-              outcome: proposition.outcome,
               propositionId: proposition.propositionId,
               rapporteurs: proposition.rapporteurs,
             },
@@ -354,36 +354,36 @@ describe('ProcesVerbalSnapshot', () => {
       expect(diff.hasAny).toBe(false);
     });
 
-    it('flags an outcome change on a generated proposition as update', () => {
+    it('flags an issue change on a generated proposition as update', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'PropositionsOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
         },
       });
 
       const propositionToUpdate = diff.propositions.find(
-        (f): f is Extract<typeof f, { outcome: unknown }> => f.action === 'update',
+        (f): f is Extract<typeof f, { issue: unknown }> => f.action === 'update',
       );
-      expect(propositionToUpdate?.outcome).toBe('WITHDRAWN');
-      expect(propositionToUpdate?.outcomeComment).toBeNull();
+      expect(propositionToUpdate?.issue).toBe('RETRAIT');
+      expect(propositionToUpdate?.issueComment).toBeNull();
 
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
 
-    it('keeps the other propositions of the procès-verbal when a single outcome changes', () => {
+    it('keeps the other propositions of the procès-verbal when a single issue changes', () => {
       const { snapshot } = makeSnapshot({
         propositions: new Map(
           ['proposition-1', 'proposition-2'].map((propositionId) => [
             propositionId,
             ProcesVerbalSnapshotProposition.from({
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
               propositionId,
               hasManuallyEditedHtml: false,
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               membresDeportes: [],
-              outcome: { value: 'VALIDATED', comment: null },
               rapporteurs: [helpers.JOHN_DOE],
             }),
           ]),
@@ -392,16 +392,16 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'PropositionsOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
         },
       });
 
       expect(diff.propositions.map((proposition) => proposition.action)).toEqual(['update']);
     });
 
-    it('flags an outcome change on a manually edited proposition as OUTDATED', () => {
+    it('flags an issue change on a manually edited proposition as OUTDATED', () => {
       const { snapshot } = makeSnapshot({
         propositions: new Map([
           [
@@ -412,7 +412,7 @@ describe('ProcesVerbalSnapshot', () => {
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               membresDeportes: [],
               rapporteurs: [helpers.JOHN_DOE],
-              outcome: { value: 'VALIDATED', comment: null },
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
             }),
           ],
         ]),
@@ -420,18 +420,18 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'PropositionsOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ outcome: { value: 'WITHDRAWN', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
         },
       });
 
       const propositionToOutdate = diff.propositions.find(
-        (proposition): proposition is Extract<typeof proposition, { outcome: unknown }> =>
+        (proposition): proposition is Extract<typeof proposition, { issue: unknown }> =>
           proposition.action === 'outdate',
       );
-      expect(propositionToOutdate?.outcome).toBe('WITHDRAWN');
-      expect(propositionToOutdate?.outcomeComment).toBeNull();
+      expect(propositionToOutdate?.issue).toBe('RETRAIT');
+      expect(propositionToOutdate?.issueComment).toBeNull();
 
       expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
     });
@@ -444,8 +444,8 @@ describe('ProcesVerbalSnapshot', () => {
         payload: {
           propositions: [
             {
+              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
               membresDeportes: [],
-              outcome: { value: 'VALIDATED', comment: null },
               propositionId: 'proposition-2',
               rapporteurs: [],
             },
@@ -488,7 +488,7 @@ function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}) {
     propositionId: 'proposition-1',
     hasManuallyEditedHtml: false,
     note: { html: null, outdatedBy: null, status: 'GENERATED' },
-    outcome: { value: 'VALIDATED', comment: null },
+    issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
     membresDeportes: [],
     rapporteurs: [helpers.JOHN_DOE],
   } as const satisfies PlainProcesVerbalSnapshotProposition;

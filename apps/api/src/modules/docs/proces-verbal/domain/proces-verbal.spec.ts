@@ -66,8 +66,8 @@ function sameMetadataOf(procesVerbal: ProcesVerbal): UpdateProcesVerbalCommand['
     presidentDeSeance: meta.presidentDeSeance,
     propositions: [
       {
+        issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
         membresDeportes: [],
-        outcome: { comment: null, value: 'VALIDATED' },
         propositionId: 'proposition-1',
         rapporteurs: [helpers.JOHN_DOE],
       },
@@ -193,7 +193,7 @@ describe('ProcesVerbal', () => {
               ProcesVerbalSnapshotProposition.from({
                 ...proposition,
                 hasManuallyEditedHtml: false,
-                outcome: { comment: null, value: 'VALIDATED' },
+                issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
                 propositionId: 'proposition-1',
                 rapporteurs: [helpers.JOHN_DOE],
               }),
@@ -653,9 +653,9 @@ describe('ProcesVerbal', () => {
               'proposition-1',
               ProcesVerbalSnapshotProposition.from({
                 hasManuallyEditedHtml: false,
+                issue: { comment: null, value: 'SURSIS_A_STATUER' },
                 membresDeportes: [],
                 note: { html: null, outdatedBy: null, status: 'GENERATED' },
-                outcome: { comment: null, value: 'SUSPENDED' },
                 propositionId: 'proposition-1',
                 rapporteurs: [helpers.JOHN_DOE],
               }),
@@ -667,12 +667,14 @@ describe('ProcesVerbal', () => {
       procesVerbal.invalidate({
         id: procesVerbal.id,
         payload: {
-          propositions: [{ outcome: { comment: null, value: 'VALIDATED' }, propositionId: 'proposition-1' }],
+          propositions: [
+            { issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' }, propositionId: 'proposition-1' },
+          ],
         },
-        type: 'PropositionsOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
       });
 
-      expect(procesVerbal.messages).toEqual([new ProcesVerbalUpdateSkipped(procesVerbal.id, 'OUTCOME')]);
+      expect(procesVerbal.messages).toEqual([new ProcesVerbalUpdateSkipped(procesVerbal.id, 'ISSUE')]);
     });
 
     describe('when the ordre du jour is validated again', () => {
@@ -686,9 +688,9 @@ describe('ProcesVerbal', () => {
                 'proposition-1',
                 ProcesVerbalSnapshotProposition.from({
                   hasManuallyEditedHtml: false,
+                  issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
                   membresDeportes: [],
                   note: { html: null, outdatedBy: null, status: 'GENERATED' },
-                  outcome: { comment: null, value: 'VALIDATED' },
                   propositionId: 'proposition-1',
                   rapporteurs: [helpers.JOHN_DOE],
                 }),
@@ -701,8 +703,8 @@ describe('ProcesVerbal', () => {
           id: procesVerbal.id,
           payload: {
             propositions: propositionIds.map((propositionId) => ({
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
-              outcome: { comment: null, value: 'VALIDATED' },
               propositionId,
               rapporteurs: [{ ...helpers.JOHN_DOE, name: 'M. John DOE-RENAMED' }],
             })),

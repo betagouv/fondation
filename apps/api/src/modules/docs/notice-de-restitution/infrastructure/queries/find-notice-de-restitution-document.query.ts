@@ -8,7 +8,7 @@ import { dateToTimeOnly } from '../../../../../utils/time-only';
 import { Db } from '../../../../framework/database';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
-import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
 import {
   NoticeDeRestitutionRenderContext,
@@ -66,11 +66,11 @@ export class FindNoticeDeRestitutionDocumentQuery {
 
         propositions: {
           select: {
+            issue: true,
+            issueComment: true,
             name: true,
             number: true,
             ordreDuJourId: true,
-            outcome: true,
-            outcomeComment: true,
             sessionId: true,
             sessionName: true,
             targetedGrade: true,
@@ -110,8 +110,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
           .map((group) => {
             const ordreDuJourIds = new Set(group.map((a) => a.ordreDuJourId));
             const propositions = noticeDeRestitution.propositions.filter(
-              (f): f is typeof f & { targetedPoste: string; outcome: DocPropositionOutcomeEnum } =>
-                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPoste) && isDefined(f.outcome),
+              (f): f is typeof f & { targetedPoste: string; issue: DocIssuePropositionEnum } =>
+                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPoste) && isDefined(f.issue),
             );
 
             const { ordreDuJour: firstOrdreDuJour } = assertIsDefined(

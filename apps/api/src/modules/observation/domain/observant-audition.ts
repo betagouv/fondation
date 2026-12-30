@@ -22,7 +22,7 @@ export class ObservantAuditionUnscheduled {
 
 export type ObservantAuditionEvent = ObservantAuditionScheduled | ObservantAuditionUnscheduled;
 
-export const UNSCHEDULABLE_REASONS = ['FINAL_OUTCOME', 'LOCKED', 'NOT_IN_PROGRESS'] as const;
+export const UNSCHEDULABLE_REASONS = ['FINAL_ISSUE', 'LOCKED', 'NOT_IN_PROGRESS'] as const;
 export type UnschedulableReason = (typeof UNSCHEDULABLE_REASONS)[number];
 
 export class CannotScheduleObservantAudition extends Error {
@@ -62,7 +62,7 @@ export class ObservantAudition {
   static unschedulableReason(propositions: readonly ObservedProposition[]): UnschedulableReason | null {
     if (propositions.some((proposition) => proposition.allowsAudition && !proposition.isLocked)) return null;
     if (propositions.every((proposition) => proposition.isLocked)) return 'LOCKED';
-    if (propositions.every((proposition) => !proposition.allowsAudition)) return 'FINAL_OUTCOME';
+    if (propositions.every((proposition) => !proposition.allowsAudition)) return 'FINAL_ISSUE';
     return 'NOT_IN_PROGRESS';
   }
 

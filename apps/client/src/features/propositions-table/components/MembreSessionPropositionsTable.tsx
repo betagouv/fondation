@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useMembreRapports } from '../context/membre-rapports.context';
 import { MembreRapportsProvider } from '../context/MembreRapportsProvider';
-import { type SessionOutcome, usePropositionsTable } from '../context/propositions-table.context';
+import { type SessionIssue, usePropositionsTable } from '../context/propositions-table.context';
 import { PropositionsTableProvider } from '../context/PropositionsTableProvider';
 import { useSessionPropositionsFilters } from '../hooks/useSessionPropositionsFilters';
 import { useSessionPropositionsTable } from '../hooks/useSessionPropositionsTable';
@@ -15,10 +15,10 @@ import { TotalBadge } from '@/shared/ui/total-badge';
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
 import type { SessionProposition } from '@queries/nomination-sessions.queries';
 
+import { IssueProposition } from './cells/issue-proposition/IssueProposition';
 import { SidePanelTrigger } from './cells/magistrat-side-panel/components/SidePanelTrigger';
 import { MembreRapportStateCell } from './cells/MembreRapportStateCell';
 import { ObservantsCell } from './cells/ObservantsCell';
-import { PropositionOutcome } from './cells/proposition-outcome/PropositionOutcome';
 import { RapporteursCell } from './cells/rapporteurs/RapporteursCell';
 import { PropositionTargetPosteCell } from './cells/targeted-poste/PropositionTargetPosteCell';
 import { SessionPropositionsTable } from './SessionPropositionsTable';
@@ -26,8 +26,8 @@ import { SessionPropositionsTable } from './SessionPropositionsTable';
 const h = createColumnHelper<SessionProposition>();
 
 const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = {
+  issue: false,
   observants: false,
-  outcome: false,
   priorities: false,
   state: false,
 };
@@ -96,12 +96,12 @@ function useMembreSessionPropositionsColumns() {
         size: 120,
       }),
 
-      h.accessor('content.outcome', {
-        id: 'outcome',
-        cell: ({ row }) => <PropositionOutcome proposition={row.original} />,
+      h.accessor('content.issue', {
+        id: 'issue',
+        cell: ({ row }) => <IssueProposition proposition={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Issue' }),
-        meta: { filters: filters.outcomes },
+        meta: { filters: filters.issues },
         size: 80,
       }),
     ],
@@ -156,7 +156,7 @@ export function MembreSessionPropositionsTable(
     filtersEnd?: ReactNode;
     filtersSlot?: Element | null;
     formation: FormationEnum;
-    outcomes: readonly SessionOutcome[];
+    issues: readonly SessionIssue[];
     scrollsWithPage?: boolean;
     sessionId: string;
     toolbarSlot?: Element | null;

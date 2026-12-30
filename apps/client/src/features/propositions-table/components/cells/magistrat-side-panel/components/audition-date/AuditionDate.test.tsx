@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PropositionsTableContext } from '@/features/propositions-table/context/propositions-table.context';
 import { frFormat } from '@/i18n/formats';
-import { makeSessionOutcomes } from '@/test-utils/factories/session-outcomes.factory';
+import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import {
   makeSessionProposition,
   type PropositionOverrides,
@@ -28,7 +28,7 @@ function renderAudition(overrides: PropositionOverrides) {
           value={{
             canManage: true,
             formation: 'SIEGE',
-            outcomes: makeSessionOutcomes('SIEGE'),
+            issues: makeSessionIssues('SIEGE'),
             sessionId: 'session-1',
           }}
         >

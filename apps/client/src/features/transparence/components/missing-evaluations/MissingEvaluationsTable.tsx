@@ -6,7 +6,7 @@ import { PropositionsExportButton } from '@/features/propositions-table/componen
 import { SessionPropositionsTable } from '@/features/propositions-table/components/SessionPropositionsTable';
 import {
   usePropositionsTable,
-  type SessionOutcome,
+  type SessionIssue,
 } from '@/features/propositions-table/context/propositions-table.context';
 import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
 import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
@@ -190,7 +190,7 @@ export function MissingEvaluationsTable(props: {
   canManage: boolean;
   filtersSlot: Element | null;
   formation: FormationEnum;
-  outcomes: readonly SessionOutcome[];
+  issues: readonly SessionIssue[];
   scrollsWithPage?: boolean;
   sessionId: string;
   toolbarSlot: Element | null;
@@ -199,7 +199,7 @@ export function MissingEvaluationsTable(props: {
     <PropositionsTableProvider
       canManage={props.canManage}
       formation={props.formation}
-      outcomes={props.outcomes}
+      issues={props.issues}
       sessionId={props.sessionId}
     >
       <MissingEvaluationCommentProvider sessionId={props.sessionId}>

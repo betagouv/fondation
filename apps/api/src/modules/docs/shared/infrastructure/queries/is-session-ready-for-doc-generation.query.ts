@@ -31,7 +31,7 @@ type ProcesVerbalBlocker = {
     ordreDuJourId: string;
     presidentDeSeanceInitials: string;
     propositionsCount: number;
-    propositionsWithoutOutcome: number;
+    propositionsWithoutIssue: number;
     propositionsWithoutRapporteur: number;
     propositionsWithUnpublishedRapporteur: number;
     meetingDate: DateOnlyJson;
@@ -71,11 +71,9 @@ export class IsSessionReadyForDocGenerationQuery {
       sessionId: query.sessionId,
     });
 
-    // acted: a final outcome carried by a notice restituée, whatever the procès-verbal says
+    // acted: a final issue carried by a notice restituée, whatever the procès-verbal says
     const sessionPropositionIds = new Set(
-      (
-        await this.transparences.internalFindSessionPropositionOutcomes({ sessionId: query.sessionId })
-      ).keys(),
+      (await this.transparences.internalFindSessionIssuesPropositions({ sessionId: query.sessionId })).keys(),
     );
     const actedPropositionIds =
       sessionPropositionIds.size > 0
@@ -176,7 +174,7 @@ export class IsSessionReadyForDocGenerationQuery {
     const incompleteOrdresDuJour = ordresDuJourWithoutProcesVerbal.flatMap((ordreDuJour) => {
       const {
         propositionsCount,
-        propositionsWithoutOutcome,
+        propositionsWithoutIssue,
         propositionsWithoutRapporteur,
         propositionsWithUnpublishedRapporteur,
       } = ordreDuJourProgressOf(
@@ -192,7 +190,7 @@ export class IsSessionReadyForDocGenerationQuery {
           lastName: ordreDuJour.published.presidentDeSeanceLastName,
         }),
         propositionsCount,
-        propositionsWithoutOutcome,
+        propositionsWithoutIssue,
         propositionsWithoutRapporteur,
         propositionsWithUnpublishedRapporteur,
         meetingDate: DateOnly.fromUtcDate(ordreDuJour.published.sessionMeetingDate).toJson(),
@@ -207,7 +205,7 @@ export class IsSessionReadyForDocGenerationQuery {
 
 function missingCount(ordreDuJour: ProcesVerbalBlocker['ordresDuJour'][number]): number {
   return (
-    ordreDuJour.propositionsWithoutOutcome +
+    ordreDuJour.propositionsWithoutIssue +
     ordreDuJour.propositionsWithoutRapporteur +
     ordreDuJour.propositionsWithUnpublishedRapporteur
   );
@@ -248,7 +246,7 @@ export class DocGenerationSessionReadinessDto extends createZodDto(
             presidentDeSeanceInitials: z.string(),
             propositionsCount: z.number().int(),
             meetingDate: dateOnlyJsonSchema,
-            propositionsWithoutOutcome: z.number().int(),
+            propositionsWithoutIssue: z.number().int(),
             propositionsWithoutRapporteur: z.number().int(),
             propositionsWithUnpublishedRapporteur: z.number().int(),
           }),

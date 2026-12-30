@@ -199,10 +199,10 @@ export class OrdreDuJourRepository {
               createMany: {
                 data: message.propositions.map((proposition) => ({
                   grade: proposition.grade,
+                  issue: proposition.issue?.value,
+                  issueComment: proposition.issue?.comment,
                   name: proposition.name,
                   number: proposition.number,
-                  outcome: proposition.outcome?.value,
-                  outcomeComment: proposition.outcome?.comment,
                   poste: proposition.currentPoste,
                   propositionId: proposition.id,
                   rapporteurs: proposition.rapporteurs,
@@ -266,10 +266,10 @@ export class OrdreDuJourRepository {
       await this.db.tx.ordreDuJourProposition.createMany({
         data: propositions.map((proposition) => ({
           grade: proposition.magistrat.poste.grade,
+          issue: proposition.issue?.value,
+          issueComment: proposition.issue?.comment,
           name: proposition.magistrat.name,
           number: proposition.number,
-          outcome: proposition.outcome?.value,
-          outcomeComment: proposition.outcome?.comment,
           poste: proposition.magistrat.poste.label,
           propositionId: proposition.id,
           rapporteurs: namedMembresOf(proposition.rapporteurs),
@@ -385,10 +385,10 @@ export class OrdreDuJourRepository {
             htmlEditedAt: true,
             htmlEditedBy: true,
             htmlOutdated: true,
+            issue: true,
+            issueComment: true,
             name: true,
             number: true,
-            outcome: true,
-            outcomeComment: true,
             poste: true,
             propositionId: true,
             rapporteurs: true,

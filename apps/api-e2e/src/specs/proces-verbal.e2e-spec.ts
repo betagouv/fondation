@@ -37,7 +37,7 @@ async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: st
   return isoDate(details.date);
 }
 
-const VALIDATED = { comment: null, value: 'VALIDATED' } as const;
+const AVIS_CONFORME_OU_FAVORABLE = { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
 test.describe('Procès-verbal', () => {
   test('should tell each ordre du jour what it lacks for its procès-verbal, until one can be made of it', async ({
@@ -58,14 +58,14 @@ test.describe('Procès-verbal', () => {
     };
 
     expect(await readinessOf()).toEqual({
-      propositionsWithoutOutcome: 1,
+      propositionsWithoutIssue: 1,
       propositionsWithoutRapporteur: 0,
       propositionsWithUnpublishedRapporteur: 0,
       status: 'INCOMPLETE',
     });
 
-    await agent.sessions.definePropositionOutcome({
-      body: { comment: null, outcome: 'VALIDATED' },
+    await agent.sessions.defineIssueProposition({
+      body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
       path: { propositionId: proposition!.id, sessionId },
     });
 
@@ -102,7 +102,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
 
     const ruleAcrossEndpoints = async () => {
@@ -185,7 +185,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     await docs.procesVerbal(await docs.ordreDuJour(session), { status: 'VALIDATED' });
     await agent.sessions.archiveSession({ path: { sessionId }, throwOnError: true });
@@ -217,7 +217,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     await docs.procesVerbal(await docs.ordreDuJour(session), { status: 'VALIDATED' });
     const synthesePath = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     await agent.syntheses.createSynthese({ path: synthesePath, throwOnError: true });
@@ -243,7 +243,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const noticeDate = { day: 11, month: 2, year: 2026 };
     await docs.notice([ordreDuJour], { date: noticeDate, status: 'RESTITUE' });
@@ -259,7 +259,7 @@ test.describe('Procès-verbal', () => {
   });
 
   test('should answer 409 to a procès-verbal validation sent twice', async ({ agent, docs, expect, membre }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
 
     const validations = await Promise.all([
@@ -271,7 +271,7 @@ test.describe('Procès-verbal', () => {
   });
 
   test('should not tell a change on a new procès-verbal nobody edited', async ({ agent, docs, expect, membre }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
 
     const found = await agent.docs.findSessionDocs({ path: { sessionId: session.id } });
@@ -287,7 +287,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
 
     const discarded = await agent.docs.discardProcesVerbalDraft({ path: { procesVerbalId } });
@@ -301,7 +301,7 @@ test.describe('Procès-verbal', () => {
     membre,
   }) => {
     // a procès-verbal is only ever made from an ordre du jour whose propositions are all decided and reported on
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -342,7 +342,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(
       await docs.ordreDuJour(session, { propositions: [session.propositions[0]!] }),
     );
@@ -359,10 +359,10 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const path = { procesVerbalId };
-    const sectionPath = { outcome: 'VALIDATED', procesVerbalId } as const;
+    const sectionPath = { issue: 'AVIS_CONFORME_OU_FAVORABLE', procesVerbalId } as const;
 
     const partsOf = async () => {
       const document = await agent.docs.detailsProcesVerbalDocument({ path });
@@ -405,7 +405,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const ordreDuJourId = ordreDuJour.id;
 
@@ -462,7 +462,7 @@ test.describe('Procès-verbal', () => {
     membre,
     sql,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const ordreDuJourId = ordreDuJour.id;
 
@@ -495,7 +495,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const ordreDuJourId = ordreDuJour.id;
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
@@ -531,7 +531,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -570,7 +570,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
     const propositionPath = { propositionId, sessionId: session.id };
@@ -609,7 +609,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
@@ -640,7 +640,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
@@ -671,7 +671,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
 
@@ -693,7 +693,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -729,7 +729,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -782,7 +782,7 @@ test.describe('Procès-verbal', () => {
       registerUser,
     }) => {
       const present = await registerUser('MEMBRE_DU_PARQUET');
-      const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+      const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
       const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
       const html = async () =>
         (await agent.docs.generateProcesVerbalHtml({ parseAs: 'text', path: { procesVerbalId } })).data;
@@ -811,7 +811,7 @@ test.describe('Procès-verbal', () => {
       registerUser,
     }) => {
       const present = await registerUser('MEMBRE_DU_PARQUET');
-      const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+      const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
       const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
         status: 'VALIDATED',
       });
@@ -846,7 +846,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
     const intro = async () =>
@@ -884,7 +884,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour);
     await agent.docs.generateProcesVerbalPdf({
@@ -923,7 +923,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { status: 'VALIDATED' });
 
@@ -955,7 +955,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -973,7 +973,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -997,7 +997,7 @@ test.describe('Procès-verbal', () => {
     membre,
     sql,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',
     });
@@ -1026,7 +1026,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
     const userId = (await logIn('MEMBRE_COMMUN'))['@user']!.id;
@@ -1059,7 +1059,7 @@ test.describe('Procès-verbal', () => {
     logIn,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session));
     const propositionId = session.propositions[0]!.id;
     const path = { procesVerbalId, propositionId };
@@ -1091,7 +1091,7 @@ test.describe('Procès-verbal', () => {
   });
 
   test('should refuse a second procès-verbal of an ordre du jour', async ({ agent, docs, expect, membre }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     await docs.procesVerbal(ordreDuJour);
 
@@ -1118,7 +1118,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const sessionId = session.id;
     const [proposition] = session.propositions;
     const ordreDuJour = await docs.ordreDuJour(session, { status: 'VALIDATED' });
@@ -1152,7 +1152,7 @@ test.describe('Procès-verbal', () => {
     membre,
   }) => {
     // a procès-verbal is only ever made from an ordre du jour whose propositions are all decided and reported on
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const metadata = {
       absentMembreIds: [],
@@ -1208,7 +1208,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
@@ -1247,7 +1247,7 @@ test.describe('Procès-verbal', () => {
     registerUser,
   }) => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
@@ -1292,7 +1292,7 @@ test.describe('Procès-verbal', () => {
     registerUser,
   }) => {
     const leaving = await registerUser('MEMBRE_DU_PARQUET');
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const metadata = {
       absentMembreIds: [],
       hasRenunciation: true,
@@ -1326,7 +1326,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const ordreDuJour = await docs.ordreDuJour(session);
     const secondRepresentant = await agent.docs.createRepresentantDsj({
       body: { name: `Mme Claire Fontaine, adjointe ${crypto.randomUUID()}` },
@@ -1363,7 +1363,7 @@ test.describe('Procès-verbal', () => {
     expect,
     membre,
   }) => {
-    const session = await docs.session({ outcome: VALIDATED, rapporteurs: [membre['@user']!] });
+    const session = await docs.session({ issue: AVIS_CONFORME_OU_FAVORABLE, rapporteurs: [membre['@user']!] });
     const otherSession = await docs.session();
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       status: 'VALIDATED',

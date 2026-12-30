@@ -10,7 +10,7 @@ import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { DocPropositionOutcomeEnum } from '../../../shared/domain/doc-proposition-outcome';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   ORDRE_DU_JOUR_CONTENT_VERSIONS,
@@ -59,10 +59,10 @@ export class NoticeDeRestitutionRepository {
         presidentDeSeanceId: true,
         propositions: {
           select: {
+            issue: true,
+            issueComment: true,
             name: true,
             number: true,
-            outcome: true,
-            outcomeComment: true,
             propositionId: true,
             targetedGrade: true,
             targetedPoste: true,
@@ -171,7 +171,7 @@ export class NoticeDeRestitutionRepository {
         });
 
         return items
-          .filter((proposition) => NoticeDeRestitutionRepository.hasOutcome(proposition))
+          .filter((proposition) => NoticeDeRestitutionRepository.hasIssue(proposition))
           .map((f) => ({ ...f, ordreDuJourId, sessionId, sessionName }));
       }),
     ).then((result) => result.flat());
@@ -187,8 +187,8 @@ export class NoticeDeRestitutionRepository {
       poste: f.magistrat.poste.label,
       targetedPoste: f.targetPoste.label,
       targetedGrade: f.targetPoste.grade,
-      outcome: f.outcome.value,
-      outcomeComment: f.outcome.comment,
+      issue: f.issue.value,
+      issueComment: f.issue.comment,
       rapporteurs: f.rapporteurs.map(({ fullTitledName }) => fullTitledName),
     }));
 
@@ -355,9 +355,9 @@ export class NoticeDeRestitutionRepository {
     });
   }
 
-  private static hasOutcome<
-    T extends { outcome: { value: DocPropositionOutcomeEnum; comment: string | null } | null },
-  >(proposition: T): proposition is T & { outcome: NonNullable<T['outcome']> } {
-    return isDefined(proposition.outcome);
+  private static hasIssue<
+    T extends { issue: { value: DocIssuePropositionEnum; comment: string | null } | null },
+  >(proposition: T): proposition is T & { issue: NonNullable<T['issue']> } {
+    return isDefined(proposition.issue);
   }
 }

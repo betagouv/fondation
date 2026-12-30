@@ -64,7 +64,7 @@ export class TransparencePropositionsFinder {
         detectedJuridictionId: true,
         detectedTargetedFonctionId: true,
         id: true,
-        outcome: true,
+        issue: true,
         targetedPoste: true,
       } satisfies Prisma.PropositionSelect,
       where: { id: inIds, sessionId: query.sessionId },
@@ -83,7 +83,7 @@ export class TransparencePropositionsFinder {
         auditionRequired: isAuditionRequired(poste),
         id: proposition.id,
         isRestitue: propositionRestitueeIds.has(proposition.id),
-        outcome: proposition.outcome,
+        issue: proposition.issue,
         posteRequiresAudition: isAuditionExpected(poste),
       };
     });

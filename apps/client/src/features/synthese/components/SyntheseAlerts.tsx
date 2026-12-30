@@ -9,12 +9,12 @@ import { isAuditionMissing } from '@/utils/audition-expectation.util';
 export function SyntheseAlerts() {
   const isSg = useIsSg();
   const { synthese } = useSynthese();
-  const outcome = synthese.outcome?.status === 'FINAL' ? synthese.outcome : null;
+  const issue = synthese.issue?.status === 'FINAL' ? synthese.issue : null;
   const auditionMissing = isAuditionMissing(synthese);
 
   return (
     <div className="flex flex-col empty:hidden">
-      {outcome && (
+      {issue && (
         <AlertBanner
           fullWidth
           icon="fr-icon-warning-fill"
@@ -22,12 +22,12 @@ export function SyntheseAlerts() {
             isSg ? (
               <FormattedMessage
                 defaultMessage={`L'issue "{label}" a déjà été renseignée pour ce dossier : une synthèse n'est probablement plus nécessaire`}
-                values={{ label: outcome.label }}
+                values={{ label: issue.label }}
               />
             ) : (
               <FormattedMessage
                 defaultMessage={`L'issue "{label}" a déjà été renseignée pour ce dossier : cette synthèse n'est peut-être plus d'actualité`}
-                values={{ label: outcome.label }}
+                values={{ label: issue.label }}
               />
             )
           }

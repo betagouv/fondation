@@ -25,7 +25,7 @@ export class HolderPropositionsFinder {
     const restitueIds = await this.sessions.internalFindPropositionsRestituees({
       propositionIds,
     });
-    const outcomes = await this.sessions.internalFindPropositionOutcomes({ propositionIds });
+    const issues = await this.sessions.internalFindIssuesPropositions({ propositionIds });
     const holderIds = [...propositions.keys()];
     assertPgParams(holderIds);
     const holders = await this.db.tx.magistrat.findMany({
@@ -43,7 +43,7 @@ export class HolderPropositionsFinder {
           isArchived: sessionStatuses.get(proposition.session.id) === 'ARCHIVED',
           isOnTargetedPoste: currentPosteIds.get(magistratId) === proposition.targetedPosteId,
           isRestitue: restitueIds.has(proposition.id),
-          outcome: outcomes.get(proposition.id) ?? null,
+          issue: issues.get(proposition.id) ?? null,
         });
         if (!stage) continue;
 

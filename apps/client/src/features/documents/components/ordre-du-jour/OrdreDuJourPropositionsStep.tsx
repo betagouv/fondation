@@ -18,9 +18,9 @@ export function OrdreDuJourPropositionsStep(props: {
       className={props.className}
       formation={session.formation}
       isSubmitting={isSubmitting}
+      issues={session.issues}
       onCancel={goToMetadata}
       onSubmit={submit}
-      outcomes={session.outcomes}
       renderSubmitLabel={(count) => (
         <FormattedMessage
           defaultMessage={`{count, plural,

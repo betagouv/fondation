@@ -25,6 +25,7 @@ import { ObservationFollowUp } from '../../../../observation/domain/observation-
 import { ObservationService } from '../../../../observation/observation.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
+import { IssueProposition, IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
 import {
   priorityEnumToPrismaPrioriteEnum,
   prismaPrioriteEnumToPriorityEnum,
@@ -48,7 +49,6 @@ import {
 } from '../../../../shared/policies/synthese.policies';
 import { PriorityEnum } from '../../../../shared/priority.enum';
 import { PropositionLockEnum } from '../../../../shared/proposition-lock.enum';
-import { PropositionOutcome, PropositionOutcomeEnum } from '../../../../shared/proposition-outcome.enum';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { excludedJuridictionConflicts } from '../../domain/excluded-juridiction-conflicts';
 import {
@@ -98,8 +98,8 @@ export class ListPropositionsQuery {
     sorting: Sortable<ListPropositionsQueryDto>;
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
     filters: {
+      issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation: boolean | undefined;
-      outcomes: readonly (PropositionOutcomeEnum | null)[];
       priorities: readonly (PriorityEnum | null)[];
       propositionIds: readonly string[] | undefined;
       rapporteurIds: readonly (string | null)[];
@@ -121,8 +121,8 @@ export class ListPropositionsQuery {
           where.hasNoPriorities,
           where.rapporteurIds,
           where.hasNoRapporteurs,
-          where.outcomes,
-          where.hasNoOutcome,
+          where.issues,
+          where.hasNoIssue,
           where.search,
           query.sessionId,
           where.missingEvaluation,
@@ -165,7 +165,7 @@ export class ListPropositionsQuery {
         sorting: { sortBy: undefined, sortDesc: false },
         user: query.user,
         where: ListPropositionsQuery.filtersToPrismaWhere(
-          { outcomes: [], priorities: [], rapporteurIds: [], search: null },
+          { issues: [], priorities: [], rapporteurIds: [], search: null },
           await this.lastVersion(query),
         ),
       });
@@ -211,8 +211,8 @@ export class ListPropositionsQuery {
           where.hasNoPriorities,
           where.rapporteurIds,
           where.hasNoRapporteurs,
-          where.outcomes,
-          where.hasNoOutcome,
+          where.issues,
+          where.hasNoIssue,
           where.search,
           query.sorting.sortBy ?? null,
           query.sorting.sortDesc ? 'desc' : 'asc',
@@ -318,20 +318,20 @@ export class ListPropositionsQuery {
           gradeCible: x.targetedGrade as GradeEnum,
           historique: x.biography,
           informationCarrière: null,
+          issue: x.issue
+            ? {
+                comment: IssueProposition.commentSeenBy({
+                  comment: x.issueComment,
+                  role: query.user.role,
+                }),
+                value: x.issue as IssuePropositionEnum,
+              }
+            : null,
           juridictions: x.juridictions,
           lockedReason: x.lockedReason,
           nomMagistrat: proposedMagistratName(x),
           numeroDeProposition: x.number,
           observants: x.observers,
-          outcome: x.outcome
-            ? {
-                comment: PropositionOutcome.commentSeenBy({
-                  comment: x.outcomeComment,
-                  role: query.user.role,
-                }),
-                value: x.outcome as PropositionOutcomeEnum,
-              }
-            : null,
           posteActuel: x.currentPoste,
           posteCible: x.targetedPoste,
           rang: x.rank,
@@ -414,8 +414,8 @@ export class ListPropositionsQuery {
 
   private static filtersToPrismaWhere(
     filters: {
+      issues: readonly (IssuePropositionEnum | null)[];
       missingEvaluation?: boolean | undefined;
-      outcomes: readonly (PropositionOutcomeEnum | null)[];
       priorities: readonly (PriorityEnum | null)[];
       rapporteurIds: readonly (string | null)[];
       search: string | null;
@@ -424,14 +424,14 @@ export class ListPropositionsQuery {
   ): PropositionsWhere {
     const [hasNoRapporteurs, rapporteurIds] = partition(filters.rapporteurIds, (x) => x === null);
     const [hasNoPriorities, priorities] = partition(filters.priorities, (x) => x === null);
-    const [hasNoOutcome, outcomes] = partition(filters.outcomes, (x) => x === null);
+    const [hasNoIssue, issues] = partition(filters.issues, (x) => x === null);
 
     return {
-      hasNoOutcome: hasNoOutcome.length > 0,
+      hasNoIssue: hasNoIssue.length > 0,
       hasNoPriorities: hasNoPriorities.length > 0,
       hasNoRapporteurs: hasNoRapporteurs.length > 0,
+      issues: issues.length > 0 ? issues : null,
       missingEvaluation: filters.missingEvaluation ?? null,
-      outcomes: outcomes.length > 0 ? outcomes : null,
       priorities: priorities.length > 0 ? priorities.map(priorityEnumToPrismaPrioriteEnum) : null,
       rapporteurIds: rapporteurIds.length > 0 ? rapporteurIds : null,
       search: filters.search?.trim() ? toFullTextQuery(filters.search) : null,
@@ -441,11 +441,11 @@ export class ListPropositionsQuery {
 }
 
 type PropositionsWhere = {
-  hasNoOutcome: boolean;
+  hasNoIssue: boolean;
   hasNoPriorities: boolean;
   hasNoRapporteurs: boolean;
+  issues: IssuePropositionEnum[] | null;
   missingEvaluation: boolean | null;
-  outcomes: PropositionOutcomeEnum[] | null;
   priorities: PrismaPrioriteEnum[] | null;
   rapporteurIds: string[] | null;
   search: string | null;
@@ -476,9 +476,9 @@ const PropositionContentSchema = z.object({
     targeted: JuridictionSchema.nullable(),
   }),
   detectedMagistratId: z.string().nullable(),
-  outcome: z
+  issue: z
     .object({
-      value: z.enum(PropositionOutcome.enum),
+      value: z.enum(IssueProposition.enum),
       comment: z.string().nullable(),
     })
     .nullable(),
@@ -508,8 +508,8 @@ const RawListedPropositions = z.array(
     targetedPoste: z.string().nullable(),
     targetedGrade: z.enum(GradeEnum).nullable(),
     dueDate: z.date().nullable(),
-    outcome: z.enum(PropositionOutcome.enum).nullable(),
-    outcomeComment: z.string().nullable(),
+    issue: z.enum(IssueProposition.enum).nullable(),
+    issueComment: z.string().nullable(),
     alertHidden: z.boolean(),
     missingEvaluation: z.boolean(),
     missingEvaluationComment: z.string().nullable(),
@@ -566,7 +566,7 @@ const PropositionAffectationItemSchema = z.object({
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
-      'updating the membres déportés, defining the outcome, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
+      'updating the membres déportés, defining the issue, affecting rapporteurs and priorities, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),

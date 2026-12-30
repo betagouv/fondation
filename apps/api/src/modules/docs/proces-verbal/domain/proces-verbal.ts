@@ -1,7 +1,7 @@
 import { makeId, type Id } from '../../../../utils/id';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import type { FormationEnum } from '../../../shared/formation.enum';
-import { type DocPropositionOutcomeEnum } from '../../shared/domain/doc-proposition-outcome';
+import { type DocIssuePropositionEnum } from '../../shared/domain/doc-issue-proposition';
 import {
   CAUSES_EACH_DRAFT_FOLLOWS,
   type DocSystemUpdateCause,
@@ -100,7 +100,7 @@ export class ProcesVerbalPropositionNoteReset {
 export class ProcesVerbalSectionTitleEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocPropositionOutcomeEnum,
+    readonly issue: DocIssuePropositionEnum,
     readonly text: string,
   ) {}
 }
@@ -108,14 +108,14 @@ export class ProcesVerbalSectionTitleEdited {
 export class ProcesVerbalSectionTitleReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocPropositionOutcomeEnum,
+    readonly issue: DocIssuePropositionEnum,
   ) {}
 }
 
 export class ProcesVerbalSectionIntroEdited {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocPropositionOutcomeEnum,
+    readonly issue: DocIssuePropositionEnum,
     readonly html: string,
   ) {}
 }
@@ -123,7 +123,7 @@ export class ProcesVerbalSectionIntroEdited {
 export class ProcesVerbalSectionIntroReset {
   constructor(
     readonly procesVerbalId: Id<'ProcesVerbalId'>,
-    readonly outcome: DocPropositionOutcomeEnum,
+    readonly issue: DocIssuePropositionEnum,
   ) {}
 }
 
@@ -210,11 +210,11 @@ export type ProcesVerbalEvent =
   | ProcesVerbalDraftDiscarded;
 
 const INVALIDATION_CAUSES = {
+  IssuePropositionsUpdated: 'ISSUE',
   MembreRenamed: 'DESIGNATION',
   OrdreDuJourDateUpdated: 'ORDRE_DU_JOUR_DATE',
   OrdreDuJourPropositionsUpdated: 'ORDRE_DU_JOUR_PROPOSITIONS',
   PropositionsDeportsUpdated: 'DEPORT',
-  PropositionsOutcomeUpdated: 'OUTCOME',
   PropositionsRapporteursUpdated: 'RAPPORTEURS',
   SessionDateUpdated: 'SESSION_DATE',
 } as const satisfies Record<
@@ -485,23 +485,23 @@ export class ProcesVerbal {
     return proposition;
   }
 
-  editSectionTitle(command: { outcome: DocPropositionOutcomeEnum; text: string }): void {
+  editSectionTitle(command: { issue: DocIssuePropositionEnum; text: string }): void {
     this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionTitleEdited(this.id, command.outcome, command.text));
+    this.#messages.push(new ProcesVerbalSectionTitleEdited(this.id, command.issue, command.text));
   }
 
-  resetSectionTitle(command: { outcome: DocPropositionOutcomeEnum }): void {
+  resetSectionTitle(command: { issue: DocIssuePropositionEnum }): void {
     this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionTitleReset(this.id, command.outcome));
+    this.#messages.push(new ProcesVerbalSectionTitleReset(this.id, command.issue));
   }
 
-  editSectionIntro(command: { html: string; outcome: DocPropositionOutcomeEnum }): void {
+  editSectionIntro(command: { html: string; issue: DocIssuePropositionEnum }): void {
     this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionIntroEdited(this.id, command.outcome, command.html));
+    this.#messages.push(new ProcesVerbalSectionIntroEdited(this.id, command.issue, command.html));
   }
 
-  resetSectionIntro(command: { outcome: DocPropositionOutcomeEnum }): void {
+  resetSectionIntro(command: { issue: DocIssuePropositionEnum }): void {
     this.openDraft();
-    this.#messages.push(new ProcesVerbalSectionIntroReset(this.id, command.outcome));
+    this.#messages.push(new ProcesVerbalSectionIntroReset(this.id, command.issue));
   }
 }

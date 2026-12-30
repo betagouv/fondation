@@ -11,6 +11,10 @@ const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
     defaultMessage:
       "La désignation d'un membre déporté ou d'un rapporteur a changé. Si celle du PV est erronée, éditez-le.",
   },
+  ISSUE: {
+    defaultMessage:
+      "L'issue d'une proposition a changé. Le PV garde celle décidée en séance : la nouvelle sera restituée par la séance qui l'a décidée.",
+  },
   ORDRE_DU_JOUR_DATE: {
     defaultMessage: "La date de l'ordre du jour a changé. Si celle du PV est erronée, éditez-le.",
   },
@@ -19,10 +23,6 @@ const CHANGES_SINCE_VALIDATION = defineMessages<SystemUpdateCause>({
   },
   ORDRE_DU_JOUR_TEXT: {
     defaultMessage: "Le texte d'une proposition a été modifié dans l'ordre du jour.",
-  },
-  OUTCOME: {
-    defaultMessage:
-      "L'issue d'une proposition a changé. Le PV garde celle décidée en séance : la nouvelle sera restituée par la séance qui l'a décidée.",
   },
   RAPPORTEURS: {
     defaultMessage: "Les rapporteurs d'une proposition ont changé. Le PV garde ceux de la séance.",

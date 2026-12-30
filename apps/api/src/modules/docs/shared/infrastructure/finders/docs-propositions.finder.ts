@@ -11,10 +11,10 @@ import { FormationEnum } from '../../../../shared/formation.enum';
 import { GenderEnum } from '../../../../shared/gender.enum';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import {
-  DOC_PROPOSITION_OUTCOMES,
-  docPropositionOutcomeLabel,
-  propositionOutcomeToDocPropositionOutcome,
-} from '../../domain/doc-proposition-outcome';
+  DOC_ISSUES_PROPOSITION,
+  docIssuePropositionLabel,
+  issuePropositionToDocIssueProposition,
+} from '../../domain/doc-issue-proposition';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
 import { ActedPropositionsFinder } from './acted-propositions.finder';
@@ -41,7 +41,7 @@ export class DocsPropositionsFinder {
       sessionId: query.sessionId,
     });
 
-    return { items: await this.withDocsOutcomes(found, query) };
+    return { items: await this.withDocsIssues(found, query) };
   }
 
   /** the name each document prints today for the magistrat of a proposition, by proposition id */
@@ -79,7 +79,7 @@ export class DocsPropositionsFinder {
     };
   }
 
-  private async withDocsOutcomes(
+  private async withDocsIssues(
     found: InternalFoundOrdreDuJourPropositions,
     query: { formation?: FormationEnum; sessionId: string },
   ): Promise<FoundDocsPropositions['items']> {
@@ -90,12 +90,12 @@ export class DocsPropositionsFinder {
       query.formation ?? (await this.sessions.internalGetSessionFormation({ sessionId: query.sessionId }));
 
     return items.map((proposition) => {
-      if (!proposition.outcome) return proposition;
+      if (!proposition.issue) return proposition;
 
-      proposition.outcome.value = propositionOutcomeToDocPropositionOutcome(proposition.outcome.value);
-      proposition.outcome.label = docPropositionOutcomeLabel({
+      proposition.issue.value = issuePropositionToDocIssueProposition(proposition.issue.value);
+      proposition.issue.label = docIssuePropositionLabel({
         formation,
-        outcome: proposition.outcome.value,
+        issue: proposition.issue.value,
       });
       return proposition;
     });
@@ -161,9 +161,9 @@ export class FoundDocsPropositions extends createZodDto(
         /** in protocol order */
         membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string() })),
 
-        outcome: z
+        issue: z
           .object({
-            value: z.enum(DOC_PROPOSITION_OUTCOMES),
+            value: z.enum(DOC_ISSUES_PROPOSITION),
             label: z.string(),
             comment: z.string().nullable(),
           })

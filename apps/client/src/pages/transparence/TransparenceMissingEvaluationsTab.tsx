@@ -12,7 +12,7 @@ export function TransparenceMissingEvaluationsTab() {
       canManage={!transparence.isArchived}
       filtersSlot={filtersSlot}
       formation={transparence.formation}
-      outcomes={transparence.outcomes}
+      issues={transparence.issues}
       scrollsWithPage
       sessionId={transparence.id}
       toolbarSlot={toolbarSlot}

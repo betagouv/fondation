@@ -1,8 +1,8 @@
 import { isDefined } from '../../../../../utils/is-defined';
 import {
-  type DocPropositionOutcomeEnum,
-  isFinalDocPropositionOutcome,
-} from '../../../shared/domain/doc-proposition-outcome';
+  type DocIssuePropositionEnum,
+  isFinalDocIssueProposition,
+} from '../../../shared/domain/doc-issue-proposition';
 import {
   type CurrentNames,
   type NamedMembre,
@@ -25,12 +25,12 @@ export type ProcesVerbalSnapshotNote = {
 
 export type PlainProcesVerbalSnapshotProposition = {
   hasManuallyEditedHtml: boolean;
+  issue: {
+    comment: string | null;
+    value: DocIssuePropositionEnum;
+  };
   membresDeportes: readonly NamedMembre[];
   note: ProcesVerbalSnapshotNote;
-  outcome: {
-    comment: string | null;
-    value: DocPropositionOutcomeEnum;
-  };
   propositionId: string | null;
   rapporteurs: readonly NamedMembre[];
 };
@@ -39,7 +39,7 @@ export class ProcesVerbalSnapshotProposition {
   private constructor(
     readonly propositionId: string | null,
     readonly rapporteurs: readonly NamedMembre[],
-    readonly outcome: { comment: string | null; value: DocPropositionOutcomeEnum },
+    readonly issue: { comment: string | null; value: DocIssuePropositionEnum },
     readonly hasManuallyEditedHtml: boolean,
     readonly note: ProcesVerbalSnapshotNote,
     readonly membresDeportes: readonly NamedMembre[],
@@ -49,7 +49,7 @@ export class ProcesVerbalSnapshotProposition {
     return new ProcesVerbalSnapshotProposition(
       plain.propositionId,
       plain.rapporteurs,
-      plain.outcome,
+      plain.issue,
       plain.hasManuallyEditedHtml,
       plain.note,
       plain.membresDeportes,
@@ -57,8 +57,8 @@ export class ProcesVerbalSnapshotProposition {
   }
 
   diff(next: {
+    issue?: { comment: string | null; value: DocIssuePropositionEnum };
     membresDeportes?: readonly NamedMembre[];
-    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
     propositionId: string;
     rapporteurs?: readonly NamedMembre[];
   }): ProcesVerbalSnapshotDiff['propositions'] {
@@ -92,23 +92,23 @@ export class ProcesVerbalSnapshotProposition {
   }
 
   private blockDiff(next: {
-    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
+    issue?: { comment: string | null; value: DocIssuePropositionEnum };
     propositionId: string;
     rapporteurs?: readonly NamedMembre[];
   }): ProcesVerbalSnapshotDiff['propositions'][number] {
     const rapporteursChanged =
       isDefined(next.rapporteurs) && !sameMembres(this.rapporteurs, next.rapporteurs);
     const rapporteursRenamed = isDefined(next.rapporteurs) && !sameNames(this.rapporteurs, next.rapporteurs);
-    const outcomeChanged = this.outcomeChanged(next);
+    const issueChanged = this.issueChanged(next);
 
-    if (!rapporteursRenamed && !rapporteursChanged && !outcomeChanged) return { action: 'noop' };
+    if (!rapporteursRenamed && !rapporteursChanged && !issueChanged) return { action: 'noop' };
 
-    // a block written by hand keeps the names it gives: only who reports, or the outcome, flags it
-    const outdatesBlock = this.hasManuallyEditedHtml && (rapporteursChanged || outcomeChanged);
+    // a block written by hand keeps the names it gives: only who reports, or the issue, flags it
+    const outdatesBlock = this.hasManuallyEditedHtml && (rapporteursChanged || issueChanged);
     return {
       action: outdatesBlock ? 'outdate' : this.hasManuallyEditedHtml ? 'rename' : 'update',
-      outcome: outcomeChanged ? next.outcome?.value : undefined,
-      outcomeComment: outcomeChanged ? next.outcome?.comment : undefined,
+      issue: issueChanged ? next.issue?.value : undefined,
+      issueComment: issueChanged ? next.issue?.comment : undefined,
       propositionId: next.propositionId,
       rapporteurs: rapporteursChanged || rapporteursRenamed ? next.rapporteurs : undefined,
     };
@@ -148,22 +148,22 @@ export class ProcesVerbalSnapshotProposition {
     return { ...updateDeports, note: 'outdate', outdatedBy };
   }
 
-  outcomeDiffers(next: { comment: string | null; value: DocPropositionOutcomeEnum }): boolean {
+  issueDiffers(next: { comment: string | null; value: DocIssuePropositionEnum }): boolean {
     return (
-      this.outcome.value !== next.value || (this.outcome.comment ?? '').trim() !== (next.comment ?? '').trim()
+      this.issue.value !== next.value || (this.issue.comment ?? '').trim() !== (next.comment ?? '').trim()
     );
   }
 
-  private outcomeChanged(next: {
-    outcome?: { comment: string | null; value: DocPropositionOutcomeEnum };
+  private issueChanged(next: {
+    issue?: { comment: string | null; value: DocIssuePropositionEnum };
   }): boolean {
-    if (!next.outcome) return false;
+    if (!next.issue) return false;
 
-    // the meeting suspended the proposition: its later outcome is reported by another meeting, not this one
-    if (this.outcome.value === 'SUSPENDED' && isFinalDocPropositionOutcome(next.outcome.value)) {
+    // the meeting suspended the proposition: its later issue is reported by another meeting, not this one
+    if (this.issue.value === 'SURSIS_A_STATUER' && isFinalDocIssueProposition(next.issue.value)) {
       return false;
     }
 
-    return this.outcomeDiffers(next.outcome);
+    return this.issueDiffers(next.issue);
   }
 }

@@ -1,9 +1,9 @@
-import { PropositionOutcomeEnum } from '../../../shared/proposition-outcome.enum';
+import { IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 
 export type PropositionSnapshot = {
   auditionRequired: boolean;
   id: string;
   isRestitue: boolean;
-  outcome: PropositionOutcomeEnum | null;
+  issue: IssuePropositionEnum | null;
   posteRequiresAudition: boolean;
 };

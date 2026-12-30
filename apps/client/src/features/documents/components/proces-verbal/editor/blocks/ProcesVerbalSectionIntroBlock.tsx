@@ -25,7 +25,7 @@ export const ProcesVerbalSectionIntroBlock = {
     return [
       {
         type: this.name,
-        attrs: { outcome: block.outcome, edited: block.edited },
+        attrs: { issue: block.issue, edited: block.edited },
         content: generateJSON(block.html, extensions).content ?? [],
       },
     ];
@@ -56,7 +56,7 @@ export const ProcesVerbalSectionIntroBlockNode = Node.create({
   selectable: true,
 
   addAttributes: () => ({
-    outcome: { default: null },
+    issue: { default: null },
     edited: { default: false, rendered: false },
   }),
   parseHTML: () => [{ tag: 'div[data-block-type="section-intro"]' }],
