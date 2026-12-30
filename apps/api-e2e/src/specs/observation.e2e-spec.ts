@@ -35,7 +35,7 @@ function pdf(name: string) {
 }
 
 test.describe('Observation', () => {
-  test('should edit an observation, its files and the files it links from another observation', async ({
+  test('should edit an observation, its attachments and the attachments it links from another observation', async ({
     agent,
     expect,
     sessions,
@@ -60,8 +60,8 @@ test.describe('Observation', () => {
       return new Map(data.observations.map((observation) => [observation.id, observation]));
     };
     const before = await listed();
-    const [linkedFile] = before.get(linkedId)!.files;
-    const [detachedFile] = before.get(editedId)!.files;
+    const [linkedAttachment] = before.get(linkedId)!.attachments;
+    const [detachedAttachment] = before.get(editedId)!.attachments;
 
     const edited = await agent.observations.updateObservation({
       body: {
@@ -69,8 +69,8 @@ test.describe('Observation', () => {
         form: observationForm({
           dateReception: '2026-05-03',
           description: 'Observation complétée',
-          detachFileIds: [detachedFile!.id],
-          linkedObservationsAttachments: [{ fileId: linkedFile!.id, observationId: linkedId }],
+          detachFileIds: [detachedAttachment!.id],
+          linkedObservationsAttachments: [{ fileId: linkedAttachment!.id, observationId: linkedId }],
           magistratId: otherObservant!,
         }),
       },
@@ -84,13 +84,13 @@ test.describe('Observation', () => {
       dateReception: '2026-05-03T00:00:00.000Z',
       description: 'Observation complétée',
     });
-    expect(observation.files.map(({ name }) => name).toSorted()).toEqual(['annexe.pdf', 'courrier.pdf']);
-    expect(after.get(linkedId)!.files.map(({ id }) => id)).toEqual([linkedFile!.id]);
+    expect(observation.attachments.map(({ name }) => name).toSorted()).toEqual(['annexe.pdf', 'courrier.pdf']);
+    expect(after.get(linkedId)!.attachments.map(({ id }) => id)).toEqual([linkedAttachment!.id]);
 
     // a linked file is a copy of the original, served under its own id
-    const copy = observation.files.find(({ name }) => name === 'courrier.pdf')!;
-    expect(copy.id).not.toBe(linkedFile!.id);
-    const url = await agent.observations.getObservationFileUrl({
+    const copy = observation.attachments.find(({ name }) => name === 'courrier.pdf')!;
+    expect(copy.id).not.toBe(linkedAttachment!.id);
+    const url = await agent.observations.getObservationAttachmentUrl({
       path: { ...path, fileId: copy.id, observationId: editedId },
     });
     expect(url.data).toEqual({ id: copy.id, name: 'courrier.pdf', url: expect.any(String) });
@@ -125,7 +125,7 @@ test.describe('Observation', () => {
     });
     const filesOf = async (path: { propositionId: string; sessionId: string }) => {
       const { data } = await agent.observations.listObservations({ path, throwOnError: true });
-      return data.observations.flatMap(({ files }) => files);
+      return data.observations.flatMap(({ attachments }) => attachments);
     };
     const [originalFile] = await filesOf(originalPath!);
     await agent.observations.createObservation({
@@ -140,7 +140,7 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
 
-    const renamed = await agent.observations.renameObservationFile({
+    const renamed = await agent.observations.renameObservationAttachment({
       body: { name: 'Courrier du chef de cour' },
       path: { ...originalPath!, fileId: originalFile!.id, observationId: original.id },
     });
@@ -150,7 +150,7 @@ test.describe('Observation', () => {
     expect((await filesOf(linkingPath!)).map(({ name }) => name)).toEqual(['scan_0042.pdf']);
   });
 
-  test('should link one of the files of an observation that has several', async ({ agent, expect, sessions }) => {
+  test('should link one of the attachments of an observation that has several', async ({ agent, expect, sessions }) => {
     const session = await sessions.createOne(SESSION);
     const observant = session.propositions[0]!.magistratId;
     const [originalPath, linkingPath] = session.propositions.map(({ id }) => ({
@@ -167,7 +167,7 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
     const { data: listed } = await agent.observations.listObservations({ path: originalPath!, throwOnError: true });
-    const letter = listed.observations[0]!.files.find(({ name }) => name === 'courrier.pdf')!;
+    const letter = listed.observations[0]!.attachments.find(({ name }) => name === 'courrier.pdf')!;
 
     const linking = await agent.observations.createObservation({
       body: {
@@ -182,10 +182,10 @@ test.describe('Observation', () => {
 
     expect(linking.response?.status).toBe(201);
     const { data } = await agent.observations.listObservations({ path: linkingPath!, throwOnError: true });
-    expect(data.observations[0]!.files.map(({ name }) => name)).toEqual(['courrier.pdf']);
+    expect(data.observations[0]!.attachments.map(({ name }) => name)).toEqual(['courrier.pdf']);
   });
 
-  test('should detach a file from an observation without touching the files of another one', async ({
+  test('should detach an attachment from an observation without touching the attachments of another one', async ({
     agent,
     expect,
     sessions,
@@ -201,7 +201,7 @@ test.describe('Observation', () => {
         throwOnError: true,
       });
       const { data } = await agent.observations.listObservations({ path, throwOnError: true });
-      return { files: data.observations[0]!.files.map(({ id }) => id), id: created.id };
+      return { attachmentIds: data.observations[0]!.attachments.map(({ id }) => id), id: created.id };
     };
     const keptObservation = await observe(kept!, 'courrier.pdf');
     const editedObservation = await observe(edited!, 'note.pdf');
@@ -210,7 +210,7 @@ test.describe('Observation', () => {
       body: {
         form: observationForm({
           dateReception: '2026-05-02',
-          detachFileIds: [...keptObservation.files, ...editedObservation.files],
+          detachFileIds: [...keptObservation.attachmentIds, ...editedObservation.attachmentIds],
           magistratId,
         }),
       },
@@ -219,12 +219,12 @@ test.describe('Observation', () => {
     expect(detachment.response?.status).toBe(204);
 
     const { data: detached } = await agent.observations.listObservations({ path: edited!, throwOnError: true });
-    expect(detached.observations[0]!.files).toEqual([]);
+    expect(detached.observations[0]!.attachments).toEqual([]);
     const { data } = await agent.observations.listObservations({ path: kept!, throwOnError: true });
-    expect(data.observations[0]!.files.map(({ id }) => id)).toEqual(keptObservation.files);
+    expect(data.observations[0]!.attachments.map(({ id }) => id)).toEqual(keptObservation.attachmentIds);
   });
 
-  test('should let the secretariat rename the files of an observation until its proposition is figée', async ({
+  test('should let the secretariat rename the attachments of an observation until its proposition is figée', async ({
     agent,
     docs,
     expect,
@@ -259,9 +259,9 @@ test.describe('Observation', () => {
 
     expect(await capabilities()).toEqual({ detailed: false, listed: false });
     const { data } = await agent.observations.listObservations({ path, throwOnError: true });
-    const renamed = await agent.observations.renameObservationFile({
+    const renamed = await agent.observations.renameObservationAttachment({
       body: { name: 'Courrier du chef de cour' },
-      path: { ...observationPath, fileId: data.observations[0]!.files[0]!.id },
+      path: { ...observationPath, fileId: data.observations[0]!.attachments[0]!.id },
     });
     expect(renamed.response?.status).toBe(409);
   });
@@ -523,9 +523,9 @@ test.describe('Observation', () => {
       throwOnError: true,
     });
     const { data: listed } = await agent.observations.listObservations({ path: observed!, throwOnError: true });
-    const fileId = listed.observations[0]!.files[0]!.id;
+    const fileId = listed.observations[0]!.attachments[0]!.id;
 
-    const elsewhere = await agent.observations.getObservationFileUrl({
+    const elsewhere = await agent.observations.getObservationAttachmentUrl({
       path: { ...other!, fileId, observationId: data.id },
     });
     expect(elsewhere.response?.status).toBe(404);
@@ -558,8 +558,8 @@ test.describe('Observation', () => {
     const hidden = await Promise.all([
       outsider.observations.listObservations({ path }),
       outsider.observations.getObservationDetails({ path: observationPath }),
-      outsider.observations.getObservationFileUrl({
-        path: { ...observationPath, fileId: listed.observations[0]!.files[0]!.id },
+      outsider.observations.getObservationAttachmentUrl({
+        path: { ...observationPath, fileId: listed.observations[0]!.attachments[0]!.id },
       }),
     ]);
     expect(hidden.map(({ response }) => response?.status)).toEqual([404, 404, 404]);
@@ -886,8 +886,8 @@ test.describe('Observation', () => {
       path: earlier!,
       throwOnError: true,
     });
-    const [noteFile] = (await observationsOf(agent, earlier!))[0]!.files;
-    const linked = { fileId: noteFile!.id, observationId: note.id };
+    const [noteAttachment] = (await observationsOf(agent, earlier!))[0]!.attachments;
+    const linked = { fileId: noteAttachment!.id, observationId: note.id };
 
     const added = await agent.observations.createObservations({
       body: {
@@ -905,8 +905,8 @@ test.describe('Observation', () => {
     expect(added.response?.status).toBe(204);
     const [onFirst] = await observationsOf(agent, first!);
     const [onSecond] = await observationsOf(agent, second!);
-    for (const { files } of [onFirst!, onSecond!]) {
-      expect(files.map(({ name }) => name).toSorted()).toEqual(['courrier.pdf', 'note.pdf']);
+    for (const { attachments } of [onFirst!, onSecond!]) {
+      expect(attachments.map(({ name }) => name).toSorted()).toEqual(['courrier.pdf', 'note.pdf']);
     }
     const { data } = await agent.observations.getObservationDetails({
       path: { ...first!, observationId: onFirst!.id },
@@ -945,14 +945,14 @@ test.describe('Observation', () => {
     await expect
       .poll(async () => {
         const [files] = await sql<{ count: number }[]>`
-          select count(*)::int as count from files_context.files where id = ${held!.files[0]!.id}
+          select count(*)::int as count from files_context.files where id = ${held!.attachments[0]!.id}
         `;
         return files?.count;
       })
       .toBe(0);
 
-    const { data: url } = await agent.observations.getObservationFileUrl({
-      path: { ...second!, fileId: copied!.files[0]!.id, observationId: copied!.id },
+    const { data: url } = await agent.observations.getObservationAttachmentUrl({
+      path: { ...second!, fileId: copied!.attachments[0]!.id, observationId: copied!.id },
       throwOnError: true,
     });
     const served = await agent.files.getFileByFileUrl({

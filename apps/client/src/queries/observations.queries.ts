@@ -101,7 +101,7 @@ export const observationKeys = {
   observationDetails: (props: { propositionId: string; sessionId: string; observationId: string }) =>
     ['observationDetails', props] as const,
   searchMagistrats: (props?: { search?: string }) => ['searchMagistrats', props?.search] as const,
-  /** the files an observation can link, from the other observations of its observant */
+  /** the attachments an observation can link, from the other observations of its observant */
   allObservationAttachments: () => ['observation', 'attachments'] as const,
   observationAttachments: (props?: { magistratId?: string }) =>
     [...observationKeys.allObservationAttachments(), props?.magistratId] as const,
@@ -317,7 +317,7 @@ export function useCreateObservationMutation() {
     },
     onSettled: (_data, _error, { magistratId, sessionId, propositionId }) =>
       Promise.allSettled([
-        // its files become linkable from the other observations of the observant
+        // its attachments become linkable from the other observations of the observant
         queryClient.invalidateQueries({ queryKey: observationKeys.observationAttachments({ magistratId }) }),
         queryClient.invalidateQueries({
           queryKey: observationKeys.observations({ sessionId, propositionId }),
@@ -405,7 +405,7 @@ export function useDeleteObservationMutation() {
   });
 }
 
-export function useGetObservationFileUrlMutation() {
+export function useGetObservationAttachmentUrlMutation() {
   return useMutation({
     mutationFn: async (params: {
       propositionId: string;
@@ -413,7 +413,7 @@ export function useGetObservationFileUrlMutation() {
       observationId: string;
       fileId: string;
     }): Promise<string> => {
-      const { data } = await $api.observations.getObservationFileUrl({
+      const { data } = await $api.observations.getObservationAttachmentUrl({
         path: {
           propositionId: params.propositionId,
           sessionId: params.sessionId,
@@ -456,7 +456,7 @@ export function useUpdateObservationMutation() {
     onSettled: (_data, _error, { magistratId, propositionId, sessionId, observationId }) =>
       Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
-        // files added or detached change what the other observations of the observant can link
+        // attachments added or detached change what the other observations of the observant can link
         queryClient.invalidateQueries({ queryKey: observationKeys.observationAttachments({ magistratId }) }),
         queryClient.invalidateQueries({
           queryKey: observationKeys.observationDetails({
@@ -478,7 +478,7 @@ export function useUpdateObservationMutation() {
   });
 }
 
-export function useRenameObservationFileMutation() {
+export function useRenameObservationAttachmentMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -490,14 +490,14 @@ export function useRenameObservationFileMutation() {
       sessionId: string;
     }): Promise<void> => {
       const { name, ...path } = mutation;
-      await $api.observations.renameObservationFile({ body: { name }, path });
+      await $api.observations.renameObservationAttachment({ body: { name }, path });
     },
     onSettled: (_data, _error, { observationId, propositionId, sessionId }) =>
       Promise.allSettled([
         queryClient.invalidateQueries({
           queryKey: observationKeys.observationDetails({ observationId, propositionId, sessionId }),
         }),
-        // the lists of a proposition and of a session show the names of the files too, as do the files to link
+        // the lists of a proposition and of a session show the names of the attachments too, as do the attachments to link
         queryClient.invalidateQueries({ queryKey: observationKeys.allObservations() }),
         queryClient.invalidateQueries({ queryKey: observationKeys.allObservationAttachments() }),
       ]),

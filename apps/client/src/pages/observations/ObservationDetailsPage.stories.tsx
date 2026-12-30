@@ -10,20 +10,20 @@ import type { GetObservationDetailsResponseDto } from '@api/types';
 import { ObservationDetailsPage } from './ObservationDetailsPage';
 
 const OBSERVATION: GetObservationDetailsResponseDto = {
+  attachments: [
+    {
+      addedAt: '2026-03-11T08:30:00.000Z',
+      addedBy: STORY_AUTHORS.sg,
+      id: 'observation-attachment-1',
+      name: 'courrier-observation.pdf',
+      size: 120_000,
+    },
+  ],
   canComment: false,
   canEdit: true,
   canManageAttachments: true,
   description:
     'Le magistrat observant souligne avoir exercé les mêmes fonctions pendant six ans et demande que son ancienneté soit prise en compte.',
-  files: [
-    {
-      addedAt: '2026-03-11T08:30:00.000Z',
-      addedBy: STORY_AUTHORS.sg,
-      id: 'observation-file-1',
-      name: 'courrier-observation.pdf',
-      size: 120_000,
-    },
-  ],
   followUp: 'INTERESTING',
   followUpComment: 'À rapprocher du dossier n°14.',
   id: 'observation-1',

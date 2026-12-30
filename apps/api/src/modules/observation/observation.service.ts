@@ -58,13 +58,13 @@ import {
   type FoundPriorFollowUpsDto,
 } from './infrastructure/queries/find-prior-follow-ups.query';
 import {
+  GetObservationAttachmentUrlQuery,
+  GetObservationAttachmentUrlResponseDto,
+} from './infrastructure/queries/get-observation-attachment-url.query';
+import {
   GetObservationDetailsQuery,
   GetObservationDetailsResponseDto,
 } from './infrastructure/queries/get-observation-details.query';
-import {
-  GetObservationFileUrlQuery,
-  GetObservationFileUrlResponseDto,
-} from './infrastructure/queries/get-observation-file-url.query';
 import { ListFollowedUpObservationSessionYearsQuery } from './infrastructure/queries/list-followed-up-observation-session-years.query';
 import { ListFollowedUpObservationsAsExcelQuery } from './infrastructure/queries/list-followed-up-observations-as-excel.query';
 import { ListFollowedUpObservationsQuery } from './infrastructure/queries/list-followed-up-observations.query';
@@ -89,7 +89,7 @@ export class ObservationService {
     private readonly db: Db,
     private readonly observationRepository: ObservationRepository,
     private readonly getObservationDetailsQuery: GetObservationDetailsQuery,
-    private readonly getObservationFileUrlQuery: GetObservationFileUrlQuery,
+    private readonly getObservationAttachmentUrlQuery: GetObservationAttachmentUrlQuery,
     private readonly listObservationsQuery: ListObservationsQuery,
     private readonly files: Files,
     private readonly listObservationsAttachmentsQuery: ListObservationsAttachmentsQuery,
@@ -129,8 +129,8 @@ export class ObservationService {
         propositionIds: new Set([command.propositionId]),
         sessionId: command.sessionId,
       })) ?? [];
-    const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
-      files: command.linkedAttachments.map((attachment) => ({
+    const { items: existingAttachments } = await this.observationFinder.findExistingAttachments({
+      attachments: command.linkedAttachments.map((attachment) => ({
         ...attachment,
         magistratId: command.magistratId,
       })),
@@ -140,9 +140,9 @@ export class ObservationService {
       throw new NotFoundException();
     }
 
-    if (linkedFiles.length !== command.linkedAttachments.length) {
+    if (existingAttachments.length !== command.linkedAttachments.length) {
       this.logger.warn(
-        `Did not find some linked attachments:\nCommand: \n  ${command.linkedAttachments.map((x) => '  - ' + JSON.stringify(x)).join('\n')}\n\nFound:\n   ${linkedFiles.map((x) => '  -' + JSON.stringify(x)).join('\n')}`,
+        `Did not find some linked attachments:\nCommand: \n  ${command.linkedAttachments.map((x) => '  - ' + JSON.stringify(x)).join('\n')}\n\nFound:\n   ${existingAttachments.map((x) => '  -' + JSON.stringify(x)).join('\n')}`,
       );
       throw new BadRequestException();
     }
@@ -152,7 +152,7 @@ export class ObservationService {
       dateReception: command.dateReception,
       description: command.description,
       files: command.files,
-      linkedFiles,
+      linkedAttachments: existingAttachments,
       magistratId: command.magistratId,
       proposition,
       sessionId: command.sessionId,
@@ -181,7 +181,7 @@ export class ObservationService {
     });
     if (!propositions) throw new NotFoundException();
 
-    // a file sent twice is linked once, and counted once against the files found
+    // an attachment sent twice is linked once, and counted once against the attachments found
     const linkedAttachments = [
       ...new Map(
         command.linkedAttachments.map((attachment) => [
@@ -190,17 +190,20 @@ export class ObservationService {
         ]),
       ).values(),
     ];
-    const { items: linkedFiles } = await this.observationFinder.findExistingFiles({
-      files: linkedAttachments.map((attachment) => ({ ...attachment, magistratId: command.magistratId })),
+    const { items: existingAttachments } = await this.observationFinder.findExistingAttachments({
+      attachments: linkedAttachments.map((attachment) => ({
+        ...attachment,
+        magistratId: command.magistratId,
+      })),
     });
-    if (linkedFiles.length !== linkedAttachments.length) throw new BadRequestException();
+    if (existingAttachments.length !== linkedAttachments.length) throw new BadRequestException();
 
     const observations = Observation.createOnEach({
       createdByUserId: command.userId,
       dateReception: command.dateReception,
       description: command.description,
       files: command.files,
-      linkedFiles,
+      linkedAttachments: existingAttachments,
       magistratId: command.magistratId,
       propositions,
       sessionId: command.sessionId,
@@ -232,7 +235,7 @@ export class ObservationService {
     fileIdsToDetach: readonly string[];
     filesToAttach: readonly { id: string }[];
     impersonatorId: string | null;
-    linkedFiles: readonly { fileId: string; observationId: string }[];
+    linkedAttachments: readonly { fileId: string; observationId: string }[];
     magistratId: string;
     observationId: string;
     propositionId: string;
@@ -267,18 +270,18 @@ export class ObservationService {
       magistratId: command.magistratId,
       userId: command.userId,
     });
-    observation.attachFiles({ files: command.filesToAttach });
-    observation.detachFiles({
+    observation.addAttachments({ files: command.filesToAttach });
+    observation.removeAttachments({
       fileIds: command.fileIdsToDetach,
       isPropositionLocked: await this.transparences.internalIsPropositionLocked(command),
     });
-    observation.linkFiles({ files: command.linkedFiles });
+    observation.linkAttachments({ attachments: command.linkedAttachments });
 
     await this.observationRepository.persist(observation);
   }
 
   @Transactional()
-  async renameObservationFile(command: {
+  async renameObservationAttachment(command: {
     fileId: string;
     name: string;
     observationId: string;
@@ -286,7 +289,7 @@ export class ObservationService {
     sessionId: string;
   }): Promise<void> {
     const observation = await this.observationRepository.findById(command);
-    observation.renameFile({
+    observation.renameAttachment({
       ...command,
       isPropositionLocked: await this.transparences.internalIsPropositionLocked(command),
     });
@@ -367,14 +370,14 @@ export class ObservationService {
   }
 
   @Transactional()
-  getObservationFileUrl(query: {
+  getObservationAttachmentUrl(query: {
     fileId: string;
     observationId: string;
     propositionId: string;
     role: RoleEnum;
     sessionId: string;
-  }): Promise<GetObservationFileUrlResponseDto> {
-    return this.getObservationFileUrlQuery.handle(query);
+  }): Promise<GetObservationAttachmentUrlResponseDto> {
+    return this.getObservationAttachmentUrlQuery.handle(query);
   }
 
   getObservationDetails(query: {

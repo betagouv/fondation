@@ -20,8 +20,8 @@ type ObservationDetailsContentProps = {
   membreCommentSaveStatus: SaveStatus;
   observation: GetObservationDetailsResponseDto;
   observationId: string;
-  onDownloadFile: (file: { id: string; name: string }) => void;
-  onOpenFile: (file: { id: string; name: string }) => void;
+  onDownloadAttachment: (attachment: { id: string; name: string }) => void;
+  onOpenAttachment: (attachment: { id: string; name: string }) => void;
   onRetryMembreComment?: () => void;
   onUpdateMembreComment?: (comment: string) => void;
   propositionId: string;
@@ -36,8 +36,8 @@ export function ObservationDetailsContent({
   context,
   membreCommentSaveStatus,
   observation,
-  onDownloadFile,
-  onOpenFile,
+  onDownloadAttachment,
+  onOpenAttachment,
   onRetryMembreComment,
   onUpdateMembreComment,
   propositionId,
@@ -81,8 +81,8 @@ export function ObservationDetailsContent({
     >
       <ObservationAttachmentsCard
         observation={observation}
-        onDownloadFile={onDownloadFile}
-        onOpenFile={onOpenFile}
+        onDownloadAttachment={onDownloadAttachment}
+        onOpenAttachment={onOpenAttachment}
         propositionId={propositionId}
         sessionId={sessionId}
       />

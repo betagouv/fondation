@@ -11,7 +11,7 @@ import {
   useObservationsModal,
   type ActiveProposition,
 } from '@/features/observations/context/ObservationsModalContext';
-import { useObservationFileActions } from '@/features/observations/hooks/useObservationFileActions';
+import { useObservationAttachmentActions } from '@/features/observations/hooks/useObservationAttachmentActions';
 import { splitLodamObservers } from '@/features/observations/utils/split-lodam-observers';
 import { FileList, FileListItem } from '@/shared/components/file-list';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
@@ -20,7 +20,7 @@ import { dateOnlyFromIso, formatDateOnly } from '@/utils/date-only.util';
 import { getObservationDetailsPath } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
-  useGetObservationFileUrlMutation,
+  useGetObservationAttachmentUrlMutation,
   useObservationsQuery,
   type Observation,
 } from '@queries/observations.queries';
@@ -45,12 +45,12 @@ function ObservationCard({
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
   const { isPending: isDownloading, mutate: download } = useDownloadFileMutation();
-  const { isPending: isLoadingUrl, mutate: getFileUrl } = useGetObservationFileUrlMutation();
+  const { isPending: isLoadingUrl, mutate: getAttachmentUrl } = useGetObservationAttachmentUrlMutation();
   const {
     detach,
     isPending: isUpdating,
     renaming,
-  } = useObservationFileActions({
+  } = useObservationAttachmentActions({
     description: observation.description,
     id: observation.id,
     magistratId: observation.magistrat.id,
@@ -58,24 +58,24 @@ function ObservationCard({
     receptionDate: dateOnlyFromIso(observation.dateReception),
     sessionId: proposition.sessionId,
   });
-  const isLoadingFile = isDownloading || isLoadingUrl || isUpdating;
+  const isLoadingAttachment = isDownloading || isLoadingUrl || isUpdating;
   const [expanded, setExpanded] = useState(false);
 
-  const fileCount = observation.files.length;
-  const hasFiles = fileCount > 0;
+  const attachmentCount = observation.attachments.length;
+  const hasAttachments = attachmentCount > 0;
   const hasDescription = !!observation.description?.trim();
-  const isExpandable = hasFiles || hasDescription;
-  const showHeadings = hasFiles && hasDescription;
+  const isExpandable = hasAttachments || hasDescription;
+  const showHeadings = hasAttachments && hasDescription;
   const panelId = `observation-details-${observation.id}`;
 
   const toggleLabel =
-    hasDescription && hasFiles
+    hasDescription && hasAttachments
       ? intl.formatMessage(
           {
             defaultMessage:
               "Voir le texte de l'observation et {count, plural, one {la pièce jointe} other {les # pièces jointes}}",
           },
-          { count: fileCount },
+          { count: attachmentCount },
         )
       : hasDescription
         ? intl.formatMessage({ defaultMessage: "Voir le texte de l'observation" })
@@ -83,16 +83,16 @@ function ObservationCard({
             {
               defaultMessage: '{count, plural, one {Voir la pièce jointe} other {Voir les # pièces jointes}}',
             },
-            { count: fileCount },
+            { count: attachmentCount },
           );
 
-  const handleFileOpen = (attachment: { id: string; name: string }) => {
+  const handleOpenAttachment = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
       message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: attachment.name,
     });
 
-    getFileUrl(
+    getAttachmentUrl(
       {
         fileId: attachment.id,
         observationId: observation.id,
@@ -109,8 +109,8 @@ function ObservationCard({
     );
   };
 
-  const handleFileDownload = (attachment: { id: string; name: string }) =>
-    getFileUrl(
+  const handleDownloadAttachment = (attachment: { id: string; name: string }) =>
+    getAttachmentUrl(
       {
         fileId: attachment.id,
         observationId: observation.id,
@@ -249,27 +249,27 @@ function ObservationCard({
                 </p>
               </div>
             )}
-            {hasFiles && (
+            {hasAttachments && (
               <div>
                 {showHeadings && (
                   <div className="fr-mb-1v fr-text--sm fr-text--bold">
                     <FormattedMessage
                       defaultMessage="{count, plural, one {Pièce jointe :} other {Pièces jointes :}}"
-                      values={{ count: fileCount }}
+                      values={{ count: attachmentCount }}
                     />
                   </div>
                 )}
                 <FileList>
-                  {observation.files.map((attachment) => (
+                  {observation.attachments.map((attachment) => (
                     <FileListItem
                       addedAt={attachment.addedAt}
                       addedBy={attachment.addedBy}
-                      disabled={isLoadingFile}
+                      disabled={isLoadingAttachment}
                       key={attachment.id}
                       name={attachment.name}
                       onDelete={canManageAttachments ? () => detach(attachment) : undefined}
-                      onDownload={() => handleFileDownload(attachment)}
-                      onOpen={() => handleFileOpen(attachment)}
+                      onDownload={() => handleDownloadAttachment(attachment)}
+                      onOpen={() => handleOpenAttachment(attachment)}
                       onRename={canManageAttachments ? () => renaming.open(attachment) : undefined}
                       size={attachment.size}
                     />

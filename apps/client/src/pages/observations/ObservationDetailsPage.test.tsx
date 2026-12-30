@@ -29,11 +29,11 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 document.elementFromPoint = () => null;
 
 const OBSERVATION: GetObservationDetailsResponseDto = {
+  attachments: [],
   canComment: true,
   canEdit: false,
   canManageAttachments: false,
   description: 'Demande que son ancienneté soit prise en compte.',
-  files: [],
   followUp: null,
   followUpComment: null,
   id: 'observation-1',

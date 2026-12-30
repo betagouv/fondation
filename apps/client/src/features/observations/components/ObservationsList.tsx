@@ -6,7 +6,7 @@ import { useTab } from '@/shared/hooks/useTab';
 import { dateOnlyFromIso, formatDateOnly } from '@/utils/date-only.util';
 import { getObservationDetailsPath } from '@/utils/route-path.utils';
 import {
-  useGetObservationFileUrlMutation,
+  useGetObservationAttachmentUrlMutation,
   useObservationsQuery,
   type Observation,
 } from '@queries/observations.queries';
@@ -21,17 +21,18 @@ function ObservationCard(props: {
   const intl = useIntl();
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
-  const { mutate: getFileUrl, isPending: isLoadingFile } = useGetObservationFileUrlMutation();
+  const { mutate: getAttachmentUrl, isPending: isLoadingAttachment } =
+    useGetObservationAttachmentUrlMutation();
 
-  const handleFileOpen = (file: { id: string; name: string }) => {
+  const handleOpenAttachment = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
       message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
-      title: file.name,
+      title: attachment.name,
     });
 
-    getFileUrl(
+    getAttachmentUrl(
       {
-        fileId: file.id,
+        fileId: attachment.id,
         observationId: props.observation.id,
         propositionId: props.propositionId,
         sessionId: props.sessionId,
@@ -39,7 +40,7 @@ function ObservationCard(props: {
       {
         onError: (error) => {
           attachmentTab.cancel();
-          notifyFailure('open', file.name, error);
+          notifyFailure('open', attachment.name, error);
         },
         onSuccess: (url) => attachmentTab.settle(url),
       },
@@ -102,22 +103,22 @@ function ObservationCard(props: {
         </div>
       </div>
 
-      {props.observation.files.length > 0 && (
+      {props.observation.attachments.length > 0 && (
         <div className="fr-mt-3v fr-pt-3v border-t">
           <div className="fr-mb-2v fr-text--sm fr-text--bold">
             <FormattedMessage defaultMessage="Pièces jointes:" />
           </div>
           <ul className="fr-raw-list">
-            {props.observation.files.map((file) => (
-              <li key={file.id} className="fr-mb-2v">
+            {props.observation.attachments.map((attachment) => (
+              <li key={attachment.id} className="fr-mb-2v">
                 <Button
-                  disabled={isLoadingFile}
+                  disabled={isLoadingAttachment}
                   iconId="ri-file-download-line"
-                  onClick={() => handleFileOpen(file)}
+                  onClick={() => handleOpenAttachment(attachment)}
                   priority="tertiary no outline"
                   size="small"
                 >
-                  {file.name}
+                  {attachment.name}
                 </Button>
               </li>
             ))}

@@ -11,8 +11,8 @@ import { PriorFollowUpsFinder } from './infrastructure/finders/prior-follow-ups.
 import { PropositionObservationsFinder } from './infrastructure/finders/proposition-observations.finder';
 import { CountSessionObservationsQuery } from './infrastructure/queries/count-session-observations.query';
 import { FindPriorFollowUpsQuery } from './infrastructure/queries/find-prior-follow-ups.query';
+import { GetObservationAttachmentUrlQuery } from './infrastructure/queries/get-observation-attachment-url.query';
 import { GetObservationDetailsQuery } from './infrastructure/queries/get-observation-details.query';
-import { GetObservationFileUrlQuery } from './infrastructure/queries/get-observation-file-url.query';
 import { ListFollowedUpObservationSessionYearsQuery } from './infrastructure/queries/list-followed-up-observation-session-years.query';
 import { ListFollowedUpObservationsAsExcelQuery } from './infrastructure/queries/list-followed-up-observations-as-excel.query';
 import { ListFollowedUpObservationsQuery } from './infrastructure/queries/list-followed-up-observations.query';
@@ -43,7 +43,7 @@ import { SessionObservationsController } from './session-observations.controller
     FindPriorFollowUpsQuery,
     FollowedUpObservationsFinder,
     GetObservationDetailsQuery,
-    GetObservationFileUrlQuery,
+    GetObservationAttachmentUrlQuery,
     ListFollowedUpObservationSessionYearsQuery,
     ListFollowedUpObservationsAsExcelQuery,
     ListFollowedUpObservationsQuery,

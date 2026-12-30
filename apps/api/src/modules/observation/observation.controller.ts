@@ -36,8 +36,8 @@ import {
   UpdateObservationDto,
 } from './infrastructure/dtos/observation.dto';
 import { ObservationsFilter } from './infrastructure/observation.filter';
+import { GetObservationAttachmentUrlResponseDto } from './infrastructure/queries/get-observation-attachment-url.query';
 import { GetObservationDetailsResponseDto } from './infrastructure/queries/get-observation-details.query';
-import { GetObservationFileUrlResponseDto } from './infrastructure/queries/get-observation-file-url.query';
 import { ListObservationsResponseDto } from './infrastructure/queries/list-observations.query';
 import { ObservationService } from './observation.service';
 
@@ -120,20 +120,20 @@ export class ObservationController {
     });
   }
 
-  @Get('/:observationId/files/:fileId/url')
+  @Get('/:observationId/attachments/:fileId/url')
   @HasRole()
   @ZodResponse({
     status: HttpStatus.OK,
-    type: GetObservationFileUrlResponseDto,
+    type: GetObservationAttachmentUrlResponseDto,
   })
-  async getObservationFileUrl(
+  async getObservationAttachmentUrl(
     @AuthedUser() user: { role: RoleEnum },
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
-  ): Promise<GetObservationFileUrlResponseDto> {
-    return this.observations.getObservationFileUrl({
+  ): Promise<GetObservationAttachmentUrlResponseDto> {
+    return this.observations.getObservationAttachmentUrl({
       fileId,
       observationId,
       propositionId,
@@ -184,7 +184,7 @@ export class ObservationController {
       fileIdsToDetach: form.detachFileIds ?? [],
       filesToAttach: files ?? [],
       impersonatorId: user.impersonation?.impersonatorId ?? null,
-      linkedFiles: form.linkedObservationsAttachments,
+      linkedAttachments: form.linkedObservationsAttachments,
       magistratId: form.magistratId,
       observationId,
       propositionId,
@@ -193,19 +193,19 @@ export class ObservationController {
     });
   }
 
-  @Patch('/:observationId/files/:fileId')
+  @Patch('/:observationId/attachments/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('OBSERVATION_UPDATED', observationOfRoute)
-  async renameObservationFile(
+  async renameObservationAttachment(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
     @Param('propositionId', ParseUUIDPipe) propositionId: string,
     @Param('observationId', ParseUUIDPipe) observationId: string,
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.observations.renameObservationFile({
+    await this.observations.renameObservationAttachment({
       fileId,
       name,
       observationId,

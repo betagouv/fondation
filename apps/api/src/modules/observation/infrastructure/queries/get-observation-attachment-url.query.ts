@@ -9,7 +9,7 @@ import { TransparenceService } from '../../../session/transparence/infrastructur
 import type { RoleEnum } from '../../../shared/role.enum';
 
 @Injectable()
-export class GetObservationFileUrlQuery {
+export class GetObservationAttachmentUrlQuery {
   constructor(
     private readonly db: Db,
     private readonly files: Files,
@@ -24,10 +24,10 @@ export class GetObservationFileUrlQuery {
     propositionId: string;
     role: RoleEnum;
     sessionId: string;
-  }): Promise<GetObservationFileUrlResponseDto> {
+  }): Promise<GetObservationAttachmentUrlResponseDto> {
     await this.transparences.internalGetVisibleSession(query);
 
-    const observationFile = await this.db.tx.observationFile.findUnique({
+    const observationAttachment = await this.db.tx.observationAttachment.findUnique({
       where: {
         observation: { propositionId: query.propositionId, sessionId: query.sessionId },
         observationId_fileId: {
@@ -42,24 +42,24 @@ export class GetObservationFileUrlQuery {
             name: true,
           },
         },
-      } satisfies Prisma.ObservationFileSelect,
+      } satisfies Prisma.ObservationAttachmentSelect,
     });
 
-    if (!observationFile) throw new NotFoundException();
+    if (!observationAttachment) throw new NotFoundException();
 
-    const urlsRecord = await this.files.getPublicUrls([observationFile.file.id]);
-    const url = urlsRecord[observationFile.file.id];
+    const urlsRecord = await this.files.getPublicUrls([observationAttachment.file.id]);
+    const url = urlsRecord[observationAttachment.file.id];
 
     if (!url) throw new NotFoundException();
 
     return {
-      id: observationFile.file.id,
-      name: observationFile.file.name,
+      id: observationAttachment.file.id,
+      name: observationAttachment.file.name,
       url: url.toString(),
     };
   }
 }
 
-export class GetObservationFileUrlResponseDto extends createZodDto(
+export class GetObservationAttachmentUrlResponseDto extends createZodDto(
   z.object({ id: z.string(), name: z.string(), url: z.url() }),
 ) {}

@@ -29,7 +29,7 @@ import {
   ObservationBatchSummary,
   splitObservedPropositions,
 } from './ObservationBatchSummary';
-import { ObservationExistingFiles } from './ObservationExistingFiles';
+import { ObservationExistingAttachments } from './ObservationExistingAttachments';
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
 const observationFormSchema = z.object({
@@ -37,7 +37,7 @@ const observationFormSchema = z.object({
   dateReception: z.string().min(1, 'Champ obligatoire'),
   description: z.string().optional(),
   files: z.array(z.instanceof(File)).optional(),
-  linkedFiles: z
+  linkedAttachments: z
     .array(z.object({ observationId: z.string(), fileId: z.string(), name: z.string() }))
     .optional(),
   keptFileIds: z.array(z.string()).optional(),
@@ -84,8 +84,8 @@ export function ObservationForm({
       dateReception: observation?.dateReception?.split('T')[0] ?? '',
       description: observation?.description,
       files: [],
-      linkedFiles: [],
-      keptFileIds: observation?.files.map(({ id }) => id) ?? [],
+      linkedAttachments: [],
+      keptFileIds: observation?.attachments.map(({ id }) => id) ?? [],
     },
     mode: 'onChange',
   });
@@ -93,9 +93,9 @@ export function ObservationForm({
   const [selectedMagistrat, setSelectedMagistrat] = useState<Observant | null>(null);
 
   const keptFileIds = watch('keptFileIds') ?? [];
-  const attachedFiles = observation?.files ?? [];
-  const existingFiles = attachedFiles.filter(({ id }) => keptFileIds.includes(id));
-  const filesToDetach = attachedFiles.filter(({ id }) => !keptFileIds.includes(id));
+  const attachments = observation?.attachments ?? [];
+  const existingAttachments = attachments.filter(({ id }) => keptFileIds.includes(id));
+  const attachmentsToDetach = attachments.filter(({ id }) => !keptFileIds.includes(id));
   const { data: listed } = useObservationsQuery({ propositionId, sessionId });
 
   const { data: observationsAttachments } = useListObservationsAttachments({
@@ -149,7 +149,7 @@ export function ObservationForm({
     setValue('magistratId', magistrat?.id ?? '', { shouldDirty: true, shouldValidate: true });
   };
 
-  const handleRemoveExistingFile = (fileId: string) => {
+  const handleRemoveExistingAttachment = (fileId: string) => {
     setValue(
       'keptFileIds',
       keptFileIds.filter((id) => id !== fileId),
@@ -194,7 +194,7 @@ export function ObservationForm({
       dateReception: data.dateReception,
       description: data.description,
       files: data.files ?? [],
-      linkedObservationsAttachments: (data.linkedFiles ?? []).map(({ fileId, observationId }) => ({
+      linkedObservationsAttachments: (data.linkedAttachments ?? []).map(({ fileId, observationId }) => ({
         fileId,
         observationId,
       })),
@@ -218,7 +218,7 @@ export function ObservationForm({
       updateObservation(
         {
           ...fields,
-          detachFileIds: filesToDetach.map(({ id }) => id),
+          detachFileIds: attachmentsToDetach.map(({ id }) => id),
           observationId: target.observation.id,
           propositionId: target.propositionId,
         },
@@ -229,11 +229,11 @@ export function ObservationForm({
     }
   };
 
-  const linkedFiles = watch('linkedFiles') ?? [];
+  const linkedAttachments = watch('linkedAttachments') ?? [];
   const searchedAttachments = observationsAttachments?.items ?? [];
   const linkableAttachments = [
     ...searchedAttachments,
-    ...linkedFiles.filter(
+    ...linkedAttachments.filter(
       (linked) =>
         !searchedAttachments.some(
           (attachment) =>
@@ -304,11 +304,11 @@ export function ObservationForm({
         )}
       />
 
-      {isEditing && existingFiles.length > 0 && (
-        <ObservationExistingFiles
-          detachedFiles={filesToDetach}
-          files={existingFiles}
-          onRemove={listed?.canManageAttachments ? handleRemoveExistingFile : undefined}
+      {isEditing && existingAttachments.length > 0 && (
+        <ObservationExistingAttachments
+          attachments={existingAttachments}
+          detachedAttachments={attachmentsToDetach}
+          onRemove={listed?.canManageAttachments ? handleRemoveExistingAttachment : undefined}
         />
       )}
 
@@ -365,7 +365,7 @@ export function ObservationForm({
 
       <Controller
         control={control}
-        name="linkedFiles"
+        name="linkedAttachments"
         render={({ field }) => (
           <ObservationLinkableAttachments
             attachments={linkableAttachments}

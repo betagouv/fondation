@@ -8,7 +8,7 @@ import type {
   DetailedSessionProcesVerbalDto,
   DetailedUserResponseDto,
   GeneratedSyntheseAttachmentPublicUrlDto,
-  GetObservationFileUrlResponseDto,
+  GetObservationAttachmentUrlResponseDto,
   ListedNewsEditionsDto,
   ListedObservationsAttachmentsDto,
   ListedObservedPropositionsDto,
@@ -120,9 +120,9 @@ export const sidePanelHandlers = [
     }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId/files/:fileId/url',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId/attachments/:fileId/url',
     ({ params }) =>
-      HttpResponse.json<GetObservationFileUrlResponseDto>({
+      HttpResponse.json<GetObservationAttachmentUrlResponseDto>({
         id: String(params.fileId),
         name: 'document.pdf',
         url: FILE_URL,
