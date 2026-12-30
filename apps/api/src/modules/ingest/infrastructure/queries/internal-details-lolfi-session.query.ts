@@ -7,7 +7,6 @@ import { assertIsDefined } from '../../../../utils/is-defined';
 import { Db } from '../../../framework/database';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GradeEnum } from '../../../shared/grade.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../shared/mappers/formation.mapper';
 import { PrioriteEnum } from '../../../shared/priorite.enum';
 
 @Injectable()
@@ -51,7 +50,7 @@ export class InternalDetailsLolfiSessionQuery {
           sortableTargetedGrade: proposition.sortableTargetedGrade,
           targetedGrade: GradeSchema.parse(proposition.targetedGrade),
           targetedPoste: proposition.targetedPoste,
-          formation: prismaFormationEnumToFormationEnum(proposition.formation),
+          formation: proposition.formation,
           rank: `(${proposition.rank} sur une liste de ${files.length})`,
           priorites: ([] as PrioriteEnum[]).concat(
             proposition.isOutreMer ? ['OUTRE_MER'] : [],

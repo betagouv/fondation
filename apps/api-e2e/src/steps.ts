@@ -84,7 +84,7 @@ export type TestStepsAgent = Omit<
   // the secretariat also reads the synthèses it writes
   syntheses: Pick<TestSteps['syntheses'], 'detailSynthese'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
-  // the secretariat also reads the veille it edits
+  // the secretariat also reads the veille des postes it edits
   veilleDesPostes: TestSteps['veilleDesPostes'];
   ['@user']: TestSteps['@user'];
 };

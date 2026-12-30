@@ -23,7 +23,7 @@ class NoopObserver {
 vi.stubGlobal('IntersectionObserver', NoopObserver);
 vi.stubGlobal('ResizeObserver', NoopObserver);
 
-function VeilleHeader() {
+function VeilleDesPostesHeader() {
   return (
     <Outlet
       context={
@@ -48,7 +48,7 @@ function renderTab(path: string) {
                 <Routes>
                   {[ROUTE_PATHS.SG.CSM, ROUTE_PATHS.TRANSPARENCES.CSM].map((paths) => (
                     <Route
-                      element={<VeilleHeader />}
+                      element={<VeilleDesPostesHeader />}
                       key={paths.VEILLE_DES_POSTES}
                       path={paths.VEILLE_DES_POSTES}
                     >

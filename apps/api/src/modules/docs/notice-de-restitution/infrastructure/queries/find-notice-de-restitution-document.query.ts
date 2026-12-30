@@ -6,7 +6,6 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { assertIsDefined, isDefined } from '../../../../../utils/is-defined';
 import { dateToTimeOnly } from '../../../../../utils/time-only';
 import { Db } from '../../../../framework/database';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
@@ -138,7 +137,7 @@ export class FindNoticeDeRestitutionDocumentQuery {
           name: sessionName,
           // TODO: change when other are available
           typeDeSaisine: TypeDeSaisineEnum.TRANSPARENCE_GDS,
-          formation: prismaFormationEnumToFormationEnum(formation),
+          formation,
         };
       })
       .toArray();

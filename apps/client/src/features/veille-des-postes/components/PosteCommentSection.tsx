@@ -26,7 +26,8 @@ export function PosteCommentSection(props: {
   const { data, error, isFetching, refetch } = usePosteCommentQuery(props.poste);
   const write = useWritePosteCommentMutation();
 
-  // the side panel already says that the magistrat no longer holds the poste or that the juridiction left the veille
+  // the side panel already says that the magistrat no longer holds the poste or that the juridiction left the
+  // veille des postes
   const isGone = error instanceof HttpException && error.statusCode === 404;
 
   const [isDirty, setIsDirty] = useState(false);

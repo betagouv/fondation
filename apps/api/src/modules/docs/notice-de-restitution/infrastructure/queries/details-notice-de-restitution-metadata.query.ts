@@ -10,7 +10,6 @@ import { dateToTimeOnly, timeOnlySchema } from '../../../../../utils/time-only';
 import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { canValidateDocument } from '../../../shared/domain/document.policies';
 import {
   draftTrace,
@@ -123,9 +122,7 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
       hasRenunciation: noticeDeRestitution.hasRenunciation,
       date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
       time: dateToTimeOnly(noticeDeRestitution.time),
-      formation: prismaFormationEnumToFormationEnum(
-        assertIsDefined(noticeDeRestitution.ordresDuJour[0]).ordreDuJour.formation,
-      ),
+      formation: assertIsDefined(noticeDeRestitution.ordresDuJour[0]).ordreDuJour.formation,
       ordresDuJour: noticeDeRestitution.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
         comment,
         id: ordreDuJourId,

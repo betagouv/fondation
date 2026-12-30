@@ -13,9 +13,7 @@ import { FILE_MIME_TYPES, filenameToMimeType } from '../../../../framework/files
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { GradeEnum } from '../../../../shared/grade.enum';
 import { IssueProposition, issuePropositionLabel } from '../../../../shared/issue-proposition.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { isGrade } from '../../../../shared/mappers/grade.mapper';
-import { prismaPrioriteEnumToPrioriteEnum } from '../../../../shared/mappers/priorite.mapper';
 import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
@@ -175,7 +173,7 @@ export class DetailSyntheseQuery {
               role: query.role,
             }),
             label: issuePropositionLabel({
-              formation: prismaFormationEnumToFormationEnum(session.formation),
+              formation: session.formation,
               issue: proposition.issue,
             }),
             status: IssueProposition.statusOf(proposition.issue),
@@ -187,7 +185,7 @@ export class DetailSyntheseQuery {
       name: proposedMagistratName(proposition),
       observantsAnnonces: proposition.observantsAnnonces,
       poste: proposition.currentPoste,
-      priorites: proposition.priorites.map(prismaPrioriteEnumToPrioriteEnum),
+      priorites: proposition.priorites,
       rank: proposition.rank,
       rapporteursMissing: await this.areRapporteursMissing({
         expectedRapporteursCount: expectedRapporteursCount(auditionedPoste),

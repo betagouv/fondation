@@ -340,10 +340,6 @@ export type UpdateRapportDto = {
     status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
-export type UpdateRapportRuleValidationDto = {
-    isValidated: boolean;
-};
-
 export type ListedArchivedNominationSessionsDto = {
     items: Array<{
         id: string;
@@ -461,10 +457,6 @@ export type ImportNominationSessionFromLodamXlsxDto = {
 
 export type CreatedNominationSessionDto = {
     id: string;
-};
-
-export type UpdateNominationSessionPropositionsObservantsAnnoncesDto = {
-    file: Blob | File;
 };
 
 export type AffectRapporteursDto = {
@@ -5080,22 +5072,6 @@ export type UpdateRapportResponses = {
 
 export type UpdateRapportResponse = UpdateRapportResponses[keyof UpdateRapportResponses];
 
-export type UpdateRapportRuleValidationData = {
-    body: UpdateRapportRuleValidationDto;
-    path: {
-        rapportId: string;
-        ruleId: string;
-    };
-    query?: never;
-    url: '/api/rapports/v2/{rapportId}/rules/{ruleId}';
-};
-
-export type UpdateRapportRuleValidationResponses = {
-    204: void;
-};
-
-export type UpdateRapportRuleValidationResponse = UpdateRapportRuleValidationResponses[keyof UpdateRapportRuleValidationResponses];
-
 export type ListArchivedSessionsData = {
     body?: never;
     path?: never;
@@ -5259,21 +5235,6 @@ export type CreateSessionFromLodamResponses = {
 };
 
 export type CreateSessionFromLodamResponse = CreateSessionFromLodamResponses[keyof CreateSessionFromLodamResponses];
-
-export type UpdateSessionObservantsAnnoncesData = {
-    body: UpdateNominationSessionPropositionsObservantsAnnoncesDto;
-    path: {
-        sessionId: string;
-    };
-    query?: never;
-    url: '/api/sessions/v2/lodam/{sessionId}/observants-annonces';
-};
-
-export type UpdateSessionObservantsAnnoncesResponses = {
-    204: void;
-};
-
-export type UpdateSessionObservantsAnnoncesResponse = UpdateSessionObservantsAnnoncesResponses[keyof UpdateSessionObservantsAnnoncesResponses];
 
 export type AffectRapporteursData = {
     body: AffectRapporteursDto;
@@ -6449,21 +6410,6 @@ export type GenerateOrdreDuJourHtmlResponses = {
     200: unknown;
 };
 
-export type GenerateOrdreDuJourPdfData = {
-    body?: never;
-    path: {
-        ordreDuJourId: string;
-    };
-    query?: never;
-    url: '/api/docs/v1/ordres-du-jour/{ordreDuJourId}.pdf';
-};
-
-export type GenerateOrdreDuJourPdfResponses = {
-    200: Blob | File;
-};
-
-export type GenerateOrdreDuJourPdfResponse = GenerateOrdreDuJourPdfResponses[keyof GenerateOrdreDuJourPdfResponses];
-
 export type DeleteOrdreDuJourData = {
     body?: never;
     path: {
@@ -6632,21 +6578,6 @@ export type GenerateProcesVerbalHtmlResponses = {
     200: unknown;
 };
 
-export type GenerateProcesVerbalPdfData = {
-    body?: never;
-    path: {
-        procesVerbalId: string;
-    };
-    query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}.pdf';
-};
-
-export type GenerateProcesVerbalPdfResponses = {
-    200: Blob | File;
-};
-
-export type GenerateProcesVerbalPdfResponse = GenerateProcesVerbalPdfResponses[keyof GenerateProcesVerbalPdfResponses];
-
 export type DeleteProcesVerbalData = {
     body?: never;
     path: {
@@ -6797,22 +6728,6 @@ export type EditProcesVerbalConclusionResponses = {
 
 export type EditProcesVerbalConclusionResponse = EditProcesVerbalConclusionResponses[keyof EditProcesVerbalConclusionResponses];
 
-export type ResetProcesVerbalSectionTitleData = {
-    body?: never;
-    path: {
-        procesVerbalId: string;
-        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
-    };
-    query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/title';
-};
-
-export type ResetProcesVerbalSectionTitleResponses = {
-    204: void;
-};
-
-export type ResetProcesVerbalSectionTitleResponse = ResetProcesVerbalSectionTitleResponses[keyof ResetProcesVerbalSectionTitleResponses];
-
 export type EditProcesVerbalSectionTitleData = {
     body: EditProcesVerbalSectionTitleDto;
     path: {
@@ -6828,22 +6743,6 @@ export type EditProcesVerbalSectionTitleResponses = {
 };
 
 export type EditProcesVerbalSectionTitleResponse = EditProcesVerbalSectionTitleResponses[keyof EditProcesVerbalSectionTitleResponses];
-
-export type ResetProcesVerbalSectionIntroData = {
-    body?: never;
-    path: {
-        procesVerbalId: string;
-        issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
-    };
-    query?: never;
-    url: '/api/docs/v1/proces-verbaux/{procesVerbalId}/blocks/{issue}/intro';
-};
-
-export type ResetProcesVerbalSectionIntroResponses = {
-    204: void;
-};
-
-export type ResetProcesVerbalSectionIntroResponse = ResetProcesVerbalSectionIntroResponses[keyof ResetProcesVerbalSectionIntroResponses];
 
 export type EditProcesVerbalSectionIntroData = {
     body: EditProcesVerbalSectionIntroBlockDto;

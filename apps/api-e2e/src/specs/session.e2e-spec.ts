@@ -238,22 +238,11 @@ test.describe('Session E2E', () => {
       } satisfies Proposition);
     });
 
-    test('should update the announced observants from a LODAM file, keeping no copy of the imported files', async ({
-      admin,
-      agent,
-      expect,
-      sql,
-    }) => {
-      const importResponse = await admin.sessions.createSessionFromLodam({
+    test('should keep no copy of the imported LODAM file', async ({ admin, expect, sql }) => {
+      await admin.sessions.createSessionFromLodam({
         body: { file: await lodamFile(), form: lodamForm() },
+        throwOnError: true,
       });
-      const sessionId = importResponse.data!.id;
-
-      const response = await agent.sessions.updateSessionObservantsAnnonces({
-        body: { file: await lodamFile() },
-        path: { sessionId },
-      });
-      expect(response.response?.status).toBe(204);
 
       const [copies] = await sql<{ count: number }[]>`
         select count(*)::int as count from files_context.files where path[1] = 'lodam'

@@ -111,14 +111,17 @@ export class VivierFinder {
       } satisfies Prisma.JuridictionSelect,
       where: { codejur: juridictionId },
     });
-    // the veille lists no other juridiction: a link kept from a juridiction since removed finds nothing
+    // the veille des postes lists no other juridiction: a link kept from a juridiction since removed finds nothing
     if (!juridiction || !isOpenJuridictionHeadedByCsm(juridiction, now)) throw new NotFoundException();
 
     const label = juridictionLabelOf(juridiction);
     return { id: juridiction.codejur, label, shortLabel: label };
   }
 
-  /** a profiled poste of the fonction as the veille lists it: none for a poste that no appel or candidature names anymore */
+  /**
+   * a profiled poste of the fonction as the veille des postes lists it: none for a poste that no appel or
+   * candidature names anymore
+   */
   private async posteProfile(
     poste: Pick<PosteProfile, 'fonction'> & { posteProfileId: string },
   ): Promise<FoundVivierPoste> {

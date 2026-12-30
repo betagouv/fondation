@@ -1,7 +1,5 @@
 import { DateOnly } from '../../../../utils/date-only';
 import { makeId } from '../../../../utils/id';
-import { isDefined } from '../../../../utils/is-defined';
-import { partition } from '../../../../utils/iterables';
 import { TimeOnly } from '../../../../utils/time-only';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { IssueProposition, IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
@@ -84,16 +82,6 @@ export class SessionTransparenceLolfiPropositionsAssociated {
   constructor(
     readonly sessionId: string,
     readonly propositions: readonly LolfiTransparenceProposition[],
-  ) {}
-}
-
-export class SessionTransparencePropositionsObservantsAnnoncesUpdated {
-  constructor(
-    readonly sessionId: string,
-    readonly propositionObservantsAnnonces: readonly {
-      id: string;
-      observantsAnnonces: readonly string[];
-    }[],
   ) {}
 }
 
@@ -301,7 +289,6 @@ type NominationSessionEvent =
   | SessionTransparenceCreated
   | SessionTransparencePropositionPrioritesUpdated
   | SessionTransparencePropositionRapporteursAffected
-  | SessionTransparencePropositionsObservantsAnnoncesUpdated
   | SessionTransparenceUpdated
   | SessionTransparenceValidated
   | SessionTransparenceDeleted
@@ -363,12 +350,6 @@ export class SessionTransparenceAffectationHasUnassignableRapporteurs extends Er
     }[],
   ) {
     super(`Impossible d'affecter un membre inconnu ou désactivé`);
-  }
-}
-
-export class UnknownPropositions extends Error {
-  constructor(readonly unknownPropositionNumbers: number[]) {
-    super(unknownPropositionNumbers.length > 1 ? `Dossiers inconnus` : 'Dossier inconnu');
   }
 }
 
@@ -668,37 +649,6 @@ export class SessionTransparence {
         command.autoAffectations.magistratExcludedMembreIdsByProposition,
       membreDeporteIdsByProposition: command.autoAffectations.membreDeporteIdsByProposition,
     });
-  }
-
-  updatePropositionObservantsAnnonces(command: {
-    existingPropositions: readonly { id: string; propositionNumber: number }[];
-    propositions: readonly { observantsAnnonces: string[]; propositionNumber: number }[];
-  }): void {
-    const existingPropositions = new Map(
-      command.existingPropositions.map((x) => [x.propositionNumber, x.id] as const),
-    );
-
-    const propositions = command.propositions.map((proposition) => {
-      const existingId = existingPropositions.get(proposition.propositionNumber);
-      return existingId
-        ? { id: existingId, observantsAnnonces: proposition.observantsAnnonces }
-        : proposition;
-    });
-
-    const [knownPropositions, unknownPropositions] = partition(
-      propositions,
-      (proposition): proposition is { id: string; observantsAnnonces: string[] } =>
-        'id' in proposition && isDefined(proposition.id),
-    );
-
-    if (unknownPropositions.length > 0) {
-      throw new UnknownPropositions(unknownPropositions.map(({ propositionNumber }) => propositionNumber));
-    }
-
-    this.assertsCanUpdatePropositions(...knownPropositions.map(({ id }) => id));
-    this.#messages.push(
-      new SessionTransparencePropositionsObservantsAnnoncesUpdated(this.id, knownPropositions),
-    );
   }
 
   addAttachments(command: { files: { id: string }[] }) {

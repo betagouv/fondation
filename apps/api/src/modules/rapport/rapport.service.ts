@@ -187,25 +187,4 @@ export class RapportService {
 
     await this.rapportRepository.persist(rapport);
   }
-
-  @Transactional()
-  async updateRuleValidation(command: {
-    impersonation: Impersonation | undefined;
-    isValidated: boolean;
-    rapportId: string;
-    rapporteurId: string;
-    ruleId: string;
-  }) {
-    const rapport = await this.rapportRepository.find({
-      id: command.rapportId,
-      impersonation: command.impersonation,
-      rapporteurId: command.rapporteurId,
-    });
-    rapport.updateRuleValidation({
-      ruleId: command.ruleId,
-      isValidated: command.isValidated,
-    });
-
-    await this.rapportRepository.persist(rapport);
-  }
 }

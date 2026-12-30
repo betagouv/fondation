@@ -13,7 +13,7 @@ import type { CourDeCassationFonction } from '../shared/cour-de-cassation-foncti
 import type { AlertDeadline, PosteAlert } from './domain/poste-alert';
 import type { PosteStatus } from './domain/poste-status';
 import type { VacancyReason } from './domain/poste-vacancy';
-import type { VeilleReader } from './domain/veille-reader';
+import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import type {
   ListCourDAppelFirstPresidentsDto,
   ListCourDeCassationHoldersDto,
@@ -86,16 +86,22 @@ export class VeilleDesPostesService {
 
   findJuridictionComment(query: {
     juridictionId: string;
-    reader: VeilleReader;
+    reader: VeilleDesPostesReader;
   }): Promise<FoundPosteCommentDto> {
     return this.findPosteCommentQuery.handle(query);
   }
 
-  findPosteComment(query: { magistratId: string; reader: VeilleReader }): Promise<FoundPosteCommentDto> {
+  findPosteComment(query: {
+    magistratId: string;
+    reader: VeilleDesPostesReader;
+  }): Promise<FoundPosteCommentDto> {
     return this.findPosteCommentQuery.handle(query);
   }
 
-  findPosteVacancy(query: { magistratId: string; reader: VeilleReader }): Promise<FoundPosteVacancyDto> {
+  findPosteVacancy(query: {
+    magistratId: string;
+    reader: VeilleDesPostesReader;
+  }): Promise<FoundPosteVacancyDto> {
     return this.findPosteVacancyQuery.handle(query);
   }
 
@@ -133,7 +139,7 @@ export class VeilleDesPostesService {
 
   listCourDAppelFirstPresidents(
     query: StatusAndAlertFilters & {
-      reader: VeilleReader;
+      reader: VeilleDesPostesReader;
       sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
     },
   ): Promise<ListedCourDAppelFirstPresidentsDto> {
@@ -143,7 +149,7 @@ export class VeilleDesPostesService {
   listCourDeCassationHolders(
     query: StatusAndAlertFilters & {
       fonctions: readonly CourDeCassationFonction[];
-      reader: VeilleReader;
+      reader: VeilleDesPostesReader;
       sorting: Sortable<ListCourDeCassationHoldersDto>;
     },
   ): Promise<ListedCourDeCassationHoldersDto> {
@@ -152,7 +158,7 @@ export class VeilleDesPostesService {
 
   listTribunalJudiciairePresidents(
     query: StatusAndAlertFilters & {
-      reader: VeilleReader;
+      reader: VeilleDesPostesReader;
       ressorts: readonly string[];
       sorting: Sortable<ListTribunalJudiciairePresidentsDto>;
     },

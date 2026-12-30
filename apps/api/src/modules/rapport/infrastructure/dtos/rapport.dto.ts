@@ -22,12 +22,6 @@ export class UpdateRapportDto extends createZodDto(
   }),
 ) {}
 
-export class UpdateRapportRuleValidationDto extends createZodDto(
-  z.object({
-    isValidated: z.boolean(),
-  }),
-) {}
-
 export class AttachScreenshotsDto extends createZodDto(
   // hack for the openapi schema, and keep the content-type validation
   z.object({

@@ -119,7 +119,7 @@ function VacantJuridictionContent({
   onLeaveBlockedChange: (isLeaveBlocked: boolean) => void;
 }) {
   const { error } = usePosteCommentQuery(edited.commented);
-  // the juridiction left the veille since the table loaded
+  // the juridiction left the veille des postes since the table loaded
   const isGone = error instanceof HttpException && error.statusCode === 404;
 
   return (
@@ -276,7 +276,7 @@ function PosteVacancyContent({
   );
 }
 
-/** a 404: LOLFI moved the magistrat since the table loaded or their poste left the veille */
+/** a 404: LOLFI moved the magistrat since the table loaded or their poste left the veille des postes */
 function PosteVacancyLoadFailure(props: { error: Error; isRetrying: boolean; onRetry: () => void }) {
   if (props.error instanceof HttpException && props.error.statusCode === 404) {
     return (

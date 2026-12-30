@@ -11,7 +11,6 @@ import { Db } from '../../../../framework/database';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { IssueProposition, type IssuePropositionEnum } from '../../../../shared/issue-proposition.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { canScheduleAudition } from '../../../../shared/policies/proposition.policies';
 import { canReadSession } from '../../../../shared/policies/session.policies';
 import type { RoleEnum } from '../../../../shared/role.enum';
@@ -230,7 +229,7 @@ export class HydratedPropositionsFinder {
         session: {
           canOpen: canReadSession(proposition.session, query),
           date: DateOnly.fromUtcDate(proposition.session.date).toJson(),
-          formation: prismaFormationEnumToFormationEnum(proposition.session.formation),
+          formation: proposition.session.formation,
           id: proposition.session.id,
           name: proposition.session.name,
           status,

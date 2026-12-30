@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { Db } from '../../../framework/database';
-import { prismaRapportStateEnumToRapportState } from '../../../shared/mappers/rapport-statut.mapper';
 import { noRapportStates, type RapportStateCounts } from '../../../shared/rapport-state.enum';
 
 @Injectable()
@@ -26,7 +25,7 @@ export class MembreRapportStatesFinder {
     const countsBySession = new Map<string, RapportStateCounts>();
     for (const group of groups) {
       const counts = countsBySession.get(group.sessionId) ?? noRapportStates();
-      counts[prismaRapportStateEnumToRapportState(group.state)] = group._count._all;
+      counts[group.state] = group._count._all;
       countsBySession.set(group.sessionId, counts);
     }
     return countsBySession;

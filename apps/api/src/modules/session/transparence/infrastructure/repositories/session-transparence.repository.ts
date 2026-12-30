@@ -22,7 +22,6 @@ import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import {
   LodamSessionTransparencePropositionsCreated,
@@ -53,7 +52,6 @@ import {
   SessionTransparencePropositionMissingEvaluationUpdated,
   SessionTransparencePropositionPrioritesUpdated,
   SessionTransparencePropositionRapporteursAffected,
-  SessionTransparencePropositionsObservantsAnnoncesUpdated,
   SessionTransparenceUpdated,
   SessionTransparenceValidated,
 } from '../../domain/session-transparence';
@@ -114,7 +112,7 @@ export class SessionTransparenceRepository {
     });
 
     return SessionTransparence.from({
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       id,
       propositions,
       version: optionalVersion.map(({ id, status, version }) => ({
@@ -175,8 +173,6 @@ export class SessionTransparenceRepository {
         await this.persistSessionTransparenceCreated(message);
       } else if (message instanceof LodamSessionTransparencePropositionsCreated) {
         await this.persistLodamSessionTransparencePropositionsCreated(message);
-      } else if (message instanceof SessionTransparencePropositionsObservantsAnnoncesUpdated) {
-        await this.persistSessionTransparencePropositionsObservantsAnnoncesUpdated(message);
       } else if (message instanceof SessionTransparenceAttachmentAdded) {
         await this.persistSessionTransparenceAttachmentAdded(message);
       } else if (message instanceof SessionTransparenceAttachmentRemoved) {
@@ -363,7 +359,7 @@ export class SessionTransparenceRepository {
       affectations: session.affectationVersions.flatMap(({ affectations }) =>
         affectations.map(({ propositionId, userId }) => ({ propositionId, rapporteurId: userId })),
       ),
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       sessionId: session.id,
     });
 
@@ -481,17 +477,6 @@ export class SessionTransparenceRepository {
         session?.dueDate ?? null,
       ),
     );
-  }
-
-  private async persistSessionTransparencePropositionsObservantsAnnoncesUpdated(
-    message: SessionTransparencePropositionsObservantsAnnoncesUpdated,
-  ) {
-    for (const x of message.propositionObservantsAnnonces) {
-      await this.db.tx.proposition.update({
-        data: { observantsAnnonces: x.observantsAnnonces as string[] },
-        where: { id: x.id },
-      });
-    }
   }
 
   private async persistSessionTransparenceAttachmentAdded(message: SessionTransparenceAttachmentAdded) {

@@ -9,7 +9,6 @@ import { dateToTimeOnly, timeOnlyToDate } from '../../../../../utils/time-only';
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
 import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
@@ -81,9 +80,7 @@ export class NoticeDeRestitutionRepository {
           isDefined(propositionId) ? [{ ...proposition, propositionId }] : [],
         ),
       ),
-      formation: prismaFormationEnumToFormationEnum(
-        assertIsDefined(found.ordresDuJour[0]).ordreDuJour.formation,
-      ),
+      formation: assertIsDefined(found.ordresDuJour[0]).ordreDuJour.formation,
       hasRestitution: found.hasRestitution,
       id: found.id,
       isValidated: noticeDeRestitutionStatusOf(found) === 'VALIDATED',
@@ -164,7 +161,7 @@ export class NoticeDeRestitutionRepository {
       ordresDuJour.map(async ({ id: ordreDuJourId, sessionId, sessionName, formation, versions }) => {
         const { items } = await this.docsPropositionsFinder.find({
           sessionId,
-          formation: prismaFormationEnumToFormationEnum(formation),
+          formation,
           ids: (ordreDuJourContentOf(versions)?.propositions ?? []).map(
             ({ propositionId }) => propositionId as string,
           ),

@@ -9,7 +9,6 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Put,
   Query,
   UsePipes,
 } from '@nestjs/common';
@@ -28,7 +27,6 @@ import {
   AttachRapportFileQueryDto,
   AttachScreenshotsDto,
   UpdateRapportDto,
-  UpdateRapportRuleValidationDto,
 } from './infrastructure/dtos/rapport.dto';
 import { DetailedRapportDto } from './infrastructure/queries/detail-rapport.query';
 import { GeneratedRapportAttachmentUrlDto } from './infrastructure/queries/get-rapport-attachment-url.query';
@@ -48,7 +46,7 @@ export class RapportController {
       `reports/${request.params.rapportId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
     schema: AttachRapportFileDto,
   })
-  // the attachments, the rules and the screenshots are part of the rapport, like its text
+  // the attachments and the screenshots are part of the rapport, like its text
   @LogAction('RAPPORT_UPDATED', rapportOfRoute)
   attachFiles(
     @Param('rapportId', ParseUUIDPipe) rapportId: string,
@@ -148,26 +146,6 @@ export class RapportController {
       impersonation: user.impersonation,
       rapportId,
       rapporteurId: user.id,
-    });
-  }
-
-  @Put('/:rapportId/rules/:ruleId')
-  @HasRole(...MEMBRE_ROLES)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @UsePipes(ZodValidationPipe)
-  @LogAction('RAPPORT_UPDATED', rapportOfRoute)
-  async updateRapportRuleValidation(
-    @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
-    @Param('rapportId', ParseUUIDPipe) rapportId: string,
-    @Param('ruleId', ParseUUIDPipe) ruleId: string,
-    @Body() { isValidated }: UpdateRapportRuleValidationDto,
-  ) {
-    await this.rapports.updateRuleValidation({
-      impersonation: user.impersonation,
-      isValidated,
-      rapportId,
-      rapporteurId: user.id,
-      ruleId,
     });
   }
 }

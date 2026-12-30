@@ -28,19 +28,7 @@ export class RapportUpdated {
   ) {}
 }
 
-export class RapportRuleValidationUpdated {
-  constructor(
-    readonly id: string,
-    readonly ruleId: string,
-    readonly isValidated: boolean,
-  ) {}
-}
-
-type RapportEvent =
-  | RapportFilesAttached
-  | RapportAttachmentDetached
-  | RapportUpdated
-  | RapportRuleValidationUpdated;
+type RapportEvent = RapportFilesAttached | RapportAttachmentDetached | RapportUpdated;
 
 export class Rapport {
   private constructor(readonly id: Id<'RapportId'>) {}
@@ -73,10 +61,6 @@ export class Rapport {
     };
   }) {
     this.#messages.push(new RapportUpdated(this.id, command.data));
-  }
-
-  updateRuleValidation(command: { ruleId: string; isValidated: boolean }) {
-    this.#messages.push(new RapportRuleValidationUpdated(this.id, command.ruleId, command.isValidated));
   }
 
   readonly #messages: RapportEvent[] = [];

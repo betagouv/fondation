@@ -10,7 +10,6 @@ import {
   Patch,
   Post,
   Put,
-  StreamableFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
@@ -18,7 +17,6 @@ import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
-import { FILE_MIME_TYPES } from '../../framework/files';
 import { ParseBigIntPipe } from '../../framework/pipes';
 import { AuthedUser, HasRole } from '../../simple-auth';
 
@@ -117,13 +115,6 @@ export class OrdresDuJourController {
   @Header('content-type', 'text/html')
   generateOrdreDuJourHtml(@Param('ordreDuJourId') ordreDuJourId: string): Promise<string> {
     return this.ordresDuJour.getOrCreateOrdreDuJourDocument({ id: ordreDuJourId });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
-  @Get('/ordres-du-jour/:ordreDuJourId.pdf')
-  @ApiOkResponse({ content: { [FILE_MIME_TYPES.pdf]: {} } })
-  generateOrdreDuJourPdf(@Param('ordreDuJourId') ordreDuJourId: string): Promise<StreamableFile> {
-    return this.ordresDuJour.getOrCreateOrdreDuJourDocumentPdf({ id: ordreDuJourId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')

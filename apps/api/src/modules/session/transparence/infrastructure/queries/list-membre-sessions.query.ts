@@ -8,7 +8,6 @@ import { DateOnly, dateOnlyJsonSchema } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
 import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { noRapportStates, type RapportStateCounts } from '../../../../shared/rapport-state.enum';
 import { roleToFormation, type RoleEnum } from '../../../../shared/role.enum';
 import type { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
@@ -38,7 +37,7 @@ export class ListMembreSessionsQuery {
     const items = sessions.map((session) => ({
       assignedPropositionCount: Number(session.assignedPropositionCount ?? 0),
       date: DateOnly.fromUtcDate(session.date).toJson(),
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       id: session.id,
       isAffected: (session.rapporteurIds ?? []).length > 0,
       name: session.name,

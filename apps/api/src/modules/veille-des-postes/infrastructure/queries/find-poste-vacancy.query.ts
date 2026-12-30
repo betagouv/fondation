@@ -11,7 +11,7 @@ import { Db } from '../../../framework/database';
 import { alertRulesOf, alertsOf } from '../../domain/poste-alert';
 import { posteStatusOf } from '../../domain/poste-status';
 import { REASON_DETAIL_MAX_LENGTH, vacancyReasonOf, vacancyReasons } from '../../domain/poste-vacancy';
-import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
+import { readsVacancyDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { HeldPosteFinder } from '../finders/held-poste.finder';
 import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
 import { alertJson, holderAlertSchema, posteStatusSchema, vacancyReasonSchema } from '../holder-alerts';
@@ -31,7 +31,7 @@ export class FindPosteVacancyQuery {
     reader,
   }: {
     magistratId: string;
-    reader: VeilleReader;
+    reader: VeilleDesPostesReader;
   }): Promise<FoundPosteVacancyDto> {
     const withDetails = readsVacancyDetails(reader);
     const held = await this.heldPostes.byHolder({ magistratId });

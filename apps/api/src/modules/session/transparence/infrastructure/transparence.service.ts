@@ -592,27 +592,6 @@ export class TransparenceService {
   }
 
   @Transactional()
-  async updateSessionPropositionObservantsAnnonces(command: {
-    propositions: readonly LodamTransparenceProposition[];
-    sessionId: string;
-  }): Promise<void> {
-    const existingPropositions = await this.nominationSessionPropositionFinder.bySessionAndPropositionNumber({
-      propositionNumbers: command.propositions.map(({ propositionNumber }) => propositionNumber),
-      sessionId: command.sessionId,
-    });
-
-    const session = await this.nominationSessionRepository.find(command.sessionId, {
-      propositionIds: new Set(existingPropositions.map(({ id }) => id)),
-    });
-
-    session.updatePropositionObservantsAnnonces({
-      existingPropositions,
-      propositions: command.propositions,
-    });
-    await this.nominationSessionRepository.persist(session);
-  }
-
-  @Transactional()
   async addNominationSessionAttachments(command: {
     files: { id: string }[];
     sessionId: string;

@@ -79,7 +79,6 @@ model User {
   presidentDeSeanceOfNoticesDeRestitution   NoticeDeRestitution[]                   @relation("notice_de_restitution_president_de_seance")
   presidentDeSeanceOfOrdreDuJourVersions    OrdreDuJourVersion[]
   presidentDeSeanceOfProcesVerbaux          ProcesVerbalVersion[]                   @relation("proces_verbal_version_president_de_seance")
-  commentAccess                             CommentAccess[]                         @ignore
   createdObservations                       Observation[]                           @relation("user_to_observation")
   creatorOfFiles                            File[]                                  @relation("file_creator")
   deletorOfSessions                         Session[]                               @relation("session_deletion_author")

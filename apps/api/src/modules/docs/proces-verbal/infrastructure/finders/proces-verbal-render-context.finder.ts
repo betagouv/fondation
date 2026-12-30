@@ -10,7 +10,6 @@ import { writerOf } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { prismaRoleEnumToRoleEnum } from '../../../../shared/mappers/role-enum.mapper';
 import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
@@ -181,7 +180,7 @@ export class ProcesVerbalRenderContextFinder {
       ),
     );
 
-    const formation = prismaFormationEnumToFormationEnum(ordreDuJour.formation);
+    const formation = ordreDuJour.formation;
 
     // a validated procès-verbal never changes: it reads as the validation recorded it
     const isValidated = procesVerbal.status === 'VALIDATED';

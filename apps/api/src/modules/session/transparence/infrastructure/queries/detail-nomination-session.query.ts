@@ -9,8 +9,6 @@ import { assertIsDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { IssueProposition } from '../../../../shared/issue-proposition.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { prismaTypeDeSaisineEnumToTypeDeSaisine } from '../../../../shared/mappers/type-de-saisine-enum.mapper';
 import { canReadSession } from '../../../../shared/policies/session.policies';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
@@ -72,7 +70,7 @@ export class DetailNominationSessionQuery {
     });
     const isArchivable = !!session.validatedAt && !session.archivedAt && remainingPropositionsCount === 0;
 
-    const formation = prismaFormationEnumToFormationEnum(session.formation);
+    const formation = session.formation;
     const date = DateOnly.fromUtcDate(session.date);
     const secretariatDates = isSecretariat(query.role) ? session.transparenceGds : null;
 
@@ -94,7 +92,7 @@ export class DetailNominationSessionQuery {
       dsjPresentationDate:
         DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
       posteStartDate: DateOnly.fromOptionalUtcDate(secretariatDates?.posteStartDate)?.toJson() ?? null,
-      typeDeSaisine: prismaTypeDeSaisineEnumToTypeDeSaisine(session.typeDeSaisine),
+      typeDeSaisine: session.typeDeSaisine,
       isValidated: session.validatedAt !== null,
       isDeletable,
       isArchived: !!session.archivedAt,

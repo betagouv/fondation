@@ -383,7 +383,8 @@ test.describe('OrdreDuJour', () => {
     docs,
     expect,
   }) => {
-    const { id: ordreDuJourId } = await docs.ordreDuJour(await docs.session(), { status: 'VALIDATED' });
+    const session = await docs.session();
+    const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });
 
     const beforeEdition = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });
     const block = beforeEdition.data!.blocks[0]!;
@@ -428,7 +429,13 @@ test.describe('OrdreDuJour', () => {
     const revalidated = await agent.docs.validateOrdreDuJour({ path: { ordreDuJourId } });
     expect(revalidated.response?.status).toBe(204);
 
-    const pdf = await agent.docs.generateOrdreDuJourPdf({ path: { ordreDuJourId } });
+    const { data: stored } = await agent.docs.detailsSessionOrdreDuJour({
+      path: { ordreDuJourId, sessionId: session.id },
+    });
+    const pdf = await agent.files.getFileByFileUrl({
+      parseAs: 'arrayBuffer',
+      path: { fileUrlId: new URL(stored!.url).pathname.split('/').at(-1)! },
+    });
     expect(pdf.response?.status).toBe(200);
 
     const validatedBlocks = await agent.docs.detailsOrdreDuJourDocumentBlocks({ path: { ordreDuJourId } });

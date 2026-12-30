@@ -37,15 +37,6 @@ export class ImportNominationSessionFromLodamXlsxDto extends createZodDto(
 
 export class CreatedNominationSessionDto extends createZodDto(z.object({ id: z.string() })) {}
 
-export class UpdateNominationSessionPropositionsObservantsAnnoncesDto extends createZodDto(
-  z.object({
-    file: z
-      .file()
-      .mime(FILE_MIME_TYPES.xlsx)
-      .max(5 * 1_024 * 1_024 /* 5MB */),
-  }),
-) {}
-
 export class UpdateNominationSessionDto extends createZodDto(
   z.object({
     name: z.string(),

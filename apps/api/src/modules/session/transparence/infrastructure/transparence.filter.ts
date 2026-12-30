@@ -29,7 +29,6 @@ import {
   SessionTransparenceIsArchived,
   SessionTransparenceIsNotArchivable,
   SessionTransparenceIsNotDeletable,
-  UnknownPropositions,
   UnrequestedAuditionCannotBeScheduled,
 } from '../domain/session-transparence';
 
@@ -85,17 +84,6 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             err instanceof MagistratExcludedMembreAffected
           ) {
             return new BadRequestException({ validationErrors: [err.message] }, { cause: err });
-          }
-
-          if (err instanceof UnknownPropositions) {
-            return new BadRequestException(
-              {
-                validationErrors: err.unknownPropositionNumbers.map(
-                  (propositionNumber) => `dossier n°${propositionNumber} inconnu`,
-                ),
-              },
-              { cause: err },
-            );
           }
 
           if (err instanceof UnknownIssueProposition) {

@@ -11,7 +11,6 @@ import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../../framework/pagination';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import {
   noticeDeRestitutionStatusOf,
   noticeDeRestitutionStatusSchema,
@@ -68,9 +67,7 @@ export class ListNoticesDeRestitutionRestitueQuery {
         updatedAt: item.updatedAt?.toISOString() ?? null,
         updatedBy: writerOf(item.editor),
         restitutionBy: writerOf(item.restitutionAuthor),
-        formation: prismaFormationEnumToFormationEnum(
-          assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
-        ),
+        formation: assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
         presidentDeSeance: {
           firstName: item.presidentDeSeanceFirstName,
           lastName: item.presidentDeSeanceLastName,

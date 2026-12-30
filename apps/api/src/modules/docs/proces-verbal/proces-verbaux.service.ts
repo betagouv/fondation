@@ -1,5 +1,5 @@
 import { Transactional } from '@nestjs-cls/transactional';
-import { forwardRef, Inject, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
 import { lockOrdresDuJourRawQuery, lockProcesVerbauxRawQuery } from '../../../generated/prisma/sql';
@@ -257,10 +257,6 @@ export class ProcesVerbauxService {
     return this.findProcesVerbalDocumentQuery.handle(query);
   }
 
-  getOrCreateProcesVerbalDocumentPdf(query: { id: string }): Promise<StreamableFile> {
-    return this.findProcesVerbalDocumentPdfQuery.handle(query);
-  }
-
   detailsProcesVerbalMetadata(query: { procesVerbalId: string }): Promise<DetailedProcesVerbalMetadataDto> {
     return this.detailsProcesVerbalMetadataQuery.handle(query);
   }
@@ -398,16 +394,6 @@ export class ProcesVerbauxService {
     );
   }
 
-  resetProcesVerbalSectionTitle(command: {
-    authorId: string;
-    id: string;
-    issue: DocIssuePropositionEnum;
-  }): Promise<void> {
-    return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetSectionTitle({ issue: command.issue }),
-    );
-  }
-
   editProcesVerbalSectionIntro(command: {
     authorId: string;
     id: string;
@@ -416,16 +402,6 @@ export class ProcesVerbauxService {
   }): Promise<void> {
     return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
       procesVerbal.editSectionIntro({ html: command.html, issue: command.issue }),
-    );
-  }
-
-  resetProcesVerbalSectionIntro(command: {
-    authorId: string;
-    id: string;
-    issue: DocIssuePropositionEnum;
-  }): Promise<void> {
-    return this.withProcesVerbal({ actorId: command.authorId, id: command.id }, (procesVerbal) =>
-      procesVerbal.resetSectionIntro({ issue: command.issue }),
     );
   }
 

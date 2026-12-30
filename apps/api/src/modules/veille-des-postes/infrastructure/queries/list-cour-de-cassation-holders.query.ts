@@ -30,7 +30,7 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
-import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
+import { readsVacancyDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListCourDeCassationHoldersDto } from '../dtos/veille-des-postes.dto';
 import { HolderPropositionsFinder } from '../finders/holder-propositions.finder';
@@ -58,7 +58,7 @@ export class ListCourDeCassationHoldersQuery {
     deadlines: readonly AlertDeadline[];
     fonctions: readonly CourDeCassationFonction[];
     pagination: Pagination;
-    reader: VeilleReader;
+    reader: VeilleDesPostesReader;
     search: string | undefined;
     sorting: Sortable<ListCourDeCassationHoldersDto>;
     statuses: readonly PosteStatus[];

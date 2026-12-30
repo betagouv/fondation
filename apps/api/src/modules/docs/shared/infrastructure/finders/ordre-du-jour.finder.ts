@@ -19,7 +19,6 @@ import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { type OrdreDuJourProgress, ordreDuJourProgressOf } from '../../domain/ordre-du-jour-progress';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
@@ -283,7 +282,7 @@ export class OrdreDuJourFinder {
           date: sessions.get(item.sessionId)!.date.toJson(),
           comment: comments.get(item.sessionId) ?? null,
         },
-        formation: prismaFormationEnumToFormationEnum(item.formation),
+        formation: item.formation,
         seanceDate: DateOnly.fromUtcDate(item.published.seanceDate).toJson(),
         createdAt: item.published.createdAt.toISOString(),
         createdBy: writerOf(item.published.author),

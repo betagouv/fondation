@@ -3,17 +3,13 @@ import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../../../generated/prisma/client';
 import { assertNever } from '../../../utils/assert-never';
-import { makeId } from '../../../utils/id';
 import { Db } from '../../framework/database';
-import { formationEnumToPrismaFormationEnum } from '../../shared/mappers/formation.mapper';
 import {
   RapportsCreated,
   RapportsDeleted,
   RapportsRestored,
   SessionRapports,
 } from '../domain/session-rapports';
-
-import { getAllNominationSessionRapportRules } from './nomination-session-rapport-rules';
 
 @Injectable()
 export class SessionRapportsRepository {
@@ -22,7 +18,7 @@ export class SessionRapportsRepository {
   async find(query: { sessionId: string }): Promise<SessionRapports> {
     const rapports = await this.db.tx.rapport.findMany({
       select: {
-        _count: { select: { files: true, rapportRules: { where: { validated: true } } } },
+        _count: { select: { files: true } },
         comment: true,
         createdAt: true,
         id: true,
@@ -37,11 +33,7 @@ export class SessionRapportsRepository {
     return SessionRapports.from({
       rapports: rapports.map((rapport) => ({
         createdAt: rapport.createdAt,
-        hasContent:
-          rapport.comment !== null ||
-          rapport.state !== 'NOUVEAU' ||
-          rapport._count.files > 0 ||
-          rapport._count.rapportRules > 0,
+        hasContent: rapport.comment !== null || rapport.state !== 'NOUVEAU' || rapport._count.files > 0,
         id: rapport.id,
         isDeleted: rapport.isDeleted,
         propositionId: rapport.propositionId,
@@ -61,22 +53,14 @@ export class SessionRapportsRepository {
     }
   }
 
-  private async persistRapportsCreated(message: RapportsCreated) {
-    const rapports = message.affectations.map((affectation) => ({ ...affectation, id: makeId('RapportId') }));
-
-    await this.db.tx.rapport.createMany({
-      data: rapports.map((rapport) => ({
-        formation: formationEnumToPrismaFormationEnum(message.formation),
-        id: rapport.id,
-        propositionId: rapport.propositionId,
-        rapporteurId: rapport.rapporteurId,
+  private persistRapportsCreated(message: RapportsCreated) {
+    return this.db.tx.rapport.createMany({
+      data: message.affectations.map((affectation) => ({
+        formation: message.formation,
+        propositionId: affectation.propositionId,
+        rapporteurId: affectation.rapporteurId,
         sessionId: message.sessionId,
       })),
-    });
-    await this.db.tx.rapportRule.createMany({
-      data: rapports.flatMap(({ id }) =>
-        getAllNominationSessionRapportRules().map((rule) => ({ ...rule, rapportId: id })),
-      ),
     });
   }
 
