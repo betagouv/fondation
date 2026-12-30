@@ -72,7 +72,7 @@ function useMembreSessionPropositionsColumns() {
         sortDescFirst: true,
       }),
 
-      h.accessor('content.observants', {
+      h.accessor('content.observantsAnnonces', {
         id: 'observants',
         cell: ({ row }) => <ObservantsCell proposition={row.original} />,
         enableSorting: false,

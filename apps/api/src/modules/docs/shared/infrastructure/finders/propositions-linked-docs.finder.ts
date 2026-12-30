@@ -7,8 +7,8 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Db } from '../../../../framework/database';
 
 export type PropositionLinkedDoc = {
-  ordreDuJour: { sessionMeetingDate: Date };
-  procesVerbal: { isValidated: boolean; sessionMeetingDate: Date } | null;
+  ordreDuJour: { seanceDate: Date };
+  procesVerbal: { isValidated: boolean; seanceDate: Date } | null;
 };
 
 @Injectable()
@@ -27,7 +27,7 @@ export class PropositionsLinkedDocsFinder {
         version: {
           select: {
             ordreDuJour: { select: { id: true, procesVerbalId: true } },
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
           },
         },
@@ -38,7 +38,7 @@ export class PropositionsLinkedDocsFinder {
       select: {
         propositionId: true,
         version: {
-          select: { procesVerbalId: true, sessionMeetingDate: true, status: true, validatedAt: true },
+          select: { procesVerbalId: true, seanceDate: true, status: true, validatedAt: true },
         },
       } satisfies Prisma.ProcesVerbalPropositionSelect,
       where: { propositionId: { in: propositionIds } },
@@ -71,11 +71,11 @@ export class PropositionsLinkedDocsFinder {
             : null;
 
           return {
-            ordreDuJour: { sessionMeetingDate: version.sessionMeetingDate },
+            ordreDuJour: { seanceDate: version.seanceDate },
             procesVerbal: inclusion
               ? {
                   isValidated: isDefined(inclusion.version.validatedAt),
-                  sessionMeetingDate: inclusion.version.sessionMeetingDate,
+                  seanceDate: inclusion.version.seanceDate,
                 }
               : null,
           };

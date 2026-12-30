@@ -1,5 +1,5 @@
 import { test } from '../fixtures.ts';
-import { MEETING_DATE } from '../fixtures/docs.fixture.ts';
+import { SEANCE_DATE } from '../fixtures/docs.fixture.ts';
 
 const AVIS_CONFORME_OU_FAVORABLE = { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
@@ -82,7 +82,7 @@ test.describe('Notice', () => {
     const rewritten = await agent.docs.updateNoticeDeRestitution({
       body: {
         absentMembres: [],
-        date: MEETING_DATE,
+        date: SEANCE_DATE,
         hasRenunciation: true,
         ordresDuJour: [{ comment: null, id: ordreDuJourId }],
         presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -163,7 +163,7 @@ test.describe('Notice', () => {
     expect(restitueMetadata.data).toMatchObject({
       canEdit: false,
       canValidate: false,
-      restitution: { by: ready?.createdBy, date: MEETING_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 } },
+      restitution: { by: ready?.createdBy, date: SEANCE_DATE, endTime: { hours: 11, minutes: 0, seconds: 0 } },
     });
 
     // marking it as restituée twice would append a second ending time to the text and its pdf
@@ -185,7 +185,7 @@ test.describe('Notice', () => {
     const updated = await agent.docs.updateNoticeDeRestitution({
       body: {
         absentMembres: [],
-        date: MEETING_DATE,
+        date: SEANCE_DATE,
         hasRenunciation: true,
         ordresDuJour: [{ comment: null, id: ordreDuJour.id }],
         presidentDeSeanceId: docs.presidentDeSeance.id,
@@ -205,7 +205,7 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembres: [],
-      date: MEETING_DATE,
+      date: SEANCE_DATE,
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
@@ -236,7 +236,7 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembres: [],
-      date: MEETING_DATE,
+      date: SEANCE_DATE,
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
@@ -264,7 +264,7 @@ test.describe('Notice', () => {
     const ordreDuJour = await docs.ordreDuJour(await docs.session());
     const metadata = {
       absentMembres: [],
-      date: MEETING_DATE,
+      date: SEANCE_DATE,
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
@@ -378,7 +378,7 @@ test.describe('Notice', () => {
     const taken = await agent.docs.createNoticeDeRestitution({
       body: {
         absentMembres: [],
-        date: MEETING_DATE,
+        date: SEANCE_DATE,
         hasRenunciation: true,
         ordresDuJour: [{ comment: null, id: firstOrdreDuJour.id }],
         presidentDeSeanceId: docs.presidentDeSeance.id,

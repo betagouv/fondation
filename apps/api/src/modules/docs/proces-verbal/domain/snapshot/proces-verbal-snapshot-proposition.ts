@@ -159,7 +159,7 @@ export class ProcesVerbalSnapshotProposition {
   }): boolean {
     if (!next.issue) return false;
 
-    // the meeting suspended the proposition: its later issue is reported by another meeting, not this one
+    // the séance suspended the proposition: its later issue is reported by another séance, not this one
     if (this.issue.value === 'SURSIS_A_STATUER' && isFinalDocIssueProposition(next.issue.value)) {
       return false;
     }

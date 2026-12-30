@@ -93,7 +93,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
   }, [state.ordresDuJour, navigate]);
 
   useEffect(() => {
-    const shouldDefineDate = !dirtyFields.date && ordreDuJour?.sessionMeetingDate;
+    const shouldDefineDate = !dirtyFields.date && ordreDuJour?.seanceDate;
     const shouldDefinePresidentDeSeance =
       !dirtyFields.presidentDeSeanceId && ordreDuJour?.presidentDeSeanceId;
 
@@ -104,7 +104,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
     setValues(
       (form) => ({
         ...form,
-        date: ordreDuJour?.sessionMeetingDate ? dateOnlyToIso(ordreDuJour.sessionMeetingDate) : form.date,
+        date: ordreDuJour?.seanceDate ? dateOnlyToIso(ordreDuJour.seanceDate) : form.date,
         presidentDeSeanceId: ordreDuJour?.presidentDeSeanceId ?? form.presidentDeSeanceId,
       }),
       { shouldDirty: true, shouldTouch: true, shouldValidate: true },

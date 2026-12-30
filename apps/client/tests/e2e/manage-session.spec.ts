@@ -8,7 +8,7 @@ test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
     // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`
-      number | name                 | targetedPoste                | birthDate                 | currentPoste            | lastPosteDate             | lastRankingDate           | movementType | observers | rapporteurs | career | history
+      number | name                 | targetedPoste                | birthDate                 | currentPoste            | lastPosteDate             | lastRankingDate           | movementType | observantsAnnonces | rapporteurs | career | history
       ${1}   | ${'Pierre BOURDIEU'} | ${'Procureur CA  LYON - G3'} | ${new Date('1978-06-01')} | ${'Président CA  LYON'} | ${new Date('2020-07-15')} | ${new Date('2020-07-20')} | ${'A'}       | ${''}     | ${''}     | ${''}  | ${''}
     `;
 

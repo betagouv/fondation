@@ -12,7 +12,7 @@ import {
   type ActiveProposition,
 } from '@/features/observations/context/ObservationsModalContext';
 import { useObservationAttachmentActions } from '@/features/observations/hooks/useObservationAttachmentActions';
-import { splitLodamObservers } from '@/features/observations/utils/split-lodam-observers';
+import { splitLodamObservantsAnnonces } from '@/features/observations/utils/split-lodam-observants-annonces';
 import { FileList, FileListItem } from '@/shared/components/file-list';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { useTab } from '@/shared/hooks/useTab';
@@ -290,12 +290,12 @@ export function Observations(props: {
   context?: 'sg' | 'membre';
   headingLevel?: 2 | 3;
   magistratName: string;
-  observers: string[] | null;
+  observantsAnnonces: string[] | null;
   propositionId: string;
   readOnly?: boolean;
   sessionId: string;
 }) {
-  const { magistratName, observers, propositionId, sessionId } = props;
+  const { magistratName, observantsAnnonces, propositionId, sessionId } = props;
   const intl = useIntl();
   const isSgNavigation = useIsSgNavigation();
   const context = props.context ?? (isSgNavigation ? 'sg' : 'membre');
@@ -314,11 +314,13 @@ export function Observations(props: {
   const hiddenCount = observations.length - visibleObservations.length;
 
   const proposition: ActiveProposition = { id: propositionId, name: magistratName, sessionId };
-  const formattedObservers = observers ? splitLodamObservers(observers) : null;
-  const announcedObserversId = useId();
+  const formattedObservantsAnnonces = observantsAnnonces
+    ? splitLodamObservantsAnnonces(observantsAnnonces)
+    : null;
+  const observantsAnnoncesId = useId();
   const observationsCount = observations.length;
 
-  if (!canManage && observationsCount === 0 && !formattedObservers) return null;
+  if (!canManage && observationsCount === 0 && !formattedObservantsAnnonces) return null;
 
   return (
     <div id={OBSERVATIONS_SECTION_ID}>
@@ -341,15 +343,15 @@ export function Observations(props: {
         )}
       </div>
 
-      {formattedObservers && (
+      {formattedObservantsAnnonces && (
         <div className="fr-mt-2v fr-mb-5v flex flex-wrap items-center gap-2">
-          <span className="text-sm text-(--text-mention-grey)" id={announcedObserversId}>
+          <span className="text-sm text-(--text-mention-grey)" id={observantsAnnoncesId}>
             <FormattedMessage defaultMessage={'Annoncés par la DSJ\u00A0:'} />
           </span>
-          <ul aria-labelledby={announcedObserversId} className="fr-raw-list flex flex-wrap gap-2">
-            {formattedObservers.map((observer, index) => (
-              <li key={`${observer}-${index}`}>
-                <Tag small>{observer}</Tag>
+          <ul aria-labelledby={observantsAnnoncesId} className="fr-raw-list flex flex-wrap gap-2">
+            {formattedObservantsAnnonces.map((observant, index) => (
+              <li key={`${observant}-${index}`}>
+                <Tag small>{observant}</Tag>
               </li>
             ))}
           </ul>
@@ -391,7 +393,7 @@ export function Observations(props: {
         </Button>
       )}
 
-      {!formattedObservers && observations.length === 0 && (
+      {!formattedObservantsAnnonces && observations.length === 0 && (
         <div className="fr-mt-2v w-full leading-7 whitespace-pre-line text-(--text-mention-grey)">
           <FormattedMessage defaultMessage="Aucun observant sur cette proposition" />
         </div>

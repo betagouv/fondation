@@ -5,8 +5,8 @@ import { makeId } from '../../../../../../utils/id';
 import { ProcesVerbalMembre } from '../../../domain/proces-verbal-membre';
 import { ProcesVerbalMembresList } from '../../../domain/proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from '../../../domain/proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from '../../../domain/proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../../../domain/proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from '../../../domain/proces-verbal-session-meeting';
 
 import { procesVerbalBlocks, ProcesVerbalRenderContext, procesVerbalTemplate } from './proces-verbal.html';
 
@@ -134,6 +134,12 @@ describe('procesVerbalTemplate', () => {
     ],
     representantDsj: 'MME Marie CURIE, représentante de la DSJ',
 
+    seance: ProcesVerbalSeance.from({
+      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
+      startTime: { hours: 18, minutes: 0, seconds: 0 },
+      endTime: { hours: 18, minutes: 10, seconds: 0 },
+    }),
+
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
       firstName: 'ada',
       fonctionAuCsm: 'SECRETAIRE_GENERAL',
@@ -143,13 +149,7 @@ describe('procesVerbalTemplate', () => {
       role: 'SECRETARIAT_GENERAL',
       titre: null,
     }),
-
     session: { id: makeId('SessionId'), date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }) },
-    sessionMeeting: ProcesVerbalSessionMeeting.from({
-      date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
-      startTime: { hours: 18, minutes: 0, seconds: 0 },
-      endTime: { hours: 18, minutes: 10, seconds: 0 },
-    }),
 
     userDefinedBlocks: {
       issues: {},

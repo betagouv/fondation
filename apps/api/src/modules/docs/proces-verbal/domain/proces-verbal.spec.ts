@@ -73,8 +73,8 @@ function sameMetadataOf(procesVerbal: ProcesVerbal): UpdateProcesVerbalCommand['
       },
     ],
     representantDsjId: meta.representantDsjId,
+    seance: meta.seance,
     secretaireDeSeance: meta.secretaireDeSeance,
-    sessionMeeting: meta.sessionMeeting,
   };
 }
 
@@ -440,7 +440,7 @@ describe('ProcesVerbal', () => {
         expect(procesVerbal.messages).toEqual([]);
       });
 
-      it('should leave a validated procès-verbal as the meeting was held, without saying the designation changed', () => {
+      it('should leave a validated procès-verbal as the séance was held, without saying the designation changed', () => {
         const procesVerbal = withDeport({ actorId: null, isValidated: true });
 
         renamed(procesVerbal);

@@ -1,7 +1,7 @@
 import type { Sql } from 'postgres';
 
 import { test } from '../fixtures.ts';
-import { MEETING_DATE } from '../fixtures/docs.fixture.ts';
+import { SEANCE_DATE } from '../fixtures/docs.fixture.ts';
 import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
@@ -859,7 +859,7 @@ test.describe('Procès-verbal', () => {
       body: {
         date: { day: 3, month: 3, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
@@ -897,7 +897,7 @@ test.describe('Procès-verbal', () => {
       body: {
         date: { day: 3, month: 3, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
@@ -931,7 +931,7 @@ test.describe('Procès-verbal', () => {
       body: {
         date: { day: 3, month: 3, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
       throwOnError: true,
@@ -1102,10 +1102,10 @@ test.describe('Procès-verbal', () => {
         ordreDuJourId: ordreDuJour.id,
         presidentDeSeanceId: docs.presidentDeSeance.id,
         representantDsjId: docs.representantDsj.id,
+        seanceDate: SEANCE_DATE,
+        seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+        seanceTime: { hours: 18, minutes: 0, seconds: 0 },
         secretaireDeSeanceId: docs.secretaireDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
-        sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-        sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
       },
       path: { sessionId: session.id },
     });
@@ -1159,10 +1159,10 @@ test.describe('Procès-verbal', () => {
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
+      seanceDate: SEANCE_DATE,
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceTime: { hours: 18, minutes: 0, seconds: 0 },
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
-      sessionMeetingDate: MEETING_DATE,
-      sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-      sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
     };
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, { ...metadata, status: 'VALIDATED' });
 
@@ -1181,7 +1181,7 @@ test.describe('Procès-verbal', () => {
       body: {
         date: { day: 3, month: 2, year: 2026 },
         presidentDeSeanceId: docs.presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        seanceDate: SEANCE_DATE,
       },
       path: { ordreDuJourId: ordreDuJour.id },
     });
@@ -1214,10 +1214,10 @@ test.describe('Procès-verbal', () => {
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
+      seanceDate: SEANCE_DATE,
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceTime: { hours: 18, minutes: 0, seconds: 0 },
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
-      sessionMeetingDate: MEETING_DATE,
-      sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-      sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
     };
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       ...metadata,
@@ -1253,10 +1253,10 @@ test.describe('Procès-verbal', () => {
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
+      seanceDate: SEANCE_DATE,
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceTime: { hours: 18, minutes: 0, seconds: 0 },
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
-      sessionMeetingDate: MEETING_DATE,
-      sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-      sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
     };
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), metadata);
     await admin.administration.deactivate({ path: { userId: leaving.id }, throwOnError: true });
@@ -1298,10 +1298,10 @@ test.describe('Procès-verbal', () => {
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
+      seanceDate: SEANCE_DATE,
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceTime: { hours: 18, minutes: 0, seconds: 0 },
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
-      sessionMeetingDate: MEETING_DATE,
-      sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-      sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
     };
     const { id: procesVerbalId } = await docs.procesVerbal(await docs.ordreDuJour(session), {
       ...metadata,
@@ -1336,10 +1336,10 @@ test.describe('Procès-verbal', () => {
       hasRenunciation: true,
       presidentDeSeanceId: docs.presidentDeSeance.id,
       representantDsjId: docs.representantDsj.id,
+      seanceDate: SEANCE_DATE,
+      seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+      seanceTime: { hours: 18, minutes: 0, seconds: 0 },
       secretaireDeSeanceId: docs.secretaireDeSeance.id,
-      sessionMeetingDate: MEETING_DATE,
-      sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-      sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
     };
     const { id: procesVerbalId } = await docs.procesVerbal(ordreDuJour, metadata);
     await agent.docs.generateProcesVerbalHtml({ parseAs: 'text', path: { procesVerbalId } });

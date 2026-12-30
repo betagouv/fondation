@@ -32,8 +32,8 @@ export function useCreateOrdreDuJourMutation() {
       date: PlainDateOnly;
       presidentDeSeanceId: string;
       propositionIds: string[];
+      seanceDate: PlainDateOnly;
       sessionId: string;
-      sessionMeetingDate: PlainDateOnly;
     }) =>
       $api.docs
         .createOrdreDuJour({
@@ -41,7 +41,7 @@ export function useCreateOrdreDuJourMutation() {
             date: command.date,
             presidentDeSeanceId: command.presidentDeSeanceId,
             propositionIds: command.propositionIds,
-            sessionMeetingDate: command.sessionMeetingDate,
+            seanceDate: command.seanceDate,
           },
           path: { sessionId: command.sessionId },
         })
@@ -89,16 +89,12 @@ export const useDetailsOrdreDuJourPropositionsQuery = (query: { ordreDuJourId: s
 export function useUpdateOrdreDuJourMetadataMutation(sessionId: string, ordreDuJourId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (command: {
-      date: PlainDateOnly;
-      presidentDeSeanceId: string;
-      sessionMeetingDate: PlainDateOnly;
-    }) =>
+    mutationFn: (command: { date: PlainDateOnly; presidentDeSeanceId: string; seanceDate: PlainDateOnly }) =>
       $api.docs.updateOrdreDuJourMetadata({
         body: {
           date: command.date,
           presidentDeSeanceId: command.presidentDeSeanceId,
-          sessionMeetingDate: command.sessionMeetingDate,
+          seanceDate: command.seanceDate,
         },
         path: { ordreDuJourId },
       }),
@@ -332,11 +328,11 @@ export function useCreateProcesVerbalMutation() {
       ordreDuJourId: string;
       presidentDeSeanceId: string;
       representantDsjId: string;
+      seanceDate: { year: number; month: number; day: number };
+      seanceEndingTime: { hours: number; minutes: number };
+      seanceTime: { hours: number; minutes?: number };
       secretaireDeSeanceId: string;
       sessionId: string;
-      sessionMeetingDate: { year: number; month: number; day: number };
-      sessionMeetingEndingTime: { hours: number; minutes: number };
-      sessionMeetingTime: { hours: number; minutes?: number };
     }) =>
       $api.docs
         .createProcesVerbal({
@@ -346,10 +342,10 @@ export function useCreateProcesVerbalMutation() {
             ordreDuJourId: command.ordreDuJourId,
             presidentDeSeanceId: command.presidentDeSeanceId,
             representantDsjId: command.representantDsjId,
+            seanceDate: command.seanceDate,
+            seanceEndingTime: command.seanceEndingTime,
+            seanceTime: command.seanceTime,
             secretaireDeSeanceId: command.secretaireDeSeanceId,
-            sessionMeetingDate: command.sessionMeetingDate,
-            sessionMeetingEndingTime: command.sessionMeetingEndingTime,
-            sessionMeetingTime: command.sessionMeetingTime,
           },
           path: { sessionId: command.sessionId },
         })
@@ -517,10 +513,10 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
       presidentDeSeanceId: string;
       procesVerbalId: string;
       representantDsjId: string;
+      seanceDate: { year: number; month: number; day: number };
+      seanceEndingTime: { hours: number; minutes?: number };
+      seanceTime: { hours: number; minutes?: number };
       secretaireDeSeanceId: string;
-      sessionMeetingDate: { year: number; month: number; day: number };
-      sessionMeetingEndingTime: { hours: number; minutes?: number };
-      sessionMeetingTime: { hours: number; minutes?: number };
     }) =>
       $api.docs
         .updateProcesVerbal({
@@ -529,10 +525,10 @@ export function useUpdateProcesVerbalMutation(sessionId: string) {
             hasRenunciation: command.hasRenunciation,
             presidentDeSeanceId: command.presidentDeSeanceId,
             representantDsjId: command.representantDsjId,
+            seanceDate: command.seanceDate,
+            seanceEndingTime: command.seanceEndingTime,
+            seanceTime: command.seanceTime,
             secretaireDeSeanceId: command.secretaireDeSeanceId,
-            sessionMeetingDate: command.sessionMeetingDate,
-            sessionMeetingEndingTime: command.sessionMeetingEndingTime,
-            sessionMeetingTime: command.sessionMeetingTime,
           },
           path: { procesVerbalId: command.procesVerbalId },
         })

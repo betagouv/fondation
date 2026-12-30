@@ -21,7 +21,7 @@ const REPORTED: ListedMembreSession = {
   isAffected: true,
   name: 'Transparence ABC',
   propositionCount: 120,
-  rapportCounts: { IN_PROGRESS: 1, NEW: 2, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+  rapportCounts: { EN_COURS: 1, NOUVEAU: 2, PRET_A_SOUTENIR: 0, SOUTENU: 0 },
 };
 
 const NOT_REPORTED: ListedMembreSession = {
@@ -30,7 +30,7 @@ const NOT_REPORTED: ListedMembreSession = {
   id: 'not-reported',
   isAffected: false,
   name: 'Transparence XYZ',
-  rapportCounts: { IN_PROGRESS: 0, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+  rapportCounts: { EN_COURS: 0, NOUVEAU: 0, PRET_A_SOUTENIR: 0, SOUTENU: 0 },
 };
 
 function renderSessions(sessions: ListedMembreSession[]) {

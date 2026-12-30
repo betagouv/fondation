@@ -42,7 +42,7 @@ function RemovedOrdreDuJourMessage(props: { removed: RemovedOrdreDuJour }) {
     noticeDate: formatDateOnly(takenBy.date),
     noticeInitials: toInitials(takenBy.presidentDeSeance),
     noticeTime: timeOnlyToDate(takenBy.time),
-    ordreDuJourDate: formatDateOnly(ordreDuJour.sessionMeetingDate),
+    ordreDuJourDate: formatDateOnly(ordreDuJour.seanceDate),
     ordreDuJourInitials: toInitials(ordreDuJour.presidentDeSeance),
   };
 

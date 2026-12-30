@@ -41,6 +41,7 @@ function ordreDuJourList(noticeDeRestitution: NoticeDeRestitution): FoundOrdresD
         noticeDeRestitution,
         presidentDeSeance: { firstName: 'Anne', id: 'presidentDeSeance-1', lastName: 'Martin' },
         procesVerbalId: null,
+        seanceDate: { day: 12, month: 3, year: 2026 },
         session: {
           comment: null,
           date: { day: 1, month: 2, year: 2026 },
@@ -48,7 +49,6 @@ function ordreDuJourList(noticeDeRestitution: NoticeDeRestitution): FoundOrdresD
           name: 'Transparence PR',
           typeDeSaisine: 'TRANSPARENCE_GDS',
         },
-        sessionMeetingDate: { day: 12, month: 3, year: 2026 },
         validatedAt: '2026-03-02T09:00:00.000Z',
         validatedBy: null,
       },
@@ -62,10 +62,10 @@ const EXISTING_PROCES_VERBAL: ProcesVerbalContextType['procesVerbal'] = {
   ordreDuJourId: 'ordreDuJour-1',
   presidentDeSeanceId: '0f8a3f3e-2d6b-4c1a-9f1e-6a7b8c9d0e11',
   representantDsjId: '12',
+  seanceDate: { day: 12, month: 3, year: 2026 },
+  seanceEndingTime: { hours: 12, minutes: 15, seconds: 0 },
+  seanceStartingTime: { hours: 10, minutes: 30, seconds: 0 },
   secretaireDeSeanceId: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-  sessionMeetingDate: { day: 12, month: 3, year: 2026 },
-  sessionMeetingEndingTime: { hours: 12, minutes: 15, seconds: 0 },
-  sessionMeetingStartingTime: { hours: 10, minutes: 30, seconds: 0 },
 };
 
 function ProcesVerbalFormTree(

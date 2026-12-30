@@ -1,0 +1,4 @@
+ALTER TYPE "public"."rapport_state" RENAME VALUE 'NEW' TO 'NOUVEAU';
+ALTER TYPE "public"."rapport_state" RENAME VALUE 'IN_PROGRESS' TO 'EN_COURS';
+ALTER TYPE "public"."rapport_state" RENAME VALUE 'READY_TO_SUPPORT' TO 'PRET_A_SOUTENIR';
+ALTER TYPE "public"."rapport_state" RENAME VALUE 'SUPPORTED' TO 'SOUTENU';

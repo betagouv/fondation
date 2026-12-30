@@ -76,7 +76,7 @@ model Proposition {
   targetedPoste String? @map("targeted_poste")
 
   /// @deprecated
-  observers String[] @default([])
+  observantsAnnonces String[] @default([]) @map("observants_annonces")
 
   // Magistrat
   name              String

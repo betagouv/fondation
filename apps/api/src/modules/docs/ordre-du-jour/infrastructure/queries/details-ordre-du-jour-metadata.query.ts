@@ -43,7 +43,7 @@ export class DetailsOrdreDuJourMetadataQuery {
         ordreDuJourId: true,
         outdated: true,
         presidentDeSeanceId: true,
-        sessionMeetingDate: true,
+        seanceDate: true,
         status: true,
         updatedBy: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
@@ -77,7 +77,7 @@ export class DetailsOrdreDuJourMetadataQuery {
       presidentDeSeanceId: version.presidentDeSeanceId,
       isManuallyEdited: version.isManuallyEdited,
       date: DateOnly.fromUtcDate(version.date).toJson(),
-      sessionMeetingDate: DateOnly.fromUtcDate(version.sessionMeetingDate).toJson(),
+      seanceDate: DateOnly.fromUtcDate(version.seanceDate).toJson(),
     };
   }
 }
@@ -100,6 +100,6 @@ export class DetailedOrdreDuJourMetadata extends createZodDto(
     presidentDeSeanceId: z.string().nullable(),
     isManuallyEdited: z.boolean(),
     date: dateOnlyJsonSchema,
-    sessionMeetingDate: dateOnlyJsonSchema,
+    seanceDate: dateOnlyJsonSchema,
   }),
 ) {}

@@ -38,8 +38,8 @@ function OrdreDuJourPreviewPageStory(props: {
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.outdated).length,
     presidentDeSeanceId: null,
+    seanceDate: { day: 3, month: 3, year: 2026 },
     session: { id: STORY_SESSION_ID },
-    sessionMeetingDate: { day: 3, month: 3, year: 2026 },
   };
   storyBlocks = { blocks };
   storyMetadata = metadata;

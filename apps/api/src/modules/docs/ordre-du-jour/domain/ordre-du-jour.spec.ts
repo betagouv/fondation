@@ -64,8 +64,8 @@ describe('OrdreDuJour', () => {
         targetedPoste: faker.lorem.sentence(10),
       },
     ],
+    seanceDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
     sessionId: 'session-1',
-    sessionMeetingDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
     sessionPropositionIds: new Set(['proposition-1']),
   } as const satisfies Parameters<(typeof OrdreDuJour)['create']>[0]);
 
@@ -95,7 +95,7 @@ describe('OrdreDuJour', () => {
             rapporteurs: props.propositions[0].rapporteurs,
           },
         ],
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
         ...snapshot,
       }),
 
@@ -261,7 +261,7 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date: props.date,
       presidentDeSeanceId: props.presidentDeSeance.id,
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
     expect(ordreDuJour.messages).toEqual([]);
@@ -275,7 +275,7 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date,
       presidentDeSeanceId: props.presidentDeSeance.id,
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
     expect(diff).toMatchObject({
@@ -300,7 +300,7 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date: props.date,
       presidentDeSeanceId: 'presidentDeSeance-2',
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
     expect(diff).toMatchObject({ hasAny: true, procesVerbalInvalidations: [] });
@@ -390,7 +390,7 @@ describe('OrdreDuJour', () => {
         authorId: props.authorId,
         date: props.date,
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages).toEqual([]);
@@ -552,7 +552,7 @@ describe('OrdreDuJour', () => {
         authorId: AUTHOR,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([
@@ -625,7 +625,7 @@ describe('OrdreDuJour', () => {
         authorId: AUTHOR,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([

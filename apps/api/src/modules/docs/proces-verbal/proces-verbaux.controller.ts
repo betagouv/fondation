@@ -80,11 +80,11 @@ export class ProcesVerbauxController {
       ordreDuJourId: body.ordreDuJourId,
       presidentDeSeanceId: body.presidentDeSeanceId,
       representantDsjId: body.representantDsjId,
+      seanceDate: body.seanceDate,
+      seanceEndingTime: body.seanceEndingTime,
+      seanceTime: body.seanceTime,
       secretaireDeSeanceId: body.secretaireDeSeanceId,
       sessionId,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
-      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 
@@ -150,10 +150,10 @@ export class ProcesVerbauxController {
       id: procesVerbalId,
       presidentDeSeanceId: body.presidentDeSeanceId,
       representantDsjId: body.representantDsjId,
+      seanceDate: body.seanceDate,
+      seanceEndingTime: body.seanceEndingTime,
+      seanceTime: body.seanceTime,
       secretaireDeSeanceId: body.secretaireDeSeanceId,
-      sessionMeetingDate: body.sessionMeetingDate,
-      sessionMeetingEndingTime: body.sessionMeetingEndingTime,
-      sessionMeetingTime: body.sessionMeetingTime,
     });
   }
 

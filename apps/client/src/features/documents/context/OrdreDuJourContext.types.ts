@@ -10,7 +10,7 @@ export type OrdreDuJourStep = {
 export type OrdreDuJourMetadata = {
   date: PlainDateOnly;
   presidentDeSeanceId: string;
-  sessionMeetingDate: PlainDateOnly;
+  seanceDate: PlainDateOnly;
 };
 
 export type OrdreDuJourContextType = {

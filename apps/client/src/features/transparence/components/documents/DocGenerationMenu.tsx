@@ -68,7 +68,7 @@ function ProcesVerbalBlockerHint(props: {
       },
       {
         count: ordreDuJour.propositionsCount,
-        date: formatDateOnly(ordreDuJour.meetingDate),
+        date: formatDateOnly(ordreDuJour.seanceDate),
         initials: ordreDuJour.presidentDeSeanceInitials,
       },
     );

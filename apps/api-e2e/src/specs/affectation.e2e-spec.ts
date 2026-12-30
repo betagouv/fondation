@@ -61,7 +61,7 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
     await membre.rapports.updateRapport({
-      body: { status: 'IN_PROGRESS' },
+      body: { status: 'EN_COURS' },
       path: { rapportId: membreRapports.items[0]!.rapport.id },
       throwOnError: true,
     });
@@ -74,7 +74,7 @@ test.describe('Session Affectations E2E', () => {
         id: sessionId,
         isAffected: true,
         propositionCount: 1,
-        rapportCounts: { IN_PROGRESS: 1, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+        rapportCounts: { EN_COURS: 1, NOUVEAU: 0, PRET_A_SOUTENIR: 0, SOUTENU: 0 },
       }),
     );
   });
@@ -361,7 +361,7 @@ test.describe('Session Affectations E2E', () => {
     const rapportId = membreRapports!.items[0]!.rapport.id;
 
     await membre.rapports.updateRapport({
-      body: { status: 'IN_PROGRESS' },
+      body: { status: 'EN_COURS' },
       path: { rapportId },
       throwOnError: true,
     });
@@ -408,7 +408,7 @@ test.describe('Session Affectations E2E', () => {
     const restoredRapport = await membre.rapports.detailRapport({
       path: { rapportId: reaffected!.items[0]!.rapport.id },
     });
-    expect(restoredRapport.data!.state).toBe('IN_PROGRESS');
+    expect(restoredRapport.data!.state).toBe('EN_COURS');
   });
 
   test('waits for a first publication even without a rapporteur', async ({ agent, expect }) => {

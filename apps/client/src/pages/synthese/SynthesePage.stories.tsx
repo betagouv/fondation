@@ -18,7 +18,7 @@ import { SynthesePage } from './SynthesePage';
 const SYNTHESE = makeSynthese({
   auditionDate: { day: 15, month: 10, year: 2026 },
   auditionTime: { hours: 14, minutes: 30, seconds: 0 },
-  observers: ['BERNARD Paul', 'MARTIN Léa'],
+  observantsAnnonces: ['BERNARD Paul', 'MARTIN Léa'],
   priorities: ['ETOILE'],
   synthese: {
     attachments: SYNTHESE_ATTACHMENTS,

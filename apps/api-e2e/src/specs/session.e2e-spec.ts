@@ -137,7 +137,7 @@ test.describe('Session E2E', () => {
           lockedReason: null,
           nomMagistrat: 'ROSELIN PIORIER',
           numeroDeProposition: 1,
-          observants: [],
+          observantsAnnonces: [],
           posteActuel: 'Procureur de la République TJ  NARBONNE',
           posteCible: 'Procureur de la République TJ  GRASSE',
           rang: '(10 sur une liste de 12)',
@@ -197,7 +197,7 @@ test.describe('Session E2E', () => {
           lockedReason: null,
           nomMagistrat: 'AZELINE NOEL',
           numeroDeProposition: 2,
-          observants: [],
+          observantsAnnonces: [],
           posteActuel: 'Procureur de la République TJ  BEZIERS',
           posteCible: 'Procureur de la République TJ  TOULON',
           rang: '(7 sur une liste de 14)',
@@ -238,7 +238,7 @@ test.describe('Session E2E', () => {
       } satisfies Proposition);
     });
 
-    test('should update the observers from a LODAM file, keeping no copy of the imported files', async ({
+    test('should update the announced observants from a LODAM file, keeping no copy of the imported files', async ({
       admin,
       agent,
       expect,
@@ -249,7 +249,7 @@ test.describe('Session E2E', () => {
       });
       const sessionId = importResponse.data!.id;
 
-      const response = await agent.sessions.updateSessionObservers({
+      const response = await agent.sessions.updateSessionObservantsAnnonces({
         body: { file: await lodamFile() },
         path: { sessionId },
       });

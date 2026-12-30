@@ -29,7 +29,7 @@ SELECT
   p.last_ranking_date AS "lastRankingDate",
   p."name",
   p.number,
-  p.observers,
+  p.observants_annonces AS "observantsAnnonces",
   p.rank,
   p.targeted_poste AS "targetedPoste",
   p.targeted_grade AS "targetedGrade",

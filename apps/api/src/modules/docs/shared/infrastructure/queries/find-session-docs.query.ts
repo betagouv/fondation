@@ -80,7 +80,7 @@ export class FindSessionDocsQuery {
             outdated: true,
             presidentDeSeanceFirstName: true,
             presidentDeSeanceLastName: true,
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
             systemUpdatedAt: true,
             systemUpdates: { orderBy: { at: 'asc' }, select: { cause: true } },
@@ -138,7 +138,7 @@ export class FindSessionDocsQuery {
             presidentDeSeance: { select: { firstName: true, lastName: true } },
             presidentDeSeanceFirstName: true,
             presidentDeSeanceLastName: true,
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
             systemUpdatedAt: true,
             systemUpdates: { orderBy: { at: 'asc' }, select: { cause: true } },
@@ -178,9 +178,9 @@ export class FindSessionDocsQuery {
     const documents = [
       ...ordreDuJourDocs.map((doc) => ({
         id: doc.id,
+        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
         type: 'ordreDuJour' as const,
-        date: doc.sessionMeetingDate,
-        meetingDate: DateOnly.fromUtcDate(doc.sessionMeetingDate).toJson(),
+        date: doc.seanceDate,
         procesVerbalId: doc.procesVerbalId,
         procesVerbalReadiness: procesVerbalReadiness.get(doc.id) ?? null,
         noticesDeRestitution: doc.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
@@ -212,7 +212,7 @@ export class FindSessionDocsQuery {
         validatedAt: doc.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(doc.validator),
         name: docFileName({
-          date: DateOnly.fromUtcDate(doc.sessionMeetingDate),
+          date: DateOnly.fromUtcDate(doc.seanceDate),
           formation: null,
           presidentDeSeance: {
             firstName: doc.presidentDeSeanceFirstName,
@@ -226,8 +226,8 @@ export class FindSessionDocsQuery {
       ...procesVerbalDocs.map((doc) => ({
         id: doc.id,
         outdated: doc.outdated,
-        date: doc.sessionMeetingDate,
-        meetingDate: DateOnly.fromUtcDate(doc.sessionMeetingDate).toJson(),
+        date: doc.seanceDate,
+        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
         type: 'procesVerbal' as const,
         status: doc.status,
         draftChangesBy: doc.draftChangesBy,
@@ -244,7 +244,7 @@ export class FindSessionDocsQuery {
         validatedAt: doc.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(doc.validator),
         name: docFileName({
-          date: DateOnly.fromUtcDate(doc.sessionMeetingDate),
+          date: DateOnly.fromUtcDate(doc.seanceDate),
           formation: null,
           presidentDeSeance: printedPresidentDeSeanceName(doc),
           sessionName: null,
@@ -305,7 +305,7 @@ export class FoundSessionDocsDto extends createZodDto(
           type: z.enum(['ordreDuJour']),
           id: z.string(),
           name: z.string(),
-          meetingDate: dateOnlyJsonSchema,
+          seanceDate: dateOnlyJsonSchema,
           procesVerbalId: z.string().nullable(),
           /** null once the ordre du jour has its procès-verbal */
           procesVerbalReadiness: procesVerbalReadinessSchema.nullable(),
@@ -345,7 +345,7 @@ export class FoundSessionDocsDto extends createZodDto(
           type: z.enum(['procesVerbal']),
           id: z.string(),
           name: z.string(),
-          meetingDate: dateOnlyJsonSchema,
+          seanceDate: dateOnlyJsonSchema,
           outdated: z.boolean(),
           /** DRAFT while the procès-verbal has never been validated */
           status: z.enum(['DRAFT', 'VALIDATED']),

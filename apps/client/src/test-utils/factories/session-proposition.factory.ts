@@ -19,7 +19,7 @@ const baseContent: SessionProposition['content'] = {
   lockedReason: null,
   nomMagistrat: 'Camille DURAND',
   numeroDeProposition: 42,
-  observants: null,
+  observantsAnnonces: null,
   posteActuel: 'Juge au tribunal judiciaire de Lyon',
   posteCible: 'Conseiller à la cour d’appel de Paris',
   rang: null,

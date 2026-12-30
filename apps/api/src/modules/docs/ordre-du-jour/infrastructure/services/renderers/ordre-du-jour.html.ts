@@ -39,7 +39,7 @@ export type OrdreDuJourRenderContext = {
     lastName: string;
   };
   propositions: readonly OrdreDuJourRenderContextProposition[];
-  sessionMeetingDate: DateOnly;
+  seanceDate: DateOnly;
   userDefinedBlocks: {
     propositions: Map<
       bigint,
@@ -65,7 +65,7 @@ function ordreDuJourHeader(ctx: OrdreDuJourRenderContext): SafeHtml {
     </p>
     <div class="subtitle-row">
       <p class="subtitle">Ordre du jour</p>
-      <p class="date">Séance du ${date(ctx.sessionMeetingDate, 'do MMMM yyyy')}</p>
+      <p class="date">Séance du ${date(ctx.seanceDate, 'do MMMM yyyy')}</p>
     </div>
     <p class="introduction">Sur la proposition du garde des Sceaux de nommer&nbsp;:</p>
   `;

@@ -19,8 +19,8 @@ import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jo
 import { ProcesVerbalMembre } from '../../domain/proces-verbal-membre';
 import { ProcesVerbalMembresList } from '../../domain/proces-verbal-membre-list';
 import { ProcesVerbalPresidentDeSeance } from '../../domain/proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from '../../domain/proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from '../../domain/proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from '../../domain/proces-verbal-session-meeting';
 import { RECORDED_PRINT, recordedPrint } from '../recorded-print';
 import { RECORDED_SIGNATORIES, recordedSignatories } from '../recorded-signatories';
 import { procesVerbalPropositionNote } from '../services/renderers/proces-verbal-note.html';
@@ -129,12 +129,12 @@ export class ProcesVerbalRenderContextFinder {
           },
         },
         representantDsjName: true,
+        seanceDate: true,
+        seanceEndingTime: true,
+        seanceStartingTime: true,
         secretaireDeSeance: { select: SIGNATORY_ACCOUNT },
         sectionIntros: { select: { html: true, issue: true } },
         sectionTitles: { select: { issue: true, title: true } },
-        sessionMeetingDate: true,
-        sessionMeetingEndingTime: true,
-        sessionMeetingStartingTime: true,
       } satisfies Prisma.ProcesVerbalVersionSelect,
       where: { id: versionId },
     });
@@ -268,10 +268,10 @@ export class ProcesVerbalRenderContextFinder {
         ),
     );
 
-    const sessionMeeting = ProcesVerbalSessionMeeting.from({
-      date: DateOnly.fromUtcDate(procesVerbal.sessionMeetingDate),
-      endTime: dateToTimeOnly(procesVerbal.sessionMeetingEndingTime),
-      startTime: dateToTimeOnly(procesVerbal.sessionMeetingStartingTime),
+    const seance = ProcesVerbalSeance.from({
+      date: DateOnly.fromUtcDate(procesVerbal.seanceDate),
+      endTime: dateToTimeOnly(procesVerbal.seanceEndingTime),
+      startTime: dateToTimeOnly(procesVerbal.seanceStartingTime),
     });
 
     return {
@@ -300,9 +300,9 @@ export class ProcesVerbalRenderContextFinder {
         targetedPoste: f.targetedPoste ?? '',
       })),
       representantDsj: procesVerbal.representantDsjName,
+      seance,
       secretaireDeSeance,
       session: { date: printed.sessionDate, id: ordreDuJour.sessionId },
-      sessionMeeting,
       userDefinedBlocks: {
         conclusion: userDefinedConclusion,
         intro: userDefinedInto,

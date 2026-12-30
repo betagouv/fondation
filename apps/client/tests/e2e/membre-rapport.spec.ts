@@ -90,7 +90,7 @@ test.describe("Rapport d'un membre", () => {
 
     // Quand je passe le rapport à "Prêt à soutenir"
     await rapport.status.selectOption({ label: 'Prêt à soutenir' });
-    await expect(rapport.status).toHaveValue('READY_TO_SUPPORT');
+    await expect(rapport.status).toHaveValue('PRET_A_SOUTENIR');
 
     // Et que je recharge la page
     await siegeMembreApp.page.reload();
@@ -98,7 +98,7 @@ test.describe("Rapport d'un membre", () => {
     // Alors je retrouve le texte, la capture d'écran et le statut
     await expect(rapport.editor).toHaveText(RAPPORT + ADDITION);
     await expect(rapport.screenshot).toHaveJSProperty('naturalWidth', 1);
-    await expect(rapport.status).toHaveValue('READY_TO_SUPPORT');
+    await expect(rapport.status).toHaveValue('PRET_A_SOUTENIR');
 
     // Quand je reviens à la session
     await rapport.backToSession();

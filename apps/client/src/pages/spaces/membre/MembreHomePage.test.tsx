@@ -102,7 +102,7 @@ describe('MembreHomePage', () => {
             isAffected: true,
             name: 'Transparence ABC',
             propositionCount: 9,
-            rapportCounts: { IN_PROGRESS: 1, NEW: 1, READY_TO_SUPPORT: 0, SUPPORTED: 0 },
+            rapportCounts: { EN_COURS: 1, NOUVEAU: 1, PRET_A_SOUTENIR: 0, SOUTENU: 0 },
           },
         ],
       },

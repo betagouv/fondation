@@ -43,22 +43,9 @@ _Quand ne pas utiliser l'anglais ?_
 
 3. Dans les documents rédigés, comme celui-ci.
 
-## Glossaire métier _partiel_
+## Glossaire métier
 
-### Nomination
-
-| **Anglais**               | Français                   | Définition                                                                 |
-| ------------------------- | -------------------------- | -------------------------------------------------------------------------- |
-| **Nomination File**       | Proposition de nomination  | Un magistrat proposé pour un poste dans une session.                       |
-| **Call for applications** | Appel à candidatures (AàC) | L'appel lancé par le CSM pour que les magistrats candidatent à des postes. |
-
-### Éditique et documents
-
-| **Anglais**                   | Français                       | Définition                                                                                     |
-| ----------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| **Documents / Docs**          | Éditique                       | Génération documentaire                                                                        |
-| **Official report**           | Procès-verbal de restitution   | Le document rapportant les décisions du Conseil à la Direction des Services Judiciaires (DSJ)  |
-| **Justice Presentation Plan** | Notice de restitution à la DSJ | La notice / trame interne fournie au président pour l'accompagner dans sa restitution à la DSJ |
+Les termes métier et leur nom français sont listés dans le vocabulaire de [CLAUDE.md](../../CLAUDE.md).
 
 ## Termes non traduits
 

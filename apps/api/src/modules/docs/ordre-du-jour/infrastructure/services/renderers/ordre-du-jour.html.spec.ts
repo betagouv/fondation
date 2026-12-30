@@ -28,7 +28,7 @@ describe('ordreDuJourTemplate', () => {
         targetedPoste: "présidente à la cour d'appel de Grenoble",
       },
     ],
-    sessionMeetingDate: new DateOnly(2026, 7, 1),
+    seanceDate: new DateOnly(2026, 7, 1),
     userDefinedBlocks: { propositions: new Map() },
   } satisfies OrdreDuJourRenderContext;
 

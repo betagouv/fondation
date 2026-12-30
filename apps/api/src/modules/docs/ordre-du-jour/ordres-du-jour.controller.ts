@@ -59,8 +59,8 @@ export class OrdresDuJourController {
       date: body.date,
       presidentDeSeanceId: body.presidentDeSeanceId,
       propositionIds: body.propositionIds,
+      seanceDate: body.seanceDate,
       sessionId,
-      sessionMeetingDate: body.sessionMeetingDate,
     });
   }
 
@@ -79,7 +79,7 @@ export class OrdresDuJourController {
       date: body.date,
       ordreDuJourId,
       presidentDeSeanceId: body.presidentDeSeanceId,
-      sessionMeetingDate: body.sessionMeetingDate,
+      seanceDate: body.seanceDate,
     });
   }
 

@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 
 import type { DateOnly } from '../../../../utils/date-only';
 
-/** How the action log names a document of a session, with the date of its meeting, or a notice, with its date */
+/** How the action log names a document of a session, with the date of its séance, or a notice, with its date */
 export function documentLabel(document: {
   date: DateOnly;
   type: 'NOTICE_DE_RESTITUTION' | 'ORDRE_DU_JOUR' | 'PROCES_VERBAL';

@@ -36,7 +36,7 @@ function renderForm() {
 }
 
 describe('OrdreDuJourMetadataForm', () => {
-  it('lets the user continue once the meeting date is filled, the president of the formation being preselected', async () => {
+  it('lets the user continue once the séance date is filled, the president of the formation being preselected', async () => {
     mocks.fonctionAuCsm = 'PRESIDENT_SIEGE';
     renderForm();
 

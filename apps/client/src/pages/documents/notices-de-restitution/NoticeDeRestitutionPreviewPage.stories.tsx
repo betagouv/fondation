@@ -69,7 +69,7 @@ const REMOVED_ORDRE_DU_JOUR: DetailedNoticeDeRestitutionMetadataDto['removedOrdr
   ordreDuJour: {
     id: 'ordreDuJour-2',
     presidentDeSeance: PRESIDENT_DE_SEANCE,
-    sessionMeetingDate: { day: 10, month: 3, year: 2026 },
+    seanceDate: { day: 10, month: 3, year: 2026 },
   },
   removedAt: '2026-09-24T10:30:00.000Z',
   removedBy: STORY_AUTHORS.sg,

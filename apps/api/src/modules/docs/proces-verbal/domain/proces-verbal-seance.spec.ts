@@ -1,93 +1,90 @@
 import { DateOnly } from '../../../../utils/date-only';
 
-import {
-  ProcesVerbalMeetingSessionEndingTimeBeforeStartingTime,
-  ProcesVerbalSessionMeeting,
-} from './proces-verbal-session-meeting';
+import { ProcesVerbalSeance, ProcesVerbalSeanceEndingTimeBeforeStartingTime } from './proces-verbal-seance';
 
-describe('ProcesVerbalSessionMeeting', () => {
+describe('ProcesVerbalSeance', () => {
   it('should prevent creating a session with ending time before starting time', () => {
     expect(() =>
-      ProcesVerbalSessionMeeting.from({
+      ProcesVerbalSeance.from({
         date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
         startTime: { hours: 18, minutes: 10, seconds: 0 },
         endTime: { hours: 18, minutes: 0, seconds: 0 },
       }),
-    ).toThrow(ProcesVerbalMeetingSessionEndingTimeBeforeStartingTime);
+    ).toThrow(ProcesVerbalSeanceEndingTimeBeforeStartingTime);
   });
 
-  it('should compare 2 session meeting', () => {
-    const meeting1 = ProcesVerbalSessionMeeting.from({
+  it('should compare two séances', () => {
+    const seance1 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    const meeting2 = ProcesVerbalSessionMeeting.from({
+    const seance2 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(meeting1.equals(meeting2)).toBe(true);
+    expect(seance1.equals(seance2)).toBe(true);
   });
 
-  it('should compare 2 session meeting, and be false, when the date is different', () => {
-    const meeting1 = ProcesVerbalSessionMeeting.from({
+  it('should compare two séances, and be false, when the date is different', () => {
+    const seance1 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    const meeting2 = ProcesVerbalSessionMeeting.from({
+    const seance2 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 11 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(meeting1.equals(meeting2)).toBe(false);
+    expect(seance1.equals(seance2)).toBe(false);
   });
 
-  it('should compare 2 session meeting, and be false, when the starting time is different', () => {
-    const meeting1 = ProcesVerbalSessionMeeting.from({
+  it('should compare two séances, and be false, when the starting time is different', () => {
+    const seance1 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    const meeting2 = ProcesVerbalSessionMeeting.from({
+    const seance2 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 17, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(meeting1.equals(meeting2)).toBe(false);
+    expect(seance1.equals(seance2)).toBe(false);
   });
 
-  it('should compare 2 session meeting, and be false, when the ending time is different', () => {
-    const meeting1 = ProcesVerbalSessionMeeting.from({
+  it('should compare two séances, and be false, when the ending time is different', () => {
+    const seance1 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    const meeting2 = ProcesVerbalSessionMeeting.from({
+    const seance2 = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 20, seconds: 0 },
     });
 
-    expect(meeting1.equals(meeting2)).toBe(false);
+    expect(seance1.equals(seance2)).toBe(false);
   });
 
   it('should query the ending time', () => {
-    const meeting = ProcesVerbalSessionMeeting.from({
+    const seance = ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
       startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
     });
 
-    expect(meeting.endsAt({ hours: 18, minutes: 10, seconds: 0 })).toBe(true);
-    expect(meeting.endsAt({ hours: 18, minutes: 10, seconds: 10 })).toBe(false);
+    expect(seance.endsAt({ hours: 18, minutes: 10, seconds: 0 })).toBe(true);
+    expect(seance.endsAt({ hours: 18, minutes: 10, seconds: 10 })).toBe(false);
   });
 });

@@ -9,10 +9,10 @@ export type ProcesVerbal = {
   ordreDuJourId: string;
   presidentDeSeanceId: string;
   representantDsjId: string;
+  seanceDate: PlainDateOnly;
+  seanceEndingTime: PlainTimeOnly;
+  seanceStartingTime: PlainTimeOnly;
   secretaireDeSeanceId: string;
-  sessionMeetingDate: PlainDateOnly;
-  sessionMeetingEndingTime: PlainTimeOnly;
-  sessionMeetingStartingTime: PlainTimeOnly;
 };
 
 export type ProcesVerbalContextType = {

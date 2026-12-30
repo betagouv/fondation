@@ -32,15 +32,15 @@ import {
 
 export type { SessionDocument } from './session-document-groups';
 
-type SessionMeeting = {
+type Seance = {
   id: string;
-  meetingDate: PlainDateOnly;
   ordreDuJour: OrdreDuJourDocument | undefined;
   procesVerbal: ProcesVerbalDocument | undefined;
+  seanceDate: PlainDateOnly;
   state: SessionDocumentGroupState | null;
 };
 
-const h = createColumnHelper<SessionMeeting>();
+const h = createColumnHelper<Seance>();
 
 export const SessionDocumentsTableContext = createContext<{
   actions?: (doc: SessionDocument) => ReactNode;
@@ -52,17 +52,17 @@ export const SessionDocumentsTableContext = createContext<{
   states?: ReadonlyMap<string, SessionDocumentGroupState>;
 }>({});
 
-function toSessionMeeting(group: SessionDocumentGroup): SessionMeeting {
+function toSeance(group: SessionDocumentGroup): Seance {
   const ordreDuJour = group.find((doc): doc is OrdreDuJourDocument => doc.type === 'ordreDuJour');
   const procesVerbal = group.find((doc): doc is ProcesVerbalDocument => doc.type === 'procesVerbal');
   const [first] = group;
 
   return {
     id: first.id,
-    // the procès-verbal takes its meeting date from its ordre du jour, but can be moved away from it by hand
-    meetingDate: (ordreDuJour ?? first).meetingDate,
     ordreDuJour,
     procesVerbal,
+    // the procès-verbal takes its séance date from its ordre du jour, but can be moved away from it by hand
+    seanceDate: (ordreDuJour ?? first).seanceDate,
     state: sessionDocumentGroupState(group),
   };
 }
@@ -237,16 +237,16 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
   );
 }
 
-function MeetingDateCell(props: CellContext<SessionMeeting, PlainDateOnly>) {
+function SeanceDateCell(props: CellContext<Seance, PlainDateOnly>) {
   return formatLongDateOnly(props.getValue());
 }
 
-function OrdreDuJourCell(props: CellContext<SessionMeeting, unknown>) {
+function OrdreDuJourCell(props: CellContext<Seance, unknown>) {
   const { ordreDuJour } = props.row.original;
   return ordreDuJour ? <SessionDocumentItem doc={ordreDuJour} /> : null;
 }
 
-function ProcesVerbalCell(props: CellContext<SessionMeeting, unknown>) {
+function ProcesVerbalCell(props: CellContext<Seance, unknown>) {
   const { newProcesVerbal } = useContext(SessionDocumentsTableContext);
   const { ordreDuJour, procesVerbal, state } = props.row.original;
 
@@ -273,7 +273,7 @@ export function SessionDocumentsTable(props: {
   const { formatMessage } = useIntl();
   const { actions, groups, newProcesVerbal, renderName } = props;
 
-  const data = useMemo(() => groups.map(toSessionMeeting), [groups]);
+  const data = useMemo(() => groups.map(toSeance), [groups]);
   const states = useMemo(() => sessionDocumentStates(groups), [groups]);
 
   const procesVerbaux = useMemo(
@@ -298,8 +298,8 @@ export function SessionDocumentsTable(props: {
 
   const columns = useMemo(
     () => [
-      h.accessor('meetingDate', {
-        cell: MeetingDateCell,
+      h.accessor('seanceDate', {
+        cell: SeanceDateCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Séance de restitution' }),
         meta: {
@@ -308,7 +308,7 @@ export function SessionDocumentsTable(props: {
           headerClassName: 'border-r border-(--border-default-grey)',
         },
         size: 200,
-        sortingFn: (a, b) => compareDateOnly(a.original.meetingDate, b.original.meetingDate),
+        sortingFn: (a, b) => compareDateOnly(a.original.seanceDate, b.original.seanceDate),
       }),
 
       h.display({
@@ -340,7 +340,7 @@ export function SessionDocumentsTable(props: {
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     getSortedRowModel: getSortedRowModel(),
-    initialState: { sorting: [{ desc: true, id: 'meetingDate' }] },
+    initialState: { sorting: [{ desc: true, id: 'seanceDate' }] },
   });
 
   return (

@@ -271,7 +271,7 @@ export type ListedMembreSessionRapportsDto = {
         propositionId: string;
         rapport: {
             id: string;
-            state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+            state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
         };
     }>;
 };
@@ -279,7 +279,7 @@ export type ListedMembreSessionRapportsDto = {
 export type FoundPropositionMembresRapportDto = {
     rapport: {
         id: string;
-        state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+        state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     } | null;
 };
 
@@ -310,7 +310,7 @@ export type DetailedRapportDto = {
     sessionId: string;
     propositionId: string;
     comment: string | null;
-    state: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+    state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     lockedReason: 'CLOSED_SESSION' | 'IMPERSONATION' | null;
     screenshots: Array<{
         usage: 'EMBEDDED_SCREENSHOT';
@@ -337,7 +337,7 @@ export type DetailedRapportDto = {
 
 export type UpdateRapportDto = {
     comment?: string;
-    status?: 'NEW' | 'IN_PROGRESS' | 'READY_TO_SUPPORT' | 'SUPPORTED';
+    status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
 export type UpdateRapportRuleValidationDto = {
@@ -388,10 +388,10 @@ export type ListedMembreSessionsDto = {
         name: string;
         propositionCount: number;
         rapportCounts: {
-            IN_PROGRESS: number;
-            NEW: number;
-            READY_TO_SUPPORT: number;
-            SUPPORTED: number;
+            EN_COURS: number;
+            NOUVEAU: number;
+            PRET_A_SOUTENIR: number;
+            SOUTENU: number;
         };
     }>;
 };
@@ -463,7 +463,7 @@ export type CreatedNominationSessionDto = {
     id: string;
 };
 
-export type UpdateNominationSessionPropositionsObserversDto = {
+export type UpdateNominationSessionPropositionsObservantsAnnoncesDto = {
     file: Blob | File;
 };
 
@@ -574,7 +574,7 @@ export type PaginatedPropositions = {
                 day: number;
             } | null;
             historique: string | null;
-            observants: Array<string> | null;
+            observantsAnnonces: Array<string> | null;
             datePassageAuGrade: {
                 year: number;
                 month: number;
@@ -953,7 +953,7 @@ export type DetailedPropositionDto = {
             day: number;
         } | null;
         historique: string | null;
-        observants: Array<string> | null;
+        observantsAnnonces: Array<string> | null;
         datePassageAuGrade: {
             year: number;
             month: number;
@@ -1246,7 +1246,7 @@ export type DetailedSyntheseDto = {
         month: number;
         day: number;
     } | null;
-    observers: Array<string>;
+    observantsAnnonces: Array<string>;
     issue: {
         value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
         label: string;
@@ -1498,7 +1498,7 @@ export type FoundSessionDocsDto = {
         type: 'ordreDuJour';
         id: string;
         name: string;
-        meetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1580,7 +1580,7 @@ export type FoundSessionDocsDto = {
         type: 'procesVerbal';
         id: string;
         name: string;
-        meetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1622,7 +1622,7 @@ export type DocGenerationSessionReadinessDto = {
             ordreDuJourId: string;
             presidentDeSeanceInitials: string;
             propositionsCount: number;
-            meetingDate: {
+            seanceDate: {
                 year: number;
                 month: number;
                 day: number;
@@ -1652,7 +1652,7 @@ export type FoundOrdreDuJourPropositions = {
 };
 
 export type CreateOrUpdateOrdreDuJourDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1671,7 +1671,7 @@ export type CreatedOrdreDuJourDto = {
 };
 
 export type UpdateOrdreDuJourMetadataDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1733,7 +1733,7 @@ export type DetailedOrdreDuJourMetadata = {
         month: number;
         day: number;
     };
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
@@ -1774,17 +1774,17 @@ export type DetailedSessionProcesVerbalDto = {
 };
 
 export type CreateProcesVerbalDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingTime: {
+    seanceTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
@@ -1809,7 +1809,7 @@ export type FoundOrdresDuJourDto = {
             month: number;
             day: number;
         };
-        sessionMeetingDate: {
+        seanceDate: {
             year: number;
             month: number;
             day: number;
@@ -1893,17 +1893,17 @@ export type DetailedProcesVerbalMetadataDto = {
     session: {
         id: string;
     };
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingStartingTime: {
+    seanceStartingTime: {
         hours: number;
         minutes: number;
         seconds: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes: number;
         seconds: number;
@@ -1944,17 +1944,17 @@ export type DetailedProcesVerbalMetadataDto = {
 };
 
 export type UpdateProcesVerbalDto = {
-    sessionMeetingDate: {
+    seanceDate: {
         year: number;
         month: number;
         day: number;
     };
-    sessionMeetingTime: {
+    seanceTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    sessionMeetingEndingTime: {
+    seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
@@ -2179,7 +2179,7 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
     removedOrdresDuJour: Array<{
         ordreDuJour: {
             id: string;
-            sessionMeetingDate: {
+            seanceDate: {
                 year: number;
                 month: number;
                 day: number;
@@ -5260,20 +5260,20 @@ export type CreateSessionFromLodamResponses = {
 
 export type CreateSessionFromLodamResponse = CreateSessionFromLodamResponses[keyof CreateSessionFromLodamResponses];
 
-export type UpdateSessionObserversData = {
-    body: UpdateNominationSessionPropositionsObserversDto;
+export type UpdateSessionObservantsAnnoncesData = {
+    body: UpdateNominationSessionPropositionsObservantsAnnoncesDto;
     path: {
         sessionId: string;
     };
     query?: never;
-    url: '/api/sessions/v2/lodam/{sessionId}/observers';
+    url: '/api/sessions/v2/lodam/{sessionId}/observants-annonces';
 };
 
-export type UpdateSessionObserversResponses = {
+export type UpdateSessionObservantsAnnoncesResponses = {
     204: void;
 };
 
-export type UpdateSessionObserversResponse = UpdateSessionObserversResponses[keyof UpdateSessionObserversResponses];
+export type UpdateSessionObservantsAnnoncesResponse = UpdateSessionObservantsAnnoncesResponses[keyof UpdateSessionObservantsAnnoncesResponses];
 
 export type AffectRapporteursData = {
     body: AffectRapporteursDto;

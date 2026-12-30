@@ -14,7 +14,7 @@ model RapportRule {
 
 model Rapport {
   id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  state            PrismaRapportStateEnum @default(NEW)
+  state            PrismaRapportStateEnum @default(NOUVEAU)
   comment          String?
   createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
   propositionId String                 @map("proposition_id") @db.Uuid
@@ -89,10 +89,10 @@ enum PrismaRuleNameEnum {
 }
 
 enum PrismaRapportStateEnum {
-  NEW
-  IN_PROGRESS
-  READY_TO_SUPPORT
-  SUPPORTED
+  NOUVEAU
+  EN_COURS
+  PRET_A_SOUTENIR
+  SOUTENU
 
   @@map("rapport_state")
   @@schema("public")

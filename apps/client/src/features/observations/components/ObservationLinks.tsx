@@ -58,7 +58,7 @@ export function ObservationLinks(props: {
   proposition: {
     id: string;
     name: string;
-    legacyObservers: readonly string[];
+    observantsAnnonces: readonly string[];
     observations: {
       audition: { date: PlainDateOnly; time: PlainTimeOnly } | null;
       id: string;
@@ -70,12 +70,12 @@ export function ObservationLinks(props: {
 }) {
   return (
     <div className="flex flex-col gap-1">
-      {props.proposition.legacyObservers.length > 0 && (
+      {props.proposition.observantsAnnonces.length > 0 && (
         <div className="text-sm">
           <span className="font-medium text-(--text-mention-grey)">
             <FormattedMessage defaultMessage="LODAM :" />{' '}
           </span>
-          <span>{props.proposition.legacyObservers.join(', ')}</span>
+          <span>{props.proposition.observantsAnnonces.join(', ')}</span>
         </div>
       )}
 
@@ -105,7 +105,7 @@ export function ObservationLinks(props: {
         </ul>
       )}
 
-      {!props.proposition.legacyObservers?.length && !props.proposition.observations?.length ? (
+      {!props.proposition.observantsAnnonces?.length && !props.proposition.observations?.length ? (
         <span className="text-sm text-(--text-mention-grey)">-</span>
       ) : null}
     </div>

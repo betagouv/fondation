@@ -87,12 +87,12 @@ export class SessionTransparenceLolfiPropositionsAssociated {
   ) {}
 }
 
-export class SessionTransparencePropositionsObserversUpdated {
+export class SessionTransparencePropositionsObservantsAnnoncesUpdated {
   constructor(
     readonly sessionId: string,
-    readonly propositionObservers: readonly {
+    readonly propositionObservantsAnnonces: readonly {
       id: string;
-      observers: readonly string[];
+      observantsAnnonces: readonly string[];
     }[],
   ) {}
 }
@@ -301,7 +301,7 @@ type NominationSessionEvent =
   | SessionTransparenceCreated
   | SessionTransparencePropositionPrioritiesUpdated
   | SessionTransparencePropositionRapporteursAffected
-  | SessionTransparencePropositionsObserversUpdated
+  | SessionTransparencePropositionsObservantsAnnoncesUpdated
   | SessionTransparenceUpdated
   | SessionTransparenceValidated
   | SessionTransparenceDeleted
@@ -670,9 +670,9 @@ export class SessionTransparence {
     });
   }
 
-  updatePropositionObservers(command: {
+  updatePropositionObservantsAnnonces(command: {
     existingPropositions: readonly { id: string; propositionNumber: number }[];
-    propositions: readonly { observers: string[]; propositionNumber: number }[];
+    propositions: readonly { observantsAnnonces: string[]; propositionNumber: number }[];
   }): void {
     const existingPropositions = new Map(
       command.existingPropositions.map((x) => [x.propositionNumber, x.id] as const),
@@ -680,12 +680,14 @@ export class SessionTransparence {
 
     const propositions = command.propositions.map((proposition) => {
       const existingId = existingPropositions.get(proposition.propositionNumber);
-      return existingId ? { id: existingId, observers: proposition.observers } : proposition;
+      return existingId
+        ? { id: existingId, observantsAnnonces: proposition.observantsAnnonces }
+        : proposition;
     });
 
     const [knownPropositions, unknownPropositions] = partition(
       propositions,
-      (proposition): proposition is { id: string; observers: string[] } =>
+      (proposition): proposition is { id: string; observantsAnnonces: string[] } =>
         'id' in proposition && isDefined(proposition.id),
     );
 
@@ -694,7 +696,9 @@ export class SessionTransparence {
     }
 
     this.assertsCanUpdatePropositions(...knownPropositions.map(({ id }) => id));
-    this.#messages.push(new SessionTransparencePropositionsObserversUpdated(this.id, knownPropositions));
+    this.#messages.push(
+      new SessionTransparencePropositionsObservantsAnnoncesUpdated(this.id, knownPropositions),
+    );
   }
 
   addAttachments(command: { files: { id: string }[] }) {

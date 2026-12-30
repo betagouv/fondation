@@ -11,8 +11,8 @@ import { ProcesVerbalMembre } from './proces-verbal-membre';
 import { ProcesVerbalMembresList } from './proces-verbal-membre-list';
 import { ProcesVerbalOrdreDuJour } from './proces-verbal-ordre-du-jour';
 import { ProcesVerbalPresidentDeSeance } from './proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from './proces-verbal-seance';
 import { ProcesVerbalSecretaireDeSeance } from './proces-verbal-secretaire-de-seance';
-import { ProcesVerbalSessionMeeting } from './proces-verbal-session-meeting';
 import type { PlainProcesVerbalSnapshot } from './snapshot/proces-verbal-snapshot';
 import { ProcesVerbalSnapshotProposition } from './snapshot/proces-verbal-snapshot-proposition';
 
@@ -106,13 +106,13 @@ export function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}): Pl
 
     representantDsjId: 1000n,
 
-    secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from(makeSecretaireDeSeance()),
-
-    sessionMeeting: ProcesVerbalSessionMeeting.from({
+    seance: ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ day: 10, month: 4, year: 2026 }),
       endTime: { hours: 18, minutes: 10, seconds: 0 },
       startTime: { hours: 18, minutes: 0, seconds: 0 },
     }),
+
+    secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from(makeSecretaireDeSeance()),
 
     ...props,
   };

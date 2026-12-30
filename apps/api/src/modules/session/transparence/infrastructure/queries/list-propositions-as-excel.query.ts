@@ -55,7 +55,7 @@ export class ListPropositionsAsExcelQuery {
               issue: true,
               issueComment: true,
 
-              observers: true,
+              observantsAnnonces: true,
 
               rapporteurIds: {
                 where: { versionId: version.optionalId },
@@ -125,7 +125,7 @@ export class ListPropositionsAsExcelQuery {
               type: 'longText',
               valueOf: (proposition) => [
                 ...(observants.get(proposition.id) ?? []).map(({ name }) => name),
-                ...proposition.observers,
+                ...proposition.observantsAnnonces,
               ],
               width: 20,
             },

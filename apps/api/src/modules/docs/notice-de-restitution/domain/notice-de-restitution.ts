@@ -407,7 +407,7 @@ export type UpdateNoticeDeRestitutionCommand = {
   time: TimeOnly;
 };
 
-/** a membre recorded for the meeting stays once no longer offered (deactivated since, or moved to another formation) */
+/** a membre recorded for the séance stays once no longer offered (deactivated since, or moved to another formation) */
 function keepingRecorded(
   offered: readonly { id: string; isAbsent: boolean }[],
   recorded: readonly { id: string; isAbsent: boolean }[],

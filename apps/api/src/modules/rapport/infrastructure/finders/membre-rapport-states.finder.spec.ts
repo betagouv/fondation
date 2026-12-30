@@ -21,15 +21,15 @@ describe('MembreRapportStatesFinder', () => {
 
   it("counts the membre's rapports of each session by state", async () => {
     prisma.rapport.groupBy.mockResolvedValue([
-      { _count: { _all: 2 }, sessionId: 'abc', state: 'NEW' },
-      { _count: { _all: 1 }, sessionId: 'abc', state: 'SUPPORTED' },
-      { _count: { _all: 3 }, sessionId: 'xyz', state: 'IN_PROGRESS' },
+      { _count: { _all: 2 }, sessionId: 'abc', state: 'NOUVEAU' },
+      { _count: { _all: 1 }, sessionId: 'abc', state: 'SOUTENU' },
+      { _count: { _all: 3 }, sessionId: 'xyz', state: 'EN_COURS' },
     ]);
 
     await expect(find(['abc', 'xyz'])).resolves.toEqual(
       new Map([
-        ['abc', { IN_PROGRESS: 0, NEW: 2, READY_TO_SUPPORT: 0, SUPPORTED: 1 }],
-        ['xyz', { IN_PROGRESS: 3, NEW: 0, READY_TO_SUPPORT: 0, SUPPORTED: 0 }],
+        ['abc', { EN_COURS: 0, NOUVEAU: 2, PRET_A_SOUTENIR: 0, SOUTENU: 1 }],
+        ['xyz', { EN_COURS: 3, NOUVEAU: 0, PRET_A_SOUTENIR: 0, SOUTENU: 0 }],
       ]),
     );
   });

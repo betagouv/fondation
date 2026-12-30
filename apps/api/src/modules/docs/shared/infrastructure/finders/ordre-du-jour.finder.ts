@@ -228,7 +228,7 @@ export class OrdreDuJourFinder {
             presidentDeSeanceFirstName: true,
             presidentDeSeanceId: true,
             presidentDeSeanceLastName: true,
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
             validatedAt: true,
             validator: { select: { firstName: true, id: true, lastName: true } },
@@ -284,7 +284,7 @@ export class OrdreDuJourFinder {
           comment: comments.get(item.sessionId) ?? null,
         },
         formation: prismaFormationEnumToFormationEnum(item.formation),
-        sessionMeetingDate: DateOnly.fromUtcDate(item.published.sessionMeetingDate).toJson(),
+        seanceDate: DateOnly.fromUtcDate(item.published.seanceDate).toJson(),
         createdAt: item.published.createdAt.toISOString(),
         createdBy: writerOf(item.published.author),
         validatedAt: item.published.validatedAt?.toISOString() ?? null,
@@ -326,7 +326,7 @@ export class FoundOrdresDuJourDto extends createZodDto(
       z.object({
         id: z.string(),
         date: dateOnlyJsonSchema,
-        sessionMeetingDate: dateOnlyJsonSchema,
+        seanceDate: dateOnlyJsonSchema,
         formation: z.enum(FormationEnum),
         presidentDeSeance: z.object({
           id: z.string().nullable(),

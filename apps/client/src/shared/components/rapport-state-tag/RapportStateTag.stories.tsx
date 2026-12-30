@@ -12,7 +12,7 @@ const meta = {
   argTypes: {
     state: { control: 'inline-radio', options: RAPPORT_STATUSES },
   },
-  args: { state: 'IN_PROGRESS' },
+  args: { state: 'EN_COURS' },
 } satisfies Meta<typeof RapportStateTag>;
 
 export default meta;

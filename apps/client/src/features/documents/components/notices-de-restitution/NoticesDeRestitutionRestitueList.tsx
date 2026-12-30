@@ -29,15 +29,15 @@ export function NoticesDeRestitutionRestitueList() {
     hasPdf: item.status === 'VALIDATED',
     id: item.id,
     initials: toInitials(item.presidentDeSeance),
-    meeting: {
-      end: item.endTime ? inFrenchHours(item.endTime) : null,
-      start: inFrenchHours(item.time),
-    },
     outdated: item.outdated,
     restitution: {
       date: item.date,
       endTime: item.endTime,
       restitutionBy: item.restitutionBy,
+    },
+    seance: {
+      end: item.endTime ? inFrenchHours(item.endTime) : null,
+      start: inFrenchHours(item.time),
     },
     time: timeOnlyToDate(item.time),
   }));
@@ -62,7 +62,7 @@ export function NoticesDeRestitutionRestitueList() {
 
   return (
     <ul className="fr-m-0 fr-p-0 grid list-none grid-cols-[repeat(4,auto)]">
-      {viewItems.map(({ authoring, hasPdf, meeting, outdated, restitution, ...item }) => {
+      {viewItems.map(({ authoring, hasPdf, outdated, restitution, seance, ...item }) => {
         const name = formatMessage(
           { defaultMessage: 'NDR {date}, {time, time, short} - {initials}' },
           { date: item.date, initials: item.initials, time: item.time },
@@ -101,9 +101,9 @@ export function NoticesDeRestitutionRestitueList() {
                 )}
               </span>
 
-              {meeting.end && (
+              {seance.end && (
                 <span className="fr-text--xs fr-mb-0 text-(--text-mention-grey)">
-                  <FormattedMessage defaultMessage="Séance de {start} à {end}" values={meeting} />
+                  <FormattedMessage defaultMessage="Séance de {start} à {end}" values={seance} />
                 </span>
               )}
             </span>

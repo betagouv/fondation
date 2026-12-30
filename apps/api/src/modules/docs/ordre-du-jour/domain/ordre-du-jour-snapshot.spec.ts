@@ -23,7 +23,7 @@ function makeSnapshot(
     ordreDuJourId: makeId('OrdreDuJourId'),
     presidentDeSeance,
     propositions,
-    sessionMeetingDate: DateOnly.fromJson({ year: 2026, month: 8, day: 1 }),
+    seanceDate: DateOnly.fromJson({ year: 2026, month: 8, day: 1 }),
   });
 }
 

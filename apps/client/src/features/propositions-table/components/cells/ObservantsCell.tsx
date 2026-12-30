@@ -13,8 +13,8 @@ export function ObservantsCell({ proposition }: { proposition: SessionPropositio
       context={isSg ? 'sg' : 'membre'}
       proposition={{
         ...proposition,
-        legacyObservers: proposition.content.observants ?? [],
         name: proposition.content.nomMagistrat,
+        observantsAnnonces: proposition.content.observantsAnnonces ?? [],
       }}
     />
   );

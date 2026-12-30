@@ -94,7 +94,7 @@ model OrdreDuJourVersion {
   status        PrismaDocVersionStatusEnum @default(DRAFT)
 
   date               DateTime @db.Date
-  sessionMeetingDate DateTime @map("session_meeting_date") @db.Date
+  seanceDate DateTime @map("seance_date") @db.Date
 
   presidentDeSeanceId            String?                      @map("president_de_seance_id") @db.Uuid
   presidentDeSeanceFirstName     String                       @map("president_de_seance_first_name")
@@ -189,9 +189,9 @@ model ProcesVerbalVersion {
   version        Int
   status         PrismaDocVersionStatusEnum @default(DRAFT)
 
-  sessionMeetingDate         DateTime @map("session_meeting_date") @db.Date
-  sessionMeetingStartingTime DateTime @map("session_meeting_starting_time") @db.Time
-  sessionMeetingEndingTime   DateTime @map("session_meeting_ending_time") @db.Time
+  seanceDate         DateTime @map("seance_date") @db.Date
+  seanceStartingTime DateTime @map("seance_starting_time") @db.Time
+  seanceEndingTime   DateTime @map("seance_ending_time") @db.Time
   hasRenunciation            Boolean  @map("has_renunciation")
 
   // what the intro of the stored html, the one its PDF prints, says of the ordre du jour and the session: written
@@ -517,7 +517,7 @@ model ProcesVerbalVersionSystemUpdate {
   @@schema("docs")
 }
 
-/// each change a validated procès-verbal did not follow, since it reports its meeting as it was held
+/// each change a validated procès-verbal did not follow, since it reports its séance as it was held
 model ProcesVerbalVersionSkippedUpdate {
   versionId String                         @map("version_id") @db.Uuid
   cause     PrismaDocSystemUpdateCauseEnum

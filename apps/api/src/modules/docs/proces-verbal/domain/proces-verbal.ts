@@ -393,7 +393,7 @@ export class ProcesVerbal {
     this.#messages.push(new ProcesVerbalInvalidated(this.id, diff, changed));
   }
 
-  /** a validated procès-verbal tells its meeting as it was held: the application only says what changed since */
+  /** a validated procès-verbal tells its séance as it was held: the application only says what changed since */
   private skipUpdate(command: InvalidateProcesVerbalCommand): void {
     if (command.type === 'OrdreDuJourPropositionBlockEdited') {
       if (this.snapshot.holdsProposition(command.payload.propositionId)) {
@@ -402,7 +402,7 @@ export class ProcesVerbal {
       return;
     }
 
-    // a membre renamed after the meeting does not make what it reports wrong
+    // a membre renamed after the séance does not make what it reports wrong
     const cause = INVALIDATION_CAUSES[command.type];
     if (CAUSES_EACH_DRAFT_FOLLOWS.has(cause)) return;
 

@@ -24,7 +24,7 @@ import {
   SessionTransparencePropositionMissingEvaluationUpdated,
   SessionTransparencePropositionPrioritiesUpdated,
   SessionTransparencePropositionRapporteursAffected,
-  SessionTransparencePropositionsObserversUpdated,
+  SessionTransparencePropositionsObservantsAnnoncesUpdated,
   UnknownPropositions,
   MembreDeporteAffected,
   RapporteurDeporte,
@@ -514,7 +514,7 @@ describe('SessionTransparence', () => {
               lastPosteDate: new DateOnly(2020, 9, 1),
               lastRankingDate: new DateOnly(2010, 12, 17),
               name: "ARENDT HANNAH",
-              observers: [],
+              observantsAnnonces: [],
               propositionNumber: 1,
               rank: "(10 sur une liste de 12)",
               rapporteurs: ["BOURDIEU Pierre"],
@@ -530,7 +530,7 @@ describe('SessionTransparence', () => {
               lastPosteDate: new DateOnly(2019, 9, 1),
               lastRankingDate: new DateOnly(2019, 12, 7),
               name: "GRAMSCI ANTONIO",
-              observers: [],
+              observantsAnnonces: [],
               propositionNumber: 2,
               rank: "(2 sur une liste de 2)",
               rapporteurs: ["BOURDIEU Pierre"],
@@ -573,7 +573,7 @@ describe('SessionTransparence', () => {
               lastPosteDate: new DateOnly(2020, 9, 1),
               lastRankingDate: new DateOnly(2010, 12, 17),
               name: "ARENDT HANNAH",
-              observers: [],
+              observantsAnnonces: [],
               propositionNumber: 1,
               rank: "(10 sur une liste de 12)",
               rapporteurs: ["BOURDIEU Pierre"],
@@ -590,7 +590,7 @@ describe('SessionTransparence', () => {
               lastPosteDate: new DateOnly(2019, 9, 1),
               lastRankingDate: new DateOnly(2019, 12, 7),
               name: "GRAMSCI ANTONIO",
-              observers: [],
+              observantsAnnonces: [],
               propositionNumber: 2,
               rank: "(2 sur une liste de 2)",
               rapporteurs: ["BOURDIEU Pierre"],
@@ -678,7 +678,7 @@ describe('SessionTransparence', () => {
     });
   });
 
-  it('should update observers', () => {
+  it('should update the announced observants', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -694,20 +694,20 @@ describe('SessionTransparence', () => {
       version: null,
     });
 
-    session.updatePropositionObservers({
+    session.updatePropositionObservantsAnnonces({
       existingPropositions: [{ id: 'proposition-1', propositionNumber: 1 }],
-      propositions: [{ observers: ['BOURDIEU Pierre'], propositionNumber: 1 }],
+      propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
     });
 
     const [message] = session.messages;
     expect(message).toEqual(
-      new SessionTransparencePropositionsObserversUpdated(session.id, [
-        { id: 'proposition-1', observers: ['BOURDIEU Pierre'] },
+      new SessionTransparencePropositionsObservantsAnnoncesUpdated(session.id, [
+        { id: 'proposition-1', observantsAnnonces: ['BOURDIEU Pierre'] },
       ]),
     );
   });
 
-  it('should throw when updating observers, but proposition number is unknown', () => {
+  it('should throw when updating the announced observants, but proposition number is unknown', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -716,14 +716,14 @@ describe('SessionTransparence', () => {
     });
 
     expect(() =>
-      session.updatePropositionObservers({
+      session.updatePropositionObservantsAnnonces({
         existingPropositions: [],
-        propositions: [{ observers: ['BOURDIEU Pierre'], propositionNumber: 1 }],
+        propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
       }),
     ).toThrow(new UnknownPropositions([1]));
   });
 
-  it('should throw when updating observers on propositions already restituées', () => {
+  it('should throw when updating the announced observants on propositions already restituées', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
       id: makeId('NominationSessionId'),
@@ -740,9 +740,9 @@ describe('SessionTransparence', () => {
     });
 
     expect(() =>
-      session.updatePropositionObservers({
+      session.updatePropositionObservantsAnnonces({
         existingPropositions: [{ id: 'proposition-id-1', propositionNumber: 1 }],
-        propositions: [{ observers: ['BOURDIEU Pierre'], propositionNumber: 1 }],
+        propositions: [{ observantsAnnonces: ['BOURDIEU Pierre'], propositionNumber: 1 }],
       }),
     ).toThrow(CantUpdatePropositions);
   });

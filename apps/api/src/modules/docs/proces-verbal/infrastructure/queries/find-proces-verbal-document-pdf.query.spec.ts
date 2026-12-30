@@ -44,7 +44,7 @@ describe('FindProcesVerbalDocumentPdfQuery', () => {
       procesVerbal: {
         ordreDuJour: { formation: 'SIEGE', sessionId: 'session-id', sessionName: 'Transparence' },
       },
-      sessionMeetingDate: new Date('2026-02-10'),
+      seanceDate: new Date('2026-02-10'),
     } as never);
   });
 
