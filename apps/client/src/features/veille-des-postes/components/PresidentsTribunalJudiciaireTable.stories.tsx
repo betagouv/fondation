@@ -6,9 +6,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { ListedTribunalJudiciairePresidentsDto } from '@api/types';
+import type { ListedPresidentsTribunalJudiciaireDto } from '@api/types';
 
-import { TribunalJudiciairePresidentsTable } from './TribunalJudiciairePresidentsTable';
+import { PresidentsTribunalJudiciaireTable } from './PresidentsTribunalJudiciaireTable';
 import {
   storyStatusFor,
   vacancePosteHandlers,
@@ -18,7 +18,7 @@ import {
   storyMagistratOf,
 } from './veille-des-postes.story-fixtures';
 
-type TribunalJudiciaire = ListedTribunalJudiciairePresidentsDto['items'][number];
+type TribunalJudiciaire = ListedPresidentsTribunalJudiciaireDto['items'][number];
 
 const RESSORTS: [string, string[]][] = [
   [
@@ -141,7 +141,7 @@ const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
     );
     const counts = storyCounts(searched);
 
-    return HttpResponse.json<ListedTribunalJudiciairePresidentsDto>({
+    return HttpResponse.json<ListedPresidentsTribunalJudiciaireDto>({
       ...counts,
       currentPageIndex: page,
       items: searched
@@ -157,7 +157,7 @@ const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
     });
   });
 
-function TribunalJudiciairePresidentsStory() {
+function PresidentsTribunalJudiciaireStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
 
@@ -178,7 +178,7 @@ function TribunalJudiciairePresidentsStory() {
             barClassName="fr-pt-6v"
             contentClassName="fr-container fr-mt-6v fr-mb-8v"
           >
-            <TribunalJudiciairePresidentsTable
+            <PresidentsTribunalJudiciaireTable
               filtersSlot={filtersSlot}
               onSidePanelToggle={() => {}}
               titleSlot={titleSlot}
@@ -194,7 +194,7 @@ const meta = {
   beforeEach: ({ msw }) => {
     msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(TRIBUNAUX_JUDICIAIRES));
   },
-  component: TribunalJudiciairePresidentsStory,
+  component: PresidentsTribunalJudiciaireStory,
   parameters: {
     docs: {
       description: {
@@ -205,8 +205,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/TribunalJudiciairePresidentsTable',
-} satisfies Meta<typeof TribunalJudiciairePresidentsStory>;
+  title: 'Session/CSM/VeilleDesPostes/PresidentsTribunalJudiciaireTable',
+} satisfies Meta<typeof PresidentsTribunalJudiciaireStory>;
 
 export default meta;
 

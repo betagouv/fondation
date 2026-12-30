@@ -14,7 +14,7 @@ const HELD: HeldPoste = {
   installationDate: null,
   juridictionId: 'TJ  GRASSE',
   posteId: 7,
-  watched: 'TRIBUNAL_JUDICIAIRE_PRESIDENT',
+  watched: 'PRESIDENT_TRIBUNAL_JUDICIAIRE',
 };
 
 describe('CommentedPosteFinder', () => {

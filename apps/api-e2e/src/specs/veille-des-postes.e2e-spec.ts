@@ -39,7 +39,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
     const listed = async () => {
-      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+      const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
         query: { search: lastName },
         throwOnError: true,
       });
@@ -139,8 +139,8 @@ test.describe('Veille des postes E2E', () => {
     const search = { query: { search: lastName }, throwOnError: true } as const;
     const listed = await Promise.all([
       membre.veilleDesPostes.listMagistratsCourDeCassation(search),
-      membre.veilleDesPostes.listTribunalJudiciairePresidents(search),
-      membre.veilleDesPostes.listCourDAppelFirstPresidents(search),
+      membre.veilleDesPostes.listPresidentsTribunalJudiciaire(search),
+      membre.veilleDesPostes.listPremiersPresidentsCourDAppel(search),
     ]);
     const { data: found } = await membre.veilleDesPostes.findVacancePoste({
       path: { magistratId },
@@ -208,7 +208,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
     const listedWithin = async (deadline: 'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS') => {
-      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+      const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
         query: { deadlines: [deadline], search: lastName },
         throwOnError: true,
       });
@@ -281,7 +281,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { search: `Lyon ${lastName}` },
       throwOnError: true,
     });
@@ -334,7 +334,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { ressorts: ['CA  AIX EN PROVENCE'], search: `Aix-en-Provence ${lastName}` },
       throwOnError: true,
     });
@@ -366,7 +366,7 @@ test.describe('Veille des postes E2E', () => {
       },
     ]);
 
-    const { data: otherRessort } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data: otherRessort } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { ressorts: ['CA  LYON'], search: lastName },
       throwOnError: true,
     });
@@ -440,7 +440,7 @@ test.describe('Veille des postes E2E', () => {
       name: `Transparence ${lastName} à Béziers`,
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: 'Narbonne' },
       throwOnError: true,
     });
@@ -489,7 +489,7 @@ test.describe('Veille des postes E2E', () => {
       status: 'VALIDATED',
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -532,7 +532,7 @@ test.describe('Veille des postes E2E', () => {
     });
     await docs.procesVerbal(ordreDuJour, { presidentDeSeanceId, status: 'VALIDATED' });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -583,7 +583,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -648,7 +648,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -690,7 +690,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { limit: 100, statuses: ['VACANT'] },
       throwOnError: true,
     });
@@ -710,7 +710,7 @@ test.describe('Veille des postes E2E', () => {
     agent,
     expect,
   }) => {
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { deadlines: ['WITHIN_SIX_MONTHS'], search: 'Reims' },
       throwOnError: true,
     });
@@ -920,7 +920,7 @@ test.describe('Veille des postes E2E', () => {
       status: 'VALIDATED',
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: lastName },
       throwOnError: true,
     });
@@ -1052,7 +1052,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { search: `Montpellier ${lastName}` },
       throwOnError: true,
     });
@@ -1131,7 +1131,7 @@ test.describe('Veille des postes E2E', () => {
       name: 'Transparence annuelle',
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { alerts: ['RETIREMENT'], search: lastName },
       throwOnError: true,
     });
@@ -1145,7 +1145,7 @@ test.describe('Veille des postes E2E', () => {
   test('should write a comment on a juridiction, show it in the table, then erase it', async ({ agent, expect }) => {
     const path = { juridictionId: 'TJ  NARBONNE' };
     const listed = async () => {
-      const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+      const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
         query: { search: 'Narbonne' },
         throwOnError: true,
       });
@@ -1179,7 +1179,7 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { search: 'Reims' },
       throwOnError: true,
     });
@@ -1561,7 +1561,7 @@ test.describe('Veille des postes E2E', () => {
     await sendCandidature(withdrawn);
     await sendCandidature({ ...withdrawn, changedAt: '2026-12-04T10:00:00+01:00', status: 'WITHDRAWN' });
 
-    const { data } = await agent.veilleDesPostes.listCourDAppelFirstPresidents({
+    const { data } = await agent.veilleDesPostes.listPremiersPresidentsCourDAppel({
       query: { search: 'Aix en Provence' },
       throwOnError: true,
     });
@@ -1916,7 +1916,7 @@ test.describe('Veille des postes E2E', () => {
       target: { id: 'TJ  BEZIERS' },
     });
 
-    const { data } = await agent.veilleDesPostes.listTribunalJudiciairePresidents({
+    const { data } = await agent.veilleDesPostes.listPresidentsTribunalJudiciaire({
       query: { search: 'Béziers' },
       throwOnError: true,
     });

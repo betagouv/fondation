@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import z from 'zod';
 
-import { listCourDAppelFirstPresidentsRawQuery } from '../../../../generated/prisma/sql';
+import { listPremiersPresidentsCourDAppelRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
@@ -12,15 +12,15 @@ import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { COUR_D_APPEL_HEADS } from '../../domain/cour-d-appel-first-president';
 import { civilityOf, courDAppelHeadTitle } from '../../domain/magistrat-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
+import { COUR_D_APPEL_HEADS } from '../../domain/premier-president-cour-d-appel';
 import { readsVacanceDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
-import type { ListCourDAppelFirstPresidentsDto } from '../dtos/veille-des-postes.dto';
+import type { ListPremiersPresidentsCourDAppelDto } from '../dtos/veille-des-postes.dto';
 import { MagistratPropositionsFinder } from '../finders/magistrat-propositions.finder';
 import {
   alertJson,
@@ -32,7 +32,7 @@ import {
 } from '../magistrat-alerts';
 
 @Injectable()
-export class ListCourDAppelFirstPresidentsQuery {
+export class ListPremiersPresidentsCourDAppelQuery {
   constructor(
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
@@ -47,13 +47,13 @@ export class ListCourDAppelFirstPresidentsQuery {
     pagination: Pagination;
     reader: VeilleDesPostesReader;
     search: string | undefined;
-    sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
+    sorting: Sortable<ListPremiersPresidentsCourDAppelDto>;
     statuses: readonly PosteStatus[];
-  }): Promise<ListedCourDAppelFirstPresidentsDto> {
+  }): Promise<ListedPremiersPresidentsCourDAppelDto> {
     const withDetails = readsVacanceDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const juridictions = await this.db.tx.$queryRawTyped(
-      listCourDAppelFirstPresidentsRawQuery(
+      listPremiersPresidentsCourDAppelRawQuery(
         COUR_D_APPEL_HEADS.map(({ juridictionTypeId }) => juridictionTypeId),
         COUR_D_APPEL_HEADS.map(({ fonctionId }) => fonctionId),
         search,
@@ -85,7 +85,7 @@ export class ListCourDAppelFirstPresidentsQuery {
               installationDate,
               proposition: propositions.get(juridiction.id) ?? null,
             },
-            alertRulesOf('COUR_D_APPEL_FIRST_PRESIDENT'),
+            alertRulesOf('PREMIER_PRESIDENT_COUR_D_APPEL'),
             today,
           )
         : [];
@@ -151,7 +151,7 @@ export class ListCourDAppelFirstPresidentsQuery {
   }
 }
 
-export class ListedCourDAppelFirstPresidentsDto extends createPaginatedZodDto(
+export class ListedPremiersPresidentsCourDAppelDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(magistratAlertSchema),
     /** the candidatures still in the running for the poste, whatever their appel */

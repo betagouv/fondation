@@ -30,14 +30,14 @@ const YEARS_BEFORE_A_MOVE = 7;
 const MOVE_NOTICE_MONTHS = 6;
 
 export type WatchedPoste =
-  | 'COUR_D_APPEL_FIRST_PRESIDENT'
-  | 'TRIBUNAL_JUDICIAIRE_PRESIDENT'
+  | 'PREMIER_PRESIDENT_COUR_D_APPEL'
+  | 'PRESIDENT_TRIBUNAL_JUDICIAIRE'
   | CourDeCassationFonction;
 export type AlertRules = { movesAfterSevenYears: boolean; retirementAge: number };
 
 /** the head of a cour d'appel or of a tribunal judiciaire, one per juridiction */
 export function isHeadOfJuridiction(poste: WatchedPoste): boolean {
-  return poste === 'COUR_D_APPEL_FIRST_PRESIDENT' || poste === 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
+  return poste === 'PREMIER_PRESIDENT_COUR_D_APPEL' || poste === 'PRESIDENT_TRIBUNAL_JUDICIAIRE';
 }
 
 /** only the heads of a juridiction must move after seven years */

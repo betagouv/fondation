@@ -2,7 +2,7 @@ import {
   civilityOf,
   courDAppelHeadTitle,
   magistratCourDeCassationTitle,
-  tribunalJudiciairePresidentTitle,
+  presidentTribunalJudiciaireTitle,
 } from './magistrat-title';
 
 describe('civilityOf', () => {
@@ -61,10 +61,10 @@ describe('magistratCourDeCassationTitle', () => {
   });
 });
 
-describe('tribunalJudiciairePresidentTitle', () => {
+describe('presidentTribunalJudiciaireTitle', () => {
   it('titles a president', () => {
     expect(
-      tribunalJudiciairePresidentTitle({
+      presidentTribunalJudiciaireTitle({
         civility: 'MME',
         juridictionLabel: 'Tribunal judiciaire de Grasse',
       }),

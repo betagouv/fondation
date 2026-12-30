@@ -1,9 +1,9 @@
 import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../shared/juridiction';
 
-import { COUR_D_APPEL_HEADS } from './cour-d-appel-first-president';
 import { COUR_DE_CASSATION_ID, courDeCassationFonctionOf } from './cour-de-cassation-fonction';
 import type { WatchedPoste } from './poste-alert';
-import { PRESIDENT_FONCTION_ID } from './tribunal-judiciaire-president';
+import { COUR_D_APPEL_HEADS } from './premier-president-cour-d-appel';
+import { PRESIDENT_FONCTION_ID } from './president-tribunal-judiciaire';
 
 /** the poste a table of the veille des postes lists (as its query selects it): null for any other */
 export function watchedPosteOf(lolfi: {
@@ -17,13 +17,13 @@ export function watchedPosteOf(lolfi: {
     (head) => head.juridictionTypeId === lolfi.juridictionTypeId && head.fonctionId === lolfi.fonctionId,
   );
   if (headsCourDAppel) {
-    return 'COUR_D_APPEL_FIRST_PRESIDENT';
+    return 'PREMIER_PRESIDENT_COUR_D_APPEL';
   }
   if (
     TRIBUNAL_JUDICIAIRE_TYPE_IDS.includes(lolfi.juridictionTypeId) &&
     lolfi.fonctionId === PRESIDENT_FONCTION_ID
   ) {
-    return 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
+    return 'PRESIDENT_TRIBUNAL_JUDICIAIRE';
   }
   return null;
 }

@@ -33,7 +33,11 @@ const NOT_PROFILED = {
   precision: null,
   profiled: false,
 };
-const PREMIER_PRESIDENT = { ...NOT_PROFILED, fonction: 'PREMIER_PRESIDENT', id: 'first-president' } as const;
+const PREMIER_PRESIDENT = {
+  ...NOT_PROFILED,
+  fonction: 'PREMIER_PRESIDENT',
+  id: 'premier-president',
+} as const;
 const PROFILED_CONSEILLER = {
   ...NOT_PROFILED,
   fonction: 'CONSEILLER',

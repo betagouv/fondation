@@ -44,15 +44,15 @@ import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import { WritePosteCommentDto } from './infrastructure/dtos/poste-comment.dto';
 import { DeclareVacancePosteDto } from './infrastructure/dtos/vacance-poste.dto';
 import {
-  ListCourDAppelFirstPresidentsDto,
   ListMagistratsCourDeCassationDto,
-  ListTribunalJudiciairePresidentsDto,
+  ListPremiersPresidentsCourDAppelDto,
+  ListPresidentsTribunalJudiciaireDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import { FoundPosteCommentDto } from './infrastructure/queries/find-poste-comment.query';
 import { FoundVacancePosteDto } from './infrastructure/queries/find-vacance-poste.query';
-import { ListedCourDAppelFirstPresidentsDto } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
 import { ListedMagistratsCourDeCassationDto } from './infrastructure/queries/list-magistrats-cour-de-cassation.query';
-import { ListedTribunalJudiciairePresidentsDto } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
+import { ListedPremiersPresidentsCourDAppelDto } from './infrastructure/queries/list-premiers-presidents-cour-d-appel.query';
+import { ListedPresidentsTribunalJudiciaireDto } from './infrastructure/queries/list-presidents-tribunal-judiciaire.query';
 import { OpenedVacancePosteAttachmentDto } from './infrastructure/queries/open-vacance-poste-attachment.query';
 import { VeilleDesPostesFilter } from './infrastructure/veille-des-postes.filter';
 import { VeilleDesPostesService } from './veille-des-postes.service';
@@ -71,13 +71,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedCourDAppelFirstPresidentsDto })
-  listCourDAppelFirstPresidents(
-    @Query() query: ListCourDAppelFirstPresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPremiersPresidentsCourDAppelDto })
+  listPremiersPresidentsCourDAppel(
+    @Query() query: ListPremiersPresidentsCourDAppelDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleDesPostesReader,
-  ): Promise<ListedCourDAppelFirstPresidentsDto> {
-    return this.veilleDesPostes.listCourDAppelFirstPresidents({
+  ): Promise<ListedPremiersPresidentsCourDAppelDto> {
+    return this.veilleDesPostes.listPremiersPresidentsCourDAppel({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -114,13 +114,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedTribunalJudiciairePresidentsDto })
-  listTribunalJudiciairePresidents(
-    @Query() query: ListTribunalJudiciairePresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPresidentsTribunalJudiciaireDto })
+  listPresidentsTribunalJudiciaire(
+    @Query() query: ListPresidentsTribunalJudiciaireDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleDesPostesReader,
-  ): Promise<ListedTribunalJudiciairePresidentsDto> {
-    return this.veilleDesPostes.listTribunalJudiciairePresidents({
+  ): Promise<ListedPresidentsTribunalJudiciaireDto> {
+    return this.veilleDesPostes.listPresidentsTribunalJudiciaire({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,

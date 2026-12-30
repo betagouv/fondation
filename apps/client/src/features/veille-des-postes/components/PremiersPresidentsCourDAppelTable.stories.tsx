@@ -6,9 +6,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { ListedCourDAppelFirstPresidentsDto } from '@api/types';
+import type { ListedPremiersPresidentsCourDAppelDto } from '@api/types';
 
-import { CourDAppelFirstPresidentsTable } from './CourDAppelFirstPresidentsTable';
+import { PremiersPresidentsCourDAppelTable } from './PremiersPresidentsCourDAppelTable';
 import {
   storyStatusFor,
   vacancePosteHandlers,
@@ -17,7 +17,7 @@ import {
   storyMagistratOf,
 } from './veille-des-postes.story-fixtures';
 
-type CourDAppel = ListedCourDAppelFirstPresidentsDto['items'][number];
+type CourDAppel = ListedPremiersPresidentsCourDAppelDto['items'][number];
 
 const JURIDICTIONS = [
   "Cour d'appel d'Agen",
@@ -113,7 +113,7 @@ const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
     );
     const counts = storyCounts(searched);
 
-    return HttpResponse.json<ListedCourDAppelFirstPresidentsDto>({
+    return HttpResponse.json<ListedPremiersPresidentsCourDAppelDto>({
       ...counts,
       currentPageIndex: page,
       items: searched
@@ -124,7 +124,7 @@ const juridictionsHandlerFor = (reader: { asSecretariat: boolean }) =>
     });
   });
 
-function CourDAppelFirstPresidentsStory() {
+function PremiersPresidentsCourDAppelStory() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
 
@@ -145,7 +145,7 @@ function CourDAppelFirstPresidentsStory() {
             barClassName="fr-pt-6v"
             contentClassName="fr-container fr-mt-6v fr-mb-8v"
           >
-            <CourDAppelFirstPresidentsTable
+            <PremiersPresidentsCourDAppelTable
               filtersSlot={filtersSlot}
               onSidePanelToggle={() => {}}
               titleSlot={titleSlot}
@@ -161,7 +161,7 @@ const meta = {
   beforeEach: ({ msw }) => {
     msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(COURS_D_APPEL));
   },
-  component: CourDAppelFirstPresidentsStory,
+  component: PremiersPresidentsCourDAppelStory,
   parameters: {
     docs: {
       description: {
@@ -172,8 +172,8 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cours-d-appel'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/CourDAppelFirstPresidentsTable',
-} satisfies Meta<typeof CourDAppelFirstPresidentsStory>;
+  title: 'Session/CSM/VeilleDesPostes/PremiersPresidentsCourDAppelTable',
+} satisfies Meta<typeof PremiersPresidentsCourDAppelStory>;
 
 export default meta;
 

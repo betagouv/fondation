@@ -41,11 +41,11 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     | 'findJuridictionComment'
     | 'findPosteComment'
     | 'findVacancePoste'
-    | 'listCourDAppelFirstPresidents'
+    | 'listPremiersPresidentsCourDAppel'
     | 'listMagistratsCourDeCassation'
     | 'listVivierOfCourDeCassation'
     | 'listVivierOfJuridiction'
-    | 'listTribunalJudiciairePresidents'
+    | 'listPresidentsTribunalJudiciaire'
   >;
 };
 

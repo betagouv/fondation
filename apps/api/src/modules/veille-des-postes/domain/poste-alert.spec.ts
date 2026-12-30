@@ -130,8 +130,8 @@ describe('deadlinesOf', () => {
 
 describe('alertRulesOf', () => {
   it.each([
-    ['COUR_D_APPEL_FIRST_PRESIDENT', { movesAfterSevenYears: true, retirementAge: 67 }],
-    ['TRIBUNAL_JUDICIAIRE_PRESIDENT', { movesAfterSevenYears: true, retirementAge: 67 }],
+    ['PREMIER_PRESIDENT_COUR_D_APPEL', { movesAfterSevenYears: true, retirementAge: 67 }],
+    ['PRESIDENT_TRIBUNAL_JUDICIAIRE', { movesAfterSevenYears: true, retirementAge: 67 }],
     ['PREMIER_PRESIDENT', { movesAfterSevenYears: false, retirementAge: 68 }],
     ['CONSEILLER', { movesAfterSevenYears: false, retirementAge: 67 }],
   ] as const)('gives the %s poste its rules', (poste, rules) => {
@@ -213,8 +213,8 @@ describe('the alert of a proposition for a woman', () => {
 
 describe('isHeadOfJuridiction', () => {
   it.each([
-    ['COUR_D_APPEL_FIRST_PRESIDENT', true],
-    ['TRIBUNAL_JUDICIAIRE_PRESIDENT', true],
+    ['PREMIER_PRESIDENT_COUR_D_APPEL', true],
+    ['PRESIDENT_TRIBUNAL_JUDICIAIRE', true],
     ['CONSEILLER', false],
     ['PREMIER_PRESIDENT', false],
   ] as const)('tells whether %s heads a juridiction: %s', (poste, head) => {

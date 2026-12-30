@@ -11,9 +11,9 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type {
-  ListedCourDAppelFirstPresidentsDto,
   ListedMagistratsCourDeCassationDto,
-  ListedTribunalJudiciairePresidentsDto,
+  ListedPremiersPresidentsCourDAppelDto,
+  ListedPresidentsTribunalJudiciaireDto,
 } from '@api/types';
 
 import { CoursDAppelTab } from './CoursDAppelTab';
@@ -47,22 +47,22 @@ const ROW = {
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;
 
-type Row = Omit<ListedCourDAppelFirstPresidentsDto['items'][number], 'juridiction'>;
+type Row = Omit<ListedPremiersPresidentsCourDAppelDto['items'][number], 'juridiction'>;
 
 function renderPage(path: string, rows: Row[] = [ROW]) {
-  vi.spyOn($api.veilleDesPostes, 'listCourDAppelFirstPresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listPremiersPresidentsCourDAppel').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
         juridiction: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
       })),
-    } satisfies ListedCourDAppelFirstPresidentsDto,
+    } satisfies ListedPremiersPresidentsCourDAppelDto,
   } as never);
   vi.spyOn($api.veilleDesPostes, 'listMagistratsCourDeCassation').mockResolvedValue({
     data: { ...PAGE, fonctions: [], items: [] } satisfies ListedMagistratsCourDeCassationDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listTribunalJudiciairePresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listPresidentsTribunalJudiciaire').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
@@ -71,7 +71,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
-    } satisfies ListedTribunalJudiciairePresidentsDto,
+    } satisfies ListedPresidentsTribunalJudiciaireDto,
   } as never);
 
   render(

@@ -25,7 +25,7 @@ export function courDAppelHeadTitle(magistrat: {
   juridictionTypeId: string;
 }): string {
   if (magistrat.juridictionTypeId === TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID)
-    return tribunalJudiciairePresidentTitle(magistrat);
+    return presidentTribunalJudiciaireTitle(magistrat);
 
   const title = titleOf({ man: 'Premier président', woman: 'Première présidente' }, magistrat.civility);
   return `${title} de la ${lowerFirst(magistrat.juridictionLabel)}`;
@@ -45,7 +45,7 @@ export function magistratCourDeCassationTitle(magistrat: {
     : `${title} ${juridiction}`;
 }
 
-export function tribunalJudiciairePresidentTitle(magistrat: {
+export function presidentTribunalJudiciaireTitle(magistrat: {
   civility: Civility | null;
   juridictionLabel: string;
 }): string {

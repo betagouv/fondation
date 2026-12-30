@@ -2869,7 +2869,7 @@ export type FollowUpOnObservationsDto = {
     observationIds: Array<string>;
 };
 
-export type ListedCourDAppelFirstPresidentsDto = {
+export type ListedPremiersPresidentsCourDAppelDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -3008,7 +3008,7 @@ export type ListedMagistratsCourDeCassationDto = {
     }>;
 };
 
-export type ListedTribunalJudiciairePresidentsDto = {
+export type ListedPresidentsTribunalJudiciaireDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -7669,7 +7669,7 @@ export type FollowUpOnObservationsResponses = {
 
 export type FollowUpOnObservationsResponse = FollowUpOnObservationsResponses[keyof FollowUpOnObservationsResponses];
 
-export type ListCourDAppelFirstPresidentsData = {
+export type ListPremiersPresidentsCourDAppelData = {
     body?: never;
     path?: never;
     query?: {
@@ -7688,11 +7688,11 @@ export type ListCourDAppelFirstPresidentsData = {
     url: '/api/veille-des-postes/v1/cours-d-appel';
 };
 
-export type ListCourDAppelFirstPresidentsResponses = {
-    200: ListedCourDAppelFirstPresidentsDto;
+export type ListPremiersPresidentsCourDAppelResponses = {
+    200: ListedPremiersPresidentsCourDAppelDto;
 };
 
-export type ListCourDAppelFirstPresidentsResponse = ListCourDAppelFirstPresidentsResponses[keyof ListCourDAppelFirstPresidentsResponses];
+export type ListPremiersPresidentsCourDAppelResponse = ListPremiersPresidentsCourDAppelResponses[keyof ListPremiersPresidentsCourDAppelResponses];
 
 export type ListMagistratsCourDeCassationData = {
     body?: never;
@@ -7720,7 +7720,7 @@ export type ListMagistratsCourDeCassationResponses = {
 
 export type ListMagistratsCourDeCassationResponse = ListMagistratsCourDeCassationResponses[keyof ListMagistratsCourDeCassationResponses];
 
-export type ListTribunalJudiciairePresidentsData = {
+export type ListPresidentsTribunalJudiciaireData = {
     body?: never;
     path?: never;
     query?: {
@@ -7740,11 +7740,11 @@ export type ListTribunalJudiciairePresidentsData = {
     url: '/api/veille-des-postes/v1/tribunaux-judiciaires';
 };
 
-export type ListTribunalJudiciairePresidentsResponses = {
-    200: ListedTribunalJudiciairePresidentsDto;
+export type ListPresidentsTribunalJudiciaireResponses = {
+    200: ListedPresidentsTribunalJudiciaireDto;
 };
 
-export type ListTribunalJudiciairePresidentsResponse = ListTribunalJudiciairePresidentsResponses[keyof ListTribunalJudiciairePresidentsResponses];
+export type ListPresidentsTribunalJudiciaireResponse = ListPresidentsTribunalJudiciaireResponses[keyof ListPresidentsTribunalJudiciaireResponses];
 
 export type WithdrawVacancePosteData = {
     body?: never;

@@ -8,9 +8,9 @@ import { HeldPosteFinder } from './infrastructure/finders/held-poste.finder';
 import { MagistratPropositionsFinder } from './infrastructure/finders/magistrat-propositions.finder';
 import { FindPosteCommentQuery } from './infrastructure/queries/find-poste-comment.query';
 import { FindVacancePosteQuery } from './infrastructure/queries/find-vacance-poste.query';
-import { ListCourDAppelFirstPresidentsQuery } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
 import { ListMagistratsCourDeCassationQuery } from './infrastructure/queries/list-magistrats-cour-de-cassation.query';
-import { ListTribunalJudiciairePresidentsQuery } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
+import { ListPremiersPresidentsCourDAppelQuery } from './infrastructure/queries/list-premiers-presidents-cour-d-appel.query';
+import { ListPresidentsTribunalJudiciaireQuery } from './infrastructure/queries/list-presidents-tribunal-judiciaire.query';
 import { OpenVacancePosteAttachmentQuery } from './infrastructure/queries/open-vacance-poste-attachment.query';
 import { PosteCommentRepository } from './infrastructure/repositories/poste-comment.repository';
 import { VacancePosteRepository } from './infrastructure/repositories/vacance-poste.repository';
@@ -28,9 +28,9 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
     FindVacancePosteQuery,
     HeldPosteFinder,
     MagistratPropositionsFinder,
-    ListCourDAppelFirstPresidentsQuery,
+    ListPremiersPresidentsCourDAppelQuery,
     ListMagistratsCourDeCassationQuery,
-    ListTribunalJudiciairePresidentsQuery,
+    ListPresidentsTribunalJudiciaireQuery,
     OpenVacancePosteAttachmentQuery,
     PosteCommentRepository,
     VacancePosteRepository,

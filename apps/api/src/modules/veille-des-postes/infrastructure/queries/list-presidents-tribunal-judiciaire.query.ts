@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import z from 'zod';
 
-import { listTribunalJudiciairePresidentsRawQuery } from '../../../../generated/prisma/sql';
+import { listPresidentsTribunalJudiciaireRawQuery } from '../../../../generated/prisma/sql';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
 import { facetedRows } from '../../../../utils/faceted-rows';
 import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
@@ -13,15 +13,15 @@ import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../fr
 import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../../shared/juridiction';
-import { civilityOf, tribunalJudiciairePresidentTitle } from '../../domain/magistrat-title';
+import { civilityOf, presidentTribunalJudiciaireTitle } from '../../domain/magistrat-title';
 import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
-import { PRESIDENT_FONCTION_ID } from '../../domain/tribunal-judiciaire-president';
+import { PRESIDENT_FONCTION_ID } from '../../domain/president-tribunal-judiciaire';
 import { readsVacanceDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
-import type { ListTribunalJudiciairePresidentsDto } from '../dtos/veille-des-postes.dto';
+import type { ListPresidentsTribunalJudiciaireDto } from '../dtos/veille-des-postes.dto';
 import { MagistratPropositionsFinder } from '../finders/magistrat-propositions.finder';
 import {
   alertJson,
@@ -33,7 +33,7 @@ import {
 } from '../magistrat-alerts';
 
 @Injectable()
-export class ListTribunalJudiciairePresidentsQuery {
+export class ListPresidentsTribunalJudiciaireQuery {
   constructor(
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
@@ -49,13 +49,13 @@ export class ListTribunalJudiciairePresidentsQuery {
     reader: VeilleDesPostesReader;
     ressorts: readonly string[];
     search: string | undefined;
-    sorting: Sortable<ListTribunalJudiciairePresidentsDto>;
+    sorting: Sortable<ListPresidentsTribunalJudiciaireDto>;
     statuses: readonly PosteStatus[];
-  }): Promise<ListedTribunalJudiciairePresidentsDto> {
+  }): Promise<ListedPresidentsTribunalJudiciaireDto> {
     const withDetails = readsVacanceDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const juridictions = await this.db.tx.$queryRawTyped(
-      listTribunalJudiciairePresidentsRawQuery(
+      listPresidentsTribunalJudiciaireRawQuery(
         [...TRIBUNAL_JUDICIAIRE_TYPE_IDS],
         PRESIDENT_FONCTION_ID,
         search,
@@ -88,7 +88,7 @@ export class ListTribunalJudiciairePresidentsQuery {
               installationDate,
               proposition: propositions.get(juridiction.id) ?? null,
             },
-            alertRulesOf('TRIBUNAL_JUDICIAIRE_PRESIDENT'),
+            alertRulesOf('PRESIDENT_TRIBUNAL_JUDICIAIRE'),
             today,
           )
         : [];
@@ -104,7 +104,7 @@ export class ListTribunalJudiciairePresidentsQuery {
           ? {
               id: juridiction.id,
               name: magistratFullName(juridiction),
-              title: tribunalJudiciairePresidentTitle({
+              title: presidentTribunalJudiciaireTitle({
                 civility: civilityOf(juridiction.civility),
                 juridictionLabel: juridiction.juridictionLabel ?? juridiction.juridictionId,
               }),
@@ -171,7 +171,7 @@ export class ListTribunalJudiciairePresidentsQuery {
   }
 }
 
-export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto(
+export class ListedPresidentsTribunalJudiciaireDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(magistratAlertSchema),
     /** the candidatures still in the running for the poste, whatever their appel */

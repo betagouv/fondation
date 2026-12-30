@@ -8,9 +8,9 @@ import { axe } from 'vitest-axe';
 import { VeilleDesPostesCard } from './VeilleDesPostesCard';
 
 const queries = vi.hoisted(() => ({
-  useUnfilteredCourDAppelFirstPresidentsQuery: vi.fn(),
   useUnfilteredMagistratsCourDeCassationQuery: vi.fn(),
-  useUnfilteredTribunalJudiciairePresidentsQuery: vi.fn(),
+  useUnfilteredPremiersPresidentsCourDAppelQuery: vi.fn(),
+  useUnfilteredPresidentsTribunalJudiciaireQuery: vi.fn(),
 }));
 
 vi.mock('@queries/veille-des-postes.queries', () => queries);
@@ -40,9 +40,9 @@ function renderCard() {
 
 describe('VeilleDesPostesCard', () => {
   beforeEach(() => {
-    queries.useUnfilteredCourDAppelFirstPresidentsQuery.mockReturnValue(counted(21, 12, 3));
+    queries.useUnfilteredPremiersPresidentsCourDAppelQuery.mockReturnValue(counted(21, 12, 3));
     queries.useUnfilteredMagistratsCourDeCassationQuery.mockReturnValue(counted(150, 60, 0));
-    queries.useUnfilteredTribunalJudiciairePresidentsQuery.mockReturnValue(counted(118, 45, 5));
+    queries.useUnfilteredPresidentsTribunalJudiciaireQuery.mockReturnValue(counted(118, 45, 5));
   });
 
   it('adds up the statuses of the three tables with the vacant postes first', async () => {

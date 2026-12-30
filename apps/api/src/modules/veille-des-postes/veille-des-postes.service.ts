@@ -15,9 +15,9 @@ import type { PosteStatus } from './domain/poste-status';
 import type { VacanceReason } from './domain/vacance-poste';
 import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import type {
-  ListCourDAppelFirstPresidentsDto,
   ListMagistratsCourDeCassationDto,
-  ListTribunalJudiciairePresidentsDto,
+  ListPremiersPresidentsCourDAppelDto,
+  ListPresidentsTribunalJudiciaireDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import {
   FindPosteCommentQuery,
@@ -28,17 +28,17 @@ import {
   FoundVacancePosteDto,
 } from './infrastructure/queries/find-vacance-poste.query';
 import {
-  ListCourDAppelFirstPresidentsQuery,
-  ListedCourDAppelFirstPresidentsDto,
-} from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
-import {
   ListedMagistratsCourDeCassationDto,
   ListMagistratsCourDeCassationQuery,
 } from './infrastructure/queries/list-magistrats-cour-de-cassation.query';
 import {
-  ListedTribunalJudiciairePresidentsDto,
-  ListTribunalJudiciairePresidentsQuery,
-} from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
+  ListedPremiersPresidentsCourDAppelDto,
+  ListPremiersPresidentsCourDAppelQuery,
+} from './infrastructure/queries/list-premiers-presidents-cour-d-appel.query';
+import {
+  ListedPresidentsTribunalJudiciaireDto,
+  ListPresidentsTribunalJudiciaireQuery,
+} from './infrastructure/queries/list-presidents-tribunal-judiciaire.query';
 import {
   OpenedVacancePosteAttachmentDto,
   OpenVacancePosteAttachmentQuery,
@@ -63,9 +63,9 @@ export class VeilleDesPostesService {
     private readonly comments: PosteCommentRepository,
     private readonly findPosteCommentQuery: FindPosteCommentQuery,
     private readonly findVacancePosteQuery: FindVacancePosteQuery,
-    private readonly listCourDAppelFirstPresidentsQuery: ListCourDAppelFirstPresidentsQuery,
+    private readonly listPremiersPresidentsCourDAppelQuery: ListPremiersPresidentsCourDAppelQuery,
     private readonly listMagistratsCourDeCassationQuery: ListMagistratsCourDeCassationQuery,
-    private readonly listTribunalJudiciairePresidentsQuery: ListTribunalJudiciairePresidentsQuery,
+    private readonly listPresidentsTribunalJudiciaireQuery: ListPresidentsTribunalJudiciaireQuery,
     private readonly openVacancePosteAttachmentQuery: OpenVacancePosteAttachmentQuery,
     private readonly vacances: VacancePosteRepository,
   ) {}
@@ -137,13 +137,13 @@ export class VeilleDesPostesService {
     });
   }
 
-  listCourDAppelFirstPresidents(
+  listPremiersPresidentsCourDAppel(
     query: StatusAndAlertFilters & {
       reader: VeilleDesPostesReader;
-      sorting: Sortable<ListCourDAppelFirstPresidentsDto>;
+      sorting: Sortable<ListPremiersPresidentsCourDAppelDto>;
     },
-  ): Promise<ListedCourDAppelFirstPresidentsDto> {
-    return this.listCourDAppelFirstPresidentsQuery.handle(query);
+  ): Promise<ListedPremiersPresidentsCourDAppelDto> {
+    return this.listPremiersPresidentsCourDAppelQuery.handle(query);
   }
 
   listMagistratsCourDeCassation(
@@ -156,14 +156,14 @@ export class VeilleDesPostesService {
     return this.listMagistratsCourDeCassationQuery.handle(query);
   }
 
-  listTribunalJudiciairePresidents(
+  listPresidentsTribunalJudiciaire(
     query: StatusAndAlertFilters & {
       reader: VeilleDesPostesReader;
       ressorts: readonly string[];
-      sorting: Sortable<ListTribunalJudiciairePresidentsDto>;
+      sorting: Sortable<ListPresidentsTribunalJudiciaireDto>;
     },
-  ): Promise<ListedTribunalJudiciairePresidentsDto> {
-    return this.listTribunalJudiciairePresidentsQuery.handle(query);
+  ): Promise<ListedPresidentsTribunalJudiciaireDto> {
+    return this.listPresidentsTribunalJudiciaireQuery.handle(query);
   }
 
   openVacancePosteAttachment(query: {

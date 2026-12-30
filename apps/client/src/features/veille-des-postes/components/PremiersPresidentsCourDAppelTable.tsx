@@ -27,13 +27,13 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
 import {
   type AlertDeadline,
-  type CourDAppelFirstPresident,
-  type CourDAppelFirstPresidentsSorting,
+  type PremierPresidentCourDAppel,
+  type PremiersPresidentsCourDAppelSorting,
   type PosteAlert,
   type PosteStatus,
-  COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
-  COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
-  useCourDAppelFirstPresidentsQuery,
+  PREMIERS_PRESIDENTS_COUR_D_APPEL_DEFAULT_SORTING,
+  PREMIERS_PRESIDENTS_COUR_D_APPEL_PAGE_SIZE,
+  usePremiersPresidentsCourDAppelQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { JuridictionCandidaturesLink } from './JuridictionCandidaturesLink';
@@ -47,18 +47,18 @@ const SORTABLE_COLUMNS = new Set<string>([
   'juridiction',
   'name',
   'status',
-] satisfies CourDAppelFirstPresidentsSorting[number]['id'][]);
+] satisfies PremiersPresidentsCourDAppelSorting[number]['id'][]);
 
 const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false, status: false };
 
-const h = createColumnHelper<CourDAppelFirstPresident>();
+const h = createColumnHelper<PremierPresidentCourDAppel>();
 
 /** a magistrat holds one poste only, and a juridiction without one is listed once */
-function rowIdOf(premierPresident: CourDAppelFirstPresident): string {
+function rowIdOf(premierPresident: PremierPresidentCourDAppel): string {
   return premierPresident.magistrat?.id ?? premierPresident.juridiction.id;
 }
 
-function editedPosteOf(row: CourDAppelFirstPresident): EditedPoste {
+function editedPosteOf(row: PremierPresidentCourDAppel): EditedPoste {
   return {
     alerts: row.alerts,
     commented: { juridictionId: row.juridiction.id },
@@ -70,8 +70,8 @@ function editedPosteOf(row: CourDAppelFirstPresident): EditedPoste {
   };
 }
 
-function useCourDAppelFirstPresidentsColumns(props: {
-  onPosteOpened: (row: CourDAppelFirstPresident) => void;
+function usePremiersPresidentsCourDAppelColumns(props: {
+  onPosteOpened: (row: PremierPresidentCourDAppel) => void;
   /** a link of a row leaves the page: the row comes back into view on return */
   onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
@@ -170,7 +170,7 @@ function useCourDAppelFirstPresidentsColumns(props: {
   );
 }
 
-export function CourDAppelFirstPresidentsTable(props: {
+export function PremiersPresidentsCourDAppelTable(props: {
   filtersSlot: HTMLDivElement | null;
   onSidePanelToggle: (open: boolean) => void;
   titleSlot: HTMLSpanElement | null;
@@ -181,7 +181,8 @@ export function CourDAppelFirstPresidentsTable(props: {
   const onSeenRowsChange = useCallback(
     (rows: number) =>
       setSeenRows(
-        Math.ceil(rows / COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE) * COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
+        Math.ceil(rows / PREMIERS_PRESIDENTS_COUR_D_APPEL_PAGE_SIZE) *
+          PREMIERS_PRESIDENTS_COUR_D_APPEL_PAGE_SIZE,
       ),
     [],
   );
@@ -194,7 +195,7 @@ export function CourDAppelFirstPresidentsTable(props: {
       | { id: 'status'; value: PosteStatus[] }
     )[],
     globalFilter: '',
-    sorting: COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
+    sorting: PREMIERS_PRESIDENTS_COUR_D_APPEL_DEFAULT_SORTING,
   });
 
   // a saved link can carry a sort the API no longer accepts
@@ -202,7 +203,7 @@ export function CourDAppelFirstPresidentsTable(props: {
   const sorting =
     sort && SORTABLE_COLUMNS.has(sort.id)
       ? tableState.sorting
-      : COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING;
+      : PREMIERS_PRESIDENTS_COUR_D_APPEL_DEFAULT_SORTING;
 
   const {
     data,
@@ -214,7 +215,7 @@ export function CourDAppelFirstPresidentsTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useCourDAppelFirstPresidentsQuery({
+  } = usePremiersPresidentsCourDAppelQuery({
     alerts: knownValues(
       tableState.columnFilters.find((filter) => filter.id === 'alert')?.value,
       KNOWN_ALERTS,
@@ -255,7 +256,7 @@ export function CourDAppelFirstPresidentsTable(props: {
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
-    columns: useCourDAppelFirstPresidentsColumns({
+    columns: usePremiersPresidentsCourDAppelColumns({
       onPosteOpened: editing.open,
       onRowLinkClick: remember,
       statusAndAlertCounts,
