@@ -26,7 +26,7 @@ const SESSION: DetailedNominationSessionDto = {
   ...STORY_SESSION,
   dueDate: { day: 13, month: 3, year: 2026 },
   isValidated: false,
-  positionStartDate: { day: 1, month: 9, year: 2026 },
+  posteStartDate: { day: 1, month: 9, year: 2026 },
 };
 
 // as the API decides them: deletable without any attachment nor affectation, archivable once validated

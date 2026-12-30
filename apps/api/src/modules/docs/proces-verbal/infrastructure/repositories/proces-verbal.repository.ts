@@ -589,7 +589,7 @@ export class ProcesVerbalRepository {
         const fromOrdreDuJour = query.ordreDuJourEditions?.get(f.id);
 
         return {
-          grade: f.magistrat.position.grade,
+          grade: f.magistrat.poste.grade,
           htmlEdited: fromOrdreDuJour?.html ?? null,
           htmlEditedAt: fromOrdreDuJour?.at ?? null,
           htmlEditedBy: fromOrdreDuJour?.by ?? null,
@@ -600,10 +600,10 @@ export class ProcesVerbalRepository {
           number: f.number,
           outcome: f.outcome.value,
           outcomeComment: f.outcome.comment,
-          position: f.magistrat.position.label,
+          poste: f.magistrat.poste.label,
           rapporteurs: namedMembresOf(f.rapporteurs),
-          targetedGrade: f.targetPosition.grade,
-          targetedPosition: f.targetPosition.label,
+          targetedGrade: f.targetPoste.grade,
+          targetedPoste: f.targetPoste.label,
         };
       });
   }

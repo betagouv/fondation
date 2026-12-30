@@ -32,8 +32,8 @@ import {
   type Recipient,
 } from '../domain/appel-a-candidatures-recipients';
 
-import { changedPositionOf } from './appel-a-candidatures.repository';
-import { ProfiledPosts } from './profiled-posts';
+import { changedPosteOf } from './appel-a-candidatures.repository';
+import { PostesProfiles } from './postes-profiles';
 import { SIGNED_DOCUMENT_SELECT } from './signed-document.select';
 
 @Injectable()
@@ -42,7 +42,7 @@ export class AppelACandidaturesDocumentRepository {
     private readonly clock: Clock,
     private readonly db: Db,
     private readonly files: Files,
-    private readonly profiledPosts: ProfiledPosts,
+    private readonly postesProfiles: PostesProfiles,
   ) {}
 
   /** the session does not carry the fonction au CSM that tells the SG and the SGA apart */
@@ -76,16 +76,16 @@ export class AppelACandidaturesDocumentRepository {
         publishedOn: true,
         signedVersionOutdated: true,
         status: true,
-        targetPositions: {
+        targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
             chamber: true,
+            fonction: true,
             id: true,
-            position: true,
+            posteProfileId: true,
             precision: true,
             profiled: true,
-            profiledPostId: true,
           },
         },
         type: true,
@@ -107,7 +107,7 @@ export class AppelACandidaturesDocumentRepository {
         publishedOn: DateOnly.fromOptionalUtcDate(appel.publishedOn),
         signed: appel.attachments.length > 0,
         status: appel.status,
-        targetPositions: appel.targetPositions,
+        targetPostes: appel.targetPostes,
         type: appel.type,
       },
       document: document && {
@@ -243,7 +243,7 @@ export class AppelACandidaturesDocumentRepository {
           this.clock.now(),
         ),
       );
-    await this.profiledPosts.link(message, message.metadata.targetPositions, message.foundProfiledPostIds);
+    await this.postesProfiles.link(message, message.metadata.targetPostes, message.foundPosteProfileIds);
   }
 
   private async journal(
@@ -261,9 +261,9 @@ export class AppelACandidaturesDocumentRepository {
         appelId: message.id,
         at: this.clock.now(),
         authorId: message.authorId,
-        changedPositions: {
+        changedPostes: {
           create: (message.precisions ?? []).map(({ change, line }) =>
-            changedPositionOf('POSITION_PRECISION', change, line),
+            changedPosteOf('POSTE_PRECISION', change, line),
           ),
         },
         fields: {

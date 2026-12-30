@@ -2,7 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertPositionsRawQuery } from '../../../../generated/prisma/sql';
+import { insertPostesRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { LolfiJob } from '../lolfi-job.type';
 
@@ -29,15 +29,15 @@ export class LolfiPostesIngestor {
     const mappingResult = { success: true };
 
     // oxlint-disable-next-line require-yield
-    async function* mapper(source: AsyncIterable<{ data: RawPosition; success: boolean }>) {
-      const accumulator: RawPosition[] = [];
+    async function* mapper(source: AsyncIterable<{ data: RawPoste; success: boolean }>) {
+      const accumulator: RawPoste[] = [];
       const ids = new Set<number>();
 
       for await (const { data, success } of source) {
         if (!success) continue;
 
         if (ids.has(data.num_emploi_cible)) {
-          self.logger.warn(`Position "${data.num_emploi_cible}" is duplicated. Ignored`);
+          self.logger.warn(`Poste "${data.num_emploi_cible}" is duplicated. Ignored`);
           continue;
         }
 
@@ -67,7 +67,7 @@ export class LolfiPostesIngestor {
     const { success } = await this.ingestor.ingest({
       mapper,
       tag: 'postes_2',
-      schema: RawPositionSchema,
+      schema: RawPosteSchema,
       job: options.job,
       file: options.file,
     });
@@ -77,13 +77,13 @@ export class LolfiPostesIngestor {
 
   @Transactional(Propagation.RequiresNew)
   private async flush(props: {
-    items: RawPosition[];
+    items: RawPoste[];
     jobId: number;
     fileId: string;
     result: { success: boolean };
   }) {
     try {
-      const unknown = await this.db.tx.$queryRawTyped(insertPositionsRawQuery(props.items));
+      const unknown = await this.db.tx.$queryRawTyped(insertPostesRawQuery(props.items));
 
       const errors: { entityId: string; error: string }[] = [];
       for (const u of unknown) {
@@ -91,8 +91,8 @@ export class LolfiPostesIngestor {
         if (!entityId) continue;
 
         const error =
-          u.unknownFunctionId !== null
-            ? `fonction "${u.unknownFunctionId}" inconnue`
+          u.unknownFonctionId !== null
+            ? `fonction "${u.unknownFonctionId}" inconnue`
             : u.unknownGradeId !== null
               ? `grade "${u.unknownGradeId}" inconnu`
               : u.unknownJuridictionId !== null
@@ -124,7 +124,7 @@ export class LolfiPostesIngestor {
   }
 }
 
-const RawPositionSchema = z.object({
+const RawPosteSchema = z.object({
   num_emploi_cible: z.coerce.number().int().gte(0).lte(2_147_483_647),
   profil: z.string().trim().nonempty().nullable(),
   abrev_profil: z.string().trim().nonempty().nullable(),
@@ -140,4 +140,4 @@ const RawPositionSchema = z.object({
   fonction: z.string().trim().nonempty().nullable(),
 });
 
-type RawPosition = z.infer<typeof RawPositionSchema>;
+type RawPoste = z.infer<typeof RawPosteSchema>;

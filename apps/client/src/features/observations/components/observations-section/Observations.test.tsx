@@ -23,7 +23,7 @@ const makeObservation = (id: string) => ({
   files: [],
   followUp: null,
   id,
-  magistrat: { currentPosition: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
+  magistrat: { currentPoste: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
   relatedPropositions: [] as Observation['relatedPropositions'],
 });
 

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { candidatureAppelNameOf } from '../utils/candidature-appel-name.utils';
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { hasFocusLeftFor, SidePanel } from '@/shared/ui/side-panel';
@@ -42,7 +42,7 @@ export function useFocusOpenButtonOnClose(openedId: string | null) {
 
 export function OpenCandidatureButton(props: {
   appel?: Pick<FoundCandidatureDto['appel'], 'label' | 'publishedOn'>;
-  /** the vivier of a post lists a magistrat once per appel: the appel tells their rows apart */
+  /** the vivier of a poste lists a magistrat once per appel: the appel tells their rows apart */
   candidatureId: string;
   magistratName: string;
   onClick: () => void;
@@ -80,7 +80,7 @@ export function CandidatureSidePanel(props: {
   candidatureId: string | null;
   navigation?: { onNext: (() => void) | undefined; onPrevious: (() => void) | undefined };
   onClose: () => void;
-  /** where the candidatures of several appels meet, such as the vivier of a post */
+  /** where the candidatures of several appels meet, such as the vivier of a poste */
   withAppel?: boolean;
 }) {
   return (
@@ -163,9 +163,9 @@ function CandidatureSidePanelContent(props: { appelId: string; candidatureId: st
         }
         title={data.magistrat.name}
       >
-        {(data.magistrat.currentPosition || data.magistrat.grade) && (
+        {(data.magistrat.currentPoste || data.magistrat.grade) && (
           <span className="text-xs leading-5">
-            <MagistratGradeAndPosition {...data.magistrat} />
+            <MagistratGradeAndPoste {...data.magistrat} />
           </span>
         )}
         <CandidatureDates candidature={data} />
@@ -174,12 +174,12 @@ function CandidatureSidePanelContent(props: { appelId: string; candidatureId: st
       {props.withAppel && (
         <CandidatureSection title={<FormattedMessage defaultMessage="Appel à candidatures" />}>
           <CandidatureAppel appel={data.appel} />
-          {data.targetPosition && (
+          {data.targetPoste && (
             <p className="fr-mb-0 leading-6">
               <span className="font-bold">
                 <FormattedMessage defaultMessage="Poste visé" /> :
               </span>{' '}
-              {data.targetPosition.label}
+              {data.targetPoste.label}
             </p>
           )}
         </CandidatureSection>

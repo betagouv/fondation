@@ -50,7 +50,7 @@ describe('NoticeDeRestitutionContent', () => {
     ['the outcome', { outcome: 'NON_VALIDATED' }],
     ['the reason given for the outcome', { outcomeComment: `l'intéressée a renoncé` }],
     ['the targeted grade', { targetedGrade: 'I' }],
-    ['the targeted position', { targetedPosition: `Premier président de la cour d'appel de Paris` }],
+    ['the targeted poste', { targetedPoste: `Premier président de la cour d'appel de Paris` }],
   ])('should differ when %s changes', (_, change) => {
     expect(
       NoticeDeRestitutionContent.from([aFile()]).differsFrom(
@@ -68,7 +68,7 @@ function aFile(overrides: Partial<NoticeDeRestitutionFile> = {}): NoticeDeRestit
     outcome: 'VALIDATED',
     outcomeComment: null,
     targetedGrade: 'HH',
-    targetedPosition: 'Président du tribunal judiciaire de Marseille',
+    targetedPoste: 'Président du tribunal judiciaire de Marseille',
     ...overrides,
   };
 }

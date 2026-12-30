@@ -7,8 +7,8 @@ import type { FoundMagistrat } from '@queries/magistrats.queries';
 import { MagistratStatusBadge } from './MagistratStatusBadge';
 
 export function MagistratSearchCard(props: { detailsPath: string; magistrat: FoundMagistrat }) {
-  const { currentPosition, gradeAndJuridiction, name, status, usedName } = props.magistrat;
-  const positionLabel = currentPosition?.function?.label ?? currentPosition?.juridiction.label;
+  const { currentPoste, gradeAndJuridiction, name, status, usedName } = props.magistrat;
+  const posteLabel = currentPoste?.fonction?.label ?? currentPoste?.juridiction.label;
   const titleId = useId();
 
   return (
@@ -32,7 +32,7 @@ export function MagistratSearchCard(props: { detailsPath: string; magistrat: Fou
           <FormattedMessage defaultMessage="Nom d'usage : {usedName}" values={{ usedName }} />
         </p>
       )}
-      {positionLabel && <p className="fr-mb-0">{positionLabel}</p>}
+      {posteLabel && <p className="fr-mb-0">{posteLabel}</p>}
       {gradeAndJuridiction && <p className="fr-mb-0 text-(--text-mention-grey)">{gradeAndJuridiction}</p>}
     </article>
   );

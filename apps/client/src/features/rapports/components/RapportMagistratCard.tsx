@@ -1,29 +1,29 @@
 import type React from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { FormattedBirthDate, FormattedPositionDuration } from '@/i18n/components';
+import { FormattedBirthDate, FormattedPosteDuration } from '@/i18n/components';
 import { BiographyList } from '@/shared/components/biography-list';
 import { MissingEvaluationNotice } from '@/shared/components/missing-evaluation-notice';
 import type { GradeEnum } from '@/shared/enums/grade.enum';
 import { DetailsCard } from '@/shared/ui/details';
 import type { PlainDateOnly } from '@/utils/date-only.util';
-import { gradeAndPositionLabel } from '@/utils/position.utils';
+import { gradeAndPosteLabel } from '@/utils/poste.utils';
 
 export type RapportMagistrat = {
   biography: string | null;
   birthDate: PlainDateOnly | null;
-  currentPosition: string | null;
+  currentPoste: string | null;
   grade: GradeEnum | null;
   missingEvaluation: boolean;
-  positionStartDate: PlainDateOnly | null;
+  posteStartDate: PlainDateOnly | null;
   rank: string | null;
   targetedGrade: GradeEnum | null;
-  targetedPosition: string | null;
+  targetedPoste: string | null;
 };
 
 export function RapportMagistratCard({ rapport }: { rapport: RapportMagistrat }) {
-  const currentPosition = gradeAndPositionLabel(rapport.grade, rapport.currentPosition);
-  const targetedPosition = gradeAndPositionLabel(rapport.targetedGrade, rapport.targetedPosition);
+  const currentPoste = gradeAndPosteLabel(rapport.grade, rapport.currentPoste);
+  const targetedPoste = gradeAndPosteLabel(rapport.targetedGrade, rapport.targetedPoste);
 
   return (
     <DetailsCard>
@@ -35,15 +35,11 @@ export function RapportMagistratCard({ rapport }: { rapport: RapportMagistrat })
         <InfoItem label={<FormattedMessage defaultMessage="Date de naissance" />}>
           {rapport.birthDate ? <FormattedBirthDate value={rapport.birthDate} /> : '-'}
         </InfoItem>
-        <InfoItem label={<FormattedMessage defaultMessage="Poste actuel" />}>
-          {currentPosition || '-'}
-        </InfoItem>
+        <InfoItem label={<FormattedMessage defaultMessage="Poste actuel" />}>{currentPoste || '-'}</InfoItem>
         <InfoItem label={<FormattedMessage defaultMessage="Durée sur le poste" />}>
-          {rapport.positionStartDate ? <FormattedPositionDuration value={rapport.positionStartDate} /> : '-'}
+          {rapport.posteStartDate ? <FormattedPosteDuration value={rapport.posteStartDate} /> : '-'}
         </InfoItem>
-        <InfoItem label={<FormattedMessage defaultMessage="Poste cible" />}>
-          {targetedPosition || '-'}
-        </InfoItem>
+        <InfoItem label={<FormattedMessage defaultMessage="Poste cible" />}>{targetedPoste || '-'}</InfoItem>
         <InfoItem label={<FormattedMessage defaultMessage="Rang" />}>
           {rapport.rank ? rapport.rank.replace(/^\(|\)$/g, '') : '-'}
         </InfoItem>

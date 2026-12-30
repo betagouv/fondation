@@ -7,9 +7,9 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorPage } from '@/pages/error/ErrorPage';
 import { feedbackStatusPath } from '@/pages/spaces/admin/feedback-status-paths';
 import {
-  courDeCassationPositionPath,
-  FIRST_COUR_DE_CASSATION_POSITION,
-} from '@/pages/veille-des-postes/cour-de-cassation-position-paths';
+  courDeCassationFonctionPath,
+  FIRST_COUR_DE_CASSATION_FONCTION,
+} from '@/pages/veille-des-postes/cour-de-cassation-fonction-paths';
 import {
   LEGACY_GDS_MEMBRES_PATH,
   LEGACY_GDS_PATHS,
@@ -45,7 +45,7 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
           path: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
         },
         {
-          loader: () => redirect(courDeCassationPositionPath(FIRST_COUR_DE_CASSATION_POSITION, paths)),
+          loader: () => redirect(courDeCassationFonctionPath(FIRST_COUR_DE_CASSATION_FONCTION, paths)),
           path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
         },
         {
@@ -53,7 +53,7 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
             import('@/pages/veille-des-postes/CourDeCassationTab').then(({ CourDeCassationTab }) => ({
               Component: CourDeCassationTab,
             })),
-          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION,
+          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION,
         },
       ],
       lazy: () =>
@@ -92,10 +92,10 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationProfiledPostVivierPage }) => ({
-          Component: CourDeCassationProfiledPostVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationPosteProfileVivierPage }) => ({
+          Component: CourDeCassationPosteProfileVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER,
     },
   ];
 }

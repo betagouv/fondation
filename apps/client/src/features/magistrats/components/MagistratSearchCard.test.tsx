@@ -9,7 +9,7 @@ import type { FoundMagistrat } from '@queries/magistrats.queries';
 import { MagistratSearchCard } from './MagistratSearchCard';
 
 const magistrat: FoundMagistrat = {
-  currentPosition: null,
+  currentPoste: null,
   firstName: 'ISABELLE',
   grade: 'G1',
   gradeAndJuridiction: 'G1',

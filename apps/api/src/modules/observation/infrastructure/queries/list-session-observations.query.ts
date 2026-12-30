@@ -125,7 +125,7 @@ export function toListedSessionObservation(
     id: string;
     magistratId: string;
     nominationFileId: string;
-    observant: { currentPosition: string | null; name: string };
+    observant: { currentPoste: string | null; name: string };
   },
   files: ReadonlyMap<string, FoundNominationFile>,
 ): ListedSessionObservation {
@@ -139,16 +139,16 @@ export function toListedSessionObservation(
     nominationFile: {
       id: observation.nominationFileId,
       magistrat: {
-        currentPosition: file.currentPosition,
+        currentPoste: file.currentPoste,
         grade: file.grade,
         id: file.detectedMagistratId,
         name: file.name,
       },
       number: file.number,
-      targeted: { grade: file.targetedGrade, position: file.targetedPosition },
+      targeted: { grade: file.targetedGrade, poste: file.targetedPoste },
     },
     observant: {
-      currentPosition: observation.observant.currentPosition,
+      currentPoste: observation.observant.currentPoste,
       id: observation.magistratId,
       name: observation.observant.name,
     },

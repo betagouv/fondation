@@ -34,19 +34,19 @@ function listed(items: ListedAppelsACandidaturesDto['items'] = []): never {
   } as never;
 }
 
-type TargetPost = ListedAppelsACandidaturesDto['items'][number]['targetPositions'][number];
+type TargetPoste = ListedAppelsACandidaturesDto['items'][number]['targetPostes'][number];
 
-/** a post of the Cour de cassation the appel targets: neither profiled nor adapted by default */
-function post(target: Pick<TargetPost, 'id' | 'position'> & Partial<TargetPost>): TargetPost {
+/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
+function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
     chamber: null,
-    label: target.position.label,
+    label: target.fonction.label,
+    posteProfileId: null,
     precision: null,
     precisionLabel: null,
     profiled: false,
-    profiledPostId: null,
-    title: target.position.label,
+    title: target.fonction.label,
     ...target,
   };
 }
@@ -100,7 +100,7 @@ const APPEL: ListedAppelsACandidaturesDto['items'][number] = {
     { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
   targetLabel: "Cours d'appel et tribunaux judiciaires",
-  targetPositions: [],
+  targetPostes: [],
   type: { id: 'GENERAL', label: 'Général' },
   typeChangeRefusal: null,
   typeInSentence: 'général',
@@ -203,28 +203,28 @@ describe('AppelsACandidaturesTable', () => {
     },
   );
 
-  it('shows five posts of an appel for the Cour de cassation and names the others on hover with their profiling', async () => {
+  it('shows five postes of an appel for the Cour de cassation and names the others on hover with their profiling', async () => {
     const chamberPresident = (id: 'CRIMINAL' | 'SOCIAL', chamber: string) =>
-      post({
+      poste({
         chamber: { id, label: chamber },
-        id: `post-${id}`,
-        position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+        fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+        id: `poste-${id}`,
         title: `Président de la ${chamber.toLowerCase()}`,
       });
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
         {
           ...APPEL,
-          targetPositions: [
-            post({ id: 'post-1', position: { id: 'FIRST_PRESIDENT', label: 'Premier président' } }),
+          targetPostes: [
+            poste({ fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
             chamberPresident('SOCIAL', 'Chambre sociale'),
             chamberPresident('CRIMINAL', 'Chambre criminelle'),
-            post({ id: 'post-2', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
-            post({ id: 'post-3', position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' } }),
-            post({
-              id: 'post-4',
+            poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-2' }),
+            poste({ fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2nd grade' }, id: 'poste-3' }),
+            poste({
+              fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              id: 'poste-4',
               label: 'Auditeur 1er grade (profilé)',
-              position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
               profiled: true,
             }),
           ],
@@ -251,7 +251,7 @@ describe('AppelsACandidaturesTable', () => {
     ).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('gives in the badge of each profiled post the precision filled and marks a post whose guidelines are adapted', async () => {
+  it('gives in the badge of each profiled poste the precision filled and marks a poste whose guidelines are adapted', async () => {
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
         {
@@ -281,25 +281,25 @@ describe('AppelsACandidaturesTable', () => {
           targetJuridictions: [],
           targetJuridictionTypes: [],
           targetLabel: 'Premier président, Conseiller, Conseiller (profilé) et Auditeur 1er grade (profilé)',
-          targetPositions: [
-            post({
+          targetPostes: [
+            poste({
               adaptsGuidelines: true,
-              id: 'post-1',
-              position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+              fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+              id: 'poste-1',
             }),
-            post({ id: 'post-2', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
-            post({
-              id: 'post-3',
+            poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-2' }),
+            poste({
+              fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+              id: 'poste-3',
               label: 'Conseiller (profilé)',
-              position: { id: 'COUNSELLOR', label: 'Conseiller' },
               precision: 'chargé de mission à la première présidence',
               precisionLabel: 'Précision du poste profilé de conseiller',
               profiled: true,
             }),
-            post({
-              id: 'post-4',
+            poste({
+              fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+              id: 'poste-4',
               label: 'Auditeur 1er grade (profilé)',
-              position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
               precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
               profiled: true,
             }),
@@ -352,7 +352,7 @@ describe('AppelsACandidaturesTable', () => {
         { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
-      targetPositions: [],
+      targetPostes: [],
       type: { id: 'GENERAL', label: 'Général' },
       typeChangeRefusal: null,
       typeInSentence: 'général',
@@ -406,7 +406,7 @@ describe('AppelsACandidaturesTable', () => {
         { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
       ],
       targetLabel: "Cours d'appel et tribunaux judiciaires",
-      targetPositions: [],
+      targetPostes: [],
       type: { id: 'GENERAL', label: 'Général' },
       typeChangeRefusal: null,
       typeInSentence: 'général',

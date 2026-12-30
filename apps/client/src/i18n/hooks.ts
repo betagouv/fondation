@@ -40,7 +40,7 @@ export function useIntlBirthDate() {
   );
 }
 
-export function useIntlPositionDuration() {
+export function useIntlPosteDuration() {
   const { formatMessage } = useIntl();
   const delimiter = ` ${formatMessage({ defaultMessage: 'et' })} `;
 

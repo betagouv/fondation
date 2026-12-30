@@ -69,7 +69,7 @@ export class AppelACandidaturesDocumentHtmlFinder {
         signatory: { fonctionAuCsm, holder: signatory ?? null },
         targetJuridictions: appel.juridictions,
         targetJuridictionTypes: appel.targetJuridictionTypes,
-        targetPositions: appel.targetPositions,
+        targetPostes: appel.targetPostes,
         title: appelACandidaturesTitleOf(appel),
         type: appel.type,
       }),

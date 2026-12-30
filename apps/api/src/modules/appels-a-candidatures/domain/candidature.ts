@@ -7,8 +7,8 @@ import type {
   TargetJuridictionType,
 } from './appel-a-candidatures';
 import { isVisibleToCandidates, periodOf } from './appel-a-candidatures-period';
-import type { TargetPosition } from './target-position';
-import { type TargetedJuridiction, targetedPostsOf } from './targeted-posts';
+import type { TargetPoste } from './target-poste';
+import { type TargetedJuridiction, targetedPostesOf } from './targeted-postes';
 
 export const CANDIDATURE_STATUSES = ['SUBMITTED', 'WITHDRAWN'] as const;
 export type CandidatureStatus = (typeof CANDIDATURE_STATUSES)[number];
@@ -22,7 +22,7 @@ export type RelatedMagistrat = { firstName: string; lastName: string; relationsh
 /** a file the site sent before, under the name it carries in this version of the candidature */
 export type CitedAttachment = { id: string; name: string };
 
-/** what the site sends at each deposit, change or withdrawal of a candidature, the post as the site names it */
+/** what the site sends at each deposit, change or withdrawal of a candidature, the poste as the site names it */
 export type SentCandidature = {
   appelId: string;
   attachment: CitedAttachment | null;
@@ -37,19 +37,19 @@ export type SentCandidature = {
   spouse: { profession: string; workplace: string } | null;
   status: CandidatureStatus;
   submittedAt: Date;
-  /** the code of a juridiction whose head the appel targets or the id of a post of the Cour de cassation it targets */
+  /** the code of a juridiction whose head the appel targets or the id of a poste of the Cour de cassation it targets */
   targetId: string;
 };
 
 /**
- * the post of a candidature: the head of a juridiction or a post of the Cour de cassation that keeps what it was should
+ * the poste of a candidature: the head of a juridiction or a poste of the Cour de cassation that keeps what it was should
  * the appel remove it
  */
 export type CandidatureTarget =
   | {
       id: string;
-      post: Pick<TargetPosition, 'chamber' | 'position' | 'precision' | 'profiled' | 'profiledPostId'>;
-      type: 'POSITION';
+      poste: Pick<TargetPoste, 'chamber' | 'fonction' | 'posteProfileId' | 'precision' | 'profiled'>;
+      type: 'POSTE';
     }
   | { id: string; type: 'JURIDICTION' };
 
@@ -62,7 +62,7 @@ export type AppelForCandidates = {
   status: AppelACandidaturesStatus;
   targetJuridictions: readonly TargetedJuridiction[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPositions: readonly TargetPosition[];
+  targetPostes: readonly TargetPoste[];
   type: AppelACandidaturesType;
 };
 
@@ -92,10 +92,10 @@ export type CandidatureReception = {
 /** the appel is not in the list the site reads */
 export class UnknownAppel extends Error {}
 export class UnknownMagistrat extends Error {}
-/** the post is not among those the appel targets */
+/** the poste is not among those the appel targets */
 export class UnknownTarget extends Error {}
 export class DeadlinePassed extends Error {}
-/** a later sending names another appel, post or magistrat than the stored candidature */
+/** a later sending names another appel, poste or magistrat than the stored candidature */
 export class CandidatureMismatch extends Error {}
 /** a withdrawal is final: a new deposit takes a new identifier */
 export class CandidatureWithdrawn extends Error {}
@@ -197,14 +197,14 @@ export function closedOn(
   return nominatedOn.isAfter(deposited) && on.isAfter(nominatedOn) ? nominatedOn : null;
 }
 
-/** the post among those the appel targets (none when it targets no such post) */
+/** the poste among those the appel targets (none when it targets no such poste) */
 function targetOf(targetId: string, appel: AppelForCandidates): CandidatureTarget | undefined {
-  const posts = targetedPostsOf(appel, appel.openJuridictions);
-  if (posts.juridictions.some(({ id }) => id === targetId)) return { id: targetId, type: 'JURIDICTION' };
+  const postes = targetedPostesOf(appel, appel.openJuridictions);
+  if (postes.juridictions.some(({ id }) => id === targetId)) return { id: targetId, type: 'JURIDICTION' };
 
-  if (!posts.positions.some(({ id }) => id === targetId)) return undefined;
-  const { chamber, position, precision, profiled, profiledPostId } = appel.targetPositions.find(
+  if (!postes.postes.some(({ id }) => id === targetId)) return undefined;
+  const { chamber, fonction, posteProfileId, precision, profiled } = appel.targetPostes.find(
     ({ id }) => id === targetId,
   )!;
-  return { id: targetId, post: { chamber, position, precision, profiled, profiledPostId }, type: 'POSITION' };
+  return { id: targetId, poste: { chamber, fonction, posteProfileId, precision, profiled }, type: 'POSTE' };
 }

@@ -19,14 +19,14 @@ export class InternalDetailsLolfiSessionQuery {
   @Transactional()
   async handle(sessionId: number): Promise<DetailedLolfiSession> {
     const nominationFiles = await this.db.tx.$queryRawTyped(detailLolfiSessionRawQuery(sessionId));
-    const perPositionId = Map.groupBy(nominationFiles, (file) => file.detectedTargetedPositionId);
+    const perPosteId = Map.groupBy(nominationFiles, (file) => file.detectedTargetedPosteId);
 
     const GradeSchema = z.enum(GradeEnum);
     const items: DetailedLolfiSession['items'] = [];
-    for (const [positionId, files] of perPositionId) {
+    for (const [posteId, files] of perPosteId) {
       const designatedFiles = files.filter(({ isDesignated }) => isDesignated);
       if (!designatedFiles.length) {
-        this.logger.warn(`no designated nomination in session ${sessionId} on position ${positionId}`);
+        this.logger.warn(`no designated nomination in session ${sessionId} on poste ${posteId}`);
         continue;
       }
 
@@ -36,21 +36,21 @@ export class InternalDetailsLolfiSessionQuery {
           continue;
         }
 
-        if (!file.targetedPosition) {
-          this.logger.warn(`Magistrat ${file.magistratExternalId} has no targeted position`);
+        if (!file.targetedPoste) {
+          this.logger.warn(`Magistrat ${file.magistratExternalId} has no targeted poste`);
           continue;
         }
 
         items.push({
           externalId: file.externalId,
           lastRankingDate: file.lastRankingDate,
-          lastPositionDate: file.lastPositionDate,
+          lastPosteDate: file.lastPosteDate,
           detectedJuridictionId: file.detectedJuridictionId,
-          detectedTargetedFunctionId: file.detectedTargetedFunctionId,
-          detectedTargetedPositionId: file.detectedTargetedPositionId,
+          detectedTargetedFonctionId: file.detectedTargetedFonctionId,
+          detectedTargetedPosteId: file.detectedTargetedPosteId,
           sortableTargetedGrade: file.sortableTargetedGrade,
           targetedGrade: GradeSchema.parse(file.targetedGrade),
-          targetedPosition: file.targetedPosition,
+          targetedPoste: file.targetedPoste,
           formation: prismaFormationEnumToFormationEnum(file.formation),
           rank: `(${file.rank} sur une liste de ${files.length})`,
           priorities: ([] as PriorityEnum[]).concat(
@@ -64,7 +64,7 @@ export class InternalDetailsLolfiSessionQuery {
             birthDate: file.magistratBirthDate,
             biography: file.magistratBiography,
             grade: await GradeSchema.parseAsync(file.magistratGrade),
-            currentPosition: file.magistratCurrentPosition,
+            currentPoste: file.magistratCurrentPoste,
           },
         });
       }
@@ -79,13 +79,13 @@ export type DetailedLolfiSession = {
     externalId: number;
     rank: string;
     lastRankingDate: Date | null;
-    lastPositionDate: Date | null;
+    lastPosteDate: Date | null;
     formation: FormationEnum;
-    targetedPosition: string | null;
+    targetedPoste: string | null;
     targetedGrade: GradeEnum;
     sortableTargetedGrade: number;
-    detectedTargetedPositionId: number | null;
-    detectedTargetedFunctionId: string | null;
+    detectedTargetedPosteId: number | null;
+    detectedTargetedFonctionId: string | null;
     detectedJuridictionId: string | null;
     priorities: PriorityEnum[];
     magistrat: {
@@ -95,7 +95,7 @@ export type DetailedLolfiSession = {
       birthDate: Date | null;
       biography: string | null;
       grade: GradeEnum;
-      currentPosition: string | null;
+      currentPoste: string | null;
     };
   }[];
 };

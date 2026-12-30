@@ -41,7 +41,7 @@ const SESSION: DetailedNominationSessionDto = {
   name: 'Transparence du 12 mars 2028',
   observationsClosingDate: { year: 2028, month: 2, day: 1 },
   outcomes: [],
-  positionStartDate: null,
+  posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 
@@ -84,7 +84,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     expect(screen.queryByText('Format de date invalide')).not.toBeInTheDocument();
     expect(mocks.updateNominationSession).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ dueDate: null, positionStartDate: null }),
+        data: expect.objectContaining({ dueDate: null, posteStartDate: null }),
       }),
       expect.any(Object),
     );
@@ -147,7 +147,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     async (label) => {
       const user = userEvent.setup();
       const date = { year: 2028, month: 4, day: 1 };
-      renderModal({ ...SESSION, dsjPresentationDate: date, dueDate: date, positionStartDate: date });
+      renderModal({ ...SESSION, dsjPresentationDate: date, dueDate: date, posteStartDate: date });
 
       const input = screen.getByLabelText(label);
       await user.clear(input);

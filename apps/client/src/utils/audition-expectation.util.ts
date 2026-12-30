@@ -1,22 +1,22 @@
 import type { PlainDateOnly } from '@/utils/date-only.util';
 
-type AuditionedPosition = {
+type AuditionedPoste = {
   auditionDate: PlainDateOnly | null;
   auditionRequired: boolean;
   canScheduleAudition: boolean;
 };
 
-type ReportedPosition = {
+type ReportedPoste = {
   canAffectRapporteurs: boolean;
   expectedRapporteursCount: number | null;
 };
 
-export function isAuditionMissing(position: AuditionedPosition): boolean {
-  return position.auditionRequired && position.canScheduleAudition && !position.auditionDate;
+export function isAuditionMissing(poste: AuditionedPoste): boolean {
+  return poste.auditionRequired && poste.canScheduleAudition && !poste.auditionDate;
 }
 
-export function areRapporteursMissing(position: ReportedPosition, rapporteursCount: number): boolean {
-  if (!position.canAffectRapporteurs || position.expectedRapporteursCount === null) return false;
+export function areRapporteursMissing(poste: ReportedPoste, rapporteursCount: number): boolean {
+  if (!poste.canAffectRapporteurs || poste.expectedRapporteursCount === null) return false;
 
-  return rapporteursCount < position.expectedRapporteursCount;
+  return rapporteursCount < poste.expectedRapporteursCount;
 }

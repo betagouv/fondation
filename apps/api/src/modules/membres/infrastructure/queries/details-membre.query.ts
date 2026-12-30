@@ -7,7 +7,7 @@ import { PrismaMagistratStatusEnum } from '../../../../generated/prisma/enums';
 import { detailsMembreRawQuery, listExcludedMagistratsRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
-import { PositionSchema } from '../../../magistrat/infrastructure/queries/detail-magistrat.query';
+import { PosteSchema } from '../../../magistrat/infrastructure/queries/detail-magistrat.query';
 import { GradeEnum } from '../../../shared/grade.enum';
 import {
   ExcludedJuridictionsSchema,
@@ -43,10 +43,10 @@ export class DetailsMembreQuery {
         name: magistratFullName(magistrat),
         status: magistrat.status,
         grade: magistrat.grade,
-        currentPosition: magistrat.juridictionId
+        currentPoste: magistrat.juridictionId
           ? {
-              function: magistrat.functionId
-                ? { id: magistrat.functionId, label: magistrat.functionLabel }
+              fonction: magistrat.fonctionId
+                ? { id: magistrat.fonctionId, label: magistrat.fonctionLabel }
                 : null,
               juridiction: { id: magistrat.juridictionId, label: magistrat.juridictionLabel },
             }
@@ -83,7 +83,7 @@ export class DetailedMembreDto extends createZodDto(
         name: z.string(),
         status: z.enum(PrismaMagistratStatusEnum),
         grade: z.string().nullable(),
-        currentPosition: PositionSchema.pick({ function: true, juridiction: true }).nullable(),
+        currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
       }),
     ),
 

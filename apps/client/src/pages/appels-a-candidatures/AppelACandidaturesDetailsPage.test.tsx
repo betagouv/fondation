@@ -77,7 +77,7 @@ const FOUND: FoundAppelACandidaturesDto = {
     targetJuridictions: [AUCH, CAHORS],
     targetJuridictionTypes: [],
     targetLabel: `${AUCH.label} et ${CAHORS.label}`,
-    targetPositions: [],
+    targetPostes: [],
     type: { id: 'SPECIFIC', label: 'Spécifique' },
     typeChangeRefusal: null,
     typeInSentence: 'spécifique',
@@ -650,16 +650,16 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(deadline).toHaveTextContent('En cours');
   });
 
-  it('says an appel that cannot list candidatures has none without asking for its posts', async () => {
+  it('says an appel that cannot list candidatures has none without asking for its postes', async () => {
     found();
-    const listPosts = vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts');
+    const listPostes = vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPostes');
     renderPage();
 
     expect(
       await screen.findByText("Aucune candidature : l'appel n'est pas encore publié"),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Candidatures reçues' })).toBeInTheDocument();
-    expect(listPosts).not.toHaveBeenCalled();
+    expect(listPostes).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -674,7 +674,7 @@ describe('AppelACandidaturesDetailsPage', () => {
       appel: { ...FOUND.appel, activeCandidatureCount: active, canListCandidatures: true },
       candidatureCount: total,
     });
-    vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts').mockResolvedValue({
+    vi.spyOn($api.appelsACandidatures, 'listAppelACandidaturesPostes').mockResolvedValue({
       data: { groups: [] },
     } as never);
     renderPage();
@@ -682,15 +682,15 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
   });
 
-  it('asks for the posts of an appel that lists its candidatures', async () => {
+  it('asks for the postes of an appel that lists its candidatures', async () => {
     found({ ...FOUND, appel: { ...FOUND.appel, canListCandidatures: true } });
-    const listPosts = vi
-      .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPosts')
+    const listPostes = vi
+      .spyOn($api.appelsACandidatures, 'listAppelACandidaturesPostes')
       .mockResolvedValue({ data: { groups: [] } } as never);
     renderPage();
 
     expect(await screen.findByText("L'appel ne vise aucun poste")).toBeInTheDocument();
-    expect(listPosts).toHaveBeenCalledWith(expect.objectContaining({ path: { appelId: 'appel-1' } }));
+    expect(listPostes).toHaveBeenCalledWith(expect.objectContaining({ path: { appelId: 'appel-1' } }));
   });
 
   it('shows ten juridictions of a specific appel by their short name and the others on demand', async () => {
@@ -723,14 +723,14 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(screen.queryByRole('button', { name: /autre/ })?.textContent ?? null).toBe(more);
   });
 
-  it('marks the posts the appel profiles and writes under the targets only the precisions filled', async () => {
-    const post = {
+  it('marks the postes the appel profiles and writes under the targets only the precisions filled', async () => {
+    const poste = {
       adaptsGuidelines: false,
       chamber: null,
+      posteProfileId: null,
       precision: null,
       precisionLabel: null,
       profiled: false,
-      profiledPostId: null,
     } as const;
     found({
       ...FOUND,
@@ -738,30 +738,30 @@ describe('AppelACandidaturesDetailsPage', () => {
         ...FOUND.appel,
         guidelinesAdaptations: [],
         targetJuridictions: [],
-        targetPositions: [
+        targetPostes: [
           {
-            ...post,
-            id: 'post-1',
+            ...poste,
+            fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+            id: 'poste-1',
             label: 'Premier président',
-            position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
             title: 'Premier président',
           },
           {
-            ...post,
-            id: 'post-2',
+            ...poste,
+            fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+            id: 'poste-2',
             label: 'Conseiller (profilé)',
-            position: { id: 'COUNSELLOR', label: 'Conseiller' },
+            posteProfileId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
             precision: 'chargé de mission à la première présidence',
             precisionLabel: 'Précision du poste profilé de conseiller',
             profiled: true,
-            profiledPostId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
             title: 'Conseiller',
           },
           {
-            ...post,
-            id: 'post-3',
+            ...poste,
+            fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+            id: 'poste-3',
             label: 'Auditeur 1er grade (profilé)',
-            position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
             precisionLabel: "Précision du poste profilé d'auditeur 1er grade",
             profiled: true,
             title: 'Auditeur 1er grade',

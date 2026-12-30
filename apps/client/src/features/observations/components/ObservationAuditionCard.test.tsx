@@ -19,12 +19,12 @@ const SHARED_OBSERVATION = {
   canEdit: true,
   id: 'observation-1',
   observant: { audition: null, auditionScheduling: 'SCHEDULABLE' },
-  observedMagistrat: { name: 'Honorine VALROSE', proposedPosition: 'Procureur général CA MONTPELLIER' },
+  observedMagistrat: { name: 'Honorine VALROSE', proposedPoste: 'Procureur général CA MONTPELLIER' },
   relatedPropositions: [
     {
       magistratName: 'Gertrude MONTFERRAND',
       observationId: 'observation-2',
-      proposedPosition: 'Procureur de la République TJ LYON',
+      proposedPoste: 'Procureur de la République TJ LYON',
     },
   ],
 } as unknown as GetObservationDetailsResponseDto;

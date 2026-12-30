@@ -99,7 +99,7 @@ export class FoundAppelACandidaturesDto extends createZodDto(
     period: appelACandidaturesPeriodSchema,
     /** who may sign its document with the president first: only an appel of the Cour de cassation offers a choice */
     signatories: z.array(z.object({ id: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES), label: z.string() })),
-    /** the positions the appel targets */
+    /** the fonctions the appel targets */
     title: z.string(),
   }),
 ) {}

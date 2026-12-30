@@ -9,21 +9,21 @@ import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
 import { CANDIDATURE_APPEL_SELECT, candidatureAppelOf, candidatureAppelSchema } from '../candidature-appel';
-import { candidatureMagistratGradeAndPositionSchema } from '../candidature-magistrat';
+import { candidatureMagistratGradeAndPosteSchema } from '../candidature-magistrat';
 import { candidatureMagistratStatusSchema, candidatureStateSchema } from '../candidature-status.dto';
 import {
-  CANDIDATURE_TARGET_POSITION_SELECT,
-  candidatureTargetPositionOf,
-  candidatureTargetPositionSchema,
-} from '../candidature-target-position';
-import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
+  CANDIDATURE_TARGET_POSTE_SELECT,
+  candidatureTargetPosteOf,
+  candidatureTargetPosteSchema,
+} from '../candidature-target-poste';
+import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
 
 @Injectable()
 export class FindCandidatureQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
+    private readonly magistratCurrentPosteFinder: MagistratCurrentPosteFinder,
   ) {}
 
   async handle(query: { appelId: string; candidatureId: string }): Promise<FoundCandidatureDto> {
@@ -37,7 +37,7 @@ export class FindCandidatureQuery {
         contactPhone: true,
         magistrat: {
           select: {
-            currentPositionId: true,
+            currentPosteId: true,
             firstName: true,
             grade: true,
             lastName: true,
@@ -58,14 +58,14 @@ export class FindCandidatureQuery {
         spouseWorkplace: true,
         status: true,
         submittedAt: true,
-        ...CANDIDATURE_TARGET_POSITION_SELECT,
+        ...CANDIDATURE_TARGET_POSTE_SELECT,
       } satisfies Prisma.CandidatureSelect,
       // a candidature of another appel is not found, as if the address were typed by hand
       where: { appelId: query.appelId, id: query.candidatureId },
     });
     if (!candidature) throw new NotFoundException();
-    const { currentPositionId, grade } = candidature.magistrat;
-    const currentPositions = await this.magistratCurrentPositionFinder.among([currentPositionId]);
+    const { currentPosteId, grade } = candidature.magistrat;
+    const currentPostes = await this.magistratCurrentPosteFinder.among([currentPosteId]);
     const { closedOn, modifiedOn, status, withdrawnOn } = candidatureStateOf(
       candidature,
       DateOnly.fromOptionalUtcDate(candidature.magistrat.nominationDate),
@@ -77,7 +77,7 @@ export class FindCandidatureQuery {
 
     return {
       magistrat: {
-        currentPosition: currentPositions.get(currentPositionId ?? '') ?? null,
+        currentPoste: currentPostes.get(currentPosteId ?? '') ?? null,
         grade,
         name: magistratFullName(candidature.magistrat),
       },
@@ -104,7 +104,7 @@ export class FindCandidatureQuery {
       attachment: candidature.attachmentName === null ? null : { name: candidature.attachmentName },
       comment: candidature.comment,
       appel: candidatureAppelOf(candidature.appel),
-      targetPosition: candidatureTargetPositionOf(candidature),
+      targetPoste: candidatureTargetPosteOf(candidature),
     };
   }
 }
@@ -112,7 +112,7 @@ export class FindCandidatureQuery {
 /** the last version of a candidature, as the magistrat typed it on the CSM website */
 export class FoundCandidatureDto extends createZodDto(
   z.object({
-    magistrat: z.object({ ...candidatureMagistratGradeAndPositionSchema.shape, name: z.string() }),
+    magistrat: z.object({ ...candidatureMagistratGradeAndPosteSchema.shape, name: z.string() }),
     magistratStatus: candidatureMagistratStatusSchema,
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,
@@ -138,9 +138,9 @@ export class FoundCandidatureDto extends createZodDto(
     /** the name the last version gives the file, null without any */
     attachment: z.object({ name: z.string() }).nullable(),
     comment: z.string().nullable(),
-    /** the vivier of a post shows it: its candidatures come from several appels */
+    /** the vivier of a poste shows it: its candidatures come from several appels */
     appel: candidatureAppelSchema,
-    /** the vivier of a position of the Cour de cassation shows it: its candidatures target several posts */
-    targetPosition: candidatureTargetPositionSchema,
+    /** the vivier of a fonction of the Cour de cassation shows it: its candidatures target several postes */
+    targetPoste: candidatureTargetPosteSchema,
   }),
 ) {}

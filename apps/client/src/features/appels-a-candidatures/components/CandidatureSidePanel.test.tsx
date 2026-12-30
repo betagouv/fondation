@@ -21,8 +21,8 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 
 const COMPLETE: FoundCandidatureDto = {
   magistrat: {
-    currentPosition: {
-      function: { id: 'PP', label: 'Premier président' },
+    currentPoste: {
+      fonction: { id: 'PP', label: 'Premier président' },
       juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     },
     grade: 'HH',
@@ -32,7 +32,7 @@ const COMPLETE: FoundCandidatureDto = {
   status: { id: 'ACTIVE', label: 'Candidature active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   modifiedOn: null,
-  targetPosition: null,
+  targetPoste: null,
   withdrawnOn: null,
   closedOn: null,
   contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },

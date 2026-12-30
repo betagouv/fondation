@@ -28,16 +28,16 @@ export class ListCandidaturesQuery {
     private readonly db: Db,
   ) {}
 
-  /** read whole: a few dozen candidatures for a post, sorted and split by the rules of the domain */
+  /** read whole: a few dozen candidatures for a poste, sorted and split by the rules of the domain */
   async handle(query: {
     appelId: string;
     pagination: Pagination;
-    postId: string;
+    posteId: string;
     status: CandidatureState | undefined;
   }): Promise<ListedCandidaturesDto> {
     // a juridiction code is never a uuid
-    const isTargetPosition = z.uuid().safeParse(query.postId).success;
-    // the appel is read with its candidatures, so that an unknown appel answers 404 as its posts do
+    const isTargetPoste = z.uuid().safeParse(query.posteId).success;
+    // the appel is read with its candidatures, so that an unknown appel answers 404 as its postes do
     const appel = await this.db.tx.appelACandidatures.findUnique({
       select: {
         candidatures: {
@@ -50,8 +50,8 @@ export class ListCandidaturesQuery {
             status: true,
             submittedAt: true,
           },
-          // the post is the head of a juridiction or a post of the Cour de cassation: an unknown one matches nothing
-          where: isTargetPosition ? { targetPositionId: query.postId } : { juridictionId: query.postId },
+          // the poste is the head of a juridiction or a poste of the Cour de cassation: an unknown one matches nothing
+          where: isTargetPoste ? { targetPosteId: query.posteId } : { juridictionId: query.posteId },
         },
       } satisfies Prisma.AppelACandidaturesSelect,
       where: { id: query.appelId },

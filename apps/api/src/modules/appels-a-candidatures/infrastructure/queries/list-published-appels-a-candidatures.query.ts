@@ -18,13 +18,13 @@ import {
   isVisibleToCandidates,
   periodOf,
 } from '../../domain/appel-a-candidatures-period';
-import { HEAD_FUNCTIONS } from '../../domain/appel-a-candidatures-posts';
+import { HEAD_FONCTIONS } from '../../domain/appel-a-candidatures-postes';
 import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/published-documents';
-import { targetedPostsOf } from '../../domain/targeted-posts';
+import { targetedPostesOf } from '../../domain/targeted-postes';
 import {
   appelACandidaturesTypeSchema,
   courDeCassationChamberSchema,
-  targetPositionSchema,
+  targetFonctionSchema,
 } from '../appel-a-candidatures.dto';
 
 import { APPEL_SELECT, appelOf } from './appel-a-candidatures-item';
@@ -82,7 +82,10 @@ export class ListPublishedAppelsACandidaturesQuery {
 
     return {
       items: appels.map((appel) => {
-        const posts = targetedPostsOf({ ...appel, targetJuridictions: appel.juridictions }, openJuridictions);
+        const postes = targetedPostesOf(
+          { ...appel, targetJuridictions: appel.juridictions },
+          openJuridictions,
+        );
         const updatedAt = lastChanges.find(({ appelId }) => appelId === appel.id)?._max.at;
         return {
           deadline: appel.deadline ? dayOf(appel.deadline.toDate()) : null,
@@ -98,9 +101,9 @@ export class ListPublishedAppelsACandidaturesQuery {
           period: appelACandidaturesPeriodOf(periodOf(appel, today)),
           publishedOn: dayOf(appel.publishedOn!.toDate()),
           target: {
-            courts: posts.juridictions,
+            courts: postes.juridictions.map(({ fonction, ...court }) => ({ ...court, function: fonction })),
             label: targetLabelOf(appel),
-            positions: posts.positions,
+            positions: postes.postes.map(({ fonction, ...poste }) => ({ ...poste, position: fonction })),
           },
           type: appelACandidaturesTypeOf(appel.type),
           // every appel is journaled from its creation
@@ -160,7 +163,7 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                       'whether the call waives, for this court, the time on the current post the management guidelines ask',
                   }),
                   function: z
-                    .object({ id: z.enum(HEAD_FUNCTIONS), label: z.string() })
+                    .object({ id: z.enum(HEAD_FONCTIONS), label: z.string() })
                     .meta({ description: 'the head of the court, the post a candidate applies to' }),
                   id: z.string(),
                   label: z.string(),
@@ -192,7 +195,7 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                   label: z
                     .string()
                     .meta({ description: 'the post as the candidates read it and ready to show' }),
-                  position: targetPositionSchema,
+                  position: targetFonctionSchema,
                   precision: z.string().nullable().meta({
                     description:
                       'the duties of a profiled post as its document prints them (null for another post)',

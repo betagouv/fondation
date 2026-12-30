@@ -13,7 +13,7 @@ SELECT
 
   JSON_BUILD_OBJECT(
     'arrondissement', CASE WHEN arr.codejur IS NULL THEN NULL ELSE JSON_BUILD_OBJECT('id', arr.codejur, 'label', arr.libelle) END,
-    'function', CASE WHEN f.id IS NOT NULL THEN JSON_BUILD_OBJECT(
+    'fonction', CASE WHEN f.id IS NOT NULL THEN JSON_BUILD_OBJECT(
       'addition', f.addition,
       'id', f.id,
       'label', f.label,
@@ -22,7 +22,7 @@ SELECT
     ) ELSE NULL END,
     'grade', p.grade_id,
     'juridiction', JSON_BUILD_OBJECT('id', j.codejur, 'label', j.libelle)
-  ) AS "targetPosition"
+  ) AS "targetPoste"
 
 FROM nominations_context.dossier_de_nomination ddn
   INNER JOIN LATERAL (
@@ -34,10 +34,10 @@ FROM nominations_context.dossier_de_nomination ddn
         'id', mm.external_id,
         'lastName', mm.last_name,
         'marriedName', mm.married_name,
-        'position', JSON_BUILD_OBJECT(
-          'administrativePositionId', mm.admin_position,
+        'poste', JSON_BUILD_OBJECT(
+          'positionAdministrativeId', mm.position_administrative,
           'arrondissement', CASE WHEN arr.codejur IS NULL THEN NULL ELSE JSON_BUILD_OBJECT('id', arr.codejur, 'label', arr.libelle) END,
-          'function', CASE WHEN f.id IS NOT NULL THEN JSON_BUILD_OBJECT(
+          'fonction', CASE WHEN f.id IS NOT NULL THEN JSON_BUILD_OBJECT(
             'addition', f.addition,
             'id', f.id,
             'label', f.label,
@@ -51,16 +51,16 @@ FROM nominations_context.dossier_de_nomination ddn
       ) AS magistrat
 
     FROM data_administration_context.magistrat mm
-      INNER JOIN data_administration_context."position" p ON p.id = mm.current_position_id::INT
+      INNER JOIN data_administration_context."poste" p ON p.id = mm.current_poste_id::INT
       INNER JOIN data_administration_context."juridictions" j ON j.codejur = p.juridiction_id
       LEFT JOIN data_administration_context."juridictions" arr ON arr.codejur = j.arrondissement AND j.arrondissement != j.codejur
-      LEFT JOIN data_administration_context."function" f ON f.id = p.function_id
+      LEFT JOIN data_administration_context."fonction" f ON f.id = p.fonction_id
 
     WHERE mm.id = ddn.detected_magistrat_id
   ) AS m ON TRUE
 
-  INNER JOIN data_administration_context."position" AS p ON p.id = ddn.detected_targeted_position_id
-  INNER JOIN data_administration_context."function" AS f ON f.id = p.function_id
+  INNER JOIN data_administration_context."poste" AS p ON p.id = ddn.detected_targeted_poste_id
+  INNER JOIN data_administration_context."fonction" AS f ON f.id = p.fonction_id
   INNER JOIN data_administration_context."juridictions" AS j ON j.codejur = p.juridiction_id
   LEFT JOIN data_administration_context."juridictions" AS arr ON arr.codejur = j.arrondissement AND j.arrondissement != j.codejur
 

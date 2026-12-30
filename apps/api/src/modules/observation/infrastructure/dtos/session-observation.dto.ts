@@ -40,7 +40,7 @@ export const ListedSessionObservationSchema = z.object({
   observant: z.object({
     id: z.string(),
     name: z.string(),
-    currentPosition: z.string().nullable(),
+    currentPoste: z.string().nullable(),
   }),
   nominationFile: z.object({
     id: z.string(),
@@ -50,11 +50,11 @@ export const ListedSessionObservationSchema = z.object({
       id: z.string().nullable(),
       name: z.string(),
       grade: z.string().nullable(),
-      currentPosition: z.string().nullable(),
+      currentPoste: z.string().nullable(),
     }),
     targeted: z.object({
       grade: z.string().nullable(),
-      position: z.string().nullable(),
+      poste: z.string().nullable(),
     }),
   }),
 });

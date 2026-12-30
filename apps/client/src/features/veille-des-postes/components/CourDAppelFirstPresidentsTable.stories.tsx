@@ -10,7 +10,7 @@ import type { ListedCourDAppelFirstPresidentsDto } from '@api/types';
 
 import { CourDAppelFirstPresidentsTable } from './CourDAppelFirstPresidentsTable';
 import {
-  positionVacancyHandlers,
+  posteVacancyHandlers,
   storyStatusFor,
   storyCommentPreviewOf,
   storyCounts,
@@ -159,7 +159,7 @@ function CourDAppelFirstPresidentsStory() {
 
 const meta = {
   beforeEach: ({ msw }) => {
-    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...positionVacancyHandlers(COURS_D_APPEL));
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...posteVacancyHandlers(COURS_D_APPEL));
   },
   component: CourDAppelFirstPresidentsStory,
   parameters: {
@@ -183,7 +183,7 @@ export const Membre: StoryObj<typeof meta> = {
   beforeEach: ({ msw }) => {
     msw.use(
       juridictionsHandlerFor({ asSecretariat: false }),
-      ...positionVacancyHandlers(COURS_D_APPEL, { asSecretariat: false }),
+      ...posteVacancyHandlers(COURS_D_APPEL, { asSecretariat: false }),
     );
   },
   parameters: {

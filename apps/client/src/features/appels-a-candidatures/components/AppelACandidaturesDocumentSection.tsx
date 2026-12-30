@@ -33,7 +33,7 @@ type Appel = Pick<
   | 'publicationRefusal'
   | 'publishedOn'
   | 'guidelinesAdaptationCheckRequired'
-  | 'targetPositions'
+  | 'targetPostes'
 >;
 
 type Change = { at: string; by: { id: string; name: string } | null };

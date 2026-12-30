@@ -15,11 +15,11 @@ export function RapportNavigation(props: { rapportId: string; sessionId: string 
   const { data } = useListMembreSessionRapports({ sessionId: props.sessionId, userId: user?.id });
 
   const rapports = data?.items ?? [];
-  const position = rapports.findIndex(({ rapport }) => rapport.id === props.rapportId);
-  if (position === -1) return null;
+  const poste = rapports.findIndex(({ rapport }) => rapport.id === props.rapportId);
+  if (poste === -1) return null;
 
-  const previous = rapports[position - 1];
-  const next = rapports[position + 1];
+  const previous = rapports[poste - 1];
+  const next = rapports[poste + 1];
   if (!previous && !next) return null;
 
   const describe = ({ name, number }: MembreSessionRapport) =>

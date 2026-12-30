@@ -4,20 +4,20 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../utils/assert-pg-params';
 import { DateOnly } from '../../../../utils/date-only';
 import { Db } from '../../../framework/database';
-import type { CourDeCassationPosition } from '../../../shared/cour-de-cassation-position.enum';
+import type { CourDeCassationFonction } from '../../../shared/cour-de-cassation-fonction.enum';
 import {
   type CourDeCassationVivier,
   courDeCassationViviersOf,
   vivierAmong,
-  viviersOfProfiledPosts,
+  viviersOfPostesProfiles,
 } from '../../domain/vivier';
-import { ProfiledPosts } from '../profiled-posts';
+import { PostesProfiles } from '../postes-profiles';
 
 @Injectable()
 export class JuridictionCandidaturesFinder {
   constructor(
     private readonly db: Db,
-    private readonly profiledPosts: ProfiledPosts,
+    private readonly postesProfiles: PostesProfiles,
   ) {}
 
   /**
@@ -37,17 +37,20 @@ export class JuridictionCandidaturesFinder {
 
   async courDeCassationViviers(query: {
     on: DateOnly;
-  }): Promise<Map<CourDeCassationPosition, CourDeCassationVivier[]>> {
-    const candidatures = await this.candidatures({ position: { not: null } });
-    const profiledViviers = viviersOfProfiledPosts(candidatures, query.on);
-    const profiledPosts = profiledViviers.size > 0 ? await this.profiledPosts.offered() : [];
+  }): Promise<Map<CourDeCassationFonction, CourDeCassationVivier[]>> {
+    const candidatures = await this.candidatures({ fonction: { not: null } });
+    const profiledViviers = viviersOfPostesProfiles(candidatures, query.on);
+    const postesProfiles = profiledViviers.size > 0 ? await this.postesProfiles.offered() : [];
 
     return courDeCassationViviersOf(
-      vivierAmong(candidatures, query.on).map(({ position, positionChamber }) => ({
-        chamber: positionChamber,
-        position: position!,
+      vivierAmong(candidatures, query.on).map(({ fonction, posteChamber }) => ({
+        chamber: posteChamber,
+        fonction: fonction!,
       })),
-      profiledPosts.map((post) => ({ candidatureCount: profiledViviers.get(post.id)?.length ?? 0, post })),
+      postesProfiles.map((poste) => ({
+        candidatureCount: profiledViviers.get(poste.id)?.length ?? 0,
+        poste,
+      })),
     );
   }
 
@@ -58,12 +61,12 @@ export class JuridictionCandidaturesFinder {
   private async candidatures(where: Prisma.CandidatureWhereInput) {
     const candidatures = await this.db.tx.candidature.findMany({
       select: {
+        fonction: true,
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
-        position: true,
-        positionChamber: true,
-        positionProfiled: true,
-        profiledPostId: true,
+        posteChamber: true,
+        posteProfiled: true,
+        posteProfileId: true,
         status: true,
         submittedAt: true,
       } satisfies Prisma.CandidatureSelect,

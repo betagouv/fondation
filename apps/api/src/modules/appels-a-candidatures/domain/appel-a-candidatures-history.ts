@@ -38,13 +38,13 @@ const FIELD_LABELS: Record<AppelACandidaturesField, Record<AppelACandidaturesFie
   DOCUMENT_SIGNED: always(`l'${lowerFirst(appelACandidaturesAttachmentTypeOf('SIGNED_DOCUMENT').label)}`),
   DOCUMENT_TEXT: always('le texte du document'),
   GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
-  POSITION_PRECISION: always('la précision des postes profilés'),
-  PROFILED_POSITIONS: always('les postes profilés'),
-  PROFILED_POST: always('le poste profilé'),
+  POSTE_PRECISION: always('la précision des postes profilés'),
+  POSTE_PROFILE: always('le poste profilé'),
+  POSTES_PROFILES: always('les postes profilés'),
   PUBLISHED_ON: always('la date de publication'),
   TARGET_JURIDICTION_TYPES: always('les postes cibles'),
   TARGET_JURIDICTIONS: always('les juridictions cibles'),
-  TARGET_POSITIONS: always('les postes cibles'),
+  TARGET_POSTES: always('les postes cibles'),
   TYPE: always("le type d'appel"),
 };
 
@@ -59,7 +59,7 @@ function valuesOf(changed: AppelACandidaturesChangedField): string {
   return '';
 }
 
-/** beyond this count the history names the juridictions or the positions in a tooltip rather than in its sentence */
+/** beyond this count the history names the juridictions or the fonctions in a tooltip rather than in its sentence */
 const NAMED_ITEMS_MAX = 3;
 
 /** the words of a list field once its items are named ("aux juridictions cibles") or counted ("5 juridictions cibles") */
@@ -71,19 +71,19 @@ const LIST_WORDS: Partial<
     counted: "pour l'adaptation aux lignes directrices de gestion",
     removed: "de l'adaptation aux lignes directrices de gestion",
   },
-  PROFILED_POSITIONS: { added: 'aux postes profilés', counted: 'profilés', removed: 'des postes profilés' },
+  POSTES_PROFILES: { added: 'aux postes profilés', counted: 'profilés', removed: 'des postes profilés' },
   TARGET_JURIDICTIONS: {
     added: 'aux juridictions cibles',
     counted: 'cibles',
     removed: 'des juridictions cibles',
   },
-  TARGET_POSITIONS: { added: 'aux postes cibles', counted: 'cibles', removed: 'des postes cibles' },
+  TARGET_POSTES: { added: 'aux postes cibles', counted: 'cibles', removed: 'des postes cibles' },
 };
 
 /** a counted list names what it counts */
-const COUNTED_NOUNS = { JURIDICTION: 'juridictions', POSITION: 'postes' } as const;
+const COUNTED_NOUNS = { JURIDICTION: 'juridictions', POSTE: 'postes' } as const;
 
-/** a juridiction or a position the change journaled */
+/** a juridiction or a fonction the change journaled */
 export type ChangedItem = { kind: keyof typeof COUNTED_NOUNS; label: string };
 
 /** with its article: "la cour d'appel d'Agen" or "l'auditeur 2e grade" (a cour d'appel is the only feminine) */
@@ -98,8 +98,8 @@ const PRECISION_GESTURES = ['ADDED', 'CHANGED', 'REMOVED'] as const;
 
 /** the fields journaled line by line: "modifié la précision du conseiller et le poste profilé de l'auditeur" */
 const LINE_FIELDS: Partial<Record<AppelACandidaturesField, string>> = {
-  POSITION_PRECISION: 'la précision',
-  PROFILED_POST: 'le poste profilé',
+  POSTE_PRECISION: 'la précision',
+  POSTE_PROFILE: 'le poste profilé',
 };
 
 function precisionItemsOf(
@@ -109,22 +109,22 @@ function precisionItemsOf(
   return { ADDED: items.added, CHANGED: items.changed, REMOVED: items.removed }[gesture];
 }
 
-/** "2 postes de conseiller (profilé)": several profiled posts of a position share its name */
-function postsCounted(label: string, count: number): string {
+/** "2 postes de conseiller (profilé)": several profiled postes of a fonction share its name */
+function postesCounted(label: string, count: number): string {
   return `${count} postes ${requiresElision(label) ? "d'" : 'de '}${lowerFirst(label)}`;
 }
 
 /** "le conseiller (profilé)" or "2 postes de conseiller (profilé)" */
 function namedItems(items: readonly ChangedItem[]): string[] {
   return [...Map.groupBy(items, ({ label }) => label)].map(([, same]) =>
-    same.length > 1 ? postsCounted(same[0]!.label, same.length) : inSentence(same[0]!),
+    same.length > 1 ? postesCounted(same[0]!.label, same.length) : inSentence(same[0]!),
   );
 }
 
 /** "du conseiller" or "de 2 postes de conseiller" */
-function ofPositions(items: readonly ChangedItem[]): string[] {
+function ofPostes(items: readonly ChangedItem[]): string[] {
   return [...Map.groupBy(items, ({ label }) => label)].map(([label, { length }]) => {
-    if (length > 1) return `de ${postsCounted(label, length)}`;
+    if (length > 1) return `de ${postesCounted(label, length)}`;
     return requiresElision(label) ? `de l'${lowerFirst(label)}` : `du ${lowerFirst(label)}`;
   });
 }
@@ -146,7 +146,7 @@ export function lastUpdateOf<
 type HistoryEntry = {
   change: { id: AppelACandidaturesFieldChange; label: string };
   label: string;
-  /** the juridictions or the positions too many to name in the sentence */
+  /** the juridictions or the fonctions too many to name in the sentence */
   targets: { label: string }[] | null;
 };
 
@@ -176,7 +176,7 @@ export function appelACandidaturesHistoryChangesOf(fields: readonly ChangedField
     if (lineField && precisions.some(([, items]) => items.length > 0)) {
       for (const [gesture, items] of precisions) {
         if (items.length === 0) continue;
-        const label = `${lineField} ${LIST_FORMAT.format(ofPositions(items))}`;
+        const label = `${lineField} ${LIST_FORMAT.format(ofPostes(items))}`;
         const group = pending.find(({ change, shared }) => shared && change === gesture);
         if (group) group.labels.push(label);
         else pending.push({ change: gesture, labels: [label], shared: true, targets: null });
@@ -191,7 +191,7 @@ export function appelACandidaturesHistoryChangesOf(fields: readonly ChangedField
       // both ways a list of targets goes without saying unless another list changed too
       const both =
         changed.field !== 'GUIDELINES_ADAPTATION' &&
-        changed.field !== 'PROFILED_POSITIONS' &&
+        changed.field !== 'POSTES_PROFILES' &&
         added.length > 0 &&
         removed.length > 0 &&
         listsWithItems === 1;

@@ -16,9 +16,9 @@ import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-can
 import { JuridictionCandidaturesFinder } from './infrastructure/finders/juridiction-candidatures.finder';
 import { KnownJuridictionFinder } from './infrastructure/finders/known-juridiction.finder';
 import { LoggedAppelsFinder } from './infrastructure/finders/logged-appels.finder';
-import { MagistratCurrentPositionFinder } from './infrastructure/finders/magistrat-current-position.finder';
+import { MagistratCurrentPosteFinder } from './infrastructure/finders/magistrat-current-poste.finder';
 import { VivierFinder } from './infrastructure/finders/vivier.finder';
-import { ProfiledPosts } from './infrastructure/profiled-posts';
+import { PostesProfiles } from './infrastructure/postes-profiles';
 import { FindAppelACandidaturesDocumentQuery } from './infrastructure/queries/find-appel-a-candidatures-document.query';
 import { FindAppelACandidaturesFormQuery } from './infrastructure/queries/find-appel-a-candidatures-form.query';
 import { FindAppelACandidaturesQuery } from './infrastructure/queries/find-appel-a-candidatures.query';
@@ -26,7 +26,7 @@ import { FindCandidatureAttachmentQuery } from './infrastructure/queries/find-ca
 import { FindCandidatureQuery } from './infrastructure/queries/find-candidature.query';
 import { FindPublishedAppelACandidaturesDocumentQuery } from './infrastructure/queries/find-published-appel-a-candidatures-document.query';
 import { ListAppelACandidaturesAttachmentsQuery } from './infrastructure/queries/list-appel-a-candidatures-attachments.query';
-import { ListAppelACandidaturesPostsQuery } from './infrastructure/queries/list-appel-a-candidatures-posts.query';
+import { ListAppelACandidaturesPostesQuery } from './infrastructure/queries/list-appel-a-candidatures-postes.query';
 import { ListAppelsACandidaturesQuery } from './infrastructure/queries/list-appels-a-candidatures.query';
 import { ListCandidaturesAsExcelQuery } from './infrastructure/queries/list-candidatures-as-excel.query';
 import { ListCandidaturesQuery } from './infrastructure/queries/list-candidatures.query';
@@ -64,16 +64,16 @@ import { ValidateAppelACandidaturesDocumentUseCase } from './infrastructure/use-
     ListCandidaturesAsExcelQuery,
     ListCandidaturesQuery,
     ListAppelACandidaturesAttachmentsQuery,
-    ListAppelACandidaturesPostsQuery,
+    ListAppelACandidaturesPostesQuery,
     ListAppelsACandidaturesQuery,
     ListPublishedAppelsACandidaturesQuery,
     ListVivierAsExcelQuery,
     ListVivierQuery,
     LoggedAppelsFinder,
-    MagistratCurrentPositionFinder,
+    MagistratCurrentPosteFinder,
     OpenAppelACandidaturesAttachmentQuery,
     VivierFinder,
-    ProfiledPosts,
+    PostesProfiles,
     ValidateAppelACandidaturesDocumentUseCase,
   ],
 })

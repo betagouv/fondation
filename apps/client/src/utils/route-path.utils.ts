@@ -46,12 +46,12 @@ export const ROUTE_PATHS = {
       VEILLE_DES_POSTES_COUR_DE_CASSATION: '/secretariat-general/csm/veille-des-postes/cour-de-cassation',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
-      VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION:
-        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position',
-      VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER:
-        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
+      VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION:
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:fonction',
+      VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER:
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:fonction/postes-profiles/:posteProfileId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER:
-        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:position/vivier',
+        '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:fonction/vivier',
       VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
         '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:
@@ -117,12 +117,12 @@ export const ROUTE_PATHS = {
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/presidents-de-chambre/:chamber/vivier',
-      VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position',
-      VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/postes-profiles/:profiledPostId/vivier',
+      VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:fonction',
+      VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:fonction/postes-profiles/:posteProfileId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:position/vivier',
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:fonction/vivier',
       VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:

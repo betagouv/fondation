@@ -1,7 +1,7 @@
 import { FormattedMessage } from 'react-intl';
 
 import { useSynthese } from '@/features/synthese/context/SyntheseContext';
-import { FormattedPositionDuration } from '@/i18n/components';
+import { FormattedPosteDuration } from '@/i18n/components';
 import { BiographyList } from '@/shared/components/biography-list';
 import { IdentityList } from '@/shared/components/identity-list';
 import { MissingEvaluationNotice } from '@/shared/components/missing-evaluation-notice';
@@ -18,14 +18,12 @@ export function SyntheseIdentityCard() {
       </h2>
       <IdentityList
         birthDate={synthese.birthDate}
-        currentPosition={synthese.position}
+        currentPoste={synthese.poste}
         grade={synthese.grade}
-        positionDuration={
-          synthese.lastPositionDate && <FormattedPositionDuration value={synthese.lastPositionDate} />
-        }
+        posteDuration={synthese.lastPosteDate && <FormattedPosteDuration value={synthese.lastPosteDate} />}
         rank={synthese.rank}
         targetedGrade={synthese.targetedGrade}
-        targetedPosition={synthese.targetedPosition}
+        targetedPoste={synthese.targetedPoste}
       />
 
       <h2 className="fr-h6 fr-mt-8v">

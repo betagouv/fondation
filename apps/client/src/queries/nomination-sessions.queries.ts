@@ -352,7 +352,7 @@ export function useCreateNominationSessionFromLodamMutation() {
       formation: FormationEnum;
       name: string;
       observationClosingDate: string;
-      positionStartDate?: string | null | undefined;
+      posteStartDate?: string | null | undefined;
     }) => {
       const { file, ...form } = input;
       try {
@@ -589,7 +589,7 @@ export const useUpdateNominationSessionMutation = () => {
         dueDate: string | null;
         name: string;
         observationsClosingDate: string;
-        positionStartDate: string | null;
+        posteStartDate: string | null;
       };
       sessionId: string;
     }) => {

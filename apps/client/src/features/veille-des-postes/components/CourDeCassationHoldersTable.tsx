@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
-import { useEditedPosition } from '../hooks/useEditedPosition';
+import { useEditedPoste } from '../hooks/useEditedPoste';
 import { KNOWN_ALERTS, KNOWN_DEADLINES, KNOWN_STATUSES } from '../utils/known-values.utils';
 import {
   NO_STATUS_AND_ALERT_COUNTS,
@@ -26,20 +26,20 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
 import {
   type AlertDeadline,
+  type CourDeCassationFonction,
+  type CourDeCassationFonctionCount,
   type CourDeCassationHolder,
   type CourDeCassationHoldersSorting,
-  type CourDeCassationPosition,
-  type CourDeCassationPositionCount,
-  type PositionAlert,
-  type PositionStatus,
+  type PosteAlert,
+  type PosteStatus,
   COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
   COUR_DE_CASSATION_HOLDERS_PAGE_SIZE,
   useCourDeCassationHoldersQuery,
 } from '@queries/veille-des-postes.queries';
 
 import { MagistratLink } from './MagistratLink';
-import { PositionStatusCell } from './PositionStatusCell';
-import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
+import { PosteStatusCell } from './PosteStatusCell';
+import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
   'installationDate',
@@ -47,13 +47,13 @@ const SORTABLE_COLUMNS = new Set<string>([
   'status',
 ] satisfies CourDeCassationHoldersSorting[number]['id'][]);
 
-const NO_POSITIONS: CourDeCassationPositionCount[] = [];
+const NO_POSTES: CourDeCassationFonctionCount[] = [];
 
 const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
 const h = createColumnHelper<CourDeCassationHolder>();
 
-function editedPositionOf(row: CourDeCassationHolder): EditedPosition {
+function editedPosteOf(row: CourDeCassationHolder): EditedPoste {
   return {
     alerts: row.alerts,
     commented: { magistratId: row.magistrat.id },
@@ -67,11 +67,11 @@ function editedPositionOf(row: CourDeCassationHolder): EditedPosition {
 
 function useCourDeCassationHoldersColumns(props: {
   onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
-  onPositionOpened: (row: CourDeCassationHolder) => void;
+  onPosteOpened: (row: CourDeCassationHolder) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPositionOpened, statusAndAlertCounts } = props;
+  const { onMagistratOpened, onPosteOpened, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -83,7 +83,7 @@ function useCourDeCassationHoldersColumns(props: {
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
               onClick={onMagistratOpened}
-              onCommentOpened={() => onPositionOpened(row.original)}
+              onCommentOpened={() => onPosteOpened(row.original)}
             />
             {row.original.service.id === 'EXTRAORDINARY' && (
               <span className="text-xs leading-6">{row.original.service.label}</span>
@@ -107,10 +107,10 @@ function useCourDeCassationHoldersColumns(props: {
       }),
       h.accessor('status', {
         cell: ({ getValue, row }) => (
-          <PositionStatusCell
+          <PosteStatusCell
             alerts={row.original.alerts}
             editLabel={formatMessage({ defaultMessage: 'Modifier le statut' })}
-            onOpen={() => onPositionOpened(row.original)}
+            onOpen={() => onPosteOpened(row.original)}
             status={getValue()}
           />
         ),
@@ -121,16 +121,16 @@ function useCourDeCassationHoldersColumns(props: {
         sortDescFirst: false,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPositionOpened, statusAndAlertCounts],
+    [formatMessage, onMagistratOpened, onPosteOpened, statusAndAlertCounts],
   );
 }
 
 export function CourDeCassationHoldersTable(props: {
   filtersSlot: HTMLDivElement | null;
+  fonction: CourDeCassationFonction;
+  /** what goes between the filters and the table: the tabs of the fonctions count under the search and the filters */
+  fonctionHeader: (fonctions: CourDeCassationFonctionCount[]) => ReactNode;
   onSidePanelToggle: (open: boolean) => void;
-  position: CourDeCassationPosition;
-  /** what goes between the filters and the table: the tabs of the positions count under the search and the filters */
-  positionHeader: (positions: CourDeCassationPositionCount[]) => ReactNode;
   titleSlot: HTMLSpanElement | null;
 }) {
   const { formatMessage } = useIntl();
@@ -147,9 +147,9 @@ export function CourDeCassationHoldersTable(props: {
 
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     columnFilters: [] as (
-      | { id: 'alert'; value: PositionAlert[] }
+      | { id: 'alert'; value: PosteAlert[] }
       | { id: 'deadline'; value: AlertDeadline[] }
-      | { id: 'status'; value: PositionStatus[] }
+      | { id: 'status'; value: PosteStatus[] }
     )[],
     globalFilter: '',
     sorting: COUR_DE_CASSATION_HOLDERS_DEFAULT_SORTING,
@@ -180,7 +180,7 @@ export function CourDeCassationHoldersTable(props: {
       tableState.columnFilters.find((filter) => filter.id === 'deadline')?.value,
       KNOWN_DEADLINES,
     ),
-    positions: [props.position],
+    fonctions: [props.fonction],
     search: tableState.globalFilter,
     sorting,
     statuses: knownValues(
@@ -189,17 +189,17 @@ export function CourDeCassationHoldersTable(props: {
     ),
   });
 
-  // the rows of the previous position stay as placeholder until those of the new one arrive
-  const [loadedPosition, setLoadedPosition] = useState(props.position);
-  if (!isPlaceholderData && loadedPosition !== props.position) setLoadedPosition(props.position);
-  const holders = loadedPosition === props.position ? data : undefined;
+  // the rows of the previous fonction stay as placeholder until those of the new one arrive
+  const [loadedPoste, setLoadedPoste] = useState(props.fonction);
+  if (!isPlaceholderData && loadedPoste !== props.fonction) setLoadedPoste(props.fonction);
+  const holders = loadedPoste === props.fonction ? data : undefined;
 
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
 
-  // counted under the search and the filters, whatever the position
-  const positions = data?.positions ?? NO_POSITIONS;
+  // counted under the search and the filters, whatever the fonction
+  const fonctions = data?.fonctions ?? NO_POSTES;
 
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
@@ -213,7 +213,7 @@ export function CourDeCassationHoldersTable(props: {
     [holders],
   );
   const items = useMemo(() => holders?.items ?? [], [holders]);
-  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle, {
+  const editing = useEditedPoste(items, editedPosteOf, props.onSidePanelToggle, {
     isFetching,
     onEndReached: fetchMore,
     totalCount: holders?.totalCount ?? 0,
@@ -223,7 +223,7 @@ export function CourDeCassationHoldersTable(props: {
   const table = useReactTable({
     columns: useCourDeCassationHoldersColumns({
       onMagistratOpened: remember,
-      onPositionOpened: editing.open,
+      onPosteOpened: editing.open,
       statusAndAlertCounts,
     }),
     data: items,
@@ -264,14 +264,14 @@ export function CourDeCassationHoldersTable(props: {
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
       >
-        {props.positionHeader(
+        {props.fonctionHeader(
           // only the current tab beside the side panel, like the tabs of the page
-          editing.edited ? positions.filter(({ id }) => id === props.position) : positions,
+          editing.edited ? fonctions.filter(({ id }) => id === props.fonction) : fonctions,
         )}
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: '{position} de la Cour de cassation' },
-            { position: positions.find(({ id }) => id === props.position)?.label },
+            { defaultMessage: '{fonction} de la Cour de cassation' },
+            { fonction: fonctions.find(({ id }) => id === props.fonction)?.label },
           )}
           emptyLabel={
             tableState.globalFilter || tableState.columnFilters.length
@@ -291,7 +291,7 @@ export function CourDeCassationHoldersTable(props: {
           table={table}
         />
       </div>
-      <PositionVacancySidePanel
+      <PosteVacancySidePanel
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}

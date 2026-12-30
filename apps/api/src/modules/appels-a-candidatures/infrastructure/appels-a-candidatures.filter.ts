@@ -18,21 +18,21 @@ import {
   DocumentDatesRequired,
   MissingTargetJuridiction,
   MissingTargetJuridictionType,
-  MissingTargetPosition,
+  MissingTargetPoste,
   OnlineAppelPostponed,
   PrecisionRepeated,
-  ProfiledPostRepeated,
+  PosteProfileRepeated,
   PrecisionRequired,
   PublicationDatesChanged,
   PublicationRefused,
   PublishedAppelLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
-  TargetPositionRepeated,
-  UnknownProfiledPost,
+  TargetPosteRepeated,
+  UnknownPosteProfile,
   TYPE_KEPT,
   TypeLocked,
-  UnprofilablePosition,
+  UnprofilableFonction,
   UntargetableJuridiction,
   VALIDATED_DOCUMENT_KEEPS_APPEL,
   ValidatedDocumentLocked,
@@ -76,19 +76,19 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: "Une des juridictions choisies ne peut pas être la cible d'un appel",
             });
-          if (err instanceof MissingTargetPosition)
+          if (err instanceof MissingTargetPoste)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
           if (err instanceof ChamberRequired)
             return new BadRequestException({
               validationError:
                 "Un président de chambre n'a pas de chambre. Retirez-le puis ajoutez le président de sa chambre",
             });
-          if (err instanceof TargetPositionRepeated)
+          if (err instanceof TargetPosteRepeated)
             return new BadRequestException({
               validationError:
                 "Un poste non profilé ne figure qu'une fois. L'appel compte un seul premier président et un seul président par chambre",
             });
-          if (err instanceof UnprofilablePosition)
+          if (err instanceof UnprofilableFonction)
             return new BadRequestException({
               validationError: "Seuls les postes d'auditeur et de conseiller peuvent être profilés",
             });
@@ -135,12 +135,12 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
               validationError:
                 'Le document a changé pendant sa validation. Relisez-le puis validez-le de nouveau',
             });
-          if (err instanceof ProfiledPostRepeated)
+          if (err instanceof PosteProfileRepeated)
             return new BadRequestException({
               validationError:
                 "Un même poste profilé figure deux fois : choisissez un autre poste pour l'une des lignes",
             });
-          if (err instanceof UnknownProfiledPost)
+          if (err instanceof UnknownPosteProfile)
             return new BadRequestException({
               validationError: "Ce poste profilé n'existe pas pour cette fonction : choisissez-en un autre",
             });

@@ -1,10 +1,10 @@
 import React from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { FormattedAge, FormattedPositionDuration } from '@/i18n/components';
+import { FormattedAge, FormattedPosteDuration } from '@/i18n/components';
 import { DetailsCard } from '@/shared/ui/details';
 import { formatDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
-import { gradeAndPositionLabel } from '@/utils/position.utils';
+import { gradeAndPosteLabel } from '@/utils/poste.utils';
 import { capitalizedFirstName } from '@/utils/user.utils';
 import type { DetailedMagistratDto } from '@api/types';
 
@@ -16,11 +16,11 @@ export function MagistratIdentityCard({
   contacts?: React.ReactNode;
   magistrat: DetailedMagistratDto;
 }) {
-  const position = magistrat.currentPosition;
-  const positionLabel = position
-    ? [position.function?.label, position.juridiction.label].filter(Boolean).join(' ')
+  const poste = magistrat.currentPoste;
+  const posteLabel = poste
+    ? [poste.fonction?.label, poste.juridiction.label].filter(Boolean).join(' ')
     : null;
-  const currentPosition = gradeAndPositionLabel(magistrat.grade, positionLabel);
+  const currentPoste = gradeAndPosteLabel(magistrat.grade, posteLabel);
 
   return (
     <DetailsCard>
@@ -53,14 +53,10 @@ export function MagistratIdentityCard({
       </h2>
       <MagistratInfoList>
         <MagistratInfoItem label={<FormattedMessage defaultMessage="Poste actuel" />}>
-          {currentPosition || '-'}
+          {currentPoste || '-'}
         </MagistratInfoItem>
         <MagistratInfoItem label={<FormattedMessage defaultMessage="Durée sur le poste" />}>
-          {magistrat.installationDate ? (
-            <FormattedPositionDuration value={magistrat.installationDate} />
-          ) : (
-            '-'
-          )}
+          {magistrat.installationDate ? <FormattedPosteDuration value={magistrat.installationDate} /> : '-'}
         </MagistratInfoItem>
         <MagistratInfoItem label={<FormattedMessage defaultMessage="Date de nomination" />}>
           <InfoDate date={magistrat.nominationDate} />

@@ -12,16 +12,16 @@ const SESSION: LolfiArchiveContent['sessions'][number] = {
       firstName: 'HONORINE',
       lastName: 'VALROSE',
       phone: '06.12.34.56.78',
-      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+      targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
     },
     {
       firstName: 'GERTRUDE',
       lastName: 'MONTFERRAND',
       phone: '01 02 03 04 05',
-      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
-      targetPosition: {
-        function: seed.functions.PG,
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+      targetPoste: {
+        fonction: seed.fonctions.PG,
         grade: 'G3',
         juridiction: seed.juridictions['CA  MONTPELLIER'],
       },
@@ -36,9 +36,9 @@ const SIEGE_SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'ALIX',
       lastName: 'FOURNERAY',
-      position: { function: seed.functions.P, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-      targetPosition: {
-        function: seed.functions.P,
+      poste: { fonction: seed.fonctions.P, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+      targetPoste: {
+        fonction: seed.fonctions.P,
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
       },

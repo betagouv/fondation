@@ -40,8 +40,8 @@ const PV = { observationId: 'other-observation', fileId: 'file-a', name: 'pv.pdf
 const NOTE = { observationId: 'other-observation', fileId: 'file-b', name: 'note.pdf' };
 
 const MARTIN: FoundMagistrat = {
-  currentPosition: {
-    function: { id: 'J', label: 'Juge' },
+  currentPoste: {
+    fonction: { id: 'J', label: 'Juge' },
     juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',
@@ -55,8 +55,8 @@ const MARTIN: FoundMagistrat = {
 };
 
 const DUPONT: FoundMagistrat = {
-  currentPosition: {
-    function: null,
+  currentPoste: {
+    fonction: null,
     juridiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
   },
   firstName: 'Marc',
@@ -82,7 +82,7 @@ const OBSERVATION: Observation = {
   followUp: null,
   id: 'observation-1',
   magistrat: {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'Léa',
     id: 'magistrat-1',
     lastName: 'Martin',
@@ -171,7 +171,7 @@ describe('ObservationForm linkable attachments', () => {
 });
 
 describe('ObservationForm magistrat combobox', () => {
-  it('describes each option by the grade and the labels of the current position', async () => {
+  it('describes each option by the grade and the labels of the current poste', async () => {
     const user = userEvent.setup();
     searchResults = [MARTIN, DUPONT];
     renderForm();
@@ -183,7 +183,7 @@ describe('ObservationForm magistrat combobox', () => {
     expect(dupont).not.toHaveTextContent('TJ');
   });
 
-  it('labels the selected magistrat with their current position', async () => {
+  it('labels the selected magistrat with their current poste', async () => {
     const user = userEvent.setup();
     searchResults = [MARTIN];
     renderForm();

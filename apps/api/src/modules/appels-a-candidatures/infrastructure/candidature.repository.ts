@@ -19,30 +19,30 @@ export class CandidatureRepository {
         attachmentId: true,
         attachmentName: true,
         changedAt: true,
+        fonction: true,
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
         magistratId: true,
-        position: true,
-        positionChamber: true,
-        positionPrecision: true,
-        positionProfiled: true,
-        profiledPostId: true,
+        posteChamber: true,
+        postePrecision: true,
+        posteProfiled: true,
+        posteProfileId: true,
         status: true,
         submittedAt: true,
-        targetPositionId: true,
+        targetPosteId: true,
       } satisfies Prisma.CandidatureSelect,
       where: { id },
     });
 
     if (!stored) return Candidature.from(null);
     const {
+      fonction,
       juridictionId,
-      position,
-      positionChamber,
-      positionPrecision,
-      positionProfiled,
-      profiledPostId,
-      targetPositionId,
+      posteChamber,
+      postePrecision,
+      posteProfiled,
+      posteProfileId,
+      targetPosteId,
       ...props
     } = stored;
     return Candidature.from({
@@ -50,19 +50,19 @@ export class CandidatureRepository {
       magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
       // both or none: the CHECK of the table holds it
       attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
-      // a juridiction or a post (never both nor none) and a post with what it was: the CHECKs of the table hold it
+      // a juridiction or a poste (never both nor none) and a poste with what it was: the CHECKs of the table hold it
       target: juridictionId
         ? { id: juridictionId, type: 'JURIDICTION' }
         : {
-            id: targetPositionId!,
-            post: {
-              chamber: positionChamber,
-              position: position!,
-              precision: positionPrecision,
-              profiled: positionProfiled!,
-              profiledPostId,
+            id: targetPosteId!,
+            poste: {
+              chamber: posteChamber,
+              fonction: fonction!,
+              posteProfileId,
+              precision: postePrecision,
+              profiled: posteProfiled!,
             },
-            type: 'POSITION',
+            type: 'POSTE',
           },
     });
   }
@@ -85,20 +85,20 @@ export class CandidatureRepository {
         id: candidature.id,
         juridictionId: target.type === 'JURIDICTION' ? target.id : null,
         magistratId: candidature.magistratId,
-        ...(target.type === 'POSITION' && {
-          position: target.post.position,
-          positionChamber: target.post.chamber,
-          positionPrecision: target.post.precision,
-          positionProfiled: target.post.profiled,
-          profiledPostId: target.post.profiledPostId,
-          targetPositionId: target.id,
+        ...(target.type === 'POSTE' && {
+          fonction: target.poste.fonction,
+          posteChamber: target.poste.chamber,
+          postePrecision: target.poste.precision,
+          posteProfiled: target.poste.profiled,
+          posteProfileId: target.poste.posteProfileId,
+          targetPosteId: target.id,
         }),
         relatedMagistrats: { create: relatedMagistratsOf(candidature) },
       },
     });
   }
 
-  // the appel, the post and the magistrat never change: the domain refuses a sending that changes them
+  // the appel, the poste and the magistrat never change: the domain refuses a sending that changes them
   private async persistReplaced({ candidature }: CandidatureReplaced) {
     const where = { candidatureId: candidature.id };
     await this.db.tx.candidature.update({

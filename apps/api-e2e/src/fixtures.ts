@@ -46,16 +46,16 @@ export function sendAttachment(options: {
   });
 }
 
-type TargetPost = NonNullable<CreateAppelACandidaturesDto['targetPositions']>[number];
+type TargetPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number];
 
-/** the profiled posts outlive their test and a precision typed again names an existing post: each test types its own */
+/** the profiled postes outlive their test and a precision typed again names an existing poste: each test types its own */
 export function uniquePrecision(precision: string): string {
   return `${precision} ${crypto.randomUUID()}`;
 }
 
-/** a post of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
-export function targetPost(position: TargetPost['position'], props: Partial<TargetPost> = {}): TargetPost {
-  return { adaptsGuidelines: false, position, profiled: false, ...props };
+/** a poste of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
+export function targetPoste(fonction: TargetPoste['fonction'], props: Partial<TargetPoste> = {}): TargetPoste {
+  return { adaptsGuidelines: false, fonction, profiled: false, ...props };
 }
 
 export const test = base
@@ -107,11 +107,11 @@ export const test = base
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          position: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], function: seed.functions.PR },
-          targetPosition: {
+          poste: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], fonction: seed.fonctions.PR },
+          targetPoste: {
             grade: 'G3' as const,
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
+            fonction: seed.fonctions.PR,
           },
         }));
         await lolfi.ingest([{ createdAt: '22/04/2026', candidates }]);
@@ -168,26 +168,26 @@ export const test = base
     return data.id;
   })
   /**
-   * the posts of an appel of the Cour de cassation by their label as its form sends them back: an update keeps a post by
+   * the postes of an appel of the Cour de cassation by their label as its form sends them back: an update keeps a poste by
    * the id its candidatures name
    */
-  .extend('postsOf', ({ agent }) => async (appelId: string) => {
+  .extend('postesOf', ({ agent }) => async (appelId: string) => {
     const { data } = await agent.appelsACandidatures.findAppelACandidatures({
       path: { appelId },
       throwOnError: true,
     });
     return new Map(
-      data.appel.targetPositions.map(({ chamber, label, position, ...line }) => [
+      data.appel.targetPostes.map(({ chamber, label, fonction, ...line }) => [
         label,
         {
           adaptsGuidelines: line.adaptsGuidelines,
           chamber: chamber?.id ?? null,
+          fonction: fonction.id,
           id: line.id,
-          position: position.id,
+          posteProfileId: line.posteProfileId,
           precision: line.precision,
           profiled: line.profiled,
-          profiledPostId: line.profiledPostId,
-        } satisfies TargetPost & { id: string },
+        } satisfies TargetPoste & { id: string },
       ]),
     );
   })

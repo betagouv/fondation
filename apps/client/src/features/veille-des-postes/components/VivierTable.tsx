@@ -16,11 +16,11 @@ import {
   OpenCandidatureButton,
   useFocusOpenButtonOnClose,
 } from '@/features/appels-a-candidatures/components/CandidatureSidePanel';
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { DataTable, DataTableFilters, loadFailureOf, useDataTableSearch } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import { useVivierQuery, type VivierItem, type VivierPost } from '@queries/veille-des-postes.queries';
+import { useVivierQuery, type VivierItem, type VivierPoste } from '@queries/veille-des-postes.queries';
 
 type VivierFacets = {
   magistratStatuses: { count: number; magistratStatus: VivierItem['magistratStatus'] }[];
@@ -31,12 +31,12 @@ const NO_FACETS: VivierFacets = { magistratStatuses: [] };
 const h = createColumnHelper<VivierItem>();
 const idOf = (candidature: VivierItem) => candidature.id;
 
-const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPosition: false };
+const COLUMNS_HIDDEN_BESIDE_SIDE_PANEL = { actions: false, appel: false, currentPoste: false };
 
-function CurrentPositionCell(props: { magistrat: VivierItem['magistrat'] }) {
-  if (!props.magistrat.currentPosition && !props.magistrat.grade) return '-';
+function CurrentPosteCell(props: { magistrat: VivierItem['magistrat'] }) {
+  if (!props.magistrat.currentPoste && !props.magistrat.grade) return '-';
 
-  return <MagistratGradeAndPosition {...props.magistrat} />;
+  return <MagistratGradeAndPoste {...props.magistrat} />;
 }
 
 /** @warning onOpen must stay stable: the columns are built again when it changes */
@@ -72,11 +72,11 @@ function useVivierColumns(onOpen: (candidature: VivierItem) => void, facets: Viv
         },
         size: 260,
       }),
-      h.accessor('magistrat.currentPosition', {
-        cell: ({ row }) => <CurrentPositionCell magistrat={row.original.magistrat} />,
+      h.accessor('magistrat.currentPoste', {
+        cell: ({ row }) => <CurrentPosteCell magistrat={row.original.magistrat} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Poste actuel' }),
-        id: 'currentPosition',
+        id: 'currentPoste',
         size: 280,
       }),
       h.accessor('submittedOn', {
@@ -117,8 +117,8 @@ function useVivierColumns(onOpen: (candidature: VivierItem) => void, facets: Viv
 
 export function VivierTable(props: {
   filtersSlot: HTMLDivElement | null;
-  post: VivierPost;
-  postLabel: string;
+  poste: VivierPoste;
+  posteLabel: string;
 }) {
   const { formatMessage } = useIntl();
   const [opened, setOpened] = useState<VivierItem | null>(null);
@@ -133,7 +133,7 @@ export function VivierTable(props: {
     isFetchNextPageError,
     isLoading,
     refetch,
-  } = useVivierQuery({ post: props.post, ...filters });
+  } = useVivierQuery({ poste: props.poste, ...filters });
   const search = useDataTableSearch(tableState.globalFilter, (globalFilter) =>
     setTableState((state) => ({ ...state, globalFilter })),
   );
@@ -191,8 +191,8 @@ export function VivierTable(props: {
       <div className={clsx('w-full transition-[width] duration-300 ease-out', opened && 'md:w-[52%]')}>
         <DataTable
           ariaLabel={formatMessage(
-            { defaultMessage: 'Candidatures en cours - {post}' },
-            { post: props.postLabel },
+            { defaultMessage: 'Candidatures en cours - {poste}' },
+            { poste: props.posteLabel },
           )}
           emptyLabel={
             !isVivierEmpty && (tableState.globalFilter || tableState.columnFilters.length)

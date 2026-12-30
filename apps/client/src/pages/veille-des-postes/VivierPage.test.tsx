@@ -19,7 +19,7 @@ import type { FoundCandidatureDto, ListedVivierDto } from '@api/types';
 import {
   CourDAppelVivierPage,
   CourDeCassationChamberVivierPage,
-  CourDeCassationProfiledPostVivierPage,
+  CourDeCassationPosteProfileVivierPage,
   CourDeCassationVivierPage,
 } from './VivierPage';
 
@@ -50,8 +50,8 @@ const GAUTHIER: ListedVivierDto['items'][number] = {
   appel: APPEL,
   id: 'candidature-1',
   magistrat: {
-    currentPosition: {
-      function: { id: 'PP', label: 'Premier président' },
+    currentPoste: {
+      fonction: { id: 'PP', label: 'Premier président' },
       juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
     },
     grade: 'HH',
@@ -74,7 +74,7 @@ function vivier(items: ListedVivierDto['items'], candidatureCount = items.length
         { count: 2, magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' } },
         { count: 1, magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' } },
       ],
-      post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
+      poste: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
       totalCount: items.length,
     } satisfies ListedVivierDto,
   } as never);
@@ -146,8 +146,8 @@ function renderPage(
                   path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER}
                 />
                 <Route
-                  element={<CourDeCassationProfiledPostVivierPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_PROFILED_POST_VIVIER}
+                  element={<CourDeCassationPosteProfileVivierPage />}
+                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER}
                 />
                 <Route element={<AppelPage />} path={ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS} />
               </Routes>
@@ -162,7 +162,7 @@ function renderPage(
 describe('VivierPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists the vivier of the juridiction with the current position of each magistrat and the appel they answer', async () => {
+  it('lists the vivier of the juridiction with the current fonction of each magistrat and the appel they answer', async () => {
     const list = vivier(
       [
         GAUTHIER,
@@ -175,7 +175,7 @@ describe('VivierPage', () => {
             publishedOn: { day: 27, month: 11, year: 2026 },
           },
           id: 'candidature-0',
-          magistrat: { ...GAUTHIER.magistrat, currentPosition: null, grade: null },
+          magistrat: { ...GAUTHIER.magistrat, currentPoste: null, grade: null },
         },
       ],
       1,
@@ -218,8 +218,8 @@ describe('VivierPage', () => {
         ...GAUTHIER,
         magistrat: {
           ...GAUTHIER.magistrat,
-          currentPosition: {
-            ...GAUTHIER.magistrat.currentPosition!,
+          currentPoste: {
+            ...GAUTHIER.magistrat.currentPoste!,
             juridiction: { id: 'CA  LYON', label: null },
           },
         },
@@ -233,14 +233,14 @@ describe('VivierPage', () => {
     expect(within(row!).getByText('HH').parentElement).toHaveTextContent(/^HH - Premier président CA LYON$/);
   });
 
-  it('lists the vivier of a position of the Cour de cassation', async () => {
+  it('lists the vivier of a fonction of the Cour de cassation', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourDeCassation').mockResolvedValue({
       data: {
         candidatureCount: 1,
         currentPageIndex: 1,
         items: [GAUTHIER],
         magistratStatuses: [],
-        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+        poste: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
@@ -258,7 +258,7 @@ describe('VivierPage', () => {
     );
     expect(list).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        path: { position: 'COUNSELLOR' },
+        path: { fonction: 'COUNSELLOR' },
         query: expect.objectContaining({ chamber: undefined }),
       }),
     );
@@ -271,7 +271,7 @@ describe('VivierPage', () => {
         currentPageIndex: 1,
         items: [GAUTHIER],
         magistratStatuses: [],
-        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+        poste: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
@@ -292,14 +292,14 @@ describe('VivierPage', () => {
     );
     expect(list).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        path: { position: 'CHAMBER_PRESIDENT' },
+        path: { fonction: 'CHAMBER_PRESIDENT' },
         query: expect.objectContaining({ chamber: 'SOCIAL' }),
       }),
     );
   });
 
-  it('lists the vivier of a profiled post of the Cour de cassation', async () => {
-    const profiledPostId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+  it('lists the vivier of a profiled poste of the Cour de cassation', async () => {
+    const posteProfileId = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
     const label =
       'Conseiller (profilé) de la Cour de cassation - chef du service des relations internationales';
     const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourDeCassation').mockResolvedValue({
@@ -308,13 +308,13 @@ describe('VivierPage', () => {
         currentPageIndex: 1,
         items: [GAUTHIER],
         magistratStatuses: [],
-        post: { id: profiledPostId, label },
+        poste: { id: posteProfileId, label },
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
     renderPage(
       '',
-      `/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/${profiledPostId}/vivier`,
+      `/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/postes-profiles/${posteProfileId}/vivier`,
     );
 
     expect(
@@ -326,13 +326,13 @@ describe('VivierPage', () => {
     );
     expect(list).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        path: { position: 'COUNSELLOR' },
-        query: expect.objectContaining({ profiledPostId }),
+        path: { fonction: 'COUNSELLOR' },
+        query: expect.objectContaining({ posteProfileId }),
       }),
     );
   });
 
-  it('says a profiled post named by an address typed by hand has no vivier', async () => {
+  it('says a profiled poste named by an address typed by hand has no vivier', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourDeCassation');
     renderPage(
       '',
@@ -343,19 +343,19 @@ describe('VivierPage', () => {
     expect(list).not.toHaveBeenCalled();
   });
 
-  it('names in the panel the post a candidature of the Cour de cassation targets', async () => {
+  it('names in the panel the poste a candidature of the Cour de cassation targets', async () => {
     vi.spyOn($api.veilleDesPostes, 'listVivierOfCourDeCassation').mockResolvedValue({
       data: {
         candidatureCount: 1,
         currentPageIndex: 1,
         items: [GAUTHIER],
         magistratStatuses: [],
-        post: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+        poste: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
     vi.spyOn($api.appelsACandidatures, 'findCandidature').mockResolvedValue({
-      data: { ...candidature(), targetPosition: COUNSELLOR },
+      data: { ...candidature(), targetPoste: COUNSELLOR },
     } as never);
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers/vivier');
 
@@ -367,7 +367,7 @@ describe('VivierPage', () => {
     );
   });
 
-  it('says an unknown position of the Cour de cassation has no vivier', async () => {
+  it('says an unknown fonction of the Cour de cassation has no vivier', async () => {
     const list = vi.spyOn($api.veilleDesPostes, 'listVivierOfCourDeCassation');
     renderPage('', '/secretariat-general/csm/veille-des-postes/cour-de-cassation/greffiers/vivier');
 
@@ -495,7 +495,7 @@ describe('VivierPage', () => {
             items: options.query?.page === 2 ? [martin] : [GAUTHIER],
             magistratStatuses: [],
             nextPageIndex: options.query?.page === 2 ? undefined : 2,
-            post: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
+            poste: { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
             totalCount: 2,
           } satisfies ListedVivierDto,
         }) as never,
@@ -600,7 +600,7 @@ describe('VivierPage', () => {
         currentPageIndex: 1,
         items: [GAUTHIER],
         magistratStatuses: [],
-        post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+        poste: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
         totalCount: 1,
       } satisfies ListedVivierDto,
     } as never);
@@ -621,7 +621,7 @@ describe('VivierPage', () => {
     await waitFor(() =>
       expect(download).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
-          path: { position: 'CHAMBER_PRESIDENT' },
+          path: { fonction: 'CHAMBER_PRESIDENT' },
           query: {
             chamber: 'SOCIAL',
             magistratStatuses: ['VERIFIED'],
@@ -714,7 +714,7 @@ describe('VivierPage', () => {
           currentPageIndex: 1,
           items: [GAUTHIER],
           magistratStatuses: [],
-          post: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
+          poste: { id: 'SOCIAL', label: 'Président de la chambre sociale de la Cour de cassation' },
           totalCount: 1,
         } satisfies ListedVivierDto,
       } as never)
@@ -782,7 +782,7 @@ function candidature(): FoundCandidatureDto {
     comment: null,
     contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
     magistrat: {
-      currentPosition: GAUTHIER.magistrat.currentPosition,
+      currentPoste: GAUTHIER.magistrat.currentPoste,
       grade: GAUTHIER.magistrat.grade,
       name: GAUTHIER.magistrat.name,
     },
@@ -793,7 +793,7 @@ function candidature(): FoundCandidatureDto {
     spouse: null,
     status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: GAUTHIER.submittedOn,
-    targetPosition: null,
+    targetPoste: null,
     withdrawnOn: null,
   };
 }

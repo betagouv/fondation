@@ -38,15 +38,15 @@ const TRACKING_STATUS_LABELS = {
 } as const satisfies Record<ObservationBlockTrackingStatus, string>;
 
 type Row = {
-  file: { name: string; targetedGrade: string | null; targetedPosition: string | null };
+  file: { name: string; targetedGrade: string | null; targetedPoste: string | null };
   observation: FollowedUpObservation;
   propositions: string[];
 };
 
-// as the tables write it: the position alone without a grade, nothing without a position
-function gradeAndPosition(targeted: { grade: string | null; position: string | null }): string {
-  if (!targeted.position) return '';
-  return targeted.grade ? `${targeted.grade} - ${targeted.position}` : targeted.position;
+// as the tables write it: the poste alone without a grade, nothing without a poste
+function gradeAndPoste(targeted: { grade: string | null; poste: string | null }): string {
+  if (!targeted.poste) return '';
+  return targeted.grade ? `${targeted.grade} - ${targeted.poste}` : targeted.poste;
 }
 
 // the sort is left out: it does not change which observations are exported
@@ -105,8 +105,8 @@ export class ListFollowedUpObservationsAsExcelQuery {
         file,
         observation,
         propositions: (propositions.get(observation.id) ?? []).map(
-          ({ number, session, targetedGrade, targetedPosition }) =>
-            `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPosition({ grade: targetedGrade, position: targetedPosition })}`,
+          ({ number, session, targetedGrade, targetedPoste }) =>
+            `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPoste({ grade: targetedGrade, poste: targetedPoste })}`,
         ),
       };
     });
@@ -149,7 +149,7 @@ export class ListFollowedUpObservationsAsExcelQuery {
           {
             label: "Poste actuel de l'observant",
             type: 'longText',
-            valueOf: ({ observation }) => observation.observant.currentPosition,
+            valueOf: ({ observation }) => observation.observant.currentPoste,
             width: 18,
           },
           {
@@ -162,8 +162,7 @@ export class ListFollowedUpObservationsAsExcelQuery {
           {
             label: 'Poste cible',
             type: 'longText',
-            valueOf: ({ file }) =>
-              gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
+            valueOf: ({ file }) => gradeAndPoste({ grade: file.targetedGrade, poste: file.targetedPoste }),
             width: 18,
           },
           {

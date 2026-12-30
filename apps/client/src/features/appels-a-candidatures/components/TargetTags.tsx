@@ -8,7 +8,7 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import type { AppelACandidatures } from '@queries/appels-a-candidatures.queries';
 
 import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
-import { ProfiledBadge, ProfiledPositionBadge } from './ProfiledPositionBadge';
+import { PosteProfileBadge, ProfiledBadge } from './PosteProfileBadge';
 
 type Target = {
   badge: ReactNode;
@@ -28,21 +28,17 @@ export function targetsShownOf(appel: Pick<AppelACandidatures, 'targetJuridictio
 export function appelTargetsOf(
   appel: Pick<
     AppelACandidatures,
-    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel' | 'targetPositions'
+    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel' | 'targetPostes'
   >,
   options: { precisionsInBadges: boolean },
 ): Target[] {
-  if (appel.targetPositions.length > 0)
-    return appel.targetPositions.map(({ adaptsGuidelines, id, label, precision, profiled, title }) => ({
+  if (appel.targetPostes.length > 0)
+    return appel.targetPostes.map(({ adaptsGuidelines, id, label, precision, profiled, title }) => ({
       badge: (adaptsGuidelines || profiled) && (
         <>
           {adaptsGuidelines && <GuidelinesAdaptationBadge />}
           {profiled &&
-            (options.precisionsInBadges ? (
-              <ProfiledPositionBadge precision={precision} />
-            ) : (
-              <ProfiledBadge />
-            ))}
+            (options.precisionsInBadges ? <PosteProfileBadge precision={precision} /> : <ProfiledBadge />)}
         </>
       ),
       id,

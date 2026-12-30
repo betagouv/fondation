@@ -37,7 +37,7 @@ const TODAY = new DateOnly(2026, 12, 22);
 const READY: DocumentMetadata = {
   deadline: new DateOnly(2027, 1, 15),
   publishedOn: new DateOnly(2026, 12, 7),
-  targetPositions: [{ precision: 'Chambre sociale', profiled: true }],
+  targetPostes: [{ precision: 'Chambre sociale', profiled: true }],
 };
 
 function attachmentsOf(
@@ -62,8 +62,8 @@ describe('additionRefusalOf', () => {
       "Renseignez la date de publication et la date limite avant d'ajouter la version signée",
     ],
     [
-      'with a profiled post without precision',
-      { ...READY, targetPositions: [{ precision: null, profiled: true }] },
+      'with a profiled poste without precision',
+      { ...READY, targetPostes: [{ precision: null, profiled: true }] },
       "Renseignez la précision de chaque poste profilé avant d'ajouter la version signée",
     ],
     ['with all its document prints', READY, null],

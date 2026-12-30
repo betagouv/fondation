@@ -87,10 +87,13 @@ describe('sortedCandidatures', () => {
 describe('activeCandidatureCountsBy', () => {
   const TODAY = new DateOnly(2026, 12, 7);
 
-  function candidature(post: string | null, overrides: { nominationDate?: Date; status?: 'WITHDRAWN' } = {}) {
+  function candidature(
+    poste: string | null,
+    overrides: { nominationDate?: Date; status?: 'WITHDRAWN' } = {},
+  ) {
     return {
       magistrat: { nominationDate: overrides.nominationDate ?? null },
-      post,
+      poste,
       status: overrides.status ?? ('SUBMITTED' as const),
       submittedAt: new Date('2026-12-01T09:00:00Z'),
     };
@@ -106,7 +109,7 @@ describe('activeCandidatureCountsBy', () => {
       candidature(null),
     ];
 
-    expect(activeCandidatureCountsBy(candidatures, ({ post }) => post, TODAY)).toEqual(
+    expect(activeCandidatureCountsBy(candidatures, ({ poste }) => poste, TODAY)).toEqual(
       new Map([
         ['grasse', 2],
         ['lyon', 1],

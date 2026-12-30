@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { getMagistratDetailsPath, getObservationDetailsPath } from '@/utils/route-path.utils';
 import type { ListedObservation } from '@queries/observations.queries';
 
@@ -28,7 +28,7 @@ export function ObservantCell(props: { observation: ListedObservation; sessionId
           {observant.name}
         </Link>
       </span>
-      {observant.currentPosition && <span className="text-xs leading-6">{observant.currentPosition}</span>}
+      {observant.currentPoste && <span className="text-xs leading-6">{observant.currentPoste}</span>}
     </div>
   );
 }
@@ -52,7 +52,7 @@ export function ObservedCell(props: { observation: ListedObservation }) {
         <span className="font-medium text-(--text-default-grey)">{magistrat.name}</span>
       )}
       <span className="text-xs leading-6">
-        <GradeAndPosition boldGrade={false} grade={magistrat.grade} position={magistrat.currentPosition} />
+        <GradeAndPoste boldGrade={false} grade={magistrat.grade} poste={magistrat.currentPoste} />
       </span>
     </div>
   );
@@ -63,7 +63,7 @@ export function TargetedCell(props: { observation: ListedObservation }) {
 
   return (
     <span className="leading-6">
-      <GradeAndPosition boldGrade={false} grade={targeted.grade} position={targeted.position} />
+      <GradeAndPoste boldGrade={false} grade={targeted.grade} poste={targeted.poste} />
     </span>
   );
 }

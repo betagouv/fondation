@@ -1,6 +1,6 @@
 import * as crypto from 'node:crypto';
 
-import { sendAttachment, targetPost, test, uniquePrecision } from '../fixtures.ts';
+import { sendAttachment, targetPoste, test, uniquePrecision } from '../fixtures.ts';
 import * as seed from '../utils/seed.ts';
 import { sheetsOf } from '../utils/spreadsheet.ts';
 
@@ -72,8 +72,8 @@ test.describe('Candidatures E2E', () => {
       comment: 'Disponible dès le 1er octobre.\nMobilité géographique possible.',
       contact: { email: 'e.zola@exemple.fr', phone: '07 98 76 54 32' },
       magistrat: {
-        currentPosition: {
-          function: { id: 'PR', label: 'Procureur de la République' },
+        currentPoste: {
+          fonction: { id: 'PR', label: 'Procureur de la République' },
           juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
         },
         grade: 'G3',
@@ -93,7 +93,7 @@ test.describe('Candidatures E2E', () => {
       spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
       status: { id: 'ACTIVE', label: 'Candidature active' },
       submittedOn: { day: 3, month: 12, year: 2026 },
-      targetPosition: null,
+      targetPoste: null,
       withdrawnOn: null,
     });
   });
@@ -223,7 +223,7 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should list the candidatures of a post, the latest deposits first, withdrawn and changed ones dated', async ({
+  test('should list the candidatures of a poste, the latest deposits first, withdrawn and changed ones dated', async ({
     agent,
     expect,
     knownMagistrats,
@@ -289,7 +289,7 @@ test.describe('Candidatures E2E', () => {
 
     const { data } = await agent.appelsACandidatures.listCandidatures({
       path: { appelId },
-      query: { postId: 'TJ  GRASSE' },
+      query: { posteId: 'TJ  GRASSE' },
       throwOnError: true,
     });
     expect({ items: data.items, statuses: data.statuses, totalCount: data.totalCount }).toEqual({
@@ -334,7 +334,7 @@ test.describe('Candidatures E2E', () => {
     });
   });
 
-  test('should list the candidatures of a post in the status asked and still count the others', async ({
+  test('should list the candidatures of a poste in the status asked and still count the others', async ({
     agent,
     expect,
     knownMagistrats,
@@ -367,7 +367,7 @@ test.describe('Candidatures E2E', () => {
 
     const { data } = await agent.appelsACandidatures.listCandidatures({
       path: { appelId },
-      query: { postId: 'TJ  GRASSE', status: 'CLOSED' },
+      query: { posteId: 'TJ  GRASSE', status: 'CLOSED' },
       throwOnError: true,
     });
     expect({ ids: data.items.map(({ id }) => id), statuses: data.statuses, totalCount: data.totalCount }).toEqual({
@@ -381,7 +381,7 @@ test.describe('Candidatures E2E', () => {
     });
   });
 
-  test('should close the candidatures of a magistrat to every post on a nomination after their deposit', async ({
+  test('should close the candidatures of a magistrat to every poste on a nomination after their deposit', async ({
     agent,
     expect,
     knownMagistrats,
@@ -396,22 +396,22 @@ test.describe('Candidatures E2E', () => {
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
     const [grasse, lyon] = [crypto.randomUUID(), crypto.randomUUID()];
-    const posts = { 'CA  LYON': lyon, 'TJ  GRASSE': grasse };
-    for (const [post, candidatureId] of Object.entries(posts)) {
+    const postes = { 'CA  LYON': lyon, 'TJ  GRASSE': grasse };
+    for (const [poste, candidatureId] of Object.entries(postes)) {
       await sendCandidature({
         callForApplications: { id: appelId },
         candidatureId,
         magistrat: { id: nominated.id },
         submittedAt: '2026-12-03T10:00:00+01:00',
-        target: { id: post },
+        target: { id: poste },
       });
     }
 
     const listed = [];
-    for (const postId of Object.keys(posts)) {
+    for (const posteId of Object.keys(postes)) {
       const { data } = await agent.appelsACandidatures.listCandidatures({
         path: { appelId },
-        query: { postId },
+        query: { posteId },
         throwOnError: true,
       });
       listed.push(...data.items.map(({ closedOn, id, status }) => ({ closedOn, id, status })));
@@ -481,15 +481,15 @@ test.describe('Candidatures E2E', () => {
     const statusOfCandidature = async () => {
       const { data } = await agent.appelsACandidatures.listCandidatures({
         path: { appelId },
-        query: { postId: 'TJ  GRASSE' },
+        query: { posteId: 'TJ  GRASSE' },
         throwOnError: true,
       });
       return data.items[0]?.status.id;
     };
 
     const before = await statusOfCandidature();
-    const position = {
-      function: seed.functions.PR,
+    const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
       juridiction: seed.juridictions['CA  LYON'],
     };
@@ -500,8 +500,8 @@ test.describe('Candidatures E2E', () => {
             ...name,
             id: Number(nominated.externalId),
             nominationDate: '01/12/2026',
-            position,
-            targetPosition: position,
+            poste,
+            targetPoste: poste,
           },
         ],
         createdAt: '22/04/2026',
@@ -511,7 +511,7 @@ test.describe('Candidatures E2E', () => {
     expect({ after: await statusOfCandidature(), before }).toEqual({ after: 'ACTIVE', before: 'CLOSED' });
   });
 
-  test('should list the posts of a specific appel by function with an active candidature first, a juridiction removed from the appel since included', async ({
+  test('should list the postes of a specific appel by fonction with an active candidature first, a juridiction removed from the appel since included', async ({
     admin,
     agent,
     expect,
@@ -571,7 +571,7 @@ test.describe('Candidatures E2E', () => {
       throwOnError: true,
     });
 
-    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPostes({
       path: { appelId },
       throwOnError: true,
     });
@@ -579,7 +579,7 @@ test.describe('Candidatures E2E', () => {
       {
         id: 'FIRST_PRESIDENT',
         label: "Premier président de cour d'appel",
-        posts: [
+        postes: [
           {
             activeCandidatureCount: 1,
             hasCandidatures: true,
@@ -593,7 +593,7 @@ test.describe('Candidatures E2E', () => {
         id: 'PRESIDENT',
         label: 'Président de tribunal',
         // neither the withdrawn candidature of ABEL nor the one the nomination of VALERY closed is counted
-        posts: [
+        postes: [
           {
             activeCandidatureCount: 1,
             hasCandidatures: true,
@@ -682,7 +682,7 @@ test.describe('Candidatures E2E', () => {
     }).toEqual({ found: { active: 2, received: 4 }, listed: 2 });
   });
 
-  test("should list the head of every open cour d'appel and tribunal judiciaire as the posts of a general appel", async ({
+  test("should list the head of every open cour d'appel and tribunal judiciaire as the postes of a general appel", async ({
     agent,
     expect,
     magistratId,
@@ -697,34 +697,36 @@ test.describe('Candidatures E2E', () => {
       target: { id: 'CA  LYON' },
     });
 
-    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPostes({
       path: { appelId },
       throwOnError: true,
     });
     const [firstPresidents, presidents] = data.groups;
     expect(data.groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
-    expect(firstPresidents!.posts[0]).toEqual({
+    expect(firstPresidents!.postes[0]).toEqual({
       activeCandidatureCount: 1,
       hasCandidatures: true,
       id: 'CA  LYON',
       label: "Premier président - Cour d'appel de Lyon",
       shortLabel: "Cour d'appel de Lyon",
     });
-    expect(presidents!.posts).toContainEqual({
+    expect(presidents!.postes).toContainEqual({
       activeCandidatureCount: 0,
       hasCandidatures: false,
       id: 'TJ  GRASSE',
       label: 'Président - Tribunal judiciaire de Grasse',
       shortLabel: 'Tribunal judiciaire de Grasse',
     });
-    expect(data.groups.flatMap(({ posts }) => posts)).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
+    expect(data.groups.flatMap(({ postes }) => postes)).not.toContainEqual(
+      expect.objectContaining({ id: 'CC  PARIS' }),
+    );
   });
 
-  test('should list and count the candidatures to each post of an appel of the Cour de cassation', async ({
+  test('should list and count the candidatures to each poste of an appel of the Cour de cassation', async ({
     agent,
     expect,
     magistratId,
-    postsOf,
+    postesOf,
     publishedAppel,
     sendCandidature,
   }) => {
@@ -732,13 +734,13 @@ test.describe('Candidatures E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: [
-        targetPost('COUNSELLOR', { precision, profiled: true }),
-        targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+      targetPostes: [
+        targetPoste('COUNSELLOR', { precision, profiled: true }),
+        targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
       ],
       type: 'CCASS',
     });
-    const targeted = await postsOf(appelId);
+    const targeted = await postesOf(appelId);
     const profiledCounsellor = targeted.get('Conseiller (profilé)')!.id;
     const chamberPresident = targeted.get('Président de la chambre sociale')!.id;
     const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
@@ -759,34 +761,34 @@ test.describe('Candidatures E2E', () => {
 
     const candidatures = await agent.appelsACandidatures.listCandidatures({
       path: { appelId },
-      query: { postId: profiledCounsellor },
+      query: { posteId: profiledCounsellor },
       throwOnError: true,
     });
-    const posts = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+    const postes = await agent.appelsACandidatures.listAppelACandidaturesPostes({
       path: { appelId },
       throwOnError: true,
     });
     expect({
       candidatures: candidatures.data.items.map(({ id }) => id).toSorted(),
-      posts: posts.data.groups.flatMap((group) =>
-        group.posts.map(({ activeCandidatureCount, id, label }) => ({ activeCandidatureCount, id, label })),
+      postes: postes.data.groups.flatMap((group) =>
+        group.postes.map(({ activeCandidatureCount, id, label }) => ({ activeCandidatureCount, id, label })),
       ),
     }).toEqual({
       candidatures: counsellor.toSorted(),
-      posts: [
+      postes: [
         { activeCandidatureCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
         { activeCandidatureCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) - ${precision}` },
       ],
     });
   });
 
-  test('should move the candidatures of a line to the profiled post it picks', async ({
+  test('should move the candidatures of a line to the profiled poste it picks', async ({
     admin,
     agent,
     createAppel,
     expect,
     magistratId,
-    postsOf,
+    postesOf,
     publishedAppel,
     sendCandidature,
   }) => {
@@ -795,14 +797,14 @@ test.describe('Candidatures E2E', () => {
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const other = await createAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const { profiledPostId } = (await postsOf(other)).get('Conseiller (profilé)')!;
+    const { posteProfileId } = (await postesOf(other)).get('Conseiller (profilé)')!;
     const appelId = await publishedAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision: otherPrecision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision: otherPrecision, profiled: true })],
     });
-    const line = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     const candidatureId = crypto.randomUUID();
     await sendCandidature({
       callForApplications: { id: appelId },
@@ -812,25 +814,25 @@ test.describe('Candidatures E2E', () => {
     });
 
     await admin.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...line, profiledPostId }] },
+      body: { ...form, targetPostes: [{ ...line, posteProfileId }] },
       path: { appelId },
       throwOnError: true,
     });
 
     const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { position: 'COUNSELLOR' },
-      query: { limit: 200, profiledPostId: profiledPostId! },
+      path: { fonction: 'COUNSELLOR' },
+      query: { limit: 200, posteProfileId: posteProfileId! },
       throwOnError: true,
     });
     expect(data.items.map(({ id }) => id)).toEqual([candidatureId]);
   });
 
-  test('should list a post of the Cour de cassation no longer profiled since with its candidatures under what it was and its precision', async ({
+  test('should list a poste of the Cour de cassation no longer profiled since with its candidatures under what it was and its precision', async ({
     admin,
     agent,
     expect,
     magistratId,
-    postsOf,
+    postesOf,
     publishedAppel,
     sendCandidature,
   }) => {
@@ -838,9 +840,9 @@ test.describe('Candidatures E2E', () => {
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const appelId = await publishedAppel({
       ...form,
-      targetPositions: [targetPost('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
     });
-    const profiled = (await postsOf(appelId)).get('Conseiller (profilé)')!;
+    const profiled = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     await sendCandidature({
       callForApplications: { id: appelId },
       candidatureId: crypto.randomUUID(),
@@ -848,18 +850,18 @@ test.describe('Candidatures E2E', () => {
       target: { id: profiled.id },
     });
     await admin.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, targetPositions: [{ ...profiled, profiled: false }] },
+      body: { ...form, targetPostes: [{ ...profiled, profiled: false }] },
       path: { appelId },
       throwOnError: true,
     });
 
-    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPosts({
+    const { data } = await agent.appelsACandidatures.listAppelACandidaturesPostes({
       path: { appelId },
       throwOnError: true,
     });
     expect(
-      data.groups.flatMap(({ posts }) =>
-        posts.map(({ activeCandidatureCount, id, label }) => ({ activeCandidatureCount, id, label })),
+      data.groups.flatMap(({ postes }) =>
+        postes.map(({ activeCandidatureCount, id, label }) => ({ activeCandidatureCount, id, label })),
       ),
     ).toEqual([
       { activeCandidatureCount: 1, id: profiled.id, label: `Conseiller (profilé) - ${precision}` },
@@ -867,7 +869,7 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should export the candidatures of a general appel, a sheet per head function, withdrawn and changed ones dated', async ({
+  test('should export the candidatures of a general appel, a sheet per head fonction, withdrawn and changed ones dated', async ({
     agent,
     expect,
     knownMagistrats,
@@ -977,7 +979,7 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should export the candidatures of a specific appel in one sheet, the posts with an active candidature first, a juridiction removed since included', async ({
+  test('should export the candidatures of a specific appel in one sheet, the postes with an active candidature first, a juridiction removed since included', async ({
     admin,
     agent,
     expect,
@@ -1030,18 +1032,18 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should export the candidatures to a post of the Cour de cassation', async ({
+  test('should export the candidatures to a poste of the Cour de cassation', async ({
     agent,
     expect,
     knownMagistrats,
-    postsOf,
+    postesOf,
     publishedAppel,
     sendCandidature,
   }) => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPositions: [targetPost('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
+      targetPostes: [targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
       type: 'CCASS',
     });
     const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
@@ -1049,7 +1051,7 @@ test.describe('Candidatures E2E', () => {
       callForApplications: { id: appelId },
       candidatureId: crypto.randomUUID(),
       magistrat: { id: martin.id },
-      target: { id: (await postsOf(appelId)).get('Président de la chambre sociale')!.id },
+      target: { id: (await postesOf(appelId)).get('Président de la chambre sociale')!.id },
     });
 
     const { data } = await agent.appelsACandidatures.listCandidaturesAsExcel({
@@ -1085,7 +1087,7 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should export a general appel applied to a tribunal only, the sheet of the first presidents telling its posts received none', async ({
+  test('should export a general appel applied to a tribunal only, the sheet of the first presidents telling its postes received none', async ({
     agent,
     expect,
     knownMagistrats,

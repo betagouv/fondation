@@ -8,9 +8,9 @@ import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName, magistratUsedName } from '../../domain/magistrat-name';
-import { magistratGradeAndJuridiction } from '../../domain/magistrat-position';
+import { magistratGradeAndJuridiction } from '../../domain/magistrat-poste';
 
-import { PositionSchema } from './detail-magistrat.query';
+import { PosteSchema } from './detail-magistrat.query';
 
 @Injectable()
 export class SearchMagistratsQuery {
@@ -49,9 +49,9 @@ export class SearchMagistratsQuery {
         usedName: magistratUsedName({ lastName, marriedName, usedName }),
         status,
         gradeAndJuridiction: magistratGradeAndJuridiction({ grade, juridictionCode: item.juridictionId }),
-        currentPosition: item.juridictionId
+        currentPoste: item.juridictionId
           ? {
-              function: item.functionId ? { id: item.functionId, label: item.functionLabel } : null,
+              fonction: item.fonctionId ? { id: item.fonctionId, label: item.fonctionLabel } : null,
               juridiction: { id: item.juridictionId, label: item.juridictionLabel },
             }
           : null,
@@ -76,6 +76,6 @@ export class SearchMagistratsResponseDto extends createPaginatedZodDto(
     status: z.enum(PrismaMagistratStatusEnum),
     grade: z.string().nullable(),
     gradeAndJuridiction: z.string().nullable(),
-    currentPosition: PositionSchema.pick({ function: true, juridiction: true }).nullable(),
+    currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
   }),
 ) {}

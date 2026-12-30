@@ -13,7 +13,7 @@ export type ObservedProposition = {
   number: number | null;
   observationId: string;
   proposedMagistratName: string;
-  proposedPosition: string | null;
+  proposedPoste: string | null;
 };
 
 @Injectable()
@@ -98,7 +98,7 @@ export class ObservationFinder {
             number: file.number,
             observationId: observation.id,
             proposedMagistratName: file.name,
-            proposedPosition: file.targetedPosition,
+            proposedPoste: file.targetedPoste,
           },
         ];
       })

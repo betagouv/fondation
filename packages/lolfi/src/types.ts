@@ -8,7 +8,7 @@ export type LolfiFormationEnum = (typeof LolfiFormationEnum)[keyof typeof LolfiF
 export const LOLFI_LEGACY_GRADES = ['I', 'II', 'MH'] as const;
 export type LolfiLegacyGrade = (typeof LOLFI_LEGACY_GRADES)[number];
 
-export type LolfiAdministrativePosition = { id: string; label: string; rate: number };
+export type LolfiPositionAdministrative = { id: string; label: string; rate: number };
 
 export type LolfiJuridictionType = { id: string; label: string };
 
@@ -24,7 +24,7 @@ export type LolfiJuridiction = {
   ressort?: string;
 };
 
-export type LolfiFunction = {
+export type LolfiFonction = {
   addition?: string;
   formation: LolfiFormationEnum;
   id: string;
@@ -33,20 +33,19 @@ export type LolfiFunction = {
   labelOneMale?: string;
 };
 
-export type LolfiPosition = {
-  /* LOLFI attaches no function to a detachment nor to an absence of assignment */
-  function?: LolfiFunction;
+export type LolfiPoste = {
+  /* LOLFI attaches no fonction to a detachment nor to an absence of assignment */
+  fonction?: LolfiFonction;
   grade?: LolfiGradeEnum;
   juridiction: LolfiJuridiction;
   profile?: string;
   profileId?: string | null;
-  /* LOLFI gives each post its own number: tells apart two posts identical in everything else */
+  /* LOLFI gives each poste its own number: tells apart two postes identical in everything else */
   seat?: number;
 };
 
 /* Dates are written as LOLFI does: dd/MM/yyyy */
 export type LolfiCandidate = {
-  administrativePosition?: string;
   birthDate?: string;
   careerHistory?: string;
   civilite?: 'M.' | 'MME';
@@ -67,29 +66,30 @@ export type LolfiCandidate = {
   /* A magistrat may apply several times: id then identifies the magistrat, and this each candidature */
   nominationId?: number;
   phone?: string;
-  position: LolfiPosition;
+  positionAdministrative?: string;
+  poste: LolfiPoste;
   /* The order of the ministry, which sets the numbers of the dossiers */
-  positionSort?: number;
+  posteSort?: number;
   rank?: number;
-  targetPosition: LolfiPosition;
+  targetPoste: LolfiPoste;
   usedName?: string;
 };
 
 export type LolfiMagistrat = Omit<
   LolfiCandidate,
-  'desiderataId' | 'designated' | 'id' | 'nominationId' | 'positionSort' | 'rank' | 'targetPosition'
+  'desiderataId' | 'designated' | 'id' | 'nominationId' | 'posteSort' | 'rank' | 'targetPoste'
 > & { id: number };
 
 export type LolfiArchiveContent = {
   /* Left out of MAGISTRATS.xml: an import makes inactive the magistrats it no longer holds */
   absentMagistratIds?: readonly number[];
-  /* LOLFI sends its whole referential, not only what the candidates use */
-  administrativePositions?: readonly LolfiAdministrativePosition[];
-  functions?: readonly LolfiFunction[];
+  fonctions?: readonly LolfiFonction[];
   juridictions?: readonly LolfiJuridiction[];
   juridictionTypes?: readonly LolfiJuridictionType[];
   /* LOLFI sends the whole corps, including the magistrats candidate to nothing */
   magistrats?: readonly LolfiMagistrat[];
+  /* LOLFI sends its whole referential, not only what the candidates use */
+  positionsAdministratives?: readonly LolfiPositionAdministrative[];
 
   sessions: {
     candidates: LolfiCandidate[];

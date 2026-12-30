@@ -45,7 +45,7 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
   observedMagistrat: {
     detectedMagistratId: 'magistrat-1',
     name: 'DURAND Camille',
-    proposedPosition: 'Présidente de chambre à la cour d’appel de Paris',
+    proposedPoste: 'Présidente de chambre à la cour d’appel de Paris',
   },
   receptionDate: { day: 10, month: 3, year: 2026 },
   relatedPropositions: [
@@ -55,7 +55,7 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
       number: 14,
       observationDate: { day: 10, month: 3, year: 2026 },
       observationId: 'observation-2',
-      proposedPosition: 'Conseillère à la cour d’appel de Paris',
+      proposedPoste: 'Conseillère à la cour d’appel de Paris',
     },
   ],
 };

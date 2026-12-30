@@ -2,15 +2,15 @@ import z from 'zod';
 
 import { listOf } from '../../../../utils/query-list';
 import { createSortableDto } from '../../../framework/sorting';
-import { COUR_DE_CASSATION_POSITIONS } from '../../../shared/cour-de-cassation-position.enum';
-import { ALERT_DEADLINES, POSITION_ALERTS } from '../../domain/position-alert';
-import { POSITION_STATUSES } from '../../domain/position-status';
+import { COUR_DE_CASSATION_FONCTIONS } from '../../../shared/cour-de-cassation-fonction.enum';
+import { ALERT_DEADLINES, POSTE_ALERTS } from '../../domain/poste-alert';
+import { POSTE_STATUSES } from '../../domain/poste-status';
 
 const statusAndAlertFilters = {
-  alerts: listOf(z.enum(POSITION_ALERTS)),
+  alerts: listOf(z.enum(POSTE_ALERTS)),
   deadlines: listOf(z.enum(ALERT_DEADLINES)),
   search: z.string().optional(),
-  statuses: listOf(z.enum(POSITION_STATUSES)),
+  statuses: listOf(z.enum(POSTE_STATUSES)),
 };
 
 export class ListCourDAppelFirstPresidentsDto extends createSortableDto(
@@ -31,7 +31,7 @@ export class ListTribunalJudiciairePresidentsDto extends createSortableDto(
 export class ListCourDeCassationHoldersDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
-    positions: listOf(z.enum(COUR_DE_CASSATION_POSITIONS)),
+    fonctions: listOf(z.enum(COUR_DE_CASSATION_FONCTIONS)),
     sortBy: z.enum(['installationDate', 'name', 'status']).optional(),
   }),
 ) {}

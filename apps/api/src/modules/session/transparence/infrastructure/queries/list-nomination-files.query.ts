@@ -40,7 +40,7 @@ import {
 import {
   AUDITION_REQUIREMENTS,
   expectedRapporteursCount,
-} from '../../../../shared/policies/auditioned-position.policy';
+} from '../../../../shared/policies/auditioned-poste.policy';
 import * as nominationFilesPolicies from '../../../../shared/policies/nomination-file.policies';
 import {
   type Impersonation,
@@ -295,11 +295,11 @@ export class ListNominationFilesQuery {
         assignedIds: rapporteurs.get(x.id)?.latestIds ?? new Set<string>(),
         magistratExcludedIds: magistratExcludedMembres.get(x.id) ?? new Set<string>(),
       };
-      const auditionedPosition = {
+      const auditionedPoste = {
         detectedJuridictionId: x.detectedJuridictionId ?? null,
         detectedJuridictionType: x.detectedJuridictionType ?? null,
-        detectedTargetedFunctionId: x.detectedTargetedFunctionId ?? null,
-        targetedPosition: x.targetedPosition,
+        detectedTargetedFonctionId: x.detectedTargetedFonctionId ?? null,
+        targetedPoste: x.targetedPoste,
       };
 
       const audition = auditions.get(x.id);
@@ -319,7 +319,7 @@ export class ListNominationFilesQuery {
           dateDeNaissance: DateOnly.fromOptionalUtcDate(x.birthDate)?.toJson() ?? null,
           dateEchéance: DateOnly.fromOptionalUtcDate(x.dueDate)?.toJson() ?? null,
           datePassageAuGrade: DateOnly.fromOptionalUtcDate(x.lastRankingDate)?.toJson() ?? null,
-          datePriseDeFonctionPosteActuel: DateOnly.fromOptionalUtcDate(x.lastPositionDate)?.toJson() ?? null,
+          datePriseDeFonctionPosteActuel: DateOnly.fromOptionalUtcDate(x.lastPosteDate)?.toJson() ?? null,
           detectedMagistratId: x.detectedMagistratId ?? null,
           grade: x.grade as GradeEnum,
           gradeCible: x.targetedGrade as GradeEnum,
@@ -339,8 +339,8 @@ export class ListNominationFilesQuery {
                 value: x.outcome as NominationFileOutcomeEnum,
               }
             : null,
-          posteActuel: x.currentPosition,
-          posteCible: x.targetedPosition,
+          posteActuel: x.currentPoste,
+          posteCible: x.targetedPoste,
           rang: x.rank,
           status: {
             dates: x.status.dates.map((date) => DateOnly.fromUtcDate(date).toJson()),
@@ -349,7 +349,7 @@ export class ListNominationFilesQuery {
           version: 2,
         },
         excludedJuridictionConflicts: excludedJuridictionConflicts(x.juridictions, excludingMembres),
-        expectedRapporteursCount: expectedRapporteursCount(auditionedPosition),
+        expectedRapporteursCount: expectedRapporteursCount(auditionedPoste),
         hasAttachment: x.hasAttachment,
         id: x.id,
         isArchived,
@@ -504,15 +504,15 @@ const RawListedNominationFiles = z.array(
     comment: z.string().nullable(),
     biography: z.string().nullable(),
     birthDate: z.date().nullable(),
-    currentPosition: z.string().nullable(),
+    currentPoste: z.string().nullable(),
     grade: z.enum(GradeEnum),
-    lastPositionDate: z.date().nullable(),
+    lastPosteDate: z.date().nullable(),
     lastRankingDate: z.date().nullable(),
     name: z.string(),
     number: z.number().int().gt(0),
     observers: z.array(z.string()),
     rank: z.string().nullable(),
-    targetedPosition: z.string().nullable(),
+    targetedPoste: z.string().nullable(),
     targetedGrade: z.enum(GradeEnum).nullable(),
     dueDate: z.date().nullable(),
     outcome: z.enum(NominationFileOutcome.enum).nullable(),
@@ -522,7 +522,7 @@ const RawListedNominationFiles = z.array(
     missingEvaluationComment: z.string().nullable(),
     detectedJuridictionId: z.string().nullable(),
     detectedJuridictionType: z.string().nullable(),
-    detectedTargetedFunctionId: z.string().nullable(),
+    detectedTargetedFonctionId: z.string().nullable(),
     detectedMagistratId: z.string().nullable(),
     detectedMagistrat: z
       .object({ firstName: z.string(), lastName: z.string(), marriedName: z.string().nullable() })
@@ -639,7 +639,7 @@ const NominationFileAffectationItemSchema = z.object({
   hasAttachment: z.boolean(),
   juridictionSheetRequired: z.boolean().meta({
     description:
-      'the secretariat is asked for a juridiction sheet: the targeted position requires one, none is attached and the alert is not hidden',
+      'the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden',
   }),
 });
 

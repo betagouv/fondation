@@ -15,7 +15,7 @@ export function AuditionRequestToggle(props: { nominationFile: SessionNomination
   const { waitForConfirmation } = useConfirmModal();
   const label = formatMessage({ defaultMessage: 'Prévoir une audition' });
   const scheduledAt = toScheduledDate(nominationFile.auditionDate, nominationFile.auditionTime);
-  const imposed = nominationFile.auditionRequirement === 'POSITION';
+  const imposed = nominationFile.auditionRequirement === 'POSTE';
 
   const reason = imposed
     ? formatMessage({ defaultMessage: 'Une audition est à prévoir pour ce poste' })

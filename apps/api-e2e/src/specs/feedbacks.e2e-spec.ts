@@ -195,8 +195,8 @@ test.describe('Feedbacks E2E', () => {
     const listed = await admin.feedbacks.listFeedbacks({ query: { limit: 200, sortBy: 'status', sortDesc: false } });
 
     const texts = listed.data!.items.map(({ text }) => text);
-    const positions = [fresh, acknowledged, processed, dismissed].map((text) => texts.indexOf(text));
-    expect(positions).not.toContain(-1);
-    expect(positions).toEqual(positions.toSorted((a, b) => a - b));
+    const postes = [fresh, acknowledged, processed, dismissed].map((text) => texts.indexOf(text));
+    expect(postes).not.toContain(-1);
+    expect(postes).toEqual(postes.toSorted((a, b) => a - b));
   });
 });

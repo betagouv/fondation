@@ -13,7 +13,7 @@ export async function emptyDatabase(): Promise<void> {
         "identity_and_access_context"."users",
         "data_administration_context"."session",
         "data_administration_context"."juridictions",
-        "data_administration_context"."function",
+        "data_administration_context"."fonction",
         "data_administration_context"."grade",
         "data_administration_context"."magistrat",
         "nominations_context"."session",

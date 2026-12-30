@@ -20,14 +20,14 @@ import {
   deletionRefusalOf,
   publicationRefusalOf,
   documentMetadataRequired,
-  positionPrecisionLabelOf,
+  postePrecisionLabelOf,
   publicationOf,
   guidelinesAdaptationCheckRequired,
   sortedJuridictions,
   TARGET_JURIDICTION_TYPES,
   targetJuridictionOf,
   targetLabelOf,
-  targetPositionOf,
+  targetFonctionOf,
   typeChangeDiscardsText,
   typeChangeRefusalOf,
 } from '../../domain/appel-a-candidatures';
@@ -45,14 +45,14 @@ import {
   appelACandidaturesHistoryChangesOf,
   lastUpdateOf,
 } from '../../domain/appel-a-candidatures-history';
-import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-posts';
+import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-postes';
 import { courDeCassationChamberOf } from '../../domain/cour-de-cassation-chamber';
 import {
-  postTitleOf,
-  sortedTargetPositions,
-  type TargetPosition,
-  targetPositionLabelOf,
-} from '../../domain/target-position';
+  posteTitleOf,
+  sortedTargetPostes,
+  type TargetPoste,
+  targetPosteLabelOf,
+} from '../../domain/target-poste';
 import type { appelACandidaturesSchema } from '../appel-a-candidatures.dto';
 import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
 
@@ -74,16 +74,16 @@ export const APPEL_SELECT = {
     },
   },
   targetJuridictionTypes: { select: { type: true } },
-  targetPositions: {
+  targetPostes: {
     orderBy: { rank: 'asc' },
     select: {
       adaptsGuidelines: true,
       chamber: true,
+      fonction: true,
       id: true,
-      position: true,
+      posteProfileId: true,
       precision: true,
       profiled: true,
-      profiledPostId: true,
     },
   },
   type: true,
@@ -108,8 +108,8 @@ export const CHANGE_SELECT = {
       juridiction: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
-  changedPositions: {
-    select: { chamber: true, field: true, fieldChange: true, position: true, profiled: true },
+  changedPostes: {
+    select: { chamber: true, field: true, fieldChange: true, fonction: true, profiled: true },
   },
   fields: {
     select: {
@@ -127,9 +127,9 @@ type AppelRow = Prisma.AppelACandidaturesGetPayload<{ select: typeof APPEL_SELEC
 type ChangeRow = Prisma.AppelACandidaturesChangeGetPayload<{ select: typeof CHANGE_SELECT }>;
 
 const PROFILED_FIELDS: readonly AppelACandidaturesField[] = [
-  'POSITION_PRECISION',
-  'PROFILED_POSITIONS',
-  'PROFILED_POST',
+  'POSTE_PRECISION',
+  'POSTE_PROFILE',
+  'POSTES_PROFILES',
 ];
 
 type JournaledItem = ChangedItem & { fieldChange: AppelACandidaturesFieldChange };
@@ -140,7 +140,7 @@ function changedItemsByGestureOf(items: readonly JournaledItem[]): ChangedItems 
   return { added: labelsWith('ADDED'), changed: labelsWith('CHANGED'), removed: labelsWith('REMOVED') };
 }
 
-/** the juridictions or the positions a change journaled for the field (none for another field) */
+/** the juridictions or the fonctions a change journaled for the field (none for another field) */
 function changedItemsOf(
   field: AppelACandidaturesField,
   change: {
@@ -149,13 +149,13 @@ function changedItemsOf(
       fieldChange: AppelACandidaturesFieldChange;
       juridiction: LolfiJuridiction;
     }[];
-    changedPositions: readonly (Pick<TargetPosition, 'chamber' | 'position' | 'profiled'> & {
+    changedPostes: readonly (Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'> & {
       field: AppelACandidaturesField;
       fieldChange: AppelACandidaturesFieldChange;
     })[];
   },
 ): ChangedItems {
-  // an adaptation of the guidelines journals juridictions or positions after the type of its appel
+  // an adaptation of the guidelines journals juridictions or fonctions after the type of its appel
   return changedItemsByGestureOf([
     ...sortedJuridictions(
       change.changedJuridictions
@@ -166,14 +166,12 @@ function changedItemsOf(
       kind: 'JURIDICTION' as const,
       label: targetJuridictionOf(juridiction).label,
     })),
-    ...sortedTargetPositions(change.changedPositions.filter((changed) => changed.field === field)).map(
-      (line) => ({
-        fieldChange: line.fieldChange,
-        kind: 'POSITION' as const,
-        // the field already says the post is profiled
-        label: PROFILED_FIELDS.includes(field) ? postTitleOf(line) : targetPositionLabelOf(line),
-      }),
-    ),
+    ...sortedTargetPostes(change.changedPostes.filter((changed) => changed.field === field)).map((line) => ({
+      fieldChange: line.fieldChange,
+      kind: 'POSTE' as const,
+      // the field already says the poste is profiled
+      label: PROFILED_FIELDS.includes(field) ? posteTitleOf(line) : targetPosteLabelOf(line),
+    })),
   ]);
 }
 
@@ -197,14 +195,14 @@ export function appelOf({ _count, attachments, ...row }: AppelRow) {
       .map(targetJuridictionOf),
     // a withdrawn one included
     hasCandidatures: _count.candidatures > 0,
-    /** with their LOLFI type for the posts they head: never served as is */
+    /** with their LOLFI type for the postes they head: never served as is */
     juridictions,
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
     targetJuridictions: juridictions.map(targetJuridictionOf),
     targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
       row.targetJuridictionTypes.some((target) => target.type === type),
     ),
-    targetPositions: sortedTargetPositions(row.targetPositions),
+    targetPostes: sortedTargetPostes(row.targetPostes),
   };
 }
 
@@ -280,17 +278,17 @@ export function appelDtoOf(command: {
     targetJuridictions: appel.targetJuridictions,
     targetJuridictionTypes: appel.targetJuridictionTypes.map(generalAppelHeadOf),
     targetLabel: targetLabelOf(appel),
-    targetPositions: appel.targetPositions.map((line) => ({
+    targetPostes: appel.targetPostes.map((line) => ({
       adaptsGuidelines: line.adaptsGuidelines,
       chamber: line.chamber && courDeCassationChamberOf(line.chamber),
+      fonction: targetFonctionOf(line.fonction),
       id: line.id,
-      label: targetPositionLabelOf(line),
-      position: targetPositionOf(line.position),
+      label: targetPosteLabelOf(line),
+      posteProfileId: line.posteProfileId,
       precision: line.precision,
-      precisionLabel: line.profiled ? positionPrecisionLabelOf(line, appel.targetPositions) : null,
+      precisionLabel: line.profiled ? postePrecisionLabelOf(line, appel.targetPostes) : null,
       profiled: line.profiled,
-      profiledPostId: line.profiledPostId,
-      title: postTitleOf(line),
+      title: posteTitleOf(line),
     })),
     type: appelACandidaturesTypeOf(appel.type),
     typeChangeRefusal: typeChangeRefusalOf(appel),

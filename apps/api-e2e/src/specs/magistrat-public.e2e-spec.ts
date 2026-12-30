@@ -15,8 +15,8 @@ function candidate(firstName: string, email: string): Candidate {
     firstName,
     lastName: 'TREVOUX',
     email,
-    position: { grade: 'G3', juridiction: seed.juridictions['CA  LYON'], function: seed.functions.PR },
-    targetPosition: { grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'], function: seed.functions.PR },
+    poste: { grade: 'G3', juridiction: seed.juridictions['CA  LYON'], fonction: seed.fonctions.PR },
+    targetPoste: { grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'], fonction: seed.fonctions.PR },
   };
 }
 

@@ -62,7 +62,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
   useSearchMagistratsQuery: () => ({
     data: [
       {
-        currentPosition: null,
+        currentPoste: null,
         firstName: 'Léa',
         grade: null,
         gradeAndJuridiction: null,

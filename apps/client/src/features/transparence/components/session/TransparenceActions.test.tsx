@@ -43,7 +43,7 @@ const NEW_SESSION: DetailedNominationSessionDto = {
   name: 'Transparence du 12 mars 2028',
   observationsClosingDate: { year: 2028, month: 2, day: 1 },
   outcomes: [],
-  positionStartDate: null,
+  posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 

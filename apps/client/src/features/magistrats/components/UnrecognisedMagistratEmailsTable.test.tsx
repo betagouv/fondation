@@ -44,8 +44,8 @@ function found(): never {
       currentPageIndex: 1,
       items: [
         {
-          currentPosition: {
-            function: { id: 'PR', label: 'Procureure de la République' },
+          currentPoste: {
+            fonction: { id: 'PR', label: 'Procureure de la République' },
             juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
           },
           firstName: 'Claire',
@@ -253,7 +253,7 @@ describe('UnrecognisedMagistratEmailsTable', () => {
     });
   });
 
-  it('shows the grade and position of the magistrat chosen to tell namesakes apart', async () => {
+  it('shows the grade and poste of the magistrat chosen to tell namesakes apart', async () => {
     vi.spyOn($api.magistrats, 'listUnrecognisedMagistratEmails').mockResolvedValue(listed());
     vi.spyOn($api.magistrats, 'searchMagistrats').mockResolvedValue(found());
     renderTable();

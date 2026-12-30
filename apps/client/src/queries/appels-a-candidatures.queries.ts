@@ -22,7 +22,7 @@ import type {
   ListAppelsACandidaturesData,
   ListedCandidaturesDto,
   ListedAppelACandidaturesAttachmentsDto,
-  ListedAppelACandidaturesPostsDto,
+  ListedAppelACandidaturesPostesDto,
   ListedAppelsACandidaturesDto,
   UpdateAppelACandidaturesDocumentDto,
   UpdateAppelACandidaturesDto,
@@ -31,10 +31,10 @@ import type {
 export type AppelACandidatures = ListedAppelsACandidaturesDto['items'][number];
 export type AppelACandidaturesAttachment = ListedAppelACandidaturesAttachmentsDto['items'][number];
 export type AppelACandidaturesAttachmentType = AddAppelACandidaturesAttachmentsDto['form']['type'];
-export type AppelACandidaturesPostGroup = ListedAppelACandidaturesPostsDto['groups'][number];
-export type AppelACandidaturesPost = AppelACandidaturesPostGroup['posts'][number];
-export type PostCandidature = ListedCandidaturesDto['items'][number];
-export type CandidatureStatus = PostCandidature['status']['id'];
+export type AppelACandidaturesPosteGroup = ListedAppelACandidaturesPostesDto['groups'][number];
+export type AppelACandidaturesPoste = AppelACandidaturesPosteGroup['postes'][number];
+export type PosteCandidature = ListedCandidaturesDto['items'][number];
+export type CandidatureStatus = PosteCandidature['status']['id'];
 export const LISTED_CANDIDATURE_STATUSES = [
   'ACTIVE',
   'INACTIVE',
@@ -57,7 +57,7 @@ type AppelsACandidaturesList = {
 };
 
 const APPELS_A_CANDIDATURES_PAGE_SIZE = 20;
-const POST_CANDIDATURES_PAGE_SIZE = 20;
+const POSTE_CANDIDATURES_PAGE_SIZE = 20;
 
 export function defaultAppelsACandidaturesYears(): string[] {
   return [String(new Date().getFullYear())];
@@ -77,14 +77,14 @@ export function useAppelsACandidaturesCountQuery(period: AppelsACandidaturesPeri
   }).data?.totalCount;
 }
 
-// the posts and their candidatures sit under the details of their appel: a change of its targets changes its posts
+// the postes and their candidatures sit under the details of their appel: a change of its targets changes its postes
 const appelsACandidaturesKeys = {
   attachmentsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId, 'attachments'] as const,
   /** a prefix: the status listed completes it */
   candidatureOf: (appelId: string, candidatureId: string) =>
     ['appelsACandidatures', 'details', appelId, 'candidature', candidatureId] as const,
-  candidaturesOf: (appelId: string, postId: string) =>
-    ['appelsACandidatures', 'details', appelId, 'candidatures', postId] as const,
+  candidaturesOf: (appelId: string, posteId: string) =>
+    ['appelsACandidatures', 'details', appelId, 'candidatures', posteId] as const,
   details: () => ['appelsACandidatures', 'details'] as const,
   detailsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId] as const,
   documentHtmlOf: (appelId: string) => ['appelsACandidatures', 'document', appelId, 'html'] as const,
@@ -93,7 +93,7 @@ const appelsACandidaturesKeys = {
   form: () => ['appelsACandidatures', 'form'] as const,
   list: () => ['appelsACandidatures', 'list'] as const,
   listOf: (props: AppelsACandidaturesList) => ['appelsACandidatures', 'list', props] as const,
-  postsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId, 'posts'] as const,
+  postesOf: (appelId: string) => ['appelsACandidatures', 'details', appelId, 'postes'] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
@@ -148,16 +148,16 @@ export function useAppelACandidaturesQuery(appelId: string) {
   });
 }
 
-export function useAppelACandidaturesPostsQuery(appelId: string) {
+export function useAppelACandidaturesPostesQuery(appelId: string) {
   return useQuery({
     queryFn: async () => {
-      const { data } = await $api.appelsACandidatures.listAppelACandidaturesPosts({
+      const { data } = await $api.appelsACandidatures.listAppelACandidaturesPostes({
         path: { appelId },
         throwOnError: true,
       });
       return data;
     },
-    queryKey: appelsACandidaturesKeys.postsOf(appelId),
+    queryKey: appelsACandidaturesKeys.postesOf(appelId),
   });
 }
 
@@ -175,7 +175,7 @@ export function useAppelACandidaturesAttachmentsQuery(appelId: string) {
 }
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectPostCandidatures(data: InfiniteData<ListedCandidaturesDto>) {
+function selectPosteCandidatures(data: InfiniteData<ListedCandidaturesDto>) {
   return {
     items: data.pages.flatMap((page) => page.items),
     statuses: data.pages.at(-1)?.statuses ?? [],
@@ -183,26 +183,26 @@ function selectPostCandidatures(data: InfiniteData<ListedCandidaturesDto>) {
   };
 }
 
-/** the post id goes as served: the SDK encodes the double spaces of a juridiction code, which a trim would break */
-export function usePostCandidaturesQuery(props: {
+/** the poste id goes as served: the SDK encodes the double spaces of a juridiction code, which a trim would break */
+export function usePosteCandidaturesQuery(props: {
   appelId: string;
-  postId: string;
+  posteId: string;
   status: ListedCandidatureStatus;
 }) {
-  const { appelId, postId, status } = props;
-  const postKey = appelsACandidaturesKeys.candidaturesOf(appelId, postId);
+  const { appelId, posteId, status } = props;
+  const posteKey = appelsACandidaturesKeys.candidaturesOf(appelId, posteId);
   return useInfiniteQuery({
     initialPageParam: 1,
-    // the counts of the tabs hold from one status to the next but not for another post
+    // the counts of the tabs hold from one status to the next but not for another poste
     placeholderData: (previous, previousQuery) =>
-      previousQuery && partialMatchKey(previousQuery.queryKey, postKey) ? previous : undefined,
+      previousQuery && partialMatchKey(previousQuery.queryKey, posteKey) ? previous : undefined,
     queryFn: async ({ pageParam }) => {
       const { data } = await $api.appelsACandidatures.listCandidatures({
         path: { appelId },
         query: {
-          limit: POST_CANDIDATURES_PAGE_SIZE,
+          limit: POSTE_CANDIDATURES_PAGE_SIZE,
           page: pageParam,
-          postId,
+          posteId,
           status: status === 'ALL' ? undefined : status,
         },
         throwOnError: true,
@@ -211,8 +211,8 @@ export function usePostCandidaturesQuery(props: {
     },
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex,
-    queryKey: [...postKey, status] as const,
-    select: selectPostCandidatures,
+    queryKey: [...posteKey, status] as const,
+    select: selectPosteCandidatures,
   });
 }
 
@@ -309,7 +309,7 @@ function useInvalidatingAppels() {
     void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.details() });
     // a change of the appel sends its validated document back to draft
     void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.documents() });
-    // an appel and its document change the profiled posts the form offers
+    // an appel and its document change the profiled postes the form offers
     void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.form() });
   };
 }
@@ -348,23 +348,23 @@ export function useDeleteAppelACandidaturesMutation() {
   });
 }
 
-export function useWithdrawProfiledPostMutation() {
+export function useWithdrawPosteProfileMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (profiledPostId: string) =>
+    mutationFn: (posteProfileId: string) =>
       withValidationError(() =>
-        $api.appelsACandidatures.withdrawProfiledPost({ path: { profiledPostId }, throwOnError: true }),
+        $api.appelsACandidatures.withdrawPosteProfile({ path: { posteProfileId }, throwOnError: true }),
       ),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.form() }),
   });
 }
 
-export function useRestoreProfiledPostMutation() {
+export function useRestorePosteProfileMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (profiledPostId: string) =>
+    mutationFn: (posteProfileId: string) =>
       withValidationError(() =>
-        $api.appelsACandidatures.restoreProfiledPost({ path: { profiledPostId }, throwOnError: true }),
+        $api.appelsACandidatures.restorePosteProfile({ path: { posteProfileId }, throwOnError: true }),
       ),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.form() }),
   });

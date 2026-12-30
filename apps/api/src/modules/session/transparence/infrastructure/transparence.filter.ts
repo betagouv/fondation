@@ -22,7 +22,7 @@ import {
   NominationFilesNotFound,
   NonFormationMembreDefinedAsRapporteur,
   NonFormationMembreDeporte,
-  PositionAuditionCannotBeDismissed,
+  PosteAuditionCannotBeDismissed,
   MembreDeporteAffected,
   RapporteurDeporte,
   SessionTransparenceAffectationHasUnassignableRapporteurs,
@@ -164,7 +164,7 @@ export class TransparenceExceptionFilter implements NestInterceptor {
             });
           }
 
-          if (err instanceof PositionAuditionCannotBeDismissed) {
+          if (err instanceof PosteAuditionCannotBeDismissed) {
             return new BadRequestException({
               validationErrors: [`impossible de retirer une audition imposée par le poste`],
             });

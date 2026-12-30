@@ -13,7 +13,7 @@ import { SessionObservationsTable } from './SessionObservationsTable';
 type Observations = ListedSessionObservationsDto['items'];
 
 const DURAND = {
-  currentPosition: 'Vice-présidente du tribunal judiciaire de LILLE',
+  currentPoste: 'Vice-présidente du tribunal judiciaire de LILLE',
   id: 'magistrat-1',
   name: 'DURAND Claire',
 };
@@ -27,9 +27,9 @@ const OBSERVATIONS: Observations = [
     id: 'observation-1',
     nominationFile: {
       id: 'file-3',
-      magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
       number: 3,
-      targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
+      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
     },
     observant: DURAND,
   },
@@ -43,13 +43,13 @@ const OBSERVATIONS: Observations = [
       id: 'file-7',
       // not detected in LOLFI: no link to a magistrat page
       magistrat: {
-        currentPosition: 'Substitut du procureur TJ ARRAS',
+        currentPoste: 'Substitut du procureur TJ ARRAS',
         grade: 'II',
         id: null,
         name: 'MARTIN Paul',
       },
       number: 7,
-      targeted: { grade: 'I', position: 'Procureur adjoint TJ LILLE' },
+      targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
     },
     observant: DURAND,
   },
@@ -61,12 +61,12 @@ const OBSERVATIONS: Observations = [
     id: 'observation-3',
     nominationFile: {
       id: 'file-3',
-      magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
       number: 3,
-      targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
+      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
     },
     observant: {
-      currentPosition: null,
+      currentPoste: null,
       id: 'magistrat-2',
       name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
     },

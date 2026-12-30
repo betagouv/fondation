@@ -27,7 +27,7 @@ export type CreatedSession = { files: { id: string; magistratId: string }[]; id:
 export class SessionFixture {
   constructor(private readonly http: APIRequestContext) {}
 
-  /** LOLFI makes one session per formation: the candidates all target a function of the same one */
+  /** LOLFI makes one session per formation: the candidates all target a fonction of the same one */
   async createOne(
     session: { candidates: Candidates; publishedAt?: Date },
     stage: SessionStage = {},

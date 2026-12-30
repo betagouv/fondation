@@ -28,7 +28,7 @@ async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: st
       dueDate: details.dueDate && isoDate(details.dueDate),
       name: details.name,
       observationsClosingDate: isoDate(details.observationsClosingDate),
-      positionStartDate: details.positionStartDate && isoDate(details.positionStartDate),
+      posteStartDate: details.posteStartDate && isoDate(details.posteStartDate),
     },
     path: { sessionId },
     throwOnError: true,

@@ -41,7 +41,7 @@ export function SyntheseAlerts() {
           message={
             auditionMissing && synthese.rapporteursMissing ? (
               <FormattedMessage defaultMessage="Une audition est à prévoir et 2 rapporteurs sont attendus pour ce poste" />
-            ) : auditionMissing && synthese.auditionRequirement === 'POSITION' ? (
+            ) : auditionMissing && synthese.auditionRequirement === 'POSTE' ? (
               <FormattedMessage defaultMessage="Une audition est à prévoir pour ce poste" />
             ) : auditionMissing ? (
               <FormattedMessage defaultMessage="Magistrat à convoquer en audition" />

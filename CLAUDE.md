@@ -49,6 +49,7 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Candidat
 - Candidature
 - Dossier
+- Fonction
 - Garde des Sceaux
 - Juridiction
 - Magistrat
@@ -56,6 +57,9 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Membre déporté
 - Notice de restitution
 - Ordre du jour
+- Position administrative
+- Poste
+- Poste profilé
 - Procès-verbal
 - Proposition
 - Rapport

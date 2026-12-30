@@ -151,7 +151,7 @@ export function ObservationDetailsContent({
                           />
                         </span>
                       )}
-                      <span className="block">{proposition.proposedPosition ?? '-'}</span>
+                      <span className="block">{proposition.proposedPoste ?? '-'}</span>
                     </span>
                   }
                   enlargeLink

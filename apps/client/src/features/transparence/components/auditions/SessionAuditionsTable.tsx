@@ -253,7 +253,7 @@ const magistratCell = (context: AuditionsContext) =>
       ) : (
         <span className="font-medium text-(--text-default-grey)">{magistrat.name}</span>
       )}
-      {magistrat.currentPosition && <span className="text-xs leading-6">{magistrat.currentPosition}</span>}
+      {magistrat.currentPoste && <span className="text-xs leading-6">{magistrat.currentPoste}</span>}
     </div>
   ));
 

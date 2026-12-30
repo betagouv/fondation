@@ -1,6 +1,6 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 
 import { ExclusionSelector } from './ExclusionSelector';
 import { MagistratAutocomplete, type ExcludedMagistrat } from './MagistratAutocomplete';
@@ -13,10 +13,10 @@ function ExcludedMagistratList(props: { excluded: readonly ExcludedMagistrat[] }
       {props.excluded.map((magistrat) => (
         <li className="fr-p-0" key={magistrat.id}>
           {magistrat.name}
-          {(magistrat.grade || magistrat.currentPosition) && (
+          {(magistrat.grade || magistrat.currentPoste) && (
             <span className="text-(--text-mention-grey)">
               {' · '}
-              <MagistratGradeAndPosition {...magistrat} />
+              <MagistratGradeAndPoste {...magistrat} />
             </span>
           )}
         </li>

@@ -575,7 +575,7 @@ export class TransparenceService {
     formation: FormationEnum;
     name: string;
     observationClosingDate: DateOnly;
-    positionStartDate: DateOnly | null;
+    posteStartDate: DateOnly | null;
     userId: string;
   }): Promise<{ id: string }> {
     const fullNames = command.files.flatMap(({ rapporteurs }) => rapporteurs);
@@ -737,7 +737,7 @@ export class TransparenceService {
       dueDate: DateOnly | null;
       name: string;
       observationsClosingDate: DateOnly;
-      positionStartDate: DateOnly | null;
+      posteStartDate: DateOnly | null;
     };
     sessionId: string;
   }): Promise<void> {

@@ -10,12 +10,12 @@ import type {
   FoundAppelACandidaturesFormDto,
   ListedCandidaturesDto,
   ListedAppelACandidaturesAttachmentsDto,
-  ListedAppelACandidaturesPostsDto,
+  ListedAppelACandidaturesPostesDto,
 } from '@api/types';
 import type {
   CandidatureStatus,
-  AppelACandidaturesPost,
-  AppelACandidaturesPostGroup,
+  AppelACandidaturesPoste,
+  AppelACandidaturesPosteGroup,
   ListedCandidatureStatus,
 } from '@queries/appels-a-candidatures.queries';
 
@@ -313,23 +313,22 @@ const MANY_JURIDICTIONS = [
   },
 ] as const;
 
-/** the profiled post the form offers again and that the appel already names */
-const SRI_PROFILED_POST_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
+/** the profiled poste the form offers again and that the appel already names */
+const SRI_POSTE_PROFILE_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
-/** a post of the Cour de cassation the appel targets: neither profiled nor adapted by default */
-function post(
-  target: Pick<Appel['targetPositions'][number], 'id' | 'position'> &
-    Partial<Appel['targetPositions'][number]>,
-): Appel['targetPositions'][number] {
+/** a poste of the Cour de cassation the appel targets: neither profiled nor adapted by default */
+function poste(
+  target: Pick<Appel['targetPostes'][number], 'fonction' | 'id'> & Partial<Appel['targetPostes'][number]>,
+): Appel['targetPostes'][number] {
   return {
     adaptsGuidelines: false,
     chamber: null,
-    label: target.position.label,
+    label: target.fonction.label,
+    posteProfileId: null,
     precision: null,
     precisionLabel: null,
     profiled: false,
-    profiledPostId: null,
-    title: target.position.label,
+    title: target.fonction.label,
     ...target,
   };
 }
@@ -338,26 +337,26 @@ const TARGETS = {
   CCASS: {
     appel: {
       targetLabel: 'Premier président, Président de la chambre sociale, Conseiller et Conseiller (profilé)',
-      targetPositions: [
-        post({ id: 'post-1', position: { id: 'FIRST_PRESIDENT', label: 'Premier président' } }),
-        post({
+      targetPostes: [
+        poste({ fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
+        poste({
           adaptsGuidelines: true,
           chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-          id: 'post-2',
+          fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+          id: 'poste-2',
           label: 'Président de la chambre sociale',
-          position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
           title: 'Président de la chambre sociale',
         }),
-        post({ id: 'post-3', position: { id: 'COUNSELLOR', label: 'Conseiller' } }),
-        post({
-          id: 'post-4',
+        poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-3' }),
+        poste({
+          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+          id: 'poste-4',
           label: 'Conseiller (profilé)',
-          position: { id: 'COUNSELLOR', label: 'Conseiller' },
+          posteProfileId: SRI_POSTE_PROFILE_ID,
           precision:
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
           precisionLabel: 'Précision du poste profilé de conseiller',
           profiled: true,
-          profiledPostId: SRI_PROFILED_POST_ID,
         }),
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
@@ -399,7 +398,7 @@ const FORM: FoundAppelACandidaturesFormDto = {
     { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
     { id: 'TRIBUNAL_JUDICIAIRE', label: 'Présidents de tribunal judiciaire' },
   ],
-  positionPrecisionMaxLength: 500,
+  postePrecisionMaxLength: 500,
   targetJuridictionTypes: [
     {
       juridictions: [AGEN],
@@ -412,87 +411,86 @@ const FORM: FoundAppelACandidaturesFormDto = {
       typeInSentence: 'tribunaux judiciaires',
     },
   ],
-  targetPositions: [
+  targetPostes: [
     {
       chamber: null,
+      fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
       label: 'Premier président',
-      position: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'premier président',
     },
     {
       chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la première chambre civile',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la première chambre civile',
     },
     {
       chamber: { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la deuxième chambre civile',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la deuxième chambre civile',
     },
     {
       chamber: { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la troisième chambre civile',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la troisième chambre civile',
     },
     {
       chamber: { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la chambre commerciale, financière et économique',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la chambre commerciale, financière et économique',
     },
     {
       chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la chambre sociale',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la chambre sociale',
     },
     {
       chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
+      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
       label: 'Président de la chambre criminelle',
-      position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'président de la chambre criminelle',
     },
     {
       chamber: null,
+      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
       label: 'Conseiller',
-      position: { id: 'COUNSELLOR', label: 'Conseiller' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'conseiller',
     },
     {
       chamber: null,
+      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
       label: 'Conseiller (profilé)',
-      position: { id: 'COUNSELLOR', label: 'Conseiller' },
-      profiled: true,
-      profiledPosts: [
+      postesProfiles: [
         {
-          id: SRI_PROFILED_POST_ID,
+          id: SRI_POSTE_PROFILE_ID,
           lastAppel: { publishedOn: { day: 2, month: 11, year: 2026 } },
           precision:
             'chargé de mission à la première présidence, chef du service des relations internationales (SRI)',
@@ -503,60 +501,61 @@ const FORM: FoundAppelACandidaturesFormDto = {
           precision: 'affecté au service de documentation, des études et du rapport (SDER)',
         },
       ],
+      profiled: true,
       repeatable: true,
       titleInSentence: 'conseiller',
     },
     {
       chamber: null,
+      fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
       label: 'Conseiller référendaire',
-      position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
+      fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
       label: 'Conseiller référendaire (profilé)',
-      position: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      postesProfiles: [],
       profiled: true,
-      profiledPosts: [],
       repeatable: true,
       titleInSentence: 'conseiller référendaire',
     },
     {
       chamber: null,
+      fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       label: 'Auditeur 2e grade',
-      position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
+      fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       label: 'Auditeur 2e grade (profilé)',
-      position: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      postesProfiles: [],
       profiled: true,
-      profiledPosts: [],
       repeatable: true,
       titleInSentence: 'auditeur 2e grade',
     },
     {
       chamber: null,
+      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade',
-      position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      postesProfiles: [],
       profiled: false,
-      profiledPosts: [],
       repeatable: false,
       titleInSentence: 'auditeur 1er grade',
     },
     {
       chamber: null,
+      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade (profilé)',
-      position: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      postesProfiles: [],
       profiled: true,
-      profiledPosts: [],
       repeatable: true,
       titleInSentence: 'auditeur 1er grade',
     },
@@ -574,7 +573,7 @@ const FORM: FoundAppelACandidaturesFormDto = {
     },
     {
       scope: 'Vise les postes de la Cour de cassation choisis',
-      targetPick: 'POSITIONS',
+      targetPick: 'POSTES',
       type: { id: 'CCASS', label: 'Cour de cassation' },
     },
   ],
@@ -612,51 +611,51 @@ const ATTACHMENTS: ListedAppelACandidaturesAttachmentsDto['items'] = [
   },
 ];
 
-const AUCH_POST = {
+const AUCH_POSTE = {
   hasCandidatures: true,
   id: 'TJ  AUCH',
   label: "Président - Tribunal judiciaire d'Auch",
   shortLabel: "Tribunal judiciaire d'Auch",
 };
-const CAHORS_POST = {
+const CAHORS_POSTE = {
   hasCandidatures: false,
   id: 'TJ  CAHORS',
   label: 'Président - Tribunal judiciaire de Cahors',
   shortLabel: 'Tribunal judiciaire de Cahors',
 };
-const AGEN_POST = {
+const AGEN_POSTE = {
   hasCandidatures: true,
   id: 'CA  AGEN',
   label: "Premier président - Cour d'appel d'Agen",
   shortLabel: "Cour d'appel d'Agen",
 };
 
-const COUNSELLOR_POST = {
+const COUNSELLOR_POSTE = {
   hasCandidatures: true,
-  id: 'post-3',
+  id: 'poste-3',
   label: 'Conseiller',
   shortLabel: 'Conseiller',
 };
-const PROFILED_COUNSELLOR_POST = {
+const PROFILED_COUNSELLOR_POSTE = {
   hasCandidatures: true,
-  id: 'post-4',
+  id: 'poste-4',
   label: 'Conseiller (profilé) - chargé de mission à la première présidence',
   shortLabel: 'Conseiller (profilé) - chargé de mission à la première présidence',
 };
 
-type PostGroup = Omit<AppelACandidaturesPostGroup, 'posts'> & {
-  posts: Omit<AppelACandidaturesPost, 'activeCandidatureCount'>[];
+type PosteGroup = Omit<AppelACandidaturesPosteGroup, 'postes'> & {
+  postes: Omit<AppelACandidaturesPoste, 'activeCandidatureCount'>[];
 };
 
 // fixed groups: the story does not redo the grouping of the API
-const POST_GROUPS = {
-  CCASS: [{ id: 'ALL', label: 'Poste', posts: [COUNSELLOR_POST, PROFILED_COUNSELLOR_POST] }],
+const POSTE_GROUPS = {
+  CCASS: [{ id: 'ALL', label: 'Poste', postes: [COUNSELLOR_POSTE, PROFILED_COUNSELLOR_POSTE] }],
   JURIDICTIONS: [
-    { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", posts: [AGEN_POST] },
-    { id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST, CAHORS_POST] },
+    { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN_POSTE] },
+    { id: 'PRESIDENT', label: 'Président de tribunal', postes: [AUCH_POSTE, CAHORS_POSTE] },
   ],
-  SINGLE_POST: [{ id: 'PRESIDENT', label: 'Président de tribunal', posts: [AUCH_POST] }],
-} satisfies Record<string, PostGroup[]>;
+  SINGLE_POSTE: [{ id: 'PRESIDENT', label: 'Président de tribunal', postes: [AUCH_POSTE] }],
+} satisfies Record<string, PosteGroup[]>;
 
 const VERIFIED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
@@ -731,8 +730,8 @@ const APPEL: FoundCandidatureDto['appel'] = {
 const FOUND_CANDIDATURES = {
   COMPLETE: {
     magistrat: {
-      currentPosition: {
-        function: { id: 'PP', label: 'Premier président' },
+      currentPoste: {
+        fonction: { id: 'PP', label: 'Premier président' },
         juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
       },
       grade: 'HH',
@@ -762,10 +761,10 @@ const FOUND_CANDIDATURES = {
     attachment: { name: 'Curriculum vitae.pdf' },
     comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
     appel: APPEL,
-    targetPosition: null,
+    targetPoste: null,
   },
   NOTHING_DECLARED: {
-    magistrat: { currentPosition: null, grade: null, name: 'MARTIN Paul' },
+    magistrat: { currentPoste: null, grade: null, name: 'MARTIN Paul' },
     magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
     status: { id: 'INACTIVE', label: 'Candidature retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
@@ -779,12 +778,12 @@ const FOUND_CANDIDATURES = {
     attachment: null,
     comment: null,
     appel: APPEL,
-    targetPosition: null,
+    targetPoste: null,
   },
   CLOSED: {
     magistrat: {
-      currentPosition: {
-        function: { id: 'P', label: 'Président' },
+      currentPoste: {
+        fonction: { id: 'P', label: 'Président' },
         juridiction: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
       },
       grade: 'G1',
@@ -803,7 +802,7 @@ const FOUND_CANDIDATURES = {
     attachment: null,
     comment: null,
     appel: APPEL,
-    targetPosition: null,
+    targetPoste: null,
   },
 } satisfies Record<string, FoundCandidatureDto>;
 
@@ -826,7 +825,7 @@ type StoryArgs = {
   period: FoundAppelACandidaturesDto['period']['id'];
   signatureRefused: boolean;
   signedVersionOutdated: boolean;
-  singlePost: boolean;
+  singlePoste: boolean;
   status: Appel['status']['id'];
   type: Appel['type']['id'];
   updated: boolean;
@@ -866,7 +865,7 @@ const meta = {
     period: 'ONGOING',
     signatureRefused: false,
     signedVersionOutdated: false,
-    singlePost: false,
+    singlePoste: false,
     status: 'UNPUBLISHED',
     type: 'CCASS',
     updated: true,
@@ -951,7 +950,7 @@ const meta = {
       description:
         "L'appel publié a changé une information reprise dans son document : sa version signée en ligne ne correspond plus à l'appel jusqu'à l'ajout de la nouvelle.",
     },
-    singlePost: {
+    singlePoste: {
       control: 'boolean',
       description: "L'appel n'a qu'un poste : ses candidatures s'affichent sans champ ni liste de postes.",
     },
@@ -961,18 +960,18 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     const appelGroups =
-      POST_GROUPS[args.singlePost ? 'SINGLE_POST' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
-    // every post that received candidatures lists the same ones
+      POSTE_GROUPS[args.singlePoste ? 'SINGLE_POSTE' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
+    // every poste that received candidatures lists the same ones
     const candidatures = CANDIDATURES[args.candidatures];
     const groups = appelGroups.map((group) => ({
       ...group,
-      posts: group.posts.map((post) => ({
-        ...post,
-        activeCandidatureCount: post.hasCandidatures ? candidatures.ACTIVE.length : 0,
-        hasCandidatures: post.hasCandidatures && candidatures.ALL.length > 0,
+      postes: group.postes.map((poste) => ({
+        ...poste,
+        activeCandidatureCount: poste.hasCandidatures ? candidatures.ACTIVE.length : 0,
+        hasCandidatures: poste.hasCandidatures && candidatures.ALL.length > 0,
       })),
     }));
-    const appliedPosts = groups.flatMap((group) => group.posts).filter((post) => post.hasCandidatures);
+    const appliedPostes = groups.flatMap((group) => group.postes).filter((poste) => poste.hasCandidatures);
     const target = TARGETS[args.juridictionsCount === 50 ? 'SPECIFIC' : args.type];
     const signed = args.document === 'SIGNED' || args.document === 'PUBLISHED';
     const validated = args.document === 'VALIDATED' || signed;
@@ -995,7 +994,7 @@ const meta = {
         args.found
           ? HttpResponse.json<FoundAppelACandidaturesDto>({
               appel: {
-                activeCandidatureCount: appliedPosts.length * candidatures.ACTIVE.length,
+                activeCandidatureCount: appliedPostes.length * candidatures.ACTIVE.length,
                 canChange: args.canChange,
                 canChangeType: args.canChangeType,
                 canDelete: args.canDelete && args.canChange && !validated,
@@ -1070,7 +1069,7 @@ const meta = {
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetJuridictions: [],
                 targetJuridictionTypes: [],
-                targetPositions: [],
+                targetPostes: [],
                 typeChangeRefusal: args.canChangeType
                   ? null
                   : "Le type d'un appel publié ne peut plus être changé",
@@ -1082,7 +1081,7 @@ const meta = {
                     }
                   : {}),
               },
-              candidatureCount: appliedPosts.length * candidatures.ALL.length,
+              candidatureCount: appliedPostes.length * candidatures.ALL.length,
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
               signatories: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATORIES : [],
@@ -1155,8 +1154,8 @@ const meta = {
         '*/api/appels-a-candidatures/v1/:appelId/attachments/:fileId',
         () => new HttpResponse(null, { status: 204 }),
       ),
-      http.get('*/api/appels-a-candidatures/v1/:appelId/posts', () =>
-        HttpResponse.json<ListedAppelACandidaturesPostsDto>({ groups }),
+      http.get('*/api/appels-a-candidatures/v1/:appelId/postes', () =>
+        HttpResponse.json<ListedAppelACandidaturesPostesDto>({ groups }),
       ),
       http.get(
         '*/api/appels-a-candidatures/v1/:appelId/candidatures.xlsx',

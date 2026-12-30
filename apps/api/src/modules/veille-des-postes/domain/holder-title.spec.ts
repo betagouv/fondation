@@ -40,19 +40,19 @@ describe('courDAppelHeadTitle', () => {
 describe('courDeCassationHolderTitle', () => {
   it('titles a chamber president', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'M.', position: 'CHAMBER_PRESIDENT', service: 'ORDINARY' }),
+      courDeCassationHolderTitle({ civility: 'M.', fonction: 'CHAMBER_PRESIDENT', service: 'ORDINARY' }),
     ).toBe('Président de chambre à la Cour de cassation');
   });
 
   it('titles a counsellor in extraordinary service', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'MME', position: 'COUNSELLOR', service: 'EXTRAORDINARY' }),
+      courDeCassationHolderTitle({ civility: 'MME', fonction: 'COUNSELLOR', service: 'EXTRAORDINARY' }),
     ).toBe('Conseillère en service extraordinaire à la Cour de cassation');
   });
 
   it('titles the first president of the juridiction, not in it', () => {
     expect(
-      courDeCassationHolderTitle({ civility: 'MME', position: 'FIRST_PRESIDENT', service: 'ORDINARY' }),
+      courDeCassationHolderTitle({ civility: 'MME', fonction: 'FIRST_PRESIDENT', service: 'ORDINARY' }),
     ).toBe('Première présidente de la Cour de cassation');
   });
 });

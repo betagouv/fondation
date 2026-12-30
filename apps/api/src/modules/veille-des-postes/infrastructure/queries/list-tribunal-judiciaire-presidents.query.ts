@@ -14,11 +14,11 @@ import { Sortable } from '../../../framework/sorting';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { TRIBUNAL_JUDICIAIRE_TYPE_IDS } from '../../../shared/juridiction';
 import { civilityOf, tribunalJudiciairePresidentTitle } from '../../domain/holder-title';
-import { type AlertDeadline, alertRulesOf, alertsOf, type PositionAlert } from '../../domain/position-alert';
-import { commentPreviewOf } from '../../domain/position-comment';
-import { type PositionStatus, positionStatusOf } from '../../domain/position-status';
-import { sortedByUrgency } from '../../domain/position-urgency';
-import { PRESIDENT_FUNCTION_ID } from '../../domain/tribunal-judiciaire-president';
+import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../../domain/poste-alert';
+import { commentPreviewOf } from '../../domain/poste-comment';
+import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
+import { sortedByUrgency } from '../../domain/poste-urgency';
+import { PRESIDENT_FONCTION_ID } from '../../domain/tribunal-judiciaire-president';
 import { readsVacancyDetails, type VeilleReader } from '../../domain/veille-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListTribunalJudiciairePresidentsDto } from '../dtos/veille-des-postes.dto';
@@ -27,7 +27,7 @@ import {
   alertJson,
   countedStatusAndAlertFacets,
   holderAlertSchema,
-  positionStatusSchema,
+  posteStatusSchema,
   statusAndAlertFacetsSchema,
   statusAndAlertValues,
 } from '../holder-alerts';
@@ -43,21 +43,21 @@ export class ListTribunalJudiciairePresidentsQuery {
 
   @Transactional()
   async handle(query: {
-    alerts: readonly PositionAlert[];
+    alerts: readonly PosteAlert[];
     deadlines: readonly AlertDeadline[];
     pagination: Pagination;
     reader: VeilleReader;
     ressorts: readonly string[];
     search: string | undefined;
     sorting: Sortable<ListTribunalJudiciairePresidentsDto>;
-    statuses: readonly PositionStatus[];
+    statuses: readonly PosteStatus[];
   }): Promise<ListedTribunalJudiciairePresidentsDto> {
     const withDetails = readsVacancyDetails(query.reader);
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
     const juridictions = await this.db.tx.$queryRawTyped(
       listTribunalJudiciairePresidentsRawQuery(
         [...TRIBUNAL_JUDICIAIRE_TYPE_IDS],
-        PRESIDENT_FUNCTION_ID,
+        PRESIDENT_FONCTION_ID,
         search,
         query.sorting.sortBy ?? null,
         query.sorting.sortDesc,
@@ -111,7 +111,7 @@ export class ListTribunalJudiciairePresidentsQuery {
             }
           : null,
         ressort: { id: juridiction.ressortId, label: juridiction.ressortLabel ?? juridiction.ressortId },
-        status: positionStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacancy }, today),
+        status: posteStatusOf({ alertCount: alerts.length, held: !!juridiction.id, vacancy }, today),
         vacancyStartDate,
       };
     });
@@ -174,7 +174,7 @@ export class ListTribunalJudiciairePresidentsQuery {
 export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto(
   z.object({
     alerts: z.array(holderAlertSchema),
-    /** the candidatures still in the running for the post, whatever their appel */
+    /** the candidatures still in the running for the poste, whatever their appel */
     candidatureCount: z.number().int(),
     commentPreview: commentPreviewSchema.nullable(),
     installationDate: dateOnlyJsonSchema.nullable(),
@@ -187,7 +187,7 @@ export class ListedTribunalJudiciairePresidentsDto extends createPaginatedZodDto
       })
       .nullable(),
     ressort: z.object({ id: z.string(), label: z.string() }),
-    status: positionStatusSchema,
+    status: posteStatusSchema,
   }),
   statusAndAlertFacetsSchema.extend({
     ressorts: z.array(z.object({ count: z.number(), id: z.string(), label: z.string() })),

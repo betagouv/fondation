@@ -51,13 +51,13 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
-      position: {
-        function: seed.functions.PR,
+      poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
       },
-      targetPosition: {
-        function: seed.functions.PR,
+      targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
       },
@@ -112,7 +112,7 @@ test.describe('Session E2E', () => {
       expect(nominationFiles.data!.items).toContainEqual({
         auditionDate: null,
         auditionRequired: true,
-        auditionRequirement: 'POSITION',
+        auditionRequirement: 'POSTE',
         auditionTime: null,
         canUpdate: true,
         canScheduleAudition: true,
@@ -172,7 +172,7 @@ test.describe('Session E2E', () => {
       expect(nominationFiles.data!.items).toContainEqual({
         auditionDate: null,
         auditionRequired: true,
-        auditionRequirement: 'POSITION',
+        auditionRequirement: 'POSTE',
         auditionTime: null,
         canUpdate: true,
         canScheduleAudition: true,
@@ -569,7 +569,7 @@ test.describe('Session E2E', () => {
         [sooner!, '2027-01-01'],
       ] as const) {
         const details = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
-        const { date, name, observationsClosingDate, positionStartDate } = details.data!;
+        const { date, name, observationsClosingDate, posteStartDate } = details.data!;
         await agent.sessions.updateNominationSession({
           body: {
             date: isoDate(date),
@@ -577,7 +577,7 @@ test.describe('Session E2E', () => {
             dueDate,
             name,
             observationsClosingDate: isoDate(observationsClosingDate),
-            positionStartDate: positionStartDate && isoDate(positionStartDate),
+            posteStartDate: posteStartDate && isoDate(posteStartDate),
           },
           path: { sessionId: session.id },
           throwOnError: true,
@@ -602,7 +602,7 @@ test.describe('Session E2E', () => {
         dueDate: null,
         name: created.name,
         observationsClosingDate: isoDate(created.observationsClosingDate),
-        positionStartDate: null,
+        posteStartDate: null,
       };
       await agent.sessions.updateNominationSession({
         body: { ...body, dsjPresentationDate: '2027-01-15' },
@@ -637,7 +637,7 @@ test.describe('Session E2E', () => {
           dueDate: '2027-03-01',
           name: created.name,
           observationsClosingDate: isoDate(created.observationsClosingDate),
-          positionStartDate: '2027-09-01',
+          posteStartDate: '2027-09-01',
         },
         path,
         throwOnError: true,
@@ -645,14 +645,14 @@ test.describe('Session E2E', () => {
 
       const { data: managed } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
       expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
-      expect(managed.positionStartDate).toEqual({ day: 1, month: 9, year: 2027 });
+      expect(managed.posteStartDate).toEqual({ day: 1, month: 9, year: 2027 });
 
       const membre = await logIn('MEMBRE_COMMUN');
       const { data: read } = await membre.sessions.detailsNominationSession({ path, throwOnError: true });
 
       expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
       expect(read.dsjPresentationDate).toBeNull();
-      expect(read.positionStartDate).toBeNull();
+      expect(read.posteStartDate).toBeNull();
     });
 
     test('should list the nomination files it is asked for', async ({ agent, sessions, expect }) => {

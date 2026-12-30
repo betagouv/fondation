@@ -455,7 +455,7 @@ export type ImportNominationSessionFromLodamXlsxDto = {
         date: string;
         observationClosingDate: string;
         dueDate?: string | null;
-        positionStartDate?: string | null;
+        posteStartDate?: string | null;
     };
 };
 
@@ -520,7 +520,7 @@ export type ListedSessionAuditionsDto = {
         } | null;
         id: string;
         magistrat: {
-            currentPosition: string | null;
+            currentPoste: string | null;
             id: string | null;
             name: string;
         };
@@ -630,7 +630,7 @@ export type PaginatedNominationFiles = {
             day: number;
         } | null;
         auditionRequired: boolean;
-        auditionRequirement: 'POSITION' | 'SECRETARIAT' | null;
+        auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
         auditionTime: {
             hours: number;
             minutes: number;
@@ -731,7 +731,7 @@ export type PaginatedNominationFiles = {
         } | null;
         hasAttachment: boolean;
         /**
-         * the secretariat is asked for a juridiction sheet: the targeted position requires one, none is attached and the alert is not hidden
+         * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
          */
         juridictionSheetRequired: boolean;
     }>;
@@ -1009,7 +1009,7 @@ export type DetailedNominationFileDto = {
         day: number;
     } | null;
     auditionRequired: boolean;
-    auditionRequirement: 'POSITION' | 'SECRETARIAT' | null;
+    auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
     auditionTime: {
         hours: number;
         minutes: number;
@@ -1110,7 +1110,7 @@ export type DetailedNominationFileDto = {
     } | null;
     hasAttachment: boolean;
     /**
-     * the secretariat is asked for a juridiction sheet: the targeted position requires one, none is attached and the alert is not hidden
+     * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
      */
     juridictionSheetRequired: boolean;
 };
@@ -1149,7 +1149,7 @@ export type DetailedNominationSessionDto = {
         month: number;
         day: number;
     } | null;
-    positionStartDate: {
+    posteStartDate: {
         year: number;
         month: number;
         day: number;
@@ -1167,7 +1167,7 @@ export type UpdateNominationSessionDto = {
     observationsClosingDate: string;
     dueDate: string | null;
     dsjPresentationDate: string | null;
-    positionStartDate: string | null;
+    posteStartDate: string | null;
 };
 
 export type LolfiMagistratUrlDto = {
@@ -1226,7 +1226,7 @@ export type DetailedSyntheseDto = {
         day: number;
     } | null;
     auditionRequired: boolean;
-    auditionRequirement: 'POSITION' | 'SECRETARIAT' | null;
+    auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
     auditionTime: {
         hours: number;
         minutes: number;
@@ -1236,12 +1236,12 @@ export type DetailedSyntheseDto = {
     rapporteursMissing: boolean;
     missingEvaluation: boolean;
     grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-    position: string | null;
+    poste: string | null;
     targetedGrade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-    targetedPosition: string | null;
+    targetedPoste: string | null;
     priorities: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
     biography: string;
-    lastPositionDate: {
+    lastPosteDate: {
         year: number;
         month: number;
         day: number;
@@ -1348,8 +1348,8 @@ export type DetailedMembreDto = {
         name: string;
         status: 'ACTIVE' | 'INACTIVE';
         grade: string | null;
-        currentPosition: {
-            function: {
+        currentPoste: {
+            fonction: {
                 id: string;
                 label: string;
             } | null;
@@ -2298,8 +2298,8 @@ export type SearchMagistratsResponseDto = {
         status: 'ACTIVE' | 'INACTIVE';
         grade: string | null;
         gradeAndJuridiction: string | null;
-        currentPosition: {
-            function: {
+        currentPoste: {
+            fonction: {
                 id: string;
                 label: string;
             } | null;
@@ -2368,10 +2368,10 @@ export type DetailedMagistratDto = {
         day: number;
     } | null;
     professionalEmail: string | null;
-    currentPosition: {
+    currentPoste: {
         id: number;
         grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-        function: {
+        fonction: {
             id: string;
             label: string;
         } | null;
@@ -2506,7 +2506,7 @@ export type ListedFollowedUpObservationsDto = {
             observant: {
                 id: string;
                 name: string;
-                currentPosition: string | null;
+                currentPoste: string | null;
             };
             nominationFile: {
                 id: string;
@@ -2515,11 +2515,11 @@ export type ListedFollowedUpObservationsDto = {
                     id: string | null;
                     name: string;
                     grade: string | null;
-                    currentPosition: string | null;
+                    currentPoste: string | null;
                 };
                 targeted: {
                     grade: string | null;
-                    position: string | null;
+                    poste: string | null;
                 };
             };
         };
@@ -2551,7 +2551,7 @@ export type ListedFollowedUpObservationsDto = {
             };
             targeted: {
                 grade: string | null;
-                position: string | null;
+                poste: string | null;
             };
         }>;
     }>;
@@ -2634,7 +2634,7 @@ export type ListObservationsResponseDto = {
             firstName: string;
             lastName: string;
             name: string;
-            currentPosition: string | null;
+            currentPoste: string | null;
         };
         createdBy: {
             id: string;
@@ -2699,7 +2699,7 @@ export type GetObservationDetailsResponseDto = {
     };
     observedMagistrat: {
         name: string;
-        proposedPosition: string | null;
+        proposedPoste: string | null;
         detectedMagistratId: string | null;
     };
     description: string;
@@ -2720,7 +2720,7 @@ export type GetObservationDetailsResponseDto = {
         nominationFileId: string;
         number: number | null;
         magistratName: string;
-        proposedPosition: string | null;
+        proposedPoste: string | null;
         observationDate: {
             year: number;
             month: number;
@@ -2806,7 +2806,7 @@ export type ListedSessionObservationsDto = {
         observant: {
             id: string;
             name: string;
-            currentPosition: string | null;
+            currentPoste: string | null;
         };
         nominationFile: {
             id: string;
@@ -2815,11 +2815,11 @@ export type ListedSessionObservationsDto = {
                 id: string | null;
                 name: string;
                 grade: string | null;
-                currentPosition: string | null;
+                currentPoste: string | null;
             };
             targeted: {
                 grade: string | null;
-                position: string | null;
+                poste: string | null;
             };
         };
         canFollowUp: boolean;
@@ -2877,7 +2877,7 @@ export type FollowUpOnObservationsDto = {
 export type ListedCourDAppelFirstPresidentsDto = {
     items: Array<{
         alerts: Array<{
-            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
             label: string;
             shortLabel: string;
         }>;
@@ -2921,7 +2921,7 @@ export type ListedCourDAppelFirstPresidentsDto = {
     };
     alerts: Array<{
         count: number;
-        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
         label: string;
     }>;
     deadlines: Array<{
@@ -2939,7 +2939,7 @@ export type ListedCourDAppelFirstPresidentsDto = {
 export type ListedCourDeCassationHoldersDto = {
     items: Array<{
         alerts: Array<{
-            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
             label: string;
             shortLabel: string;
         }>;
@@ -2982,7 +2982,7 @@ export type ListedCourDeCassationHoldersDto = {
     };
     alerts: Array<{
         count: number;
-        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
         label: string;
     }>;
     deadlines: Array<{
@@ -2995,7 +2995,7 @@ export type ListedCourDeCassationHoldersDto = {
         id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
         label: string;
     }>;
-    positions: Array<{
+    fonctions: Array<{
         count: number;
         id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         label: string;
@@ -3005,7 +3005,7 @@ export type ListedCourDeCassationHoldersDto = {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
             } | null;
-            profiledPost: {
+            posteProfile: {
                 id: string;
                 precision: string;
             } | null;
@@ -3016,7 +3016,7 @@ export type ListedCourDeCassationHoldersDto = {
 export type ListedTribunalJudiciairePresidentsDto = {
     items: Array<{
         alerts: Array<{
-            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+            id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
             label: string;
             shortLabel: string;
         }>;
@@ -3064,7 +3064,7 @@ export type ListedTribunalJudiciairePresidentsDto = {
     };
     alerts: Array<{
         count: number;
-        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
         label: string;
     }>;
     deadlines: Array<{
@@ -3084,7 +3084,7 @@ export type ListedTribunalJudiciairePresidentsDto = {
     }>;
 };
 
-export type DeclarePositionVacancyDto = {
+export type DeclarePosteVacancyDto = {
     files?: Array<Blob | File>;
     form: {
         reason: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
@@ -3114,8 +3114,8 @@ export type ListedVivierDto = {
             id: string;
             lolfiId: string;
             name: string;
-            currentPosition: {
-                function: {
+            currentPoste: {
+                fonction: {
                     id: string;
                     label: string;
                 } | null;
@@ -3157,13 +3157,13 @@ export type ListedVivierDto = {
             label: string;
         };
     }>;
-    post: {
+    poste: {
         id: string;
         label: string;
     };
 };
 
-export type FoundPositionCommentDto = {
+export type FoundPosteCommentDto = {
     comment: string | null;
     lastChange: {
         at: string;
@@ -3175,9 +3175,9 @@ export type FoundPositionCommentDto = {
     maxLength: number;
 };
 
-export type FoundPositionVacancyDto = {
+export type FoundPosteVacancyDto = {
     alerts: Array<{
-        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION';
+        id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
         label: string;
         shortLabel: string;
     }>;
@@ -3230,13 +3230,13 @@ export type FoundPositionVacancyDto = {
     } | null;
 };
 
-export type OpenedPositionVacancyAttachmentDto = {
+export type OpenedPosteVacancyAttachmentDto = {
     id: string;
     name: string;
     url: string;
 };
 
-export type WritePositionCommentDto = {
+export type WritePosteCommentDto = {
     comment: string;
 };
 
@@ -3247,14 +3247,14 @@ export type CreateAppelACandidaturesDto = {
     publishedOn?: string | null;
     targetJuridictions?: Array<string> | null;
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
-    targetPositions?: Array<{
+    targetPostes?: Array<{
         adaptsGuidelines: boolean;
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         id?: string | null;
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        posteProfileId?: string | null;
         precision?: string | null;
         profiled: boolean;
-        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -3273,7 +3273,7 @@ export type FoundAppelACandidaturesFormDto = {
         id: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
         label: string;
     }>;
-    positionPrecisionMaxLength: number;
+    postePrecisionMaxLength: number;
     targetJuridictionTypes: Array<{
         juridictions: Array<{
             id: string;
@@ -3287,18 +3287,17 @@ export type FoundAppelACandidaturesFormDto = {
         };
         typeInSentence: string;
     }>;
-    targetPositions: Array<{
+    targetPostes: Array<{
         chamber: {
             id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
             label: string;
         } | null;
-        label: string;
-        position: {
+        fonction: {
             id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
             label: string;
         };
-        profiled: boolean;
-        profiledPosts: Array<{
+        label: string;
+        postesProfiles: Array<{
             id: string;
             lastAppel: {
                 publishedOn: {
@@ -3309,12 +3308,13 @@ export type FoundAppelACandidaturesFormDto = {
             } | null;
             precision: string;
         }>;
+        profiled: boolean;
         repeatable: boolean;
         titleInSentence: string;
     }>;
     types: Array<{
         scope: string;
-        targetPick: 'JURIDICTION_TYPES' | 'JURIDICTIONS' | 'POSITIONS';
+        targetPick: 'JURIDICTION_TYPES' | 'JURIDICTIONS' | 'POSTES';
         type: {
             id: 'GENERAL' | 'SPECIFIC' | 'CCASS';
             label: string;
@@ -3417,22 +3417,22 @@ export type ListedAppelsACandidaturesDto = {
             label: string;
         }>;
         targetLabel: string;
-        targetPositions: Array<{
+        targetPostes: Array<{
             adaptsGuidelines: boolean;
             chamber: {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
             } | null;
-            id: string;
-            label: string;
-            position: {
+            fonction: {
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
             };
+            id: string;
+            label: string;
+            posteProfileId: string | null;
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
-            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3556,22 +3556,22 @@ export type FoundAppelACandidaturesDto = {
             label: string;
         }>;
         targetLabel: string;
-        targetPositions: Array<{
+        targetPostes: Array<{
             adaptsGuidelines: boolean;
             chamber: {
                 id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
                 label: string;
             } | null;
-            id: string;
-            label: string;
-            position: {
+            fonction: {
                 id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
                 label: string;
             };
+            id: string;
+            label: string;
+            posteProfileId: string | null;
             precision: string | null;
             precisionLabel: string | null;
             profiled: boolean;
-            profiledPostId: string | null;
             title: string;
         }>;
         type: {
@@ -3647,8 +3647,8 @@ export type ListedCandidaturesDto = {
 
 export type FoundCandidatureDto = {
     magistrat: {
-        currentPosition: {
-            function: {
+        currentPoste: {
+            fonction: {
                 id: string;
                 label: string;
             } | null;
@@ -3728,7 +3728,7 @@ export type FoundCandidatureDto = {
             day: number;
         } | null;
     };
-    targetPosition: {
+    targetPoste: {
         label: string;
     } | null;
 };
@@ -3793,17 +3793,17 @@ export type OpenedAppelACandidaturesAttachmentDto = {
     url: string;
 };
 
-export type ListedAppelACandidaturesPostsDto = {
+export type ListedAppelACandidaturesPostesDto = {
     /**
-     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the posts of the Cour de cassation. A group without posts is left out.
+     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the postes of the Cour de cassation. A group without postes is left out.
      */
     groups: Array<{
         id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
-         * The posts with an active candidature come first. A post the appel no longer targets stays listed when it received candidatures.
+         * The postes with an active candidature come first. A poste the appel no longer targets stays listed when it received candidatures.
          */
-        posts: Array<{
+        postes: Array<{
             activeCandidatureCount: number;
             hasCandidatures: boolean;
             id: string;
@@ -3820,14 +3820,14 @@ export type UpdateAppelACandidaturesDto = {
     publishedOn?: string | null;
     targetJuridictions?: Array<string> | null;
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
-    targetPositions?: Array<{
+    targetPostes?: Array<{
         adaptsGuidelines: boolean;
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
+        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
         id?: string | null;
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        posteProfileId?: string | null;
         precision?: string | null;
         profiled: boolean;
-        profiledPostId?: string | null;
     }> | null;
     type: 'GENERAL' | 'SPECIFIC' | 'CCASS';
 };
@@ -4235,7 +4235,7 @@ export type ListedMagistratNominationFilesDto = {
         } | null;
         canScheduleAudition: boolean;
         targetedGrade: string | null;
-        targetedPosition: string | null;
+        targetedPoste: string | null;
         outcome: {
             value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
             comment: string | null;
@@ -4293,7 +4293,7 @@ export type ListedMagistratObservationsDto = {
             } | null;
             canScheduleAudition: boolean;
             targetedGrade: string | null;
-            targetedPosition: string | null;
+            targetedPoste: string | null;
             outcome: {
                 value: 'VALIDATED' | 'NON_VALIDATED' | 'SUSPENDED' | 'REMOVED' | 'WITHDRAWN' | 'WAITING_DSJ';
                 comment: string | null;
@@ -5420,7 +5420,7 @@ export type ListNominationFilesData = {
         sessionId: string;
     };
     query?: {
-        sortBy?: 'fileNumber' | 'name' | 'targetedPosition' | 'targetedGrade';
+        sortBy?: 'fileNumber' | 'name' | 'targetedPoste' | 'targetedGrade';
         outcomes?: string;
         priorities?: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE' | 'null'>;
         rapporteurIds?: Array<string | null>;
@@ -7771,7 +7771,7 @@ export type ListCourDAppelFirstPresidentsData = {
     body?: never;
     path?: never;
     query?: {
-        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION'>;
+        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION'>;
         deadlines?: Array<'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS'>;
         search?: string;
         statuses?: Array<'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT'>;
@@ -7796,11 +7796,11 @@ export type ListCourDeCassationHoldersData = {
     body?: never;
     path?: never;
     query?: {
-        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION'>;
+        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION'>;
         deadlines?: Array<'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS'>;
         search?: string;
         statuses?: Array<'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT'>;
-        positions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'>;
+        fonctions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'>;
         sortBy?: 'installationDate' | 'name' | 'status';
         /**
          * 'true' sorts from the highest value
@@ -7822,7 +7822,7 @@ export type ListTribunalJudiciairePresidentsData = {
     body?: never;
     path?: never;
     query?: {
-        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSITION' | 'PROPOSED_IN_SESSION'>;
+        alerts?: Array<'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION'>;
         deadlines?: Array<'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS'>;
         search?: string;
         statuses?: Array<'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT'>;
@@ -7844,7 +7844,7 @@ export type ListTribunalJudiciairePresidentsResponses = {
 
 export type ListTribunalJudiciairePresidentsResponse = ListTribunalJudiciairePresidentsResponses[keyof ListTribunalJudiciairePresidentsResponses];
 
-export type WithdrawPositionVacancyData = {
+export type WithdrawPosteVacancyData = {
     body?: never;
     path: {
         magistratId: string;
@@ -7853,13 +7853,13 @@ export type WithdrawPositionVacancyData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
 };
 
-export type WithdrawPositionVacancyResponses = {
+export type WithdrawPosteVacancyResponses = {
     204: void;
 };
 
-export type WithdrawPositionVacancyResponse = WithdrawPositionVacancyResponses[keyof WithdrawPositionVacancyResponses];
+export type WithdrawPosteVacancyResponse = WithdrawPosteVacancyResponses[keyof WithdrawPosteVacancyResponses];
 
-export type FindPositionVacancyData = {
+export type FindPosteVacancyData = {
     body?: never;
     path: {
         magistratId: string;
@@ -7868,14 +7868,14 @@ export type FindPositionVacancyData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
 };
 
-export type FindPositionVacancyResponses = {
-    200: FoundPositionVacancyDto;
+export type FindPosteVacancyResponses = {
+    200: FoundPosteVacancyDto;
 };
 
-export type FindPositionVacancyResponse = FindPositionVacancyResponses[keyof FindPositionVacancyResponses];
+export type FindPosteVacancyResponse = FindPosteVacancyResponses[keyof FindPosteVacancyResponses];
 
-export type DeclarePositionVacancyData = {
-    body: DeclarePositionVacancyDto;
+export type DeclarePosteVacancyData = {
+    body: DeclarePosteVacancyDto;
     path: {
         magistratId: string;
     };
@@ -7883,11 +7883,11 @@ export type DeclarePositionVacancyData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
 };
 
-export type DeclarePositionVacancyResponses = {
+export type DeclarePosteVacancyResponses = {
     204: void;
 };
 
-export type DeclarePositionVacancyResponse = DeclarePositionVacancyResponses[keyof DeclarePositionVacancyResponses];
+export type DeclarePosteVacancyResponse = DeclarePosteVacancyResponses[keyof DeclarePosteVacancyResponses];
 
 export type ListVivierOfJuridictionData = {
     body?: never;
@@ -7938,14 +7938,14 @@ export type ListVivierOfJuridictionAsExcelResponses = {
 export type ListVivierOfCourDeCassationData = {
     body?: never;
     path: {
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-        profiledPostId?: string;
+        posteProfileId?: string;
         /**
          * 'true' sorts from the highest value
          */
@@ -7953,7 +7953,7 @@ export type ListVivierOfCourDeCassationData = {
         page?: number;
         limit?: number;
     };
-    url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures';
+    url: '/api/veille-des-postes/v1/cour-de-cassation/{fonction}/candidatures';
 };
 
 export type ListVivierOfCourDeCassationResponses = {
@@ -7965,20 +7965,20 @@ export type ListVivierOfCourDeCassationResponse = ListVivierOfCourDeCassationRes
 export type ListVivierOfCourDeCassationAsExcelData = {
     body?: never;
     path: {
-        position: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
         chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
-        profiledPostId?: string;
+        posteProfileId?: string;
         /**
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
     };
-    url: '/api/veille-des-postes/v1/cour-de-cassation/{position}/candidatures.xlsx';
+    url: '/api/veille-des-postes/v1/cour-de-cassation/{fonction}/candidatures.xlsx';
 };
 
 export type ListVivierOfCourDeCassationAsExcelResponses = {
@@ -7995,13 +7995,13 @@ export type FindJuridictionCommentData = {
 };
 
 export type FindJuridictionCommentResponses = {
-    200: FoundPositionCommentDto;
+    200: FoundPosteCommentDto;
 };
 
 export type FindJuridictionCommentResponse = FindJuridictionCommentResponses[keyof FindJuridictionCommentResponses];
 
 export type WriteJuridictionCommentData = {
-    body: WritePositionCommentDto;
+    body: WritePosteCommentDto;
     path: {
         juridictionId: string;
     };
@@ -8015,7 +8015,7 @@ export type WriteJuridictionCommentResponses = {
 
 export type WriteJuridictionCommentResponse = WriteJuridictionCommentResponses[keyof WriteJuridictionCommentResponses];
 
-export type FindPositionCommentData = {
+export type FindPosteCommentData = {
     body?: never;
     path: {
         magistratId: string;
@@ -8024,14 +8024,14 @@ export type FindPositionCommentData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
 };
 
-export type FindPositionCommentResponses = {
-    200: FoundPositionCommentDto;
+export type FindPosteCommentResponses = {
+    200: FoundPosteCommentDto;
 };
 
-export type FindPositionCommentResponse = FindPositionCommentResponses[keyof FindPositionCommentResponses];
+export type FindPosteCommentResponse = FindPosteCommentResponses[keyof FindPosteCommentResponses];
 
-export type WritePositionCommentData = {
-    body: WritePositionCommentDto;
+export type WritePosteCommentData = {
+    body: WritePosteCommentDto;
     path: {
         magistratId: string;
     };
@@ -8039,13 +8039,13 @@ export type WritePositionCommentData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
 };
 
-export type WritePositionCommentResponses = {
+export type WritePosteCommentResponses = {
     204: void;
 };
 
-export type WritePositionCommentResponse = WritePositionCommentResponses[keyof WritePositionCommentResponses];
+export type WritePosteCommentResponse = WritePosteCommentResponses[keyof WritePosteCommentResponses];
 
-export type RemovePositionVacancyAttachmentData = {
+export type RemovePosteVacancyAttachmentData = {
     body?: never;
     path: {
         fileId: string;
@@ -8055,13 +8055,13 @@ export type RemovePositionVacancyAttachmentData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type RemovePositionVacancyAttachmentResponses = {
+export type RemovePosteVacancyAttachmentResponses = {
     204: void;
 };
 
-export type RemovePositionVacancyAttachmentResponse = RemovePositionVacancyAttachmentResponses[keyof RemovePositionVacancyAttachmentResponses];
+export type RemovePosteVacancyAttachmentResponse = RemovePosteVacancyAttachmentResponses[keyof RemovePosteVacancyAttachmentResponses];
 
-export type OpenPositionVacancyAttachmentData = {
+export type OpenPosteVacancyAttachmentData = {
     body?: never;
     path: {
         fileId: string;
@@ -8071,13 +8071,13 @@ export type OpenPositionVacancyAttachmentData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type OpenPositionVacancyAttachmentResponses = {
-    200: OpenedPositionVacancyAttachmentDto;
+export type OpenPosteVacancyAttachmentResponses = {
+    200: OpenedPosteVacancyAttachmentDto;
 };
 
-export type OpenPositionVacancyAttachmentResponse = OpenPositionVacancyAttachmentResponses[keyof OpenPositionVacancyAttachmentResponses];
+export type OpenPosteVacancyAttachmentResponse = OpenPosteVacancyAttachmentResponses[keyof OpenPosteVacancyAttachmentResponses];
 
-export type RenamePositionVacancyAttachmentData = {
+export type RenamePosteVacancyAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         fileId: string;
@@ -8087,11 +8087,11 @@ export type RenamePositionVacancyAttachmentData = {
     url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type RenamePositionVacancyAttachmentResponses = {
+export type RenamePosteVacancyAttachmentResponses = {
     204: void;
 };
 
-export type RenamePositionVacancyAttachmentResponse = RenamePositionVacancyAttachmentResponses[keyof RenamePositionVacancyAttachmentResponses];
+export type RenamePosteVacancyAttachmentResponse = RenamePosteVacancyAttachmentResponses[keyof RenamePosteVacancyAttachmentResponses];
 
 export type ListAppelsACandidaturesData = {
     body?: never;
@@ -8131,35 +8131,35 @@ export type CreateAppelACandidaturesResponses = {
 
 export type CreateAppelACandidaturesResponse = CreateAppelACandidaturesResponses[keyof CreateAppelACandidaturesResponses];
 
-export type RestoreProfiledPostData = {
+export type RestorePosteProfileData = {
     body?: never;
     path: {
-        profiledPostId: string;
+        posteProfileId: string;
     };
     query?: never;
-    url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal';
+    url: '/api/appels-a-candidatures/v1/postes-profiles/{posteProfileId}/withdrawal';
 };
 
-export type RestoreProfiledPostResponses = {
+export type RestorePosteProfileResponses = {
     204: void;
 };
 
-export type RestoreProfiledPostResponse = RestoreProfiledPostResponses[keyof RestoreProfiledPostResponses];
+export type RestorePosteProfileResponse = RestorePosteProfileResponses[keyof RestorePosteProfileResponses];
 
-export type WithdrawProfiledPostData = {
+export type WithdrawPosteProfileData = {
     body?: never;
     path: {
-        profiledPostId: string;
+        posteProfileId: string;
     };
     query?: never;
-    url: '/api/appels-a-candidatures/v1/profiled-posts/{profiledPostId}/withdrawal';
+    url: '/api/appels-a-candidatures/v1/postes-profiles/{posteProfileId}/withdrawal';
 };
 
-export type WithdrawProfiledPostResponses = {
+export type WithdrawPosteProfileResponses = {
     204: void;
 };
 
-export type WithdrawProfiledPostResponse = WithdrawProfiledPostResponses[keyof WithdrawProfiledPostResponses];
+export type WithdrawPosteProfileResponse = WithdrawPosteProfileResponses[keyof WithdrawPosteProfileResponses];
 
 export type DeleteAppelACandidaturesData = {
     body?: never;
@@ -8225,7 +8225,7 @@ export type ListCandidaturesData = {
         appelId: string;
     };
     query: {
-        postId: string;
+        posteId: string;
         status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
         page?: number;
         limit?: number;
@@ -8381,20 +8381,20 @@ export type RemoveAppelACandidaturesSignedDocumentResponses = {
 
 export type RemoveAppelACandidaturesSignedDocumentResponse = RemoveAppelACandidaturesSignedDocumentResponses[keyof RemoveAppelACandidaturesSignedDocumentResponses];
 
-export type ListAppelACandidaturesPostsData = {
+export type ListAppelACandidaturesPostesData = {
     body?: never;
     path: {
         appelId: string;
     };
     query?: never;
-    url: '/api/appels-a-candidatures/v1/{appelId}/posts';
+    url: '/api/appels-a-candidatures/v1/{appelId}/postes';
 };
 
-export type ListAppelACandidaturesPostsResponses = {
-    200: ListedAppelACandidaturesPostsDto;
+export type ListAppelACandidaturesPostesResponses = {
+    200: ListedAppelACandidaturesPostesDto;
 };
 
-export type ListAppelACandidaturesPostsResponse = ListAppelACandidaturesPostsResponses[keyof ListAppelACandidaturesPostsResponses];
+export type ListAppelACandidaturesPostesResponse = ListAppelACandidaturesPostesResponses[keyof ListAppelACandidaturesPostesResponses];
 
 export type PublishAppelACandidaturesData = {
     body: PublishAppelACandidaturesDto;

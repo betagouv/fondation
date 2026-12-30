@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FEMALE_FIRST_NAMES, LAST_NAMES, MALE_FIRST_NAMES } from 'lolfi/fictitious-archive/names';
-import FUNCTIONS from 'lolfi/fictitious-archive/referential/functions.json';
+import FONCTIONS from 'lolfi/fictitious-archive/referential/fonctions.json';
 import JURIDICTIONS from 'lolfi/fictitious-archive/referential/juridictions.json';
 import { http, HttpResponse } from 'msw';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -18,8 +18,8 @@ const PAGE_SIZE = 20;
 // the cases the card tells apart
 const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
-    currentPosition: {
-      function: { id: 'SGCSG', label: "Substitut général chargé d'un secrétariat général" },
+    currentPoste: {
+      fonction: { id: 'SGCSG', label: "Substitut général chargé d'un secrétariat général" },
       juridiction: { id: 'TJ  ORLEANS', label: "Tribunal judiciaire d'Orléans" },
     },
     firstName: 'JEAN',
@@ -32,8 +32,8 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: null,
   },
   {
-    currentPosition: {
-      function: { id: 'J', label: 'Juge' },
+    currentPoste: {
+      fonction: { id: 'J', label: 'Juge' },
       juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'ISABELLE',
@@ -46,8 +46,8 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: 'BERNARD-ROBERT',
   },
   {
-    currentPosition: {
-      function: null,
+    currentPoste: {
+      fonction: null,
       juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
     },
     firstName: 'PAUL',
@@ -60,7 +60,7 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: null,
   },
   {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'LÉA',
     grade: null,
     gradeAndJuridiction: null,
@@ -72,7 +72,7 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   },
 ];
 
-// fictitious names on the real functions and juridictions, from the fictitious LOLFI archive
+// fictitious names on the real fonctions and juridictions, from the fictitious LOLFI archive
 const COURS_ET_TRIBUNAUX = JURIDICTIONS.filter(({ juridictionType }) =>
   ['CA', 'TJ'].includes(juridictionType),
 );
@@ -82,12 +82,12 @@ function fictitiousMagistrat(index: number, lastName: string): FoundMagistrat {
   const firstNames = index % 3 === 0 ? MALE_FIRST_NAMES : FEMALE_FIRST_NAMES;
   const firstName = firstNames[(index * 7) % firstNames.length]!;
   const juridiction = COURS_ET_TRIBUNAUX[(index * 13) % COURS_ET_TRIBUNAUX.length]!;
-  const position = FUNCTIONS[(index * 5) % FUNCTIONS.length]!;
+  const poste = FONCTIONS[(index * 5) % FONCTIONS.length]!;
   const grade = GRADES[index % GRADES.length]!;
 
   return {
-    currentPosition: {
-      function: { id: position.id, label: position.label },
+    currentPoste: {
+      fonction: { id: poste.id, label: poste.label },
       juridiction: { id: juridiction.id, label: juridiction.label },
     },
     firstName: firstName.toUpperCase(),

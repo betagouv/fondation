@@ -1,6 +1,6 @@
 import { GenderEnum } from '../../../../shared/gender.enum';
 
-import { buildMembreName, buildPosition, buildMembreDeporteName } from './magistrat.helper';
+import { buildMembreName, buildPoste, buildMembreDeporteName } from './magistrat.helper';
 
 describe('magistrat helpers', () => {
   describe('buildMembreName', () => {
@@ -29,12 +29,12 @@ describe('magistrat helpers', () => {
     );
   });
 
-  describe('buildPosition', () => {
+  describe('buildPoste', () => {
     const base = {
       civility: 'M.' as const,
-      position: {
+      poste: {
         arrondissement: null,
-        function: {
+        fonction: {
           addition: 'de la {codejur}',
           id: 'PP',
           label: 'Premier Président',
@@ -45,22 +45,22 @@ describe('magistrat helpers', () => {
       },
     };
 
-    it('should handle a male position', () => {
-      const got = buildPosition(base);
+    it('should handle a male poste', () => {
+      const got = buildPoste(base);
       expect(got).toBe("premier président de la cour d'appel de Lyon");
     });
 
-    it('should handle a female position', () => {
-      const got = buildPosition({ ...base, civility: 'MME' });
+    it('should handle a female poste', () => {
+      const got = buildPoste({ ...base, civility: 'MME' });
       expect(got).toBe("première présidente de la cour d'appel de Lyon");
     });
 
     it('should handle a missing male gendered label', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         ...base,
-        position: {
-          ...base.position,
-          function: { ...base.position.function, labelOneMale: null },
+        poste: {
+          ...base.poste,
+          fonction: { ...base.poste.fonction, labelOneMale: null },
         },
       });
 
@@ -68,12 +68,12 @@ describe('magistrat helpers', () => {
     });
 
     it('should handle a missing female gendered label', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         ...base,
         civility: 'MME',
-        position: {
-          ...base.position,
-          function: { ...base.position.function, labelOneFemale: null },
+        poste: {
+          ...base.poste,
+          fonction: { ...base.poste.fonction, labelOneFemale: null },
         },
       });
 
@@ -81,11 +81,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should handle the juridiction "SANS AFFECTATION"', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         ...base,
-        position: {
+        poste: {
           arrondissement: null,
-          function: null,
+          fonction: null,
           juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
         },
       });
@@ -94,11 +94,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should handle the juridiction "DETACHEMENT"', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         ...base,
-        position: {
+        poste: {
           arrondissement: null,
-          function: null,
+          fonction: null,
           juridiction: { id: 'DETACHEMENT', label: 'Personnels détachés' },
         },
       });
@@ -107,21 +107,21 @@ describe('magistrat helpers', () => {
     });
 
     it.each`
-      administrativePositionId | expected
+      positionAdministrativeId | expected
       ${'D47-2'}               | ${'magistrat placé en position de disponibilité'}
       ${'CPR'}                 | ${'magistrat placé en position de congé parental'}
       ${'DETJUD'}              | ${'sans affectation'}
       ${'PT'}                  | ${'sans affectation'}
     `(
-      'should place a magistrat without affectation in the administrative position "$administrativePositionId"',
-      ({ administrativePositionId, expected }) => {
-        const got = buildPosition({
+      'should place a magistrat without affectation in the position administrative "$positionAdministrativeId"',
+      ({ expected, positionAdministrativeId }) => {
+        const got = buildPoste({
           ...base,
-          position: {
-            administrativePositionId,
+          poste: {
             arrondissement: null,
-            function: null,
+            fonction: null,
             juridiction: { id: 'SANS AFFECTATION', label: 'Sans affectation' },
+            positionAdministrativeId,
           },
         });
 
@@ -130,11 +130,11 @@ describe('magistrat helpers', () => {
     );
 
     it('should name an inspector without the inspection', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'IJ',
             label: 'Inspecteur de la justice',
@@ -149,11 +149,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should capitalize "Justice" for the head of the inspection', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'IG-CIGJ',
             label: "Inspecteur général, chef de l'inspection générale de la justice",
@@ -168,11 +168,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should lowercase a gendered label LOLFI capitalizes', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'IGSJ',
             label: 'Inspecteur Général des services judiciaires',
@@ -187,11 +187,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should place a national prosecutor near the tribunal judiciaire of Paris', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: 'près le {codejur}',
             id: 'PR F',
             label: 'Procureur de la République Financier',
@@ -205,12 +205,12 @@ describe('magistrat helpers', () => {
       expect(got).toBe('procureur de la République financier près le tribunal judiciaire de Paris');
     });
 
-    it('should keep the capital of République in a function without a gendered label', () => {
-      const got = buildPosition({
+    it('should keep the capital of République in a fonction without a gendered label', () => {
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'PRACOADJ',
             label: 'Procureur de la République anti-criminalité organisée adjoint',
@@ -227,11 +227,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should name the vice-président of a section as the CSM does', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'VPSEC',
             label: 'Vice-Président chargé du service de la section',
@@ -248,11 +248,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should drop "des fonctions" from the premier vice-président chargé de l\'application des peines', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: 'au {codejur}',
             id: '1VPAP',
             label: "Premier Vice-Président chargé des fonctions de Juge de l' Application des Peines",
@@ -269,11 +269,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should handle the hidden juridiction AC PARIS', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'MACJ',
             label: "Substitut à l'Administration Centrale de la Justice",
@@ -288,19 +288,19 @@ describe('magistrat helpers', () => {
     });
 
     it.each`
-      positionFunction                                                                             | civility | expected
+      posteFonction                                                                                | civility | expected
       ${{ addition: 'près la {codejur}', id: '1AG', labelOneMale: 'premier avocat général' }}      | ${'M.'}  | ${'premier avocat général à la Cour de cassation'}
       ${{ addition: 'près la {codejur}', id: '1AG', labelOneFemale: 'première avocate générale' }} | ${'MME'} | ${'première avocate générale à la Cour de cassation'}
       ${{ addition: 'près la {codejur}', id: 'AG', labelOneMale: 'avocat général' }}               | ${'M.'}  | ${'avocat général à la Cour de cassation'}
       ${{ addition: 'près la {codejur}', id: 'AG', labelOneFemale: 'avocate générale' }}           | ${'MME'} | ${'avocate générale à la Cour de cassation'}
     `(
-      'should handle the "$positionFunction.id" with civility "$civility" in juridiction "CC  PARIS"',
-      ({ positionFunction, civility, expected }) => {
-        const got = buildPosition({
+      'should handle the "$posteFonction.id" with civility "$civility" in juridiction "CC  PARIS"',
+      ({ posteFonction, civility, expected }) => {
+        const got = buildPoste({
           civility,
-          position: {
+          poste: {
             arrondissement: null,
-            function: positionFunction,
+            fonction: posteFonction,
             juridiction: { id: 'CC  PARIS', label: 'Cour de Cassation' },
           },
         });
@@ -310,11 +310,11 @@ describe('magistrat helpers', () => {
     );
 
     it('should handle the 1AG in any juridiction other than "CC  PARIS"', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: 'près la {codejur}',
             id: '1AG',
             label: '',
@@ -329,11 +329,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should handle the hidden juridiction AC PARIS', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'MACJ',
             label: "Substitut à l'Administration Centrale de la Justice",
@@ -347,15 +347,15 @@ describe('magistrat helpers', () => {
       expect(got).toBe(`substitute à l'administration centrale du ministère de la justice`);
     });
 
-    it('should build a male JCP position', () => {
-      const got = buildPosition({
+    it('should build a male JCP poste', () => {
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: {
             id: 'TJ  CLERMONT FERRAND',
             label: 'Tribunal judiciaire de Clermont-Ferrand',
           },
-          function: {
+          fonction: {
             addition: 'affecté au {codejur}',
             id: 'JCP',
             label: 'Juge des contentieux de la protection',
@@ -374,15 +374,15 @@ describe('magistrat helpers', () => {
       );
     });
 
-    it('should build a female JCP position', () => {
-      const got = buildPosition({
+    it('should build a female JCP poste', () => {
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: {
             id: 'TJ  CLERMONT FERRAND',
             label: 'Tribunal judiciaire de Clermont-Ferrand',
           },
-          function: {
+          fonction: {
             addition: 'affecté au {codejur}',
             id: 'JCP',
             label: 'Juge des contentieux de la protection',
@@ -401,15 +401,15 @@ describe('magistrat helpers', () => {
       );
     });
 
-    it('should build a female VPCP position', () => {
-      const got = buildPosition({
+    it('should build a female VPCP poste', () => {
+      const got = buildPoste({
         civility: 'MME',
-        position: {
+        poste: {
           arrondissement: {
             id: 'TJ  CLERMONT FERRAND',
             label: 'Tribunal judiciaire de Clermont-Ferrand',
           },
-          function: {
+          fonction: {
             addition: 'affecté au {codejur}',
             id: 'VPCP',
             label: 'Vice-Président chargé des fonctions de juge des contentieux de la protection',
@@ -428,15 +428,15 @@ describe('magistrat helpers', () => {
       );
     });
 
-    it('should build a male VPCP position', () => {
-      const got = buildPosition({
+    it('should build a male VPCP poste', () => {
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: {
             id: 'TJ  CLERMONT FERRAND',
             label: 'Tribunal judiciaire de Clermont-Ferrand',
           },
-          function: {
+          fonction: {
             addition: 'affecté au {codejur}',
             id: 'VPCP',
             label: 'Vice-Président chargé des fonctions de juge des contentieux de la protection',
@@ -455,12 +455,12 @@ describe('magistrat helpers', () => {
       );
     });
 
-    it('should build a JCP position without arrondissement', () => {
-      const got = buildPosition({
+    it('should build a JCP poste without arrondissement', () => {
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: 'affecté au {codejur}',
             id: 'JCP',
             label: 'Juge des contentieux de la protection',
@@ -478,11 +478,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should keep casing for CC  PARIS with addition', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: 'à la {codejur}',
             id: 'C',
             label: 'Conseiller',
@@ -497,11 +497,11 @@ describe('magistrat helpers', () => {
     });
 
     it('should keep casing for CC  PARIS _WITHOUT_ addition', () => {
-      const got = buildPosition({
+      const got = buildPoste({
         civility: 'M.',
-        position: {
+        poste: {
           arrondissement: null,
-          function: {
+          fonction: {
             addition: null,
             id: 'C',
             label: 'Conseiller',

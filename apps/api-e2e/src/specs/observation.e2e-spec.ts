@@ -16,14 +16,14 @@ const SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'BLANCHE',
       lastName: 'CORVISART',
-      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+      targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
     },
     {
       firstName: 'LUCIEN',
       lastName: 'DAUBENTON',
-      position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+      targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
     },
   ],
   createdAt: '22/04/2026',
@@ -720,8 +720,8 @@ test.describe('Observation', () => {
         {
           firstName: 'ARMAND',
           lastName: 'SAINT-LÉGER',
-          position: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
-          targetPosition: { function: seed.functions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
         },
       ],
     });
@@ -1095,7 +1095,7 @@ test.describe('Observation', () => {
         ...SESSION,
         candidates: SESSION.candidates.map((candidate) => ({
           ...candidate,
-          targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+          targetPoste: { ...candidate.targetPoste, fonction: seed.fonctions.C },
         })),
         createdAt: '10/01/2022',
         name: 'Transparence du siège',
@@ -1253,7 +1253,7 @@ test.describe('Observation', () => {
     const daubenton = { ...ownCandidate(), id: randomInt(1_000_000, 1_000_000_000) };
     const toSiege = (candidate: (typeof SESSION.candidates)[number]) => ({
       ...candidate,
-      targetPosition: { ...candidate.targetPosition, function: seed.functions.C },
+      targetPoste: { ...candidate.targetPoste, fonction: seed.fonctions.C },
     });
     const ofSiege = await sessions.createOne({
       ...SESSION,

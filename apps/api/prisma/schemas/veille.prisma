@@ -12,59 +12,59 @@ model JuridictionComment {
   @@schema("nominations_context")
 }
 
-// a free comment on a holder of the Cour de cassation, where holders share a position: it lapses like their
+// a free comment on a holder of the Cour de cassation, where holders share a poste: it lapses like their
 // declared vacancy once LOLFI moves the magistrat
-model PositionComment {
+model PosteComment {
   authorId    String?  @map("author_id") @db.Uuid
   comment     String
   magistratId String   @map("magistrat_id") @db.Uuid
-  positionId  Int      @map("position_id")
+  posteId     Int      @map("poste_id")
   updatedAt   DateTime @map("updated_at") @db.Timestamp(3)
 
   author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   magistrat Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  position  Position  @relation(fields: [positionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  poste     Poste     @relation(fields: [posteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([magistratId, positionId], name: "primaryKey")
-  @@map("position_comment")
+  @@id([magistratId, posteId], name: "primaryKey")
+  @@map("poste_comment")
   @@schema("nominations_context")
 }
 
 // a vacancy declared by an agent: it lapses once LOLFI moves the magistrat and a new holder starts from the
 // computed status
-model PositionVacancy {
-  authorId     String?                         @map("author_id") @db.Uuid
-  magistratId  String                          @map("magistrat_id") @db.Uuid
-  positionId   Int                             @map("position_id")
-  reason       PrismaPositionVacancyReasonEnum
-  reasonDetail String?                         @map("reason_detail")
-  startDate    DateTime                        @map("start_date") @db.Date
-  updatedAt    DateTime                        @map("updated_at") @db.Timestamp(3)
+model PosteVacancy {
+  authorId     String?                      @map("author_id") @db.Uuid
+  magistratId  String                       @map("magistrat_id") @db.Uuid
+  posteId      Int                          @map("poste_id")
+  reason       PrismaPosteVacancyReasonEnum
+  reasonDetail String?                      @map("reason_detail")
+  startDate    DateTime                     @map("start_date") @db.Date
+  updatedAt    DateTime                     @map("updated_at") @db.Timestamp(3)
 
-  attachments PositionVacancyAttachment[]
-  author      User?                       @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  magistrat   Magistrat                   @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  position    Position                    @relation(fields: [positionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  attachments PosteVacancyAttachment[]
+  author      User?                    @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  magistrat   Magistrat                @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  poste       Poste                    @relation(fields: [posteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([magistratId, positionId], name: "primaryKey")
-  @@map("position_vacancy")
+  @@id([magistratId, posteId], name: "primaryKey")
+  @@map("poste_vacancy")
   @@schema("nominations_context")
 }
 
-model PositionVacancyAttachment {
+model PosteVacancyAttachment {
   fileId      String @map("file_id") @db.Uuid
   magistratId String @map("magistrat_id") @db.Uuid
-  positionId  Int    @map("position_id")
+  posteId     Int    @map("poste_id")
 
-  file    File            @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vacancy PositionVacancy @relation(fields: [magistratId, positionId], references: [magistratId, positionId], onDelete: Cascade, onUpdate: NoAction)
+  file    File         @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vacancy PosteVacancy @relation(fields: [magistratId, posteId], references: [magistratId, posteId], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([magistratId, positionId, fileId], name: "primaryKey")
-  @@map("position_vacancy_attachment")
+  @@id([magistratId, posteId, fileId], name: "primaryKey")
+  @@map("poste_vacancy_attachment")
   @@schema("nominations_context")
 }
 
-enum PrismaPositionVacancyReasonEnum {
+enum PrismaPosteVacancyReasonEnum {
   DEATH
   DISCHARGE
   DISCIPLINARY_DISMISSAL
@@ -74,6 +74,6 @@ enum PrismaPositionVacancyReasonEnum {
   TRANSFER
   TRANSPARENCE_GDS_NOMINATION
 
-  @@map("position_vacancy_reason_enum")
+  @@map("poste_vacancy_reason_enum")
   @@schema("nominations_context")
 }

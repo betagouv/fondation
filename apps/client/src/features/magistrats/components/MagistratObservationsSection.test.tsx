@@ -30,7 +30,7 @@ const OBSERVATION: ListedMagistratObservationsDto['items'][number] = {
       status: 'ONGOING',
     },
     targetedGrade: 'G3',
-    targetedPosition: 'Président de chambre CA AIX EN PROVENCE',
+    targetedPoste: 'Président de chambre CA AIX EN PROVENCE',
   },
 };
 

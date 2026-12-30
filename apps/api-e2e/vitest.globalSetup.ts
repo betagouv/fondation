@@ -10,7 +10,7 @@ import { makeLolfiFixture } from './src/fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './src/fixtures/session.fixture.ts';
 import { TestStepsAdmin } from './src/steps.ts';
 import { startApi } from './src/utils/api.ts';
-import { functions, juridictions } from './src/utils/seed.ts';
+import { fonctions, juridictions } from './src/utils/seed.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fondation:secret@localhost:5435/fondation_test';
 
@@ -25,7 +25,7 @@ async function truncate() {
       "identity_and_access_context"."unrecognised_magistrat_email",
       "data_administration_context"."session",
       "data_administration_context"."juridictions",
-      "data_administration_context"."function",
+      "data_administration_context"."fonction",
       "data_administration_context"."grade",
       "data_administration_context"."magistrat",
       "nominations_context"."session",
@@ -80,48 +80,48 @@ async function seed(apiUrl: string) {
       createdAt: '01/07/2026',
       candidates: [
         {
-          position: {
-            function: functions.PR,
+          poste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['CA  LYON'],
           },
-          targetPosition: {
-            function: functions.PR,
+          targetPoste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['CA  AIX EN PROVENCE'],
           },
           firstName: 'user #1 first name',
           lastName: 'user #1 last name',
         },
         {
-          position: {
-            function: functions.PR,
+          poste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['CA  REIMS'],
           },
-          targetPosition: {
-            function: functions.PR,
+          targetPoste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['CA  AMIENS'],
           },
           firstName: `user #2 first name`,
           lastName: 'user #2 last name',
         },
         {
-          position: {
-            function: functions.PR,
+          poste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['TJ  NARBONNE'],
           },
-          targetPosition: {
-            function: functions.PR,
+          targetPoste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['TJ  GRASSE'],
           },
           firstName: `user #3 first name`,
           lastName: 'user #3 last name',
         },
         {
-          position: {
-            function: functions.PR,
+          poste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['TJ  BEZIERS'],
           },
-          targetPosition: {
-            function: functions.PR,
+          targetPoste: {
+            fonction: fonctions.PR,
             juridiction: juridictions['TJ  TOULON'],
           },
           firstName: `user #4 first name`,
@@ -134,12 +134,12 @@ async function seed(apiUrl: string) {
       createdAt: '01/07/2026',
       candidates: [
         {
-          position: {
-            function: functions.P,
+          poste: {
+            fonction: fonctions.P,
             juridiction: juridictions['CA  GRENOBLE'],
           },
-          targetPosition: {
-            function: functions.P,
+          targetPoste: {
+            fonction: fonctions.P,
             juridiction: juridictions['CA  AMIENS'],
           },
           firstName: `user #4 first name`,

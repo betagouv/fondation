@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { functions, juridictions } from '../utils/seed';
+import { fonctions, juridictions } from '../utils/seed';
 
 test.describe('Générer un ordre du jour', () => {
   const transparence = {
@@ -7,20 +7,20 @@ test.describe('Générer un ordre du jour', () => {
       {
         firstName: 'pierre',
         lastName: 'bourdieu',
-        position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
-        targetPosition: { function: functions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
+        poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+        targetPoste: { fonction: fonctions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
       },
       {
         firstName: 'anna',
         lastName: 'harendt',
-        position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
-        targetPosition: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+        poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+        targetPoste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
       },
       {
         firstName: 'antonio',
         lastName: 'gramsci',
-        position: { function: functions.PG, grade: 'G2', juridiction: juridictions['CA  LYON'] },
-        targetPosition: { function: functions.PR, grade: 'G3', juridiction: juridictions['TJ  CAEN'] },
+        poste: { fonction: fonctions.PG, grade: 'G2', juridiction: juridictions['CA  LYON'] },
+        targetPoste: { fonction: fonctions.PR, grade: 'G3', juridiction: juridictions['TJ  CAEN'] },
       },
     ],
   } as const;

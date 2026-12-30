@@ -18,13 +18,13 @@ const APPEL = {
 const PROFILED_COUNSELLOR = {
   adaptsGuidelines: false,
   chamber: null,
-  id: 'post-1',
+  fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+  id: 'poste-1',
   label: 'Conseiller (profilé)',
-  position: { id: 'COUNSELLOR', label: 'Conseiller' },
+  posteProfileId: '0b6f5c1e-3a52-4c7e-9a1d-2f8e4b7c9d10',
   precision: 'chargé de mission',
   precisionLabel: 'Précision du poste profilé de conseiller',
   profiled: true,
-  profiledPostId: '0b6f5c1e-3a52-4c7e-9a1d-2f8e4b7c9d10',
   title: 'Conseiller',
 } as const;
 
@@ -40,7 +40,7 @@ function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
     printedFields?: readonly ('deadline' | 'precisions' | 'signatory')[];
-    targetPositions?: readonly (typeof PROFILED_COUNSELLOR)[];
+    targetPostes?: readonly (typeof PROFILED_COUNSELLOR)[];
     guidelinesAdaptationCheckRequired?: boolean;
     signatories?: readonly (typeof SIGNATORIES)[number][];
   } = {},
@@ -56,7 +56,7 @@ function renderModal(
         <AppelACandidaturesDocumentModal
           appel={{
             ...APPEL,
-            targetPositions: [...(options.targetPositions ?? [])],
+            targetPostes: [...(options.targetPostes ?? [])],
             guidelinesAdaptationCheckRequired: options.guidelinesAdaptationCheckRequired ?? false,
           }}
           document={printed}
@@ -74,7 +74,7 @@ function renderModal(
 describe('AppelACandidaturesDocumentModal', () => {
   beforeEach(() => {
     vi.spyOn($api.appelsACandidatures, 'findAppelACandidaturesForm').mockResolvedValue({
-      data: { positionPrecisionMaxLength: 500 },
+      data: { postePrecisionMaxLength: 500 },
     } as never);
   });
   afterEach(() => vi.restoreAllMocks());
@@ -154,13 +154,13 @@ describe('AppelACandidaturesDocumentModal', () => {
     expect(screen.queryByRole('radio', { hidden: true })).not.toBeInTheDocument();
   });
 
-  it('waits for the precision of each profiled position and saves the one typed', async () => {
+  it('waits for the precision of each profiled fonction and saves the one typed', async () => {
     const update = vi
       .spyOn($api.appelsACandidatures, 'updateAppelACandidaturesDocument')
       .mockResolvedValue({} as never);
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { targetPositions: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_COUNSELLOR] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -177,7 +177,7 @@ describe('AppelACandidaturesDocumentModal', () => {
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          precisions: [{ id: 'post-1', precision: 'affecté au service de documentation' }],
+          precisions: [{ id: 'poste-1', precision: 'affecté au service de documentation' }],
         }),
       }),
     );
@@ -205,7 +205,7 @@ describe('AppelACandidaturesDocumentModal', () => {
   it('limits each precision to the length the API accepts', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      { targetPositions: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_COUNSELLOR] },
     );
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
@@ -217,7 +217,7 @@ describe('AppelACandidaturesDocumentModal', () => {
   it('warns that a rewritten text gives way to a new generated one once a precision changes', async () => {
     renderModal(
       { date: { day: 2, month: 12, year: 2026 }, isEdited: true },
-      { targetPositions: [PROFILED_COUNSELLOR] },
+      { targetPostes: [PROFILED_COUNSELLOR] },
     );
     const user = userEvent.setup();
 

@@ -115,10 +115,10 @@ describe('juridictionSheetRequired', () => {
     alertHidden: false,
     hasJuridictionSheet: false,
     lockedReason: null,
-    targetedPosition: 'Procureur de la République TJ GRASSE',
+    targetedPoste: 'Procureur de la République TJ GRASSE',
   };
 
-  it('asks the secretariat for the sheet of a position that requires one', () => {
+  it('asks the secretariat for the sheet of a poste that requires one', () => {
     expect(juridictionSheetRequired(awaited, secretariat)).toBe(true);
   });
 
@@ -127,12 +127,9 @@ describe('juridictionSheetRequired', () => {
     expect(juridictionSheetRequired({ ...awaited, alertHidden: true }, secretariat)).toBe(false);
   });
 
-  it('asks nothing of a position without a sheet', () => {
+  it('asks nothing of a poste without a sheet', () => {
     expect(
-      juridictionSheetRequired(
-        { ...awaited, targetedPosition: 'Premier vice-procureur TJ LYON' },
-        secretariat,
-      ),
+      juridictionSheetRequired({ ...awaited, targetedPoste: 'Premier vice-procureur TJ LYON' }, secretariat),
     ).toBe(false);
   });
 

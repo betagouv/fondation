@@ -3,10 +3,10 @@ import { frenchDate } from '../../../utils/french-date';
 import { lowerFirst, requiresElision } from '../../../utils/french-words';
 import { makeId } from '../../../utils/id';
 import {
-  COUR_DE_CASSATION_POSITION_TITLES,
-  COUR_DE_CASSATION_POSITIONS,
-  type CourDeCassationPosition,
-} from '../../shared/cour-de-cassation-position.enum';
+  COUR_DE_CASSATION_FONCTION_TITLES,
+  COUR_DE_CASSATION_FONCTIONS,
+  type CourDeCassationFonction,
+} from '../../shared/cour-de-cassation-fonction.enum';
 import { COUR_D_APPEL_TYPE_IDS } from '../../shared/juridiction';
 
 import type { AppelACandidaturesDocumentStatus } from './appel-a-candidatures-document';
@@ -14,20 +14,20 @@ import { expiredBeforePublication, isVisibleToCandidates } from './appel-a-candi
 import {
   generalAppelHeadOfJuridictionTitlesOf,
   headOfJuridictionTitlesOf,
-} from './appel-a-candidatures-posts';
+} from './appel-a-candidatures-postes';
 import {
   headsChamber,
   isProfilable,
-  type KnownProfiledPost,
-  type KnownProfiledPosts,
+  type KnownPosteProfile,
+  type KnownPostesProfiles,
   precisionKeyOf,
-  type RequestedTargetPosition,
-  sortedTargetPositions,
-  type TargetPosition,
-  targetPositionLabelOf,
-  profiledPostsFoundByPrecision,
-  withKnownProfiledPosts,
-} from './target-position';
+  type RequestedTargetPoste,
+  sortedTargetPostes,
+  type TargetPoste,
+  targetPosteLabelOf,
+  postesProfilesFoundByPrecision,
+  withKnownPostesProfiles,
+} from './target-poste';
 
 export const APPEL_A_CANDIDATURES_TYPES = ['GENERAL', 'SPECIFIC', 'CCASS'] as const;
 export type AppelACandidaturesType = (typeof APPEL_A_CANDIDATURES_TYPES)[number];
@@ -49,11 +49,11 @@ const TYPE_SCOPES: Record<AppelACandidaturesType, string> = {
 };
 
 /** what the agent picks as the target of an appel */
-export const TARGET_PICKS = ['JURIDICTION_TYPES', 'JURIDICTIONS', 'POSITIONS'] as const;
+export const TARGET_PICKS = ['JURIDICTION_TYPES', 'JURIDICTIONS', 'POSTES'] as const;
 export type TargetPick = (typeof TARGET_PICKS)[number];
 
 const TYPE_TARGET_PICKS: Record<AppelACandidaturesType, TargetPick> = {
-  CCASS: 'POSITIONS',
+  CCASS: 'POSTES',
   GENERAL: 'JURIDICTION_TYPES',
   SPECIFIC: 'JURIDICTIONS',
 };
@@ -137,30 +137,30 @@ export function targetJuridictionOf(juridiction: LolfiJuridiction) {
   };
 }
 
-/** each position once from the highest to the lowest since the base returns them in any order */
-export function sortedByHierarchy(positions: readonly CourDeCassationPosition[]): CourDeCassationPosition[] {
-  return COUR_DE_CASSATION_POSITIONS.filter((position) => positions.includes(position));
+/** each fonction once from the highest to the lowest since the base returns them in any order */
+export function sortedByHierarchy(postes: readonly CourDeCassationFonction[]): CourDeCassationFonction[] {
+  return COUR_DE_CASSATION_FONCTIONS.filter((fonction) => postes.includes(fonction));
 }
 
-export function targetPositionOf(id: CourDeCassationPosition) {
-  return { id, label: COUR_DE_CASSATION_POSITION_TITLES[id].man };
+export function targetFonctionOf(id: CourDeCassationFonction) {
+  return { id, label: COUR_DE_CASSATION_FONCTION_TITLES[id].man };
 }
 
-export const POSITION_PRECISION_MAX_LENGTH = 500;
+export const POSTE_PRECISION_MAX_LENGTH = 500;
 
-/** "Précision du poste profilé de conseiller" with a number among several profiled posts of the position */
-export function positionPrecisionLabelOf(
-  line: Pick<TargetPosition, 'id' | 'position'>,
-  lines: readonly Pick<TargetPosition, 'id' | 'position' | 'profiled'>[],
+/** "Précision du poste profilé de conseiller" with a number among several profiled postes of the fonction */
+export function postePrecisionLabelOf(
+  line: Pick<TargetPoste, 'fonction' | 'id'>,
+  lines: readonly Pick<TargetPoste, 'fonction' | 'id' | 'profiled'>[],
 ): string {
-  const title = lowerFirst(COUR_DE_CASSATION_POSITION_TITLES[line.position].man);
-  const profiled = lines.filter(({ position, profiled }) => profiled && position === line.position);
+  const title = lowerFirst(COUR_DE_CASSATION_FONCTION_TITLES[line.fonction].man);
+  const profiled = lines.filter(({ fonction, profiled }) => profiled && fonction === line.fonction);
   const rank = profiled.length > 1 ? ` n° ${profiled.findIndex(({ id }) => id === line.id) + 1}` : '';
   return `Précision du poste profilé ${requiresElision(title) ? "d'" : 'de '}${title}${rank}`;
 }
 
 /** what a typed precision changes: the line it details */
-export type PositionPrecision = { id: string; precision: string | null };
+export type PostePrecision = { id: string; precision: string | null };
 
 const NAMED_TARGETS_MAX = 3;
 
@@ -210,18 +210,18 @@ function creationOf(createdAt: Date): string {
   return `créé le ${frenchDate(DateOnly.fromInstantInParis(createdAt))} à ${parisTime.format(createdAt)}`;
 }
 
-/** the positions an appel targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
+/** the fonctions an appel targets as its page names them: "Premier président de cour d'appel et président de tribunal judiciaire" */
 export function appelACandidaturesTitleOf(appel: {
   juridictions: readonly { typeJur: string }[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPositions: readonly Pick<TargetPosition, 'position'>[];
+  targetPostes: readonly Pick<TargetPoste, 'fonction'>[];
   type: AppelACandidaturesType;
 }): string {
   const titles = {
     JURIDICTIONS: headOfJuridictionTitlesOf(appel.juridictions),
     JURIDICTION_TYPES: generalAppelHeadOfJuridictionTitlesOf(appel.targetJuridictionTypes),
-    POSITIONS: sortedByHierarchy(appel.targetPositions.map(({ position }) => position)).map(
-      (position) => COUR_DE_CASSATION_POSITION_TITLES[position].man,
+    POSTES: sortedByHierarchy(appel.targetPostes.map(({ fonction }) => fonction)).map(
+      (fonction) => COUR_DE_CASSATION_FONCTION_TITLES[fonction].man,
     ),
   }[targetPickOf(appel.type)];
   return new Intl.ListFormat('fr').format(
@@ -241,7 +241,7 @@ function juridictionTypesLabelOf(types: readonly TargetJuridictionType[]): strin
 export function targetLabelOf(appel: {
   targetJuridictions: readonly { label: string }[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPositions: readonly Pick<TargetPosition, 'chamber' | 'position' | 'profiled'>[];
+  targetPostes: readonly Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>[];
   type: AppelACandidaturesType;
 }) {
   switch (targetPickOf(appel.type)) {
@@ -249,8 +249,8 @@ export function targetLabelOf(appel: {
       return juridictionTypesLabelOf(appel.targetJuridictionTypes);
     case 'JURIDICTIONS':
       return shortList(appel.targetJuridictions.map(({ label }) => label));
-    case 'POSITIONS':
-      return shortList(sortedTargetPositions(appel.targetPositions).map(targetPositionLabelOf));
+    case 'POSTES':
+      return shortList(sortedTargetPostes(appel.targetPostes).map(targetPosteLabelOf));
   }
 }
 
@@ -279,10 +279,10 @@ export const APPEL_A_CANDIDATURES_FIELDS = [
   'TARGET_JURIDICTION_TYPES',
   'TARGET_JURIDICTIONS',
   'GUIDELINES_ADAPTATION',
-  'TARGET_POSITIONS',
-  'PROFILED_POSITIONS',
-  'POSITION_PRECISION',
-  'PROFILED_POST',
+  'TARGET_POSTES',
+  'POSTES_PROFILES',
+  'POSTE_PRECISION',
+  'POSTE_PROFILE',
   'COMMENT',
   'DOCUMENT_DATE',
   'DOCUMENT_RECIPIENTS',
@@ -307,13 +307,7 @@ const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
  * validated document back to draft while from the document it generates the text again
  */
 const PRINTED_FIELDS: Record<AppelACandidaturesType, readonly AppelACandidaturesField[]> = {
-  CCASS: [
-    ...LETTER_FIELDS,
-    'TARGET_POSITIONS',
-    'PROFILED_POSITIONS',
-    'POSITION_PRECISION',
-    'GUIDELINES_ADAPTATION',
-  ],
+  CCASS: [...LETTER_FIELDS, 'TARGET_POSTES', 'POSTES_PROFILES', 'POSTE_PRECISION', 'GUIDELINES_ADAPTATION'],
   GENERAL: [...LETTER_FIELDS, 'TARGET_JURIDICTION_TYPES'],
   SPECIFIC: [...LETTER_FIELDS, 'TARGET_JURIDICTIONS', 'GUIDELINES_ADAPTATION'],
 };
@@ -383,19 +377,19 @@ export class AppelHasCandidatures extends Error {}
 export class DeadlineBeforePublication extends Error {}
 /** the document of an appel prints both its dates */
 export class DocumentDatesRequired extends Error {}
-/** two profiled posts of a position carry the same precision */
+/** two profiled postes of a fonction carry the same precision */
 export class PrecisionRepeated extends Error {}
-export class ProfiledPostRepeated extends Error {}
-/** a profiled post that does not exist or belongs to another position */
-export class UnknownProfiledPost extends Error {}
-/** the document of an appel prints the precision of each profiled position */
+export class PosteProfileRepeated extends Error {}
+/** a profiled poste that does not exist or belongs to another fonction */
+export class UnknownPosteProfile extends Error {}
+/** the document of an appel prints the precision of each profiled fonction */
 export class PrecisionRequired extends Error {}
 export class MissingTargetJuridiction extends Error {}
 export class MissingTargetJuridictionType extends Error {}
-export class MissingTargetPosition extends Error {}
+export class MissingTargetPoste extends Error {}
 export class ChamberRequired extends Error {}
-/** the first president, a chamber or a post not profiled of a position appears once */
-export class TargetPositionRepeated extends Error {}
+/** the first president, a chamber or a poste not profiled of a fonction appears once */
+export class TargetPosteRepeated extends Error {}
 export class OnlineAppelPostponed extends Error {}
 export class PublicationDatesChanged extends Error {}
 /** carries the refusal the appel shows: the mutation tells what the query told */
@@ -408,7 +402,7 @@ export class PublishedAppelLocked extends Error {}
 export class SignedDocumentLocked extends Error {}
 export class SignedDocumentRequired extends Error {}
 export class TypeLocked extends Error {}
-export class UnprofilablePosition extends Error {}
+export class UnprofilableFonction extends Error {}
 export class UntargetableJuridiction extends Error {}
 export class ValidatedDocumentLocked extends Error {}
 
@@ -418,19 +412,19 @@ type DocumentState = { isEdited: boolean; isGenerated: boolean; status: AppelACa
 type Metadata = {
   comment: string | null;
   deadline: DateOnly | null;
-  /** the targeted juridictions for which a specific appel waives the time on the current post the management guidelines ask */
+  /** the targeted juridictions for which a specific appel waives the time on the current poste the management guidelines ask */
   guidelinesAdaptations: readonly string[];
   publishedOn: DateOnly | null;
   /** the ids of the juridictions in the referential */
   targetJuridictions: readonly string[];
   /** the types of juridictions whose heads a general appel targets */
   targetJuridictionTypes: readonly TargetJuridictionType[];
-  targetPositions: readonly TargetPosition[];
+  targetPostes: readonly TargetPoste[];
   type: AppelACandidaturesType;
 };
 
-type RequestedMetadata = Omit<Metadata, 'targetPositions'> & {
-  targetPositions: readonly RequestedTargetPosition[];
+type RequestedMetadata = Omit<Metadata, 'targetPostes'> & {
+  targetPostes: readonly RequestedTargetPoste[];
 };
 
 /** a juridiction of the referential with its type and whether an appel may target it now */
@@ -460,7 +454,7 @@ export function changeNeedsConfirmation(appel: { status: AppelACandidaturesStatu
   return appel.status === 'PUBLISHED';
 }
 
-/** a document prints the dates of its appel and the precision of each profiled position */
+/** a document prints the dates of its appel and the precision of each profiled fonction */
 export function documentMetadataRequired(appel: { document: Pick<DocumentState, 'status'> | null }): boolean {
   return appel.document !== null;
 }
@@ -468,26 +462,26 @@ export function documentMetadataRequired(appel: { document: Pick<DocumentState, 
 export type DocumentMetadata = {
   deadline: DateOnly | null;
   publishedOn: DateOnly | null;
-  targetPositions: readonly Pick<TargetPosition, 'precision' | 'profiled'>[];
+  targetPostes: readonly Pick<TargetPoste, 'precision' | 'profiled'>[];
 };
 
 /** what an appel lacks for a document to print it: the dates first */
 export function documentMetadataMissing(appel: DocumentMetadata): 'DATES' | 'PRECISION' | null {
   if (!appel.deadline || !appel.publishedOn) return 'DATES';
-  if (appel.targetPositions.some(({ precision, profiled }) => profiled && !precision)) return 'PRECISION';
+  if (appel.targetPostes.some(({ precision, profiled }) => profiled && !precision)) return 'PRECISION';
   return null;
 }
 
 /** an appel that may adapt the guidelines but adapts none is checked before its document is generated */
 export function guidelinesAdaptationCheckRequired(appel: {
   guidelinesAdaptations: readonly unknown[];
-  targetPositions: readonly Pick<TargetPosition, 'adaptsGuidelines'>[];
+  targetPostes: readonly Pick<TargetPoste, 'adaptsGuidelines'>[];
   type: AppelACandidaturesType;
 }): boolean {
   return (
     appel.type !== 'GENERAL' &&
     appel.guidelinesAdaptations.length === 0 &&
-    !appel.targetPositions.some(({ adaptsGuidelines }) => adaptsGuidelines)
+    !appel.targetPostes.some(({ adaptsGuidelines }) => adaptsGuidelines)
   );
 }
 
@@ -591,87 +585,87 @@ function uniqueJuridictions(juridictions: readonly string[]): string[] {
 }
 
 /**
- * A line keeps the id its candidatures name as long as it stays the same post. A post not profiled appears once in an appel:
- * added again it is the same post whatever the id sent. A profiled post repeats: only its id tells it, so a profiled post
- * added again is another post. Another chamber or a post profiled or no longer makes another post and its candidatures
- * stay on the former one. Only a profiled post keeps a precision
+ * A line keeps the id its candidatures name as long as it stays the same poste. A poste not profiled appears once in an appel:
+ * added again it is the same poste whatever the id sent. A profiled poste repeats: only its id tells it, so a profiled poste
+ * added again is another poste. Another chamber or a poste profiled or no longer makes another poste and its candidatures
+ * stay on the former one. Only a profiled poste keeps a precision
  */
-function targetPositionsOf(
-  requested: readonly RequestedTargetPosition[],
-  previous: readonly TargetPosition[],
-  knownProfiledPosts: readonly KnownProfiledPost[],
-): { foundProfiledPostIds: string[]; lines: TargetPosition[] } {
+function targetPostesOf(
+  requested: readonly RequestedTargetPoste[],
+  previous: readonly TargetPoste[],
+  knownPostesProfiles: readonly KnownPosteProfile[],
+): { foundPosteProfileIds: string[]; lines: TargetPoste[] } {
   const ids = new Set<string>();
   const picked = requested.map(({ id, ...line }) => {
-    const chamber = headsChamber(line.position) ? line.chamber : null;
+    const chamber = headsChamber(line.fonction) ? line.chamber : null;
     const same = previous.find(
       (before) =>
         (!line.profiled || before.id === id) &&
-        before.position === line.position &&
+        before.fonction === line.fonction &&
         before.chamber === chamber &&
         before.profiled === line.profiled,
     );
     const kept = same && !ids.has(same.id) ? same.id : makeId();
     ids.add(kept);
-    const profiledPostId =
-      line.profiledPostId === undefined
+    const posteProfileId =
+      line.posteProfileId === undefined
         ? same?.id === kept
-          ? same.profiledPostId
+          ? same.posteProfileId
           : null
-        : line.profiledPostId;
+        : line.posteProfileId;
     return {
       ...line,
       chamber,
       id: kept,
+      posteProfileId: line.profiled ? posteProfileId : null,
       precision: line.profiled ? line.precision?.trim() || null : null,
-      profiledPostId: line.profiled ? profiledPostId : null,
     };
   });
-  const lines = withKnownProfiledPosts(picked, knownProfiledPosts);
-  if (lines.length === 0) throw new MissingTargetPosition();
-  if (lines.some(({ position, profiled }) => profiled && !isProfilable(position)))
-    throw new UnprofilablePosition();
-  if (lines.some(({ chamber, position }) => headsChamber(position) && !chamber)) throw new ChamberRequired();
-  const posts = lines
+  const lines = withKnownPostesProfiles(picked, knownPostesProfiles);
+  if (lines.length === 0) throw new MissingTargetPoste();
+  if (lines.some(({ fonction, profiled }) => profiled && !isProfilable(fonction)))
+    throw new UnprofilableFonction();
+  if (lines.some(({ chamber, fonction }) => headsChamber(fonction) && !chamber)) throw new ChamberRequired();
+  const postes = lines
     .filter(({ profiled }) => !profiled)
-    .map(({ chamber, position }) => `${position} ${chamber}`);
-  if (new Set(posts).size < posts.length) throw new TargetPositionRepeated();
+    .map(({ chamber, fonction }) => `${fonction} ${chamber}`);
+  if (new Set(postes).size < postes.length) throw new TargetPosteRepeated();
   ensureDistinctPrecisions(lines);
-  const profiledPosts = lines.flatMap(({ profiledPostId }) => (profiledPostId ? [profiledPostId] : []));
-  if (new Set(profiledPosts).size < profiledPosts.length) throw new ProfiledPostRepeated();
+  const postesProfiles = lines.flatMap(({ posteProfileId }) => (posteProfileId ? [posteProfileId] : []));
+  if (new Set(postesProfiles).size < postesProfiles.length) throw new PosteProfileRepeated();
 
   return {
-    foundProfiledPostIds: profiledPostsFoundByPrecision(picked, lines),
-    lines: sortedTargetPositions(lines),
+    foundPosteProfileIds: postesProfilesFoundByPrecision(picked, lines),
+    lines: sortedTargetPostes(lines),
   };
 }
 
-/** two profiled posts of a position with the same precision would be one post for a candidate and for the document */
+/** two profiled postes of a fonction with the same precision would be one poste for a candidate and for the document */
 export function ensureDistinctPrecisions(
-  lines: readonly Pick<TargetPosition, 'position' | 'precision' | 'profiled'>[],
+  lines: readonly Pick<TargetPoste, 'fonction' | 'precision' | 'profiled'>[],
 ) {
-  const posts = lines
+  const postes = lines
     .filter(({ precision, profiled }) => profiled && precision)
-    .map(({ position, precision }) => `${position} ${precisionKeyOf(precision!)}`);
-  if (new Set(posts).size < posts.length) throw new PrecisionRepeated();
+    .map(({ fonction, precision }) => `${fonction} ${precisionKeyOf(precision!)}`);
+  if (new Set(postes).size < postes.length) throw new PrecisionRepeated();
 }
 
 /** the deadline cannot precede the publication and an appel keeps only the target of its type (one at least) */
 function validated(
   metadata: RequestedMetadata,
-  known: KnownJuridictions & KnownProfiledPosts,
-  previousPositions: readonly TargetPosition[],
-): { foundProfiledPostIds: string[]; metadata: Metadata } {
-  const { knownJuridictions, knownProfiledPosts } = known;
+  known: KnownJuridictions & KnownPostesProfiles,
+  previousPostes: readonly TargetPoste[],
+): { foundPosteProfileIds: string[]; metadata: Metadata } {
+  const { knownJuridictions, knownPostesProfiles } = known;
   const { deadline, publishedOn } = metadata;
   if (deadline && publishedOn && deadline.toDate() < publishedOn.toDate())
     throw new DeadlineBeforePublication();
 
   const pick = targetPickOf(metadata.type);
-  const { foundProfiledPostIds, lines: targetPositions } =
-    pick === 'POSITIONS'
-      ? targetPositionsOf(metadata.targetPositions, previousPositions, knownProfiledPosts)
-      : { foundProfiledPostIds: [], lines: [] };
+  const { foundPosteProfileIds, lines: targetPostes } =
+    pick === 'POSTES'
+      ? targetPostesOf(metadata.targetPostes, previousPostes, knownPostesProfiles)
+      : { foundPosteProfileIds: [], lines: [] };
 
   const targetJuridictionTypes =
     pick === 'JURIDICTION_TYPES'
@@ -689,14 +683,14 @@ function validated(
     targetJuridictions.includes(juridiction),
   );
   return {
-    foundProfiledPostIds,
+    foundPosteProfileIds,
     metadata: {
       ...metadata,
       comment: metadata.comment?.trim() || null,
       guidelinesAdaptations,
       targetJuridictions,
       targetJuridictionTypes,
-      targetPositions,
+      targetPostes,
     },
   };
 }
@@ -720,12 +714,12 @@ function listChangeOf<T>({ added, removed }: AddedAndRemoved<T>): AppelACandidat
 
 const NO_VALUE: ChangedValues = { dateAfter: null, dateBefore: null, typeAfter: null, typeBefore: null };
 
-export type PrecisionChange = { change: AppelACandidaturesFieldChange; line: TargetPosition };
+export type PrecisionChange = { change: AppelACandidaturesFieldChange; line: TargetPoste };
 
-/** a post profiled with its precision adds it while a post no longer profiled says nothing of its precision */
+/** a poste profiled with its precision adds it while a poste no longer profiled says nothing of its precision */
 export function precisionChangesOf(
-  before: readonly TargetPosition[],
-  after: readonly TargetPosition[],
+  before: readonly TargetPoste[],
+  after: readonly TargetPoste[],
 ): PrecisionChange[] {
   return after
     .filter(({ profiled }) => profiled)
@@ -736,28 +730,27 @@ export function precisionChangesOf(
     });
 }
 
-/** the lines kept profiled that name another profiled post: their candidatures follow it */
-export function profiledPostChangesOf(
-  before: readonly TargetPosition[],
-  after: readonly TargetPosition[],
-): TargetPosition[] {
+/** the lines kept profiled that name another profiled poste: their candidatures follow it */
+export function posteProfileChangesOf(
+  before: readonly TargetPoste[],
+  after: readonly TargetPoste[],
+): TargetPoste[] {
   return after.filter(
     (line) =>
       line.profiled &&
       before.some(
-        ({ id, profiled, profiledPostId }) =>
-          profiled && id === line.id && profiledPostId !== line.profiledPostId,
+        ({ id, posteProfileId, profiled }) =>
+          profiled && id === line.id && posteProfileId !== line.posteProfileId,
       ),
   );
 }
 
 /** the lines an update added and removed: a line kept keeps its id */
 export function linesAddedAndRemoved(
-  before: readonly TargetPosition[],
-  after: readonly TargetPosition[],
-): AddedAndRemoved<TargetPosition> {
-  const has = (lines: readonly TargetPosition[], line: TargetPosition) =>
-    lines.some(({ id }) => id === line.id);
+  before: readonly TargetPoste[],
+  after: readonly TargetPoste[],
+): AddedAndRemoved<TargetPoste> {
+  const has = (lines: readonly TargetPoste[], line: TargetPoste) => lines.some(({ id }) => id === line.id);
   return {
     added: after.filter((line) => !has(before, line)),
     removed: before.filter((line) => !has(after, line)),
@@ -769,12 +762,12 @@ function changedFields(
   after: Metadata,
   targets: {
     adaptations: AddedAndRemoved<string>;
-    adaptedPositions: AddedAndRemoved<TargetPosition>;
+    adaptedPostes: AddedAndRemoved<TargetPoste>;
     juridictions: AddedAndRemoved<string>;
     juridictionTypes: AddedAndRemoved<TargetJuridictionType>;
-    positions: AddedAndRemoved<TargetPosition>;
+    postes: AddedAndRemoved<TargetPoste>;
+    postesProfiles: readonly TargetPoste[];
     precisions: readonly PrecisionChange[];
-    profiledPosts: readonly TargetPosition[];
   },
 ): AppelACandidaturesChangedField[] {
   const isSame = <T>(a: T, b: T) => a === b;
@@ -801,17 +794,17 @@ function changedFields(
     GUIDELINES_ADAPTATION: {
       ...NO_VALUE,
       change: listChangeOf<unknown>({
-        added: [...targets.adaptations.added, ...targets.adaptedPositions.added],
-        removed: [...targets.adaptations.removed, ...targets.adaptedPositions.removed],
+        added: [...targets.adaptations.added, ...targets.adaptedPostes.added],
+        removed: [...targets.adaptations.removed, ...targets.adaptedPostes.removed],
       }),
     },
-    POSITION_PRECISION: {
+    POSTE_PRECISION: {
       ...NO_VALUE,
       change: targets.precisions.length > 0 ? 'CHANGED' : null,
     },
-    // a post profiled or no longer is another post: the targeted posts tell it since several may share a position
-    PROFILED_POSITIONS: { ...NO_VALUE, change: null },
-    PROFILED_POST: { ...NO_VALUE, change: targets.profiledPosts.length > 0 ? 'CHANGED' : null },
+    POSTE_PROFILE: { ...NO_VALUE, change: targets.postesProfiles.length > 0 ? 'CHANGED' : null },
+    // a poste profiled or no longer is another poste: the targeted postes tell it since several may share a fonction
+    POSTES_PROFILES: { ...NO_VALUE, change: null },
     PUBLISHED_ON: dates(before.publishedOn, after.publishedOn),
     TARGET_JURIDICTION_TYPES: {
       ...NO_VALUE,
@@ -819,7 +812,7 @@ function changedFields(
       change: before.type === after.type ? listChangeOf(targets.juridictionTypes) && 'CHANGED' : null,
     },
     TARGET_JURIDICTIONS: { ...NO_VALUE, change: listChangeOf(targets.juridictions) },
-    TARGET_POSITIONS: { ...NO_VALUE, change: listChangeOf(targets.positions) },
+    TARGET_POSTES: { ...NO_VALUE, change: listChangeOf(targets.postes) },
     TYPE: {
       ...NO_VALUE,
       change: valueChangeOf(before.type, after.type, isSame),
@@ -837,7 +830,7 @@ export class AppelACandidaturesCreated {
   constructor(
     readonly authorId: string,
     readonly createdOn: DateOnly,
-    readonly foundProfiledPostIds: readonly string[],
+    readonly foundPosteProfileIds: readonly string[],
     readonly id: string,
     readonly metadata: Metadata,
   ) {}
@@ -871,7 +864,7 @@ export function typeChangeDiscardsText(document: { isEdited: boolean } | null): 
 export class AppelACandidaturesUpdated {
   constructor(
     readonly adaptations: AddedAndRemoved<string>,
-    readonly adaptedPositions: AddedAndRemoved<TargetPosition>,
+    readonly adaptedPostes: AddedAndRemoved<TargetPoste>,
     readonly authorId: string,
     /** the juridictions added and removed */
     readonly juridictions: AddedAndRemoved<string>,
@@ -880,13 +873,13 @@ export class AppelACandidaturesUpdated {
     /** what becomes of its text edited by hand */
     readonly editedText: EditedTextFate,
     readonly fields: readonly AppelACandidaturesChangedField[],
-    readonly foundProfiledPostIds: readonly string[],
+    readonly foundPosteProfileIds: readonly string[],
     readonly id: string,
     readonly metadata: Metadata,
-    readonly positions: AddedAndRemoved<TargetPosition>,
+    readonly postes: AddedAndRemoved<TargetPoste>,
     readonly precisions: readonly PrecisionChange[],
-    /** the lines kept that name another profiled post */
-    readonly profiledPosts: readonly TargetPosition[],
+    /** the lines kept that name another profiled poste */
+    readonly postesProfiles: readonly TargetPoste[],
     /** the signed version stays online until the next one replaces it */
     readonly signedVersionOutdated: boolean,
   ) {}
@@ -946,7 +939,7 @@ export class AppelACandidatures {
         targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
           metadata.targetJuridictionTypes.includes(type),
         ),
-        targetPositions: sortedTargetPositions(metadata.targetPositions),
+        targetPostes: sortedTargetPostes(metadata.targetPostes),
       },
       document,
       hasCandidatures,
@@ -957,16 +950,16 @@ export class AppelACandidatures {
   static create(
     command: RequestedMetadata &
       KnownJuridictions &
-      KnownProfiledPosts & { authorId: string; createdOn: DateOnly },
+      KnownPostesProfiles & { authorId: string; createdOn: DateOnly },
   ): AppelACandidatures {
-    const { authorId, createdOn, knownJuridictions, knownProfiledPosts, ...metadata } = command;
-    const valid = validated(metadata, { knownJuridictions, knownProfiledPosts }, []);
+    const { authorId, createdOn, knownJuridictions, knownPostesProfiles, ...metadata } = command;
+    const valid = validated(metadata, { knownJuridictions, knownPostesProfiles }, []);
     const appel = new AppelACandidatures(makeId(), 'UNPUBLISHED', valid.metadata, null);
     appel.#messages.push(
       new AppelACandidaturesCreated(
         authorId,
         createdOn,
-        valid.foundProfiledPostIds,
+        valid.foundPosteProfileIds,
         appel.id,
         appel.metadata,
       ),
@@ -979,9 +972,9 @@ export class AppelACandidatures {
   update(
     command: RequestedMetadata &
       KnownJuridictions &
-      KnownProfiledPosts & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
+      KnownPostesProfiles & { actor: { id: string; isAdmin: boolean }; today: DateOnly },
   ): void {
-    const { actor, knownJuridictions, knownProfiledPosts, today, ...requested } = command;
+    const { actor, knownJuridictions, knownPostesProfiles, today, ...requested } = command;
     if (!canChange({ status: this.status }, actor)) throw new PublishedAppelLocked();
     if (
       requested.type !== this.metadata.type &&
@@ -996,10 +989,10 @@ export class AppelACandidatures {
         this.metadata.targetJuridictions.includes(id) ? { ...juridiction, targetable: true } : juridiction,
       ]),
     );
-    const { foundProfiledPostIds, metadata } = validated(
+    const { foundPosteProfileIds, metadata } = validated(
       requested,
-      { knownJuridictions: allowed, knownProfiledPosts },
-      this.metadata.targetPositions,
+      { knownJuridictions: allowed, knownPostesProfiles },
+      this.metadata.targetPostes,
     );
     const missing = documentMetadataRequired({ document: this.document })
       ? documentMetadataMissing(metadata)
@@ -1012,28 +1005,28 @@ export class AppelACandidatures {
     );
     if (missing === 'PRECISION') throw new PrecisionRequired();
     const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
-    const adapting = (lines: readonly TargetPosition[]) =>
+    const adapting = (lines: readonly TargetPoste[]) =>
       lines.filter(({ adaptsGuidelines }) => adaptsGuidelines);
-    const adaptedPositions = linesAddedAndRemoved(
-      adapting(this.metadata.targetPositions),
-      adapting(metadata.targetPositions),
+    const adaptedPostes = linesAddedAndRemoved(
+      adapting(this.metadata.targetPostes),
+      adapting(metadata.targetPostes),
     );
     const juridictions = addedAndRemoved(this.metadata.targetJuridictions, metadata.targetJuridictions);
     const juridictionTypes = addedAndRemoved(
       this.metadata.targetJuridictionTypes,
       metadata.targetJuridictionTypes,
     );
-    const positions = linesAddedAndRemoved(this.metadata.targetPositions, metadata.targetPositions);
-    const precisions = precisionChangesOf(this.metadata.targetPositions, metadata.targetPositions);
-    const profiledPosts = profiledPostChangesOf(this.metadata.targetPositions, metadata.targetPositions);
+    const postes = linesAddedAndRemoved(this.metadata.targetPostes, metadata.targetPostes);
+    const precisions = precisionChangesOf(this.metadata.targetPostes, metadata.targetPostes);
+    const postesProfiles = posteProfileChangesOf(this.metadata.targetPostes, metadata.targetPostes);
     const fields = changedFields(this.metadata, metadata, {
       adaptations,
-      adaptedPositions,
+      adaptedPostes,
       juridictions,
       juridictionTypes,
-      positions,
+      postes,
+      postesProfiles,
       precisions,
-      profiledPosts,
     });
     const printed = changesPrinted(metadata.type, fields);
     const typeChanged = fields.some(({ field }) => field === 'TYPE');
@@ -1045,19 +1038,19 @@ export class AppelACandidatures {
       this.#messages.push(
         new AppelACandidaturesUpdated(
           adaptations,
-          adaptedPositions,
+          adaptedPostes,
           actor.id,
           juridictions,
           !!this.document?.isGenerated &&
             ((printed && this.document.status === 'VALIDATED') || signedVersionOutdated),
           editedText,
           editedText === 'DISCARDED' ? [...fields, TEXT_DISCARDED] : fields,
-          foundProfiledPostIds,
+          foundPosteProfileIds,
           this.id,
           metadata,
-          positions,
+          postes,
           precisions,
-          profiledPosts,
+          postesProfiles,
           signedVersionOutdated,
         ),
       );

@@ -7,7 +7,7 @@ const AUDITIONED = { auditionDate: null, auditionRequired: true, canScheduleAudi
 const TWO_RAPPORTEURS_EXPECTED = { canAffectRapporteurs: true, expectedRapporteursCount: 2 };
 
 describe('isAuditionMissing', () => {
-  it('expects an audition on an auditioned position without a date', () => {
+  it('expects an audition on an auditioned poste without a date', () => {
     expect(isAuditionMissing(AUDITIONED)).toBe(true);
   });
 
@@ -15,7 +15,7 @@ describe('isAuditionMissing', () => {
     expect(isAuditionMissing({ ...AUDITIONED, auditionDate: SCHEDULED })).toBe(false);
   });
 
-  it('expects nothing on a position without audition', () => {
+  it('expects nothing on a poste without audition', () => {
     expect(isAuditionMissing({ ...AUDITIONED, auditionRequired: false })).toBe(false);
   });
 
@@ -25,7 +25,7 @@ describe('isAuditionMissing', () => {
 });
 
 describe('areRapporteursMissing', () => {
-  it('expects a second rapporteur when the position asks for two', () => {
+  it('expects a second rapporteur when the poste asks for two', () => {
     expect(areRapporteursMissing(TWO_RAPPORTEURS_EXPECTED, 1)).toBe(true);
   });
 
@@ -33,7 +33,7 @@ describe('areRapporteursMissing', () => {
     expect(areRapporteursMissing(TWO_RAPPORTEURS_EXPECTED, 2)).toBe(false);
   });
 
-  it('expects nothing on a position carrying no expectation', () => {
+  it('expects nothing on a poste carrying no expectation', () => {
     expect(areRapporteursMissing({ ...TWO_RAPPORTEURS_EXPECTED, expectedRapporteursCount: null }, 0)).toBe(
       false,
     );

@@ -9,7 +9,7 @@ import { ObservationService } from '../../../../observation/observation.service'
 import {
   type AuditionRequirement,
   auditionRequirementOf,
-} from '../../../../shared/policies/auditioned-position.policy';
+} from '../../../../shared/policies/auditioned-poste.policy';
 import { isSecretariat, type RoleEnum } from '../../../../shared/role.enum';
 
 import { AuditionPublicationFinder } from './audition-publication.finder';
@@ -54,10 +54,10 @@ export class AuditionsSeenFinder {
         auditionTime: true,
         detectedJuridiction: { select: { typeJur: true } },
         detectedJuridictionId: true,
-        detectedTargetedFunctionId: true,
+        detectedTargetedFonctionId: true,
         id: true,
         sessionId: true,
-        targetedPosition: true,
+        targetedPoste: true,
       } satisfies Prisma.DossierDeNominationSelect,
       where: { id: { in: [...query.nominationFileIds] } },
     });

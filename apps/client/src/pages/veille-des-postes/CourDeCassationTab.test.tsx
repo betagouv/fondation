@@ -54,7 +54,7 @@ function renderTab(path: string) {
                     >
                       <Route
                         element={<CourDeCassationTab />}
-                        path={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSITION}
+                        path={paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION}
                       />
                     </Route>
                   ))}
@@ -80,13 +80,12 @@ describe('CourDeCassationTab', () => {
         alerts: [],
         currentPageIndex: 1,
         deadlines: [],
-        items: [],
-        positions: [
+        fonctions: [
           {
             count: 1,
             id: 'FIRST_PRESIDENT',
             label: 'Premier président',
-            viviers: [{ candidatureCount: 3, chamber: null, profiledPost: null }],
+            viviers: [{ candidatureCount: 3, chamber: null, posteProfile: null }],
           },
           {
             count: 6,
@@ -96,12 +95,12 @@ describe('CourDeCassationTab', () => {
               {
                 candidatureCount: 0,
                 chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
-                profiledPost: null,
+                posteProfile: null,
               },
               {
                 candidatureCount: 2,
                 chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-                profiledPost: null,
+                posteProfile: null,
               },
             ],
           },
@@ -110,11 +109,11 @@ describe('CourDeCassationTab', () => {
             id: 'COUNSELLOR',
             label: 'Conseillers',
             viviers: [
-              { candidatureCount: 12, chamber: null, profiledPost: null },
+              { candidatureCount: 12, chamber: null, posteProfile: null },
               {
                 candidatureCount: 3,
                 chamber: null,
-                profiledPost: {
+                posteProfile: {
                   id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
                   precision: 'chef du service des relations internationales',
                 },
@@ -122,13 +121,14 @@ describe('CourDeCassationTab', () => {
             ],
           },
         ],
+        items: [],
         statuses: [],
         totalCount: 0,
       } satisfies ListedCourDeCassationHoldersDto,
     } as never);
   }
 
-  it('leads to the vivier of the position of its tab with its count', async () => {
+  it('leads to the vivier of the fonction of its tab with its count', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
@@ -155,7 +155,7 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('leads to the vivier of each profiled post from the tab of its position', async () => {
+  it('leads to the vivier of each profiled poste from the tab of its fonction', async () => {
     holders();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
@@ -167,7 +167,7 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('keeps a membre in their space from a position to its vivier', async () => {
+  it('keeps a membre in their space from a fonction to its vivier', async () => {
     holders();
     renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
 

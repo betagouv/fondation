@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
-import { useEditedPosition } from '../hooks/useEditedPosition';
+import { useEditedPoste } from '../hooks/useEditedPoste';
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { KNOWN_ALERTS, KNOWN_DEADLINES, KNOWN_STATUSES } from '../utils/known-values.utils';
 import {
@@ -29,8 +29,8 @@ import {
   type AlertDeadline,
   type CourDAppelFirstPresident,
   type CourDAppelFirstPresidentsSorting,
-  type PositionAlert,
-  type PositionStatus,
+  type PosteAlert,
+  type PosteStatus,
   COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
   COUR_D_APPEL_FIRST_PRESIDENTS_PAGE_SIZE,
   useCourDAppelFirstPresidentsQuery,
@@ -38,9 +38,9 @@ import {
 
 import { JuridictionCandidaturesLink } from './JuridictionCandidaturesLink';
 import { MagistratLink } from './MagistratLink';
-import { PositionCommentPreview } from './PositionCommentPreview';
-import { PositionStatusCell } from './PositionStatusCell';
-import { type EditedPosition, PositionVacancySidePanel } from './PositionVacancySidePanel';
+import { PosteCommentPreview } from './PosteCommentPreview';
+import { PosteStatusCell } from './PosteStatusCell';
+import { type EditedPoste, PosteVacancySidePanel } from './PosteVacancySidePanel';
 
 const SORTABLE_COLUMNS = new Set<string>([
   'installationDate',
@@ -53,12 +53,12 @@ const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false
 
 const h = createColumnHelper<CourDAppelFirstPresident>();
 
-/** a magistrat holds one position only, and a juridiction without one is listed once */
+/** a magistrat holds one poste only, and a juridiction without one is listed once */
 function rowIdOf(firstPresident: CourDAppelFirstPresident): string {
   return firstPresident.magistrat?.id ?? firstPresident.juridiction.id;
 }
 
-function editedPositionOf(row: CourDAppelFirstPresident): EditedPosition {
+function editedPosteOf(row: CourDAppelFirstPresident): EditedPoste {
   return {
     alerts: row.alerts,
     commented: { juridictionId: row.juridiction.id },
@@ -71,13 +71,13 @@ function editedPositionOf(row: CourDAppelFirstPresident): EditedPosition {
 }
 
 function useCourDAppelFirstPresidentsColumns(props: {
-  onPositionOpened: (row: CourDAppelFirstPresident) => void;
+  onPosteOpened: (row: CourDAppelFirstPresident) => void;
   /** a link of a row leaves the page: the row comes back into view on return */
   onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onPositionOpened, onRowLinkClick, statusAndAlertCounts } = props;
+  const { onPosteOpened, onRowLinkClick, statusAndAlertCounts } = props;
   const { paths } = useVeilleDesPostesSpace();
 
   return useMemo(
@@ -96,9 +96,9 @@ function useCourDAppelFirstPresidentsColumns(props: {
             return row.original.commentPreview === null ? (
               '-'
             ) : (
-              <PositionCommentPreview
+              <PosteCommentPreview
                 commentPreview={row.original.commentPreview}
-                onOpen={() => onPositionOpened(row.original)}
+                onOpen={() => onPosteOpened(row.original)}
                 openLabel={formatMessage(
                   { defaultMessage: 'Lire le commentaire de la juridiction {juridiction}' },
                   { juridiction: row.original.juridiction.label },
@@ -112,7 +112,7 @@ function useCourDAppelFirstPresidentsColumns(props: {
               isFormerHolder={row.original.status.id === 'VACANT'}
               magistrat={magistrat}
               onClick={onRowLinkClick}
-              onCommentOpened={() => onPositionOpened(row.original)}
+              onCommentOpened={() => onPosteOpened(row.original)}
             />
           );
         },
@@ -133,14 +133,14 @@ function useCourDAppelFirstPresidentsColumns(props: {
       }),
       h.accessor('status', {
         cell: ({ getValue, row }) => (
-          <PositionStatusCell
+          <PosteStatusCell
             alerts={row.original.alerts}
             editLabel={
               row.original.magistrat
                 ? formatMessage({ defaultMessage: 'Modifier le statut' })
                 : formatMessage({ defaultMessage: 'Commenter le poste' })
             }
-            onOpen={() => onPositionOpened(row.original)}
+            onOpen={() => onPosteOpened(row.original)}
             status={getValue()}
           />
         ),
@@ -166,7 +166,7 @@ function useCourDAppelFirstPresidentsColumns(props: {
         size: 160,
       }),
     ],
-    [formatMessage, onPositionOpened, onRowLinkClick, paths, statusAndAlertCounts],
+    [formatMessage, onPosteOpened, onRowLinkClick, paths, statusAndAlertCounts],
   );
 }
 
@@ -189,9 +189,9 @@ export function CourDAppelFirstPresidentsTable(props: {
 
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
     columnFilters: [] as (
-      | { id: 'alert'; value: PositionAlert[] }
+      | { id: 'alert'; value: PosteAlert[] }
       | { id: 'deadline'; value: AlertDeadline[] }
-      | { id: 'status'; value: PositionStatus[] }
+      | { id: 'status'; value: PosteStatus[] }
     )[],
     globalFilter: '',
     sorting: COUR_D_APPEL_FIRST_PRESIDENTS_DEFAULT_SORTING,
@@ -247,7 +247,7 @@ export function CourDAppelFirstPresidentsTable(props: {
     [data],
   );
   const items = useMemo(() => data?.items ?? [], [data]);
-  const editing = useEditedPosition(items, editedPositionOf, props.onSidePanelToggle, {
+  const editing = useEditedPoste(items, editedPosteOf, props.onSidePanelToggle, {
     isFetching,
     onEndReached: fetchMore,
     totalCount: data?.totalCount ?? 0,
@@ -256,7 +256,7 @@ export function CourDAppelFirstPresidentsTable(props: {
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useCourDAppelFirstPresidentsColumns({
-      onPositionOpened: editing.open,
+      onPosteOpened: editing.open,
       onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
@@ -320,7 +320,7 @@ export function CourDAppelFirstPresidentsTable(props: {
           table={table}
         />
       </div>
-      <PositionVacancySidePanel
+      <PosteVacancySidePanel
         edited={editing.edited}
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}

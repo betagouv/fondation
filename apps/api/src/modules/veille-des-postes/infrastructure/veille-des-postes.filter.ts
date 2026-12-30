@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { catchError, Observable, throwError } from 'rxjs';
 
-import { MissingReasonDetail, NoDeclaredVacancy, UnknownVacancyAttachment } from '../domain/position-vacancy';
+import { MissingReasonDetail, NoDeclaredVacancy, UnknownVacancyAttachment } from '../domain/poste-vacancy';
 
 @Injectable()
 export class VeilleDesPostesFilter implements NestInterceptor {

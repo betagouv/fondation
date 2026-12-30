@@ -1,21 +1,21 @@
 import { type ExportedGroup, exportedCandidaturesOf } from './exported-candidatures';
 
-function candidatureOf(id: string, postId: string, submittedAt: string, lastName = 'MARTIN') {
-  return { id, magistrat: { firstName: 'Claire', lastName }, postId, submittedAt: new Date(submittedAt) };
+function candidatureOf(id: string, posteId: string, submittedAt: string, lastName = 'MARTIN') {
+  return { id, magistrat: { firstName: 'Claire', lastName }, posteId, submittedAt: new Date(submittedAt) };
 }
 
 const rowsOf = (groups: readonly ExportedGroup<{ id: string }>[]) =>
   groups.map(({ id, rows }) => ({
     id,
-    rows: rows.map(({ candidature, post }) => `${post}: ${candidature.id}`),
+    rows: rows.map(({ candidature, poste }) => `${poste}: ${candidature.id}`),
   }));
 
 describe('exportedCandidaturesOf', () => {
-  it('lists the posts in the order of their group, then the latest deposits of each post first', () => {
+  it('lists the postes in the order of their group, then the latest deposits of each poste first', () => {
     const groups = [
       {
         id: 'ALL' as const,
-        posts: [
+        postes: [
           { id: 'TJ  NICE', label: 'Nice' },
           { id: 'TJ  GRASSE', label: 'Grasse' },
         ],
@@ -32,12 +32,12 @@ describe('exportedCandidaturesOf', () => {
     ]);
   });
 
-  it('keeps each group apart, a post without any candidature left out, the deposits of a day by name', () => {
+  it('keeps each group apart, a poste without any candidature left out, the deposits of a day by name', () => {
     const groups = [
-      { id: 'FIRST_PRESIDENT' as const, posts: [{ id: 'CA  LYON', label: 'Lyon' }] },
+      { id: 'FIRST_PRESIDENT' as const, postes: [{ id: 'CA  LYON', label: 'Lyon' }] },
       {
         id: 'PRESIDENT' as const,
-        posts: [
+        postes: [
           { id: 'TJ  NICE', label: 'Nice' },
           { id: 'TJ  GRASSE', label: 'Grasse' },
         ],

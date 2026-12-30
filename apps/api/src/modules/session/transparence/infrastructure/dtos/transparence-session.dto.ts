@@ -24,7 +24,7 @@ const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
       .nullish(),
-    positionStartDate: z.iso
+    posteStartDate: z.iso
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
       .nullish(),
@@ -53,7 +53,7 @@ export class UpdateNominationSessionDto extends createZodDto(
     observationsClosingDate: typedDateSchema,
     dueDate: typedDateSchema.nullable(),
     dsjPresentationDate: typedDateSchema.nullable(),
-    positionStartDate: typedDateSchema.nullable(),
+    posteStartDate: typedDateSchema.nullable(),
   }),
 ) {}
 

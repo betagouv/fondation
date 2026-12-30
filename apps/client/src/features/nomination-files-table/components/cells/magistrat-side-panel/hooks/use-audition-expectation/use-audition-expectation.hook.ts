@@ -33,7 +33,7 @@ export function useAuditionExpectation(
     const announcements: string[] = [];
     if (isSg && auditionMissing)
       announcements.push(
-        nominationFile.auditionRequirement === 'POSITION'
+        nominationFile.auditionRequirement === 'POSTE'
           ? formatMessage({ defaultMessage: 'Une audition est à prévoir pour ce poste' })
           : formatMessage({ defaultMessage: 'Magistrat à convoquer en audition' }),
       );

@@ -58,7 +58,7 @@ import { FoundAppelACandidaturesFormDto } from './infrastructure/queries/find-ap
 import { FoundAppelACandidaturesDto } from './infrastructure/queries/find-appel-a-candidatures.query';
 import { FoundCandidatureDto } from './infrastructure/queries/find-candidature.query';
 import { ListedAppelACandidaturesAttachmentsDto } from './infrastructure/queries/list-appel-a-candidatures-attachments.query';
-import { ListedAppelACandidaturesPostsDto } from './infrastructure/queries/list-appel-a-candidatures-posts.query';
+import { ListedAppelACandidaturesPostesDto } from './infrastructure/queries/list-appel-a-candidatures-postes.query';
 import { ListedAppelsACandidaturesDto } from './infrastructure/queries/list-appels-a-candidatures.query';
 import { ListedCandidaturesDto } from './infrastructure/queries/list-candidatures.query';
 import { OpenedAppelACandidaturesAttachmentDto } from './infrastructure/queries/open-appel-a-candidatures-attachment.query';
@@ -93,12 +93,12 @@ function metadataOf(body: CreateAppelACandidaturesDto | UpdateAppelACandidatures
     publishedOn: dateOf(body.publishedOn),
     targetJuridictions: body.targetJuridictions ?? [],
     targetJuridictionTypes: body.targetJuridictionTypes ?? [],
-    targetPositions: (body.targetPositions ?? []).map((line) => ({
+    targetPostes: (body.targetPostes ?? []).map((line) => ({
       ...line,
       chamber: line.chamber ?? null,
       id: line.id ?? null,
+      posteProfileId: line.posteProfileId,
       precision: line.precision ?? null,
-      profiledPostId: line.profiledPostId,
     })),
     type: body.type,
   };
@@ -127,22 +127,22 @@ export class AppelsACandidaturesController {
     });
   }
 
-  /** the appels that name the post and the veille keep it */
-  @Post('/profiled-posts/:profiledPostId/withdrawal')
+  /** the appels that name the poste and the veille keep it */
+  @Post('/postes-profiles/:posteProfileId/withdrawal')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async withdrawProfiledPost(
+  async withdrawPosteProfile(
     @AuthedUserId() authorId: string,
-    @Param('profiledPostId', ParseUUIDPipe) profiledPostId: string,
+    @Param('posteProfileId', ParseUUIDPipe) posteProfileId: string,
   ): Promise<void> {
-    await this.appelsACandidatures.withdrawProfiledPost({ authorId, id: profiledPostId });
+    await this.appelsACandidatures.withdrawPosteProfile({ authorId, id: posteProfileId });
   }
 
-  @Delete('/profiled-posts/:profiledPostId/withdrawal')
+  @Delete('/postes-profiles/:posteProfileId/withdrawal')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async restoreProfiledPost(@Param('profiledPostId', ParseUUIDPipe) profiledPostId: string): Promise<void> {
-    await this.appelsACandidatures.restoreProfiledPost({ id: profiledPostId });
+  async restorePosteProfile(@Param('posteProfileId', ParseUUIDPipe) posteProfileId: string): Promise<void> {
+    await this.appelsACandidatures.restorePosteProfile({ id: posteProfileId });
   }
 
   @Delete('/:appelId')
@@ -208,7 +208,7 @@ export class AppelsACandidaturesController {
     return this.appelsACandidatures.listCandidatures({
       appelId,
       pagination,
-      postId: query.postId,
+      posteId: query.posteId,
       status: query.status,
     });
   }
@@ -347,13 +347,13 @@ export class AppelsACandidaturesController {
     await this.appelsACandidatures.renameAppelACandidaturesAttachment({ actor, appelId, fileId, name });
   }
 
-  @Get('/:appelId/posts')
+  @Get('/:appelId/postes')
   @HasRole('SECRETARIAT_GENERAL')
-  @ZodResponse({ status: HttpStatus.OK, type: ListedAppelACandidaturesPostsDto })
-  listAppelACandidaturesPosts(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedAppelACandidaturesPostesDto })
+  listAppelACandidaturesPostes(
     @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
-  ): Promise<ListedAppelACandidaturesPostsDto> {
-    return this.appelsACandidatures.listAppelACandidaturesPosts({ appelId });
+  ): Promise<ListedAppelACandidaturesPostesDto> {
+    return this.appelsACandidatures.listAppelACandidaturesPostes({ appelId });
   }
 
   @Put('/:appelId')

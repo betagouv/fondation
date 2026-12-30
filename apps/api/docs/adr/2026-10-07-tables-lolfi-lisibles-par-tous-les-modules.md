@@ -15,7 +15,7 @@ directement (en SQL ou avec Prisma) depuis n'importe quel module, sans passer pa
 L'ADR du 20/07/2026 pose qu'un module lit les données d'un autre module par son service, avec
 une seule exception : la table `users`.
 
-Les tables de `data_administration_context` (`candidate`, `position`, `function`,
+Les tables de `data_administration_context` (`candidate`, `poste`, `fonction`,
 `juridictions`...) sont écrites par le module ingest, à chaque import LOLFI. Ce module n'expose
 qu'une lecture interne (`internalDetailsLolfiSession`, utilisée par session pour importer une
 session). Ces tables n'appartiennent à aucun module métier : elles décrivent les postes, les
@@ -49,9 +49,9 @@ Lectures des tables LOLFI hors du module ingest, au 09/10/2026 :
 
 | Module      | Requêtes SQL                                                                                                                                            | Lectures Prisma                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                         | `DetailMagistratQuery` (`position`)                                                             |
+| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                         | `DetailMagistratQuery` (`poste`)                                                                |
 | membres     | `detailsMembreRawQuery`, `listMembresRawQuery`                                                                                                          | `MembreRepository`, `SearchJuridictionsQuery` (`juridiction`)                                   |
-| observation | `findMagistratsCurrentPositionRawQuery`                                                                                                                 |                                                                                                 |
+| observation | `findMagistratsCurrentPosteRawQuery`                                                                                                                    |                                                                                                 |
 | session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJuridictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSyntheseQuery` (`detectedJuridiction`) |
 
 ## Conséquences

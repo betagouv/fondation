@@ -17,7 +17,7 @@ import { GradeEnum } from '../../../../shared/grade.enum';
 import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
 import { byProtocolOrder } from '../../../../shared/protocol-order';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { buildMembreName, buildPosition, buildMembreDeporteName } from '../helpers/magistrat.helper';
+import { buildMembreName, buildPoste, buildMembreDeporteName } from '../helpers/magistrat.helper';
 
 @Injectable()
 export class InternalFindDocsNominationFilesQuery {
@@ -68,7 +68,7 @@ const SqlJuridictionSchema = z.object({
   label: z.string().nonempty(),
 });
 
-const SqlFunctionSchema = z.object({
+const SqlFonctionSchema = z.object({
   addition: z.string().nullable(),
   id: z.string().trim().nonempty(),
   label: z.string().trim().nonempty(),
@@ -86,12 +86,12 @@ const SqlNominationFilesSchema = z
       id: z.string().nonempty(),
       lastName: z.string().trim().nonempty(),
       marriedName: z.string().trim().nullable(),
-      position: z.object({
-        administrativePositionId: z.string().trim().nullable(),
+      poste: z.object({
         arrondissement: SqlJuridictionSchema.nullable(),
-        function: SqlFunctionSchema.nullable(),
+        fonction: SqlFonctionSchema.nullable(),
         grade: z.enum(GradeEnum),
         juridiction: SqlJuridictionSchema,
+        positionAdministrativeId: z.string().trim().nullable(),
       }),
       usedName: z.string().trim().nullable(),
     }),
@@ -122,22 +122,22 @@ const SqlNominationFilesSchema = z
         }),
       ),
     ),
-    targetPosition: z.object({
+    targetPoste: z.object({
       arrondissement: SqlJuridictionSchema.nullable(),
-      function: SqlFunctionSchema,
+      fonction: SqlFonctionSchema,
       grade: z.enum(GradeEnum),
       juridiction: SqlJuridictionSchema,
     }),
   })
   .transform((item) => {
-    const currentPosition = buildPosition({
+    const currentPoste = buildPoste({
       civility: item.magistrat.civility,
-      position: item.magistrat.position,
+      poste: item.magistrat.poste,
     });
 
-    const targetedPosition = buildPosition({
+    const targetedPoste = buildPoste({
       civility: item.magistrat.civility,
-      position: item.targetPosition,
+      poste: item.targetPoste,
     });
 
     const nominationFileOutcome =
@@ -171,11 +171,11 @@ const SqlNominationFilesSchema = z
         fullName: magistratFullName(item.magistrat),
         id: item.magistrat.id,
         name: magistratDocumentName(item.magistrat),
-        position: {
-          functionId: item.magistrat.position.function?.id ?? null,
-          grade: item.magistrat.position.grade,
-          juridictionId: item.magistrat.position.juridiction?.id ?? null,
-          label: currentPosition,
+        poste: {
+          fonctionId: item.magistrat.poste.fonction?.id ?? null,
+          grade: item.magistrat.poste.grade,
+          juridictionId: item.magistrat.poste.juridiction?.id ?? null,
+          label: currentPoste,
         },
       },
       membresDeportes,
@@ -187,11 +187,11 @@ const SqlNominationFilesSchema = z
           }
         : null,
       rapporteurs,
-      targetPosition: {
-        functionId: item.targetPosition.function?.id ?? null,
-        grade: item.targetPosition.grade,
-        juridictionId: item.targetPosition.juridiction?.id ?? null,
-        label: targetedPosition,
+      targetPoste: {
+        fonctionId: item.targetPoste.fonction?.id ?? null,
+        grade: item.targetPoste.grade,
+        juridictionId: item.targetPoste.juridiction?.id ?? null,
+        label: targetedPoste,
       },
     };
   });
@@ -210,18 +210,18 @@ export class InternalFoundOrdreDuJourNominationFiles extends createZodDto(
           fullName: z.string(),
           /** the name printed in the session documents */
           name: z.string(),
-          position: z.object({
+          poste: z.object({
             label: z.string().nullable(),
             grade: z.enum(GradeEnum),
-            functionId: z.string().nullable(),
+            fonctionId: z.string().nullable(),
             juridictionId: z.string().nullable(),
           }),
         }),
 
-        targetPosition: z.object({
+        targetPoste: z.object({
           label: z.string().nullable(),
           grade: z.enum(GradeEnum),
-          functionId: z.string().nullable(),
+          fonctionId: z.string().nullable(),
           juridictionId: z.string().nullable(),
         }),
 

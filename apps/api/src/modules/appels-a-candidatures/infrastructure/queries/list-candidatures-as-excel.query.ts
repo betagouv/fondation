@@ -17,7 +17,7 @@ import {
 } from '../../domain/appel-a-candidatures';
 import { type ExportedRow, exportedCandidaturesOf } from '../../domain/exported-candidatures';
 import { candidatureStateOf, listedStatusOf, magistratStatusOf } from '../../domain/listed-candidature';
-import { appliedPostsOf, type AppelPostGroup, appelSheetGroupsOf } from '../../domain/targeted-posts';
+import { appliedPostesOf, type AppelPosteGroup, appelSheetGroupsOf } from '../../domain/targeted-postes';
 import { CANDIDATURE_MAGISTRAT_SELECT } from '../candidature-magistrat';
 
 const JURIDICTION_SELECT = {
@@ -32,7 +32,7 @@ const SHEET_NAMES = {
   ALL: 'Candidatures',
   FIRST_PRESIDENT: 'Premiers présidents',
   PRESIDENT: 'Présidents',
-} as const satisfies Record<AppelPostGroup, string>;
+} as const satisfies Record<AppelPosteGroup, string>;
 
 type ExportedCandidature = {
   closedOn: DateOnly | null;
@@ -42,7 +42,7 @@ type ExportedCandidature = {
   magistratStatus: string;
   modifiedOn: DateOnly | null;
   name: string;
-  postId: string;
+  posteId: string;
   status: string;
   submittedAt: Date;
   withdrawnOn: DateOnly | null;
@@ -66,18 +66,18 @@ export class ListCandidaturesAsExcelQuery {
           candidatures: {
             select: {
               changedAt: true,
+              fonction: true,
               id: true,
               juridictionId: true,
               magistrat: { select: CANDIDATURE_MAGISTRAT_SELECT },
               magistratStatus: true,
-              position: true,
-              positionChamber: true,
-              positionPrecision: true,
-              positionProfiled: true,
+              posteChamber: true,
+              postePrecision: true,
+              posteProfiled: true,
               replacedAt: true,
               status: true,
               submittedAt: true,
-              targetPositionId: true,
+              targetPosteId: true,
             },
           },
           publishedOn: true,
@@ -85,16 +85,16 @@ export class ListCandidaturesAsExcelQuery {
             select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
           },
           targetJuridictionTypes: { select: { type: true } },
-          targetPositions: {
+          targetPostes: {
             orderBy: { rank: 'asc' },
             select: {
               adaptsGuidelines: true,
               chamber: true,
+              fonction: true,
               id: true,
-              position: true,
+              posteProfileId: true,
               precision: true,
               profiled: true,
-              profiledPostId: true,
             },
           },
           type: true,
@@ -129,15 +129,15 @@ export class ListCandidaturesAsExcelQuery {
           adaptsGuidelines,
         })),
         targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
-        targetPositions: appel.targetPositions,
+        targetPostes: appel.targetPostes,
         type: appel.type,
       },
       openJuridictions,
-      appliedPostsOf(appel.candidatures, appliedJuridictions, today),
+      appliedPostesOf(appel.candidatures, appliedJuridictions, today),
     );
     const candidatures = appel.candidatures.flatMap((candidature): ExportedCandidature[] => {
-      const postId = candidature.juridictionId ?? candidature.targetPositionId;
-      if (!postId) return [];
+      const posteId = candidature.juridictionId ?? candidature.targetPosteId;
+      if (!posteId) return [];
       const { closedOn, modifiedOn, status, withdrawnOn } = candidatureStateOf(
         candidature,
         DateOnly.fromOptionalUtcDate(candidature.magistrat.nominationDate),
@@ -152,7 +152,7 @@ export class ListCandidaturesAsExcelQuery {
           magistratStatus: magistratStatusOf(candidature.magistratStatus).label,
           modifiedOn,
           name: magistratFullName(candidature.magistrat),
-          postId,
+          posteId,
           status: listedStatusOf(status.id).label,
           submittedAt: candidature.submittedAt,
           withdrawnOn,
@@ -161,10 +161,10 @@ export class ListCandidaturesAsExcelQuery {
     });
     const publishedOn = DateOnly.fromOptionalUtcDate(appel.publishedOn);
     const heading = appelACandidaturesHeadingOf(appel.type);
-    const sheetOf = (group: AppelPostGroup, rows: readonly Row[]): Sheet =>
+    const sheetOf = (group: AppelPosteGroup, rows: readonly Row[]): Sheet =>
       Spreadsheet.sheet<Row>({
         columns: [
-          { label: 'Poste', required: true, type: 'longText', valueOf: ({ post }) => post, width: 64 },
+          { label: 'Poste', required: true, type: 'longText', valueOf: ({ poste }) => poste, width: 64 },
           {
             label: 'Identifiant',
             type: 'text',
@@ -226,7 +226,7 @@ export class ListCandidaturesAsExcelQuery {
         // the date of publication tells apart two appels of the same type; the file then ends with the date of its export
         ...(publishedOn ? ['du', publishedOn.toDate().toISOString().slice(0, 10), 'exporté le'] : []),
       ],
-      // every appel targets a post, but a general appel finds none in a copy of LOLFI without any open juridiction
+      // every appel targets a poste, but a general appel finds none in a copy of LOLFI without any open juridiction
       sheets: first ? [first, ...others] : [sheetOf('ALL', [])],
     });
   }

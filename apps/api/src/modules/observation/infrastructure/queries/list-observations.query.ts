@@ -3,7 +3,7 @@ import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
-import { findMagistratsCurrentPositionRawQuery } from '../../../../generated/prisma/sql';
+import { findMagistratsCurrentPosteRawQuery } from '../../../../generated/prisma/sql';
 import { auditionScheduleSchema } from '../../../../utils/audition-schedule';
 import { writerOf, writerSchema } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
@@ -34,7 +34,7 @@ const ObservationSchema = z.object({
     firstName: z.string(),
     lastName: z.string(),
     name: z.string(),
-    currentPosition: z.string().nullable(),
+    currentPoste: z.string().nullable(),
   }),
   createdBy: z
     .object({
@@ -128,10 +128,10 @@ export class ListObservationsQuery {
     });
 
     const magistratIds = [...new Set(observations.map((obs) => obs.magistrat.id))];
-    const positions = magistratIds.length
-      ? await this.db.tx.$queryRawTyped(findMagistratsCurrentPositionRawQuery(magistratIds))
+    const postes = magistratIds.length
+      ? await this.db.tx.$queryRawTyped(findMagistratsCurrentPosteRawQuery(magistratIds))
       : [];
-    const positionByMagistratId = new Map(positions.map((p) => [p.magistratId, p.currentPosition]));
+    const posteByMagistratId = new Map(postes.map((p) => [p.magistratId, p.currentPoste]));
     const auditions = await this.transparences.internalFindSeenObservantAuditions({
       magistratIds,
       role: query.role,
@@ -163,7 +163,7 @@ export class ListObservationsQuery {
           followUp: obs.followUp,
           id: obs.id,
           magistrat: {
-            currentPosition: positionByMagistratId.get(obs.magistrat.id) || null,
+            currentPoste: posteByMagistratId.get(obs.magistrat.id) || null,
             firstName: obs.magistrat.firstName,
             id: obs.magistrat.id,
             lastName: obs.magistrat.lastName,

@@ -55,6 +55,7 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `Application`                                                                  | Candidature                                                                             |
 | `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
+| `Function`                                                                     | Fonction                                                                                |
 | `Pool`                                                                         | Vivier                                                                                  |
 | `CourtOfCassation`, `CourtOfAppeal`, `JudicialCourt`                           | Cour de cassation, cour d'appel, tribunal judiciaire                                    |
 | `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |

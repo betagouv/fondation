@@ -20,7 +20,7 @@ export const STORY_SESSION: DetailedNominationSessionDto = {
   name: 'Transparence annuelle',
   observationsClosingDate: { day: 27, month: 2, year: 2026 },
   outcomes: [],
-  positionStartDate: null,
+  posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 

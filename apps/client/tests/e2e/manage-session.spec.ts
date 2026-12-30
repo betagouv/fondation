@@ -2,13 +2,13 @@ import { addDays } from 'date-fns';
 
 import { expect, test } from '../fixtures';
 import { lodam } from '../utils/lodam.util';
-import { functions, juridictions, publicationDates } from '../utils/seed';
+import { fonctions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
     // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`
-      number | name                 | targetedPosition             | birthDate                 | currentPosition         | lastPositionDate          | lastRankingDate           | movementType | observers | rapporteurs | career | history
+      number | name                 | targetedPoste                | birthDate                 | currentPoste            | lastPosteDate             | lastRankingDate           | movementType | observers | rapporteurs | career | history
       ${1}   | ${'Pierre BOURDIEU'} | ${'Procureur CA  LYON - G3'} | ${new Date('1978-06-01')} | ${'Président CA  LYON'} | ${new Date('2020-07-15')} | ${new Date('2020-07-20')} | ${'A'}       | ${''}     | ${''}     | ${''}  | ${''}
     `;
 
@@ -42,14 +42,14 @@ test.describe('Gérer les sessions', () => {
         {
           firstName: 'pierre',
           lastName: 'bourdieu',
-          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
-          targetPosition: { function: functions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
+          poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPoste: { fonction: fonctions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
         },
         {
           firstName: 'anna',
           lastName: 'harendt',
-          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
-          targetPosition: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+          targetPoste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
         },
       ],
     } as const;

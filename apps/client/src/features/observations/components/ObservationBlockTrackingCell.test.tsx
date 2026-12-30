@@ -27,11 +27,11 @@ const ROW: FollowedUpObservation = {
     id: 'observation-1',
     nominationFile: {
       id: 'file-1',
-      magistrat: { currentPosition: null, grade: null, id: null, name: 'CORVISART Blanche' },
+      magistrat: { currentPoste: null, grade: null, id: null, name: 'CORVISART Blanche' },
       number: 1,
-      targeted: { grade: null, position: null },
+      targeted: { grade: null, poste: null },
     },
-    observant: { currentPosition: null, id: 'observant-1', name: 'DAUBENTON Lucien' },
+    observant: { currentPoste: null, id: 'observant-1', name: 'DAUBENTON Lucien' },
   },
   session: {
     date: { day: 22, month: 4, year: 2026 },

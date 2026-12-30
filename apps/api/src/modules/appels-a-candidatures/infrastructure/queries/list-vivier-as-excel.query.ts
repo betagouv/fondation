@@ -8,13 +8,13 @@ import { Spreadsheet } from '../../../framework/files';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
 import { appelACandidaturesHeadingOf, type AppelACandidaturesType } from '../../domain/appel-a-candidatures';
 import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
-import type { CandidatureMagistratPosition } from '../candidature-magistrat';
-import { MagistratCurrentPositionFinder } from '../finders/magistrat-current-position.finder';
-import { VivierFinder, type VivierPost, type VivierQuery } from '../finders/vivier.finder';
+import type { CandidatureMagistratPoste } from '../candidature-magistrat';
+import { MagistratCurrentPosteFinder } from '../finders/magistrat-current-poste.finder';
+import { VivierFinder, type VivierPoste, type VivierQuery } from '../finders/vivier.finder';
 
 type Row = {
   appel: string[];
-  currentPosition: string | null;
+  currentPoste: string | null;
   lolfiId: string;
   magistrat: string;
   magistratStatus: string;
@@ -27,21 +27,21 @@ export class ListVivierAsExcelQuery {
   constructor(
     private readonly clock: Clock,
     private readonly db: Db,
-    private readonly magistratCurrentPositionFinder: MagistratCurrentPositionFinder,
+    private readonly magistratCurrentPosteFinder: MagistratCurrentPosteFinder,
     private readonly vivierFinder: VivierFinder,
     private readonly spreadsheet: Spreadsheet,
   ) {}
 
-  async handle(query: VivierQuery & { post: VivierPost }): Promise<StreamableFile> {
+  async handle(query: VivierQuery & { poste: VivierPoste }): Promise<StreamableFile> {
     const now = this.clock.now();
-    const { currentPositions, matching, post } = await this.db.withTransaction(async () => {
-      const { matching, post } = await this.vivierFinder.find({ ...query, now });
+    const { currentPostes, matching, poste } = await this.db.withTransaction(async () => {
+      const { matching, poste } = await this.vivierFinder.find({ ...query, now });
       return {
-        currentPositions: await this.magistratCurrentPositionFinder.among(
-          matching.map(({ magistrat }) => magistrat.currentPositionId),
+        currentPostes: await this.magistratCurrentPosteFinder.among(
+          matching.map(({ magistrat }) => magistrat.currentPosteId),
         ),
         matching,
-        post,
+        poste,
       };
     });
 
@@ -49,7 +49,7 @@ export class ListVivierAsExcelQuery {
     const filters = appliedFilters(query);
 
     return this.spreadsheet.toFile({
-      fileName: ['candidatures en cours', post.shortLabel, ...(filters.length ? ['filtre'] : [])],
+      fileName: ['candidatures en cours', poste.shortLabel, ...(filters.length ? ['filtre'] : [])],
       sheets: [
         Spreadsheet.sheet<Row>({
           columns: [
@@ -70,7 +70,7 @@ export class ListVivierAsExcelQuery {
             {
               label: 'Poste actuel',
               type: 'longText',
-              valueOf: ({ currentPosition }) => currentPosition,
+              valueOf: ({ currentPoste }) => currentPoste,
               width: 60,
             },
             {
@@ -90,9 +90,9 @@ export class ListVivierAsExcelQuery {
           name: 'Candidatures en cours',
           rows: matching.map((candidature) => ({
             appel: appelLinesOf(candidature.appel),
-            currentPosition: gradeAndPositionOf(
+            currentPoste: gradeAndPosteOf(
               candidature.magistrat.grade,
-              currentPositions.get(candidature.magistrat.currentPositionId ?? '') ?? null,
+              currentPostes.get(candidature.magistrat.currentPosteId ?? '') ?? null,
             ),
             lolfiId: candidature.magistrat.externalId,
             magistrat: magistratFullName(candidature.magistrat),
@@ -100,7 +100,7 @@ export class ListVivierAsExcelQuery {
             modifiedOn: candidatureStateOf(candidature, candidature.magistratNominatedOn, today).modifiedOn,
             submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt),
           })),
-          title: { context: post.label, subject: 'Candidatures en cours' },
+          title: { context: poste.label, subject: 'Candidatures en cours' },
         }),
       ],
     });
@@ -141,15 +141,10 @@ function appelLinesOf(appel: {
   ];
 }
 
-// TODO: see MagistratGradeAndPosition.tsx
-function gradeAndPositionOf(
-  grade: string | null,
-  position: CandidatureMagistratPosition | null,
-): string | null {
+// TODO: see MagistratGradeAndPoste.tsx
+function gradeAndPosteOf(grade: string | null, poste: CandidatureMagistratPoste | null): string | null {
   const label =
-    position &&
-    [position.function?.label, position.juridiction.label ?? position.juridiction.id]
-      .filter(Boolean)
-      .join(' ');
+    poste &&
+    [poste.fonction?.label, poste.juridiction.label ?? poste.juridiction.id].filter(Boolean).join(' ');
   return [grade, label].filter(Boolean).join(' - ') || null;
 }

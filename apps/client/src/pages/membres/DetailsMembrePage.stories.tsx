@@ -16,8 +16,8 @@ const MEMBRE: DetailedMembreDto = {
   ],
   excludedMagistrats: [
     {
-      currentPosition: {
-        function: { id: 'JUGE', label: 'Juge' },
+      currentPoste: {
+        fonction: { id: 'JUGE', label: 'Juge' },
         juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
       },
       grade: 'G1',
@@ -26,7 +26,7 @@ const MEMBRE: DetailedMembreDto = {
       status: 'ACTIVE',
     },
     {
-      currentPosition: null,
+      currentPoste: null,
       grade: 'HH',
       id: 'magistrat-2',
       name: 'MARTIN Paul',
@@ -78,8 +78,8 @@ const meta = {
           currentPageIndex: 1,
           items: [
             {
-              currentPosition: {
-                function: { id: 'SUBSTITUT', label: 'Substitut du procureur' },
+              currentPoste: {
+                fonction: { id: 'SUBSTITUT', label: 'Substitut du procureur' },
                 juridiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
               },
               firstName: 'Louise',

@@ -141,8 +141,8 @@ export const sidePanelHandlers = [
 ];
 
 const OBSERVANT: SearchMagistratsResponseDto['items'][number] = {
-  currentPosition: {
-    function: { id: 'J', label: 'Juge' },
+  currentPoste: {
+    fonction: { id: 'J', label: 'Juge' },
     juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',

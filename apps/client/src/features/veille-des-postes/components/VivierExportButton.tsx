@@ -12,11 +12,11 @@ import { Modal } from '@/shared/ui/modal';
 import {
   useListVivierAsExcelMutation,
   type VivierFilters,
-  type VivierPost,
+  type VivierPoste,
 } from '@queries/veille-des-postes.queries';
 
 /** exports the vivier at once or asks first whether to keep the filters when the table has some */
-export function VivierExportButton(props: { filters: VivierFilters; post: VivierPost }) {
+export function VivierExportButton(props: { filters: VivierFilters; poste: VivierPoste }) {
   const { canExport } = useVeilleDesPostesSpace();
   const exportAsExcel = useListVivierAsExcelMutation();
   const onExportFailure = useExportFailure();
@@ -45,7 +45,7 @@ export function VivierExportButton(props: { filters: VivierFilters; post: Vivier
   );
 }
 
-function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void; post: VivierPost }) {
+function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void; poste: VivierPoste }) {
   const { formatMessage } = useIntl();
   const exportAsExcel = useListVivierAsExcelMutation();
   const adviceOf = useExportFailureAdvice();
@@ -69,7 +69,7 @@ function VivierExportModal(props: { filters: VivierFilters; onClosed: () => void
 
   const download = () =>
     exportAsExcel.mutate(
-      { filters: keepsFilters ? props.filters : null, post: props.post, signal: cancellation.signal },
+      { filters: keepsFilters ? props.filters : null, poste: props.poste, signal: cancellation.signal },
       { onSuccess: () => setOpen(false) },
     );
 

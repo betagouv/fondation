@@ -12,7 +12,7 @@ import { NominationFilesTableProvider } from '@/features/nomination-files-table/
 import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
 import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
 import { useSessionFilesTable } from '@/features/nomination-files-table/hooks/useSessionFilesTable';
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { rowCell } from '@/shared/ui/data-table';
@@ -34,13 +34,13 @@ const magistratCell = rowCell<SessionNominationFile>((file) => (
   <div className="flex flex-col items-start gap-y-0.5">
     <span className="font-medium text-(--text-default-grey)">{file.content.nomMagistrat}</span>
     <span className="text-xs leading-5">
-      <GradeAndPosition boldGrade={false} grade={file.content.grade} position={file.content.posteActuel} />
+      <GradeAndPoste boldGrade={false} grade={file.content.grade} poste={file.content.posteActuel} />
     </span>
   </div>
 ));
 
 const posteCibleCell = rowCell<SessionNominationFile>((file) => (
-  <GradeAndPosition boldGrade={false} grade={file.content.gradeCible} position={file.content.posteCible} />
+  <GradeAndPoste boldGrade={false} grade={file.content.gradeCible} poste={file.content.posteCible} />
 ));
 const rapporteursCell = rowCell<SessionNominationFile>((file) => (
   <RapporteurTagList rapporteurs={file.rapporteurs} />
@@ -91,7 +91,7 @@ function useMissingEvaluationsColumns() {
       }),
 
       h.accessor('content.posteCible', {
-        id: 'targetedPosition',
+        id: 'targetedPoste',
         cell: posteCibleCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Poste cible' }),

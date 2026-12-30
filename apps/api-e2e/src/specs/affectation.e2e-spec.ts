@@ -16,13 +16,13 @@ test.describe('Session Affectations E2E', () => {
         {
           firstName: 'ETIENNE',
           lastName: 'TREVOUX',
-          position: {
-            function: seed.functions.PR,
+          poste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
           },
-          targetPosition: {
-            function: seed.functions.PR,
+          targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
           },
@@ -447,9 +447,9 @@ test.describe('Session Affectations E2E', () => {
     const candidate = (lastName: string) => ({
       firstName: 'ETIENNE',
       lastName,
-      position: { function: seed.functions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
-      targetPosition: {
-        function: seed.functions.PR,
+      poste: { fonction: seed.fonctions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
+      targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3' as const,
         juridiction: seed.juridictions['CA  GRENOBLE'],
       },

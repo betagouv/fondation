@@ -17,16 +17,16 @@ import {
 type Observations = ListedFollowedUpObservationsDto['items'];
 
 const DURAND = {
-  currentPosition: 'Vice-présidente du tribunal judiciaire de LILLE',
+  currentPoste: 'Vice-présidente du tribunal judiciaire de LILLE',
   id: 'magistrat-1',
   name: 'DURAND Claire',
 };
 
 const KOFFI_FILE = {
   id: 'file-3',
-  magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+  magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
   number: 3,
-  targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
+  targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
 };
 
 const JUNE = {
@@ -64,13 +64,13 @@ const OBSERVATIONS: Observations = [
         id: 'file-7',
         // not detected in LOLFI: no link to a magistrat page
         magistrat: {
-          currentPosition: 'Substitut du procureur TJ ARRAS',
+          currentPoste: 'Substitut du procureur TJ ARRAS',
           grade: 'II',
           id: null,
           name: 'MARTIN Paul',
         },
         number: 7,
-        targeted: { grade: 'I', position: 'Procureur adjoint TJ LILLE' },
+        targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
       },
       observant: DURAND,
     },
@@ -83,7 +83,7 @@ const OBSERVATIONS: Observations = [
         id: 'file-30',
         number: 30,
         session: { date: JUNE.date, id: JUNE.id, name: JUNE.name },
-        targeted: { grade: 'I', position: 'Présidente de chambre CA DOUAI' },
+        targeted: { grade: 'I', poste: 'Présidente de chambre CA DOUAI' },
       },
     ],
     observation: {
@@ -109,7 +109,7 @@ const OBSERVATIONS: Observations = [
       id: 'observation-4',
       nominationFile: { ...KOFFI_FILE, id: 'file-21', number: 21 },
       observant: {
-        currentPosition: null,
+        currentPoste: null,
         id: 'magistrat-2',
         name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
       },

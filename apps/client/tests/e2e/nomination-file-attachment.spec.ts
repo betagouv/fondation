@@ -1,5 +1,5 @@
 import { test } from '../fixtures';
-import { functions, juridictions } from '../utils/seed';
+import { fonctions, juridictions } from '../utils/seed';
 
 test.describe('Pièces jointes de dossier de nomination', () => {
   test("j'ajoute, vois puis supprime une pièce jointe", async ({ app, sessions }) => {
@@ -9,8 +9,8 @@ test.describe('Pièces jointes de dossier de nomination', () => {
         {
           firstName: 'pierre',
           lastName: 'bourdieu',
-          position: { function: functions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
-          targetPosition: { function: functions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
+          poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPoste: { fonction: fonctions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
         },
       ],
     });

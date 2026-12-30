@@ -26,7 +26,7 @@ import type { SessionOutcome } from '@/features/nomination-files-table/context/f
 import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
 import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
 import { useSessionFilesTable } from '@/features/nomination-files-table/hooks/useSessionFilesTable';
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { PriorityBadgeList } from '@/shared/components/priority-badge';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import { Checkbox, DataTable, DataTableFilters, rowCell, useSelectionColumn } from '@/shared/ui/data-table';
@@ -44,14 +44,14 @@ const magistratCell = rowCell<SessionNominationFile>((file) => (
     <span className="text-left leading-4">{file.content.nomMagistrat}</span>
     {file.content.posteActuel ? (
       <span className="text-xs leading-5">
-        <GradeAndPosition grade={file.content.grade} position={file.content.posteActuel} />
+        <GradeAndPoste grade={file.content.grade} poste={file.content.posteActuel} />
       </span>
     ) : null}
   </div>
 ));
 const posteCibleCell = rowCell<SessionNominationFile>((file) => (
   <span className="leading-6">
-    <GradeAndPosition grade={file.content.gradeCible} position={file.content.posteCible} />
+    <GradeAndPoste grade={file.content.gradeCible} poste={file.content.posteCible} />
   </span>
 ));
 const prioritiesCell = rowCell<SessionNominationFile>((file) => (

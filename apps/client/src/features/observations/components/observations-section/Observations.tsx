@@ -154,9 +154,9 @@ function ObservationCard({
               <ObservantAuditionIcon audition={observation.audition} />
               {observation.followUp && <ObservationFollowUpTag followUp={observation.followUp} />}
             </div>
-            {observation.magistrat.currentPosition && (
+            {observation.magistrat.currentPoste && (
               <div className="fr-mt-1v text-xs text-(--text-mention-grey)">
-                {observation.magistrat.currentPosition}
+                {observation.magistrat.currentPoste}
               </div>
             )}
             {observation.relatedPropositions.length > 0 && (

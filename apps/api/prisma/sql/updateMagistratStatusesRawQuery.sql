@@ -19,5 +19,5 @@ FROM presence
 WHERE
   presence.id = m.id
   AND presence.status != m.status
-  -- A magistrat the file holds is in post however truncated the file is: only the departures can be held
+  -- A magistrat the file holds is in poste however truncated the file is: only the departures can be held
   AND (presence.status = 'ACTIVE' OR $2);

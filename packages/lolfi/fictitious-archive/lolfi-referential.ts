@@ -1,26 +1,26 @@
 import {
-  type LolfiAdministrativePosition,
+  type LolfiFonction,
   type LolfiFormationEnum,
-  type LolfiFunction,
   type LolfiGradeEnum,
   type LolfiJuridiction,
   type LolfiJuridictionType,
+  type LolfiPositionAdministrative,
 } from '../src';
 import { cityOf } from '../src/generate-lolfi-files';
 
-import administrativePositions from './referential/administrative-positions.json';
-import functions from './referential/functions.json';
+import fonctions from './referential/fonctions.json';
 import juridictionTypes from './referential/juridiction-types.json';
 import juridictions from './referential/juridictions.json';
-import positionKinds from './referential/position-kinds.json';
+import positionsAdministratives from './referential/positions-administratives.json';
+import posteKinds from './referential/poste-kinds.json';
 
 /* Exported from staging on 2026-10-07. It holds no personal data: the referential is institutional,
-   and the position kinds only count which function exists in which juridiction type at which grade.
-   Their holders, the active magistrats on such a position, were counted on production on 2026-11-12 */
+   and the poste kinds only count which fonction exists in which juridiction type at which grade.
+   Their holders, the active magistrats on such a poste, were counted on production on 2026-11-12 */
 
-export type PositionKind = {
+export type PosteKind = {
   count: number;
-  functionId: string;
+  fonctionId: string;
   grade: LolfiGradeEnum;
   holders: number;
   juridictionType: string;
@@ -32,30 +32,30 @@ const OVERSEAS_POSTAL_CODE = /^9[78]\d{3}/;
 const OVERSEAS_CITIES = ['CAYENNE', 'MAMOUDZOU', 'SAINT MARTIN', 'SAINT LAURENT DU MARONI'];
 
 export class LolfiReferential {
-  readonly administrativePositions = administrativePositions as readonly LolfiAdministrativePosition[];
-  readonly functions = functions as readonly LolfiFunction[];
+  readonly positionsAdministratives = positionsAdministratives as readonly LolfiPositionAdministrative[];
+  readonly fonctions = fonctions as readonly LolfiFonction[];
   readonly juridictions = juridictions as readonly LolfiJuridiction[];
   readonly juridictionTypes = juridictionTypes as readonly LolfiJuridictionType[];
 
   readonly detachment = this.juridiction('DETACHEMENT');
   readonly noAssignment = this.juridiction('SANS AFFECTATION');
 
-  readonly #functions = new Map(this.functions.map((f) => [f.id, f]));
+  readonly #fonctions = new Map(this.fonctions.map((f) => [f.id, f]));
   readonly #juridictionsBySide = new Map<string, readonly LolfiJuridiction[]>();
   readonly #juridictionsByType = Map.groupBy(this.juridictions, (j) => j.juridictionType);
-  readonly #positionKinds = (positionKinds as readonly PositionKind[]).filter(
+  readonly #posteKinds = (posteKinds as readonly PosteKind[]).filter(
     (k) => !TYPES_WITHOUT_JURIDICTION.includes(k.juridictionType),
   );
 
-  administrativePosition(id: string): LolfiAdministrativePosition {
-    const found = this.administrativePositions.find((p) => p.id === id);
-    if (!found) throw new Error(`Unknown administrative position ${id}`);
+  positionAdministrative(id: string): LolfiPositionAdministrative {
+    const found = this.positionsAdministratives.find((p) => p.id === id);
+    if (!found) throw new Error(`Unknown position administrative ${id}`);
     return found;
   }
 
-  function(id: string): LolfiFunction {
-    const found = this.#functions.get(id);
-    if (!found) throw new Error(`Unknown function ${id}`);
+  fonction(id: string): LolfiFonction {
+    const found = this.#fonctions.get(id);
+    if (!found) throw new Error(`Unknown fonction ${id}`);
     return found;
   }
 
@@ -86,41 +86,41 @@ export class LolfiReferential {
     return side;
   }
 
-  positionKindsOf(functionId: string): readonly PositionKind[] {
-    return this.#positionKinds.filter(
-      (kind) => kind.functionId === functionId && this.juridictionsOf(kind.juridictionType).length > 0,
+  posteKindsOf(fonctionId: string): readonly PosteKind[] {
+    return this.#posteKinds.filter(
+      (kind) => kind.fonctionId === fonctionId && this.juridictionsOf(kind.juridictionType).length > 0,
     );
   }
 
-  positionKindsOfJuridictionType(juridictionType: string): readonly PositionKind[] {
-    return this.#positionKinds.filter((kind) => kind.juridictionType === juridictionType);
+  posteKindsOfJuridictionType(juridictionType: string): readonly PosteKind[] {
+    return this.#posteKinds.filter((kind) => kind.juridictionType === juridictionType);
   }
 
-  positionKindsWeightedByCount(filter: {
+  posteKindsWeightedByCount(filter: {
     formation: LolfiFormationEnum;
     grade?: LolfiGradeEnum;
-  }): ReadonlyMap<PositionKind, number> {
-    return new Map(this.#positionKindsOf(filter).map((k) => [k, k.count]));
+  }): ReadonlyMap<PosteKind, number> {
+    return new Map(this.#posteKindsOf(filter).map((k) => [k, k.count]));
   }
 
-  positionKindsWeightedByHolders(filter: {
+  posteKindsWeightedByHolders(filter: {
     formation: LolfiFormationEnum;
     grade?: LolfiGradeEnum;
-  }): ReadonlyMap<PositionKind, number> {
+  }): ReadonlyMap<PosteKind, number> {
     return new Map(
-      this.#positionKindsOf(filter)
+      this.#posteKindsOf(filter)
         .filter((k) => k.holders > 0)
         .map((k) => [k, k.holders]),
     );
   }
 
-  positionKindsWhere(predicate: (kind: PositionKind) => boolean): readonly PositionKind[] {
-    return this.#positionKinds.filter(predicate);
+  posteKindsWhere(predicate: (kind: PosteKind) => boolean): readonly PosteKind[] {
+    return this.#posteKinds.filter(predicate);
   }
 
-  #positionKindsOf(filter: { formation: LolfiFormationEnum; grade?: LolfiGradeEnum }): PositionKind[] {
-    return this.#positionKinds
-      .filter((k) => this.function(k.functionId).formation === filter.formation)
+  #posteKindsOf(filter: { formation: LolfiFormationEnum; grade?: LolfiGradeEnum }): PosteKind[] {
+    return this.#posteKinds
+      .filter((k) => this.fonction(k.fonctionId).formation === filter.formation)
       .filter((k) => !filter.grade || k.grade === filter.grade)
       .filter((k) => this.juridictionsOf(k.juridictionType).length > 0);
   }

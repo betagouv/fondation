@@ -29,10 +29,10 @@ describe('lodamXlsxToNominationSession', () => {
              "value": 1968-04-09T00:00:00.000Z,
            },
            "careerInformation": null,
-           "currentPosition": "Procureur de la République TJ  NARBONNE",
+           "currentPoste": "Procureur de la République TJ  NARBONNE",
            "fileNumber": 1,
            "grade": "G1",
-           "lastPositionDate": DateOnly {
+           "lastPosteDate": DateOnly {
              "value": 2020-09-01T00:00:00.000Z,
            },
            "lastRankingDate": DateOnly {
@@ -45,7 +45,7 @@ describe('lodamXlsxToNominationSession', () => {
              "DURAND Côme",
            ],
            "targetedGrade": "HH",
-           "targetedPosition": "Procureur de la République TJ  GRASSE",
+           "targetedPoste": "Procureur de la République TJ  GRASSE",
          },
          {
            "biography": "SM 10 mois. - DESS politiq et gestion de la sécurité. -Chev ONM, 15/11/2018.-  Auditric Just 28 janvier 1999, PF 1er février 1999. - S Chartres, (2ème grade), 31 juillet 2001, (Installat. 31 août 2001). -  MACJ (2ème grade),  à/c 01/09/2004, Dt 13/08/2004. -  VPRP SAINT DENIS DE LA REUNION (1er grade),  27/08/2008 (Ins.01/09/2008).. - PR GAP 21/06/2013 (Ins.02/09/2013). - PR BEZIERS 17/07/2019 (Ins.02/09/2019).",
@@ -53,10 +53,10 @@ describe('lodamXlsxToNominationSession', () => {
              "value": 1972-05-20T00:00:00.000Z,
            },
            "careerInformation": null,
-           "currentPosition": "Procureur de la République TJ  BEZIERS",
+           "currentPoste": "Procureur de la République TJ  BEZIERS",
            "fileNumber": 2,
            "grade": "G1",
-           "lastPositionDate": DateOnly {
+           "lastPosteDate": DateOnly {
              "value": 2019-09-02T00:00:00.000Z,
            },
            "lastRankingDate": DateOnly {
@@ -72,7 +72,7 @@ describe('lodamXlsxToNominationSession', () => {
              "DURAND Côme",
            ],
            "targetedGrade": "HH",
-           "targetedPosition": "Procureur de la République TJ  TOULON",
+           "targetedPoste": "Procureur de la République TJ  TOULON",
          },
        ]
       `);
@@ -94,14 +94,14 @@ describe('lodamXlsxToNominationSession', () => {
       biography: undefined,
       birthDate: undefined,
       careerInformation: undefined,
-      currentPosition: undefined,
+      currentPoste: undefined,
       fileNumber: (index++).toString(10),
-      lastPositionDate: undefined,
+      lastPosteDate: undefined,
       lastRankingDate: undefined,
       name: faker.person.fullName().toUpperCase() + '\n(1 sur une liste 12)',
       observers: undefined,
       rapporteurs: undefined,
-      targetedPosition: 'TJ RENNES - II',
+      targetedPoste: 'TJ RENNES - II',
       _eqav: 'E',
       ...props,
     });
@@ -165,9 +165,9 @@ describe('lodamXlsxToNominationSession', () => {
       });
     });
 
-    it('should fail when the targeted position is empty', async () => {
+    it('should fail when the targeted poste is empty', async () => {
       const result = await lodamToNominationFiles(
-        [lodamLine({ targetedPosition: '' })],
+        [lodamLine({ targetedPoste: '' })],
         new Date('2025-12-05T00:00:00Z'),
       );
 
@@ -187,7 +187,7 @@ describe('lodamXlsxToNominationSession', () => {
         [
           lodamLine({
             rapporteurs: 'SANS AFFECTATION',
-            targetedPosition: 'TJ RENNES - II',
+            targetedPoste: 'TJ RENNES - II',
           }),
         ],
         new Date('2025-12-05T00:00:00Z'),
@@ -251,14 +251,14 @@ describe('lodamXlsxToNominationSession', () => {
       });
     });
 
-    it('should parse the last position date from dd/mm/yyyy', async () => {
+    it('should parse the last poste date from dd/mm/yyyy', async () => {
       const result = await lodamToNominationFiles(
-        [lodamLine({ lastPositionDate: '01/01/2020' })],
+        [lodamLine({ lastPosteDate: '01/01/2020' })],
         new Date('2025-12-05T00:00:00Z'),
       );
 
       assert.ok(result.success);
-      expect(result.files[0]?.lastPositionDate?.toDate()).toEqual(new Date('2020-01-01T00:00:00Z'));
+      expect(result.files[0]?.lastPosteDate?.toDate()).toEqual(new Date('2020-01-01T00:00:00Z'));
     });
 
     it('should parse the last ranking date from dd/mm/yyyy', async () => {
@@ -273,7 +273,7 @@ describe('lodamXlsxToNominationSession', () => {
 
     it('should parse the grade from the name', async () => {
       const result = await lodamToNominationFiles(
-        [lodamLine({ targetedPosition: 'TJ RENNES - HH' })],
+        [lodamLine({ targetedPoste: 'TJ RENNES - HH' })],
         new Date('2025-12-05T00:00:00Z'),
       );
 
@@ -281,11 +281,11 @@ describe('lodamXlsxToNominationSession', () => {
       expect(result.files[0]?.grade).toEqual('HH');
     });
 
-    it('should parse the targeted position and the grade when the title contains a dash', async () => {
+    it('should parse the targeted poste and the grade when the title contains a dash', async () => {
       const result = await lodamToNominationFiles(
         [
           lodamLine({
-            targetedPosition:
+            targetedPoste:
               'Vice-président chargé des fonctions de juge des libertés et de la détention TJ  AUCH - I',
           }),
         ],
@@ -294,7 +294,7 @@ describe('lodamXlsxToNominationSession', () => {
 
       assert.ok(result.success);
       expect(result.files[0]?.grade).toEqual('I');
-      expect(result.files[0]?.targetedPosition).toEqual(
+      expect(result.files[0]?.targetedPoste).toEqual(
         'Vice-président chargé des fonctions de juge des libertés et de la détention TJ  AUCH',
       );
     });
@@ -304,7 +304,7 @@ describe('lodamXlsxToNominationSession', () => {
         [
           lodamLine({
             _eqav: 'A',
-            targetedPosition: 'TJ DE RENNES - G3',
+            targetedPoste: 'TJ DE RENNES - G3',
           }),
         ],
         new Date('2025-12-05T00:00:00Z'),
@@ -320,7 +320,7 @@ describe('lodamXlsxToNominationSession', () => {
         [
           lodamLine({
             _eqav: 'A',
-            targetedPosition: 'TJ DE RENNES - HH',
+            targetedPoste: 'TJ DE RENNES - HH',
           }),
         ],
         new Date(Date.UTC(2025, 10, 23)),
@@ -333,7 +333,7 @@ describe('lodamXlsxToNominationSession', () => {
 
     it('should fail when the grade is unknown', async () => {
       const result = await lodamToNominationFiles(
-        [lodamLine({ targetedPosition: 'TJ RENNES - ZZ' })],
+        [lodamLine({ targetedPoste: 'TJ RENNES - ZZ' })],
         new Date('2025-12-05T00:00:00Z'),
       );
 

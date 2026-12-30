@@ -44,7 +44,7 @@ describe('SyntheseAlerts', () => {
     expect(screen.queryByText(/une synthèse n'est probablement plus nécessaire/)).not.toBeInTheDocument();
   });
 
-  it('reminds the secretariat of the audition and the rapporteurs expected on the position', () => {
+  it('reminds the secretariat of the audition and the rapporteurs expected on the poste', () => {
     mocks.isSg = true;
     renderAlerts({ auditionRequired: true, rapporteursMissing: true });
 

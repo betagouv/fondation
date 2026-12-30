@@ -1,5 +1,5 @@
 -- @param $1:juridictionTypeIds
--- @param {String} $2:functionId
+-- @param {String} $2:fonctionId
 -- @param {String} $3:search?
 -- @param {String} $4:sortBy?
 -- @param {Boolean} $5:sortDesc
@@ -14,12 +14,12 @@ WITH holder AS (
     m.last_name,
     m.married_name,
     m."search",
-    p.id AS position_id,
+    p.id AS poste_id,
     p.juridiction_id
   FROM data_administration_context.magistrat AS m
-    INNER JOIN data_administration_context."position" AS p
-      ON p.id = NULLIF(m.current_position_id, '')::INT
-  WHERE m.status = 'ACTIVE' AND p.function_id = $2::TEXT
+    INNER JOIN data_administration_context."poste" AS p
+      ON p.id = NULLIF(m.current_poste_id, '')::INT
+  WHERE m.status = 'ACTIVE' AND p.fonction_id = $2::TEXT
   -- one row per juridiction: during a handover, the latest nominated, whose installation date can still be missing
   ORDER BY p.juridiction_id, m.nomination_date DESC NULLS LAST, m.installation_date DESC NULLS LAST, m.id
 )
@@ -59,9 +59,9 @@ SELECT
 FROM data_administration_context.juridictions AS j
   INNER JOIN data_administration_context.juridictions AS r ON r.codejur = j.ressort
   LEFT JOIN holder AS h ON h.juridiction_id = j.codejur
-  -- a vacancy declared on another position of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.position_vacancy AS pv
-    ON pv.magistrat_id = h.id AND pv.position_id = h.position_id
+  -- a vacancy declared on another poste of the magistrat lapsed when LOLFI moved them
+  LEFT JOIN nominations_context.poste_vacancy AS pv
+    ON pv.magistrat_id = h.id AND pv.poste_id = h.poste_id
   LEFT JOIN nominations_context.juridiction_comment AS cc ON cc.juridiction_id = j.codejur
 
 WHERE (

@@ -1,12 +1,12 @@
 import { lowerFirst } from '../../../utils/french-words';
 import { CIVILITIES, type Civility } from '../../magistrat/domain/magistrat-name';
 import {
-  COUR_DE_CASSATION_POSITION_TITLES,
-  type CourDeCassationPosition,
-} from '../../shared/cour-de-cassation-position.enum';
+  COUR_DE_CASSATION_FONCTION_TITLES,
+  type CourDeCassationFonction,
+} from '../../shared/cour-de-cassation-fonction.enum';
 import { TRIBUNAL_SUPERIEUR_D_APPEL_TYPE_ID } from '../../shared/juridiction';
 
-import type { HolderService } from './cour-de-cassation-position';
+import type { HolderService } from './cour-de-cassation-fonction';
 
 type Titles = { man: string; woman: string };
 
@@ -33,13 +33,13 @@ export function courDAppelHeadTitle(holder: {
 
 export function courDeCassationHolderTitle(holder: {
   civility: Civility | null;
-  position: CourDeCassationPosition;
+  fonction: CourDeCassationFonction;
   service: HolderService;
 }): string {
-  const title = titleOf(COUR_DE_CASSATION_POSITION_TITLES[holder.position], holder.civility);
+  const title = titleOf(COUR_DE_CASSATION_FONCTION_TITLES[holder.fonction], holder.civility);
   // the first president presides over the juridiction: the others sit in it
   const juridiction =
-    holder.position === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
+    holder.fonction === 'FIRST_PRESIDENT' ? 'de la Cour de cassation' : 'à la Cour de cassation';
   return holder.service === 'EXTRAORDINARY'
     ? `${title} en service extraordinaire ${juridiction}`
     : `${title} ${juridiction}`;

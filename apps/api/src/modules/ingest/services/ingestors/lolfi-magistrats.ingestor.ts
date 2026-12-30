@@ -38,7 +38,7 @@ export class LolfiMagistratsIngestor {
   }): Promise<{ success: boolean }> {
     const self = this; // oxlint-disable-line @typescript-eslint/no-this-alias
     const mappingResult = { success: true };
-    // Read from the file rather than from the inserted rows: a magistrat rejected for an unknown grade, position or POSAD stays active
+    // Read from the file rather than from the inserted rows: a magistrat rejected for an unknown grade, poste or POSAD stays active
     let presentExternalIds: string[] | undefined;
 
     // oxlint-disable-next-line require-yield
@@ -150,14 +150,14 @@ export class LolfiMagistratsIngestor {
           const error =
             u.unknownGrade !== null
               ? `grade "${u.unknownGrade}" inconnu`
-              : u.unknownPositionId !== null
-                ? `poste actuel "${u.unknownPositionId}" inconnu`
-                : u.unknownAdminPosition !== null
-                  ? `position administrative "${u.unknownAdminPosition}" inconnue`
-                  : u.unknownPrevAdminPosition !== null
-                    ? `position administrative précédente "${u.unknownPrevAdminPosition}" inconnue`
-                    : u.unknownPrevAdminPosition2 !== null
-                      ? `position administrative avant-précédente "${u.unknownPrevAdminPosition2}" inconnue`
+              : u.unknownPosteId !== null
+                ? `poste actuel "${u.unknownPosteId}" inconnu`
+                : u.unknownPositionAdministrative !== null
+                  ? `position administrative "${u.unknownPositionAdministrative}" inconnue`
+                  : u.unknownPrevPositionAdministrative !== null
+                    ? `position administrative précédente "${u.unknownPrevPositionAdministrative}" inconnue`
+                    : u.unknownPrevPositionAdministrative2 !== null
+                      ? `position administrative avant-précédente "${u.unknownPrevPositionAdministrative2}" inconnue`
                       : null;
 
           if (!error) continue;

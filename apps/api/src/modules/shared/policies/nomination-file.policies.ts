@@ -41,7 +41,7 @@ export function juridictionSheetRequired(
     alertHidden: boolean;
     hasJuridictionSheet: boolean;
     lockedReason: NominationFileLockEnum | null;
-    targetedPosition: string | null;
+    targetedPoste: string | null;
   },
   user: { role: RoleEnum },
 ): boolean {
@@ -49,7 +49,7 @@ export function juridictionSheetRequired(
     canUpdateNominationFile(file, user) &&
     !file.alertHidden &&
     !file.hasJuridictionSheet &&
-    isJuridictionSheetExpected(file.targetedPosition)
+    isJuridictionSheetExpected(file.targetedPoste)
   );
 }
 

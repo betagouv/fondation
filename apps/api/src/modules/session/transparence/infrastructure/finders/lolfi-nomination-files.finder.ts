@@ -27,22 +27,22 @@ export class LolfiTransparenceFilesFinder {
         biography: file.magistrat.biography,
         birthDate: DateOnly.fromOptionalUtcDate(file.magistrat.birthDate),
         careerInformation: null,
-        currentPosition: capitalize(file.magistrat.currentPosition ?? ''),
+        currentPoste: capitalize(file.magistrat.currentPoste ?? ''),
         grade: assertIsDefined(file.magistrat.grade, 'Magistrat LOLFI has no grade'),
-        lastPositionDate: DateOnly.fromOptionalUtcDate(file.lastPositionDate),
+        lastPosteDate: DateOnly.fromOptionalUtcDate(file.lastPosteDate),
         lastRankingDate: DateOnly.fromOptionalUtcDate(file.lastRankingDate),
         rank: file.rank,
         targetedGrade: file.targetedGrade,
-        targetedPosition: capitalize(
-          assertIsDefined(file.targetedPosition, 'Magistrat LOLFI has not targeted position'),
+        targetedPoste: capitalize(
+          assertIsDefined(file.targetedPoste, 'Magistrat LOLFI has not targeted poste'),
         ),
 
         priorities: file.priorities,
 
         detectedMagistratId: file.magistrat.id,
         sortableTargetedGrade: file.sortableTargetedGrade,
-        detectedTargetedFunctionId: file.detectedTargetedFunctionId,
-        detectedTargetedPositionId: file.detectedTargetedPositionId,
+        detectedTargetedFonctionId: file.detectedTargetedFonctionId,
+        detectedTargetedPosteId: file.detectedTargetedPosteId,
         detectedJuridictionId: file.detectedJuridictionId,
       };
 

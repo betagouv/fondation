@@ -6,10 +6,10 @@ import { workBookToXlsxBlob, workSheetToWorkBook } from './xlsx.util';
 type NominationFileRow = {
   number: number;
   name: string;
-  targetedPosition: string;
+  targetedPoste: string;
   birthDate: Date;
-  currentPosition: string;
-  lastPositionDate: Date;
+  currentPoste: string;
+  lastPosteDate: Date;
   lastRankingDate: Date;
   movementType: 'A' | 'E';
   observers: string;
