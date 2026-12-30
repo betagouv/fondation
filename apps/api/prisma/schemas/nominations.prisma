@@ -10,9 +10,9 @@ model AffectationVersion {
   createdBy           String?                     @map("created_by") @db.Uuid
 
   affectations PropositionToRapporteur[]
-  session      Session                      @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user         User?                        @relation(fields: [auteurPublicationId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_publisher")
-  author       User?                        @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_author")
+  session      Session                   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user         User?                     @relation(fields: [auteurPublicationId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_publisher")
+  author       User?                     @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_author")
 
   @@unique(fields: [sessionId, version])
   @@map("affectation")
@@ -20,14 +20,14 @@ model AffectationVersion {
 }
 
 model PropositionToRapporteur {
-  versionId        String   @map("version_id") @db.Uuid
-  userId           String   @map("user_id") @db.Uuid
+  versionId     String   @map("version_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
   propositionId String   @map("proposition_id") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at")
+  createdAt     DateTime @default(now()) @map("created_at")
 
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  version        AffectationVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition        @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version     AffectationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([versionId, userId, propositionId], name: "primaryKey")
   @@index([propositionId])
@@ -49,18 +49,18 @@ enum PrismaIssuePropositionEnum {
 }
 
 model Proposition {
-  id                String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt         DateTime                         @default(now()) @map("created_at") @db.Timestamp(6)
-  sessionId         String                           @map("session_id") @db.Uuid
-  priorites        PrismaPrioriteEnum[]             @default([])
-  comment           String?                          @map("comment") @db.Text
-  auditionDate      DateTime?                        @map("audition_date") @db.Date
-  auditionTime      DateTime?                        @map("audition_time") @db.Time(0)
+  id                String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt         DateTime                    @default(now()) @map("created_at") @db.Timestamp(6)
+  sessionId         String                      @map("session_id") @db.Uuid
+  priorites         PrismaPrioriteEnum[]        @default([])
+  comment           String?                     @map("comment") @db.Text
+  auditionDate      DateTime?                   @map("audition_date") @db.Date
+  auditionTime      DateTime?                   @map("audition_time") @db.Time(0)
   /// the secretariat's choice, null to follow the poste: see isAuditionRequired
-  auditionRequested Boolean?                         @map("audition_requested")
+  auditionRequested Boolean?                    @map("audition_requested")
   issue             PrismaIssuePropositionEnum?
-  issueComment      String?                          @map("issue_comment")
-  missingEvaluation Boolean                          @default(false) @map("missing_evaluation")
+  issueComment      String?                     @map("issue_comment")
+  missingEvaluation Boolean                     @default(false) @map("missing_evaluation")
 
   missingEvaluationComment String? @map("missing_evaluation_comment")
 
@@ -99,8 +99,8 @@ model Proposition {
 
   rapports                      Rapport[]
   rapporteurIds                 PropositionToRapporteur[]
-  session                       Session                             @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  commentAccess                 CommentAccess[]                     @ignore
+  session                       Session                          @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  commentAccess                 CommentAccess[]                  @ignore
   commentVersions               PropositionCommentVersion[]
   observations                  Observation[]
   auditionVersions              PropositionAuditionVersion[]
@@ -129,13 +129,13 @@ model Proposition {
 }
 
 model PropositionAttachment {
-  propositionId String                                 @map("proposition_id") @db.Uuid
-  fileId           String                                 @map("file_id") @db.Uuid
-  type             PrismaPropositionAttachmentTypeEnum
-  createdAt        DateTime                               @default(now()) @map("created_at")
+  propositionId String                              @map("proposition_id") @db.Uuid
+  fileId        String                              @map("file_id") @db.Uuid
+  type          PrismaPropositionAttachmentTypeEnum
+  createdAt     DateTime                            @default(now()) @map("created_at")
 
   proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  file           File                @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  file        File        @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([propositionId, fileId], name: "primaryKey")
   @@map("proposition_attachment")
@@ -154,11 +154,11 @@ enum PrismaPropositionAttachmentTypeEnum {
 /// @deprecated
 model CommentAccess {
   propositionId String   @map("proposition_id") @db.Uuid
-  userId           String   @map("user_id") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at")
+  userId        String   @map("user_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
 
   proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([propositionId, userId])
   @@index([userId])
@@ -213,7 +213,7 @@ model Session {
 
   transparenceGds SessionTransparenceGds?
 
-  propositions      Proposition[]
+  propositions              Proposition[]
   observantAuditions        ObservantAudition[]
   observantAuditionVersions ObservantAuditionVersion[]
   observationBlockTrackings ObservationBlockTracking[]
@@ -260,16 +260,16 @@ model SessionCommentVersion {
 }
 
 model PropositionCommentVersion {
-  comment          String?
+  comment        String?
   /// the admin who actually wrote it while impersonating `writtenBy`
-  impersonatorId   String?  @map("impersonator_id") @db.Uuid
-  propositionId String   @map("proposition_id") @db.Uuid
-  writtenAt        DateTime @map("written_at")
-  writtenBy        String?  @map("written_by") @db.Uuid
+  impersonatorId String?  @map("impersonator_id") @db.Uuid
+  propositionId  String   @map("proposition_id") @db.Uuid
+  writtenAt      DateTime @map("written_at")
+  writtenBy      String?  @map("written_by") @db.Uuid
 
-  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_author")
-  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_impersonator")
-  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  author       User?       @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_author")
+  impersonator User?       @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_impersonator")
+  proposition  Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([propositionId, writtenAt])
   @@map("proposition_comment_version")
@@ -289,13 +289,13 @@ model SessionAttachment {
 }
 
 model MembreMemo {
-  userId           String    @map("user_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
   propositionId String    @map("proposition_id") @db.Uuid
-  memo             String
-  createdAt        DateTime  @default(now()) @map("created_at")
-  updatedAt        DateTime? @updatedAt @map("updated_at")
+  memo          String
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime? @updatedAt @map("updated_at")
 
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, propositionId], name: "primaryKey")
@@ -305,10 +305,10 @@ model MembreMemo {
 
 model MembreDeporte {
   propositionId String @map("proposition_id") @db.Uuid
-  userId           String @map("user_id") @db.Uuid
+  userId        String @map("user_id") @db.Uuid
 
   proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte")
 
   @@id([propositionId, userId], name: "primaryKey")
   @@map("membre_deporte")
@@ -325,15 +325,15 @@ enum PrismaDeportActionEnum {
 
 /// a trace queried on demand: nothing reads it in the application
 model MembreDeporteChange {
-  action           PrismaDeportActionEnum
-  changedAt        DateTime               @map("changed_at") @db.Timestamp(6)
-  changedBy        String?                @map("changed_by") @db.Uuid
+  action        PrismaDeportActionEnum
+  changedAt     DateTime               @map("changed_at") @db.Timestamp(6)
+  changedBy     String?                @map("changed_by") @db.Uuid
   propositionId String                 @map("proposition_id") @db.Uuid
-  userId           String                 @map("user_id") @db.Uuid
+  userId        String                 @map("user_id") @db.Uuid
 
-  author         User?               @relation(fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "membre_deporte_change_author")
+  author      User?       @relation(fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "membre_deporte_change_author")
   proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte_change")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte_change")
 
   @@id([propositionId, userId, changedAt], name: "primaryKey")
   @@map("membre_deporte_change")
@@ -342,16 +342,16 @@ model MembreDeporteChange {
 
 model Synthese {
   propositionId String   @id @map("proposition_id") @db.Uuid
-  authorId         String?  @map("author_id") @db.Uuid
-  content          String
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  authorId      String?  @map("author_id") @db.Uuid
+  content       String
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
-  author         User?                @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  proposition Proposition  @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  readers        SyntheseReader[]
-  screenshots    SyntheseScreenshot[]
-  attachments    SyntheseAttachment[]
+  author      User?                @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  proposition Proposition          @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  readers     SyntheseReader[]
+  screenshots SyntheseScreenshot[]
+  attachments SyntheseAttachment[]
 
   @@map("syntheses")
   @@schema("nominations_context")
@@ -429,19 +429,19 @@ enum PrismaFormationEnum {
 
 // one row per change of the audition, never updated: who scheduled, moved or removed it and when
 model PropositionAuditionVersion {
-  propositionId String    @map("proposition_id") @db.Uuid
-  writtenAt        DateTime  @map("written_at")
-  writtenBy        String?   @map("written_by") @db.Uuid
+  propositionId  String    @map("proposition_id") @db.Uuid
+  writtenAt      DateTime  @map("written_at")
+  writtenBy      String?   @map("written_by") @db.Uuid
   /// the admin who actually wrote it while impersonating `writtenBy`
-  impersonatorId   String?   @map("impersonator_id") @db.Uuid
+  impersonatorId String?   @map("impersonator_id") @db.Uuid
   /// both empty once the audition is removed
-  date             DateTime? @db.Date
-  time             DateTime? @db.Time(0)
-  requested        Boolean?
+  date           DateTime? @db.Date
+  time           DateTime? @db.Time(0)
+  requested      Boolean?
 
-  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  author         User?               @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_author")
-  impersonator   User?               @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_impersonator")
+  proposition  Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  author       User?       @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_author")
+  impersonator User?       @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_impersonator")
 
   @@id([propositionId, writtenAt])
   @@map("proposition_audition_version")
@@ -458,11 +458,11 @@ model AuditionPublication {
   /// the admin who actually published while impersonating `publishedBy`
   impersonatorId String?  @map("impersonator_id") @db.Uuid
 
-  impersonator            User?                             @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_impersonator")
+  impersonator         User?                          @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_impersonator")
   propositionAuditions PublishedPropositionAudition[]
-  observantAuditions      PublishedObservantAudition[]
-  publisher               User?                             @relation(fields: [publishedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_publisher")
-  session                 Session                           @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  observantAuditions   PublishedObservantAudition[]
+  publisher            User?                          @relation(fields: [publishedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_publisher")
+  session              Session                        @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("audition_publication")
   @@schema("nominations_context")
@@ -470,14 +470,14 @@ model AuditionPublication {
 
 // the audition of a proposed magistrat as published, only for the propositions the secretariat acted on
 model PublishedPropositionAudition {
-  publicationId    String    @map("publication_id") @db.Uuid
+  publicationId String    @map("publication_id") @db.Uuid
   propositionId String    @map("proposition_id") @db.Uuid
-  date             DateTime? @db.Date
-  requested        Boolean?
-  time             DateTime? @db.Time(0)
+  date          DateTime? @db.Date
+  requested     Boolean?
+  time          DateTime? @db.Time(0)
 
-  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  publication    AuditionPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition         @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  publication AuditionPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([publicationId, propositionId])
   @@map("published_proposition_audition")

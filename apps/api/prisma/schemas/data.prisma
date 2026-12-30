@@ -11,12 +11,12 @@ model Juridiction {
   ville_jur       String?
   ville           String?
 
-  candidatures              Candidature[]
-  comments                  JuridictionComment[]
-  targetedByAppels          AppelACandidaturesTargetJuridiction[]
-  changedInAppels           AppelACandidaturesChangedJuridiction[]
-  excludedByUserIds         ExcludedJuridiction[]
-  postes                    Poste[]
+  candidatures           Candidature[]
+  comments               JuridictionComment[]
+  targetedByAppels       AppelACandidaturesTargetJuridiction[]
+  changedInAppels        AppelACandidaturesChangedJuridiction[]
+  excludedByUserIds      ExcludedJuridiction[]
+  postes                 Poste[]
   detectedInPropositions Proposition[]
 
   @@map("juridictions")
@@ -63,7 +63,7 @@ model Fonction {
   label_other_male   String?
   label_other_female String?
 
-  postes                    Poste[]
+  postes                 Poste[]
   detectedInPropositions Proposition[]
 
   @@index([sort])
@@ -96,12 +96,12 @@ model Poste {
   juridictionType JuridictionType @relation(fields: [juridictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   juridiction     Juridiction     @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
-  candidateWishes           CandidateWish[]
-  nominationsTargeting      Nomination[]          @relation("targetPosteFk")
-  nominationsCurrent        Nomination[]          @relation("currentPosteFk")
-  comments                  PosteComment[]
+  candidateWishes        CandidateWish[]
+  nominationsTargeting   Nomination[]    @relation("targetPosteFk")
+  nominationsCurrent     Nomination[]    @relation("currentPosteFk")
+  comments               PosteComment[]
   detectedInPropositions Proposition[]
-  vacancies                 PosteVacancy[]
+  vacancies              PosteVacancy[]
 
   @@map("poste")
   @@schema("data_administration_context")
@@ -237,7 +237,7 @@ model Magistrat {
   publishedObservantAuditions PublishedObservantAudition[]
   candidacies                 Candidate[]
   nominations                 Nomination[]
-  detectedInPropositions   Proposition[]
+  detectedInPropositions      Proposition[]
   excludingMembres            ExcludedMagistrat[]
   attachedEmails              AttachedMagistratEmail[]
   phoneNumbers                MagistratPhoneNumber[]

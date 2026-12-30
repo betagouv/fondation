@@ -76,12 +76,12 @@ model OrdreDuJour {
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?  @map("created_by") @db.Uuid
 
-  versions                           OrdreDuJourVersion[]
-  author                             User?                                   @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_author")
-  procesVerbal                       ProcesVerbal?                           @relation(fields: [procesVerbalId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  noticesDeRestitution               NoticeDeRestitutionToOrdreDuJour[]
+  versions                        OrdreDuJourVersion[]
+  author                          User?                                   @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_author")
+  procesVerbal                    ProcesVerbal?                           @relation(fields: [procesVerbalId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  noticesDeRestitution            NoticeDeRestitutionToOrdreDuJour[]
   noticeDeRestitutionPropositions NoticeDeRestitutionProposition[]
-  removedFromNoticesDeRestitution    NoticeDeRestitutionRemovedOrdreDuJour[]
+  removedFromNoticesDeRestitution NoticeDeRestitutionRemovedOrdreDuJour[]
 
   @@map("ordre_du_jour")
   @@schema("docs")
@@ -93,7 +93,7 @@ model OrdreDuJourVersion {
   version       Int
   status        PrismaDocVersionStatusEnum @default(DRAFT)
 
-  date               DateTime @db.Date
+  date       DateTime @db.Date
   seanceDate DateTime @map("seance_date") @db.Date
 
   presidentDeSeanceId            String?                      @map("president_de_seance_id") @db.Uuid
@@ -119,7 +119,7 @@ model OrdreDuJourVersion {
   // written whenever the application changes the draft on its own, so the person working on it is told
   systemUpdatedAt DateTime? @map("system_updated_at")
 
-  propositions   OrdreDuJourProposition[]
+  propositions      OrdreDuJourProposition[]
   ordreDuJour       OrdreDuJour                      @relation(fields: [ordreDuJourId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   presidentDeSeance User?                            @relation(fields: [presidentDeSeanceId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   author            User?                            @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_version_author")
@@ -134,20 +134,20 @@ model OrdreDuJourVersion {
 }
 
 model OrdreDuJourProposition {
-  id               BigInt  @id @default(autoincrement())
-  versionId        String  @map("version_id") @db.Uuid
+  id            BigInt  @id @default(autoincrement())
+  versionId     String  @map("version_id") @db.Uuid
   propositionId String? @map("proposition_id") @db.Uuid
 
-  number         Int
-  name           String
-  grade          String
-  poste          String?
-  targetedPoste  String?                    @map("targeted_poste")
-  targetedGrade  String                     @map("targeted_grade")
-  issue          PrismaDocsIssuePropositionEnum?
-  issueComment   String?                    @map("issue_comment")
+  number        Int
+  name          String
+  grade         String
+  poste         String?
+  targetedPoste String?                         @map("targeted_poste")
+  targetedGrade String                          @map("targeted_grade")
+  issue         PrismaDocsIssuePropositionEnum?
+  issueComment  String?                         @map("issue_comment")
   // `{ id, name }[]`, like the procès-verbal's
-  rapporteurs    Json                       @db.JsonB
+  rapporteurs   Json                            @db.JsonB
 
   htmlEdited   String?   @map("html_edited")
   htmlOutdated Boolean   @default(false) @map("html_outdated")
@@ -158,9 +158,9 @@ model OrdreDuJourProposition {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  version        OrdreDuJourVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  proposition Proposition? @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  editor         User?                @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_block_editor")
+  version     OrdreDuJourVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition?       @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  editor      User?              @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "ordre_du_jour_block_editor")
 
   @@map("ordre_du_jour_proposition")
   @@schema("docs")
@@ -192,7 +192,7 @@ model ProcesVerbalVersion {
   seanceDate         DateTime @map("seance_date") @db.Date
   seanceStartingTime DateTime @map("seance_starting_time") @db.Time
   seanceEndingTime   DateTime @map("seance_ending_time") @db.Time
-  hasRenunciation            Boolean  @map("has_renunciation")
+  hasRenunciation    Boolean  @map("has_renunciation")
 
   // what the intro of the stored html, the one its PDF prints, says of the ordre du jour and the session: written
   // with the html for the screen of a validated procès-verbal to tell what its PDF does; a draft reads them live
@@ -239,7 +239,7 @@ model ProcesVerbalVersion {
   systemUpdatedAt DateTime? @map("system_updated_at")
 
   membres            ProcesVerbalMembre[]
-  propositions    ProcesVerbalProposition[]
+  propositions       ProcesVerbalProposition[]
   sectionTitles      ProcesVerbalSectionTitle[]
   sectionIntros      ProcesVerbalSectionIntro[]
   procesVerbal       ProcesVerbal                       @relation(fields: [procesVerbalId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -283,16 +283,16 @@ model ProcesVerbalProposition {
 
   propositionId String? @map("proposition_id") @db.Uuid
 
-  number         Int
-  name           String
-  grade          String
-  poste          String?
-  targetedPoste  String?                   @map("targeted_poste")
-  targetedGrade  String                    @map("targeted_grade")
-  issue          PrismaDocsIssuePropositionEnum
-  issueComment   String?                   @map("issue_comment")
+  number        Int
+  name          String
+  grade         String
+  poste         String?
+  targetedPoste String?                        @map("targeted_poste")
+  targetedGrade String                         @map("targeted_grade")
+  issue         PrismaDocsIssuePropositionEnum
+  issueComment  String?                        @map("issue_comment")
   // `{ id, name }[]`, like `membresDeportes`
-  rapporteurs    Json                      @db.JsonB
+  rapporteurs   Json                           @db.JsonB
 
   htmlEdited          String?   @map("html_edited")
   htmlOutdated        Boolean   @default(false) @map("html_outdated")
@@ -315,17 +315,17 @@ model ProcesVerbalProposition {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  version        ProcesVerbalVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  proposition Proposition? @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  editor         User?                @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_block_editor")
-  noteEditor     User?                @relation(fields: [noteEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_note_editor")
+  version     ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition?        @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  editor      User?               @relation(fields: [htmlEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_block_editor")
+  noteEditor  User?               @relation(fields: [noteEditedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proces_verbal_note_editor")
 
   @@map("proces_verbal_proposition")
   @@schema("docs")
 }
 
 model ProcesVerbalSectionTitle {
-  versionId String                    @map("version_id") @db.Uuid
+  versionId String                         @map("version_id") @db.Uuid
   issue     PrismaDocsIssuePropositionEnum
   title     String?
 
@@ -337,11 +337,11 @@ model ProcesVerbalSectionTitle {
 }
 
 model ProcesVerbalSectionIntro {
-  versionId String                    @map("version_id") @db.Uuid
+  versionId String                         @map("version_id") @db.Uuid
   issue     PrismaDocsIssuePropositionEnum
   html      String
-  createdAt DateTime                  @default(now()) @map("created_at")
-  updatedAt DateTime                  @updatedAt @map("updated_at")
+  createdAt DateTime                       @default(now()) @map("created_at")
+  updatedAt DateTime                       @updatedAt @map("updated_at")
 
   version ProcesVerbalVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
@@ -394,7 +394,7 @@ model NoticeDeRestitution {
   representantDsjId   BigInt? @map("representant_dsj_id")
   representantDsjName String  @map("representant_dsj_name")
 
-  propositions     NoticeDeRestitutionProposition[]
+  propositions        NoticeDeRestitutionProposition[]
   ordresDuJour        NoticeDeRestitutionToOrdreDuJour[]
   removedOrdresDuJour NoticeDeRestitutionRemovedOrdreDuJour[] @relation("notice_de_restitution_removed_ordre_du_jour")
   takenOrdresDuJour   NoticeDeRestitutionRemovedOrdreDuJour[] @relation("notice_de_restitution_taken_ordre_du_jour")
@@ -418,26 +418,26 @@ model NoticeDeRestitutionProposition {
   noticeDeRestitutionId String @map("notice_de_restitution_id") @db.Uuid
 
   propositionId String? @map("proposition_id") @db.Uuid
-  ordreDuJourId    String  @map("ordre_du_jour_id") @db.Uuid
-  sessionId        String  @map("session_id") @db.Uuid
-  sessionName      String  @map("session_name")
+  ordreDuJourId String  @map("ordre_du_jour_id") @db.Uuid
+  sessionId     String  @map("session_id") @db.Uuid
+  sessionName   String  @map("session_name")
 
-  number         Int
-  name           String
-  grade          String
-  poste          String?
-  targetedPoste  String?                   @map("targeted_poste")
-  targetedGrade  String                    @map("targeted_grade")
-  issue          PrismaDocsIssuePropositionEnum
-  issueComment   String?                   @map("issue_comment")
-  rapporteurs    String[]
+  number        Int
+  name          String
+  grade         String
+  poste         String?
+  targetedPoste String?                        @map("targeted_poste")
+  targetedGrade String                         @map("targeted_grade")
+  issue         PrismaDocsIssuePropositionEnum
+  issueComment  String?                        @map("issue_comment")
+  rapporteurs   String[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  noticeDeRestitution NoticeDeRestitution  @relation(fields: [noticeDeRestitutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  proposition      Proposition? @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  ordreDuJour         OrdreDuJour          @relation(fields: [ordreDuJourId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  noticeDeRestitution NoticeDeRestitution @relation(fields: [noticeDeRestitutionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition         Proposition?        @relation(fields: [propositionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  ordreDuJour         OrdreDuJour         @relation(fields: [ordreDuJourId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@map("notice_de_restitution_proposition")
   @@schema("docs")
