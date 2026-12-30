@@ -7,7 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
 import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Db } from '../../../framework/database';
-import { readsAuthorship, type VeilleReader } from '../../domain/veille-reader';
+import { readsAuthorship, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { CommentedPosteFinder } from '../finders/commented-poste.finder';
 
 const COMMENT_SELECT = {
@@ -25,7 +25,7 @@ export class FindPosteCommentQuery {
 
   @Transactional()
   async handle(
-    query: ({ juridictionId: string } | { magistratId: string }) & { reader: VeilleReader },
+    query: ({ juridictionId: string } | { magistratId: string }) & { reader: VeilleDesPostesReader },
   ): Promise<FoundPosteCommentDto> {
     const poste =
       'juridictionId' in query

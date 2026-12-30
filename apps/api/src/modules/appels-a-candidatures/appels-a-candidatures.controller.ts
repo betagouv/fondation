@@ -127,7 +127,7 @@ export class AppelsACandidaturesController {
     });
   }
 
-  /** the appels that name the poste and the veille keep it */
+  /** the appels that name the poste and the veille des postes keep it */
   @Post('/postes-profiles/:posteProfileId/withdrawal')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)

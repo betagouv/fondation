@@ -165,7 +165,7 @@ const holdersHandler = http.get('*/api/veille-des-postes/v1/cour-de-cassation', 
 });
 
 /** the header of the page without its tabs, each tab having its story: the sub-tabs switch the fonction */
-function VeilleHeader() {
+function VeilleDesPostesHeader() {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLSpanElement | null>(null);
 
@@ -200,7 +200,7 @@ function CourDeCassationHoldersStory() {
   return (
     <StoryQueryClient>
       <Routes>
-        <Route element={<VeilleHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
+        <Route element={<VeilleDesPostesHeader />} path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES}>
           <Route
             element={<CourDeCassationTab />}
             path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION}

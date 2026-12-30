@@ -11,7 +11,7 @@ import {
   type StatusAndAlertCounts,
   statusAndAlertFilters,
 } from '../utils/status-and-alert-filters.utils';
-import { VEILLE_ROW_CLASS } from '../utils/veille-row.utils';
+import { VEILLE_DES_POSTES_ROW_CLASS } from '../utils/veille-des-postes-row.utils';
 import { useRowRevealedOnReturn } from '@/shared/hooks/useRowRevealedOnReturn';
 import {
   DataTable,
@@ -285,7 +285,10 @@ export function CourDeCassationHoldersTable(props: {
           onSeenRowsChange={onSeenRowsChange}
           revealedRowId={highlightedRowId}
           rowTint={(row) =>
-            clsx(VEILLE_ROW_CLASS, row.id === highlightedRowId && 'bg-(--background-alt-blue-france)')
+            clsx(
+              VEILLE_DES_POSTES_ROW_CLASS,
+              row.id === highlightedRowId && 'bg-(--background-alt-blue-france)',
+            )
           }
           scrollsWithPage
           table={table}

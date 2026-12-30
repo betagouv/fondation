@@ -29,7 +29,7 @@ export class HeldPosteFinder {
 
   /**
    * the poste LOLFI gives the magistrat today carries the vacancies declared on them: not found unless a
-   * table of the veille lists it
+   * table of the veille des postes lists it
    */
   async byHolder({ magistratId }: { magistratId: string }): Promise<HeldPoste> {
     const magistrat = await this.db.tx.magistrat.findUnique({

@@ -66,7 +66,7 @@ describe('VeilleDesPostesCard', () => {
   });
 
   it.each(Object.values(queries))(
-    'offers to retry the table that failed and still leads to the veille',
+    'offers to retry the table that failed and still leads to the veille des postes',
     async (useQuery) => {
       const refetch = vi.fn();
       useQuery.mockReturnValue({ data: undefined, isError: true, isRefetching: false, refetch });

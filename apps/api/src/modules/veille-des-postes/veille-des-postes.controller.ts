@@ -40,7 +40,7 @@ import {
 import { CSM_READER_ROLES } from '../shared/role.enum';
 import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
-import type { VeilleReader } from './domain/veille-reader';
+import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import { WritePosteCommentDto } from './infrastructure/dtos/poste-comment.dto';
 import { DeclarePosteVacancyDto } from './infrastructure/dtos/poste-vacancy.dto';
 import {
@@ -75,7 +75,7 @@ export class VeilleDesPostesController {
   listCourDAppelFirstPresidents(
     @Query() query: ListCourDAppelFirstPresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
   ): Promise<ListedCourDAppelFirstPresidentsDto> {
     return this.veilleDesPostes.listCourDAppelFirstPresidents({
       alerts: query.alerts ?? [],
@@ -96,7 +96,7 @@ export class VeilleDesPostesController {
   listCourDeCassationHolders(
     @Query() query: ListCourDeCassationHoldersDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
   ): Promise<ListedCourDeCassationHoldersDto> {
     return this.veilleDesPostes.listCourDeCassationHolders({
       alerts: query.alerts ?? [],
@@ -118,7 +118,7 @@ export class VeilleDesPostesController {
   listTribunalJudiciairePresidents(
     @Query() query: ListTribunalJudiciairePresidentsDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
   ): Promise<ListedTribunalJudiciairePresidentsDto> {
     return this.veilleDesPostes.listTribunalJudiciairePresidents({
       alerts: query.alerts ?? [],
@@ -244,7 +244,7 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPosteCommentDto })
   findJuridictionComment(
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
     @Param('juridictionId') juridictionId: string,
   ): Promise<FoundPosteCommentDto> {
     return this.veilleDesPostes.findJuridictionComment({ juridictionId, reader });
@@ -254,7 +254,7 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPosteCommentDto })
   findPosteComment(
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
   ): Promise<FoundPosteCommentDto> {
     return this.veilleDesPostes.findPosteComment({ magistratId, reader });
@@ -264,7 +264,7 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPosteVacancyDto })
   findPosteVacancy(
-    @AuthedUser() reader: VeilleReader,
+    @AuthedUser() reader: VeilleDesPostesReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
   ): Promise<FoundPosteVacancyDto> {
     return this.veilleDesPostes.findPosteVacancy({ magistratId, reader });

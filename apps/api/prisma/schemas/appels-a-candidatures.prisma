@@ -271,7 +271,7 @@ model CourDeCassationPosteProfile {
   id            String                            @id @db.Uuid
   // offered while no line names the poste with a precision
   precision     String
-  // the appels and the veille keep a poste withdrawn from the suggestions
+  // the appels and the veille des postes keep a poste withdrawn from the suggestions
   withdrawnAt   DateTime?                         @map("withdrawn_at") @db.Timestamp(3)
   withdrawnById String?                           @map("withdrawn_by_id") @db.Uuid
 

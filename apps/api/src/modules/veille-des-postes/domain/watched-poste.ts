@@ -5,7 +5,7 @@ import { COUR_DE_CASSATION_ID, courDeCassationFonctionOf } from './cour-de-cassa
 import type { WatchedPoste } from './poste-alert';
 import { PRESIDENT_FONCTION_ID } from './tribunal-judiciaire-president';
 
-/** the poste a table of the veille lists (as its query selects it): null for any other */
+/** the poste a table of the veille des postes lists (as its query selects it): null for any other */
 export function watchedPosteOf(lolfi: {
   juridictionTypeId: string;
   fonctionId: string | null;
