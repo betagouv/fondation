@@ -273,18 +273,18 @@ Un Membre ne voit pas le commentaire de décision d'un dossier. Un rapporteur du
 
 ### Synthèses
 
-| Action                                      | Endpoint                                                                              | Membre                      | Secrétariat général         | Administrateur              | Journal |
-| ------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------- | --------------------------- | --------------------------- | ------- |
-| Lire une synthèse                           | `GET /sessions/v2/:sessionId/files/:nominationFileId/summary`                         | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | —       |
-| Télécharger une pièce jointe de la synthèse | `GET /sessions/v2/:sessionId/files/:nominationFileId/summary/attachments/:fileId/url` | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | —       |
-| Créer une synthèse                          | `POST /sessions/v2/:sessionId/files/:nominationFileId/summary`                        | —                           | ✓                           | ✓                           | —       |
-| Rédiger une synthèse                        | `PUT /sessions/v2/:sessionId/files/:nominationFileId/summary/content`                 | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
-| Coller des captures dans la synthèse        | `POST /sessions/v2/:sessionId/files/:nominationFileId/summary/screenshots`            | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
-| Joindre des fichiers à la synthèse          | `POST /sessions/v2/:sessionId/files/:nominationFileId/summary/attachments`            | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
-| Retirer des fichiers de la synthèse         | `DELETE /sessions/v2/:sessionId/files/:nominationFileId/summary/attachments`          | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
-| Renommer un fichier de la synthèse          | `PATCH /sessions/v2/:sessionId/files/:nominationFileId/summary/attachments/:fileId`   | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
-| Rechercher des lecteurs possibles           | `GET /sessions/v2/:sessionId/files/:nominationFileId/summary/readers`                 | —                           | ✓                           | ✓                           | —       |
-| Choisir les lecteurs                        | `PUT /sessions/v2/:sessionId/files/:nominationFileId/summary/readers`                 | —                           | ✓                           | ✓                           | —       |
+| Action                                      | Endpoint                                                                               | Membre                      | Secrétariat général         | Administrateur              | Journal |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------- | --------------------------- | --------------------------- | ------- |
+| Lire une synthèse                           | `GET /sessions/v2/:sessionId/files/:nominationFileId/synthese`                         | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | —       |
+| Télécharger une pièce jointe de la synthèse | `GET /sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments/:fileId/url` | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | ✓ si lecteur de la synthèse | —       |
+| Créer une synthèse                          | `POST /sessions/v2/:sessionId/files/:nominationFileId/synthese`                        | —                           | ✓                           | ✓                           | —       |
+| Rédiger une synthèse                        | `PUT /sessions/v2/:sessionId/files/:nominationFileId/synthese/content`                 | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
+| Coller des captures dans la synthèse        | `POST /sessions/v2/:sessionId/files/:nominationFileId/synthese/screenshots`            | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
+| Joindre des fichiers à la synthèse          | `POST /sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments`            | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
+| Retirer des fichiers de la synthèse         | `DELETE /sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments`          | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
+| Renommer un fichier de la synthèse          | `PATCH /sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments/:fileId`   | —                           | ✓ si auteur de la synthèse  | ✓ si auteur de la synthèse  | —       |
+| Rechercher des lecteurs possibles           | `GET /sessions/v2/:sessionId/files/:nominationFileId/synthese/readers`                 | —                           | ✓                           | ✓                           | —       |
+| Choisir les lecteurs                        | `PUT /sessions/v2/:sessionId/files/:nominationFileId/synthese/readers`                 | —                           | ✓                           | ✓                           | —       |
 
 ### Observations
 

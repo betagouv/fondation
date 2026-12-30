@@ -38,8 +38,8 @@ export const UPLOAD_ROUTES = [
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}',
   '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/membre-comments/screenshots',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/screenshots',
+  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/attachments',
+  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/synthese/screenshots',
   '/api/sessions/v2/{sessionId}/multiattachments',
 ] as const;
 

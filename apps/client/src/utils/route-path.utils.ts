@@ -103,8 +103,8 @@ export const ROUTE_PATHS = {
     MANAGE_MEMBRES: '/secretariat-general/membres',
     MANAGE_SINGLE_MEMBRE: '/secretariat-general/membres/:userId',
   },
-  SUMMARY: '/session/:sessionId/dossier/:fileId/synthese',
   SURVEY: '/avis',
+  SYNTHESE: '/session/:sessionId/dossier/:fileId/synthese',
   TRANSPARENCES: {
     ARCHIVED_SESSIONS: '/transparences/archives/sessions',
     CSM: {

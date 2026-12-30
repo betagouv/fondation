@@ -166,7 +166,7 @@ test.describe('Session E2E', () => {
             lastName: 'durand',
           }),
         ],
-        summary: null,
+        synthese: null,
       } satisfies NominationFile);
 
       expect(nominationFiles.data!.items).toContainEqual({
@@ -234,7 +234,7 @@ test.describe('Session E2E', () => {
             lastName: 'durand',
           }),
         ]),
-        summary: null,
+        synthese: null,
       } satisfies NominationFile);
     });
 
@@ -1262,28 +1262,28 @@ test.describe('Session E2E', () => {
       expect(await counts()).toMatchObject({ missingEvaluation: 0, missingEvaluationWithComment: 0, total });
     });
 
-    test('should not report an empty summary', async ({ agent, sessions, expect }) => {
+    test('should not report an empty synthèse', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const summaryOf = async (nominationFileId: string) => {
+      const syntheseOf = async (nominationFileId: string) => {
         const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return files.data!.items.find(({ id }) => id === nominationFileId)?.summary;
+        return files.data!.items.find(({ id }) => id === nominationFileId)?.synthese;
       };
 
       const nominationFileId = session.files[0]!.id;
 
-      const createRes = await agent.summaries.createSummary({
+      const createRes = await agent.syntheses.createSynthese({
         path: { nominationFileId, sessionId: session.id },
       });
       expect(createRes.response?.status).toBe(201);
-      expect(await summaryOf(nominationFileId)).toBeNull();
+      expect(await syntheseOf(nominationFileId)).toBeNull();
 
-      const writeRes = await agent.summaries.writeSummary({
+      const writeRes = await agent.syntheses.writeSynthese({
         body: { content: 'Une vraie synthèse' },
         path: { nominationFileId, sessionId: session.id },
       });
       expect(writeRes.response?.status).toBe(204);
-      expect(await summaryOf(nominationFileId)).toEqual({
+      expect(await syntheseOf(nominationFileId)).toEqual({
         canRead: true,
         canWrite: true,
         id: nominationFileId,
@@ -1291,7 +1291,7 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should leave an empty summary authorless and define ownership to first writer', async ({
+    test('should leave an empty synthèse authorless and define ownership to first writer', async ({
       logIn,
       agent,
       sessions,
@@ -1302,20 +1302,20 @@ test.describe('Session E2E', () => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
       const nominationFileId = session.files[0]!.id;
-      const summaryPath = { nominationFileId, sessionId: session.id };
+      const synthesePath = { nominationFileId, sessionId: session.id };
 
-      expect((await agent.summaries.createSummary({ path: summaryPath })).response?.status).toBe(201);
-      expect((await other.summaries.createSummary({ path: summaryPath })).response?.status).toBe(201);
+      expect((await agent.syntheses.createSynthese({ path: synthesePath })).response?.status).toBe(201);
+      expect((await other.syntheses.createSynthese({ path: synthesePath })).response?.status).toBe(201);
 
-      const firstWrite = await other.summaries.writeSummary({
+      const firstWrite = await other.syntheses.writeSynthese({
         body: { content: 'Synthèse rédigée en premier' },
-        path: summaryPath,
+        path: synthesePath,
       });
       expect(firstWrite.response?.status).toBe(204);
 
-      const concurrentWrite = await agent.summaries.writeSummary({
+      const concurrentWrite = await agent.syntheses.writeSynthese({
         body: { content: 'tentative concurrente' },
-        path: summaryPath,
+        path: synthesePath,
       });
       expect(concurrentWrite.response?.status).toBe(403);
     });

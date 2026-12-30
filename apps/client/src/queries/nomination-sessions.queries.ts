@@ -877,7 +877,7 @@ export function useArchiveNominationSessionMutation(input: { sessionId: string }
     mutationFn: () => $api.sessions.archiveSession({ path: { sessionId: input.sessionId } }),
     onSettled: () => {
       const isSession = doesQueryKey.matchesAny(sessionKeys.detailSession({ sessionId: input.sessionId }));
-      // archiving freezes every view of the session (files, auditions, observations, summaries, documents),
+      // archiving freezes every view of the session (files, auditions, observations, synthèses, documents),
       // whose queries are spread across the query files: only the displayed ones refetch, without delaying the toast
       void queryClient.invalidateQueries({ predicate: (query) => !isSession(query) });
       // the banner and the read-only actions come with the reloaded session

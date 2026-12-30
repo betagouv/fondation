@@ -146,8 +146,10 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
-              import('@/pages/summary/SummaryPage').then(({ SummaryPage }) => ({ Component: SummaryPage })),
-            path: ROUTE_PATHS.SUMMARY,
+              import('@/pages/synthese/SynthesePage').then(({ SynthesePage }) => ({
+                Component: SynthesePage,
+              })),
+            path: ROUTE_PATHS.SYNTHESE,
           },
           {
             lazy: () =>

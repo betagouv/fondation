@@ -12,9 +12,9 @@ import * as $api from '@api/sdk';
 import { useLogout, usePasswordLogin, useUser } from './auth.queries';
 import { sessionKeys } from './nomination-sessions.queries';
 import { queryClient } from './query-client';
-import { summaryMutationKeys, useWriteSummaryMutation } from './summary.queries';
+import { syntheseMutationKeys, useWriteSyntheseMutation } from './synthese.queries';
 
-const SUMMARY = { nominationFileId: 'file-1', sessionId: 'session-1' };
+const SYNTHESE = { nominationFileId: 'file-1', sessionId: 'session-1' };
 const TEXT = '<p>Parcours solide</p>';
 
 function introspectionOf(userId: string) {
@@ -31,22 +31,22 @@ function introspectionOf(userId: string) {
   } as never;
 }
 
-/** a summary written by `userId`, with the means to log out and to log in again by password */
-async function renderSummaryWrittenBy(userId: string) {
+/** a synthèse written by `userId`, with the means to log out and to log in again by password */
+async function renderSyntheseWrittenBy(userId: string) {
   vi.spyOn($api.auth, 'introspectSession').mockResolvedValue(introspectionOf(userId));
   vi.spyOn($api.auth, 'login').mockResolvedValue({} as never);
   vi.spyOn($api.auth, 'logout').mockResolvedValue({} as never);
   const { result } = renderHook(
     () => {
-      const { mutateAsync } = useWriteSummaryMutation(SUMMARY);
+      const { mutateAsync } = useWriteSyntheseMutation(SYNTHESE);
       return {
         login: usePasswordLogin(),
         logout: useLogout(),
         session: useUser(),
-        summary: useAutosave({
+        synthese: useAutosave({
           failureTitle: "La synthèse n'a pas pu être enregistrée",
           mutateAsync,
-          mutationKey: summaryMutationKeys.write(SUMMARY),
+          mutationKey: syntheseMutationKeys.write(SYNTHESE),
         }),
       };
     },
@@ -72,7 +72,7 @@ async function renderSummaryWrittenBy(userId: string) {
     },
     logOut: () => act(() => result.current.logout.mutateAsync()),
     result,
-    write: (text: string) => act(() => result.current.summary.save({ text })),
+    write: (text: string) => act(() => result.current.synthese.save({ text })),
   };
 }
 
@@ -83,7 +83,7 @@ describe('queryClient', () => {
   });
 
   it('keeps nothing the API answered to a user who logged out', async () => {
-    const { logOut } = await renderSummaryWrittenBy('user-1');
+    const { logOut } = await renderSyntheseWrittenBy('user-1');
     queryClient.setQueryData(['veilleDesPostes'], { updatedBy: 'Sophie BERNARD' });
 
     await logOut();
@@ -121,29 +121,29 @@ describe('queryClient', () => {
 
   it('shows another account logged in after a log out nothing of a text the former one did not save', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(500));
-    const { logInAs, logOut, result, write } = await renderSummaryWrittenBy('sg-a');
+    vi.spyOn($api.syntheses, 'writeSynthese').mockRejectedValue(failureWith(500));
+    const { logInAs, logOut, result, write } = await renderSyntheseWrittenBy('sg-a');
     await write(TEXT);
-    expect(result.current.summary.unsavedText).toBe(TEXT);
+    expect(result.current.synthese.unsavedText).toBe(TEXT);
 
     await logOut();
     await logInAs('sg-b');
 
-    expect(result.current.summary.unsavedText).toBeUndefined();
-    expect(result.current.summary.status).toBe('saved');
+    expect(result.current.synthese.unsavedText).toBeUndefined();
+    expect(result.current.synthese.status).toBe('saved');
   });
 
   describe('when the session expires while a text is being written', () => {
     async function writeTillTheSessionExpires() {
       vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      vi.spyOn($api.summaries, 'writeSummary').mockRejectedValue(failureWith(401));
-      const summary = await renderSummaryWrittenBy('sg-a');
+      vi.spyOn($api.syntheses, 'writeSynthese').mockRejectedValue(failureWith(401));
+      const synthese = await renderSyntheseWrittenBy('sg-a');
       vi.spyOn($api.auth, 'introspectSession').mockImplementation(
         async () => httpAssert(new Response(null, { status: 401 })) as never,
       );
-      await summary.write(TEXT);
-      await waitFor(() => expect(summary.result.current.session.user).toBeNull());
-      return summary;
+      await synthese.write(TEXT);
+      await waitFor(() => expect(synthese.result.current.session.user).toBeNull());
+      return synthese;
     }
 
     it('gives the text back to its writer logged in again, told not saved, to be sent again', async () => {
@@ -151,15 +151,15 @@ describe('queryClient', () => {
 
       await logInAs('sg-a');
 
-      expect(result.current.summary.unsavedText).toBe(TEXT);
-      expect(result.current.summary.status).toBe('failed');
+      expect(result.current.synthese.unsavedText).toBe(TEXT);
+      expect(result.current.synthese.status).toBe('failed');
 
-      const writeSummary = vi.mocked($api.summaries.writeSummary).mockResolvedValue({} as never);
-      act(() => result.current.summary.retry?.());
+      const writeSynthese = vi.mocked($api.syntheses.writeSynthese).mockResolvedValue({} as never);
+      act(() => result.current.synthese.retry?.());
 
-      await waitFor(() => expect(result.current.summary.status).toBe('saved'));
+      await waitFor(() => expect(result.current.synthese.status).toBe('saved'));
       // the save that met the expired session, then the one sent again
-      expect(writeSummary).toHaveBeenCalledTimes(2);
+      expect(writeSynthese).toHaveBeenCalledTimes(2);
     });
 
     it('shows another account logged in nothing of it', async () => {
@@ -167,8 +167,8 @@ describe('queryClient', () => {
 
       await logInAs('sg-b');
 
-      expect(result.current.summary.unsavedText).toBeUndefined();
-      expect(result.current.summary.status).toBe('saved');
+      expect(result.current.synthese.unsavedText).toBeUndefined();
+      expect(result.current.synthese.status).toBe('saved');
     });
   });
 });

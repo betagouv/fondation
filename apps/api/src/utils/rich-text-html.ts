@@ -58,7 +58,7 @@ const ATTRIBUTES_BY_TEXT_TAG: AttributesByTag = new Map([
   ['ul', noAttribute],
 ]);
 
-// the links, tables and videos of a help page stay out of the rapports, summaries and comments of the membres
+// the links, tables and videos of a help page stay out of the rapports, synthèses and comments of the membres
 const ATTRIBUTES_BY_PAGE_TAG: AttributesByTag = new Map([
   ...ATTRIBUTES_BY_TEXT_TAG,
   ['a', new Map([['href', (value) => webUrl(value) || mailAddress(value) || sectionAnchor(value)]])],

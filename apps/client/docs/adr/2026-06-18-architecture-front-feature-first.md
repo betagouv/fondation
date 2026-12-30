@@ -22,7 +22,7 @@ src/
 │  ├─ rapports/
 │  ├─ secretariat-general/
 │  ├─ shared/
-│  └─ summary/
+│  └─ synthese/
 ├─ hooks/
 └─ design-system/
 ```
@@ -68,7 +68,7 @@ src/features/
 ├─ observations/
 ├─ rapports/
 ├─ sessions/
-├─ summary/
+├─ synthese/
 └─ transparence/
 ```
 
@@ -142,7 +142,7 @@ src/pages/
 ├─ rapports/
 ├─ sessions/
 ├─ spaces/
-├─ summary/
+├─ synthese/
 └─ transparence/
 ```
 
@@ -215,7 +215,7 @@ de comportement**. Chaque PR suit la même procédure :
 
 | #   | PR                                                     | Périmètre                                                     |
 | --- | ------------------------------------------------------ | ------------------------------------------------------------- |
-| 1   | [#427](https://github.com/betagouv/fondation/pull/427) | `summary` (pilote, valide la convention)                      |
+| 1   | [#427](https://github.com/betagouv/fondation/pull/427) | `synthese` (pilote, valide la convention)                     |
 | 2   | [#428](https://github.com/betagouv/fondation/pull/428) | `rapports`                                                    |
 | 3   | [#429](https://github.com/betagouv/fondation/pull/429) | dissolution de `secretariat-general` dans les features métier |
 | 4   | [#430](https://github.com/betagouv/fondation/pull/430) | `admin`                                                       |

@@ -14,7 +14,7 @@ type Complement<T, U> = RemoveEmpty<
 >;
 
 export type TestSteps = typeof api & { ['@client']: Client; ['@user']: { id: string } | undefined };
-export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'rapports' | 'files' | '@client' | '@user'> & {
+export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSessions' | 'files' | 'rapports'> & {
   auth: Pick<(typeof api)['auth'], 'introspectSession' | 'logout'>;
   feedbacks: Pick<TestSteps['feedbacks'], 'sendFeedback'>;
   help: Pick<TestSteps['help'], 'detailHelpPage' | 'detailReaderHelpPage'>;
@@ -35,8 +35,8 @@ export type TestStepsMembre = Pick<TestSteps, 'archivedSessions' | 'rapports' | 
     | 'listObservations'
     | 'writeMembreComment'
   >;
-  summaries: Pick<TestSteps['summaries'], 'detailSummary' | 'generateAttachmentPublicUrl'>;
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
+  syntheses: Pick<TestSteps['syntheses'], 'detailSynthese' | 'generateAttachmentPublicUrl'>;
   veilleDesPostes: Pick<
     TestSteps['veilleDesPostes'],
     | 'findJuridictionComment'
@@ -81,8 +81,8 @@ export type TestStepsAgent = Omit<
   news: TestStepsMembre['news'];
   // the secretariat also reads the observations it receives
   observations: TestSteps['observations'];
-  // the secretariat also reads the summaries it writes
-  summaries: Pick<TestSteps['summaries'], 'detailSummary'>;
+  // the secretariat also reads the synthèses it writes
+  syntheses: Pick<TestSteps['syntheses'], 'detailSynthese'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
   // the secretariat also reads the veille it edits
   veilleDesPostes: TestSteps['veilleDesPostes'];

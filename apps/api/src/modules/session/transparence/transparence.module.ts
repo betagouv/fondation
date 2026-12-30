@@ -6,7 +6,7 @@ import { MagistratModule } from '../../magistrat/magistrat.module';
 import { MembresModule } from '../../membres';
 import { ObservationModule } from '../../observation/observation.module';
 import { RapportModule } from '../../rapport/rapport.module';
-import { SummaryModule } from '../summaries/summary.module';
+import { SyntheseModule } from '../syntheses/synthese.module';
 
 import { ArchivedSessionsController } from './archived-sessions.controller';
 import { AffectationVersionFinder } from './infrastructure/finders/affectation-version.finder';
@@ -64,9 +64,9 @@ import { SessionController } from './transparence.controller';
 
 @Module({
   controllers: [ArchivedSessionsController, MembreSessionsController, SessionController],
-  exports: [TransparenceService, SummaryModule],
+  exports: [TransparenceService, SyntheseModule],
   imports: [
-    SummaryModule,
+    SyntheseModule,
     MembresModule,
     forwardRef(() => IngestModule),
     forwardRef(() => DocsModule),

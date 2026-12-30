@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { PageStory } from '@/shared/storybook/PageStory';
 import { STORY_SESSION } from '@/shared/storybook/story-session';
 import { STORY_AUTHORS, STORY_USERS, STORY_VIEWS, type StoryView } from '@/shared/storybook/story-users';
-import { summaryObservationsHandlers } from '@/shared/storybook/summary.fixtures';
+import { syntheseObservationsHandlers } from '@/shared/storybook/synthese.fixtures';
 import { getGdsRapportPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedNominationFileDto,
@@ -85,7 +85,7 @@ const NOMINATION_FILE: DetailedNominationFileDto = {
   membresDeportes: [],
   rapporteurWarnings: [],
   rapporteurs: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
-  summary: null,
+  synthese: null,
 };
 
 const MEMBRE_RAPPORTS: ListedMembreSessionRapportsDto = {
@@ -141,7 +141,7 @@ const meta = {
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      ...summaryObservationsHandlers,
+      ...syntheseObservationsHandlers,
       http.get('*/api/rapports/v2/:rapportId', () =>
         HttpResponse.json<DetailedRapportDto>({
           ...RAPPORT,

@@ -1,7 +1,7 @@
 export const headingLevels = [1, 2, 3] as const;
 export type HeadingLevel = (typeof headingLevels)[number];
 
-/** 'text' is the editor of the summaries and comments, 'page' adds what a help page needs */
+/** 'text' is the editor of the synthèses and comments, 'page' adds what a help page needs */
 export const EDITOR_FEATURES = ['page', 'text'] as const;
 export type EditorFeatures = (typeof EDITOR_FEATURES)[number];
 

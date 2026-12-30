@@ -2,12 +2,12 @@ import { http, HttpResponse } from 'msw';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
-  CreatedSummaryDto,
+  CreatedSyntheseDto,
   DetailedNominationFileAttachmentDto,
   DetailedSessionOrdreDuJour,
   DetailedSessionProcesVerbalDto,
   DetailedUserResponseDto,
-  GeneratedSummaryAttachmentPublicUrlDto,
+  GeneratedSyntheseAttachmentPublicUrlDto,
   GetObservationFileUrlResponseDto,
   ListedNewsEditionsDto,
   ListedObservationsAttachmentsDto,
@@ -108,8 +108,8 @@ export const sidePanelHandlers = [
     noContent,
   ),
 
-  http.post('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary', () =>
-    HttpResponse.json<CreatedSummaryDto>({ id: 'summary-1' }, { status: 201 }),
+  http.post('*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese', () =>
+    HttpResponse.json<CreatedSyntheseDto>({ id: 'synthese-1' }, { status: 201 }),
   ),
 
   http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/attachments/:fileId', ({ params }) =>
@@ -129,9 +129,9 @@ export const sidePanelHandlers = [
       }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/summary/attachments/:fileId/url',
+    '*/api/sessions/v2/:sessionId/files/:nominationFileId/synthese/attachments/:fileId/url',
     ({ params }) =>
-      HttpResponse.json<GeneratedSummaryAttachmentPublicUrlDto>({
+      HttpResponse.json<GeneratedSyntheseAttachmentPublicUrlDto>({
         id: String(params.fileId),
         name: 'document.pdf',
         type: 'application/pdf',

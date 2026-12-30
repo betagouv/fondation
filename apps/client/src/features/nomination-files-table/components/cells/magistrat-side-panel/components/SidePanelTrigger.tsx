@@ -23,7 +23,7 @@ export function SidePanelTrigger(props: { nominationFile: SessionNominationFile 
   const annotations: string[] = [];
   if (props.nominationFile.memo?.visibility === 'VISIBLE' && props.nominationFile.memo.value)
     annotations.push(intl.formatMessage({ defaultMessage: 'mémo' }));
-  if (props.nominationFile.summary?.canWrite || props.nominationFile.summary?.canRead)
+  if (props.nominationFile.synthese?.canWrite || props.nominationFile.synthese?.canRead)
     annotations.push(intl.formatMessage({ defaultMessage: 'synthèse' }));
   if ((props.nominationFile.comment?.trim().length ?? 0) > 0)
     annotations.push(intl.formatMessage({ defaultMessage: 'commentaire' }));

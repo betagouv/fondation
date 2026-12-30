@@ -10,7 +10,7 @@ import { SidePanelProvider } from '../../context/SidePanelProvider';
 import { frFormat } from '@/i18n/formats';
 import { makeSessionNominationFileList } from '@/test-utils/factories/session-nomination-file.factory';
 import * as $api from '@api/sdk';
-import type { DetailedSummaryDto } from '@api/types';
+import type { DetailedSyntheseDto } from '@api/types';
 
 import { AuditionDateForm } from './AuditionDateForm';
 
@@ -34,8 +34,8 @@ function spyOnSave() {
 
 function renderAuditionDate(props: {
   editable: boolean;
-  initialAuditionDate: DetailedSummaryDto['auditionDate'];
-  initialAuditionTime: DetailedSummaryDto['auditionTime'];
+  initialAuditionDate: DetailedSyntheseDto['auditionDate'];
+  initialAuditionTime: DetailedSyntheseDto['auditionTime'];
   isShared?: boolean;
   withSchedule?: boolean;
 }) {
