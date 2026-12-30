@@ -15,9 +15,9 @@ import { multipartJson } from '@/utils/multipart-json';
 import * as $api from '@api/sdk';
 import type {
   AffectRapporteursDto,
-  ImportNominationSessionFromLodamXlsxDto,
-  ListedNominationSessionsDto,
+  ImportSessionFromLodamXlsxDto,
   ListedPropositionAttachmentDto,
+  ListedSessionsDto,
   ListPropositionsData,
   ListSessionsOfTypeGardeDesSceauxData,
   PaginatedPropositions,
@@ -298,7 +298,7 @@ export function usePublishVersionMutation() {
 
   return useMutation({
     mutationFn: async (mutation: { sessionId: string }): Promise<void> => {
-      await $api.sessions.publishNominationSessionAffectationsVersion({
+      await $api.sessions.publishSessionAffectationsVersion({
         path: { sessionId: mutation.sessionId },
       });
     },
@@ -338,7 +338,7 @@ export function useAutoAffectationMutation() {
   });
 }
 
-export function useCreateNominationSessionFromLodamMutation() {
+export function useCreateSessionFromLodamMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
@@ -355,7 +355,7 @@ export function useCreateNominationSessionFromLodamMutation() {
         const { data = null } = await $api.sessions.createSessionFromLodam({
           body: {
             file,
-            form: multipartJson(form satisfies ImportNominationSessionFromLodamXlsxDto['form']),
+            form: multipartJson(form satisfies ImportSessionFromLodamXlsxDto['form']),
           },
         });
         return data;
@@ -378,7 +378,7 @@ export function useCreateNominationSessionFromLodamMutation() {
   });
 }
 
-export function useAddNominationSessionAttachmentMutation() {
+export function useAddSessionAttachmentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { files: readonly File[] | FileList; sessionId: string }) => {
@@ -396,7 +396,7 @@ export function useAddNominationSessionAttachmentMutation() {
   });
 }
 
-export const useRemoveNominationSessionAttachmentMutation = () => {
+export const useRemoveSessionAttachmentMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (props: { fileId: string; sessionId: string }) => {
@@ -412,7 +412,7 @@ export const useRemoveNominationSessionAttachmentMutation = () => {
   });
 };
 
-export function useRenameNominationSessionAttachmentMutation() {
+export function useRenameSessionAttachmentMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (props: { fileId: string; name: string; sessionId: string }) => {
@@ -426,23 +426,23 @@ export function useRenameNominationSessionAttachmentMutation() {
   });
 }
 
-export const useListNominationSessionAttachmentsQuery = (props: { sessionId: string }) =>
+export const useListSessionAttachmentsQuery = (props: { sessionId: string }) =>
   useQuery({
     placeholderData: (prev) => prev,
     queryFn: () =>
       $api.sessions
-        .listNominationSessionAttachments({
+        .listSessionAttachments({
           path: { sessionId: props.sessionId },
         })
         .then(({ data = null }) => data),
     queryKey: sessionKeys.listSessionAttachments({ sessionId: props.sessionId }),
   });
 
-export const useCreateNominationSessionAttachmentUrlMutation = () =>
+export const useCreateSessionAttachmentUrlMutation = () =>
   useMutation({
     mutationFn: (props: { fileId: string; sessionId: string }) =>
       $api.sessions
-        .createNominationSessionAttachmentUrl({
+        .createSessionAttachmentUrl({
           path: { fileId: props.fileId, sessionId: props.sessionId },
         })
         .then(({ data = null }) => data),
@@ -566,7 +566,7 @@ export const useCreatePropositionAttachmentUrlMutation = () =>
         .then(({ data = null }) => data),
   });
 
-export const useUpdateNominationSessionMutation = () => {
+export const useUpdateSessionMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -581,7 +581,7 @@ export const useUpdateNominationSessionMutation = () => {
       };
       sessionId: string;
     }) => {
-      await $api.sessions.updateNominationSession({
+      await $api.sessions.updateSession({
         body: input.data,
         path: { sessionId: input.sessionId },
       });
@@ -594,12 +594,12 @@ export const useUpdateNominationSessionMutation = () => {
   });
 };
 
-export const useDetailedNominationSessionQuery = (input: { sessionId: string | undefined }) =>
+export const useDetailedSessionQuery = (input: { sessionId: string | undefined }) =>
   useQuery({
     enabled: !!input.sessionId,
     queryFn: () =>
       $api.sessions
-        .detailsNominationSession({
+        .detailsSession({
           path: { sessionId: input.sessionId! },
         })
         .then(({ data = null }) => data),
@@ -631,19 +631,19 @@ export function useWriteSessionCommentMutation(input: { sessionId: string }) {
 const GDS_SESSIONS_PAGE_SIZE = 50;
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
-function selectGdsSessions(data: InfiniteData<ListedNominationSessionsDto | null>) {
+function selectGdsSessions(data: InfiniteData<ListedSessionsDto | null>) {
   return {
     items: data.pages.flatMap((page) => page?.items ?? []),
     totalCount: data.pages.at(-1)?.totalCount ?? 0,
   };
 }
 
-export const useInfiniteGdsNominationSessionsQuery = (options: {
+export const useInfiniteGdsSessionsQuery = (options: {
   filters: GdsSessionsFilters;
   sorting: GdsSessionsSorting;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedNominationSessionsDto | null) => lastPage?.nextPageIndex,
+    getNextPageParam: (lastPage: ListedSessionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -856,7 +856,7 @@ export function usePropositionsAlertMutation(input: { sessionId: string }) {
   });
 }
 
-export function useArchiveNominationSessionMutation(input: { sessionId: string }) {
+export function useArchiveSessionMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => $api.sessions.archiveSession({ path: { sessionId: input.sessionId } }),
@@ -871,10 +871,10 @@ export function useArchiveNominationSessionMutation(input: { sessionId: string }
   });
 }
 
-export function useDeleteNominationSessionMutation(input: { sessionId: string }) {
+export function useDeleteSessionMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => $api.sessions.deleteNominationSession({ path: { sessionId: input.sessionId } }),
+    mutationFn: () => $api.sessions.deleteSession({ path: { sessionId: input.sessionId } }),
     onSuccess: () =>
       queryClient.removeQueries({
         predicate: doesQueryKey.matchesAny(

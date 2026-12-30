@@ -23,8 +23,8 @@ import type { DropdownHandle } from '@/shared/ui/dropdown';
 import { type FromPropositionsListState, getGdsRapportPath } from '@/utils/route-path.utils';
 import { membreFullName } from '@/utils/user.utils';
 import { useUser } from '@queries/auth.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
 import { useMyRapportQuery } from '@queries/rapports.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { PrioriteSelect, RapporteurSelect } from './AffectationFields';
 import { MagistratPriorFollowUps } from './MagistratPriorFollowUps';

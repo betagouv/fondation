@@ -2,7 +2,7 @@ import { excludedJuridictionConflictsOf } from '@/features/propositions-table/co
 import { useRapporteurWarnings } from '@/features/propositions-table/context/rapporteur-warnings';
 import { useExcludedJuridictionTitles } from '@/features/propositions-table/hooks/useExcludedJuridictionTitles';
 import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 export function RapporteursCell(props: { proposition: SessionProposition }) {
   const conflicts = excludedJuridictionConflictsOf(

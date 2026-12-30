@@ -9,7 +9,7 @@ import {
   useAffectPropositionsRapporteursMutation,
   useUpdatePropositionsPrioritesMutation,
   type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 export function useAffectation(props: {
   onSaved: () => void;

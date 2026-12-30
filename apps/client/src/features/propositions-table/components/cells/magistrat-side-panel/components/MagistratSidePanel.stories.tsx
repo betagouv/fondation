@@ -37,8 +37,8 @@ import type {
   UpdateObservationDto,
 } from '@api/types';
 import type { FoundMagistrat } from '@queries/magistrats.queries';
-import { sessionKeys, type SessionProposition } from '@queries/nomination-sessions.queries';
 import type { Observation } from '@queries/observations.queries';
+import { sessionKeys, type SessionProposition } from '@queries/sessions.queries';
 
 import { MagistratSidePanel } from './MagistratSidePanel';
 

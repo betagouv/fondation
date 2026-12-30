@@ -8,7 +8,7 @@ import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
 import { STORY_SESSION } from '@/shared/storybook/story-session';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TableauDeBordResume } from './TableauDeBordResume';
 
@@ -22,7 +22,7 @@ const sessionHandlers = [
   http.post('*/api/sessions/v2/:sessionId/validation', noContent),
 ];
 
-const SESSION: DetailedNominationSessionDto = {
+const SESSION: DetailedSessionDto = {
   ...STORY_SESSION,
   dueDate: { day: 13, month: 3, year: 2026 },
   isValidated: false,
@@ -37,7 +37,7 @@ const STATUSES = {
   validated: { isValidated: true },
   archivable: { isArchivable: true, isValidated: true },
   archived: { isArchived: true, isValidated: true },
-} satisfies Record<string, Partial<DetailedNominationSessionDto>>;
+} satisfies Record<string, Partial<DetailedSessionDto>>;
 type Status = keyof typeof STATUSES;
 
 function TableauDeBordResumeStory(props: {
@@ -45,7 +45,7 @@ function TableauDeBordResumeStory(props: {
   hasDsjPresentationDate: boolean;
   status: Status;
 }) {
-  const session: DetailedNominationSessionDto = {
+  const session: DetailedSessionDto = {
     ...SESSION,
     ...STATUSES[props.status],
     dsjPresentationDate: props.hasDsjPresentationDate ? { day: 20, month: 3, year: 2026 } : null,

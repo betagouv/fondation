@@ -18,13 +18,13 @@ import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { SESSION_SPACES, type SessionSpace } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
-import type { ListedArchivedNominationSessionsDto } from '@api/types';
+import type { ListedArchivedSessionsDto } from '@api/types';
 import {
   type ArchivedSessionsSorting,
-  useInfiniteArchivedGdsNominationSessionsQuery,
-} from '@queries/archived-nomination-sessions.queries';
+  useInfiniteArchivedGdsSessionsQuery,
+} from '@queries/archived-sessions.queries';
 
-type ArchivedSession = ListedArchivedNominationSessionsDto['items'][number];
+type ArchivedSession = ListedArchivedSessionsDto['items'][number];
 
 const h = createColumnHelper<ArchivedSession>();
 function useArchivedSessionColumns(props: { space: SessionSpace; withFormationFilter: boolean }) {
@@ -131,7 +131,7 @@ export function ArchivedSessionsTable(props: {
     : undefined;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteArchivedGdsNominationSessionsQuery({
+    useInfiniteArchivedGdsSessionsQuery({
       filters: { formations, search: tableState.globalFilter },
       sorting,
     });

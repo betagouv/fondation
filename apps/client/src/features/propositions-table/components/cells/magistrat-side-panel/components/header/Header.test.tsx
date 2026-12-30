@@ -18,9 +18,9 @@ import * as $api from '@api/sdk';
 import type { FoundPriorFollowUpsDto, FoundPropositionMembresRapportDto } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 import { membreKeys, type ListMembresOptions } from '@queries/membres.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
 import { observationKeys } from '@queries/observations.queries';
 import { rapportKeys } from '@queries/rapports.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { Header } from './Header';
 

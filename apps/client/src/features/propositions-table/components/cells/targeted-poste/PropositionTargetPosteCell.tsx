@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { Tooltip } from '@/shared/ui/tooltip';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { usePropositionTargetPosteModal } from './PropositionTargetPosteContext';
 

@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 import { usePropositionsTable } from '@/features/propositions-table/context/propositions-table.context';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { usePropositionAuditionHistoryQuery } from '@queries/auditions.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { AuditionDateForm } from './AuditionDateForm';
 import { AuditionRequestToggle } from './AuditionRequestToggle';

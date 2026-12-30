@@ -8,9 +8,9 @@ import { canReadSession } from '../../../../shared/policies/session.policies';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 
-export type NominationSessionState = 'ARCHIVED' | 'DELETED' | 'OPEN';
+export type SessionState = 'ARCHIVED' | 'DELETED' | 'OPEN';
 
-export type FoundNominationSession = {
+export type FoundSession = {
   date: DateOnly;
   formation: FormationEnum;
   id: string;
@@ -20,10 +20,10 @@ export type FoundNominationSession = {
 };
 
 @Injectable()
-export class NominationSessionFinder {
+export class SessionFinder {
   constructor(private readonly db: Db) {}
 
-  async state(query: { sessionId: string }): Promise<NominationSessionState> {
+  async state(query: { sessionId: string }): Promise<SessionState> {
     const session = await this.db.tx.session.findUnique({
       select: { archivedAt: true, deletedAt: true } satisfies Prisma.SessionSelect,
       where: { id: query.sessionId },
@@ -36,7 +36,7 @@ export class NominationSessionFinder {
   }
 
   /** deleted sessions are left out */
-  async find(query: { sessionIds: readonly string[] }): Promise<Map<string, FoundNominationSession>> {
+  async find(query: { sessionIds: readonly string[] }): Promise<Map<string, FoundSession>> {
     const sessions = await this.db.tx.session.findMany({
       select: {
         archivedAt: true,
@@ -64,7 +64,7 @@ export class NominationSessionFinder {
     );
   }
 
-  async getVisible(query: { role: RoleEnum; sessionId: string }): Promise<FoundNominationSession> {
+  async getVisible(query: { role: RoleEnum; sessionId: string }): Promise<FoundSession> {
     const sessions = await this.find({ sessionIds: [query.sessionId] });
     const session = sessions.get(query.sessionId);
     if (!session || !canReadSession(session, query)) throw new NotFoundException();

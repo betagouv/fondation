@@ -8,14 +8,14 @@ import { createPaginatedZodDto, paginate, Pagination } from '../../../../framewo
 import { Sortable } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
-import { ListGdsNominationSessionsQueryDto } from '../dtos/transparence-session.dto';
+import { ListGdsSessionsQueryDto } from '../dtos/transparence-session.dto';
 import { SessionsRestitueesFinder } from '../finders/sessions-restituees.finder';
 
 const SESSION_STATUSES = ['TO_VALIDATE', 'READY', 'RESTITUE'] as const;
 type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 @Injectable()
-export class ListNominationSessionsQuery {
+export class ListSessionsQuery {
   constructor(
     private readonly db: Db,
     private readonly sessionsRestitueesFinder: SessionsRestitueesFinder,
@@ -25,9 +25,9 @@ export class ListNominationSessionsQuery {
     search: string | null;
     typeDeSaisine: TypeDeSaisineEnum;
     formations: readonly FormationEnum[] | undefined;
-    sorting: Sortable<ListGdsNominationSessionsQueryDto>;
+    sorting: Sortable<ListGdsSessionsQueryDto>;
     pagination: Pagination;
-  }): Promise<ListedNominationSessionsDto> {
+  }): Promise<ListedSessionsDto> {
     const where: Prisma.SessionWhereInput = {
       deletedAt: null,
       archivedAt: null,
@@ -82,7 +82,7 @@ export class ListNominationSessionsQuery {
       date: DateOnly.fromUtcDate(s.date).toJson(),
       dueDate: DateOnly.fromOptionalUtcDate(s.transparenceGds?.dueDate)?.toJson() ?? null,
       typeDeSaisine: s.typeDeSaisine,
-      status: ListNominationSessionsQuery.computeStatus(s, restitueIds),
+      status: ListSessionsQuery.computeStatus(s, restitueIds),
     }));
 
     return paginate({ items, totalCount, pagination: query.pagination });
@@ -98,7 +98,7 @@ export class ListNominationSessionsQuery {
   }
 }
 
-export class ListedNominationSessionsDto extends createPaginatedZodDto(
+export class ListedSessionsDto extends createPaginatedZodDto(
   z.object({
     id: z.string(),
     name: z.string(),

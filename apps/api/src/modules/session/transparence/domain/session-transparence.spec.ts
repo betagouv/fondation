@@ -484,8 +484,8 @@ describe('SessionTransparence', () => {
     ]);
   });
 
-  describe('NominationSession tree creation (LODAM)', () => {
-    it('should create a nomination session tree', () => {
+  describe('Session tree creation (LODAM)', () => {
+    it('should create a session tree', () => {
       const session = SessionTransparence.createLodamNominationTreeAndAffectMembres({
         date: new DateOnly(2025, 1, 1),
         dueDate: null,
@@ -679,7 +679,7 @@ describe('SessionTransparence', () => {
   it('should define the proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [
         {
           auditionRequired: false,
@@ -709,7 +709,7 @@ describe('SessionTransparence', () => {
   it('should define another proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [
         {
           auditionRequired: false,
@@ -737,7 +737,7 @@ describe('SessionTransparence', () => {
   it('should reset the proposition issue', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [
         {
           auditionRequired: false,
@@ -1130,7 +1130,7 @@ describe('SessionTransparence', () => {
   it('should add attachments to a proposition', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [
         {
           auditionRequired: false,
@@ -1166,7 +1166,7 @@ describe('SessionTransparence', () => {
   it('should remove an attachment from a proposition', () => {
     const session = SessionTransparence.from({
       formation: 'SIEGE',
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [
         {
           auditionRequired: false,

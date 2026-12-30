@@ -7,7 +7,7 @@ import { usePropositionsTable } from '../context/propositions-table.context';
 import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
 import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { sessionIssueLabel } from './cells/issue-proposition/issue-proposition.utils';
 

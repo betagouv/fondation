@@ -24,7 +24,7 @@ import type {
 import { auditionKeys } from './auditions.queries';
 import { autosaveMutationOptions } from './autosave-mutation';
 import { MAGISTRAT_SEARCH_MIN_LENGTH } from './magistrats.queries';
-import { mapCachedPropositions, sessionKeys } from './nomination-sessions.queries';
+import { mapCachedPropositions, sessionKeys } from './sessions.queries';
 
 export type Observation = ListObservationsResponseDto['observations'][number];
 export type Observant = NonNullable<Observation['magistrat']>;

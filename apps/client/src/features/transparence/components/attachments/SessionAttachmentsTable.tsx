@@ -13,9 +13,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { DataTable, rowCell } from '@/shared/ui/data-table';
 import { formatFileSize } from '@/utils/file.utils';
-import type { ListedNominationSessionAttachmentDto } from '@api/types';
+import type { ListedSessionAttachmentDto } from '@api/types';
 
-export type SessionAttachment = ListedNominationSessionAttachmentDto['items'][number];
+export type SessionAttachment = ListedSessionAttachmentDto['items'][number];
 
 const h = createColumnHelper<SessionAttachment>();
 

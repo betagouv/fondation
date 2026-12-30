@@ -6,18 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TransparenceActions } from './TransparenceActions';
 
 const { successToast } = vi.hoisted(() => ({ successToast: vi.fn() }));
 
-vi.mock('@queries/nomination-sessions.queries', () => ({
-  useArchiveNominationSessionMutation: () => ({
+vi.mock('@queries/sessions.queries', () => ({
+  useArchiveSessionMutation: () => ({
     isPending: false,
     mutate: (_: undefined, options: { onSuccess: () => void }) => options.onSuccess(),
   }),
-  useDeleteNominationSessionMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteSessionMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), success: successToast }) }));
@@ -28,7 +28,7 @@ function CurrentPath() {
   return <p>{useLocation().pathname}</p>;
 }
 
-const NEW_SESSION: DetailedNominationSessionDto = {
+const NEW_SESSION: DetailedSessionDto = {
   date: { year: 2028, month: 3, day: 12 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
@@ -47,7 +47,7 @@ const NEW_SESSION: DetailedNominationSessionDto = {
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 
-function renderActions(transparence: DetailedNominationSessionDto, onArchived = vi.fn()) {
+function renderActions(transparence: DetailedSessionDto, onArchived = vi.fn()) {
   return render(
     <MemoryRouter initialEntries={[SESSION_PATH]}>
       <IntlProvider defaultLocale="fr" locale="fr">

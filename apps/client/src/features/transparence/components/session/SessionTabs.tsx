@@ -4,20 +4,17 @@ import { generatePath } from 'react-router';
 
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import { ROUTE_PATHS, SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 import { useSessionAuditionsCountsQuery } from '@queries/auditions.queries';
-import {
-  useListNominationSessionAttachmentsQuery,
-  usePropositionsStatusCountsQuery,
-} from '@queries/nomination-sessions.queries';
 import { useSessionObservationsCountQuery } from '@queries/observations.queries';
 import { useFindSessionDocsQuery } from '@queries/ordre-du-jour.queries';
+import { useListSessionAttachmentsQuery, usePropositionsStatusCountsQuery } from '@queries/sessions.queries';
 
 export function MembreSessionTabsBar(props: { sessionId: string }) {
   const { formatMessage } = useIntl();
   const [openedProposition] = useQueryState(SIDE_PANEL_PROPOSITION_PARAM);
 
-  const { data: attachments } = useListNominationSessionAttachmentsQuery({ sessionId: props.sessionId });
+  const { data: attachments } = useListSessionAttachmentsQuery({ sessionId: props.sessionId });
   const { data: auditionCounts } = useSessionAuditionsCountsQuery({ sessionId: props.sessionId });
 
   const params = { sessionId: props.sessionId };
@@ -51,7 +48,7 @@ export function MembreSessionTabsBar(props: { sessionId: string }) {
   );
 }
 
-export function SessionTabsBar(props: { transparence: DetailedNominationSessionDto }) {
+export function SessionTabsBar(props: { transparence: DetailedSessionDto }) {
   const { transparence } = props;
   const { formatMessage } = useIntl();
   const [openedProposition] = useQueryState(SIDE_PANEL_PROPOSITION_PARAM);
@@ -59,7 +56,7 @@ export function SessionTabsBar(props: { transparence: DetailedNominationSessionD
   const { data: docs } = useFindSessionDocsQuery({
     sessionId: transparence.id,
   });
-  const { data: attachments } = useListNominationSessionAttachmentsQuery({
+  const { data: attachments } = useListSessionAttachmentsQuery({
     sessionId: transparence.id,
   });
   const { data: propositionCounts } = usePropositionsStatusCountsQuery({

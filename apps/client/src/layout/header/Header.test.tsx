@@ -12,7 +12,7 @@ import { ArchivedSessionContext } from '@/shared/context/archived-session';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import { authKeys } from '@queries/auth.queries';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { AppHeader } from './Header';
 

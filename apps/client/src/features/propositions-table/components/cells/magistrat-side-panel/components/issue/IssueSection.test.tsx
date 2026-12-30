@@ -28,7 +28,7 @@ vi.mock('../../../issue-proposition/IssueCommentModalContext', () => ({
 
 vi.mock('../membres-deportes/MembresDeportes', () => ({ MembresDeportes: () => <p>Membres déportés</p> }));
 
-vi.mock('@queries/nomination-sessions.queries', async (orig) => ({
+vi.mock('@queries/sessions.queries', async (orig) => ({
   ...(await orig<object>()),
   useDefineIssuePropositionMutation: () => ({ mutate: vi.fn(), reset: vi.fn() }),
 }));

@@ -1,14 +1,10 @@
-export const NOMINATION_SESSION_PROPOSITION_STATUSES = [
-  'A_RESTITUER',
-  'DSJ_PLANNED',
-  'DSJ_RESTITUE',
-] as const;
+export const SESSION_PROPOSITION_STATUSES = ['A_RESTITUER', 'DSJ_PLANNED', 'DSJ_RESTITUE'] as const;
 
-export type NominationSessionPropositionStatusEnum = (typeof NOMINATION_SESSION_PROPOSITION_STATUSES)[number];
+export type SessionPropositionStatusEnum = (typeof SESSION_PROPOSITION_STATUSES)[number];
 
-export type NominationSessionPropositionStatus = {
+export type SessionPropositionStatus = {
   dates: Date[];
-  value: NominationSessionPropositionStatusEnum;
+  value: SessionPropositionStatusEnum;
 };
 
 type LinkedDoc = {
@@ -22,7 +18,7 @@ type LinkedDoc = {
  */
 export function transparencePropositionStatus(proposition: {
   docs: readonly LinkedDoc[];
-}): NominationSessionPropositionStatus {
+}): SessionPropositionStatus {
   const latestDocs = ofLatestSeance(proposition.docs);
 
   const restitue = latestDocs.flatMap((doc) =>

@@ -1,6 +1,6 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
 
-import { useCountUsersNewSessionsQuery } from '@queries/nomination-sessions.queries';
+import { useCountUsersNewSessionsQuery } from '@queries/sessions.queries';
 
 export function ManageSessionsLink() {
   const { data } = useCountUsersNewSessionsQuery();

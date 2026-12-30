@@ -60,17 +60,17 @@ export class AutoAffectationWorkload {
         return 3;
 
       case 'I': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session newer than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session newer than 2025-12-01`);
         return 2;
       }
 
       case 'II': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session newer than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session newer than 2025-12-01`);
         return 1;
       }
 
       case 'HH': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session newer than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session newer than 2025-12-01`);
         return 3;
       }
 
@@ -103,16 +103,16 @@ export class AutoAffectationWorkload {
         return 3;
 
       case 'G1': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session older than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session older than 2025-12-01`);
         return 1;
       }
       case 'G2': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session older than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session older than 2025-12-01`);
         return 2;
       }
       case 'G3':
       case 'G3sup': {
-        logger.warn(`Received grade ${proposition.grade} for nomination session older than 2025-12-01`);
+        logger.warn(`Received grade ${proposition.grade} for session older than 2025-12-01`);
         return 3;
       }
 

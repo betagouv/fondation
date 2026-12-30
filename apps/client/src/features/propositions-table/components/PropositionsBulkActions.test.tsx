@@ -8,7 +8,7 @@ import { ObservationsModalProvider } from '@/features/observations/context/Obser
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ValidationError } from '@/utils/validation-error';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { PropositionsBulkActions } from './PropositionsBulkActions';
 
@@ -78,7 +78,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('@queries/nomination-sessions.queries', async (importOriginal) => ({
+vi.mock('@queries/sessions.queries', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAffectPropositionsRapporteursMutation: () => ({ isPending: false, mutate: affectRapporteurs }),
   useDefineIssuePropositionsMutation: () => ({ isPending: false, mutate: defineIssue }),

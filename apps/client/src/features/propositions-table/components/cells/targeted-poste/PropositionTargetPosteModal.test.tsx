@@ -14,7 +14,7 @@ const openSidePanel = vi.fn();
 const success = vi.fn();
 let hideAlertError: Error | null = null;
 
-vi.mock('@queries/nomination-sessions.queries', () => ({
+vi.mock('@queries/sessions.queries', () => ({
   useAddPropositionAttachmentsMutation: () => ({ mutateAsync: addAttachment, isPending: false }),
   usePropositionsAlertMutation: () => ({
     error: hideAlertError,

@@ -20,8 +20,8 @@ async function filesOfValidatedVersionsReading(sql: Sql, html: string): Promise<
 
 /** moves the session to a date, its other fields as they are, and returns the date it had */
 async function setSessionDate(agent: TestStepsAgent, sessionId: string, date: string): Promise<string> {
-  const { data: details } = await agent.sessions.detailsNominationSession({ path: { sessionId }, throwOnError: true });
-  await agent.sessions.updateNominationSession({
+  const { data: details } = await agent.sessions.detailsSession({ path: { sessionId }, throwOnError: true });
+  await agent.sessions.updateSession({
     body: {
       date,
       dsjPresentationDate: details.dsjPresentationDate && isoDate(details.dsjPresentationDate),
@@ -107,7 +107,7 @@ test.describe('Procès-verbal', () => {
 
     const ruleAcrossEndpoints = async () => {
       const sessions = await agent.sessions.listSessionsOfTypeGardeDesSceaux({ query: { search: session.name } });
-      const detailed = await agent.sessions.detailsNominationSession({ path: { sessionId } });
+      const detailed = await agent.sessions.detailsSession({ path: { sessionId } });
       const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
       const readiness = await agent.docs.isSessionReadyForDocGeneration({ path: { sessionId } });
 

@@ -7,11 +7,11 @@ import { OrdreDuJourWorkScreen } from '@/features/documents/components/ordre-du-
 import type { OrdreDuJourMetadata } from '@/features/documents/context/OrdreDuJourContext.types';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
   useDetailsOrdreDuJourMetadataQuery,
   useUpdateOrdreDuJourMetadataMutation,
 } from '@queries/ordre-du-jour.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 export function OrdreDuJourUpdateMetadataPage() {
   const { formatMessage } = useIntl();
@@ -21,7 +21,7 @@ export function OrdreDuJourUpdateMetadataPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
 
-  const { data: session } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: session } = useDetailedSessionQuery({ sessionId });
   const { data: metadata, isFetching } = useDetailsOrdreDuJourMetadataQuery({ ordreDuJourId });
   const update = useUpdateOrdreDuJourMetadataMutation(sessionId, ordreDuJourId);
 

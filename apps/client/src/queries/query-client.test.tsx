@@ -10,8 +10,8 @@ import { httpAssert } from '@/utils/http-exception';
 import * as $api from '@api/sdk';
 
 import { useLogout, usePasswordLogin, useUser } from './auth.queries';
-import { sessionKeys } from './nomination-sessions.queries';
 import { queryClient } from './query-client';
+import { sessionKeys } from './sessions.queries';
 import { syntheseMutationKeys, useWriteSyntheseMutation } from './synthese.queries';
 
 const SYNTHESE = { propositionId: 'proposition-1', sessionId: 'session-1' };

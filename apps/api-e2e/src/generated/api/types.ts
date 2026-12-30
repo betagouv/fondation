@@ -340,7 +340,7 @@ export type UpdateRapportDto = {
     status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
-export type ListedArchivedNominationSessionsDto = {
+export type ListedArchivedSessionsDto = {
     items: Array<{
         id: string;
         name: string;
@@ -396,7 +396,7 @@ export type WritePropositionMembreMemoDto = {
     memo: string;
 };
 
-export type ListedNominationSessionsDto = {
+export type ListedSessionsDto = {
     items: Array<{
         id: string;
         name: string;
@@ -443,7 +443,7 @@ export type WriteSessionCommentDto = {
     comment: string;
 };
 
-export type ImportNominationSessionFromLodamXlsxDto = {
+export type ImportSessionFromLodamXlsxDto = {
     file: Blob | File;
     form: {
         name: string;
@@ -455,7 +455,7 @@ export type ImportNominationSessionFromLodamXlsxDto = {
     };
 };
 
-export type CreatedNominationSessionDto = {
+export type CreatedSessionDto = {
     id: string;
 };
 
@@ -868,7 +868,7 @@ export type RenameAttachmentDto = {
     name: string;
 };
 
-export type ListedNominationSessionAttachmentDto = {
+export type ListedSessionAttachmentDto = {
     items: Array<{
         name: string;
         id: string;
@@ -881,7 +881,7 @@ export type ListedNominationSessionAttachmentDto = {
     }>;
 };
 
-export type DetailedNominationSessionAttachmentDto = {
+export type DetailedSessionAttachmentDto = {
     id: string;
     name: string;
     url: string;
@@ -1107,7 +1107,7 @@ export type DetailedPropositionDto = {
     juridictionSheetRequired: boolean;
 };
 
-export type DetailedNominationSessionDto = {
+export type DetailedSessionDto = {
     id: string;
     name: string;
     label: string;
@@ -1153,7 +1153,7 @@ export type DetailedNominationSessionDto = {
     isArchivable: boolean;
 };
 
-export type UpdateNominationSessionDto = {
+export type UpdateSessionDto = {
     name: string;
     date: string;
     observationsClosingDate: string;
@@ -5090,7 +5090,7 @@ export type ListArchivedSessionsData = {
 };
 
 export type ListArchivedSessionsResponses = {
-    200: ListedArchivedNominationSessionsDto;
+    200: ListedArchivedSessionsDto;
 };
 
 export type ListArchivedSessionsResponse = ListArchivedSessionsResponses[keyof ListArchivedSessionsResponses];
@@ -5145,7 +5145,7 @@ export type ListSessionsOfTypeGardeDesSceauxData = {
 };
 
 export type ListSessionsOfTypeGardeDesSceauxResponses = {
-    200: ListedNominationSessionsDto;
+    200: ListedSessionsDto;
 };
 
 export type ListSessionsOfTypeGardeDesSceauxResponse = ListSessionsOfTypeGardeDesSceauxResponses[keyof ListSessionsOfTypeGardeDesSceauxResponses];
@@ -5224,14 +5224,14 @@ export type WriteSessionCommentResponses = {
 export type WriteSessionCommentResponse = WriteSessionCommentResponses[keyof WriteSessionCommentResponses];
 
 export type CreateSessionFromLodamData = {
-    body: ImportNominationSessionFromLodamXlsxDto;
+    body: ImportSessionFromLodamXlsxDto;
     path?: never;
     query?: never;
     url: '/api/sessions/v2/lodam';
 };
 
 export type CreateSessionFromLodamResponses = {
-    201: CreatedNominationSessionDto;
+    201: CreatedSessionDto;
 };
 
 export type CreateSessionFromLodamResponse = CreateSessionFromLodamResponses[keyof CreateSessionFromLodamResponses];
@@ -5466,7 +5466,7 @@ export type ListCurrentlyAffectedRapporteursResponses = {
 
 export type ListCurrentlyAffectedRapporteursResponse = ListCurrentlyAffectedRapporteursResponses[keyof ListCurrentlyAffectedRapporteursResponses];
 
-export type PublishNominationSessionAffectationsVersionData = {
+export type PublishSessionAffectationsVersionData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5475,11 +5475,11 @@ export type PublishNominationSessionAffectationsVersionData = {
     url: '/api/sessions/v2/{sessionId}/propositions/rapporteurs/versions';
 };
 
-export type PublishNominationSessionAffectationsVersionResponses = {
+export type PublishSessionAffectationsVersionResponses = {
     204: void;
 };
 
-export type PublishNominationSessionAffectationsVersionResponse = PublishNominationSessionAffectationsVersionResponses[keyof PublishNominationSessionAffectationsVersionResponses];
+export type PublishSessionAffectationsVersionResponse = PublishSessionAffectationsVersionResponses[keyof PublishSessionAffectationsVersionResponses];
 
 export type AutoAffectationData = {
     body: AutoAffectationDto;
@@ -5701,7 +5701,7 @@ export type RemoveSessionAttachmentResponses = {
 
 export type RemoveSessionAttachmentResponse = RemoveSessionAttachmentResponses[keyof RemoveSessionAttachmentResponses];
 
-export type CreateNominationSessionAttachmentUrlData = {
+export type CreateSessionAttachmentUrlData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5711,11 +5711,11 @@ export type CreateNominationSessionAttachmentUrlData = {
     url: '/api/sessions/v2/{sessionId}/attachments/{fileId}';
 };
 
-export type CreateNominationSessionAttachmentUrlResponses = {
-    200: DetailedNominationSessionAttachmentDto;
+export type CreateSessionAttachmentUrlResponses = {
+    200: DetailedSessionAttachmentDto;
 };
 
-export type CreateNominationSessionAttachmentUrlResponse = CreateNominationSessionAttachmentUrlResponses[keyof CreateNominationSessionAttachmentUrlResponses];
+export type CreateSessionAttachmentUrlResponse = CreateSessionAttachmentUrlResponses[keyof CreateSessionAttachmentUrlResponses];
 
 export type RenameSessionAttachmentData = {
     body: RenameAttachmentDto;
@@ -5733,7 +5733,7 @@ export type RenameSessionAttachmentResponses = {
 
 export type RenameSessionAttachmentResponse = RenameSessionAttachmentResponses[keyof RenameSessionAttachmentResponses];
 
-export type ListNominationSessionAttachmentsData = {
+export type ListSessionAttachmentsData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5742,11 +5742,11 @@ export type ListNominationSessionAttachmentsData = {
     url: '/api/sessions/v2/{sessionId}/attachments';
 };
 
-export type ListNominationSessionAttachmentsResponses = {
-    200: ListedNominationSessionAttachmentDto;
+export type ListSessionAttachmentsResponses = {
+    200: ListedSessionAttachmentDto;
 };
 
-export type ListNominationSessionAttachmentsResponse = ListNominationSessionAttachmentsResponses[keyof ListNominationSessionAttachmentsResponses];
+export type ListSessionAttachmentsResponse = ListSessionAttachmentsResponses[keyof ListSessionAttachmentsResponses];
 
 export type ListPropositionAttachmentsData = {
     body?: never;
@@ -5847,7 +5847,7 @@ export type DetailPropositionResponses = {
 
 export type DetailPropositionResponse = DetailPropositionResponses[keyof DetailPropositionResponses];
 
-export type DeleteNominationSessionData = {
+export type DeleteSessionData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5856,13 +5856,13 @@ export type DeleteNominationSessionData = {
     url: '/api/sessions/v2/{sessionId}';
 };
 
-export type DeleteNominationSessionResponses = {
+export type DeleteSessionResponses = {
     204: void;
 };
 
-export type DeleteNominationSessionResponse = DeleteNominationSessionResponses[keyof DeleteNominationSessionResponses];
+export type DeleteSessionResponse = DeleteSessionResponses[keyof DeleteSessionResponses];
 
-export type DetailsNominationSessionData = {
+export type DetailsSessionData = {
     body?: never;
     path: {
         sessionId: string;
@@ -5871,14 +5871,14 @@ export type DetailsNominationSessionData = {
     url: '/api/sessions/v2/{sessionId}';
 };
 
-export type DetailsNominationSessionResponses = {
-    200: DetailedNominationSessionDto;
+export type DetailsSessionResponses = {
+    200: DetailedSessionDto;
 };
 
-export type DetailsNominationSessionResponse = DetailsNominationSessionResponses[keyof DetailsNominationSessionResponses];
+export type DetailsSessionResponse = DetailsSessionResponses[keyof DetailsSessionResponses];
 
-export type UpdateNominationSessionData = {
-    body: UpdateNominationSessionDto;
+export type UpdateSessionData = {
+    body: UpdateSessionDto;
     path: {
         sessionId: string;
     };
@@ -5886,11 +5886,11 @@ export type UpdateNominationSessionData = {
     url: '/api/sessions/v2/{sessionId}';
 };
 
-export type UpdateNominationSessionResponses = {
+export type UpdateSessionResponses = {
     204: void;
 };
 
-export type UpdateNominationSessionResponse = UpdateNominationSessionResponses[keyof UpdateNominationSessionResponses];
+export type UpdateSessionResponse = UpdateSessionResponses[keyof UpdateSessionResponses];
 
 export type GetLolfiMagistratUrlData = {
     body?: never;

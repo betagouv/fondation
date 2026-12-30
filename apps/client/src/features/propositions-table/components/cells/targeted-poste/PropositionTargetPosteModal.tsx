@@ -14,7 +14,7 @@ import {
   useAddPropositionAttachmentsMutation,
   usePropositionsAlertMutation,
   type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 // see CantUpdatePropositions: both mutations then reload the listing, without the alert,
 // while the modal, already open, only lets the user close it

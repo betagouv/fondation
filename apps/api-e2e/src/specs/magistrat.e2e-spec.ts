@@ -417,7 +417,7 @@ test.describe('Magistrat E2E', () => {
     logIn,
     valrose,
   }) => {
-    const { data: session } = await agent.sessions.detailsNominationSession({
+    const { data: session } = await agent.sessions.detailsSession({
       path: { sessionId: valrose.session.id },
       throwOnError: true,
     });
@@ -481,7 +481,7 @@ test.describe('Magistrat E2E', () => {
     });
     expect(unpublished.data!.items[0]!.rapporteurs).toEqual([]);
 
-    await agent.sessions.publishNominationSessionAffectationsVersion({
+    await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId: valrose.session.id },
       throwOnError: true,
     });
@@ -688,7 +688,7 @@ test.describe('Magistrat E2E', () => {
       valrose.session.id,
     ]);
 
-    await agent.sessions.deleteNominationSession({ path: { sessionId: laterSession.id }, throwOnError: true });
+    await agent.sessions.deleteSession({ path: { sessionId: laterSession.id }, throwOnError: true });
 
     const remaining = await agent.magistrats.listMagistratObservations({
       path: { magistratId: valrose.magistratId },

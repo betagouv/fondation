@@ -9,7 +9,7 @@ import { GradeEnum } from '../../../shared/grade.enum';
 
 import { LodamTransparenceProposition } from './transparence-proposition';
 
-const logger = new Logger('lodamXlsxToNominationSession');
+const logger = new Logger('lodamXlsxToPropositions');
 export function lodamXlsxToPropositions(input: {
   form?: { date: DateOnly };
   file: Buffer;

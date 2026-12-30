@@ -16,14 +16,11 @@ import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { TransparencesCurrentPage, useTransparencesBreadCrumb } from '@/utils/transparences-breadcrumb.utils';
 import {
-  useDetailedNominationSessionQuery,
-  useSessionPropositionQuery,
-} from '@queries/nomination-sessions.queries';
-import {
   useAttachRapportFilesMutation,
   useDetachRapportAttachmentMutation,
   useRapportQuery,
 } from '@queries/rapports.queries';
+import { useDetailedSessionQuery, useSessionPropositionQuery } from '@queries/sessions.queries';
 
 import { AttachedFilesList } from './AttachedFilesList';
 import { AutoSaveNotice } from './AutoSaveNotice';
@@ -46,7 +43,7 @@ export function RapportOverview({ id }: { id: string }) {
     propositionId: retrievedRapport?.propositionId,
     sessionId: retrievedRapport?.sessionId,
   });
-  const sessionQuery = useDetailedNominationSessionQuery({ sessionId: retrievedRapport?.sessionId });
+  const sessionQuery = useDetailedSessionQuery({ sessionId: retrievedRapport?.sessionId });
   const { mutate: attachRapportFiles } = useAttachRapportFilesMutation();
   const { mutate: detachRapportAttachment } = useDetachRapportAttachmentMutation();
   const { commentSaveStatus, retryComment, unsavedComment, updateComment, updateStatus } = useRapportUpdate({

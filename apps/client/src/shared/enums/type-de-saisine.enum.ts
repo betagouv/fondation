@@ -1,6 +1,6 @@
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
-export type TypeDeSaisineEnum = NonNullable<DetailedNominationSessionDto['typeDeSaisine']>;
+export type TypeDeSaisineEnum = NonNullable<DetailedSessionDto['typeDeSaisine']>;
 
 export const TypeDeSaisineEnum = {
   TRANSPARENCE_GDS: 'TRANSPARENCE_GDS',

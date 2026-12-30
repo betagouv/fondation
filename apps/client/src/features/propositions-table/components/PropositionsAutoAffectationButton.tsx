@@ -8,10 +8,7 @@ import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useToasts } from '@/shared/ui/toast';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import {
-  useAutoAffectationMutation,
-  useCountUnaffectedPropositionsQuery,
-} from '@queries/nomination-sessions.queries';
+import { useAutoAffectationMutation, useCountUnaffectedPropositionsQuery } from '@queries/sessions.queries';
 
 import { MembreExclusionSelector } from './MembreExclusionSelector';
 

@@ -57,7 +57,7 @@ import {
   rapporteurWarnings,
 } from '../../domain/membre-deport';
 import {
-  NOMINATION_SESSION_PROPOSITION_STATUSES,
+  SESSION_PROPOSITION_STATUSES,
   transparencePropositionStatus,
 } from '../../domain/session-transparence-proposition-status';
 import { ListPropositionsQueryDto, MembreDeporteSchema } from '../dtos/proposition.dto';
@@ -481,7 +481,7 @@ const PropositionContentSchema = z.object({
 
   lockedReason: z.enum(PropositionLockEnum).nullable(),
   status: z.object({
-    value: z.enum(NOMINATION_SESSION_PROPOSITION_STATUSES),
+    value: z.enum(SESSION_PROPOSITION_STATUSES),
     dates: z.array(dateOnlyJsonSchema),
   }),
 });

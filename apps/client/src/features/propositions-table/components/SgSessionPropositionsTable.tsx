@@ -18,7 +18,7 @@ import {
   useListPropositionsAsExcelMutation,
   usePropositionsStatusCountsQuery,
   type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 import { AffectationVersionStatusBadge } from './AffectationVersionStatusBadge';
 import { IssueProposition } from './cells/issue-proposition/IssueProposition';

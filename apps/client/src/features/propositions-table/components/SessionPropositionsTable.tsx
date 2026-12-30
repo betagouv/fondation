@@ -10,7 +10,7 @@ import { ObservationsModalProvider } from '@/features/observations/context/Obser
 import { AddPropositionAttachmentModalProvider } from '@/features/transparence/components/proposition-attachments/context/AddPropositionAttachmentModalProvider';
 import { DataTable, DataTableFilters } from '@/shared/ui/data-table';
 import { SearchInput } from '@/shared/ui/search-input';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { IssuePropositionCommentModalProvider } from './cells/issue-proposition/IssuePropositionCommentModalProvider';
 import { MagistratSidePanel } from './cells/magistrat-side-panel/components/MagistratSidePanel';

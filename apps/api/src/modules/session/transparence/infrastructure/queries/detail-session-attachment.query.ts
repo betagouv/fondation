@@ -6,21 +6,21 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
 import type { RoleEnum } from '../../../../shared/role.enum';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
-export class DetailNominationSessionAttachmentQuery {
+export class DetailSessionAttachmentQuery {
   constructor(
     private readonly db: Db,
     private readonly files: Files,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   async handle(query: {
     fileId: string;
     role: RoleEnum;
     sessionId: string;
-  }): Promise<DetailedNominationSessionAttachmentDto> {
+  }): Promise<DetailedSessionAttachmentDto> {
     await this.sessions.getVisible(query);
     const session = await this.db.tx.session.findUnique({
       where: { id: query.sessionId, deletedAt: null },
@@ -50,6 +50,6 @@ export class DetailNominationSessionAttachmentQuery {
   }
 }
 
-export class DetailedNominationSessionAttachmentDto extends createZodDto(
+export class DetailedSessionAttachmentDto extends createZodDto(
   z.object({ id: z.string(), name: z.string(), url: z.url() }),
 ) {}

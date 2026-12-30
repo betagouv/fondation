@@ -1,8 +1,8 @@
 import { defineMessages } from 'react-intl';
 
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
-export type FormationEnum = DetailedNominationSessionDto['formation'];
+export type FormationEnum = DetailedSessionDto['formation'];
 
 export const FormationEnum = {
   PARQUET: 'PARQUET',

@@ -4,13 +4,9 @@ import * as path from 'node:path';
 
 import { faker } from '@faker-js/faker';
 
-import {
-  lodamToPropositions,
-  lodamXlsxToPropositions,
-  RawLodamLine,
-} from './lodam-xlsx-to-nomination-session';
+import { lodamToPropositions, lodamXlsxToPropositions, RawLodamLine } from './lodam-xlsx-to-propositions';
 
-describe('lodamXlsxToNominationSession', () => {
+describe('lodamXlsxToPropositions', () => {
   describe('XLSX Lodam', () => {
     const PATH = path.join(__dirname, '../../../../../test/assets/lodam/lodam_transparence.xlsx');
 

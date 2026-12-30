@@ -20,7 +20,7 @@ import {
   useUpdatePropositionsMembresDeportesMutation,
   useUpdatePropositionsPrioritesMutation,
   type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 import { issueRequiresComment } from './cells/issue-proposition/issue-proposition.utils';
 import {

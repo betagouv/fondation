@@ -10,14 +10,14 @@ import { canUpdateProposition, propositionLock } from '../../../../shared/polici
 import { PropositionAttachmentTypeEnum } from '../../../../shared/proposition-attachment-type.enum';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { PropositionsRestitueesFinder } from '../finders/propositions-restituees.finder';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
 export class ListPropositionAttachmentsQuery {
   constructor(
     private readonly db: Db,
     private readonly propositionsRestituees: PropositionsRestitueesFinder,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   @Transactional()

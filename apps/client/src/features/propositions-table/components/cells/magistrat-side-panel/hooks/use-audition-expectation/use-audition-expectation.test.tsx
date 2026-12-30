@@ -7,7 +7,7 @@ import {
   makeSessionProposition,
   type PropositionOverrides,
 } from '@/test-utils/factories/session-proposition.factory';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { useAuditionExpectation } from './use-audition-expectation.hook';
 

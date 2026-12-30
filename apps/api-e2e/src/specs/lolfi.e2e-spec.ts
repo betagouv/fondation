@@ -201,7 +201,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       return [found[0], found[1]] as const;
     });
 
-    await agent.sessions.deleteNominationSession({ path: { sessionId: siege.id }, throwOnError: true });
+    await agent.sessions.deleteSession({ path: { sessionId: siege.id }, throwOnError: true });
 
     await ingestUntilEnded(lolfi, {
       id: lolfiSessionId,

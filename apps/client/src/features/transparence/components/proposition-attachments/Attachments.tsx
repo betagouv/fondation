@@ -16,7 +16,7 @@ import {
   useListPropositionAttachmentsQuery,
   useRemovePropositionAttachmentMutation,
   useRenamePropositionAttachmentMutation,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 import { attachmentsSectionId } from './attachments-section';
 import { useAddPropositionAttachmentModal } from './context/AddPropositionAttachmentModalContext';

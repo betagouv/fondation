@@ -264,7 +264,7 @@ export class SessionTransparenceArchived {
   ) {}
 }
 
-type NominationSessionEvent =
+type SessionTransparenceEvent =
   | LodamSessionTransparencePropositionsCreated
   | SessionTransparencePropositionAlertHidden
   | SessionTransparenceAuditionRequestDefined
@@ -459,7 +459,7 @@ export class SessionTransparence {
   }): SessionTransparence {
     const session = SessionTransparence.from({
       formation: command.formation,
-      id: makeId('NominationSessionId'),
+      id: makeId('SessionId'),
       propositions: [],
       version: null,
     });
@@ -985,8 +985,8 @@ export class SessionTransparence {
     }
   }
 
-  #messages: NominationSessionEvent[] = [];
-  get messages(): readonly NominationSessionEvent[] {
+  #messages: SessionTransparenceEvent[] = [];
+  get messages(): readonly SessionTransparenceEvent[] {
     return this.#messages;
   }
 }

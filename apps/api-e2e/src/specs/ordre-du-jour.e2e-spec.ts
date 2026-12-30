@@ -199,7 +199,7 @@ test.describe('OrdreDuJour', () => {
       body: { items: [{ propositionId: proposition!.id, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId },
     });
-    await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
+    await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId } });
     await agent.sessions.affectRapporteurs({
       body: { items: [{ propositionId: proposition!.id, rapporteurIds: [] }] },
       path: { sessionId },
@@ -487,7 +487,7 @@ test.describe('OrdreDuJour', () => {
       },
       path: { sessionId },
     });
-    await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
+    await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId } });
 
     const metadata = await agent.docs.detailsOrdreDuJourMetadata({ path: { ordreDuJourId } });
     expect(metadata.data).toMatchObject({ canDiscardDraft: false, canValidate: true, draftChangesBy: 'SYSTEM' });
@@ -514,7 +514,7 @@ test.describe('OrdreDuJour', () => {
         },
         path: { sessionId },
       });
-      await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId } });
+      await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId } });
     };
 
     const { id: ordreDuJourId } = await docs.ordreDuJour(session, { status: 'VALIDATED' });

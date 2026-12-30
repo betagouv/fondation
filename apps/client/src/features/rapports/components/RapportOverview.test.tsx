@@ -67,7 +67,7 @@ const NOT_SAVED = "Le rapport sur DURAND Camille n'a pas pu être enregistré";
 function mountRapport(failingQuery?: () => MockInstance) {
   vi.spyOn($api.rapports, 'detailRapport').mockResolvedValue({ data: RAPPORT } as never);
   vi.spyOn($api.sessions, 'detailProposition').mockResolvedValue({ data: PROPOSITION } as never);
-  vi.spyOn($api.sessions, 'detailsNominationSession').mockResolvedValue({
+  vi.spyOn($api.sessions, 'detailsSession').mockResolvedValue({
     data: { id: 'session-1', name: 'Transparence' },
   } as never);
   vi.spyOn($api.membres, 'listMembreSessionRapports').mockResolvedValue({ data: { items: [] } } as never);
@@ -397,7 +397,7 @@ describe('RapportOverview', () => {
   it.each([
     ['rapport', () => vi.spyOn($api.rapports, 'detailRapport')],
     ['proposition', () => vi.spyOn($api.sessions, 'detailProposition')],
-    ['session', () => vi.spyOn($api.sessions, 'detailsNominationSession')],
+    ['session', () => vi.spyOn($api.sessions, 'detailsSession')],
   ])('leaves to the error page a %s that fails to load, with nothing to show', async (_, spyOnQuery) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mountRapport(spyOnQuery);

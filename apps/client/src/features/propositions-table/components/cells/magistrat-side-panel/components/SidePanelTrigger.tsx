@@ -9,7 +9,7 @@ import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { splitNameEnd } from '@/utils/magistrat-name.utils';
 import { isPastSchedule, type PlainTimeOnly } from '@/utils/time-only.util';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 const END_OF_DAY: PlainTimeOnly = { hours: 23, minutes: 59, seconds: 59 };
 

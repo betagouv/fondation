@@ -54,7 +54,7 @@ test.describe('Session Affectations E2E', () => {
       path: { sessionId },
       throwOnError: true,
     });
-    await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
+    await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
 
     const { data: membreRapports } = await membre.membres.listMembreSessionRapports({
       path: { sessionId, userId: membreId },
@@ -347,7 +347,7 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
 
-    await agent.sessions.publishNominationSessionAffectationsVersion({
+    await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId },
       throwOnError: true,
     });
@@ -378,7 +378,7 @@ test.describe('Session Affectations E2E', () => {
     expect(history.data!.pending!.openedBy).not.toBeNull();
     expect(history.data!.pending!.openedBy).toEqual(history.data!.lastPublished!.by);
 
-    const publishedAffectationsResponse = await agent.sessions.publishNominationSessionAffectationsVersion({
+    const publishedAffectationsResponse = await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId },
     });
     expect(publishedAffectationsResponse.response?.status).toBe(204);
@@ -397,7 +397,7 @@ test.describe('Session Affectations E2E', () => {
       throwOnError: true,
     });
 
-    await agent.sessions.publishNominationSessionAffectationsVersion({
+    await agent.sessions.publishSessionAffectationsVersion({
       path: { sessionId },
       throwOnError: true,
     });
@@ -425,7 +425,7 @@ test.describe('Session Affectations E2E', () => {
         throwOnError: true,
       });
     await affect([membreId]);
-    await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
+    await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
 
     await affect([]);
     await affect([membreId]);
@@ -440,7 +440,7 @@ test.describe('Session Affectations E2E', () => {
       path: { sessionId },
       throwOnError: true,
     });
-    await agent.sessions.publishNominationSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
+    await agent.sessions.publishSessionAffectationsVersion({ path: { sessionId }, throwOnError: true });
 
     await agent.sessions.updatePropositionsPriorites({
       body: { items: [{ priorites: ['ETOILE'], propositionId }] },

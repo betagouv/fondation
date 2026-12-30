@@ -16,7 +16,7 @@ import {
   useInfiniteSessionPropositionsQuery,
   type SessionProposition,
   type SessionPropositionsFilters,
-} from '@queries/nomination-sessions.queries';
+} from '@queries/sessions.queries';
 
 export type SessionPropositionsTableState = ReturnType<typeof useSessionPropositionsTable>;
 

@@ -13,9 +13,9 @@ import { IconButton } from '@/shared/ui/icon-button';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { useToasts } from '@/shared/ui/toast';
 import {
-  useRemoveNominationSessionAttachmentMutation,
-  useRenameNominationSessionAttachmentMutation,
-} from '@queries/nomination-sessions.queries';
+  useRemoveSessionAttachmentMutation,
+  useRenameSessionAttachmentMutation,
+} from '@queries/sessions.queries';
 
 import type { TransparenceOutletContext } from './transparence-outlet-context.type';
 
@@ -26,8 +26,8 @@ export function TransparenceAttachmentsTab() {
   const { filtersSlot, toolbarSlot, transparence } = useOutletContext<TransparenceOutletContext>();
   const [isAdding, setIsAdding] = useState(false);
 
-  const { mutate: deleteAttachment } = useRemoveNominationSessionAttachmentMutation();
-  const { mutateAsync: renameAttachment } = useRenameNominationSessionAttachmentMutation();
+  const { mutate: deleteAttachment } = useRemoveSessionAttachmentMutation();
+  const { mutateAsync: renameAttachment } = useRenameSessionAttachmentMutation();
   const renaming = useRenameAttachmentModal((file: SessionAttachment, name) =>
     renameAttachment({ fileId: file.id, name, sessionId: transparence.id }),
   );

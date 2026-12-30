@@ -29,7 +29,7 @@ vi.mock('../../../issue-proposition/IssueCommentModalContext', () => ({
   useIssueCommentDialog: () => ({ waitForIssueComment: mocks.waitForIssueComment }),
 }));
 
-vi.mock('@queries/nomination-sessions.queries', async (orig) => ({
+vi.mock('@queries/sessions.queries', async (orig) => ({
   ...(await orig<object>()),
   useDefineIssuePropositionMutation: () => ({ mutate: mocks.mutate, reset: mocks.reset }),
 }));

@@ -10,13 +10,13 @@ import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useSessionBreadcrumbRoot } from '@/utils/transparences-breadcrumb.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 export function SessionCommentPage() {
   const { formatMessage } = useIntl();
   const sessionRootOf = useSessionBreadcrumbRoot('SG');
   const { sessionId = '' } = useParams();
-  const { data: session, isPending } = useDetailedNominationSessionQuery({ sessionId });
+  const { data: session, isPending } = useDetailedSessionQuery({ sessionId });
   const draft = useSessionCommentDraft({ sessionId });
   const { setDirty } = useUnsavedChangesGuard({ onSave: draft.save });
 

@@ -10,7 +10,7 @@ import { AddPropositionAttachmentModal } from './AddPropositionAttachmentModal';
 
 const mocks = vi.hoisted(() => ({ add: vi.fn(), error: null as Error | null }));
 
-vi.mock('@queries/nomination-sessions.queries', () => ({
+vi.mock('@queries/sessions.queries', () => ({
   useAddPropositionAttachmentsMutation: () => ({
     error: mocks.error,
     isPending: false,

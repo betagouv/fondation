@@ -3,7 +3,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { makeSessionPropositionList } from '@/test-utils/factories/session-proposition.factory';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { useSidePanel, type SidePanelContextValue } from './side-panel.context';
 import { SidePanelProvider } from './SidePanelProvider';

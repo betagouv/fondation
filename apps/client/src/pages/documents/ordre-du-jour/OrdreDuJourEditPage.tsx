@@ -18,7 +18,6 @@ import { AlertBanner } from '@/shared/ui/alert-banner';
 import { useToasts } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { ValidationError, withValidationError } from '@/utils/validation-error';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
 import {
   ordreDuJourKeys,
   procesVerbalKeys,
@@ -26,6 +25,7 @@ import {
   useDetailsOrdreDuJourMetadataQuery,
   useValidateOrdreDuJourMutation,
 } from '@queries/ordre-du-jour.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { OrdreDuJourRapporteursChangedBanner } from './OrdreDuJourRapporteursChangedBanner';
 

@@ -4,10 +4,7 @@ import { useIntl } from 'react-intl';
 
 import { usePropositionsTable } from '../context/propositions-table.context';
 import { useToasts } from '@/shared/ui/toast';
-import {
-  useDetailAffectationHistoryQuery,
-  usePublishVersionMutation,
-} from '@queries/nomination-sessions.queries';
+import { useDetailAffectationHistoryQuery, usePublishVersionMutation } from '@queries/sessions.queries';
 
 export function PropositionsPublishButton() {
   const toasts = useToasts();

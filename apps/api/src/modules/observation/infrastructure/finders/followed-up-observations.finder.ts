@@ -9,7 +9,7 @@ import type { MagistratProfile } from '../../../magistrat/infrastructure/finders
 import { MagistratService } from '../../../magistrat/magistrat.service';
 import type { MagistratProposition } from '../../../session/transparence/infrastructure/finders/hydrated-propositions.finder';
 import type { SessionStatus } from '../../../session/transparence/infrastructure/finders/session-statuses.finder';
-import type { FoundNominationSession } from '../../../session/transparence/infrastructure/finders/transparence-session.finder';
+import type { FoundSession } from '../../../session/transparence/infrastructure/finders/session.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import type { FormationEnum } from '../../../shared/formation.enum';
 import {
@@ -39,7 +39,7 @@ export type FollowedUpObservation = {
   magistratId: string;
   observant: MagistratProfile;
   propositionId: string;
-  session: FoundNominationSession & { status: SessionStatus };
+  session: FoundSession & { status: SessionStatus };
   sessionId: string;
   // shared by every observation of the bloc d'observations
   tracking: { comment: string | null; status: ObservationBlockTrackingStatus };

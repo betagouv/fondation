@@ -5,8 +5,8 @@ import { generatePath, useNavigate, useParams } from 'react-router';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import { useCreateOrdreDuJourMutation } from '@queries/ordre-du-jour.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import { OrdreDuJourContext } from './OrdreDuJourContext';
 import type { OrdreDuJourMetadata, OrdreDuJourStep } from './OrdreDuJourContext.types';
@@ -19,7 +19,7 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
 
   const createOrdreDuJour = useCreateOrdreDuJourMutation();
 
-  const { data: session, isLoading: isLoadingSession } = useDetailedNominationSessionQuery({
+  const { data: session, isLoading: isLoadingSession } = useDetailedSessionQuery({
     sessionId,
   });
 

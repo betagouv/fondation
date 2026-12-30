@@ -12,7 +12,7 @@ import { makeSessionProposition } from '@/test-utils/factories/session-propositi
 import * as $api from '@api/sdk';
 import type { UpdatedMembresDeportesDto } from '@api/types';
 import { membreKeys } from '@queries/membres.queries';
-import type { SessionProposition } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
 import { MembresDeportes } from './MembresDeportes';
 

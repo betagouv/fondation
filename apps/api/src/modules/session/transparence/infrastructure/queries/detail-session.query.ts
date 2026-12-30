@@ -17,7 +17,7 @@ import { AffectationVersionFinder } from '../finders/affectation-version.finder'
 import { SessionsRestitueesFinder } from '../finders/sessions-restituees.finder';
 
 @Injectable()
-export class DetailNominationSessionQuery {
+export class DetailSessionQuery {
   constructor(
     private readonly db: Db,
     private readonly affectationVersionFinder: AffectationVersionFinder,
@@ -25,7 +25,7 @@ export class DetailNominationSessionQuery {
   ) {}
 
   @Transactional()
-  async handle(query: { role: RoleEnum; sessionId: string }): Promise<DetailedNominationSessionDto> {
+  async handle(query: { role: RoleEnum; sessionId: string }): Promise<DetailedSessionDto> {
     const optionalVersion = await this.affectationVersionFinder.last({
       sessionId: query.sessionId,
     });
@@ -101,7 +101,7 @@ export class DetailNominationSessionQuery {
   }
 }
 
-export class DetailedNominationSessionDto extends createZodDto(
+export class DetailedSessionDto extends createZodDto(
   z.object({
     id: z.string(),
     name: z.string(),

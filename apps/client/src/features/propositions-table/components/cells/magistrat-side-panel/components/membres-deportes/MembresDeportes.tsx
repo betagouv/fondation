@@ -5,10 +5,7 @@ import { MembreTagSelect } from '@/shared/components/membre-tag-select';
 import { membreFullName } from '@/utils/user.utils';
 import type { UpdatedMembresDeportesDto } from '@api/types';
 import { useMembreListQuery } from '@queries/membres.queries';
-import {
-  useUpdateMembresDeportesMutation,
-  type SessionProposition,
-} from '@queries/nomination-sessions.queries';
+import { useUpdateMembresDeportesMutation, type SessionProposition } from '@queries/sessions.queries';
 
 const NON_DEPORTABLE_LABELS = {
   RAPPORTEUR: defineMessage({ defaultMessage: '{name} (rapporteur)' }),

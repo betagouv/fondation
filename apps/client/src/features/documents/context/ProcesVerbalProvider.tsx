@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import {
   useCreateProcesVerbalMutation,
   useDetailsProcesVerbalQuery,
   useUpdateProcesVerbalMutation,
 } from '@queries/ordre-du-jour.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import { ProcesVerbalContext } from './ProcesVerbalContext';
 import type { ProcesVerbal } from './ProcesVerbalContext.types';
@@ -22,7 +22,7 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
   const createProcesVerbal = useCreateProcesVerbalMutation();
   const updateProcesVerbal = useUpdateProcesVerbalMutation(sessionId);
 
-  const { data: session, isFetching: sessionFetching } = useDetailedNominationSessionQuery({
+  const { data: session, isFetching: sessionFetching } = useDetailedSessionQuery({
     sessionId,
   });
   const {
