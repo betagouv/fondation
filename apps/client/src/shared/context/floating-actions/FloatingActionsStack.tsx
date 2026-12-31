@@ -46,9 +46,10 @@ export function FloatingActionsStack() {
 
   return (
     <div
-      className="pointer-events-none sticky bottom-6 z-(--z-index-panel) -mt-3 mb-3 flex h-0 items-end justify-end gap-2 pr-[calc(var(--fondation-side-panel-width,0px)+1.5rem)] transition-[padding-right] duration-300 ease-out motion-reduce:transition-none"
+      className="pointer-events-none sticky bottom-6 z-(--z-index-panel) -mt-3 mb-3 flex h-0 items-end justify-end pr-[calc(var(--fondation-side-panel-width,0px)+1.5rem)] transition-[padding-right] duration-300 ease-out motion-reduce:transition-none"
       data-side-panel-companion
-      ref={ref}
-    />
+    >
+      <div className="relative flex items-end gap-2" ref={ref} />
+    </div>
   );
 }
