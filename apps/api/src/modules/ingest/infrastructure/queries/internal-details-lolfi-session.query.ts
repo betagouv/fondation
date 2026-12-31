@@ -25,7 +25,7 @@ export class InternalDetailsLolfiSessionQuery {
     for (const [posteId, files] of perPosteId) {
       const designatedPropositions = files.filter(({ isDesignated }) => isDesignated);
       if (!designatedPropositions.length) {
-        this.logger.warn(`no designated nomination in session ${sessionId} on poste ${posteId}`);
+        this.logger.warn(`no designated magistrat in session ${sessionId} on poste ${posteId}`);
         continue;
       }
 

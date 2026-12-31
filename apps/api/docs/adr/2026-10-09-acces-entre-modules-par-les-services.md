@@ -16,7 +16,7 @@ L'ADR du 20/07/2026 fixait cette règle pour le tableau des dossiers. Ailleurs, 
 lisaient encore les tables de session. Session écrivait aussi dans celles de rapport à la
 publication des affectations (FON-591).
 
-Le schéma Postgres ne suffit pas à dire qui possède une table : `nominations_context` accueille
+Le schéma Postgres ne suffit pas à dire qui possède une table : `sessions_context` accueille
 session, observation et magistrat.
 
 ## Décision

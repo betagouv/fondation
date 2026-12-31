@@ -24,7 +24,7 @@ SELECT
     'juridiction', JSON_BUILD_OBJECT('id', j.codejur, 'label', j.libelle)
   ) AS "targetPoste"
 
-FROM nominations_context.proposition proposition
+FROM sessions_context.proposition proposition
   INNER JOIN LATERAL (
     SELECT
       JSON_BUILD_OBJECT(
@@ -77,7 +77,7 @@ FROM nominations_context.proposition proposition
         ORDER BY u.sort, u.last_name
       ) AS users
 
-    FROM nominations_context.proposition_to_rapporteur AS pr
+    FROM sessions_context.proposition_to_rapporteur AS pr
       LEFT JOIN identity_and_access_context.users AS u ON u.id = pr.user_id
     WHERE (pr.version_id = $2::UUID AND pr.proposition_id = proposition.id)
     GROUP BY pr.proposition_id
@@ -96,7 +96,7 @@ FROM nominations_context.proposition proposition
         )
       ) AS users
 
-    FROM nominations_context.membre_deporte AS rm
+    FROM sessions_context.membre_deporte AS rm
       INNER JOIN identity_and_access_context.users AS u ON u.id = rm.user_id
     WHERE rm.proposition_id = proposition.id
   ) AS deporte ON TRUE

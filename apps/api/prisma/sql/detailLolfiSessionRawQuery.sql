@@ -1,9 +1,9 @@
 -- @param {Int} $1:sessionId
 
 SELECT
-  n.id AS "externalId",
-  n.is_designated AS "isDesignated",
-  n.rank,
+  t.id AS "externalId",
+  t.is_designated AS "isDesignated",
+  t.rank,
 
   COALESCE(target_poste.formation, m.formation) AS "formation",
   m.id AS "magistratId",
@@ -35,7 +35,7 @@ SELECT
 
   target_poste.profile IS NOT NULL AS "isProfiled"
 
-FROM data_administration_context.nomination AS n
+FROM data_administration_context.transparence AS t
   LEFT JOIN LATERAL (
     SELECT
       mm.id,
@@ -59,7 +59,7 @@ FROM data_administration_context.nomination AS n
       LEFT JOIN data_administration_context."fonction" func ON func.id = pos.fonction_id
       LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
     
-    WHERE mm.external_id = n.magistrat_id::TEXT
+    WHERE mm.external_id = t.magistrat_id::TEXT
   ) AS m ON TRUE
 
   LEFT JOIN LATERAL (
@@ -78,17 +78,17 @@ FROM data_administration_context.nomination AS n
       LEFT JOIN data_administration_context.grade ON grade.grade = pos.grade_id
       LEFT JOIN data_administration_context."fonction" func ON func.id = pos.fonction_id
       LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
-    WHERE pos.id = n.targeted_poste_id
+    WHERE pos.id = t.targeted_poste_id
   ) AS target_poste ON TRUE
 
-WHERE n.session_id = $1::INT
+WHERE t.session_id = $1::INT
 ORDER BY
-  -- multiple nominations on the the same poste possible
-  n.poste_sort,
+  -- several magistrats may be in the running for the same poste
+  t.poste_sort,
   -- might be missing, but should be the best criteria
   m.grade_date,
   -- might be duplicated (potential bug on LOLFI's side)
-  n.rank,
+  t.rank,
   m.last_name,
   m.first_name,
   m.married_name;

@@ -22,7 +22,7 @@ model Observation {
   @@unique([propositionId, magistratId])
   @@index([magistratId])
   @@map("observation")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model ObservationAttachment {
@@ -38,7 +38,7 @@ model ObservationAttachment {
 
   @@id([observationId, fileId])
   @@map("observation_attachment")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 // an observant is heard once per session, whatever the number of observations they made in it
@@ -53,7 +53,7 @@ model ObservantAudition {
 
   @@id([sessionId, magistratId], name: "primaryKey")
   @@map("observant_audition")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 // one row per change of the audition, never updated: who scheduled, moved or removed it and when
@@ -75,7 +75,7 @@ model ObservantAuditionVersion {
 
   @@id([sessionId, magistratId, writtenAt])
   @@map("observant_audition_version")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 // the tracking of a bloc d'observations, that is one observant in one session: no row reads as IN_PROGRESS
@@ -90,7 +90,7 @@ model ObservationBlockTracking {
 
   @@id([sessionId, magistratId], name: "primaryKey")
   @@map("observation_block_tracking")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model ObservationMembreComment {
@@ -106,7 +106,7 @@ model ObservationMembreComment {
 
   @@id([userId, observationId], name: "primaryKey")
   @@map("observation_membre_comment")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model ObservationMembreCommentScreenshot {
@@ -120,7 +120,7 @@ model ObservationMembreCommentScreenshot {
 
   @@id([userId, observationId, fileId])
   @@map("observation_membre_comment_screenshot")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaObservationFollowUpEnum {
@@ -129,7 +129,7 @@ enum PrismaObservationFollowUpEnum {
   INTERESTING
 
   @@map("observation_follow_up_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaObservationBlockTrackingStatusEnum {
@@ -137,5 +137,5 @@ enum PrismaObservationBlockTrackingStatusEnum {
   DONE
 
   @@map("observation_block_tracking_status_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }

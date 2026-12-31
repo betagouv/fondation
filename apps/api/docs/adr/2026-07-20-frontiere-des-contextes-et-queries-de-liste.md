@@ -16,7 +16,7 @@ pour ça.
 
 Le back est découpé en modules (session, rapport, membres...). Chaque module possède ses
 tables. Elles sont rangées dans des schémas Postgres qu'on appelle des contextes. Un même
-contexte peut accueillir plusieurs modules : `nominations_context` sert session, observation et
+contexte peut accueillir plusieurs modules : `sessions_context` sert session, observation et
 magistrat.
 
 `listPropositionsRawQuery` est la requête qui remplit le tableau des dossiers. C'est la
@@ -61,8 +61,8 @@ a tranchés. La colonne "Depuis" donne leur état au 13/10/2026 :
 | le tableau lit les noms des rapporteurs dans les tables du module identity                                    | `listPropositionsRawQuery`                                                               | on garde : `users` est la lecture cross-module autorisée (voir Décision)                                               | inchangé                                                                                          |
 | le module session lit les tables du module rapport                                                            | `internalDetailsMemberSessionRawQuery`, `internalCountTotalDetailsMemberSessionRawQuery` | à trancher dans un ticket dédié                                                                                        | requêtes supprimées (ADR du 04/08/2026)                                                           |
 | le module session supprime des lignes dans les tables du module rapport                                       | `deleteReportsAfterAffectationPublicationRawQuery`                                       | dette assumée : choix historique pour éviter une dépendance circulaire. À reprendre avec le socle événementiel à venir | session appelle `RapportService` dans sa transaction (ADR du 09/10/2026)                          |
-| le module membres lit les tables des modules nominations, rapport et identity                                 | `detailsMembreRawQuery`, `listMembresRawQuery`                                           | on garde : écran de synthèse, il rassemble forcément plusieurs modules                                                 | `listMembresRawQuery` ne lit plus que `users`, ses exclusions et les juridictions LOLFI (FON-598) |
-| la requête des dossiers pour l'ordre du jour lit les tables des modules nominations et identity               | `findOrdreDuJourPropositionsRawQuery`                                                    | on garde : la requête vit dans le module session, qui l'expose en interne. C'est le pattern cible                      | inchangé                                                                                          |
+| le module membres lit les tables des modules session, rapport et identity                                     | `detailsMembreRawQuery`, `listMembresRawQuery`                                           | on garde : écran de synthèse, il rassemble forcément plusieurs modules                                                 | `listMembresRawQuery` ne lit plus que `users`, ses exclusions et les juridictions LOLFI (FON-598) |
+| la requête des dossiers pour l'ordre du jour lit les tables des modules session et identity                   | `findOrdreDuJourPropositionsRawQuery`                                                    | on garde : la requête vit dans le module session, qui l'expose en interne. C'est le pattern cible                      | inchangé                                                                                          |
 
 À savoir aussi : les tables des différents modules vivent dans la même base et certaines
 sont liées entre elles (un rapport pointe vers son dossier, avec suppression en cascade).

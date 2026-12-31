@@ -1,9 +1,9 @@
-WITH bronze_nomination AS (
+WITH bronze_transparence AS (
   SELECT
     (t ->> 'num_transparence')::INT AS id,
     (t ->> 'num_session')::INT AS session_id,
     (t ->> 'num_emploi_cible')::INT AS targeted_poste_id,
-    (t ->> 'type_mouvement')::data_administration_context.nomination_type_enum AS "type",
+    (t ->> 'type_mouvement')::data_administration_context.type_de_mouvement_enum AS "type",
     (t ->> 'ta')::INT AS last_promotion_year,
     (t ->> 'resultat')::BOOLEAN AS is_designated,
     (t ->> 'affectation')::INT AS current_poste_id,
@@ -15,17 +15,17 @@ WITH bronze_nomination AS (
   FROM UNNEST($1::JSONB[]) AS t
 ),
 
-silver_nomination AS (
-  SELECT bn.*, tp.id AS real_targeted_poste_id, cp.id AS real_current_poste_id
-  FROM bronze_nomination AS bn
-    INNER JOIN data_administration_context.magistrat AS m ON m.external_id = bn.magistrat_id
-    INNER JOIN data_administration_context.session AS s ON s.id = bn.session_id
-    INNER JOIN data_administration_context.poste AS tp ON tp.id = bn.targeted_poste_id
-    LEFT JOIN data_administration_context.poste AS cp ON cp.id = bn.current_poste_id
+silver_transparence AS (
+  SELECT bt.*, tp.id AS real_targeted_poste_id, cp.id AS real_current_poste_id
+  FROM bronze_transparence AS bt
+    INNER JOIN data_administration_context.magistrat AS m ON m.external_id = bt.magistrat_id
+    INNER JOIN data_administration_context.session AS s ON s.id = bt.session_id
+    INNER JOIN data_administration_context.poste AS tp ON tp.id = bt.targeted_poste_id
+    LEFT JOIN data_administration_context.poste AS cp ON cp.id = bt.current_poste_id
 ),
 
-gold_nomination AS (
-  INSERT INTO data_administration_context.nomination (
+gold_transparence AS (
+  INSERT INTO data_administration_context.transparence (
     id,
     session_id,
     targeted_poste_id,
@@ -50,7 +50,7 @@ gold_nomination AS (
     poste_sort,
     rank,
     magistrat_id
-  FROM silver_nomination
+  FROM silver_transparence
   -- noqa: disable=CP02
   ON CONFLICT (id) DO UPDATE SET
     session_id = EXCLUDED.session_id,
@@ -67,16 +67,16 @@ gold_nomination AS (
 )
 
 SELECT
-  bn.id,
-  CASE WHEN m.external_id IS NULL THEN bn.magistrat_id ELSE NULL END AS "unknownMagistratId",
-  CASE WHEN s.id IS NULL THEN bn.session_id ELSE NULL END AS "unknownSessionId",
-  CASE WHEN tp.id IS NULL THEN bn.targeted_poste_id ELSE NULL END AS "unknownTargetPosteId",
-  CASE WHEN cp.id IS NULL THEN bn.current_poste_id ELSE NULL END AS "unknownCurrentPosteId"
-FROM bronze_nomination AS bn
-    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = bn.magistrat_id
-    LEFT JOIN data_administration_context.session AS s ON s.id = bn.session_id
-    LEFT JOIN data_administration_context.poste AS tp ON tp.id = bn.targeted_poste_id
-    LEFT JOIN data_administration_context.poste AS cp ON cp.id = bn.current_poste_id
+  bt.id,
+  CASE WHEN m.external_id IS NULL THEN bt.magistrat_id ELSE NULL END AS "unknownMagistratId",
+  CASE WHEN s.id IS NULL THEN bt.session_id ELSE NULL END AS "unknownSessionId",
+  CASE WHEN tp.id IS NULL THEN bt.targeted_poste_id ELSE NULL END AS "unknownTargetPosteId",
+  CASE WHEN cp.id IS NULL THEN bt.current_poste_id ELSE NULL END AS "unknownCurrentPosteId"
+FROM bronze_transparence AS bt
+    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = bt.magistrat_id
+    LEFT JOIN data_administration_context.session AS s ON s.id = bt.session_id
+    LEFT JOIN data_administration_context.poste AS tp ON tp.id = bt.targeted_poste_id
+    LEFT JOIN data_administration_context.poste AS cp ON cp.id = bt.current_poste_id
 WHERE (
   m.external_id IS NULL
   OR s.id IS NULL

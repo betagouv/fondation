@@ -112,7 +112,7 @@ test.describe('News E2E', () => {
     const { data } = await membre.auth.introspectSession({ throwOnError: true });
     expect(data.hasUnreadNews).toBe(false);
     expect(
-      await sql`select read_at::text as "readAt" from nominations_context.news_readings where user_id = ${userId}`,
+      await sql`select read_at::text as "readAt" from support_context.news_readings where user_id = ${userId}`,
     ).toEqual([{ readAt: '2026-03-02 16:00:00' }]);
   });
 

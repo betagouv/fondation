@@ -91,12 +91,12 @@ model Poste {
   candidateWishes        CandidateWish[]
   comments               PosteComment[]
   detectedInPropositions Proposition[]
-  fonction               Fonction?       @relation(fields: [fonctionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  grade                  Grade           @relation(fields: [gradeId], references: [grade], onDelete: Cascade, onUpdate: Cascade)
-  juridiction            Juridiction     @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
-  juridictionType        JuridictionType @relation(fields: [juridictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  nominationsCurrent     Nomination[]    @relation("currentPosteFk")
-  nominationsTargeting   Nomination[]    @relation("targetPosteFk")
+  fonction               Fonction?           @relation(fields: [fonctionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  grade                  Grade               @relation(fields: [gradeId], references: [grade], onDelete: Cascade, onUpdate: Cascade)
+  juridiction            Juridiction         @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+  juridictionType        JuridictionType     @relation(fields: [juridictionTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  transparencesCurrent   LolfiTransparence[] @relation("currentPosteFk")
+  transparencesTargeting LolfiTransparence[] @relation("targetPosteFk")
   vacances               VacancePoste[]
 
   @@map("poste")
@@ -108,7 +108,7 @@ model LolfiSession {
   createdAt DateTime @map("created_at") @db.Date
   label     String?
 
-  nominations Nomination[]
+  transparences LolfiTransparence[]
 
   @@map("session")
   @@schema("data_administration_context")
@@ -154,26 +154,26 @@ model CandidateWish {
   @@schema("data_administration_context")
 }
 
-enum PrismaNominationTypeEnum {
+enum PrismaTypeDeMouvementEnum {
   PROMOTION
   EQUIVALENT
 
-  @@map("nomination_type_enum")
+  @@map("type_de_mouvement_enum")
   @@schema("data_administration_context")
 }
 
-model Nomination {
-  id                Int                      @id @db.Integer
-  currentPosteId    Int?                     @map("current_poste_id") @db.Integer
-  isDesignated      Boolean                  @default(false) @map("is_designated")
-  lastPromotionYear Int?                     @map("last_promotion_year")
-  lastRankingDate   DateTime?                @map("last_ranking_date") @db.Date
-  magistratId       String                   @map("magistrat_id")
-  posteSort         BigInt                   @map("poste_sort")
-  rank              Int                      @db.SmallInt
-  sessionId         Int                      @map("session_id") @db.Integer
-  targetedPosteId   Int                      @map("targeted_poste_id") @db.Integer
-  type              PrismaNominationTypeEnum @default(EQUIVALENT)
+model LolfiTransparence {
+  id                Int                       @id @db.Integer
+  currentPosteId    Int?                      @map("current_poste_id") @db.Integer
+  isDesignated      Boolean                   @default(false) @map("is_designated")
+  lastPromotionYear Int?                      @map("last_promotion_year")
+  lastRankingDate   DateTime?                 @map("last_ranking_date") @db.Date
+  magistratId       String                    @map("magistrat_id")
+  posteSort         BigInt                    @map("poste_sort")
+  rank              Int                       @db.SmallInt
+  sessionId         Int                       @map("session_id") @db.Integer
+  targetedPosteId   Int                       @map("targeted_poste_id") @db.Integer
+  type              PrismaTypeDeMouvementEnum @default(EQUIVALENT)
 
   currentPoste  Poste?       @relation(fields: [currentPosteId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "currentPosteFk")
   magistrat     Magistrat    @relation(fields: [magistratId], references: [externalId], onDelete: Cascade, onUpdate: NoAction)
@@ -181,7 +181,7 @@ model Nomination {
   targetedPoste Poste        @relation(fields: [targetedPosteId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "targetPosteFk")
 
   @@index([posteSort])
-  @@map("nomination")
+  @@map("transparence")
   @@schema("data_administration_context")
 }
 
@@ -222,7 +222,6 @@ model Magistrat {
   candidatures                Candidature[]
   detectedInPropositions      Proposition[]
   excludingMembres            ExcludedMagistrat[]
-  nominations                 Nomination[]
   observantAuditions          ObservantAudition[]
   observantAuditionVersions   ObservantAuditionVersion[]
   observationBlockTrackings   ObservationBlockTracking[]
@@ -230,6 +229,7 @@ model Magistrat {
   phoneNumbers                MagistratPhoneNumber[]
   posteComments               PosteComment[]
   publishedObservantAuditions PublishedObservantAudition[]
+  transparences               LolfiTransparence[]
   vacancesPoste               VacancePoste[]
 
   @@index([search], map: "magistrat_search_idx_gin", type: Gin)

@@ -8,7 +8,7 @@ model HelpPage {
   updatedBy   User?                @relation(fields: [updatedById], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("help_pages")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }
 
 model HelpPageScreenshot {
@@ -21,7 +21,7 @@ model HelpPageScreenshot {
 
   @@id([page, fileId])
   @@map("help_page_screenshots")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }
 
 enum PrismaHelpPageEnum {
@@ -29,5 +29,5 @@ enum PrismaHelpPageEnum {
   SECRETARIAT_GENERAL
 
   @@map("help_page_enum")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }

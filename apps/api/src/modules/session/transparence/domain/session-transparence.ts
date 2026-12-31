@@ -483,7 +483,7 @@ export class SessionTransparence {
     return session;
   }
 
-  static createLodamNominationTreeAndAffectMembres(
+  static createLodamPropositionsAndAffectMembres(
     command: CreateLodamSessionTransparenceCommand,
   ): SessionTransparence {
     const session = this.create({ ...command, lolfiSessionId: null });

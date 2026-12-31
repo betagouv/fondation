@@ -53,7 +53,7 @@ export class LolfiFilesIngestor {
     private readonly magistratIngestor: LolfiMagistratsIngestor,
     private readonly candidatesIngestor: LolfiCandidatsIngestor,
     private readonly candidateWishesIngestor: LolfiDesiderataIngestor,
-    private readonly nominationsIngestor: LolfiTransparencesIngestor,
+    private readonly transparencesIngestor: LolfiTransparencesIngestor,
     private readonly lolfiSessions: LolfiSessionsFinder,
     private readonly anomalies: TransparenceAnomaliesRepository,
     @Inject(forwardRef(() => TransparenceService))
@@ -338,8 +338,8 @@ export class LolfiFilesIngestor {
       return this.magistratIngestor.ingest(props);
     }
 
-    if (this.nominationsIngestor.handles(props.file)) {
-      return this.nominationsIngestor.ingest(props);
+    if (this.transparencesIngestor.handles(props.file)) {
+      return this.transparencesIngestor.ingest(props);
     }
 
     if (this.candidatesIngestor.handles(props.file)) {

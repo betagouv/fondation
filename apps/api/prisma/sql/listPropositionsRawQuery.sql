@@ -51,13 +51,13 @@ SELECT
 
   EXISTS (
     SELECT 1
-    FROM nominations_context.proposition_attachment AS pa
+    FROM sessions_context.proposition_attachment AS pa
     WHERE pa.proposition_id = p.id
   ) AS "hasAttachment",
 
   EXISTS (
     SELECT 1
-    FROM nominations_context.proposition_attachment AS pa
+    FROM sessions_context.proposition_attachment AS pa
     WHERE pa.proposition_id = p.id AND pa."type" = 'FICHE_DE_JURIDICTION'
   ) AS "hasJuridictionSheet",
 
@@ -69,7 +69,7 @@ SELECT
   COALESCE(rapporteurs.rapporteurs, ARRAY[]::JSON[]) AS rapporteurs
 
 FROM
-  nominations_context.proposition AS p
+  sessions_context.proposition AS p
   LEFT JOIN data_administration_context.juridictions AS detected_juridiction
     ON detected_juridiction.codejur = p.detected_juridiction_id
   LEFT JOIN data_administration_context.magistrat AS detected_magistrat
@@ -87,14 +87,14 @@ FROM
           )
         )
       ) FILTER (WHERE "user".id IS NOT NULL) AS rapporteurs
-    FROM nominations_context.proposition_to_rapporteur AS pr
+    FROM sessions_context.proposition_to_rapporteur AS pr
       LEFT JOIN identity_and_access_context."users" AS "user" ON "user".id = pr.user_id
     WHERE pr.proposition_id = p.id AND pr.version_id = /* versionId */$1::UUID
   ) AS rapporteurs ON TRUE
 
   LEFT JOIN LATERAL (
     SELECT membre_memo.memo
-    FROM nominations_context.membre_memo
+    FROM sessions_context.membre_memo
     WHERE membre_memo.proposition_id = p.id AND membre_memo.user_id = /* userId */$2::UUID
   ) AS membre_memo ON TRUE
 
@@ -107,9 +107,9 @@ FROM
           'readers', ARRAY_AGG(readers.user_id) FILTER (WHERE readers.user_id IS NOT NULL)
         ) AS "synthese"
 
-      FROM nominations_context.syntheses
+      FROM sessions_context.syntheses
         LEFT JOIN
-          nominations_context.synthese_readers AS readers
+          sessions_context.synthese_readers AS readers
           ON readers.synthese_id = syntheses.proposition_id
 
       WHERE
@@ -126,10 +126,10 @@ WHERE (
 
   /* -- PRIORITES -- */
   AND (
-    (/* priorites */$5::nominations_context.priorite_enum[] IS NULL AND /* hasNoPriorite */$6 = FALSE)
+    (/* priorites */$5::sessions_context.priorite_enum[] IS NULL AND /* hasNoPriorite */$6 = FALSE)
     OR (
-      ARRAY_LENGTH(/* priorites */$5::nominations_context.priorite_enum[], 1) IS NOT NULL
-      AND (p.priorites && /* priorites */$5::nominations_context.priorite_enum[])
+      ARRAY_LENGTH(/* priorites */$5::sessions_context.priorite_enum[], 1) IS NOT NULL
+      AND (p.priorites && /* priorites */$5::sessions_context.priorite_enum[])
     ) OR (/* hasNoPriorite */$6::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorites, 1) IS NULL)
   )
 
@@ -140,7 +140,7 @@ WHERE (
       ARRAY_LENGTH(/* rapporteurIds */$7::UUID[], 1) IS NOT NULL
       AND EXISTS (
         SELECT user_id
-        FROM nominations_context.proposition_to_rapporteur AS sub_pr
+        FROM sessions_context.proposition_to_rapporteur AS sub_pr
         WHERE (
           sub_pr.version_id = /* versionId */$1::UUID
           AND sub_pr.proposition_id = p.id
@@ -152,7 +152,7 @@ WHERE (
       AND /* versionId */$1::UUID IS NOT NULL
       AND NOT EXISTS (
         SELECT user_id
-        FROM nominations_context.proposition_to_rapporteur AS sub_pr
+        FROM sessions_context.proposition_to_rapporteur AS sub_pr
         WHERE (
           sub_pr.version_id = /* versionId */$1::UUID
           AND sub_pr.proposition_id = p.id
@@ -163,10 +163,10 @@ WHERE (
 
   /* -- ISSUES -- */
   AND (
-    (/* issues */$9::nominations_context.issue_proposition_enum[] IS NULL AND /* hasNoIssue */$10::BOOLEAN = FALSE)
+    (/* issues */$9::sessions_context.issue_proposition_enum[] IS NULL AND /* hasNoIssue */$10::BOOLEAN = FALSE)
     OR (
-      ARRAY_LENGTH(/* issues */$9::nominations_context.issue_proposition_enum[], 1) IS NOT NULL
-      AND p.issue = ANY(/* issues */$9::nominations_context.issue_proposition_enum[])
+      ARRAY_LENGTH(/* issues */$9::sessions_context.issue_proposition_enum[], 1) IS NOT NULL
+      AND p.issue = ANY(/* issues */$9::sessions_context.issue_proposition_enum[])
     ) OR (
       /* hasNoIssue */$10::BOOLEAN
       AND p.issue IS NULL

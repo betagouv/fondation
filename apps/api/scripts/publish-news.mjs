@@ -21,7 +21,7 @@ async function main() {
   await db.connect();
   try {
     const { rows } = await db.query(
-      `INSERT INTO nominations_context.news_publications (news_id, published_at, tag)
+      `INSERT INTO support_context.news_publications (news_id, published_at, tag)
        SELECT news_id, now() AT TIME ZONE 'UTC', $2 FROM unnest($1::varchar[]) AS news_id
        ON CONFLICT (news_id) DO NOTHING RETURNING news_id`,
       [newsIds, tag],

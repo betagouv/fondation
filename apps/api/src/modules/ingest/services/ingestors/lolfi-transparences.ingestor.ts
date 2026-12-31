@@ -3,9 +3,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
 import { PrismaSeverityEnum } from '../../../../generated/prisma/enums';
-import { insertNominationRawQuery } from '../../../../generated/prisma/sql';
+import { insertLolfiTransparenceRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
-import { unrecognisedNominationMessage } from '../../domain/unrecognised-nomination';
+import { unrecognisedTransparenceMessage } from '../../domain/unrecognised-transparence';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -32,14 +32,14 @@ export class LolfiTransparencesIngestor {
     const mappingResult = { success: true };
 
     // oxlint-disable-next-line require-yield
-    async function* mapper(source: AsyncIterable<{ data: RawNomination; success: boolean }>) {
+    async function* mapper(source: AsyncIterable<{ data: RawTransparence; success: boolean }>) {
       const messages: { entityId: string; severity: PrismaSeverityEnum; text: string }[] = [];
-      const accumulator: RawNomination[] = [];
+      const accumulator: RawTransparence[] = [];
       const ids = new Set<number>();
 
       for await (const { data } of source) {
         if (ids.has(data.num_transparence)) {
-          self.logger.warn(`Nomination "${data.num_transparence}" is duplicated. Ignored`);
+          self.logger.warn(`Transparence "${data.num_transparence}" is duplicated. Ignored`);
           messages.push({
             entityId: String(data.num_transparence),
             severity: 'WARNING',
@@ -79,7 +79,7 @@ export class LolfiTransparencesIngestor {
       file: options.file,
       job: options.job,
       mapper,
-      schema: RawNominationSchema,
+      schema: RawTransparenceSchema,
       tag: 'transparences',
     });
 
@@ -89,7 +89,7 @@ export class LolfiTransparencesIngestor {
   @Transactional(Propagation.RequiresNew)
   private async flush(props: {
     fileId: string;
-    items: RawNomination[];
+    items: RawTransparence[];
     jobId: number;
     messages: { entityId: string; severity: PrismaSeverityEnum; text: string }[];
     result: { success: boolean };
@@ -98,13 +98,13 @@ export class LolfiTransparencesIngestor {
       const messages = [...props.messages];
 
       if (props.items.length > 0) {
-        const unknown = await this.db.tx.$queryRawTyped(insertNominationRawQuery(props.items));
+        const unknown = await this.db.tx.$queryRawTyped(insertLolfiTransparenceRawQuery(props.items));
 
         for (const u of unknown) {
           const entityId = u.id;
           if (!entityId) continue;
 
-          const message = unrecognisedNominationMessage(u);
+          const message = unrecognisedTransparenceMessage(u);
           if (!message) continue;
 
           messages.push({ entityId: String(entityId), ...message });
@@ -132,7 +132,7 @@ export class LolfiTransparencesIngestor {
   }
 }
 
-const RawNominationSchema = z.object({
+const RawTransparenceSchema = z.object({
   affectation: z.coerce.number().int().gt(0),
   date_grade: RawLolfiDate.nullable(),
   id: z.coerce.number().int().gt(0),
@@ -146,4 +146,4 @@ const RawNominationSchema = z.object({
   type_mouvement: z.enum(['E', 'A']).transform((x) => (x === 'A' ? 'PROMOTION' : 'EQUIVALENT')),
 });
 
-type RawNomination = z.infer<typeof RawNominationSchema>;
+type RawTransparence = z.infer<typeof RawTransparenceSchema>;

@@ -16,7 +16,7 @@ model AffectationVersion {
 
   @@unique(fields: [sessionId, version])
   @@map("affectation")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model PropositionToRapporteur {
@@ -33,7 +33,7 @@ model PropositionToRapporteur {
   @@index([propositionId])
   @@index([userId])
   @@map("proposition_to_rapporteur")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaIssuePropositionEnum {
@@ -45,7 +45,7 @@ enum PrismaIssuePropositionEnum {
   ATTENTE_COMPLEMENT_DSJ
 
   @@map("issue_proposition_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model Proposition {
@@ -112,7 +112,7 @@ model Proposition {
   @@index([sessionId, sortableTargetedGrade])
   @@index([search], map: "proposition_search_idx_gin", type: Gin)
   @@map("proposition")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model PropositionAttachment {
@@ -126,7 +126,7 @@ model PropositionAttachment {
 
   @@id([propositionId, fileId], name: "primaryKey")
   @@map("proposition_attachment")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaPropositionAttachmentTypeEnum {
@@ -135,7 +135,7 @@ enum PrismaPropositionAttachmentTypeEnum {
   AUTRE
 
   @@map("proposition_attachment_type_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model Session {
@@ -171,7 +171,7 @@ model Session {
   @@index([archivedAt])
   @@index([typeDeSaisine])
   @@map("session")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SessionTransparenceGds {
@@ -186,7 +186,7 @@ model SessionTransparenceGds {
 
   @@index([lolfiSessionId])
   @@map("session_transparence_gds")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SessionCommentVersion {
@@ -203,7 +203,7 @@ model SessionCommentVersion {
 
   @@id([sessionId, writtenAt])
   @@map("session_comment_version")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model PropositionCommentVersion {
@@ -220,7 +220,7 @@ model PropositionCommentVersion {
 
   @@id([propositionId, writtenAt])
   @@map("proposition_comment_version")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SessionAttachment {
@@ -232,7 +232,7 @@ model SessionAttachment {
 
   @@id([sessionId, fileId])
   @@map("session_attachment")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model MembreMemo {
@@ -247,7 +247,7 @@ model MembreMemo {
 
   @@id([userId, propositionId], name: "primaryKey")
   @@map("membre_memo")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model MembreDeporte {
@@ -259,7 +259,7 @@ model MembreDeporte {
 
   @@id([propositionId, userId], name: "primaryKey")
   @@map("membre_deporte")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaDeportActionEnum {
@@ -267,7 +267,7 @@ enum PrismaDeportActionEnum {
   REMOVED
 
   @@map("deport_action_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 /// a trace queried on demand: nothing reads it in the application
@@ -284,7 +284,7 @@ model MembreDeporteChange {
 
   @@id([propositionId, userId, changedAt], name: "primaryKey")
   @@map("membre_deporte_change")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model Synthese {
@@ -301,7 +301,7 @@ model Synthese {
   screenshots SyntheseScreenshot[]
 
   @@map("syntheses")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SyntheseReader {
@@ -314,7 +314,7 @@ model SyntheseReader {
 
   @@id([userId, syntheseId])
   @@map("synthese_readers")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SyntheseAttachment {
@@ -326,7 +326,7 @@ model SyntheseAttachment {
 
   @@id([syntheseId, fileId])
   @@map("synthese_attachments")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model SyntheseScreenshot {
@@ -339,7 +339,7 @@ model SyntheseScreenshot {
 
   @@id([syntheseId, fileId])
   @@map("synthese_screenshots")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaPrioriteEnum {
@@ -348,14 +348,14 @@ enum PrismaPrioriteEnum {
   PROFILE
 
   @@map("priorite_enum")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaTypeDeSaisineEnum {
   TRANSPARENCE_GDS
 
   @@map("type_de_saisine")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaStatutAffectationEnum {
@@ -363,7 +363,7 @@ enum PrismaStatutAffectationEnum {
   PUBLIEE
 
   @@map("statut_affectation")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 enum PrismaFormationEnum {
@@ -392,7 +392,7 @@ model PropositionAuditionVersion {
 
   @@id([propositionId, writtenAt])
   @@map("proposition_audition_version")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 // one row per publication of the auditions table to the membres, never updated: the membres only see
@@ -412,7 +412,7 @@ model AuditionPublication {
   session              Session                        @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("audition_publication")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 // the audition of a proposed magistrat as published, only for the propositions the secretariat acted on
@@ -428,7 +428,7 @@ model PublishedPropositionAudition {
 
   @@id([publicationId, propositionId])
   @@map("published_proposition_audition")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }
 
 model PublishedObservantAudition {
@@ -442,5 +442,5 @@ model PublishedObservantAudition {
 
   @@id([publicationId, magistratId])
   @@map("published_observant_audition")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }

@@ -562,7 +562,7 @@ export class TransparenceService {
       fullNames,
     });
 
-    const session = SessionTransparence.createLodamNominationTreeAndAffectMembres({
+    const session = SessionTransparence.createLodamPropositionsAndAffectMembres({
       ...command,
       formationMembres: membres,
       typeDeSaisine: 'TRANSPARENCE_GDS',

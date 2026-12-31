@@ -39,7 +39,7 @@ rien n'y relierait le texte au code livré, et un oubli ne se verrait qu'une foi
   republie rien de ce qui l'est déjà.
 - **Staging publie ses propres éditions**, dans sa base : le product owner y relit les textes avant
   la mise en production.
-- **Lu ou non lu côté serveur** : la table `nominations_context.news_readings` garde, pour chaque
+- **Lu ou non lu côté serveur** : la table `support_context.news_readings` garde, pour chaque
   utilisateur, la dernière publication de son espace qu'il pouvait voir quand il a ouvert les
   nouveautés, pas l'heure de l'ouverture : une nouveauté publiée entre-temps reste non lue. Sans
   ligne, l'utilisateur a lu celles publiées avant la création de son compte. L'ouverture pendant une

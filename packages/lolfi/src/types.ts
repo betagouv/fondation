@@ -63,8 +63,6 @@ export type LolfiCandidate = {
   maritalStatus?: string | null;
   marriedName?: string;
   nominationDate?: string;
-  /* A magistrat may apply several times: id then identifies the magistrat, and this each candidature */
-  nominationId?: number;
   phone?: string;
   positionAdministrative?: string;
   poste: LolfiPoste;
@@ -72,12 +70,14 @@ export type LolfiCandidate = {
   posteSort?: number;
   rank?: number;
   targetPoste: LolfiPoste;
+  /* A magistrat may apply several times: id then identifies the magistrat, and this each candidature */
+  transparenceId?: number;
   usedName?: string;
 };
 
 export type LolfiMagistrat = Omit<
   LolfiCandidate,
-  'desiderataId' | 'designated' | 'id' | 'nominationId' | 'posteSort' | 'rank' | 'targetPoste'
+  'desiderataId' | 'designated' | 'id' | 'posteSort' | 'rank' | 'targetPoste' | 'transparenceId'
 > & { id: number };
 
 export type LolfiArchiveContent = {

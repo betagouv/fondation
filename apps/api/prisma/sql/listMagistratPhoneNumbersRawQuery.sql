@@ -11,7 +11,7 @@ SELECT
   author.id AS "authorId",
   author.first_name AS "authorFirstName",
   author.last_name AS "authorLastName"
-FROM nominations_context.magistrat_phone_number AS saved
+FROM sessions_context.magistrat_phone_number AS saved
   LEFT JOIN identity_and_access_context."users" AS author ON author.id = saved.author_id
 WHERE saved.magistrat_id = $1::UUID
 
@@ -44,7 +44,7 @@ UNION ALL
   WHERE
     NOT EXISTS (
       SELECT 1
-      FROM nominations_context.magistrat_phone_number AS saved
+      FROM sessions_context.magistrat_phone_number AS saved
       WHERE saved.magistrat_id = $1::UUID AND saved.number = lolfi.comparable_phone
     )
   ORDER BY lolfi.updated_at DESC NULLS LAST

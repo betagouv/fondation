@@ -8,7 +8,7 @@
 
 WITH found AS (
   SELECT f.id, f.sent_at, f.status
-  FROM nominations_context.feedback AS f
+  FROM support_context.feedback AS f
   JOIN identity_and_access_context.users AS author ON author.id = f.author_id
   LEFT JOIN identity_and_access_context.users AS impersonated ON impersonated.id = f.impersonated_id
   WHERE ($3::TIMESTAMP IS NULL OR f.sent_at < $3::TIMESTAMP)

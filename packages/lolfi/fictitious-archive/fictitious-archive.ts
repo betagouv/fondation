@@ -116,7 +116,7 @@ const LEAVERS_AMONG_OTHER_MAGISTRATS = 441;
 
 const FIRST_SESSION_ID = 15_901;
 const FIRST_MAGISTRAT_ID = 9_000_001;
-const FIRST_NOMINATION_ID = 8_000_001;
+const FIRST_TRANSPARENCE_ID = 8_000_001;
 const GRADES_FROM_THE_HIGHEST: readonly LolfiGradeEnum[] = ['G3sup', 'G3', 'G2', 'G1'];
 
 export class FictitiousArchive {
@@ -126,7 +126,7 @@ export class FictitiousArchive {
   readonly #watched = new Set<FictitiousMagistrat>();
   readonly #watchedInSessions = new Set<FictitiousMagistrat>();
   #nextMagistratId = FIRST_MAGISTRAT_ID;
-  #nextNominationId = FIRST_NOMINATION_ID;
+  #nextTransparenceId = FIRST_TRANSPARENCE_ID;
 
   constructor(faker: Faker) {
     this.#random = new Random(faker);
@@ -550,10 +550,10 @@ export class FictitiousArchive {
       this.#random.shuffle(candidatesOf.get(posting)!).map(({ designated, magistrat }, index) => ({
         ...magistrat,
         designated,
-        nominationId: this.#nextNominationId++,
         posteSort: posteSorts.get(posting),
         rank: index + 1,
         targetPoste: posting.poste,
+        transparenceId: this.#nextTransparenceId++,
       })),
     );
   }

@@ -19,31 +19,31 @@ async function truncate() {
   await sql`
     -- one statement: each cascade reaches the same tables, and emptying one again in a transaction takes longer
     truncate
-      "identity_and_access_context"."users",
-      "identity_and_access_context"."login_attempts",
-      "identity_and_access_context"."api_clients",
-      "identity_and_access_context"."unrecognised_magistrat_email",
-      "data_administration_context"."session",
-      "data_administration_context"."juridictions",
+      -- the users, the juridictions and the magistrats below take with them the journal, the targets and the
+      -- candidatures of the appels, not the appels
+      "appels_a_candidatures_context"."appel_a_candidatures",
+      "appels_a_candidatures_context"."appel_a_candidatures_destinataire",
       "data_administration_context"."fonction",
       "data_administration_context"."grade",
+      "data_administration_context"."juridictions",
       "data_administration_context"."magistrat",
-      "nominations_context"."session",
-      -- the users, the juridictions and the magistrats above take with them the journal, the targets and the
-      -- candidatures of the appels, not the appels
-      "nominations_context"."appel_a_candidatures",
-      "nominations_context"."appel_a_candidatures_destinataire",
-      "nominations_context"."news_publications",
-      "reports_context"."rapports",
+      "data_administration_context"."session",
+      "docs"."ordre_du_jour",
       "files_context"."files",
+      "identity_and_access_context"."api_clients",
+      "identity_and_access_context"."login_attempts",
+      "identity_and_access_context"."unrecognised_magistrat_email",
+      "identity_and_access_context"."users",
       "jobs"."ingestion_job",
       "jobs"."lolfi_transparence_anomaly",
-      "docs"."ordre_du_jour"
+      "reports_context"."rapports",
+      "sessions_context"."session",
+      "support_context"."news_publications"
     cascade;
 
     -- the files of assets/news, published at fixed dates: two news of a same day of Paris, one later, one whose
     -- file left the build. FON-1000004 is never published
-    insert into "nominations_context"."news_publications" ("news_id", "published_at", "tag")
+    insert into "support_context"."news_publications" ("news_id", "published_at", "tag")
     values
       ('FON-1000001', '2026-03-02T08:00:00', 'e2e'),
       ('FON-1000002', '2026-03-02T16:00:00', 'e2e'),
@@ -51,7 +51,7 @@ async function truncate() {
       ('FON-1000099', '2026-05-20T08:00:00', 'e2e');
 
     -- truncating the users takes the help pages along, which the migration created once
-    insert into "nominations_context"."help_pages" ("content", "page", "updated_at")
+    insert into "support_context"."help_pages" ("content", "page", "updated_at")
     values ('', 'MEMBRE', now()), ('', 'SECRETARIAT_GENERAL', now());
   `.simple();
 

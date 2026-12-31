@@ -2,24 +2,24 @@
 
 WITH candidature AS (
   SELECT
-    n.session_id,
-    n.is_designated,
+    t.session_id,
+    t.is_designated,
     COALESCE(target_fonction.formation, current_fonction.formation) AS formation
 
-  FROM data_administration_context.nomination AS n
+  FROM data_administration_context.transparence AS t
     LEFT JOIN data_administration_context."poste" AS target_poste
-      ON target_poste.id = n.targeted_poste_id
+      ON target_poste.id = t.targeted_poste_id
     LEFT JOIN data_administration_context."fonction" AS target_fonction
       ON target_fonction.id = target_poste.fonction_id
 
     -- the builder falls back on the magistrat's current formation, this must stay aligned with it
-    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = n.magistrat_id
+    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = t.magistrat_id
     LEFT JOIN data_administration_context."poste" AS current_poste
       ON current_poste.id = m.current_poste_id::INT
     LEFT JOIN data_administration_context."fonction" AS current_fonction
       ON current_fonction.id = current_poste.fonction_id
 
-  WHERE n.session_id = ANY(/* sessionIds */$1::INT[])
+  WHERE t.session_id = ANY(/* sessionIds */$1::INT[])
 )
 
 SELECT

@@ -6,7 +6,7 @@ enum PrismaFeedbackStatusEnum {
   DISMISSED
 
   @@map("feedback_status_enum")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }
 
 model Feedback {
@@ -29,7 +29,7 @@ model Feedback {
   statusChanges   FeedbackStatusChange[]
 
   @@map("feedback")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }
 
 model FeedbackStatusChange {
@@ -44,5 +44,5 @@ model FeedbackStatusChange {
 
   @@id([feedbackId, changedAt], name: "primaryKey")
   @@map("feedback_status_change")
-  @@schema("nominations_context")
+  @@schema("support_context")
 }

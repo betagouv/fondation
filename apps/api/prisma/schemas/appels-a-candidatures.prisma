@@ -17,7 +17,7 @@ model AppelACandidatures {
   targetPostes           AppelACandidaturesTargetPoste[]
 
   @@map("appel_a_candidatures")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesStatusEnum {
@@ -25,7 +25,7 @@ enum PrismaAppelACandidaturesStatusEnum {
   UNPUBLISHED
 
   @@map("appel_a_candidatures_status_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesTypeEnum {
@@ -34,7 +34,7 @@ enum PrismaAppelACandidaturesTypeEnum {
   SPECIFIC
 
   @@map("appel_a_candidatures_type_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // no key to the appel: its history outlives its deletion
@@ -51,7 +51,7 @@ model AppelACandidaturesChange {
   fields              AppelACandidaturesChangedField[]
 
   @@map("appel_a_candidatures_change")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesActionEnum {
@@ -65,7 +65,7 @@ enum PrismaAppelACandidaturesActionEnum {
   UPDATED
 
   @@map("appel_a_candidatures_action_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesChangedField {
@@ -81,7 +81,7 @@ model AppelACandidaturesChangedField {
 
   @@id([changeId, field], name: "primaryKey")
   @@map("appel_a_candidatures_changed_field")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // the rows journaled before ADDED and REMOVED existed read as CHANGED
@@ -91,7 +91,7 @@ enum PrismaAppelACandidaturesFieldChangeEnum {
   REMOVED
 
   @@map("appel_a_candidatures_field_change_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesFieldEnum {
@@ -114,7 +114,7 @@ enum PrismaAppelACandidaturesFieldEnum {
   TYPE
 
   @@map("appel_a_candidatures_field_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesChangedJuridiction {
@@ -128,7 +128,7 @@ model AppelACandidaturesChangedJuridiction {
 
   @@id([changeId, field, juridictionId], name: "primaryKey")
   @@map("appel_a_candidatures_changed_juridiction")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesChangedPoste {
@@ -145,7 +145,7 @@ model AppelACandidaturesChangedPoste {
 
   @@id([changeId, field, targetPosteId], name: "primaryKey")
   @@map("appel_a_candidatures_changed_poste")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesDocument {
@@ -164,7 +164,7 @@ model AppelACandidaturesDocument {
   pdf           File?                                    @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@map("appel_a_candidatures_document")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesAttachment {
@@ -178,7 +178,7 @@ model AppelACandidaturesAttachment {
   @@id([appelId, fileId], name: "primaryKey")
   @@unique([appelId], map: "appel_a_candidatures_attachment_one_signed_per_appel_key", where: raw("type = 'SIGNED_DOCUMENT'"))
   @@map("appel_a_candidatures_attachment")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesAttachmentTypeEnum {
@@ -187,7 +187,7 @@ enum PrismaAppelACandidaturesAttachmentTypeEnum {
   TEMPLATE_ANNEX
 
   @@map("appel_a_candidatures_attachment_type_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // the next generation proposes the civilities changed last
@@ -196,7 +196,7 @@ model AppelACandidaturesDestinataire {
   gender   PrismaGenderEnum
 
   @@map("appel_a_candidatures_destinataire")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesDocumentDestinataire {
@@ -208,7 +208,7 @@ model AppelACandidaturesDocumentDestinataire {
 
   @@id([appelId, fonction], name: "primaryKey")
   @@map("appel_a_candidatures_document_destinataire")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaFonctionDuDestinataireEnum {
@@ -220,7 +220,7 @@ enum PrismaFonctionDuDestinataireEnum {
   PROCUREUR_GENERAL
 
   @@map("fonction_du_destinataire_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesTargetJuridiction {
@@ -233,7 +233,7 @@ model AppelACandidaturesTargetJuridiction {
 
   @@id([appelId, juridictionId], name: "primaryKey")
   @@map("appel_a_candidatures_target_juridiction")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesTargetJuridictionType {
@@ -244,7 +244,7 @@ model AppelACandidaturesTargetJuridictionType {
 
   @@id([appelId, type], name: "primaryKey")
   @@map("appel_a_candidatures_target_juridiction_type")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaAppelACandidaturesTargetJuridictionTypeEnum {
@@ -252,7 +252,7 @@ enum PrismaAppelACandidaturesTargetJuridictionTypeEnum {
   TRIBUNAL_JUDICIAIRE
 
   @@map("appel_a_candidatures_target_juridiction_type_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // picked again from one appel to the next, whatever the precision typed there
@@ -273,7 +273,7 @@ model CourDeCassationPosteProfile {
   withdrawnBy  User?                           @relation("cour_de_cassation_poste_profile_withdrawer", fields: [withdrawnById], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("cour_de_cassation_poste_profile")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model AppelACandidaturesTargetPoste {
@@ -296,7 +296,7 @@ model AppelACandidaturesTargetPoste {
 
   @@index([appelId])
   @@map("appel_a_candidatures_target_poste")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaCourDeCassationChambreEnum {
@@ -308,7 +308,7 @@ enum PrismaCourDeCassationChambreEnum {
   TROISIEME_CIVILE
 
   @@map("cour_de_cassation_chambre_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaCourDeCassationFonctionEnum {
@@ -320,7 +320,7 @@ enum PrismaCourDeCassationFonctionEnum {
   PRESIDENT_DE_CHAMBRE
 
   @@map("cour_de_cassation_fonction_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // only its last version: withdrawn, it is dated by changedAt. Its poste is the head of a juridiction or a fonction of
@@ -370,7 +370,7 @@ model Candidature {
 
   @@index([appelId])
   @@map("candidature")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // received before the candidature that names it and kept once however many times it is sent
@@ -384,7 +384,7 @@ model CandidatureAttachment {
   file         File          @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("candidature_attachment")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaCandidatureStatusEnum {
@@ -392,7 +392,7 @@ enum PrismaCandidatureStatusEnum {
   WITHDRAWN
 
   @@map("candidature_status_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaCandidatureMagistratStatusEnum {
@@ -400,7 +400,7 @@ enum PrismaCandidatureMagistratStatusEnum {
   VERIFIED
 
   @@map("candidature_magistrat_status_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model CandidatureRelatedMagistrat {
@@ -414,5 +414,5 @@ model CandidatureRelatedMagistrat {
 
   @@id([candidatureId, rank], name: "primaryKey")
   @@map("candidature_related_magistrat")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }

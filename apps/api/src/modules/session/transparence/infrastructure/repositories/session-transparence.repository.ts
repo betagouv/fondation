@@ -826,12 +826,12 @@ export class SessionTransparenceRepository {
     for (const proposition of message.propositions) {
       if (proposition.priorites.length) {
         const statement = proposition.priorites.reduce(
-          (sql, priorite) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priorite}::nominations_context.priorite_enum)`,
+          (sql, priorite) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priorite}::sessions_context.priorite_enum)`,
           Prisma.sql`"priorites"`,
         );
 
         await this.db.tx.$executeRaw`
-          UPDATE "nominations_context"."proposition"
+          UPDATE "sessions_context"."proposition"
           SET "priorites" = ${statement}
           WHERE (
             "session_id" = ${message.sessionId}::UUID

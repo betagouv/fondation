@@ -77,7 +77,7 @@ SELECT poste, COUNT(*) AS titulaires,
   COUNT(*) FILTER (WHERE age >= 67) AS au_dela_de_67,
   COUNT(*) FILTER (WHERE anciennete BETWEEN 6.5 AND 7) AS pres_de_7_ans,
   COUNT(*) FILTER (WHERE EXISTS (
-    SELECT 1 FROM data_administration_context.nomination AS n WHERE n.magistrat_id = veille.external_id
+    SELECT 1 FROM data_administration_context.transparence AS t WHERE t.magistrat_id = veille.external_id
   )) AS en_session
 FROM veille GROUP BY 1 ORDER BY 1;
 ```

@@ -23,7 +23,7 @@ FROM data_administration_context.magistrat AS m
     SELECT
       saved.number,
       saved."label"
-    FROM nominations_context.magistrat_phone_number AS saved
+    FROM sessions_context.magistrat_phone_number AS saved
     WHERE saved.magistrat_id = m.id
     ORDER BY saved.updated_at DESC
     LIMIT 1

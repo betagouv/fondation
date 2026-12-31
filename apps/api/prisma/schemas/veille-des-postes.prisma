@@ -9,7 +9,7 @@ model JuridictionComment {
   juridiction Juridiction @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("juridiction_comment")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // a free comment on a magistrat of the Cour de cassation, where magistrats share a poste: it lapses like their
@@ -27,7 +27,7 @@ model PosteComment {
 
   @@id([magistratId, posteId], name: "primaryKey")
   @@map("poste_comment")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 // a vacance declared by an agent: it lapses once LOLFI moves the magistrat and a new magistrat starts from the
@@ -48,7 +48,7 @@ model VacancePoste {
 
   @@id([magistratId, posteId], name: "primaryKey")
   @@map("vacance_poste")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 model VacancePosteAttachment {
@@ -61,7 +61,7 @@ model VacancePosteAttachment {
 
   @@id([magistratId, posteId, fileId], name: "primaryKey")
   @@map("vacance_poste_attachment")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }
 
 enum PrismaVacancePosteReasonEnum {
@@ -75,5 +75,5 @@ enum PrismaVacancePosteReasonEnum {
   REVOCATION_DISCIPLINAIRE
 
   @@map("vacance_poste_reason_enum")
-  @@schema("nominations_context")
+  @@schema("appels_a_candidatures_context")
 }

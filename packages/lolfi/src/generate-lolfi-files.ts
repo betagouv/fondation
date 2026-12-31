@@ -401,7 +401,7 @@ export async function* generateLolfiFiles(
           id: candidate.id,
           num_emploi_cible: candidate.targetPoste.id,
           num_session: session.id,
-          num_transparence: candidate.nominationId ?? candidate.id,
+          num_transparence: candidate.transparenceId ?? candidate.id,
           rang_cand: candidate.rank ?? 1,
           resultat: candidate.designated === false ? 0 : 1,
           ta: 2024,
