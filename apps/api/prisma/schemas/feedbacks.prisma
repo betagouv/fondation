@@ -10,8 +10,8 @@ enum PrismaFeedbackStatusEnum {
 }
 
 model Feedback {
-  authorId          String                   @map("author_id") @db.Uuid
   id                String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorId          String                   @map("author_id") @db.Uuid
   /// the account an admin was viewing the application as
   impersonatedId    String?                  @map("impersonated_id") @db.Uuid
   sentAt            DateTime                 @map("sent_at") @db.Timestamp(6)

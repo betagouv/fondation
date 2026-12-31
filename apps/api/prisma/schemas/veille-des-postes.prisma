@@ -1,8 +1,8 @@
 // a free comment on the head of a juridiction: it stays when its magistrat changes and is written on a vacant juridiction too
 model JuridictionComment {
+  juridictionId String   @id @map("juridiction_id")
   authorId      String?  @map("author_id") @db.Uuid
   comment       String
-  juridictionId String   @id @map("juridiction_id")
   updatedAt     DateTime @map("updated_at") @db.Timestamp(3)
 
   author      User?       @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)

@@ -1,24 +1,23 @@
 model Observation {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
-
-  propositionId      String                         @map("proposition_id") @db.Uuid
-  sessionId          String                         @map("session_id") @db.Uuid
-  magistratId        String                         @map("magistrat_id") @db.Uuid
-  dateReception      DateTime                       @map("date_reception") @db.Date
+  id                 String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt          DateTime                       @default(now()) @map("created_at") @db.Timestamp(6)
   createdByUserId    String?                        @map("created_by_user_id") @db.Uuid
-  followUp           PrismaObservationFollowUpEnum? @map("follow_up")
-  followUpComment    String?                        @map("follow_up_comment")
+  dateReception      DateTime                       @map("date_reception") @db.Date
+  description        String                         @default("")
   followedUpAt       DateTime?                      @map("followed_up_at")
   followedUpByUserId String?                        @map("followed_up_by_user_id") @db.Uuid
-  description        String                         @default("")
+  followUp           PrismaObservationFollowUpEnum? @map("follow_up")
+  followUpComment    String?                        @map("follow_up_comment")
+  magistratId        String                         @map("magistrat_id") @db.Uuid
+  propositionId      String                         @map("proposition_id") @db.Uuid
+  sessionId          String                         @map("session_id") @db.Uuid
 
-  proposition    Proposition                @relation(fields: [propositionId, sessionId], references: [id, sessionId], onDelete: Cascade, onUpdate: NoAction)
-  magistrat      Magistrat                  @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attachments    ObservationAttachment[]
   createdByUser  User?                      @relation(fields: [createdByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation")
   followedUpBy   User?                      @relation(fields: [followedUpByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "user_to_observation_follow_up")
-  attachments    ObservationAttachment[]
+  magistrat      Magistrat                  @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   membreComments ObservationMembreComment[]
+  proposition    Proposition                @relation(fields: [propositionId, sessionId], references: [id, sessionId], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([propositionId, magistratId])
   @@index([magistratId])
@@ -27,17 +26,15 @@ model Observation {
 }
 
 model ObservationAttachment {
-  observationId String @map("observation_id") @db.Uuid
-  fileId        String @map("file_id") @db.Uuid
-
-  originalObservationId String? @map("original_observation_id") @db.Uuid
+  fileId                String  @map("file_id") @db.Uuid
+  observationId         String  @map("observation_id") @db.Uuid
   originalFileId        String? @map("original_file_id") @db.Uuid
+  originalObservationId String? @map("original_observation_id") @db.Uuid
 
-  observation        Observation            @relation(fields: [observationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  file               File                   @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  originalAttachment ObservationAttachment? @relation(fields: [originalObservationId, originalFileId], references: [observationId, fileId], onDelete: SetNull, onUpdate: NoAction, name: "observation_link")
-
+  file                 File                    @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   linkedToObservations ObservationAttachment[] @relation("observation_link")
+  observation          Observation             @relation(fields: [observationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  originalAttachment   ObservationAttachment?  @relation(fields: [originalObservationId, originalFileId], references: [observationId, fileId], onDelete: SetNull, onUpdate: NoAction, name: "observation_link")
 
   @@id([observationId, fileId])
   @@map("observation_attachment")
@@ -46,13 +43,13 @@ model ObservationAttachment {
 
 // an observant is heard once per session, whatever the number of observations they made in it
 model ObservantAudition {
-  sessionId   String   @map("session_id") @db.Uuid
-  magistratId String   @map("magistrat_id") @db.Uuid
   date        DateTime @db.Date
+  magistratId String   @map("magistrat_id") @db.Uuid
+  sessionId   String   @map("session_id") @db.Uuid
   time        DateTime @db.Time(0)
 
-  session   Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   magistrat Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session   Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([sessionId, magistratId], name: "primaryKey")
   @@map("observant_audition")
@@ -61,20 +58,20 @@ model ObservantAudition {
 
 // one row per change of the audition, never updated: who scheduled, moved or removed it and when
 model ObservantAuditionVersion {
-  sessionId      String    @map("session_id") @db.Uuid
-  magistratId    String    @map("magistrat_id") @db.Uuid
-  writtenAt      DateTime  @map("written_at")
-  writtenBy      String?   @map("written_by") @db.Uuid
+  /// empty with `time` once the audition is removed
+  date           DateTime? @db.Date
   /// the admin who actually wrote it while impersonating `writtenBy`
   impersonatorId String?   @map("impersonator_id") @db.Uuid
-  /// both empty once the audition is removed
-  date           DateTime? @db.Date
+  magistratId    String    @map("magistrat_id") @db.Uuid
+  sessionId      String    @map("session_id") @db.Uuid
   time           DateTime? @db.Time(0)
+  writtenAt      DateTime  @map("written_at")
+  writtenBy      String?   @map("written_by") @db.Uuid
 
-  session      Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  magistrat    Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author       User?     @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "observant_audition_version_author")
   impersonator User?     @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "observant_audition_version_impersonator")
+  magistrat    Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session      Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([sessionId, magistratId, writtenAt])
   @@map("observant_audition_version")
@@ -97,15 +94,15 @@ model ObservationBlockTracking {
 }
 
 model ObservationMembreComment {
-  userId        String    @map("user_id") @db.Uuid
-  observationId String    @map("observation_id") @db.Uuid
   comment       String    @db.Text
   createdAt     DateTime  @default(now()) @map("created_at")
+  observationId String    @map("observation_id") @db.Uuid
   updatedAt     DateTime? @updatedAt @map("updated_at")
+  userId        String    @map("user_id") @db.Uuid
 
-  user        User                                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   observation Observation                          @relation(fields: [observationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   screenshots ObservationMembreCommentScreenshot[]
+  user        User                                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, observationId], name: "primaryKey")
   @@map("observation_membre_comment")

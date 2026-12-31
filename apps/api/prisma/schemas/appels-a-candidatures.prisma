@@ -1,8 +1,8 @@
 model AppelACandidatures {
+  id                    String                             @id @db.Uuid
   comment               String?
   createdOn             DateTime                           @map("created_on") @db.Date
   deadline              DateTime?                          @db.Date
-  id                    String                             @id @db.Uuid
   publishedOn           DateTime?                          @map("published_on") @db.Date
   // the signed version online no longer matches the appel: it stays until the next one replaces it
   signedVersionOutdated Boolean                            @default(false) @map("signed_version_outdated")
@@ -39,11 +39,11 @@ enum PrismaAppelACandidaturesTypeEnum {
 
 // no key to the appel: its history outlives its deletion
 model AppelACandidaturesChange {
+  id       String                             @id @db.Uuid
   action   PrismaAppelACandidaturesActionEnum
   appelId  String                             @map("appel_id") @db.Uuid
   at       DateTime                           @db.Timestamp(3)
   authorId String?                            @map("author_id") @db.Uuid
-  id       String                             @id @db.Uuid
 
   author              User?                                  @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   changedJuridictions AppelACandidaturesChangedJuridiction[]
@@ -257,10 +257,10 @@ enum PrismaAppelACandidaturesTargetJuridictionTypeEnum {
 
 // picked again from one appel to the next, whatever the precision typed there
 model CourDeCassationPosteProfile {
+  id            String                            @id @db.Uuid
   authorId      String?                           @map("author_id") @db.Uuid
   createdAt     DateTime                          @map("created_at") @db.Timestamp(3)
   fonction      PrismaCourDeCassationFonctionEnum
-  id            String                            @id @db.Uuid
   // offered while no line names the poste with a precision
   precision     String
   // the appels and the veille des postes keep a poste withdrawn from the suggestions
@@ -277,12 +277,12 @@ model CourDeCassationPosteProfile {
 }
 
 model AppelACandidaturesTargetPoste {
+  // kept while the line stays the same poste: the candidatures name it
+  id               String                            @id @db.Uuid
   adaptsGuidelines Boolean                           @default(false) @map("adapts_guidelines")
   appelId          String                            @map("appel_id") @db.Uuid
   chambre          PrismaCourDeCassationChambreEnum?
   fonction         PrismaCourDeCassationFonctionEnum
-  // kept while the line stays the same poste: the candidatures name it
-  id               String                            @id @db.Uuid
   posteProfileId   String?                           @map("poste_profile_id") @db.Uuid
   precision        String?
   // the suggestions show the precision typed last
@@ -326,6 +326,8 @@ enum PrismaCourDeCassationFonctionEnum {
 // only its last version: withdrawn, it is dated by changedAt. Its poste is the head of a juridiction or a fonction of
 // the Cour de cassation, never both
 model Candidature {
+  // chosen by the website: the same for the deposit, each change and the withdrawal
+  id                     String                               @id @db.Uuid
   appelId                String                               @map("appel_id") @db.Uuid
   // set together with its name or not at all: the CHECK of the table holds it
   attachmentId           String?                              @map("attachment_id") @db.Uuid
@@ -336,13 +338,12 @@ model Candidature {
   comment                String?
   contactEmail           String                               @map("contact_email")
   contactPhone           String                               @map("contact_phone")
-  // chosen by the website: the same for the deposit, each change and the withdrawal
-  id                     String                               @id @db.Uuid
+  // with posteChambre, postePrecision and posteProfiled, the poste of the Cour de cassation as the line of the appel
+  // named it: it outlives a line removed since
+  fonction               PrismaCourDeCassationFonctionEnum?
   juridictionId          String?                              @map("juridiction_id")
   magistratId            String                               @map("magistrat_id") @db.Uuid
   magistratStatus        PrismaCandidatureMagistratStatusEnum @map("magistrat_status")
-  // the poste of the Cour de cassation as the line of the appel named it: it outlives a line removed since
-  fonction               PrismaCourDeCassationFonctionEnum?
   posteChambre           PrismaCourDeCassationChambreEnum?    @map("poste_chambre")
   postePrecision         String?                              @map("poste_precision")
   posteProfiled          Boolean?                             @map("poste_profiled")
@@ -374,9 +375,9 @@ model Candidature {
 
 // received before the candidature that names it and kept once however many times it is sent
 model CandidatureAttachment {
-  fileId     String   @unique @map("file_id") @db.Uuid
   // chosen by the website
   id         String   @id @db.Uuid
+  fileId     String   @unique @map("file_id") @db.Uuid
   receivedAt DateTime @map("received_at") @db.Timestamp(3)
 
   candidatures Candidature[]
