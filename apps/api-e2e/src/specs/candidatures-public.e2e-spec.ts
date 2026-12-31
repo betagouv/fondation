@@ -4,12 +4,12 @@ import { Readable } from 'node:stream';
 import type { Sql } from 'postgres';
 
 import { sendAttachment, targetPoste, test, uniquePrecision } from '../fixtures.ts';
-import { applications } from '../generated/api/sdk.ts';
-import type { SendApplicationDto } from '../generated/api/types.ts';
+import { candidatures } from '../generated/api/sdk.ts';
+import type { SendCandidatureDto } from '../generated/api/types.ts';
 import { runCli } from '../utils/cli.ts';
 import { objectKeys } from '../utils/storage.ts';
 
-const ATTACHMENTS = 'applications/attachments/';
+const ATTACHMENTS = 'candidatures/attachments/';
 
 function makePdf(size: number): Buffer {
   return Buffer.concat([Buffer.from('%PDF-1.7\n'), crypto.randomBytes(size)]);
@@ -33,7 +33,7 @@ function recorded(sql: Sql, id: string) {
 
 test.describe('public attachments routes', () => {
   test('should keep the attachment the site sends in the storage', async ({ apiClients, baseUrl, expect, sql }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const id = crypto.randomUUID();
     const body = makePdf(3 * 1_024 * 1_024);
 
@@ -45,10 +45,10 @@ test.describe('public attachments routes', () => {
       where a.id = ${id}
     `;
     const fileId = stored[0]?.file_id;
-    const { objects } = await objectKeys('applications/attachments/');
+    const { objects } = await objectKeys('candidatures/attachments/');
     expect({
       cache: response.headers.get('cache-control'),
-      inStorage: objects.includes(`applications/attachments/${fileId}.pdf`),
+      inStorage: objects.includes(`candidatures/attachments/${fileId}.pdf`),
       status: response.status,
       stored,
     }).toEqual({
@@ -59,7 +59,7 @@ test.describe('public attachments routes', () => {
         {
           file_id: fileId,
           name: `${id}.pdf`,
-          path: ['applications', 'attachments', `${fileId}.pdf`],
+          path: ['candidatures', 'attachments', `${fileId}.pdf`],
           size_in_bytes: body.byteLength,
         },
       ],
@@ -72,7 +72,7 @@ test.describe('public attachments routes', () => {
     expect,
     sql,
   }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const id = crypto.randomUUID();
     const send = (body: Buffer) => sendAttachment({ baseUrl, body, id, token: site.token, type: 'application/pdf' });
 
@@ -92,7 +92,7 @@ test.describe('public attachments routes', () => {
     expect,
     sql,
   }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const id = crypto.randomUUID();
     const before = await objectKeys(ATTACHMENTS);
 
@@ -118,7 +118,7 @@ test.describe('public attachments routes', () => {
   });
 
   test('should refuse a file of another format', async ({ apiClients, baseUrl, expect, sql }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const id = crypto.randomUUID();
     const before = await objectKeys(ATTACHMENTS);
 
@@ -149,7 +149,7 @@ test.describe('public attachments routes', () => {
     expect,
     sql,
   }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const id = crypto.randomUUID();
     const before = await objectKeys(ATTACHMENTS);
 
@@ -189,13 +189,13 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
 
-    const { response } = await applications.sendApplication({
+    const { response } = await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: null,
-        callForApplications: { id: appelId },
         changedAt: '2026-12-05T18:42:00.123+01:00',
         contact: { email: ' prenom.nom@exemple.fr ', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -211,7 +211,7 @@ test.describe('public candidatures routes', () => {
         target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
-      path: { applicationId: candidatureId },
+      path: { candidatureId: candidatureId },
       throwOnError: true,
     });
 
@@ -268,13 +268,13 @@ test.describe('public candidatures routes', () => {
     sql,
   }) => {
     const appelId = await publishedAppel({ deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'GENERAL' });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
 
-    await applications.sendApplication({
+    await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: null,
-        callForApplications: { id: appelId },
         changedAt: '2026-12-03T10:15:00+01:00',
         contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -287,7 +287,7 @@ test.describe('public candidatures routes', () => {
         target: { id: 'CA  LYON' },
       },
       client: site.http,
-      path: { applicationId: candidatureId },
+      path: { candidatureId: candidatureId },
       throwOnError: true,
     });
 
@@ -313,13 +313,13 @@ test.describe('public candidatures routes', () => {
       type: 'CCASS',
     });
     const posteId = (await postesOf(appelId)).get('Conseiller (profilé)')!.id;
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
 
-    await applications.sendApplication({
+    await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: null,
-        callForApplications: { id: appelId },
         changedAt: '2026-12-03T10:15:00+01:00',
         contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -332,7 +332,7 @@ test.describe('public candidatures routes', () => {
         target: { id: posteId },
       },
       client: site.http,
-      path: { applicationId: candidatureId },
+      path: { candidatureId: candidatureId },
       throwOnError: true,
     });
 
@@ -364,18 +364,18 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
-    const send = (body: SendApplicationDto) =>
-      applications.sendApplication({
+    const send = (body: SendCandidatureDto) =>
+      candidatures.sendCandidature({
         body,
         client: site.http,
-        path: { applicationId: candidatureId },
+        path: { candidatureId: candidatureId },
         throwOnError: true,
       });
-    const deposit: SendApplicationDto = {
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: null,
-      callForApplications: { id: appelId },
       changedAt: '2026-12-03T10:15:00+01:00',
       contact: { email: 'depot@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
@@ -431,12 +431,12 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const attachmentId = crypto.randomUUID();
     const candidatureIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
-    const deposit: SendApplicationDto = {
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
-      callForApplications: { id: appelId },
       changedAt: '2026-12-03T10:15:00+01:00',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
@@ -457,15 +457,15 @@ test.describe('public candidatures routes', () => {
       type: 'application/pdf',
     });
     const responses = [
-      await applications.sendApplication({
+      await candidatures.sendCandidature({
         body: deposit,
         client: site.http,
-        path: { applicationId: candidatureIds[0] },
+        path: { candidatureId: candidatureIds[0] },
       }),
-      await applications.sendApplication({
+      await candidatures.sendCandidature({
         body: { ...deposit, target: { id: 'CA  LYON' } },
         client: site.http,
-        path: { applicationId: candidatureIds[1] },
+        path: { candidatureId: candidatureIds[1] },
       }),
     ];
 
@@ -497,13 +497,13 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
 
-    const { error, response } = await applications.sendApplication({
+    const { error, response } = await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: { id: crypto.randomUUID(), name: 'Curriculum vitae.pdf' },
-        callForApplications: { id: appelId },
         changedAt: '2026-12-03T10:15:00+01:00',
         contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -516,7 +516,7 @@ test.describe('public candidatures routes', () => {
         target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
-      path: { applicationId: candidatureId },
+      path: { candidatureId: candidatureId },
     });
 
     const stored = await sql`select id from appels_a_candidatures_context.candidature where id = ${candidatureId}`;
@@ -540,18 +540,18 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
-    const send = (body: SendApplicationDto) =>
-      applications.sendApplication({
+    const send = (body: SendCandidatureDto) =>
+      candidatures.sendCandidature({
         body,
         client: site.http,
-        path: { applicationId: candidatureId },
+        path: { candidatureId: candidatureId },
         throwOnError: true,
       });
-    const deposit: SendApplicationDto = {
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: null,
-      callForApplications: { id: appelId },
       changedAt: '2020-01-10T10:15:00+01:00',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
@@ -588,13 +588,13 @@ test.describe('public candidatures routes', () => {
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
-    const send = (body: SendApplicationDto) =>
-      applications.sendApplication({ body, client: site.http, path: { applicationId: candidatureId } });
-    const deposit: SendApplicationDto = {
+    const send = (body: SendCandidatureDto) =>
+      candidatures.sendCandidature({ body, client: site.http, path: { candidatureId: candidatureId } });
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: null,
-      callForApplications: { id: appelId },
       changedAt: '2026-12-03T10:15:00+01:00',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: nominated.id },
@@ -612,7 +612,7 @@ test.describe('public candidatures routes', () => {
 
     const stored = await sql`select status from appels_a_candidatures_context.candidature where id = ${candidatureId}`;
     expect({ error, status: response?.status, stored }).toEqual({
-      error: expect.objectContaining({ error: 'APPLICATION_CLOSED' }),
+      error: expect.objectContaining({ error: 'CANDIDATURE_CLOSED' }),
       status: 409,
       stored: [{ status: 'SUBMITTED' }],
     });
@@ -632,18 +632,18 @@ test.describe('public candidatures routes', () => {
       type: 'SPECIFIC',
     });
     const [nominated] = await knownMagistrats({ firstName: 'EMILE', lastName: 'ZOLA', nominationDate: '05/12/2026' });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
-    const send = (body: SendApplicationDto) =>
-      applications.sendApplication({
+    const send = (body: SendCandidatureDto) =>
+      candidatures.sendCandidature({
         body,
         client: site.http,
-        path: { applicationId: candidatureId },
+        path: { candidatureId: candidatureId },
         throwOnError: true,
       });
-    const deposit: SendApplicationDto = {
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: null,
-      callForApplications: { id: appelId },
       changedAt: '2026-12-06T10:15:00+01:00',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: nominated.id },
@@ -677,19 +677,19 @@ test.describe('public candidatures routes', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const candidatureId = crypto.randomUUID();
     const attachmentId = crypto.randomUUID();
-    const send = (body: SendApplicationDto) =>
-      applications.sendApplication({
+    const send = (body: SendCandidatureDto) =>
+      candidatures.sendCandidature({
         body,
         client: site.http,
-        path: { applicationId: candidatureId },
+        path: { candidatureId: candidatureId },
         throwOnError: true,
       });
-    const deposit: SendApplicationDto = {
+    const deposit: SendCandidatureDto = {
+      appelACandidatures: { id: appelId },
       attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
-      callForApplications: { id: appelId },
       changedAt: '2026-12-03T10:15:00+01:00',
       contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
@@ -742,7 +742,7 @@ test.describe('purge of the unused files', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
     const uncited = crypto.randomUUID();
     const cited = crypto.randomUUID();
     const recent = crypto.randomUUID();
@@ -751,10 +751,10 @@ test.describe('purge of the unused files', () => {
     for (const id of ids) {
       await sendAttachment({ baseUrl, body: makePdf(1_024), id, token: site.token, type: 'application/pdf' });
     }
-    await applications.sendApplication({
+    await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: { id: cited, name: 'Curriculum vitae.pdf' },
-        callForApplications: { id: appelId },
         changedAt: '2026-12-03T10:15:00+01:00',
         contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -767,7 +767,7 @@ test.describe('purge of the unused files', () => {
         target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
-      path: { applicationId: crypto.randomUUID() },
+      path: { candidatureId: crypto.randomUUID() },
     });
     // past the day during which the purge keeps any new file, attached or not
     await sql`

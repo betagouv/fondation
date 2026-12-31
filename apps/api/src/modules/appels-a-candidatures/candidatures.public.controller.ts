@@ -36,14 +36,14 @@ import {
   CANDIDATURE_ATTACHMENT_MAX_BYTES,
 } from './domain/candidature-attachment';
 import {
-  InvalidApplicationDto,
-  SendApplicationDto,
-  SendApplicationRefusedDto,
+  InvalidCandidatureDto,
   SendAttachmentRefusedDto,
+  SendCandidatureDto,
+  SendCandidatureRefusedDto,
 } from './infrastructure/candidature.dto';
 import { CandidaturesFilter } from './infrastructure/candidatures.filter';
 
-@ApiTags('Applications')
+@ApiTags('Candidatures')
 @UseInterceptors(CandidaturesFilter)
 @Controller('/api/public/v1')
 export class CandidaturesPublicController {
@@ -52,56 +52,56 @@ export class CandidaturesPublicController {
     private readonly wideEvent: WideEvent,
   ) {}
 
-  @HasApiScope('applications:write')
-  @Put('/applications/:applicationId')
+  @HasApiScope('candidatures:write')
+  @Put('/candidatures/:candidatureId')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Header('Cache-Control', 'no-store')
   @ApiNoContentResponse({
     description:
-      'Stored, or ignored when Fondation already has a change of this application made at the same millisecond or ' +
-      'later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way',
+      'Stored, or ignored when Fondation already has a change of this candidature made at the same millisecond or ' +
+      'later (see `changedAt`), or when it withdraws a candidature already withdrawn: nothing to do either way',
   })
-  @ApiExtraModels(InvalidApplicationDto)
+  @ApiExtraModels(InvalidCandidatureDto)
   @ApiBadRequestResponse({
     description:
       'Two forms, told apart by `error`:\n' +
-      '- `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the ' +
-      'application\n' +
+      '- `{ error: "CANDIDATURE_MISMATCH" }`: the sending changes the appel, the poste or the _Magistrat_ of the ' +
+      'candidature\n' +
       '- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then ' +
       'with `errors`)',
     schema: {
       oneOf: [
         // the name nestjs-zod gives the schema of the `@ZodResponse` below, which this one must not duplicate
-        { $ref: `${getSchemaPath(SendApplicationRefusedDto)}_Output` },
-        { $ref: getSchemaPath(InvalidApplicationDto) },
+        { $ref: `${getSchemaPath(SendCandidatureRefusedDto)}_Output` },
+        { $ref: getSchemaPath(InvalidCandidatureDto) },
       ],
     },
   })
   @ZodResponse<any>({
-    description: 'The call or the _Magistrat_ is unknown',
+    description: 'The appel or the _Magistrat_ is unknown',
     status: HttpStatus.NOT_FOUND,
-    type: SendApplicationRefusedDto,
+    type: SendCandidatureRefusedDto,
   })
   @ZodResponse<any>({
     description:
-      'The call no longer takes this application, the application is withdrawn or closed by the nomination of the ' +
+      'The appel no longer takes this candidature, the candidature is withdrawn or closed by the nomination of the ' +
       '_Magistrat_, or the file it cites has not come in',
     status: HttpStatus.CONFLICT,
-    type: SendApplicationRefusedDto,
+    type: SendCandidatureRefusedDto,
   })
-  async sendApplication(
+  async sendCandidature(
     // Without the `error: 'Bad Request'` of Nest, which a refusal of the contract would be mistaken for
     @Param(
-      'applicationId',
+      'candidatureId',
       new ParseUUIDPipe({ exceptionFactory: (message) => new BadRequestException({ message }) }),
     )
     candidatureId: string,
-    @Body() body: SendApplicationDto,
+    @Body() body: SendCandidatureDto,
   ): Promise<void> {
     // The body never goes to the request event: it names the magistrat, its family and its contacts
     const outcome = await this.appelsACandidatures.sendCandidature({
-      appelId: body.callForApplications.id,
+      appelId: body.appelACandidatures.id,
       attachment: body.attachment,
       changedAt: new Date(body.changedAt),
       comment: body.comment,
@@ -119,10 +119,10 @@ export class CandidaturesPublicController {
       submittedAt: new Date(body.submittedAt),
       targetId: body.target.id,
     });
-    this.wideEvent.set({ 'fondation.application.outcome': outcome });
+    this.wideEvent.set({ 'fondation.candidature.outcome': outcome });
   }
 
-  @HasApiScope('applications:write')
+  @HasApiScope('candidatures:write')
   @Put('/attachments/:attachmentId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Header('Cache-Control', 'no-store')
@@ -130,10 +130,10 @@ export class CandidaturesPublicController {
   @ApiBody({
     description:
       `The content of the file, ${CANDIDATURE_ATTACHMENT_MAX_BYTES} bytes (100 MiB) at most, with or without a ` +
-      '`Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application ' +
+      '`Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the candidature ' +
       'that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, ' +
       'to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; ' +
-      'and it deletes a file no application cites 7 days after its reception, after which an application citing ' +
+      'and it deletes a file no candidature cites 7 days after its reception, after which a candidature citing ' +
       'it is refused (`MISSING_ATTACHMENT`) until the file is sent again',
     schema: { format: 'binary', type: 'string' },
   })
@@ -144,7 +144,7 @@ export class CandidaturesPublicController {
       '`Content-Length` are checked before, even then: a file sent again in another format or over the limit is ' +
       'refused (415 or 413)',
   })
-  @ApiBadRequestResponse({ description: 'The identifier is not a UUID', type: InvalidApplicationDto })
+  @ApiBadRequestResponse({ description: 'The identifier is not a UUID', type: InvalidCandidatureDto })
   @ZodResponse<any>({
     description: `The file is over ${CANDIDATURE_ATTACHMENT_MAX_BYTES} bytes: nothing is kept of it`,
     status: HttpStatus.PAYLOAD_TOO_LARGE,

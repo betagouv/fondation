@@ -13,8 +13,8 @@ import {
 import { makeDocsFixture } from './fixtures/docs.fixture.ts';
 import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
-import { applications } from './generated/api/sdk.ts';
-import { CreateAppelACandidaturesDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
+import { candidatures } from './generated/api/sdk.ts';
+import { CreateAppelACandidaturesDto, RegisterUserDto, SendCandidatureDto } from './generated/api/types.ts';
 import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMembre } from './steps.ts';
 import { makeFile } from './utils/files.ts';
 import { attachmentForm } from './utils/proposition-attachment.ts';
@@ -131,14 +131,14 @@ export const test = base
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
   .extend('sendCandidature', async ({ apiClients }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
 
     return async ({
       candidatureId,
       ...sent
-    }: Partial<SendApplicationDto> &
-      Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { candidatureId: string }) => {
-      await applications.sendApplication({
+    }: Partial<SendCandidatureDto> &
+      Pick<SendCandidatureDto, 'appelACandidatures' | 'magistrat' | 'target'> & { candidatureId: string }) => {
+      await candidatures.sendCandidature({
         body: {
           attachment: null,
           changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
@@ -152,7 +152,7 @@ export const test = base
           ...sent,
         },
         client: site.http,
-        path: { applicationId: candidatureId },
+        path: { candidatureId },
         throwOnError: true,
       });
     };
@@ -172,7 +172,7 @@ export const test = base
       throwOnError: true,
     });
     return new Map(
-      data.appel.targetPostes.map(({ chambre, label, fonction, ...line }) => [
+      data.appel.targetPostes.map(({ chambre, fonction, label, ...line }) => [
         label,
         {
           adaptsLignesDirectricesDeGestion: line.adaptsLignesDirectricesDeGestion,

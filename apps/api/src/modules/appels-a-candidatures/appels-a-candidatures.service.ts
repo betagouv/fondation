@@ -76,8 +76,8 @@ import {
   ListedCandidaturesDto,
 } from './infrastructure/queries/list-candidatures.query';
 import {
+  ListedPublishedAppelsACandidaturesDto,
   ListPublishedAppelsACandidaturesQuery,
-  ListedPublishedCallsForApplicationsDto,
 } from './infrastructure/queries/list-published-appels-a-candidatures.query';
 import { ListVivierAsExcelQuery } from './infrastructure/queries/list-vivier-as-excel.query';
 import { ListedVivierDto, ListVivierQuery } from './infrastructure/queries/list-vivier.query';
@@ -360,7 +360,7 @@ export class AppelsACandidaturesService {
     return this.listAppelsACandidaturesQuery.handle(query);
   }
 
-  listPublishedAppelsACandidatures(): Promise<ListedPublishedCallsForApplicationsDto> {
+  listPublishedAppelsACandidatures(): Promise<ListedPublishedAppelsACandidaturesDto> {
     return this.listPublishedAppelsACandidaturesQuery.handle();
   }
 
@@ -382,7 +382,7 @@ export class AppelsACandidaturesService {
     if (await this.attachments.isReceived(sent)) return 'IGNORED';
 
     const fileId = makeId('FileId');
-    const file = { id: fileId, path: ['applications', 'attachments', `${fileId}.${format}`] };
+    const file = { id: fileId, path: ['candidatures', 'attachments', `${fileId}.${format}`] };
     const checked = checkedContent(format, CANDIDATURE_ATTACHMENT_MAX_BYTES);
     await this.objects
       .put(

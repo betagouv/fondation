@@ -1,16 +1,16 @@
 import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
-import { callsForApplications } from '../generated/api/sdk.ts';
+import { appelsACandidatures } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
 import { juridictions } from '../utils/seed.ts';
 
 const publicTest = test
-  .extend('site', ({ apiClients }) => apiClients.authenticated({ scopes: ['calls-for-applications:read'] }))
+  .extend('site', ({ apiClients }) => apiClients.authenticated({ scopes: ['appels-a-candidatures:read'] }))
   .extend(
     'listPublished',
     ({ site }) =>
       () =>
-        callsForApplications.listPublishedCallsForApplications({ client: site.http, throwOnError: true }),
+        appelsACandidatures.listPublishedAppelsACandidatures({ client: site.http, throwOnError: true }),
   )
   .extend(
     'download',
@@ -55,22 +55,22 @@ publicTest.describe('public appels à candidatures routes', () => {
           period: { id: 'ONGOING', label: 'En cours' },
           publishedOn: '2020-01-06',
           target: {
-            courts: [
+            juridictions: [
               {
                 ...juridictions['CA  LYON'],
-                adaptsGuidelines: false,
-                function: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+                adaptsLignesDirectricesDeGestion: false,
+                fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
               },
               {
-                adaptsGuidelines: true,
-                function: { id: 'PRESIDENT', label: 'Président' },
+                adaptsLignesDirectricesDeGestion: true,
+                fonction: { id: 'PRESIDENT', label: 'Président' },
                 id: 'TJ  GRASSE',
                 label: 'Tribunal judiciaire de Grasse',
               },
             ],
             // as Fondation shows it: the juridictions in the protocol order
             label: "Cour d'appel de Lyon et Tribunal judiciaire de Grasse",
-            positions: [],
+            postes: [],
           },
           type: { id: 'SPECIFIC', label: 'Spécifique' },
           updatedAt: expect.any(String),
@@ -89,13 +89,13 @@ publicTest.describe('public appels à candidatures routes', () => {
 
       const appel = data.items.find((item) => item.id === id);
       expect(appel?.period).toEqual({ id: 'PAST', label: 'Passé' });
-      expect(appel?.target.courts).toContainEqual({
-        adaptsGuidelines: false,
-        function: { id: 'PRESIDENT', label: 'Président' },
+      expect(appel?.target.juridictions).toContainEqual({
+        adaptsLignesDirectricesDeGestion: false,
+        fonction: { id: 'PRESIDENT', label: 'Président' },
         id: 'TJ  GRASSE',
         label: 'Tribunal judiciaire de Grasse',
       });
-      expect(appel?.target.courts).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
+      expect(appel?.target.juridictions).not.toContainEqual(expect.objectContaining({ id: 'CC  PARIS' }));
     },
   );
 
@@ -117,23 +117,23 @@ publicTest.describe('public appels à candidatures routes', () => {
       const { data } = await listPublished();
 
       expect(data.items.find((item) => item.id === id)?.target).toEqual({
-        courts: [],
+        juridictions: [],
         label: 'Président de la chambre sociale et Conseiller (profilé)',
-        positions: [
+        postes: [
           {
-            adaptsGuidelines: false,
-            chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+            adaptsLignesDirectricesDeGestion: false,
+            chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
+            fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
             id: postes.get('Président de la chambre sociale')!.id,
             label: 'Président de la chambre sociale',
-            position: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
             precision: null,
           },
           {
-            adaptsGuidelines: true,
-            chamber: null,
+            adaptsLignesDirectricesDeGestion: true,
+            chambre: null,
+            fonction: { id: 'CONSEILLER', label: 'Conseiller' },
             id: postes.get('Conseiller (profilé)')!.id,
             label: 'Conseiller (profilé)',
-            position: { id: 'COUNSELLOR', label: 'Conseiller' },
             precision,
           },
         ],
@@ -176,7 +176,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       const { data } = await listPublished();
 
       expect(data.items.find((item) => item.id === id)?.documents).toEqual([
-        expect.objectContaining({ name: 'Appel signé.pdf', type: { id: 'CALL', label: 'Appel à candidatures' } }),
+        expect.objectContaining({ name: 'Appel signé.pdf', type: { id: 'APPEL', label: 'Appel à candidatures' } }),
       ]);
     },
   );
@@ -204,9 +204,9 @@ publicTest.describe('public appels à candidatures routes', () => {
           {
             id: expect.any(String),
             name: 'Appel signé.pdf',
-            type: { id: 'CALL', label: 'Appel à candidatures' },
+            type: { id: 'APPEL', label: 'Appel à candidatures' },
             updatedAt: expect.any(String),
-            url: `/api/public/v1/calls-for-applications/${id}/documents/${documents[0]?.id}`,
+            url: `/api/public/v1/appels-a-candidatures/${id}/documents/${documents[0]?.id}`,
           },
         ],
         type: 'application/pdf',
@@ -232,7 +232,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       }).toEqual({
         content: true,
         documents: [
-          { name: 'Appel signé.pdf', type: { id: 'CALL', label: 'Appel à candidatures' } },
+          { name: 'Appel signé.pdf', type: { id: 'APPEL', label: 'Appel à candidatures' } },
           { name: 'Fiche de poste.pdf', type: { id: 'ANNEX', label: 'Annexe' } },
         ],
         type: 'application/pdf',
@@ -310,7 +310,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       });
 
       const response = await download(
-        `/api/public/v1/calls-for-applications/${id}/documents/${attachments.items[0]?.id}`,
+        `/api/public/v1/appels-a-candidatures/${id}/documents/${attachments.items[0]?.id}`,
       );
 
       expect(response.status).toBe(404);
@@ -359,7 +359,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       const { data } = await listPublished();
       const [signed] = data.items.find((item) => item.id === other)?.documents ?? [];
 
-      const response = await download(`/api/public/v1/calls-for-applications/${id}/documents/${signed?.id}`);
+      const response = await download(`/api/public/v1/appels-a-candidatures/${id}/documents/${signed?.id}`);
 
       expect(response.status).toBe(404);
     },

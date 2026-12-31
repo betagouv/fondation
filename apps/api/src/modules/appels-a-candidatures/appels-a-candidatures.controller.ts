@@ -267,7 +267,7 @@ export class AppelsACandidaturesController {
       const { appelId } = request.params;
       if (!z.guid().safeParse(appelId).success) throw new BadRequestException();
 
-      return `calls-for-applications/${appelId}/${id}.${FILE_EXTENSIONS[mimetype]}`;
+      return `appels-a-candidatures/${appelId}/${id}.${FILE_EXTENSIONS[mimetype]}`;
     },
     schema: AddAppelACandidaturesAttachmentsDto,
   })

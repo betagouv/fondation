@@ -6,15 +6,15 @@ import * as time from '../../../utils/time';
 export const API_SCOPES = [
   'magistrats:identification',
   'magistrats:status',
-  'calls-for-applications:read',
-  'applications:write',
+  'appels-a-candidatures:read',
+  'candidatures:write',
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 export const DEFAULT_LIMITS_PER_MINUTE = {
-  'applications:write': 60,
+  'appels-a-candidatures:read': 60,
   auth: 10,
-  'calls-for-applications:read': 60,
+  'candidatures:write': 60,
   'magistrats:identification': 20,
   'magistrats:status': 300,
 } as const satisfies Record<ApiScope | 'auth', number>;

@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 
 import { targetPoste, test, uniquePrecision } from '../fixtures.ts';
-import { applications } from '../generated/api/sdk.ts';
+import { candidatures } from '../generated/api/sdk.ts';
 import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
 import { juridictions } from '../utils/seed.ts';
@@ -528,11 +528,11 @@ test.describe('Appels à candidatures E2E', () => {
       targetJuridictions: ['TJ  GRASSE'],
       type: 'SPECIFIC',
     });
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
-    await applications.sendApplication({
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
+    await candidatures.sendCandidature({
       body: {
+        appelACandidatures: { id: appelId },
         attachment: null,
-        callForApplications: { id: appelId },
         changedAt: '2026-12-03T10:15:00+01:00',
         contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
@@ -545,7 +545,7 @@ test.describe('Appels à candidatures E2E', () => {
         target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
-      path: { applicationId: crypto.randomUUID() },
+      path: { candidatureId: crypto.randomUUID() },
       throwOnError: true,
     });
 

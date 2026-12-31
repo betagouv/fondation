@@ -29,23 +29,23 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
   },
   {
     defaultLimitPerMinute: 60,
-    id: 'calls-for-applications:read',
+    id: 'appels-a-candidatures:read',
     label: 'Lire les appels à candidatures publiés et leurs documents',
     routes: [
-      { method: 'GET', path: '/api/public/v1/calls-for-applications' },
+      { method: 'GET', path: '/api/public/v1/appels-a-candidatures' },
       {
         method: 'GET',
-        path: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}',
+        path: '/api/public/v1/appels-a-candidatures/{appelId}/documents/{documentId}',
       },
     ],
     shortLabel: 'Appels à candidatures',
   },
   {
     defaultLimitPerMinute: 60,
-    id: 'applications:write',
+    id: 'candidatures:write',
     label: 'Envoyer les candidatures déposées sur le site',
     routes: [
-      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+      { method: 'PUT', path: '/api/public/v1/candidatures/{candidatureId}' },
       { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
     ],
     shortLabel: 'Candidatures',
@@ -68,9 +68,9 @@ const CLIENTS: ListedApiClientsDto['items'] = [
       { limitPerMinute: 300, scope: { id: 'magistrats:status', shortLabel: 'Statut' } },
       {
         limitPerMinute: 60,
-        scope: { id: 'calls-for-applications:read', shortLabel: 'Appels à candidatures' },
+        scope: { id: 'appels-a-candidatures:read', shortLabel: 'Appels à candidatures' },
       },
-      { limitPerMinute: 60, scope: { id: 'applications:write', shortLabel: 'Candidatures' } },
+      { limitPerMinute: 60, scope: { id: 'candidatures:write', shortLabel: 'Candidatures' } },
     ],
     status: { value: 'ACTIVE' },
   },

@@ -10,7 +10,7 @@ describe('publishedDocumentsOf', () => {
 
   it('should publish the version the president signed as the appel', () => {
     expect(publishedDocumentsOf({ attachments: [{ file: signed, type: 'SIGNED_DOCUMENT' }] })).toEqual([
-      { ...signed, type: { id: 'CALL', label: 'Appel à candidatures' } },
+      { ...signed, type: { id: 'APPEL', label: 'Appel à candidatures' } },
     ]);
   });
 
@@ -30,7 +30,7 @@ describe('publishedDocumentsOf', () => {
     });
 
     expect(documents).toEqual([
-      { ...signed, type: { id: 'CALL', label: 'Appel à candidatures' } },
+      { ...signed, type: { id: 'APPEL', label: 'Appel à candidatures' } },
       { ...annex, type: { id: 'ANNEX', label: 'Annexe' } },
     ]);
   });
