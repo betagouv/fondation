@@ -7,12 +7,14 @@ import { FormattedMessage, useIntl } from 'react-intl';
 export function CommentEditor(props: {
   ariaLabel: string;
   emptyLabel: ReactNode;
+  hint?: ReactNode;
   initialValue: string | null;
   maxLength?: number;
   onDirtyChange?: (isDirty: boolean) => void;
   onSave: (value: string | null) => Promise<void>;
   placeholder?: string;
   readOnly?: boolean;
+  showsCount?: boolean;
   warning?: boolean;
 }) {
   const { formatMessage } = useIntl();
@@ -73,11 +75,23 @@ export function CommentEditor(props: {
 
   return (
     <div
+      className="relative"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
       }}
       onFocus={() => setIsFocused(true)}
     >
+      {props.showsCount && props.maxLength && (
+        <p
+          aria-hidden
+          className="fr-mb-0 absolute right-0 bottom-full mb-2 text-xs leading-4 text-(--text-mention-grey)"
+        >
+          <FormattedMessage
+            defaultMessage="{count} / {maxLength}"
+            values={{ count: value.length, maxLength: props.maxLength }}
+          />
+        </p>
+      )}
       <Input
         // the DSFR leaves 16px above the message: it reads as detached from its field
         className="fr-mb-0 [&_.fr-message]:mt-2"
@@ -95,6 +109,7 @@ export function CommentEditor(props: {
         textArea
       />
       <div className="mt-3 flex items-center gap-4">
+        {props.hint && <div className="self-start">{props.hint}</div>}
         <div
           aria-hidden={!showActions}
           className={clsx('ml-auto flex shrink-0 gap-2', !showActions && 'invisible')}
