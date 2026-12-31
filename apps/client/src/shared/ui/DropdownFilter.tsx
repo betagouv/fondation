@@ -1,7 +1,7 @@
 import Button from '@codegouvfr/react-dsfr/Button';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
 import clsx from 'clsx';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 
 import { useCloseOnLeave } from '@/shared/hooks/useCloseOnLeave';
 import { SearchInput } from '@/shared/ui/search-input';
@@ -74,7 +74,7 @@ export function DropdownFilter({
       nativeInputProps: {
         checked: selectedValues.includes(option.value),
         name: `checkboxes-${option.value}`,
-        onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChangeHandler(option.value, e.target.checked),
+        onChange: (e: ChangeEvent<HTMLInputElement>) => onChangeHandler(option.value, e.target.checked),
         value: option.value,
       },
     }));
@@ -93,7 +93,7 @@ export function DropdownFilter({
             backgroundColor: 'var(--background-action-low-blue-france)',
             boxShadow: 'none',
             color: 'var(--text-action-high-blue-france)',
-          } as React.CSSProperties
+          } as CSSProperties
         }
         nativeButtonProps={{ 'aria-controls': isOpen ? panelId : undefined, 'aria-expanded': isOpen }}
         onClick={toggleDropdown}

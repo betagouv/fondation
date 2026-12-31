@@ -1,6 +1,6 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
 import clsx from 'clsx';
-import React from 'react';
+import { memo, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 
 import { type PrioriteEnum, PrioriteEnumMessages } from '@/shared/enums/priorite.enum';
@@ -35,14 +35,14 @@ function InternalPrioriteBadge(props: { acronym?: boolean; priorite: PrioriteEnu
   );
 }
 
-export const PrioriteBadge = React.memo(InternalPrioriteBadge);
+export const PrioriteBadge = memo(InternalPrioriteBadge);
 
 function InternalPrioriteBadgeList(props: {
   acronym?: boolean;
   priorites: readonly PrioriteEnum[];
   small?: boolean;
 }) {
-  const priorites = React.useMemo(() => Array.from(new Set(props.priorites)).sort(), [props.priorites]);
+  const priorites = useMemo(() => Array.from(new Set(props.priorites)).sort(), [props.priorites]);
 
   if (priorites.length === 0) return null;
   return (
@@ -56,4 +56,4 @@ function InternalPrioriteBadgeList(props: {
   );
 }
 
-export const PrioriteBadgeList = React.memo(InternalPrioriteBadgeList);
+export const PrioriteBadgeList = memo(InternalPrioriteBadgeList);

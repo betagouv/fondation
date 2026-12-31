@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
@@ -188,7 +188,7 @@ function AttachedEmailItem(props: {
   );
 }
 
-function EmailItem(props: { children?: React.ReactNode; email: string; origin: string }) {
+function EmailItem(props: { children?: ReactNode; email: string; origin: string }) {
   return (
     <li className="flex min-h-8 items-center gap-3 p-0">
       <Tooltip className="min-w-0 wrap-break-word" focusable label={props.origin}>

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,7 @@ import { Modal } from './Modal';
 
 function renderModal(
   props: {
-    actions?: React.ReactNode;
+    actions?: ReactNode;
     closeOnBackdrop?: boolean;
     onClose?: () => void;
     open?: boolean;

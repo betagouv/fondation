@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { FormattedBirthDate, FormattedPosteDuration } from '@/i18n/components';
@@ -59,11 +59,11 @@ export function RapportMagistratCard({ rapport }: { rapport: RapportMagistrat })
   );
 }
 
-function InfoList(props: { children: React.ReactNode }) {
+function InfoList(props: { children: ReactNode }) {
   return <dl className="m-0 flex flex-col gap-2 p-0">{props.children}</dl>;
 }
 
-function InfoItem(props: { children: React.ReactNode; label: React.ReactNode }) {
+function InfoItem(props: { children: ReactNode; label: ReactNode }) {
   return (
     <div className="leading-relaxed">
       <dt className="inline p-0 font-bold whitespace-nowrap">{props.label}</dt>{' '}

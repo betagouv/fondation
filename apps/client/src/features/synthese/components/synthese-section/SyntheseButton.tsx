@@ -1,5 +1,5 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import React from 'react';
+import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useNavigate } from 'react-router';
 
@@ -19,7 +19,7 @@ export function SyntheseButton(props: {
   const navigate = useNavigate();
   const { mutate, reset, isPending: isCreating } = useCreateSyntheseMutation();
 
-  const link = React.useMemo(
+  const link = useMemo(
     () =>
       ROUTE_PATHS.SYNTHESE.replace(':sessionId', props.sessionId).replace(
         ':propositionId',
@@ -30,7 +30,7 @@ export function SyntheseButton(props: {
 
   const canCreateSynthese = !isArchived && !props.hasSynthese && isSg;
 
-  const createSynthese = React.useCallback(() => {
+  const createSynthese = useCallback(() => {
     mutate(
       { sessionId: props.sessionId, propositionId: props.propositionId },
       {

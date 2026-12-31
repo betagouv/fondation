@@ -1,4 +1,4 @@
-import React from 'react';
+import { useCallback, useRef, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
 
 type Jsonifiable =
   | string
@@ -83,16 +83,16 @@ function erase(key: string): void {
 export function useLocallyStoredState<T extends Jsonifiable>(options: {
   state: T;
   key: string;
-}): [state: T, stateUpdater: React.Dispatch<React.SetStateAction<T>>, clear: () => void] {
+}): [state: T, stateUpdater: Dispatch<SetStateAction<T>>, clear: () => void] {
   const { key } = options;
-  const fallbackRef = React.useRef(options.state);
+  const fallbackRef = useRef(options.state);
 
-  const state = React.useSyncExternalStore(
-    React.useCallback((listener) => subscribe(key, listener), [key]),
-    React.useCallback(() => read(key, fallbackRef.current), [key]),
+  const state = useSyncExternalStore(
+    useCallback((listener) => subscribe(key, listener), [key]),
+    useCallback(() => read(key, fallbackRef.current), [key]),
   );
 
-  const update = React.useCallback(
+  const update = useCallback(
     (updater: T | ((currentState: T) => T)) => {
       const next = typeof updater === 'function' ? updater(read(key, fallbackRef.current)) : (updater as T);
       write(key, next);
@@ -100,7 +100,7 @@ export function useLocallyStoredState<T extends Jsonifiable>(options: {
     [key],
   );
 
-  const clear = React.useCallback(() => erase(key), [key]);
+  const clear = useCallback(() => erase(key), [key]);
 
   return [state, update, clear];
 }

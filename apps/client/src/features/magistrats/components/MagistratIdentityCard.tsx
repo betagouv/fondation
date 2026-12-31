@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { FormattedAge, FormattedPosteDuration } from '@/i18n/components';
@@ -13,7 +13,7 @@ export function MagistratIdentityCard({
   magistrat,
 }: {
   /** replaces the line of the email of LOLFI */
-  contacts?: React.ReactNode;
+  contacts?: ReactNode;
   magistrat: DetailedMagistratDto;
 }) {
   const poste = magistrat.currentPoste;
@@ -89,11 +89,11 @@ function InfoDate(props: { date: PlainDateOnly | null }) {
   return formatDateOnly(props.date);
 }
 
-function MagistratInfoList(props: { children: React.ReactNode }) {
+function MagistratInfoList(props: { children: ReactNode }) {
   return <dl className="m-0 flex flex-col gap-2 p-0">{props.children}</dl>;
 }
 
-function MagistratInfoItem(props: { children: React.ReactNode; label: React.ReactNode }) {
+function MagistratInfoItem(props: { children: ReactNode; label: ReactNode }) {
   return (
     <div className="leading-relaxed">
       <dt className="inline p-0 font-bold whitespace-nowrap">{props.label}</dt>{' '}

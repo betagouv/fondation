@@ -1,4 +1,4 @@
-import React from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export function useMonoSelection<T extends { id: string }>(options: {
   items: T[] | undefined;
@@ -6,10 +6,10 @@ export function useMonoSelection<T extends { id: string }>(options: {
   onSelect: (item: T | null) => unknown;
 }) {
   // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const onChange = React.useCallback((item: T | null) => options.onSelect(item), []);
+  const onChange = useCallback((item: T | null) => options.onSelect(item), []);
 
-  const [selection, setSelection] = React.useState<T | null>(null);
-  const select = React.useCallback(
+  const [selection, setSelection] = useState<T | null>(null);
+  const select = useCallback(
     (id: T | string | null) => {
       const item = id
         ? typeof id === 'string'
@@ -23,7 +23,7 @@ export function useMonoSelection<T extends { id: string }>(options: {
     [options.items, setSelection, onChange],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!selection && options.defaultValueId) {
       const item = options.items?.find(({ id }) => id === options.defaultValueId);
       if (item) select(item.id);

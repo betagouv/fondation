@@ -1,5 +1,5 @@
 import type { RowData, Table } from '@tanstack/react-table';
-import React from 'react';
+import { useCallback } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { DropdownFilter } from '../DropdownFilter';
@@ -22,7 +22,7 @@ function DataTableEnumFilter<Data extends RowData>(props: {
     props.filter.emptyValue ? [props.filter.emptyValue].concat(props.filter.values) : props.filter.values
   ).map(({ id: value, label }) => ({ label, value }));
 
-  const onSelectionChange = React.useCallback(
+  const onSelectionChange = useCallback(
     (selection: string[]) => {
       props.table.setColumnFilters((filters) =>
         filters

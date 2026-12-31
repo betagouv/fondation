@@ -1,14 +1,19 @@
 import clsx from 'clsx';
-import React from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PropsWithChildren,
+  type RefObject,
+} from 'react';
 
 import { ImpersonationBanner } from '@/features/auth/components/ImpersonationBanner';
 
 import { ArchiveBanner } from './archived-banner/ArchivedSessionBanner';
 import { StagingBanner } from './StagingBanner';
 
-function Banners(
-  props: React.PropsWithChildren<{ hidden: boolean; ref: React.RefObject<HTMLDivElement | null> }>,
-) {
+function Banners(props: PropsWithChildren<{ hidden: boolean; ref: RefObject<HTMLDivElement | null> }>) {
   return (
     <div
       ref={props.ref}
@@ -22,11 +27,11 @@ function Banners(
   );
 }
 
-export function BanneredLayout(props: React.PropsWithChildren) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const [state, setState] = React.useState({ hidden: false, height: -1 });
+export function BanneredLayout(props: PropsWithChildren) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState({ hidden: false, height: -1 });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!ref.current) return;
 
     const observer = new ResizeObserver(([entry]) => {
@@ -51,7 +56,7 @@ export function BanneredLayout(props: React.PropsWithChildren) {
           {
             marginTop: state.height,
             '--fondation-banner-height': `${Math.max(state.height, 0)}px`,
-          } as React.CSSProperties
+          } as CSSProperties
         }
       >
         {props.children}

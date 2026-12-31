@@ -1,6 +1,6 @@
 import { generateHTML, generateJSON } from '@tiptap/core';
 import clsx from 'clsx';
-import React from 'react';
+import { useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useSynthese } from '@/features/synthese/context/SyntheseContext';
@@ -38,7 +38,7 @@ export function SyntheseContentCard() {
 
 function SyntheseContent(props: { content: string }) {
   const extensions = useTipTapExtensions();
-  const html = React.useMemo(
+  const html = useMemo(
     () => lowerTitles(generateHTML(generateJSON(props.content, extensions), extensions), { by: 2 }),
     [extensions, props.content],
   );

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import type React from 'react';
+import type { ReactNode } from 'react';
 
 import { PinnedHeader } from '@/shared/components/pinned-header';
 
@@ -12,13 +12,13 @@ const BACKGROUNDS = {
 } as const;
 
 export function DetailsPageLayout(props: {
-  alerts?: React.ReactNode;
+  alerts?: ReactNode;
   background: keyof typeof BACKGROUNDS;
-  children: React.ReactNode;
-  header: React.ReactNode;
-  identity: React.ReactNode;
+  children: ReactNode;
+  header: ReactNode;
+  identity: ReactNode;
   identityPosition?: 'left' | 'right';
-  navigation?: React.ReactNode;
+  navigation?: ReactNode;
   wideIdentity?: boolean;
 }) {
   const identityColumn = props.wideIdentity ? 'fr-col-lg-5' : 'fr-col-lg-4';

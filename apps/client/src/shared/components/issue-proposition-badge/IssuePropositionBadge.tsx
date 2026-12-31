@@ -1,5 +1,5 @@
 import { Badge } from '@codegouvfr/react-dsfr/Badge';
-import React from 'react';
+import { memo } from 'react';
 
 import { FormationEnum } from '@/shared/enums/formation.enum';
 import type { IssuePropositionEnum } from '@/shared/enums/issue-proposition.enum';
@@ -37,7 +37,7 @@ function InnerIssuePropositionBadge(props: {
   );
 }
 
-export const IssuePropositionBadge = React.memo(InnerIssuePropositionBadge, (prev, props) =>
+export const IssuePropositionBadge = memo(InnerIssuePropositionBadge, (prev, props) =>
   (['acronym', 'formation', 'label', 'issue', 'small'] as const).every((prop) =>
     prop === 'acronym' || prop === 'small'
       ? !!prev[prop] === !!props[prop]

@@ -2,6 +2,7 @@ import PasswordInput from '@codegouvfr/react-dsfr/blocks/PasswordInput';
 import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import Input from '@codegouvfr/react-dsfr/Input';
+import type { FormEvent } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useNavigate } from 'react-router';
 
@@ -14,7 +15,7 @@ export function LoginPasswordForm() {
   const navigate = useNavigate();
   const { isError, isPending, mutateAsync: authenticateAsync } = usePasswordLogin();
 
-  const authenticateUser = async (event: React.FormEvent<HTMLFormElement>) => {
+  const authenticateUser = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const form = event.currentTarget;

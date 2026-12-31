@@ -1,15 +1,15 @@
-import React from 'react';
+import { createElement, Fragment, type PropsWithChildren } from 'react';
 import { useIntl } from 'react-intl';
 
 import { type PlainDateOnly } from '@/utils/date-only.util';
 
 import { useIntlAge, useIntlBirthDate, useIntlPosteDuration } from './hooks';
 
-function Formatted(props: React.PropsWithChildren) {
+function Formatted(props: PropsWithChildren) {
   const { textComponent } = useIntl();
 
   if (!props.children) return null;
-  return React.createElement(textComponent ?? React.Fragment, undefined, props.children);
+  return createElement(textComponent ?? Fragment, undefined, props.children);
 }
 
 export function FormattedAge(props: { value: PlainDateOnly }) {
