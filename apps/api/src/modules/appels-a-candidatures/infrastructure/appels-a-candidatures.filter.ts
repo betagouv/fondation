@@ -11,7 +11,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   APPEL_WITH_CANDIDATURES_KEPT,
-  ChamberRequired,
+  ChambreRequired,
   AppelAlreadyPublished,
   AppelHasCandidatures,
   DeadlineBeforePublication,
@@ -55,7 +55,7 @@ import {
   MissingDocument,
   PastAppelDocument,
   PublishedDocumentKept,
-  SignatoryRefused,
+  SignataireRefused,
 } from '../domain/appel-a-candidatures-document';
 
 @Injectable()
@@ -78,7 +78,7 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             });
           if (err instanceof MissingTargetPoste)
             return new BadRequestException({ validationError: 'Choisissez au moins un poste cible' });
-          if (err instanceof ChamberRequired)
+          if (err instanceof ChambreRequired)
             return new BadRequestException({
               validationError:
                 "Un président de chambre n'a pas de chambre. Retirez-le puis ajoutez le président de sa chambre",
@@ -153,7 +153,7 @@ export class AppelsACandidaturesFilter implements NestInterceptor {
             return new BadRequestException({
               validationError: 'Renseignez la précision de chaque poste profilé, qui figure dans le document',
             });
-          if (err instanceof SignatoryRefused)
+          if (err instanceof SignataireRefused)
             return new ConflictException({
               validationError:
                 'Seul un appel de la Cour de cassation peut être signé par le président suppléant',

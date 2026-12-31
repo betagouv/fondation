@@ -1,22 +1,22 @@
 /** from the highest to the lowest */
 export const COUR_DE_CASSATION_FONCTIONS = [
-  'FIRST_PRESIDENT',
-  'CHAMBER_PRESIDENT',
-  'COUNSELLOR',
-  'REFERENDARY_COUNSELLOR',
-  'AUDITOR_SECOND_GRADE',
-  'AUDITOR_FIRST_GRADE',
+  'PREMIER_PRESIDENT',
+  'PRESIDENT_DE_CHAMBRE',
+  'CONSEILLER',
+  'CONSEILLER_REFERENDAIRE',
+  'AUDITEUR_SECOND_GRADE',
+  'AUDITEUR_PREMIER_GRADE',
 ] as const;
 export type CourDeCassationFonction = (typeof COUR_DE_CASSATION_FONCTIONS)[number];
 
-/** the holders of a fonction as the tabs of the veille des postes name them: the first president is alone */
-export const COUR_DE_CASSATION_FONCTION_HOLDERS: Record<CourDeCassationFonction, string> = {
-  AUDITOR_FIRST_GRADE: 'Auditeurs 1er grade',
-  AUDITOR_SECOND_GRADE: 'Auditeurs 2e grade',
-  CHAMBER_PRESIDENT: 'Présidents de chambre',
-  COUNSELLOR: 'Conseillers',
-  FIRST_PRESIDENT: 'Premier président',
-  REFERENDARY_COUNSELLOR: 'Conseillers référendaires',
+/** the magistrats of a fonction as the tabs of the veille des postes name them: the premier président is alone */
+export const COUR_DE_CASSATION_FONCTION_PLURALS: Record<CourDeCassationFonction, string> = {
+  AUDITEUR_PREMIER_GRADE: 'Auditeurs 1er grade',
+  AUDITEUR_SECOND_GRADE: 'Auditeurs 2e grade',
+  CONSEILLER: 'Conseillers',
+  CONSEILLER_REFERENDAIRE: 'Conseillers référendaires',
+  PREMIER_PRESIDENT: 'Premier président',
+  PRESIDENT_DE_CHAMBRE: 'Présidents de chambre',
 };
 
 /** the masculine title also names the fonction */
@@ -24,10 +24,10 @@ export const COUR_DE_CASSATION_FONCTION_TITLES: Record<
   CourDeCassationFonction,
   { man: string; woman: string }
 > = {
-  AUDITOR_FIRST_GRADE: { man: 'Auditeur 1er grade', woman: 'Auditrice 1er grade' },
-  AUDITOR_SECOND_GRADE: { man: 'Auditeur 2e grade', woman: 'Auditrice 2e grade' },
-  CHAMBER_PRESIDENT: { man: 'Président de chambre', woman: 'Présidente de chambre' },
-  COUNSELLOR: { man: 'Conseiller', woman: 'Conseillère' },
-  FIRST_PRESIDENT: { man: 'Premier président', woman: 'Première présidente' },
-  REFERENDARY_COUNSELLOR: { man: 'Conseiller référendaire', woman: 'Conseillère référendaire' },
+  AUDITEUR_PREMIER_GRADE: { man: 'Auditeur 1er grade', woman: 'Auditrice 1er grade' },
+  AUDITEUR_SECOND_GRADE: { man: 'Auditeur 2e grade', woman: 'Auditrice 2e grade' },
+  CONSEILLER: { man: 'Conseiller', woman: 'Conseillère' },
+  CONSEILLER_REFERENDAIRE: { man: 'Conseiller référendaire', woman: 'Conseillère référendaire' },
+  PREMIER_PRESIDENT: { man: 'Premier président', woman: 'Première présidente' },
+  PRESIDENT_DE_CHAMBRE: { man: 'Président de chambre', woman: 'Présidente de chambre' },
 };

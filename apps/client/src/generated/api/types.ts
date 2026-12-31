@@ -2869,7 +2869,7 @@ export type FollowUpOnObservationsDto = {
     observationIds: Array<string>;
 };
 
-export type ListedCourDAppelFirstPresidentsDto = {
+export type ListedPremiersPresidentsCourDAppelDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -2901,7 +2901,7 @@ export type ListedCourDAppelFirstPresidentsDto = {
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
             reason: {
-                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
                 label: string;
             } | null;
         };
@@ -2931,7 +2931,7 @@ export type ListedCourDAppelFirstPresidentsDto = {
     }>;
 };
 
-export type ListedCourDeCassationHoldersDto = {
+export type ListedMagistratsCourDeCassationDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -2962,7 +2962,7 @@ export type ListedCourDeCassationHoldersDto = {
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
             reason: {
-                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
                 label: string;
             } | null;
         };
@@ -2992,12 +2992,12 @@ export type ListedCourDeCassationHoldersDto = {
     }>;
     fonctions: Array<{
         count: number;
-        id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         label: string;
         viviers: Array<{
             candidatureCount: number;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             posteProfile: {
@@ -3008,7 +3008,7 @@ export type ListedCourDeCassationHoldersDto = {
     }>;
 };
 
-export type ListedTribunalJudiciairePresidentsDto = {
+export type ListedPresidentsTribunalJudiciaireDto = {
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -3044,7 +3044,7 @@ export type ListedTribunalJudiciairePresidentsDto = {
             id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
             label: string;
             reason: {
-                id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+                id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
                 label: string;
             } | null;
         };
@@ -3079,10 +3079,10 @@ export type ListedTribunalJudiciairePresidentsDto = {
     }>;
 };
 
-export type DeclarePosteVacancyDto = {
+export type DeclareVacancePosteDto = {
     files?: Array<Blob | File>;
     form: {
-        reason: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+        reason: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
         reasonDetail?: string | null;
         startDate: string;
     };
@@ -3170,7 +3170,7 @@ export type FoundPosteCommentDto = {
     maxLength: number;
 };
 
-export type FoundPosteVacancyDto = {
+export type FoundVacancePosteDto = {
     alerts: Array<{
         id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
         label: string;
@@ -3178,7 +3178,7 @@ export type FoundPosteVacancyDto = {
     }>;
     detailMaxLength: number;
     reasons: Array<{
-        id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+        id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
         label: string;
         detailRequired: boolean;
     }>;
@@ -3192,11 +3192,11 @@ export type FoundPosteVacancyDto = {
         id: 'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT';
         label: string;
         reason: {
-            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+            id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
             label: string;
         } | null;
     };
-    vacancy: {
+    vacance: {
         attachments: Array<{
             addedAt: string;
             addedBy: {
@@ -3208,7 +3208,7 @@ export type FoundPosteVacancyDto = {
             size: number | null;
         }>;
         reason: {
-            id: 'DISCHARGE' | 'DEATH' | 'DISCIPLINARY_DISMISSAL' | 'RETIREMENT' | 'STRIKING_OFF' | 'TRANSPARENCE_GDS_NOMINATION' | 'TRANSFER' | 'OTHER';
+            id: 'DECHARGE' | 'DECES' | 'REVOCATION_DISCIPLINAIRE' | 'RETRAITE' | 'RADIATION' | 'NOMINATION_TRANSPARENCE_GDS' | 'MUTATION' | 'AUTRE';
             label: string;
         };
         reasonDetail: string | null;
@@ -3225,7 +3225,7 @@ export type FoundPosteVacancyDto = {
     } | null;
 };
 
-export type OpenedPosteVacancyAttachmentDto = {
+export type OpenedVacancePosteAttachmentDto = {
     id: string;
     name: string;
     url: string;
@@ -3244,8 +3244,8 @@ export type CreateAppelACandidaturesDto = {
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
         adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;
         posteProfileId?: string | null;
         precision?: string | null;
@@ -3283,12 +3283,12 @@ export type FoundAppelACandidaturesFormDto = {
         typeInSentence: string;
     }>;
     targetPostes: Array<{
-        chamber: {
-            id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre: {
+            id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
             label: string;
         } | null;
         fonction: {
-            id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+            id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
             label: string;
         };
         label: string;
@@ -3414,12 +3414,12 @@ export type ListedAppelsACandidaturesDto = {
         targetLabel: string;
         targetPostes: Array<{
             adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             fonction: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
                 label: string;
             };
             id: string;
@@ -3553,12 +3553,12 @@ export type FoundAppelACandidaturesDto = {
         targetLabel: string;
         targetPostes: Array<{
             adaptsGuidelines: boolean;
-            chamber: {
-                id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+            chambre: {
+                id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
             } | null;
             fonction: {
-                id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
                 label: string;
             };
             id: string;
@@ -3582,7 +3582,7 @@ export type FoundAppelACandidaturesDto = {
         id: 'ONGOING' | 'PAST';
         label: string;
     };
-    signatories: Array<{
+    signataires: Array<{
         id: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
         label: string;
     }>;
@@ -3790,10 +3790,10 @@ export type OpenedAppelACandidaturesAttachmentDto = {
 
 export type ListedAppelACandidaturesPostesDto = {
     /**
-     * FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the postes of the Cour de cassation. A group without postes is left out.
+     * PREMIER_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. ALL groups the postes of the Cour de cassation. A group without postes is left out.
      */
     groups: Array<{
-        id: 'ALL' | 'FIRST_PRESIDENT' | 'PRESIDENT';
+        id: 'ALL' | 'PREMIER_PRESIDENT' | 'PRESIDENT';
         label: string;
         /**
          * The postes with an active candidature come first. A poste the appel no longer targets stays listed when it received candidatures.
@@ -3817,8 +3817,8 @@ export type UpdateAppelACandidaturesDto = {
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
         adaptsGuidelines: boolean;
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL' | null;
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;
         posteProfileId?: string | null;
         precision?: string | null;
@@ -3840,7 +3840,7 @@ export type GenerateAppelACandidaturesDocumentDto = {
         precision: string;
     }> | null;
     publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+    signataire?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
 };
 
 export type FoundAppelACandidaturesDocumentDto = {
@@ -3852,6 +3852,16 @@ export type FoundAppelACandidaturesDocumentDto = {
         month: number;
         day: number;
     };
+    destinataires: Array<{
+        civility: 'MALE' | 'FEMALE';
+        civilities: Array<{
+            id: 'MALE' | 'FEMALE';
+            label: string;
+            line: string;
+        }>;
+        id: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
+        name: string;
+    }>;
     editNeedsConfirmation: boolean;
     headings: Array<{
         label: string;
@@ -3860,18 +3870,8 @@ export type FoundAppelACandidaturesDocumentDto = {
     isEdited: boolean;
     isOutdated: boolean;
     pdfUrl: string | null;
-    printedFields: Array<'date' | 'deadline' | 'precisions' | 'publishedOn' | 'recipients' | 'signatory'>;
-    recipients: Array<{
-        civility: 'MALE' | 'FEMALE';
-        civilities: Array<{
-            id: 'MALE' | 'FEMALE';
-            label: string;
-            line: string;
-        }>;
-        id: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
-        name: string;
-    }>;
-    signatory: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
+    printedFields: Array<'date' | 'deadline' | 'destinataires' | 'precisions' | 'publishedOn' | 'signataire'>;
+    signataire: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE';
     status: {
         id: 'DRAFT' | 'VALIDATED' | 'SIGNED' | 'PUBLISHED';
         label: string;
@@ -3909,13 +3909,13 @@ export type UpdateAppelACandidaturesDocumentDto = {
         precision: string;
     }> | null;
     publishedOn?: string | null;
-    signatory?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
+    signataire?: 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | null;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsDto = {
-    recipients: Array<{
+export type ChangeAppelACandidaturesDocumentDestinatairesDto = {
+    destinataires: Array<{
         civility: 'MALE' | 'FEMALE';
-        office: 'PROSECUTOR_GENERAL' | 'INSPECTION_HEAD' | 'TSA_PRESIDENT' | 'JUDICIAL_SERVICES_DIRECTOR' | 'ENM_DIRECTOR' | 'ENG_DIRECTOR';
+        fonction: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
     }>;
 };
 
@@ -4389,19 +4389,19 @@ export type ListedAdminUserRolesDto = {
     }>;
 };
 
-export type ListedFonctionAuCsmHoldersDto = {
+export type ListedFonctionsAuCsmAttribueesDto = {
     items: Array<{
-        holder: {
+        role: {
+            id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+            label: string;
+        };
+        user: {
             id: string;
             name: string;
             nextRole: {
                 id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
                 label: string;
             };
-        };
-        role: {
-            id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-            label: string;
         };
     }>;
 };
@@ -7669,7 +7669,7 @@ export type FollowUpOnObservationsResponses = {
 
 export type FollowUpOnObservationsResponse = FollowUpOnObservationsResponses[keyof FollowUpOnObservationsResponses];
 
-export type ListCourDAppelFirstPresidentsData = {
+export type ListPremiersPresidentsCourDAppelData = {
     body?: never;
     path?: never;
     query?: {
@@ -7688,13 +7688,13 @@ export type ListCourDAppelFirstPresidentsData = {
     url: '/api/veille-des-postes/v1/cours-d-appel';
 };
 
-export type ListCourDAppelFirstPresidentsResponses = {
-    200: ListedCourDAppelFirstPresidentsDto;
+export type ListPremiersPresidentsCourDAppelResponses = {
+    200: ListedPremiersPresidentsCourDAppelDto;
 };
 
-export type ListCourDAppelFirstPresidentsResponse = ListCourDAppelFirstPresidentsResponses[keyof ListCourDAppelFirstPresidentsResponses];
+export type ListPremiersPresidentsCourDAppelResponse = ListPremiersPresidentsCourDAppelResponses[keyof ListPremiersPresidentsCourDAppelResponses];
 
-export type ListCourDeCassationHoldersData = {
+export type ListMagistratsCourDeCassationData = {
     body?: never;
     path?: never;
     query?: {
@@ -7702,7 +7702,7 @@ export type ListCourDeCassationHoldersData = {
         deadlines?: Array<'WITHIN_SIX_MONTHS' | 'WITHIN_TWELVE_MONTHS'>;
         search?: string;
         statuses?: Array<'OCCUPIED' | 'MAY_BECOME_VACANT' | 'VACANT'>;
-        fonctions?: Array<'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE'>;
+        fonctions?: Array<'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE'>;
         sortBy?: 'installationDate' | 'name' | 'status';
         /**
          * 'true' sorts from the highest value
@@ -7714,13 +7714,13 @@ export type ListCourDeCassationHoldersData = {
     url: '/api/veille-des-postes/v1/cour-de-cassation';
 };
 
-export type ListCourDeCassationHoldersResponses = {
-    200: ListedCourDeCassationHoldersDto;
+export type ListMagistratsCourDeCassationResponses = {
+    200: ListedMagistratsCourDeCassationDto;
 };
 
-export type ListCourDeCassationHoldersResponse = ListCourDeCassationHoldersResponses[keyof ListCourDeCassationHoldersResponses];
+export type ListMagistratsCourDeCassationResponse = ListMagistratsCourDeCassationResponses[keyof ListMagistratsCourDeCassationResponses];
 
-export type ListTribunalJudiciairePresidentsData = {
+export type ListPresidentsTribunalJudiciaireData = {
     body?: never;
     path?: never;
     query?: {
@@ -7740,56 +7740,56 @@ export type ListTribunalJudiciairePresidentsData = {
     url: '/api/veille-des-postes/v1/tribunaux-judiciaires';
 };
 
-export type ListTribunalJudiciairePresidentsResponses = {
-    200: ListedTribunalJudiciairePresidentsDto;
+export type ListPresidentsTribunalJudiciaireResponses = {
+    200: ListedPresidentsTribunalJudiciaireDto;
 };
 
-export type ListTribunalJudiciairePresidentsResponse = ListTribunalJudiciairePresidentsResponses[keyof ListTribunalJudiciairePresidentsResponses];
+export type ListPresidentsTribunalJudiciaireResponse = ListPresidentsTribunalJudiciaireResponses[keyof ListPresidentsTribunalJudiciaireResponses];
 
-export type WithdrawPosteVacancyData = {
+export type WithdrawVacancePosteData = {
     body?: never;
     path: {
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
 };
 
-export type WithdrawPosteVacancyResponses = {
+export type WithdrawVacancePosteResponses = {
     204: void;
 };
 
-export type WithdrawPosteVacancyResponse = WithdrawPosteVacancyResponses[keyof WithdrawPosteVacancyResponses];
+export type WithdrawVacancePosteResponse = WithdrawVacancePosteResponses[keyof WithdrawVacancePosteResponses];
 
-export type FindPosteVacancyData = {
+export type FindVacancePosteData = {
     body?: never;
     path: {
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
 };
 
-export type FindPosteVacancyResponses = {
-    200: FoundPosteVacancyDto;
+export type FindVacancePosteResponses = {
+    200: FoundVacancePosteDto;
 };
 
-export type FindPosteVacancyResponse = FindPosteVacancyResponses[keyof FindPosteVacancyResponses];
+export type FindVacancePosteResponse = FindVacancePosteResponses[keyof FindVacancePosteResponses];
 
-export type DeclarePosteVacancyData = {
-    body: DeclarePosteVacancyDto;
+export type DeclareVacancePosteData = {
+    body: DeclareVacancePosteDto;
     path: {
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
 };
 
-export type DeclarePosteVacancyResponses = {
+export type DeclareVacancePosteResponses = {
     204: void;
 };
 
-export type DeclarePosteVacancyResponse = DeclarePosteVacancyResponses[keyof DeclarePosteVacancyResponses];
+export type DeclareVacancePosteResponse = DeclareVacancePosteResponses[keyof DeclareVacancePosteResponses];
 
 export type ListVivierOfJuridictionData = {
     body?: never;
@@ -7840,13 +7840,13 @@ export type ListVivierOfJuridictionAsExcelResponses = {
 export type ListVivierOfCourDeCassationData = {
     body?: never;
     path: {
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
         posteProfileId?: string;
         /**
          * 'true' sorts from the highest value
@@ -7867,13 +7867,13 @@ export type ListVivierOfCourDeCassationResponse = ListVivierOfCourDeCassationRes
 export type ListVivierOfCourDeCassationAsExcelData = {
     body?: never;
     path: {
-        fonction: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+        fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
     };
     query?: {
         magistratStatuses?: Array<'VERIFIED' | 'UNVERIFIED'>;
         search?: string;
         sortBy?: 'magistrat' | 'submittedOn';
-        chamber?: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+        chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
         posteProfileId?: string;
         /**
          * 'true' sorts from the highest value
@@ -7923,7 +7923,7 @@ export type FindPosteCommentData = {
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire';
 };
 
 export type FindPosteCommentResponses = {
@@ -7938,7 +7938,7 @@ export type WritePosteCommentData = {
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire';
 };
 
 export type WritePosteCommentResponses = {
@@ -7947,53 +7947,53 @@ export type WritePosteCommentResponses = {
 
 export type WritePosteCommentResponse = WritePosteCommentResponses[keyof WritePosteCommentResponses];
 
-export type RemovePosteVacancyAttachmentData = {
+export type RemoveVacancePosteAttachmentData = {
     body?: never;
     path: {
         fileId: string;
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type RemovePosteVacancyAttachmentResponses = {
+export type RemoveVacancePosteAttachmentResponses = {
     204: void;
 };
 
-export type RemovePosteVacancyAttachmentResponse = RemovePosteVacancyAttachmentResponses[keyof RemovePosteVacancyAttachmentResponses];
+export type RemoveVacancePosteAttachmentResponse = RemoveVacancePosteAttachmentResponses[keyof RemoveVacancePosteAttachmentResponses];
 
-export type OpenPosteVacancyAttachmentData = {
+export type OpenVacancePosteAttachmentData = {
     body?: never;
     path: {
         fileId: string;
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type OpenPosteVacancyAttachmentResponses = {
-    200: OpenedPosteVacancyAttachmentDto;
+export type OpenVacancePosteAttachmentResponses = {
+    200: OpenedVacancePosteAttachmentDto;
 };
 
-export type OpenPosteVacancyAttachmentResponse = OpenPosteVacancyAttachmentResponses[keyof OpenPosteVacancyAttachmentResponses];
+export type OpenVacancePosteAttachmentResponse = OpenVacancePosteAttachmentResponses[keyof OpenVacancePosteAttachmentResponses];
 
-export type RenamePosteVacancyAttachmentData = {
+export type RenameVacancePosteAttachmentData = {
     body: RenameAttachmentDto;
     path: {
         fileId: string;
         magistratId: string;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/titulaires/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
 };
 
-export type RenamePosteVacancyAttachmentResponses = {
+export type RenameVacancePosteAttachmentResponses = {
     204: void;
 };
 
-export type RenamePosteVacancyAttachmentResponse = RenamePosteVacancyAttachmentResponses[keyof RenamePosteVacancyAttachmentResponses];
+export type RenameVacancePosteAttachmentResponse = RenameVacancePosteAttachmentResponses[keyof RenameVacancePosteAttachmentResponses];
 
 export type ListAppelsACandidaturesData = {
     body?: never;
@@ -8386,20 +8386,20 @@ export type FindAppelACandidaturesDocumentHtmlResponses = {
     default: unknown;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsData = {
-    body: ChangeAppelACandidaturesDocumentRecipientsDto;
+export type ChangeAppelACandidaturesDocumentDestinatairesData = {
+    body: ChangeAppelACandidaturesDocumentDestinatairesDto;
     path: {
         appelId: string;
     };
     query?: never;
-    url: '/api/appels-a-candidatures/v1/{appelId}/document/recipients';
+    url: '/api/appels-a-candidatures/v1/{appelId}/document/destinataires';
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsResponses = {
+export type ChangeAppelACandidaturesDocumentDestinatairesResponses = {
     204: void;
 };
 
-export type ChangeAppelACandidaturesDocumentRecipientsResponse = ChangeAppelACandidaturesDocumentRecipientsResponses[keyof ChangeAppelACandidaturesDocumentRecipientsResponses];
+export type ChangeAppelACandidaturesDocumentDestinatairesResponse = ChangeAppelACandidaturesDocumentDestinatairesResponses[keyof ChangeAppelACandidaturesDocumentDestinatairesResponses];
 
 export type ResetAppelACandidaturesDocumentTextData = {
     body?: never;
@@ -8724,18 +8724,18 @@ export type ListRolesResponses = {
 
 export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
 
-export type ListFonctionAuCsmHoldersData = {
+export type ListFonctionsAuCsmAttribueesData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/administration/v1/fonction-au-csm-holders';
+    url: '/api/administration/v1/fonctions-au-csm-attribuees';
 };
 
-export type ListFonctionAuCsmHoldersResponses = {
-    200: ListedFonctionAuCsmHoldersDto;
+export type ListFonctionsAuCsmAttribueesResponses = {
+    200: ListedFonctionsAuCsmAttribueesDto;
 };
 
-export type ListFonctionAuCsmHoldersResponse = ListFonctionAuCsmHoldersResponses[keyof ListFonctionAuCsmHoldersResponses];
+export type ListFonctionsAuCsmAttribueesResponse = ListFonctionsAuCsmAttribueesResponses[keyof ListFonctionsAuCsmAttribueesResponses];
 
 export type UpdateNameData = {
     body: UpdateUserNameDto;

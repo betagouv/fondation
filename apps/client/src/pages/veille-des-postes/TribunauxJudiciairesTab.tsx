@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router';
 
-import { TribunalJudiciairePresidentsTable } from '@/features/veille-des-postes/components/TribunalJudiciairePresidentsTable';
+import { PresidentsTribunalJudiciaireTable } from '@/features/veille-des-postes/components/PresidentsTribunalJudiciaireTable';
 
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
 
@@ -8,7 +8,7 @@ export function TribunauxJudiciairesTab() {
   const { filtersSlot, onSidePanelToggle, titleSlot } = useOutletContext<VeilleDesPostesOutletContext>();
 
   return (
-    <TribunalJudiciairePresidentsTable
+    <PresidentsTribunalJudiciaireTable
       filtersSlot={filtersSlot}
       onSidePanelToggle={onSidePanelToggle}
       titleSlot={titleSlot}

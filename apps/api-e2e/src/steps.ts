@@ -40,12 +40,12 @@ export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSes
     TestSteps['veilleDesPostes'],
     | 'findJuridictionComment'
     | 'findPosteComment'
-    | 'findPosteVacancy'
-    | 'listCourDAppelFirstPresidents'
-    | 'listCourDeCassationHolders'
+    | 'findVacancePoste'
+    | 'listPremiersPresidentsCourDAppel'
+    | 'listMagistratsCourDeCassation'
     | 'listVivierOfCourDeCassation'
     | 'listVivierOfJuridiction'
-    | 'listTribunalJudiciairePresidents'
+    | 'listPresidentsTribunalJudiciaire'
   >;
 };
 

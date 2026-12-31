@@ -201,7 +201,7 @@ function AppelACandidaturesSignedOnlyRow(props: {
 export function AppelACandidaturesDocumentSection(props: {
   appel: Appel;
   name: string;
-  signatories: FoundAppelACandidaturesDto['signatories'];
+  signataires: FoundAppelACandidaturesDto['signataires'];
 }) {
   const { appel } = props;
   const navigate = useNavigate();
@@ -274,7 +274,7 @@ export function AppelACandidaturesDocumentSection(props: {
             )
           }
           open={generating.open}
-          signatories={props.signatories}
+          signataires={props.signataires}
         />
       )}
     </div>

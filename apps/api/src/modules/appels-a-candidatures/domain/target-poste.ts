@@ -7,15 +7,15 @@ import {
 } from '../../shared/cour-de-cassation-fonction.enum';
 
 import {
-  COUR_DE_CASSATION_CHAMBERS,
-  type CourDeCassationChamber,
-  courDeCassationChamberOf,
-} from './cour-de-cassation-chamber';
+  COUR_DE_CASSATION_CHAMBRES,
+  type CourDeCassationChambre,
+  courDeCassationChambreOf,
+} from './cour-de-cassation-chambre';
 
 export type TargetPoste = {
   /** the appel may waive for it the time on the current poste the management guidelines ask */
   adaptsGuidelines: boolean;
-  chamber: CourDeCassationChamber | null;
+  chambre: CourDeCassationChambre | null;
   fonction: CourDeCassationFonction;
   id: string;
   /** null for a line not profiled or without precision yet */
@@ -83,36 +83,36 @@ export type RequestedTargetPoste = Omit<TargetPoste, 'id' | 'posteProfileId'> & 
   posteProfileId?: string | null;
 };
 
-type Poste = Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'>;
+type Poste = Pick<TargetPoste, 'chambre' | 'fonction' | 'profiled'>;
 
 const PROFILABLE_FONCTIONS: readonly CourDeCassationFonction[] = [
-  'AUDITOR_FIRST_GRADE',
-  'AUDITOR_SECOND_GRADE',
-  'COUNSELLOR',
-  'REFERENDARY_COUNSELLOR',
+  'AUDITEUR_PREMIER_GRADE',
+  'AUDITEUR_SECOND_GRADE',
+  'CONSEILLER',
+  'CONSEILLER_REFERENDAIRE',
 ];
 
 export function isProfilable(fonction: CourDeCassationFonction): boolean {
   return PROFILABLE_FONCTIONS.includes(fonction);
 }
 
-export function headsChamber(fonction: CourDeCassationFonction): boolean {
-  return fonction === 'CHAMBER_PRESIDENT';
+export function headsChambre(fonction: CourDeCassationFonction): boolean {
+  return fonction === 'PRESIDENT_DE_CHAMBRE';
 }
 
 export function sortedTargetPostes<T extends Poste>(lines: readonly T[]): T[] {
-  const chamberRank = (line: T) => (line.chamber ? COUR_DE_CASSATION_CHAMBERS.indexOf(line.chamber) : -1);
+  const chambreRank = (line: T) => (line.chambre ? COUR_DE_CASSATION_CHAMBRES.indexOf(line.chambre) : -1);
   return lines.toSorted(
     (a, b) =>
       COUR_DE_CASSATION_FONCTIONS.indexOf(a.fonction) - COUR_DE_CASSATION_FONCTIONS.indexOf(b.fonction) ||
-      chamberRank(a) - chamberRank(b) ||
+      chambreRank(a) - chambreRank(b) ||
       Number(a.profiled) - Number(b.profiled),
   );
 }
 
-export function posteTitleOf(line: Pick<TargetPoste, 'chamber' | 'fonction'>): string {
-  return line.chamber
-    ? `Président de la ${lowerFirst(courDeCassationChamberOf(line.chamber).label)}`
+export function posteTitleOf(line: Pick<TargetPoste, 'chambre' | 'fonction'>): string {
+  return line.chambre
+    ? `Président de la ${lowerFirst(courDeCassationChambreOf(line.chambre).label)}`
     : COUR_DE_CASSATION_FONCTION_TITLES[line.fonction].man;
 }
 
@@ -126,15 +126,15 @@ export function preciseTargetPosteLabelOf(line: Poste & Pick<TargetPoste, 'preci
   return line.precision ? `${label} - ${line.precision}` : label;
 }
 
-/** only a profiled poste repeats: the others differ by their chamber */
+/** only a profiled poste repeats: the others differ by their chambre */
 export function targetPosteOptions() {
   return COUR_DE_CASSATION_FONCTIONS.flatMap((fonction): Poste[] => {
-    if (headsChamber(fonction))
-      return COUR_DE_CASSATION_CHAMBERS.map((chamber) => ({ chamber, fonction, profiled: false }));
-    const plain = { chamber: null, fonction, profiled: false };
+    if (headsChambre(fonction))
+      return COUR_DE_CASSATION_CHAMBRES.map((chambre) => ({ chambre, fonction, profiled: false }));
+    const plain = { chambre: null, fonction, profiled: false };
     return isProfilable(fonction) ? [plain, { ...plain, profiled: true }] : [plain];
   }).map((poste) => ({
-    chamber: poste.chamber && courDeCassationChamberOf(poste.chamber),
+    chambre: poste.chambre && courDeCassationChambreOf(poste.chambre),
     fonction: { id: poste.fonction, label: COUR_DE_CASSATION_FONCTION_TITLES[poste.fonction].man },
     label: targetPosteLabelOf(poste),
     profiled: poste.profiled,

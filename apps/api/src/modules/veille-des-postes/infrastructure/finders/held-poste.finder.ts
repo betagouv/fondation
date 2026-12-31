@@ -7,7 +7,7 @@ import { Db } from '../../../framework/database';
 import type { Civility } from '../../../magistrat/domain/magistrat-name';
 import { currentPosteIdOf } from '../../../shared/current-poste';
 import { isRemovedJuridiction } from '../../../shared/juridiction';
-import { civilityOf } from '../../domain/holder-title';
+import { civilityOf } from '../../domain/magistrat-title';
 import type { WatchedPoste } from '../../domain/poste-alert';
 import { watchedPosteOf } from '../../domain/watched-poste';
 
@@ -28,10 +28,10 @@ export class HeldPosteFinder {
   ) {}
 
   /**
-   * the poste LOLFI gives the magistrat today carries the vacancies declared on them: not found unless a
+   * the poste LOLFI gives the magistrat today carries the vacances declared on them: not found unless a
    * table of the veille des postes lists it
    */
-  async byHolder({ magistratId }: { magistratId: string }): Promise<HeldPoste> {
+  async byMagistrat({ magistratId }: { magistratId: string }): Promise<HeldPoste> {
     const magistrat = await this.db.tx.magistrat.findUnique({
       select: {
         birthDate: true,

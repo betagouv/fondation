@@ -101,7 +101,7 @@ model Poste {
   nominationsCurrent     Nomination[]    @relation("currentPosteFk")
   comments               PosteComment[]
   detectedInPropositions Proposition[]
-  vacancies              PosteVacancy[]
+  vacances               VacancePoste[]
 
   @@map("poste")
   @@schema("data_administration_context")
@@ -242,7 +242,7 @@ model Magistrat {
   attachedEmails              AttachedMagistratEmail[]
   phoneNumbers                MagistratPhoneNumber[]
   posteComments               PosteComment[]
-  posteVacancies              PosteVacancy[]
+  vacancesPoste               VacancePoste[]
 
   search Unsupported("tsvector")? @default(dbgenerated("((((setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(first_name, ''::text))), 'A'::\"char\") || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(used_name, ''::text))), 'A'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(last_name, ''::text))), 'B'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(married_name, ''::text))), 'B'::\"char\")) || setweight(to_tsvector('unaccent_simple'::regconfig, lower(COALESCE(professional_email, ''::text))), 'C'::\"char\"))"))
 

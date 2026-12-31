@@ -258,7 +258,7 @@ export function AppelACandidaturesDetailsContent(props: { found: FoundAppelACand
             <AppelACandidaturesDocumentSection
               appel={appel}
               name={props.found.heading}
-              signatories={props.found.signatories}
+              signataires={props.found.signataires}
             />
             <AppelACandidaturesSignedDocument appel={appel} />
           </div>

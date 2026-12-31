@@ -33,8 +33,12 @@ import {
   valueChangeOf,
 } from './appel-a-candidatures';
 import { type AppelACandidaturesAttachmentType, signsDocument } from './appel-a-candidatures-attachments';
+import {
+  type Destinataire,
+  destinatairesChanged,
+  destinatairesOf,
+} from './appel-a-candidatures-destinataires';
 import { expiredBeforePublication } from './appel-a-candidatures-period';
-import { type Recipient, recipientsChanged, recipientsOf } from './appel-a-candidatures-recipients';
 import {
   type KnownPosteProfile,
   type KnownPostesProfiles,
@@ -190,9 +194,9 @@ type Appel = {
 
 type Document = {
   date: DateOnly;
+  destinataires: readonly Destinataire[];
   html: string | null;
-  recipients: readonly Recipient[];
-  signatory: UserFonctionAuCsmEnum;
+  signataire: UserFonctionAuCsmEnum;
   status: AppelACandidaturesDocumentStatus;
 };
 type DocumentState = Pick<Document, 'status'> | null;
@@ -232,41 +236,41 @@ export function canDeleteDocument(appel: Pick<Appel, 'status'>, document: Docume
   return appel.status === 'UNPUBLISHED' && document?.status === 'DRAFT';
 }
 
-export const APPEL_A_CANDIDATURES_SIGNATORIES = ['PRESIDENT_SIEGE', 'PRESIDENT_SUPPLEANT_SIEGE'] as const;
-export type AppelACandidaturesSignatory = (typeof APPEL_A_CANDIDATURES_SIGNATORIES)[number];
+export const APPEL_A_CANDIDATURES_SIGNATAIRES = ['PRESIDENT_SIEGE', 'PRESIDENT_SUPPLEANT_SIEGE'] as const;
+export type AppelACandidaturesSignataire = (typeof APPEL_A_CANDIDATURES_SIGNATAIRES)[number];
 
 /** only an appel of the Cour de cassation may be signed by the président suppléant */
-export function signatoriesOf(type: AppelACandidaturesType): readonly AppelACandidaturesSignatory[] {
-  return type === 'CCASS' ? APPEL_A_CANDIDATURES_SIGNATORIES : [];
+export function signatairesOf(type: AppelACandidaturesType): readonly AppelACandidaturesSignataire[] {
+  return type === 'CCASS' ? APPEL_A_CANDIDATURES_SIGNATAIRES : [];
 }
 
 /** a fonction au CSM without a holder is still offered so that the screen never picks the other one silently */
-export function signatoryChoicesOf(
+export function signataireChoicesOf(
   type: AppelACandidaturesType,
-  holders: readonly {
+  users: readonly {
     firstName: string;
     fonctionAuCsm: UserFonctionAuCsmEnum | null;
     gender: GenderEnum;
     lastName: string;
   }[],
-): { id: AppelACandidaturesSignatory; label: string }[] {
-  return signatoriesOf(type).map((id) => {
-    const holder = holders.find(({ fonctionAuCsm }) => fonctionAuCsm === id);
+): { id: AppelACandidaturesSignataire; label: string }[] {
+  return signatairesOf(type).map((id) => {
+    const user = users.find(({ fonctionAuCsm }) => fonctionAuCsm === id);
     return {
       id,
-      label: holder
-        ? `${adminUserRoleLabel(id, holder.gender)} : ${fullname(holder)}`
+      label: user
+        ? `${adminUserRoleLabel(id, user.gender)} : ${fullname(user)}`
         : `${adminUserRoleLabel(id, undefined)} : aucun compte n'a ce titre`,
     };
   });
 }
 
 /** an appel no longer of the Cour de cassation is signed by the president whatever was chosen before */
-export function signatoryOf(
+export function signataireOf(
   type: AppelACandidaturesType,
   chosen: UserFonctionAuCsmEnum,
-): AppelACandidaturesSignatory {
-  return signatoriesOf(type).find((signatory) => signatory === chosen) ?? 'PRESIDENT_SIEGE';
+): AppelACandidaturesSignataire {
+  return signatairesOf(type).find((signataire) => signataire === chosen) ?? 'PRESIDENT_SIEGE';
 }
 
 export class DocumentAlreadyGenerated extends Error {}
@@ -277,34 +281,34 @@ export class PublishedDocumentKept extends Error {}
 export class DocumentValidationRefused extends Error {}
 export class MissingDocument extends Error {}
 export class PastAppelDocument extends Error {}
-export class SignatoryRefused extends Error {}
+export class SignataireRefused extends Error {}
 
-/** a null signatory is the president and a precision left out keeps the one of the line */
+/** a null signataire is the president and a precision left out keeps the one of the line */
 type Metadata = {
   date: DateOnly;
   deadline: DateOnly | null;
   precisions: readonly PostePrecision[];
   publishedOn: DateOnly | null;
-  signatory: AppelACandidaturesSignatory | null;
+  signataire: AppelACandidaturesSignataire | null;
 };
 type DocumentDates = { date: DateOnly; deadline: DateOnly; publishedOn: DateOnly };
 type DocumentMetadata = DocumentDates & {
-  recipients: readonly Recipient[];
-  signatory: AppelACandidaturesSignatory;
+  destinataires: readonly Destinataire[];
+  signataire: AppelACandidaturesSignataire;
   targetPostes: readonly TargetPoste[];
 };
 
 function validated(
   metadata: Omit<Metadata, 'precisions'>,
   type: AppelACandidaturesType,
-): Omit<DocumentMetadata, 'recipients' | 'targetPostes'> {
+): Omit<DocumentMetadata, 'destinataires' | 'targetPostes'> {
   const { deadline, publishedOn } = metadata;
   if (!deadline || !publishedOn) throw new DocumentDatesRequired();
   if (deadline.toDate() < publishedOn.toDate()) throw new DeadlineBeforePublication();
-  const signatory = metadata.signatory ?? 'PRESIDENT_SIEGE';
-  if (signatoryOf(type, signatory) !== signatory) throw new SignatoryRefused();
+  const signataire = metadata.signataire ?? 'PRESIDENT_SIEGE';
+  if (signataireOf(type, signataire) !== signataire) throw new SignataireRefused();
 
-  return { date: metadata.date, deadline, publishedOn, signatory };
+  return { date: metadata.date, deadline, publishedOn, signataire };
 }
 
 /** a precision typed replaces the one of the profiled poste and names the known poste it names */
@@ -328,10 +332,10 @@ const NO_TYPE = { typeAfter: null, typeBefore: null };
 const METADATA_FIELDS = {
   date: 'DOCUMENT_DATE',
   deadline: 'DEADLINE',
+  destinataires: 'DOCUMENT_DESTINATAIRES',
   precisions: 'POSTE_PRECISION',
   publishedOn: 'PUBLISHED_ON',
-  recipients: 'DOCUMENT_RECIPIENTS',
-  signatory: 'DOCUMENT_SIGNATORY',
+  signataire: 'DOCUMENT_SIGNATAIRE',
 } as const satisfies Record<string, AppelACandidaturesField>;
 export const DOCUMENT_METADATA = Object.keys(METADATA_FIELDS) as (keyof typeof METADATA_FIELDS)[];
 
@@ -347,9 +351,12 @@ const TEXT_CHANGED: AppelACandidaturesChangedField = {
   field: 'DOCUMENT_TEXT',
 };
 
-const SIGNATORY_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_SIGNATORY' };
+const SIGNATAIRE_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_SIGNATAIRE' };
 const PRECISION_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'POSTE_PRECISION' };
-const RECIPIENTS_CHANGED: AppelACandidaturesChangedField = { ...TEXT_CHANGED, field: 'DOCUMENT_RECIPIENTS' };
+const DESTINATAIRES_CHANGED: AppelACandidaturesChangedField = {
+  ...TEXT_CHANGED,
+  field: 'DOCUMENT_DESTINATAIRES',
+};
 
 function dateFields(
   dates: readonly [AppelACandidaturesField, DateOnly | null, DateOnly | null][],
@@ -385,7 +392,7 @@ export class AppelACandidaturesDocumentUpdated {
     readonly precisions: readonly PrecisionChange[],
     readonly signedVersionOutdated: boolean,
     /** only those changed so that another document keeps proposing its own */
-    readonly changedRecipients: readonly Recipient[] = [],
+    readonly changedDestinataires: readonly Destinataire[] = [],
   ) {}
 }
 
@@ -416,7 +423,7 @@ export class AppelACandidaturesDocument {
   private constructor(
     private readonly appel: Appel,
     private readonly document: Document | null,
-    private readonly proposedRecipients: readonly Recipient[],
+    private readonly proposedDestinataires: readonly Destinataire[],
   ) {}
 
   get messages(): readonly AppelACandidaturesDocumentEvent[] {
@@ -426,9 +433,9 @@ export class AppelACandidaturesDocument {
   static from(props: {
     appel: Appel;
     document: Document | null;
-    proposedRecipients: readonly Recipient[];
+    proposedDestinataires: readonly Destinataire[];
   }): AppelACandidaturesDocument {
-    return new AppelACandidaturesDocument(props.appel, props.document, props.proposedRecipients);
+    return new AppelACandidaturesDocument(props.appel, props.document, props.proposedDestinataires);
   }
 
   generate(command: Metadata & KnownPostesProfiles & { actor: DocumentActor; today: DateOnly }): void {
@@ -437,7 +444,7 @@ export class AppelACandidaturesDocument {
     if (this.appel.signed) throw new AppelAlreadySigned();
     const metadata = {
       ...validated(command, this.appel.type),
-      recipients: this.proposedRecipients,
+      destinataires: this.proposedDestinataires,
       targetPostes: precisionsOf(this.appel, command.precisions, command.knownPostesProfiles),
     };
     if (!canGenerateDocument({ ...this.appel, deadline: metadata.deadline }, this.document, command.today))
@@ -461,15 +468,15 @@ export class AppelACandidaturesDocument {
     const document = this.editable(command.actor);
     const metadata = {
       ...validated(command, this.appel.type),
-      recipients: document.recipients,
+      destinataires: document.destinataires,
       targetPostes: precisionsOf(this.appel, command.precisions, command.knownPostesProfiles),
     };
     ensureStaysOnline(this.appel, metadata.publishedOn, command.today);
-    const signatoryChanged = signatoryOf(this.appel.type, document.signatory) !== metadata.signatory;
+    const signataireChanged = signataireOf(this.appel.type, document.signataire) !== metadata.signataire;
     const precisions = precisionChangesOf(this.appel.targetPostes, metadata.targetPostes);
     const fields = [
       ...dateFields([['DOCUMENT_DATE', document.date, metadata.date]]),
-      ...(signatoryChanged ? [SIGNATORY_CHANGED] : []),
+      ...(signataireChanged ? [SIGNATAIRE_CHANGED] : []),
       ...this.appelDateFields(metadata),
       ...(precisions.length > 0 ? [PRECISION_CHANGED] : []),
     ];
@@ -493,17 +500,19 @@ export class AppelACandidaturesDocument {
     this.record(command.actor, this.metadataOf(document), [], command.html, []);
   }
 
-  changeRecipients(command: { actor: DocumentActor; recipients: readonly Recipient[] }): void {
+  changeDestinataires(command: { actor: DocumentActor; destinataires: readonly Destinataire[] }): void {
     const document = this.editable(command.actor);
-    const recipients = recipientsOf(document.recipients, command.recipients);
-    const changed = recipients.filter((recipient) => recipientsChanged(document.recipients, [recipient]));
+    const destinataires = destinatairesOf(document.destinataires, command.destinataires);
+    const changed = destinataires.filter((destinataire) =>
+      destinatairesChanged(document.destinataires, [destinataire]),
+    );
     if (changed.length === 0) return;
 
-    const printed = printedFieldsOf(this.appel.type).includes('DOCUMENT_RECIPIENTS');
+    const printed = printedFieldsOf(this.appel.type).includes('DOCUMENT_DESTINATAIRES');
     this.record(
       command.actor,
-      { ...this.metadataOf(document), recipients },
-      [RECIPIENTS_CHANGED],
+      { ...this.metadataOf(document), destinataires },
+      [DESTINATAIRES_CHANGED],
       document.html !== null && printed ? null : undefined,
       [],
       changed,
@@ -537,7 +546,7 @@ export class AppelACandidaturesDocument {
     fields: readonly AppelACandidaturesChangedField[],
     html: string | null | undefined,
     precisions: readonly PrecisionChange[],
-    changedRecipients: readonly Recipient[] = [],
+    changedDestinataires: readonly Destinataire[] = [],
     foundPosteProfileIds: readonly string[] = [],
   ) {
     const text = html === undefined ? [] : [TEXT_CHANGED];
@@ -553,7 +562,7 @@ export class AppelACandidaturesDocument {
         metadata,
         precisions,
         outdatesSignedVersion(printed, this.document),
-        changedRecipients,
+        changedDestinataires,
       ),
     );
   }
@@ -568,10 +577,10 @@ export class AppelACandidaturesDocument {
 
   private metadataOf(document: Document): DocumentMetadata {
     const { deadline, publishedOn, targetPostes, type } = this.appel;
-    const signatory = signatoryOf(type, document.signatory);
+    const signataire = signataireOf(type, document.signataire);
     return {
-      ...validated({ date: document.date, deadline, publishedOn, signatory }, type),
-      recipients: document.recipients,
+      ...validated({ date: document.date, deadline, publishedOn, signataire }, type),
+      destinataires: document.destinataires,
       targetPostes,
     };
   }

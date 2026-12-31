@@ -8,9 +8,9 @@ import { PinnedHeader } from '@/shared/components/pinned-header';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { LinkTab, LinkTabs } from '@/shared/ui/link-tabs';
 import {
-  useUnfilteredCourDAppelFirstPresidentsQuery,
-  useUnfilteredCourDeCassationHoldersQuery,
-  useUnfilteredTribunalJudiciairePresidentsQuery,
+  useUnfilteredMagistratsCourDeCassationQuery,
+  useUnfilteredPremiersPresidentsCourDAppelQuery,
+  useUnfilteredPresidentsTribunalJudiciaireQuery,
 } from '@queries/veille-des-postes.queries';
 
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -23,23 +23,23 @@ export function VeilleDesPostesPage() {
   const { paths } = useVeilleDesPostesSpace();
   const breadcrumbRoot = useVeilleDesPostesBreadcrumbRoot();
   const { pathname } = useLocation();
-  const courDAppelFirstPresidents = useUnfilteredCourDAppelFirstPresidentsQuery();
-  const courDeCassationHolders = useUnfilteredCourDeCassationHoldersQuery();
-  const tribunalJudiciairePresidents = useUnfilteredTribunalJudiciairePresidentsQuery();
+  const premiersPresidentsCourDAppel = useUnfilteredPremiersPresidentsCourDAppelQuery();
+  const magistratsCourDeCassation = useUnfilteredMagistratsCourDeCassationQuery();
+  const presidentsTribunalJudiciaire = useUnfilteredPresidentsTribunalJudiciaireQuery();
 
   const tabs = [
     {
-      count: courDAppelFirstPresidents.data?.totalCount,
+      count: premiersPresidentsCourDAppel.data?.totalCount,
       label: formatMessage({ defaultMessage: "Premiers présidents de cour d'appel et président du TSA" }),
       to: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
     },
     {
-      count: tribunalJudiciairePresidents.data?.totalCount,
+      count: presidentsTribunalJudiciaire.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Présidents de TJ et de TPI' }),
       to: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
     },
     {
-      count: courDeCassationHolders.data?.totalCount,
+      count: magistratsCourDeCassation.data?.totalCount,
       label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
       to: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
     },

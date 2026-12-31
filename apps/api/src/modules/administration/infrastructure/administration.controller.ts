@@ -35,7 +35,7 @@ import {
   UpdateUserRoleDto,
 } from './dto/administration.dto';
 import { DetailedAdminUserDto } from './queries/details-user.query';
-import { ListedFonctionAuCsmHoldersDto } from './queries/list-fonction-au-csm-holders.query';
+import { ListedFonctionsAuCsmAttribueesDto } from './queries/list-fonctions-au-csm-attribuees.query';
 import { PaginatedAdminUserListItemDto } from './queries/list-users.query';
 
 @Controller('/api/administration/v1')
@@ -89,10 +89,10 @@ export class AdministrationController {
   }
 
   @HasRole('ADMIN')
-  @Get('/fonction-au-csm-holders')
-  @ZodResponse({ status: HttpStatus.OK, type: ListedFonctionAuCsmHoldersDto })
-  listFonctionAuCsmHolders(): Promise<ListedFonctionAuCsmHoldersDto> {
-    return this.administration.listFonctionAuCsmHolders();
+  @Get('/fonctions-au-csm-attribuees')
+  @ZodResponse({ status: HttpStatus.OK, type: ListedFonctionsAuCsmAttribueesDto })
+  listFonctionsAuCsmAttribuees(): Promise<ListedFonctionsAuCsmAttribueesDto> {
+    return this.administration.listFonctionsAuCsmAttribuees();
   }
 
   @HasRole('ADMIN')

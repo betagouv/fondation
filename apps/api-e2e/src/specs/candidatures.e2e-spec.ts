@@ -576,7 +576,7 @@ test.describe('Candidatures E2E', () => {
     });
     expect(data.groups).toEqual([
       {
-        id: 'FIRST_PRESIDENT',
+        id: 'PREMIER_PRESIDENT',
         label: "Premier président de cour d'appel",
         postes: [
           {
@@ -700,9 +700,9 @@ test.describe('Candidatures E2E', () => {
       path: { appelId },
       throwOnError: true,
     });
-    const [firstPresidents, presidents] = data.groups;
-    expect(data.groups.map(({ id }) => id)).toEqual(['FIRST_PRESIDENT', 'PRESIDENT']);
-    expect(firstPresidents!.postes[0]).toEqual({
+    const [premiersPresidents, presidents] = data.groups;
+    expect(data.groups.map(({ id }) => id)).toEqual(['PREMIER_PRESIDENT', 'PRESIDENT']);
+    expect(premiersPresidents!.postes[0]).toEqual({
       activeCandidatureCount: 1,
       hasCandidatures: true,
       id: 'CA  LYON',
@@ -734,33 +734,33 @@ test.describe('Candidatures E2E', () => {
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
       targetPostes: [
-        targetPoste('COUNSELLOR', { precision, profiled: true }),
-        targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' }),
+        targetPoste('CONSEILLER', { precision, profiled: true }),
+        targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
       ],
       type: 'CCASS',
     });
     const targeted = await postesOf(appelId);
-    const profiledCounsellor = targeted.get('Conseiller (profilé)')!.id;
-    const chamberPresident = targeted.get('Président de la chambre sociale')!.id;
-    const counsellor = [crypto.randomUUID(), crypto.randomUUID()];
-    for (const candidatureId of counsellor) {
+    const profiledConseiller = targeted.get('Conseiller (profilé)')!.id;
+    const presidentDeChambre = targeted.get('Président de la chambre sociale')!.id;
+    const conseiller = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const candidatureId of conseiller) {
       await sendCandidature({
         callForApplications: { id: appelId },
         candidatureId,
         magistrat: { id: magistratId },
-        target: { id: profiledCounsellor },
+        target: { id: profiledConseiller },
       });
     }
     await sendCandidature({
       callForApplications: { id: appelId },
       candidatureId: crypto.randomUUID(),
       magistrat: { id: magistratId },
-      target: { id: chamberPresident },
+      target: { id: presidentDeChambre },
     });
 
     const candidatures = await agent.appelsACandidatures.listCandidatures({
       path: { appelId },
-      query: { posteId: profiledCounsellor },
+      query: { posteId: profiledConseiller },
       throwOnError: true,
     });
     const postes = await agent.appelsACandidatures.listAppelACandidaturesPostes({
@@ -773,10 +773,10 @@ test.describe('Candidatures E2E', () => {
         group.postes.map(({ activeCandidatureCount, id, label }) => ({ activeCandidatureCount, id, label })),
       ),
     }).toEqual({
-      candidatures: counsellor.toSorted(),
+      candidatures: conseiller.toSorted(),
       postes: [
-        { activeCandidatureCount: 1, id: chamberPresident, label: 'Président de la chambre sociale' },
-        { activeCandidatureCount: 2, id: profiledCounsellor, label: `Conseiller (profilé) - ${precision}` },
+        { activeCandidatureCount: 1, id: presidentDeChambre, label: 'Président de la chambre sociale' },
+        { activeCandidatureCount: 2, id: profiledConseiller, label: `Conseiller (profilé) - ${precision}` },
       ],
     });
   });
@@ -796,12 +796,12 @@ test.describe('Candidatures E2E', () => {
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const other = await createAppel({
       ...form,
-      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { precision, profiled: true })],
     });
     const { posteProfileId } = (await postesOf(other)).get('Conseiller (profilé)')!;
     const appelId = await publishedAppel({
       ...form,
-      targetPostes: [targetPoste('COUNSELLOR', { precision: otherPrecision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { precision: otherPrecision, profiled: true })],
     });
     const line = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     const candidatureId = crypto.randomUUID();
@@ -819,7 +819,7 @@ test.describe('Candidatures E2E', () => {
     });
 
     const { data } = await agent.veilleDesPostes.listVivierOfCourDeCassation({
-      path: { fonction: 'COUNSELLOR' },
+      path: { fonction: 'CONSEILLER' },
       query: { limit: 200, posteProfileId: posteProfileId! },
       throwOnError: true,
     });
@@ -839,7 +839,7 @@ test.describe('Candidatures E2E', () => {
     const form = { deadline: '2100-01-15', publishedOn: '2020-01-06', type: 'CCASS' as const };
     const appelId = await publishedAppel({
       ...form,
-      targetPostes: [targetPoste('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER', { precision, profiled: true })],
     });
     const profiled = (await postesOf(appelId)).get('Conseiller (profilé)')!;
     await sendCandidature({
@@ -1042,7 +1042,7 @@ test.describe('Candidatures E2E', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('CHAMBER_PRESIDENT', { chamber: 'SOCIAL' })],
+      targetPostes: [targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' })],
       type: 'CCASS',
     });
     const [martin] = await knownMagistrats({ firstName: 'CLAIRE', lastName: 'MARTIN' });
@@ -1086,7 +1086,7 @@ test.describe('Candidatures E2E', () => {
     ]);
   });
 
-  test('should export a general appel applied to a tribunal only, the sheet of the first presidents telling its postes received none', async ({
+  test('should export a general appel applied to a tribunal only, the sheet of the premiers présidents telling its postes received none', async ({
     agent,
     expect,
     knownMagistrats,

@@ -10,8 +10,11 @@ import {
   appelACandidaturesTitleOf,
   DocumentDatesRequired,
 } from '../../domain/appel-a-candidatures';
-import { signatoryOf } from '../../domain/appel-a-candidatures-document';
-import { printedRecipientsOf, proposedRecipientsOf } from '../../domain/appel-a-candidatures-recipients';
+import {
+  printedDestinatairesOf,
+  proposedDestinatairesOf,
+} from '../../domain/appel-a-candidatures-destinataires';
+import { signataireOf } from '../../domain/appel-a-candidatures-document';
 import { appelACandidaturesDocumentHtml } from '../document/appel-a-candidatures-document.html';
 import { APPEL_SELECT, appelOf } from '../queries/appel-a-candidatures-item';
 
@@ -27,10 +30,10 @@ export class AppelACandidaturesDocumentHtmlFinder {
         document: {
           select: {
             date: true,
+            destinataires: { select: { fonction: true, gender: true } },
             html: true,
             pdfId: true,
-            recipients: { select: { gender: true, office: true } },
-            signatory: true,
+            signataire: true,
           },
         },
       } satisfies Prisma.AppelACandidaturesSelect,
@@ -40,8 +43,8 @@ export class AppelACandidaturesDocumentHtmlFinder {
     if (!row.deadline) throw new DocumentDatesRequired();
 
     const appel = appelOf(row);
-    const fonctionAuCsm = signatoryOf(appel.type, row.document.signatory);
-    const holders = await this.db.tx.user.findMany({
+    const fonctionAuCsm = signataireOf(appel.type, row.document.signataire);
+    const users = await this.db.tx.user.findMany({
       select: {
         firstName: true,
         fonctionAuCsm: true,
@@ -51,9 +54,9 @@ export class AppelACandidaturesDocumentHtmlFinder {
       } satisfies Prisma.UserSelect,
       where: { fonctionAuCsm: { in: [fonctionAuCsm, 'PRESIDENT_SIEGE'] } },
     });
-    const signatory = holders.find((holder) => holder.fonctionAuCsm === fonctionAuCsm);
-    const proposed = await this.db.tx.appelACandidaturesRecipient.findMany({
-      select: { gender: true, office: true } satisfies Prisma.AppelACandidaturesRecipientSelect,
+    const signataire = users.find((user) => user.fonctionAuCsm === fonctionAuCsm);
+    const proposed = await this.db.tx.appelACandidaturesDestinataire.findMany({
+      select: { fonction: true, gender: true } satisfies Prisma.AppelACandidaturesDestinataireSelect,
     });
     const date = DateOnly.fromUtcDate(row.document.date);
     const heading = appelACandidaturesHeadingOf(appel.type);
@@ -62,11 +65,11 @@ export class AppelACandidaturesDocumentHtmlFinder {
       html: appelACandidaturesDocumentHtml({
         date,
         deadline: DateOnly.fromUtcDate(row.deadline),
+        destinataires: printedDestinatairesOf(row.document.destinataires, proposedDestinatairesOf(proposed)),
         edited: row.document.html,
         guidelinesAdaptations: appel.juridictions.filter(({ adaptsGuidelines }) => adaptsGuidelines),
-        presidentGender: holders.find((holder) => holder.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
-        recipients: printedRecipientsOf(row.document.recipients, proposedRecipientsOf(proposed)),
-        signatory: { fonctionAuCsm, holder: signatory ?? null },
+        presidentGender: users.find((user) => user.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
+        signataire: { fonctionAuCsm, user: signataire ?? null },
         targetJuridictions: appel.juridictions,
         targetJuridictionTypes: appel.targetJuridictionTypes,
         targetPostes: appel.targetPostes,

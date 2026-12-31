@@ -43,8 +43,8 @@ export class JuridictionCandidaturesFinder {
     const postesProfiles = profiledViviers.size > 0 ? await this.postesProfiles.offered() : [];
 
     return courDeCassationViviersOf(
-      vivierAmong(candidatures, query.on).map(({ fonction, posteChamber }) => ({
-        chamber: posteChamber,
+      vivierAmong(candidatures, query.on).map(({ fonction, posteChambre }) => ({
+        chambre: posteChambre,
         fonction: fonction!,
       })),
       postesProfiles.map((poste) => ({
@@ -64,7 +64,7 @@ export class JuridictionCandidaturesFinder {
         fonction: true,
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
-        posteChamber: true,
+        posteChambre: true,
         posteProfiled: true,
         posteProfileId: true,
         status: true,

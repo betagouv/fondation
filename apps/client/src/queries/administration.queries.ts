@@ -34,7 +34,7 @@ export type AdminUsersSorting =
 const adminKeys = {
   all: () => ['admin'] as const,
   allUsers: () => ['admin', 'users'] as const,
-  fonctionAuCsmHolders: () => ['admin', 'fonction-au-csm-holders'] as const,
+  fonctionsAuCsmAttribuees: () => ['admin', 'fonctions-au-csm-attribuees'] as const,
   roles: (gender: CreateUserDto['gender'] | undefined) => ['admin', 'roles', gender] as const,
   user: (userId: string | undefined) => ['admin', 'user', userId] as const,
   users: (params: { filters: AdminUsersFilters; sorting: AdminUsersSorting }) =>
@@ -103,12 +103,12 @@ export function useAdminUserRolesQuery(
   });
 }
 
-export function useFonctionAuCsmHoldersQuery(options: { enabled: boolean }) {
+export function useFonctionsAuCsmAttribueesQuery(options: { enabled: boolean }) {
   return useQuery({
     enabled: options.enabled,
     queryFn: () =>
-      $api.administration.listFonctionAuCsmHolders({ throwOnError: true }).then(({ data }) => data.items),
-    queryKey: adminKeys.fonctionAuCsmHolders(),
+      $api.administration.listFonctionsAuCsmAttribuees({ throwOnError: true }).then(({ data }) => data.items),
+    queryKey: adminKeys.fonctionsAuCsmAttribuees(),
   });
 }
 

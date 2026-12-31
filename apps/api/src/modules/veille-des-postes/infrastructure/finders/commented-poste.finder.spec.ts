@@ -14,13 +14,13 @@ const HELD: HeldPoste = {
   installationDate: null,
   juridictionId: 'TJ  GRASSE',
   posteId: 7,
-  watched: 'TRIBUNAL_JUDICIAIRE_PRESIDENT',
+  watched: 'PRESIDENT_TRIBUNAL_JUDICIAIRE',
 };
 
 describe('CommentedPosteFinder', () => {
   let heldPostes: MockProxy<HeldPosteFinder>;
   let ofJuridiction: (juridictionId: string) => Promise<unknown>;
-  let ofHolder: (magistratId: string) => Promise<unknown>;
+  let ofMagistrat: (magistratId: string) => Promise<unknown>;
   let prisma: {
     $transaction: (fn: (client: object) => Promise<unknown>) => Promise<unknown>;
     juridiction: MockProxy<JuridictionDelegate>;
@@ -33,7 +33,7 @@ describe('CommentedPosteFinder', () => {
     const finder = new CommentedPosteFinder(new Clock(), db, heldPostes);
 
     ofJuridiction = (juridictionId) => inTransaction(() => finder.ofJuridiction({ juridictionId }));
-    ofHolder = (magistratId) => inTransaction(() => finder.ofHolder({ magistratId }));
+    ofMagistrat = (magistratId) => inTransaction(() => finder.ofMagistrat({ magistratId }));
   });
 
   it('does not find a juridiction that no table lists', async () => {
@@ -63,15 +63,15 @@ describe('CommentedPosteFinder', () => {
     await expect(ofJuridiction('TJ  GRASSE')).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
   });
 
-  it('gives a holder of the Cour de cassation a comment of their own', async () => {
-    heldPostes.byHolder.mockResolvedValue({ ...HELD, juridictionId: 'CC  PARIS', watched: 'COUNSELLOR' });
+  it('gives a magistrat of the Cour de cassation a comment of their own', async () => {
+    heldPostes.byMagistrat.mockResolvedValue({ ...HELD, juridictionId: 'CC  PARIS', watched: 'CONSEILLER' });
 
-    await expect(ofHolder('magistrat')).resolves.toEqual({ magistratId: 'magistrat', posteId: 7 });
+    await expect(ofMagistrat('magistrat')).resolves.toEqual({ magistratId: 'magistrat', posteId: 7 });
   });
 
   it('gives the head of a juridiction the comment of their juridiction', async () => {
-    heldPostes.byHolder.mockResolvedValue(HELD);
+    heldPostes.byMagistrat.mockResolvedValue(HELD);
 
-    await expect(ofHolder('magistrat')).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
+    await expect(ofMagistrat('magistrat')).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
   });
 });

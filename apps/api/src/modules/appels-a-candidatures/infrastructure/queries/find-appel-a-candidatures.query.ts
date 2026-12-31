@@ -9,9 +9,9 @@ import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { appelACandidaturesHeadingOf, appelACandidaturesTitleOf } from '../../domain/appel-a-candidatures';
 import {
-  APPEL_A_CANDIDATURES_SIGNATORIES,
-  signatoriesOf,
-  signatoryChoicesOf,
+  APPEL_A_CANDIDATURES_SIGNATAIRES,
+  signataireChoicesOf,
+  signatairesOf,
 } from '../../domain/appel-a-candidatures-document';
 import { appelACandidaturesPeriodOf, periodOf } from '../../domain/appel-a-candidatures-period';
 import { activeCandidatureCountsBy } from '../../domain/listed-candidature';
@@ -49,9 +49,9 @@ export class FindAppelACandidaturesQuery {
       where: { appelId: query.id, html: { not: null } },
     });
     const appel = appelOf(row);
-    const signatories = signatoriesOf(appel.type);
-    const holders =
-      signatories.length === 0
+    const signataires = signatairesOf(appel.type);
+    const users =
+      signataires.length === 0
         ? []
         : await this.db.tx.user.findMany({
             select: {
@@ -60,7 +60,7 @@ export class FindAppelACandidaturesQuery {
               gender: true,
               lastName: true,
             } satisfies Prisma.UserSelect,
-            where: { fonctionAuCsm: { in: [...signatories] } },
+            where: { fonctionAuCsm: { in: [...signataires] } },
           });
     const today = DateOnly.fromInstantInParis(this.clock.now());
     const activeCandidatureCounts = activeCandidatureCountsBy(
@@ -83,7 +83,7 @@ export class FindAppelACandidaturesQuery {
       candidatureCount: row._count.candidatures,
       heading: appelACandidaturesHeadingOf(appel.type),
       period: appelACandidaturesPeriodOf(periodOf(appel, today)),
-      signatories: signatoryChoicesOf(appel.type, holders),
+      signataires: signataireChoicesOf(appel.type, users),
       title: appelACandidaturesTitleOf(appel),
     };
   }
@@ -96,7 +96,7 @@ export class FoundAppelACandidaturesDto extends createZodDto(
     candidatureCount: z.number().int(),
     heading: z.string(),
     period: appelACandidaturesPeriodSchema,
-    signatories: z.array(z.object({ id: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES), label: z.string() })),
+    signataires: z.array(z.object({ id: z.enum(APPEL_A_CANDIDATURES_SIGNATAIRES), label: z.string() })),
     title: z.string(),
   }),
 ) {}

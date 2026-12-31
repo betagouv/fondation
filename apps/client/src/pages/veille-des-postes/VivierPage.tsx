@@ -17,7 +17,7 @@ import { isNotFound } from '@/utils/http-exception';
 import { isSameVivierPoste, useVivierQuery, type VivierPoste } from '@queries/veille-des-postes.queries';
 
 import {
-  courDeCassationChamberOf,
+  courDeCassationChambreOf,
   courDeCassationFonctionOf,
   courDeCassationFonctionPath,
 } from './cour-de-cassation-fonction-paths';
@@ -156,7 +156,7 @@ export function CourDeCassationVivierPage() {
 
   return (
     <VivierPage
-      poste={{ chamber: null, fonction }}
+      poste={{ chambre: null, fonction }}
       veilleDesPostesTab={{
         label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
         to: courDeCassationFonctionPath(fonction, paths),
@@ -186,17 +186,20 @@ export function CourDeCassationPosteProfileVivierPage() {
   );
 }
 
-export function CourDeCassationChamberVivierPage() {
+export function CourDeCassationChambreVivierPage() {
   const { formatMessage } = useIntl();
   const { paths } = useVeilleDesPostesSpace();
-  const chamber = courDeCassationChamberOf(useParams().chamber);
+  const chambre = courDeCassationChambreOf(useParams().chambre);
   const veilleDesPostesTab = {
     label: formatMessage({ defaultMessage: 'Magistrats du siège de la Cour de cassation' }),
-    to: courDeCassationFonctionPath('CHAMBER_PRESIDENT', paths),
+    to: courDeCassationFonctionPath('PRESIDENT_DE_CHAMBRE', paths),
   };
-  if (!chamber) return <VivierNotFound veilleDesPostesTab={veilleDesPostesTab.to} />;
+  if (!chambre) return <VivierNotFound veilleDesPostesTab={veilleDesPostesTab.to} />;
 
   return (
-    <VivierPage poste={{ chamber, fonction: 'CHAMBER_PRESIDENT' }} veilleDesPostesTab={veilleDesPostesTab} />
+    <VivierPage
+      poste={{ chambre, fonction: 'PRESIDENT_DE_CHAMBRE' }}
+      veilleDesPostesTab={veilleDesPostesTab}
+    />
   );
 }

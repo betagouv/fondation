@@ -42,18 +42,18 @@ import { AuthedUser, AuthedUserId, HasRole } from '../simple-auth';
 
 import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import { WritePosteCommentDto } from './infrastructure/dtos/poste-comment.dto';
-import { DeclarePosteVacancyDto } from './infrastructure/dtos/poste-vacancy.dto';
+import { DeclareVacancePosteDto } from './infrastructure/dtos/vacance-poste.dto';
 import {
-  ListCourDAppelFirstPresidentsDto,
-  ListCourDeCassationHoldersDto,
-  ListTribunalJudiciairePresidentsDto,
+  ListMagistratsCourDeCassationDto,
+  ListPremiersPresidentsCourDAppelDto,
+  ListPresidentsTribunalJudiciaireDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import { FoundPosteCommentDto } from './infrastructure/queries/find-poste-comment.query';
-import { FoundPosteVacancyDto } from './infrastructure/queries/find-poste-vacancy.query';
-import { ListedCourDAppelFirstPresidentsDto } from './infrastructure/queries/list-cour-d-appel-first-presidents.query';
-import { ListedCourDeCassationHoldersDto } from './infrastructure/queries/list-cour-de-cassation-holders.query';
-import { ListedTribunalJudiciairePresidentsDto } from './infrastructure/queries/list-tribunal-judiciaire-presidents.query';
-import { OpenedPosteVacancyAttachmentDto } from './infrastructure/queries/open-poste-vacancy-attachment.query';
+import { FoundVacancePosteDto } from './infrastructure/queries/find-vacance-poste.query';
+import { ListedMagistratsCourDeCassationDto } from './infrastructure/queries/list-magistrats-cour-de-cassation.query';
+import { ListedPremiersPresidentsCourDAppelDto } from './infrastructure/queries/list-premiers-presidents-cour-d-appel.query';
+import { ListedPresidentsTribunalJudiciaireDto } from './infrastructure/queries/list-presidents-tribunal-judiciaire.query';
+import { OpenedVacancePosteAttachmentDto } from './infrastructure/queries/open-vacance-poste-attachment.query';
 import { VeilleDesPostesFilter } from './infrastructure/veille-des-postes.filter';
 import { VeilleDesPostesService } from './veille-des-postes.service';
 
@@ -71,13 +71,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedCourDAppelFirstPresidentsDto })
-  listCourDAppelFirstPresidents(
-    @Query() query: ListCourDAppelFirstPresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPremiersPresidentsCourDAppelDto })
+  listPremiersPresidentsCourDAppel(
+    @Query() query: ListPremiersPresidentsCourDAppelDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleDesPostesReader,
-  ): Promise<ListedCourDAppelFirstPresidentsDto> {
-    return this.veilleDesPostes.listCourDAppelFirstPresidents({
+  ): Promise<ListedPremiersPresidentsCourDAppelDto> {
+    return this.veilleDesPostes.listPremiersPresidentsCourDAppel({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -92,13 +92,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedCourDeCassationHoldersDto })
-  listCourDeCassationHolders(
-    @Query() query: ListCourDeCassationHoldersDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedMagistratsCourDeCassationDto })
+  listMagistratsCourDeCassation(
+    @Query() query: ListMagistratsCourDeCassationDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleDesPostesReader,
-  ): Promise<ListedCourDeCassationHoldersDto> {
-    return this.veilleDesPostes.listCourDeCassationHolders({
+  ): Promise<ListedMagistratsCourDeCassationDto> {
+    return this.veilleDesPostes.listMagistratsCourDeCassation({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       fonctions: query.fonctions ?? [],
@@ -114,13 +114,13 @@ export class VeilleDesPostesController {
   @HasRole(...CSM_READER_ROLES)
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ status: HttpStatus.OK, type: ListedTribunalJudiciairePresidentsDto })
-  listTribunalJudiciairePresidents(
-    @Query() query: ListTribunalJudiciairePresidentsDto,
+  @ZodResponse({ status: HttpStatus.OK, type: ListedPresidentsTribunalJudiciaireDto })
+  listPresidentsTribunalJudiciaire(
+    @Query() query: ListPresidentsTribunalJudiciaireDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
     @AuthedUser() reader: VeilleDesPostesReader,
-  ): Promise<ListedTribunalJudiciairePresidentsDto> {
-    return this.veilleDesPostes.listTribunalJudiciairePresidents({
+  ): Promise<ListedPresidentsTribunalJudiciaireDto> {
+    return this.veilleDesPostes.listPresidentsTribunalJudiciaire({
       alerts: query.alerts ?? [],
       deadlines: query.deadlines ?? [],
       pagination,
@@ -132,21 +132,21 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Put('/titulaires/:magistratId/vacance')
+  @Put('/magistrats/:magistratId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) =>
       `veille-des-postes/${request.params.magistratId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
-    schema: DeclarePosteVacancyDto,
+    schema: DeclareVacancePosteDto,
   })
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  async declarePosteVacancy(
+  async declareVacancePoste(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-    @Body() { files, form }: Multipart<typeof DeclarePosteVacancyDto>,
+    @Body() { files, form }: Multipart<typeof DeclareVacancePosteDto>,
   ): Promise<void> {
-    await this.veilleDesPostes.declarePosteVacancy({
+    await this.veilleDesPostes.declareVacancePoste({
       authorId,
       files: files ?? [],
       magistratId,
@@ -207,7 +207,7 @@ export class VeilleDesPostesController {
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
   ): Promise<ListedVivierDto> {
     return this.veilleDesPostes.listVivierOfCourDeCassation({
-      chamber: query.chamber ?? null,
+      chambre: query.chambre ?? null,
       fonction,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
@@ -231,7 +231,7 @@ export class VeilleDesPostesController {
     @Query() query: ListVivierOfCourDeCassationDto,
   ): Promise<StreamableFile> {
     return this.veilleDesPostes.listVivierOfCourDeCassationAsExcel({
-      chamber: query.chamber ?? null,
+      chambre: query.chambre ?? null,
       fonction,
       magistratStatuses: query.magistratStatuses ?? [],
       posteProfileId: query.posteProfileId ?? null,
@@ -250,7 +250,7 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.findJuridictionComment({ juridictionId, reader });
   }
 
-  @Get('/titulaires/:magistratId/commentaire')
+  @Get('/magistrats/:magistratId/commentaire')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPosteCommentDto })
   findPosteComment(
@@ -260,54 +260,54 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.findPosteComment({ magistratId, reader });
   }
 
-  @Get('/titulaires/:magistratId/vacance')
+  @Get('/magistrats/:magistratId/vacance')
   @HasRole(...CSM_READER_ROLES)
-  @ZodResponse({ status: HttpStatus.OK, type: FoundPosteVacancyDto })
-  findPosteVacancy(
+  @ZodResponse({ status: HttpStatus.OK, type: FoundVacancePosteDto })
+  findVacancePoste(
     @AuthedUser() reader: VeilleDesPostesReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-  ): Promise<FoundPosteVacancyDto> {
-    return this.veilleDesPostes.findPosteVacancy({ magistratId, reader });
+  ): Promise<FoundVacancePosteDto> {
+    return this.veilleDesPostes.findVacancePoste({ magistratId, reader });
   }
 
   /** @warning this is a mutation: it signs a URL */
-  @Get('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Get('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
-  @ZodResponse({ status: HttpStatus.OK, type: OpenedPosteVacancyAttachmentDto })
-  openPosteVacancyAttachment(
+  @ZodResponse({ status: HttpStatus.OK, type: OpenedVacancePosteAttachmentDto })
+  openVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
-  ): Promise<OpenedPosteVacancyAttachmentDto> {
-    return this.veilleDesPostes.openPosteVacancyAttachment({ fileId, magistratId });
+  ): Promise<OpenedVacancePosteAttachmentDto> {
+    return this.veilleDesPostes.openVacancePosteAttachment({ fileId, magistratId });
   }
 
-  @Delete('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Delete('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async removePosteVacancyAttachment(
+  async removeVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
   ): Promise<void> {
-    await this.veilleDesPostes.removePosteVacancyAttachment({ fileId, magistratId });
+    await this.veilleDesPostes.removeVacancePosteAttachment({ fileId, magistratId });
   }
 
-  @Patch('/titulaires/:magistratId/vacance/pieces-jointes/:fileId')
+  @Patch('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  async renamePosteVacancyAttachment(
+  async renameVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.renamePosteVacancyAttachment({ fileId, magistratId, name });
+    await this.veilleDesPostes.renameVacancePosteAttachment({ fileId, magistratId, name });
   }
 
-  @Delete('/titulaires/:magistratId/vacance')
+  @Delete('/magistrats/:magistratId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async withdrawPosteVacancy(@Param('magistratId', ParseUUIDPipe) magistratId: string): Promise<void> {
-    await this.veilleDesPostes.withdrawPosteVacancy({ magistratId });
+  async withdrawVacancePoste(@Param('magistratId', ParseUUIDPipe) magistratId: string): Promise<void> {
+    await this.veilleDesPostes.withdrawVacancePoste({ magistratId });
   }
 
   @Put('/juridictions/:juridictionId/commentaire')
@@ -322,7 +322,7 @@ export class VeilleDesPostesController {
     await this.veilleDesPostes.writeJuridictionComment({ authorId, comment, juridictionId });
   }
 
-  @Put('/titulaires/:magistratId/commentaire')
+  @Put('/magistrats/:magistratId/commentaire')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)

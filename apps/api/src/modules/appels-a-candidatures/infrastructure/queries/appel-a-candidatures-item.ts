@@ -46,7 +46,7 @@ import {
   lastUpdateOf,
 } from '../../domain/appel-a-candidatures-history';
 import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-postes';
-import { courDeCassationChamberOf } from '../../domain/cour-de-cassation-chamber';
+import { courDeCassationChambreOf } from '../../domain/cour-de-cassation-chambre';
 import {
   posteTitleOf,
   sortedTargetPostes,
@@ -78,7 +78,7 @@ export const APPEL_SELECT = {
     orderBy: { rank: 'asc' },
     select: {
       adaptsGuidelines: true,
-      chamber: true,
+      chambre: true,
       fonction: true,
       id: true,
       posteProfileId: true,
@@ -109,7 +109,7 @@ export const CHANGE_SELECT = {
     },
   },
   changedPostes: {
-    select: { chamber: true, field: true, fieldChange: true, fonction: true, profiled: true },
+    select: { chambre: true, field: true, fieldChange: true, fonction: true, profiled: true },
   },
   fields: {
     select: {
@@ -148,7 +148,7 @@ function changedItemsOf(
       fieldChange: AppelACandidaturesFieldChange;
       juridiction: LolfiJuridiction;
     }[];
-    changedPostes: readonly (Pick<TargetPoste, 'chamber' | 'fonction' | 'profiled'> & {
+    changedPostes: readonly (Pick<TargetPoste, 'chambre' | 'fonction' | 'profiled'> & {
       field: AppelACandidaturesField;
       fieldChange: AppelACandidaturesFieldChange;
     })[];
@@ -276,7 +276,7 @@ export function appelDtoOf(command: {
     targetLabel: targetLabelOf(appel),
     targetPostes: appel.targetPostes.map((line) => ({
       adaptsGuidelines: line.adaptsGuidelines,
-      chamber: line.chamber && courDeCassationChamberOf(line.chamber),
+      chambre: line.chambre && courDeCassationChambreOf(line.chambre),
       fonction: targetFonctionOf(line.fonction),
       id: line.id,
       label: targetPosteLabelOf(line),

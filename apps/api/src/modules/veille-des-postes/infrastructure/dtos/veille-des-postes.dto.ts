@@ -13,14 +13,14 @@ const statusAndAlertFilters = {
   statuses: listOf(z.enum(POSTE_STATUSES)),
 };
 
-export class ListCourDAppelFirstPresidentsDto extends createSortableDto(
+export class ListPremiersPresidentsCourDAppelDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
     sortBy: z.enum(['installationDate', 'juridiction', 'name', 'status']).optional(),
   }),
 ) {}
 
-export class ListTribunalJudiciairePresidentsDto extends createSortableDto(
+export class ListPresidentsTribunalJudiciaireDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
     ressorts: listOf(z.string()),
@@ -28,7 +28,7 @@ export class ListTribunalJudiciairePresidentsDto extends createSortableDto(
   }),
 ) {}
 
-export class ListCourDeCassationHoldersDto extends createSortableDto(
+export class ListMagistratsCourDeCassationDto extends createSortableDto(
   z.object({
     ...statusAndAlertFilters,
     fonctions: listOf(z.enum(COUR_DE_CASSATION_FONCTIONS)),

@@ -309,7 +309,7 @@ test.describe('public candidatures routes', () => {
     const appelId = await publishedAppel({
       deadline: '2100-01-15',
       publishedOn: '2020-01-06',
-      targetPostes: [targetPoste('COUNSELLOR'), targetPoste('COUNSELLOR', { precision, profiled: true })],
+      targetPostes: [targetPoste('CONSEILLER'), targetPoste('CONSEILLER', { precision, profiled: true })],
       type: 'CCASS',
     });
     const posteId = (await postesOf(appelId)).get('Conseiller (profilé)')!.id;
@@ -337,14 +337,14 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select fonction, juridiction_id, poste_chamber, poste_profiled, target_poste_id
+      select fonction, juridiction_id, poste_chambre, poste_profiled, target_poste_id
       from nominations_context.candidature where id = ${candidatureId}
     `;
     expect(stored).toEqual([
       {
-        fonction: 'COUNSELLOR',
+        fonction: 'CONSEILLER',
         juridiction_id: null,
-        poste_chamber: null,
+        poste_chambre: null,
         poste_profiled: true,
         target_poste_id: posteId,
       },

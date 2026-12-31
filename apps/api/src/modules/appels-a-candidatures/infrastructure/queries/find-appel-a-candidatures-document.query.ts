@@ -10,25 +10,25 @@ import { Db } from '../../../framework/database';
 import { Files } from '../../../framework/files';
 import { GenderEnum } from '../../../shared/gender.enum';
 import {
-  documentStatusOf,
+  fonctionDuDestinataireOf,
+  FONCTIONS_DES_DESTINATAIRES,
+  printedDestinatairesOf,
+  proposedDestinatairesOf,
+} from '../../domain/appel-a-candidatures-destinataires';
+import {
+  APPEL_A_CANDIDATURES_SIGNATAIRES,
   appelACandidaturesDocumentStatusOf,
   canDeleteDocument,
   canEditDocument,
-  documentEditNeedsConfirmation,
   canValidateDocument,
   DOCUMENT_ACTIONS,
-  documentTraceOf,
-  APPEL_A_CANDIDATURES_SIGNATORIES,
   DOCUMENT_METADATA,
+  documentEditNeedsConfirmation,
+  documentStatusOf,
+  documentTraceOf,
   printedMetadataOf,
-  signatoryOf,
+  signataireOf,
 } from '../../domain/appel-a-candidatures-document';
-import {
-  printedRecipientsOf,
-  proposedRecipientsOf,
-  RECIPIENT_OFFICES,
-  recipientOfficeOf,
-} from '../../domain/appel-a-candidatures-recipients';
 import { appelACandidaturesDocumentStatusSchema } from '../appel-a-candidatures.dto';
 import { APPEL_A_CANDIDATURES_DOCUMENT_HEADINGS } from '../document/appel-a-candidatures-document.html';
 import { SIGNED_DOCUMENT_SELECT } from '../signed-document.select';
@@ -51,11 +51,11 @@ export class FindAppelACandidaturesDocumentQuery {
         document: {
           select: {
             date: true,
+            destinataires: { select: { fonction: true, gender: true } },
             html: true,
             outdated: true,
             pdfId: true,
-            recipients: { select: { gender: true, office: true } },
-            signatory: true,
+            signataire: true,
           },
         },
         signedVersionOutdated: true,
@@ -83,10 +83,13 @@ export class FindAppelACandidaturesDocumentQuery {
     const traced = (change: (typeof changes)[number] | null) =>
       change && { at: change.at.toISOString(), by: writerOf(change.author) };
 
-    const proposed = await this.db.tx.appelACandidaturesRecipient.findMany({
-      select: { gender: true, office: true } satisfies Prisma.AppelACandidaturesRecipientSelect,
+    const proposed = await this.db.tx.appelACandidaturesDestinataire.findMany({
+      select: { fonction: true, gender: true } satisfies Prisma.AppelACandidaturesDestinataireSelect,
     });
-    const recipients = printedRecipientsOf(appel.document.recipients, proposedRecipientsOf(proposed));
+    const destinataires = printedDestinatairesOf(
+      appel.document.destinataires,
+      proposedDestinatairesOf(proposed),
+    );
     const { pdfId } = appel.document;
     const document = { status: documentStatusOf(appel, appel.document, appel.attachments) };
     const pdfUrl = pdfId ? (await this.files.getPublicUrls([pdfId]))[pdfId] : undefined;
@@ -98,18 +101,18 @@ export class FindAppelACandidaturesDocumentQuery {
         isAdmin: query.actor.isAdmin,
       }),
       date: DateOnly.fromUtcDate(appel.document.date).toJson(),
+      destinataires: FONCTIONS_DES_DESTINATAIRES.flatMap((id) =>
+        destinataires
+          .filter(({ fonction }) => fonction === id)
+          .map(({ gender }) => ({ civility: gender, id, ...fonctionDuDestinataireOf(id) })),
+      ),
       editNeedsConfirmation: documentEditNeedsConfirmation(document),
       headings: [...APPEL_A_CANDIDATURES_DOCUMENT_HEADINGS[appel.type]],
       isEdited: appel.document.html !== null,
       isOutdated: appel.document.outdated,
       pdfUrl: pdfUrl?.toString() ?? null,
       printedFields: [...printedMetadataOf(appel.type)],
-      recipients: RECIPIENT_OFFICES.flatMap((id) =>
-        recipients
-          .filter(({ office }) => office === id)
-          .map(({ gender }) => ({ civility: gender, id, ...recipientOfficeOf(id) })),
-      ),
-      signatory: signatoryOf(appel.type, appel.document.signatory),
+      signataire: signataireOf(appel.type, appel.document.signataire),
       status: appelACandidaturesDocumentStatusOf(document.status),
       trace: {
         generated: traced(trace.generated),
@@ -127,6 +130,14 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
     canEdit: z.boolean(),
     canValidate: z.boolean(),
     date: dateOnlyJsonSchema,
+    destinataires: z.array(
+      z.object({
+        civility: z.enum(GenderEnum),
+        civilities: z.array(z.object({ id: z.enum(GenderEnum), label: z.string(), line: z.string() })),
+        id: z.enum(FONCTIONS_DES_DESTINATAIRES),
+        name: z.string(),
+      }),
+    ),
     editNeedsConfirmation: z.boolean(),
     headings: z.array(z.object({ label: z.string(), level: z.union([z.literal(2), z.literal(3)]) })),
     isEdited: z.boolean(),
@@ -134,15 +145,7 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
     pdfUrl: z.url().nullable(),
     /** changing one of them replaces a text rewritten by hand */
     printedFields: z.array(z.enum(DOCUMENT_METADATA)),
-    recipients: z.array(
-      z.object({
-        civility: z.enum(GenderEnum),
-        civilities: z.array(z.object({ id: z.enum(GenderEnum), label: z.string(), line: z.string() })),
-        id: z.enum(RECIPIENT_OFFICES),
-        name: z.string(),
-      }),
-    ),
-    signatory: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES),
+    signataire: z.enum(APPEL_A_CANDIDATURES_SIGNATAIRES),
     status: appelACandidaturesDocumentStatusSchema,
     trace: z.object({
       generated: lastChangeSchema.nullable(),

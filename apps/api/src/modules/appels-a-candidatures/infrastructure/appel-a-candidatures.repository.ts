@@ -57,7 +57,7 @@ export class AppelACandidaturesRepository {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
-            chamber: true,
+            chambre: true,
             fonction: true,
             id: true,
             posteProfileId: true,
@@ -318,7 +318,7 @@ export function changedPosteOf(
   line: TargetPoste,
 ) {
   return {
-    chamber: line.chamber,
+    chambre: line.chambre,
     field,
     fieldChange,
     fonction: line.fonction,

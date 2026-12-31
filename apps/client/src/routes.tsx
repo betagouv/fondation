@@ -85,10 +85,10 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationChamberVivierPage }) => ({
-          Component: CourDeCassationChamberVivierPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationChambreVivierPage }) => ({
+          Component: CourDeCassationChambreVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER,
     },
     {
       lazy: () =>

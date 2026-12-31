@@ -8,13 +8,13 @@ import { Clock } from '../../../framework/clock';
 import { createPaginatedZodDto, pageOf, paginate, Pagination } from '../../../framework/pagination';
 import { createSortableDto } from '../../../framework/sorting';
 import { CANDIDATURE_MAGISTRAT_STATUSES } from '../../domain/candidature';
-import { COUR_DE_CASSATION_CHAMBERS } from '../../domain/cour-de-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBRES } from '../../domain/cour-de-cassation-chambre';
 import {
   CANDIDATURE_SORT_FIELDS,
   candidatureStateOf,
   magistratStatusOf,
 } from '../../domain/listed-candidature';
-import { courDeCassationChamberSchema } from '../appel-a-candidatures.dto';
+import { courDeCassationChambreSchema } from '../appel-a-candidatures.dto';
 import { candidatureAppelOf, candidatureAppelSchema } from '../candidature-appel';
 import {
   candidatureMagistratGradeAndPosteSchema,
@@ -88,14 +88,14 @@ export class ListVivierDto extends createSortableDto(vivierFiltersSchema) {}
 
 export const courDeCassationVivierSchema = z.object({
   candidatureCount: z.number().int(),
-  chamber: courDeCassationChamberSchema.nullable(),
-  /** null for the vivier of the fonction or of a chamber */
+  chambre: courDeCassationChambreSchema.nullable(),
+  /** null for the vivier of the fonction or of a chambre */
   posteProfile: z.object({ id: z.uuid(), precision: z.string() }).nullable(),
 });
 
 export class ListVivierOfCourDeCassationDto extends createSortableDto(
   vivierFiltersSchema.extend({
-    chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).optional(),
+    chambre: z.enum(COUR_DE_CASSATION_CHAMBRES).optional(),
     posteProfileId: z.uuid().optional(),
   }),
 ) {}

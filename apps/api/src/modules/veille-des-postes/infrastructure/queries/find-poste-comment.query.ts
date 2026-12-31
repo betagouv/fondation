@@ -30,7 +30,7 @@ export class FindPosteCommentQuery {
     const poste =
       'juridictionId' in query
         ? await this.commentedPostes.ofJuridiction(query)
-        : await this.commentedPostes.ofHolder(query);
+        : await this.commentedPostes.ofMagistrat(query);
 
     const comment =
       'juridictionId' in poste

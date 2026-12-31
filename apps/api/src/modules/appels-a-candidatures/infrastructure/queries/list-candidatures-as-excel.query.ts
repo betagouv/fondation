@@ -30,7 +30,7 @@ const JURIDICTION_SELECT = {
 /** a tab name holds 31 characters at most: "Premier président de cour d'appel" would be cut */
 const SHEET_NAMES = {
   ALL: 'Candidatures',
-  FIRST_PRESIDENT: 'Premiers présidents',
+  PREMIER_PRESIDENT: 'Premiers présidents',
   PRESIDENT: 'Présidents',
 } as const satisfies Record<AppelPosteGroup, string>;
 
@@ -71,7 +71,7 @@ export class ListCandidaturesAsExcelQuery {
               juridictionId: true,
               magistrat: { select: CANDIDATURE_MAGISTRAT_SELECT },
               magistratStatus: true,
-              posteChamber: true,
+              posteChambre: true,
               postePrecision: true,
               posteProfiled: true,
               replacedAt: true,
@@ -89,7 +89,7 @@ export class ListCandidaturesAsExcelQuery {
             orderBy: { rank: 'asc' },
             select: {
               adaptsGuidelines: true,
-              chamber: true,
+              chambre: true,
               fonction: true,
               id: true,
               posteProfileId: true,

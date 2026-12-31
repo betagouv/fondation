@@ -4,7 +4,7 @@ import { createElement, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
-import type { EditedPoste } from '../components/PosteVacancySidePanel';
+import type { EditedPoste } from '../components/VacancePosteSidePanel';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 
 import { useEditedPoste } from './useEditedPoste';
@@ -80,7 +80,7 @@ describe('useEditedPoste', () => {
     expect(result.current.edited?.magistrat?.name).toBe('Chloé');
   });
 
-  it('moves to the next poste, a juridiction without holder too, and stops on the last one', () => {
+  it('moves to the next poste, a juridiction without magistrat too, and stops on the last one', () => {
     const { result } = renderEditedPoste(ROWS);
 
     act(() => result.current.open(ROWS[0]!));

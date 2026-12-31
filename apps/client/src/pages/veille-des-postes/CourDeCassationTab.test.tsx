@@ -10,7 +10,7 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
-import type { ListedCourDeCassationHoldersDto } from '@api/types';
+import type { ListedMagistratsCourDeCassationDto } from '@api/types';
 
 import { CourDeCassationTab } from './CourDeCassationTab';
 import type { VeilleDesPostesOutletContext } from './veille-des-postes-outlet-context.type';
@@ -74,8 +74,8 @@ describe('CourDeCassationTab', () => {
     vi.unstubAllEnvs();
   });
 
-  function holders() {
-    vi.spyOn($api.veilleDesPostes, 'listCourDeCassationHolders').mockResolvedValue({
+  function magistrats() {
+    vi.spyOn($api.veilleDesPostes, 'listMagistratsCourDeCassation').mockResolvedValue({
       data: {
         alerts: [],
         currentPageIndex: 1,
@@ -83,36 +83,36 @@ describe('CourDeCassationTab', () => {
         fonctions: [
           {
             count: 1,
-            id: 'FIRST_PRESIDENT',
+            id: 'PREMIER_PRESIDENT',
             label: 'Premier président',
-            viviers: [{ candidatureCount: 3, chamber: null, posteProfile: null }],
+            viviers: [{ candidatureCount: 3, chambre: null, posteProfile: null }],
           },
           {
             count: 6,
-            id: 'CHAMBER_PRESIDENT',
+            id: 'PRESIDENT_DE_CHAMBRE',
             label: 'Présidents de chambre',
             viviers: [
               {
                 candidatureCount: 0,
-                chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
+                chambre: { id: 'PREMIERE_CIVILE', label: 'Première chambre civile' },
                 posteProfile: null,
               },
               {
                 candidatureCount: 2,
-                chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
+                chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
                 posteProfile: null,
               },
             ],
           },
           {
             count: 28,
-            id: 'COUNSELLOR',
+            id: 'CONSEILLER',
             label: 'Conseillers',
             viviers: [
-              { candidatureCount: 12, chamber: null, posteProfile: null },
+              { candidatureCount: 12, chambre: null, posteProfile: null },
               {
                 candidatureCount: 3,
-                chamber: null,
+                chambre: null,
                 posteProfile: {
                   id: '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f',
                   precision: 'chef du service des relations internationales',
@@ -124,12 +124,12 @@ describe('CourDeCassationTab', () => {
         items: [],
         statuses: [],
         totalCount: 0,
-      } satisfies ListedCourDeCassationHoldersDto,
+      } satisfies ListedMagistratsCourDeCassationDto,
     } as never);
   }
 
   it('leads to the vivier of the fonction of its tab with its count', async () => {
-    holders();
+    magistrats();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
     expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(
@@ -143,8 +143,8 @@ describe('CourDeCassationTab', () => {
     );
   });
 
-  it('leads to the vivier of each chamber from the tab of the chamber presidents', async () => {
-    holders();
+  it('leads to the vivier of each chambre from the tab of the présidents de chambre', async () => {
+    magistrats();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/presidents-de-chambre');
 
     const link = await screen.findByRole('link', { name: /pour la chambre sociale$/ });
@@ -156,7 +156,7 @@ describe('CourDeCassationTab', () => {
   });
 
   it('leads to the vivier of each profiled poste from the tab of its fonction', async () => {
-    holders();
+    magistrats();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
     expect(
@@ -168,7 +168,7 @@ describe('CourDeCassationTab', () => {
   });
 
   it('keeps a membre in their space from a fonction to its vivier', async () => {
-    holders();
+    magistrats();
     renderTab('/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/conseillers');
 
     expect(await screen.findByRole('link', { name: /^Présidents de chambre/ })).toHaveAttribute(
@@ -185,7 +185,7 @@ describe('CourDeCassationTab', () => {
 
   it('keeps the tab merged into the header of the table while the appels à candidatures are not in production', async () => {
     vi.stubEnv('VITE_DEPLOY_ENV', 'production');
-    holders();
+    magistrats();
     renderTab('/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers');
 
     expect(await screen.findByRole('link', { name: /^Conseillers/ })).toHaveClass(

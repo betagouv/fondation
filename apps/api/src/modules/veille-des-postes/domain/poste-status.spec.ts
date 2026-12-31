@@ -13,7 +13,7 @@ describe('posteStatusOf', () => {
         hint: null,
         id: 'VACANT',
         label: 'Vacant',
-        reason: { id: 'RETIREMENT', label: 'Retraite' },
+        reason: { id: 'RETRAITE', label: 'Retraite' },
       },
     ],
     [
@@ -23,15 +23,15 @@ describe('posteStatusOf', () => {
         hint: null,
         id: 'MAY_BECOME_VACANT',
         label: 'Susceptible de devenir vacant',
-        reason: { id: 'RETIREMENT', label: 'Retraite' },
+        reason: { id: 'RETRAITE', label: 'Retraite' },
       },
     ],
   ])(
-    'gives the reason and the date of a vacancy declared from %s, even without alert',
+    'gives the reason and the date of a vacance declared from %s, even without alert',
     (startDate, status) => {
       expect(
         posteStatusOf(
-          { alertCount: 0, held: true, vacancy: { reason: 'RETIREMENT', reasonDetail: null, startDate } },
+          { alertCount: 0, held: true, vacance: { reason: 'RETRAITE', reasonDetail: null, startDate } },
           today,
         ),
       ).toEqual(status);
@@ -39,30 +39,30 @@ describe('posteStatusOf', () => {
   );
 
   it.each([
-    [{ alertCount: 0, held: false, vacancy: null }, 'VACANT'],
-    [{ alertCount: 0, held: true, vacancy: null }, 'OCCUPIED'],
-    [{ alertCount: 1, held: true, vacancy: null }, 'MAY_BECOME_VACANT'],
+    [{ alertCount: 0, held: false, vacance: null }, 'VACANT'],
+    [{ alertCount: 0, held: true, vacance: null }, 'OCCUPIED'],
+    [{ alertCount: 1, held: true, vacance: null }, 'MAY_BECOME_VACANT'],
   ] as const)('gives the poste %j the status %s', (poste, status) => {
     expect(posteStatusOf(poste, today).id).toBe(status);
   });
 
-  it('keeps a declared vacancy over the alerts', () => {
-    const vacancy = { reason: 'DEATH', reasonDetail: null, startDate: new DateOnly(2026, 1, 5) } as const;
+  it('keeps a declared vacance over the alerts', () => {
+    const vacance = { reason: 'DECES', reasonDetail: null, startDate: new DateOnly(2026, 1, 5) } as const;
 
-    expect(posteStatusOf({ alertCount: 2, held: true, vacancy }, today).id).toBe('VACANT');
+    expect(posteStatusOf({ alertCount: 2, held: true, vacance }, today).id).toBe('VACANT');
   });
 
   it('shows the detail of another reason on hover', () => {
-    const vacancy = {
-      reason: 'OTHER',
+    const vacance = {
+      reason: 'AUTRE',
       reasonDetail: 'Détachement au ministère',
       startDate: new DateOnly(2026, 1, 5),
     } as const;
 
-    expect(posteStatusOf({ alertCount: 0, held: true, vacancy }, today)).toMatchObject({
+    expect(posteStatusOf({ alertCount: 0, held: true, vacance }, today)).toMatchObject({
       detail: 'Depuis le 05/01/2026',
       hint: 'Détachement au ministère',
-      reason: { id: 'OTHER', label: 'Autre motif' },
+      reason: { id: 'AUTRE', label: 'Autre motif' },
     });
   });
 });

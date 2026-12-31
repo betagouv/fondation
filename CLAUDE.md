@@ -52,7 +52,9 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Avis non conforme
 - Candidat
 - Candidature
+- Chambre
 - Désistement
+- Destinataire
 - Fonction
 - Garde des Sceaux
 - Issue
@@ -80,10 +82,12 @@ Le projet est un monorepo pnpm. Les conventions du back-end vivent dans [apps/ap
 - Secrétaire de séance
 - Secrétariat général
 - Session
+- Signataire
 - Soutenu
 - Sursis à statuer
 - Synthèse
 - Transparence
+- Vacance
 - Vivier
 
 ## Décisions

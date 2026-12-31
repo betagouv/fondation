@@ -2,7 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
 import { PosteCommentRepository } from './infrastructure/repositories/poste-comment.repository';
-import { PosteVacancyRepository } from './infrastructure/repositories/poste-vacancy.repository';
+import { VacancePosteRepository } from './infrastructure/repositories/vacance-poste.repository';
 
 /**
  * what the other modules may ask of the veille des postes. It stays apart from VeilleDesPostesService: its queries
@@ -12,12 +12,12 @@ import { PosteVacancyRepository } from './infrastructure/repositories/poste-vaca
 export class VeilleDesPostesInternalService {
   constructor(
     private readonly comments: PosteCommentRepository,
-    private readonly vacancies: PosteVacancyRepository,
+    private readonly vacances: VacancePosteRepository,
   ) {}
 
   /** called by the LOLFI import, which may have moved the magistrats */
   @Transactional(Propagation.Mandatory)
-  async internalDeleteLapsedVacanciesAndComments(): Promise<number> {
-    return (await this.vacancies.deleteLapsed()) + (await this.comments.deleteLapsed());
+  async internalDeleteLapsedVacancesAndComments(): Promise<number> {
+    return (await this.vacances.deleteLapsed()) + (await this.comments.deleteLapsed());
   }
 }

@@ -3,8 +3,8 @@ import { type Deciles } from './random';
 
 export type WatchedPoste = {
   ages?: Deciles;
-  holdersBeyondRetirement?: number;
-  holdersCloseToSevenYears?: number;
+  magistratsBeyondRetirement?: number;
+  magistratsCloseToSevenYears?: number;
   fonctionId: string;
   juridictionType: string;
   label: string;
@@ -12,11 +12,11 @@ export type WatchedPoste = {
   yearsOnPoste?: Deciles;
 };
 
-/* The postes of the veille des postes. Their holders are drawn as production on 2026-11-12, measured as
+/* The postes of the veille des postes. Their magistrats are drawn as production on 2026-11-12, measured as
    docs/donnees-fictives.md tells:
    - ages and years in poste follow its deciles, given for groups of at least 30 magistrats only so as to
      reveal no one, the smaller groups following those of their grade
-   - it gives how many holders are beyond 67 and how many heads of juridiction are close to the seven years after
+   - it gives how many magistrats are beyond 67 and how many heads of juridiction are close to the seven years after
      which they move, their ages and years in poste being drawn: no value of production belongs to anyone.
      The premier président of the Cour de cassation, allowed until 68, is set beyond 67 to test that limit
    - a juridiction has a single head, except the TJ that production leads with two presidents */
@@ -25,14 +25,14 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   {
     ages: [55, 62, 66],
     fonctionId: 'C',
-    holdersBeyondRetirement: 7,
+    magistratsBeyondRetirement: 7,
     juridictionType: 'CC',
     label: 'Conseiller à la Cour de cassation',
     yearsOnPoste: [1.2, 4.2, 8.2],
   },
   {
     fonctionId: 'C SE',
-    holdersBeyondRetirement: 1,
+    magistratsBeyondRetirement: 1,
     juridictionType: 'CC',
     label: 'Conseiller en service extraordinaire à la Cour de cassation',
   },
@@ -46,8 +46,8 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   {
     ages: [46, 52, 61],
     fonctionId: 'P',
-    holdersBeyondRetirement: 1,
-    holdersCloseToSevenYears: 2,
+    magistratsBeyondRetirement: 1,
+    magistratsCloseToSevenYears: 2,
     juridictionType: 'TJ',
     label: 'Président de tribunal judiciaire',
     sharedSeats: 1,
@@ -63,7 +63,7 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   },
   {
     fonctionId: 'PP',
-    holdersBeyondRetirement: 1,
+    magistratsBeyondRetirement: 1,
     juridictionType: 'CC',
     label: 'Premier président de la Cour de cassation',
   },

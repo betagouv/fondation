@@ -14,31 +14,31 @@ import {
   PublishedAppelLocked,
   SignedDocumentLocked,
 } from './appel-a-candidatures';
+import { FONCTIONS_DES_DESTINATAIRES, type Destinataire } from './appel-a-candidatures-destinataires';
 import {
   AppelACandidaturesDocument,
   AppelACandidaturesDocumentDeleted,
   type AppelACandidaturesDocumentStatus,
-  type AppelACandidaturesSignatory,
   appelACandidaturesDocumentSummaryOf,
-  documentStatusSinceOf,
+  AppelACandidaturesDocumentValidated,
+  type AppelACandidaturesSignataire,
+  AppelAlreadySigned,
   canEditDocument,
   canGenerateDocument,
-  AppelAlreadySigned,
-  AppelACandidaturesDocumentValidated,
   DocumentAlreadyGenerated,
   DocumentLocked,
   documentStatusOf,
+  documentStatusSinceOf,
   documentTraceOf,
   DocumentValidationRefused,
   MissingDocument,
   PastAppelDocument,
-  PublishedDocumentKept,
-  SignatoryRefused,
   printedMetadataOf,
-  signatoryChoicesOf,
-  signatoryOf,
+  PublishedDocumentKept,
+  signataireChoicesOf,
+  signataireOf,
+  SignataireRefused,
 } from './appel-a-candidatures-document';
-import { RECIPIENT_OFFICES, type Recipient } from './appel-a-candidatures-recipients';
 import type { TargetPoste } from './target-poste';
 
 const TODAY = new DateOnly(2026, 12, 2);
@@ -63,18 +63,18 @@ function profiled(precision: string | null): TargetPoste[] {
   return [
     {
       adaptsGuidelines: false,
-      chamber: null,
-      fonction: 'COUNSELLOR',
-      id: 'counsellor',
+      chambre: null,
+      fonction: 'CONSEILLER',
+      id: 'conseiller',
       posteProfileId: null,
       precision,
       profiled: true,
     },
     {
       adaptsGuidelines: false,
-      chamber: null,
-      fonction: 'REFERENDARY_COUNSELLOR',
-      id: 'referendary',
+      chambre: null,
+      fonction: 'CONSEILLER_REFERENDAIRE',
+      id: 'referendaire',
       posteProfileId: null,
       precision: null,
       profiled: false,
@@ -83,9 +83,9 @@ function profiled(precision: string | null): TargetPoste[] {
 }
 type Document = {
   date: DateOnly;
+  destinataires: readonly Destinataire[];
   html: string | null;
-  recipients: readonly Recipient[];
-  signatory: AppelACandidaturesSignatory;
+  signataire: AppelACandidaturesSignataire;
   status: AppelACandidaturesDocumentStatus;
 };
 
@@ -98,12 +98,15 @@ const APPEL: Appel = {
   targetPostes: [],
   type: 'SPECIFIC',
 };
-const RECIPIENTS: Recipient[] = RECIPIENT_OFFICES.map((office) => ({ gender: 'MALE', office }));
+const DESTINATAIRES: Destinataire[] = FONCTIONS_DES_DESTINATAIRES.map((fonction) => ({
+  fonction,
+  gender: 'MALE',
+}));
 const DRAFT: Document = {
   date: TODAY,
+  destinataires: DESTINATAIRES,
   html: null,
-  recipients: RECIPIENTS,
-  signatory: 'PRESIDENT_SIEGE',
+  signataire: 'PRESIDENT_SIEGE',
   status: 'DRAFT',
 };
 const NO_KNOWN_POSTE = { knownPostesProfiles: [] };
@@ -112,14 +115,14 @@ const DATES = {
   deadline: DEADLINE,
   precisions: [],
   publishedOn: PUBLISHED_ON,
-  signatory: null,
+  signataire: null,
 };
 const METADATA = {
   date: TODAY,
   deadline: DEADLINE,
+  destinataires: DESTINATAIRES,
   publishedOn: PUBLISHED_ON,
-  recipients: RECIPIENTS,
-  signatory: 'PRESIDENT_SIEGE',
+  signataire: 'PRESIDENT_SIEGE',
   targetPostes: [],
 };
 
@@ -127,7 +130,7 @@ function documentOf(props: { appel?: Partial<Appel>; document?: Partial<Document
   return AppelACandidaturesDocument.from({
     appel: { ...APPEL, ...props.appel },
     document: props.document === null ? null : { ...DRAFT, ...props.document },
-    proposedRecipients: RECIPIENTS,
+    proposedDestinataires: DESTINATAIRES,
   });
 }
 
@@ -144,29 +147,29 @@ describe('canGenerateDocument', () => {
   );
 });
 
-describe('signatoryOf', () => {
+describe('signataireOf', () => {
   it.each([
     { chosen: 'PRESIDENT_SUPPLEANT_SIEGE', expected: 'PRESIDENT_SUPPLEANT_SIEGE', type: 'CCASS' },
     { chosen: 'PRESIDENT_SUPPLEANT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'SPECIFIC' },
     { chosen: 'PRESIDENT_SIEGE', expected: 'PRESIDENT_SIEGE', type: 'GENERAL' },
   ] as const)('signs a $type appel by $expected for $chosen', ({ chosen, expected, type }) => {
-    expect(signatoryOf(type, chosen)).toBe(expected);
+    expect(signataireOf(type, chosen)).toBe(expected);
   });
 });
 
 describe('printedMetadataOf', () => {
   it.each([
-    ['CCASS', ['date', 'deadline', 'precisions', 'recipients', 'signatory']],
-    ['GENERAL', ['date', 'deadline', 'recipients', 'signatory']],
+    ['CCASS', ['date', 'deadline', 'destinataires', 'precisions', 'signataire']],
+    ['GENERAL', ['date', 'deadline', 'destinataires', 'signataire']],
   ] as const)('tells the metadata the template of a %s appel prints', (type, printed) => {
     expect(printedMetadataOf(type)).toEqual(printed);
   });
 });
 
-describe('signatoryChoicesOf', () => {
+describe('signataireChoicesOf', () => {
   it('offers both titles of an appel of the Cour de cassation with the president first even without a holder', () => {
     expect(
-      signatoryChoicesOf('CCASS', [
+      signataireChoicesOf('CCASS', [
         { firstName: 'paul', fonctionAuCsm: 'PRESIDENT_SUPPLEANT_SIEGE', gender: 'MALE', lastName: 'Martin' },
       ]),
     ).toEqual([
@@ -183,7 +186,7 @@ describe('signatoryChoicesOf', () => {
 
   it('offers no choice for another appel', () => {
     expect(
-      signatoryChoicesOf('GENERAL', [
+      signataireChoicesOf('GENERAL', [
         { firstName: 'Claire', fonctionAuCsm: 'PRESIDENT_SIEGE', gender: 'FEMALE', lastName: 'Dupont' },
       ]),
     ).toEqual([]);
@@ -238,7 +241,7 @@ describe('AppelACandidaturesDocument', () => {
 
       document.generate({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
-      expect(document.messages).toMatchObject([{ metadata: { recipients: RECIPIENTS } }]);
+      expect(document.messages).toMatchObject([{ metadata: { destinataires: DESTINATAIRES } }]);
     });
 
     it('accepts a deadline on the day itself since candidates may still apply', () => {
@@ -251,7 +254,7 @@ describe('AppelACandidaturesDocument', () => {
         deadline: TODAY,
         precisions: [],
         publishedOn: new DateOnly(2026, 11, 20),
-        signatory: null,
+        signataire: null,
         today: TODAY,
       });
 
@@ -267,7 +270,7 @@ describe('AppelACandidaturesDocument', () => {
           deadline: new DateOnly(2026, 12, 1),
           precisions: [],
           publishedOn: new DateOnly(2026, 11, 20),
-          signatory: null,
+          signataire: null,
           today: TODAY,
         }),
       ).toThrow(PastAppelDocument);
@@ -312,7 +315,7 @@ describe('AppelACandidaturesDocument', () => {
           ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
-          precisions: [{ id: 'counsellor', precision: '  ' }],
+          precisions: [{ id: 'conseiller', precision: '  ' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRequired);
@@ -321,7 +324,7 @@ describe('AppelACandidaturesDocument', () => {
     it('refuses the precision of a profiled poste typed as that of another poste of its fonction', () => {
       const document = documentOf({
         appel: {
-          targetPostes: [...profiled(null), { ...profiled('chargé de mission')[0]!, id: 'other-counsellor' }],
+          targetPostes: [...profiled(null), { ...profiled('chargé de mission')[0]!, id: 'other-conseiller' }],
           type: 'CCASS',
         },
         document: null,
@@ -332,7 +335,7 @@ describe('AppelACandidaturesDocument', () => {
           ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
-          precisions: [{ id: 'counsellor', precision: 'chargé de mission' }],
+          precisions: [{ id: 'conseiller', precision: 'chargé de mission' }],
           today: TODAY,
         }),
       ).toThrow(PrecisionRepeated);
@@ -347,14 +350,14 @@ describe('AppelACandidaturesDocument', () => {
       document.generate({
         ...DATES,
         actor: AGENT,
-        knownPostesProfiles: [{ fonction: 'COUNSELLOR', id: 'sri', precision: 'Chef du SRI' }],
-        precisions: [{ id: 'counsellor', precision: 'chef du SRI' }],
+        knownPostesProfiles: [{ fonction: 'CONSEILLER', id: 'sri', precision: 'Chef du SRI' }],
+        precisions: [{ id: 'conseiller', precision: 'chef du SRI' }],
         today: TODAY,
       });
 
-      const [counsellor, referendary] = profiled('chef du SRI');
+      const [conseiller, referendaire] = profiled('chef du SRI');
       expect(document.messages).toMatchObject([
-        { metadata: { targetPostes: [{ ...counsellor, posteProfileId: 'sri' }, referendary] } },
+        { metadata: { targetPostes: [{ ...conseiller, posteProfileId: 'sri' }, referendaire] } },
       ]);
     });
 
@@ -368,7 +371,7 @@ describe('AppelACandidaturesDocument', () => {
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        precisions: [{ id: 'counsellor', precision: ' chargé de mission ' }],
+        precisions: [{ id: 'conseiller', precision: ' chargé de mission ' }],
         today: TODAY,
       });
 
@@ -376,7 +379,7 @@ describe('AppelACandidaturesDocument', () => {
         {
           fields: [{ field: 'POSTE_PRECISION' }],
           metadata: { targetPostes: profiled('chargé de mission') },
-          precisions: [{ change: 'ADDED', line: { id: 'counsellor' } }],
+          precisions: [{ change: 'ADDED', line: { id: 'conseiller' } }],
         },
       ]);
     });
@@ -399,11 +402,11 @@ describe('AppelACandidaturesDocument', () => {
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
+        signataire: 'PRESIDENT_SUPPLEANT_SIEGE',
         today: TODAY,
       });
 
-      expect(document.messages).toMatchObject([{ metadata: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' } }]);
+      expect(document.messages).toMatchObject([{ metadata: { signataire: 'PRESIDENT_SUPPLEANT_SIEGE' } }]);
     });
 
     it('refuses the président suppléant for another appel', () => {
@@ -412,10 +415,10 @@ describe('AppelACandidaturesDocument', () => {
           ...NO_KNOWN_POSTE,
           ...DATES,
           actor: AGENT,
-          signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
+          signataire: 'PRESIDENT_SUPPLEANT_SIEGE',
           today: TODAY,
         }),
-      ).toThrow(SignatoryRefused);
+      ).toThrow(SignataireRefused);
     });
   });
 
@@ -491,22 +494,22 @@ describe('AppelACandidaturesDocument', () => {
       },
     );
 
-    it('generates again a text edited by hand once its signatory changes', () => {
+    it('generates again a text edited by hand once its signataire changes', () => {
       const document = documentOf({ appel: { type: 'CCASS' }, document: { html: '<p>Texte</p>' } });
 
       document.update({
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        signatory: 'PRESIDENT_SUPPLEANT_SIEGE',
+        signataire: 'PRESIDENT_SUPPLEANT_SIEGE',
         today: TODAY,
       });
 
       expect(document.messages).toMatchObject([
         {
-          fields: [{ field: 'DOCUMENT_SIGNATORY' }, { field: 'DOCUMENT_TEXT' }],
+          fields: [{ field: 'DOCUMENT_SIGNATAIRE' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          metadata: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' },
+          metadata: { signataire: 'PRESIDENT_SUPPLEANT_SIEGE' },
         },
       ]);
     });
@@ -521,7 +524,7 @@ describe('AppelACandidaturesDocument', () => {
         ...NO_KNOWN_POSTE,
         ...DATES,
         actor: AGENT,
-        precisions: [{ id: 'counsellor', precision: 'affecté au service de documentation' }],
+        precisions: [{ id: 'conseiller', precision: 'affecté au service de documentation' }],
         today: TODAY,
       });
 
@@ -529,13 +532,13 @@ describe('AppelACandidaturesDocument', () => {
         {
           fields: [{ field: 'POSTE_PRECISION' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          precisions: [{ change: 'CHANGED', line: { id: 'counsellor' } }],
+          precisions: [{ change: 'CHANGED', line: { id: 'conseiller' } }],
         },
       ]);
     });
 
     it('keeps the history quiet for a président suppléant kept by an appel no longer of the Cour de cassation', () => {
-      const document = documentOf({ document: { signatory: 'PRESIDENT_SUPPLEANT_SIEGE' } });
+      const document = documentOf({ document: { signataire: 'PRESIDENT_SUPPLEANT_SIEGE' } });
 
       document.update({ ...NO_KNOWN_POSTE, ...DATES, actor: AGENT, today: TODAY });
 
@@ -682,22 +685,22 @@ describe('AppelACandidaturesDocument', () => {
     });
   });
 
-  describe('changeRecipients', () => {
-    const recipients = [{ gender: 'FEMALE', office: 'ENM_DIRECTOR' }] as const;
-    const changed = RECIPIENTS.map((recipient) =>
-      recipient.office === 'ENM_DIRECTOR' ? recipients[0] : recipient,
+  describe('changeDestinataires', () => {
+    const destinataires = [{ fonction: 'DIRECTEUR_ENM', gender: 'FEMALE' }] as const;
+    const changed = DESTINATAIRES.map((destinataire) =>
+      destinataire.fonction === 'DIRECTEUR_ENM' ? destinataires[0] : destinataire,
     );
 
     it('generates again a text edited by hand', () => {
       const document = documentOf({ document: { html: '<p>Texte</p>' } });
 
-      document.changeRecipients({ actor: AGENT, recipients });
+      document.changeDestinataires({ actor: AGENT, destinataires });
 
       expect(document.messages).toMatchObject([
         {
-          fields: [{ field: 'DOCUMENT_RECIPIENTS' }, { field: 'DOCUMENT_TEXT' }],
+          fields: [{ field: 'DOCUMENT_DESTINATAIRES' }, { field: 'DOCUMENT_TEXT' }],
           html: null,
-          metadata: { recipients: changed },
+          metadata: { destinataires: changed },
         },
       ]);
     });
@@ -705,28 +708,32 @@ describe('AppelACandidaturesDocument', () => {
     it('keeps following the appel with a generated text', () => {
       const document = documentOf({});
 
-      document.changeRecipients({ actor: AGENT, recipients });
+      document.changeDestinataires({ actor: AGENT, destinataires });
 
       expect(document.messages).toMatchObject([
-        { fields: [{ field: 'DOCUMENT_RECIPIENTS' }], html: undefined, metadata: { recipients: changed } },
+        {
+          fields: [{ field: 'DOCUMENT_DESTINATAIRES' }],
+          html: undefined,
+          metadata: { destinataires: changed },
+        },
       ]);
     });
 
     it('records nothing for the civilities the document already prints', () => {
       const document = documentOf({});
 
-      document.changeRecipients({ actor: AGENT, recipients: RECIPIENTS });
+      document.changeDestinataires({ actor: AGENT, destinataires: DESTINATAIRES });
 
       expect(document.messages).toEqual([]);
     });
 
-    // another document may have changed another office since
+    // another document may have changed another fonction since
     it('proposes to the next documents only the civility changed', () => {
       const document = documentOf({});
 
-      document.changeRecipients({ actor: AGENT, recipients: changed });
+      document.changeDestinataires({ actor: AGENT, destinataires: changed });
 
-      expect(document.messages).toMatchObject([{ changedRecipients: recipients }]);
+      expect(document.messages).toMatchObject([{ changedDestinataires: destinataires }]);
     });
   });
 
@@ -798,11 +805,11 @@ describe('AppelACandidaturesDocument', () => {
         (document: AppelACandidaturesDocument) => document.editText({ actor: AGENT, html: '<p>Texte</p>' }),
       ],
       [
-        'changeRecipients',
+        'changeDestinataires',
         (document: AppelACandidaturesDocument) =>
-          document.changeRecipients({
+          document.changeDestinataires({
             actor: AGENT,
-            recipients: [{ gender: 'FEMALE', office: 'ENM_DIRECTOR' }],
+            destinataires: [{ fonction: 'DIRECTEUR_ENM', gender: 'FEMALE' }],
           }),
       ],
       ['delete', (document: AppelACandidaturesDocument) => document.delete(ADMIN)],

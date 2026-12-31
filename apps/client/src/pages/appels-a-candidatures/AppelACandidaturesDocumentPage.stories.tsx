@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { generatePath } from 'react-router';
 
-import { RECIPIENTS } from '@/features/appels-a-candidatures/components/recipients.fixture';
+import { DESTINATAIRES } from '@/features/appels-a-candidatures/components/destinataires.fixture';
 import { appelACandidaturesDocument } from '@/features/documents/components/document.fixture';
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { PageStory } from '@/shared/storybook/PageStory';
@@ -80,7 +80,7 @@ const GENERAL: FoundAppelACandidaturesDto = {
   candidatureCount: 0,
   heading: 'Appel à candidatures général',
   period: { id: 'ONGOING', label: 'En cours' },
-  signatories: [],
+  signataires: [],
   title: "Premier président de cour d'appel et président de tribunal judiciaire",
 };
 
@@ -144,7 +144,7 @@ type TargetPoste = FoundAppelACandidaturesDto['appel']['targetPostes'][number];
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
     precision: null,
@@ -169,7 +169,7 @@ function courDeCassationOf(
       typeInSentence: 'de la Cour de cassation',
     },
     heading: 'Appel à candidatures de la Cour de cassation',
-    signatories: [
+    signataires: [
       { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
       {
         id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -185,12 +185,12 @@ const FOUND = {
     [
       poste({
         adaptsGuidelines: true,
-        fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+        fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2e grade' },
         id: 'poste-1',
       }),
       poste({
         adaptsGuidelines: true,
-        fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+        fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
         id: 'poste-2',
       }),
     ],
@@ -199,7 +199,7 @@ const FOUND = {
   COUR_DE_CASSATION_PROFILED: courDeCassationOf(
     [
       poste({
-        fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+        fonction: { id: 'CONSEILLER_REFERENDAIRE', label: 'Conseiller référendaire' },
         id: 'poste-1',
         label: 'Conseiller référendaire (profilé)',
         posteProfileId: '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f',
@@ -244,6 +244,7 @@ function documentOf(args: StoryArgs): FoundAppelACandidaturesDocumentDto {
     canEdit: args.status !== 'SIGNED',
     canValidate: args.canValidate && !validated,
     date: { day: 3, month: 12, year: 2026 },
+    destinataires: DESTINATAIRES,
     editNeedsConfirmation: args.status === 'PUBLISHED',
     headings: [
       { label: 'Date limite', level: 2 },
@@ -252,9 +253,8 @@ function documentOf(args: StoryArgs): FoundAppelACandidaturesDocumentDto {
     isEdited: args.isEdited,
     isOutdated: args.isEdited && args.isOutdated,
     pdfUrl: validated ? 'https://example.com/appel-a-candidatures.pdf' : null,
-    printedFields: ['date', 'deadline', 'recipients', 'signatory'],
-    recipients: RECIPIENTS,
-    signatory: 'PRESIDENT_SIEGE',
+    printedFields: ['date', 'deadline', 'destinataires', 'signataire'],
+    signataire: 'PRESIDENT_SIEGE',
     status: STATUSES[args.status],
     trace: {
       generated: { at: '2026-12-03T09:12:00.000Z', by: STORY_AUTHORS.sg },
@@ -335,7 +335,7 @@ const meta = {
         HttpResponse.json(documentOf(args)),
       ),
       http.put(
-        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/recipients`,
+        `*/api/appels-a-candidatures/v1/${APPEL_ID}/document/destinataires`,
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.put(

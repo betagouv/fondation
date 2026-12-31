@@ -1,4 +1,4 @@
-import { readsAuthorship, readsVacancyDetails } from './veille-des-postes-reader';
+import { readsAuthorship, readsVacanceDetails } from './veille-des-postes-reader';
 
 describe('readsAuthorship', () => {
   it.each([
@@ -10,12 +10,12 @@ describe('readsAuthorship', () => {
   });
 });
 
-describe('readsVacancyDetails', () => {
+describe('readsVacanceDetails', () => {
   it.each([
     [{ role: 'SECRETARIAT_GENERAL' }, true],
     [{ role: 'MEMBRE_COMMUN' }, false],
     [{ role: 'MEMBRE_DU_SIEGE' }, false],
-  ] as const)('tells whether %j reads the detail and the attachments of a vacancy: %s', (reader, reads) => {
-    expect(readsVacancyDetails(reader)).toBe(reads);
+  ] as const)('tells whether %j reads the detail and the attachments of a vacance: %s', (reader, reads) => {
+    expect(readsVacanceDetails(reader)).toBe(reads);
   });
 });

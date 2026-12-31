@@ -22,22 +22,22 @@ const DEADLINE_LABELS: Record<AlertDeadline, string> = {
   WITHIN_TWELVE_MONTHS: '12 prochains mois',
 };
 
-/** art. 76 of the ordonnance n° 58-1270: 68 for the first president of the Cour de cassation only */
+/** art. 76 of the ordonnance n° 58-1270: 68 for the premier président of the Cour de cassation only */
 const RETIREMENT_AGE = 67;
-const COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE = 68;
+const COUR_DE_CASSATION_PREMIER_PRESIDENT_RETIREMENT_AGE = 68;
 const RETIREMENT_NOTICE_MONTHS = 12;
 const YEARS_BEFORE_A_MOVE = 7;
 const MOVE_NOTICE_MONTHS = 6;
 
 export type WatchedPoste =
-  | 'COUR_D_APPEL_FIRST_PRESIDENT'
-  | 'TRIBUNAL_JUDICIAIRE_PRESIDENT'
+  | 'PREMIER_PRESIDENT_COUR_D_APPEL'
+  | 'PRESIDENT_TRIBUNAL_JUDICIAIRE'
   | CourDeCassationFonction;
 export type AlertRules = { movesAfterSevenYears: boolean; retirementAge: number };
 
 /** the head of a cour d'appel or of a tribunal judiciaire, one per juridiction */
 export function isHeadOfJuridiction(poste: WatchedPoste): boolean {
-  return poste === 'COUR_D_APPEL_FIRST_PRESIDENT' || poste === 'TRIBUNAL_JUDICIAIRE_PRESIDENT';
+  return poste === 'PREMIER_PRESIDENT_COUR_D_APPEL' || poste === 'PRESIDENT_TRIBUNAL_JUDICIAIRE';
 }
 
 /** only the heads of a juridiction must move after seven years */
@@ -48,7 +48,7 @@ export function alertRulesOf(poste: WatchedPoste): AlertRules {
   return {
     movesAfterSevenYears: false,
     retirementAge:
-      poste === 'FIRST_PRESIDENT' ? COUR_DE_CASSATION_FIRST_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
+      poste === 'PREMIER_PRESIDENT' ? COUR_DE_CASSATION_PREMIER_PRESIDENT_RETIREMENT_AGE : RETIREMENT_AGE,
   };
 }
 
@@ -57,7 +57,7 @@ const PROPOSITION_VERBS: Record<PropositionStage, { man: string; woman: string }
   NOMINATED: { man: 'Nommé', woman: 'Nommée' },
   PROPOSED: { man: 'Proposé', woman: 'Proposée' },
 };
-export type HolderProposition = {
+export type MagistratProposition = {
   sessionDate: DateOnly;
   sessionName: string;
   stage: PropositionStage;
@@ -66,7 +66,7 @@ export type HolderProposition = {
 
 /**
  * proposed until a validated procès-verbal gives it a final issue, whatever the date of its session. A
- * favorable one names the holder, who is leaving, until LOLFI puts them on the poste it targets. Null once
+ * favorable one names the magistrat, who is leaving, until LOLFI puts them on the poste it targets. Null once
  * nothing is awaited
  */
 export function propositionStageOf(proposition: {
@@ -82,15 +82,15 @@ export function propositionStageOf(proposition: {
     : null;
 }
 
-export type HolderFacts = {
+export type MagistratFacts = {
   birthDate: DateOnly | null;
   civility: Civility | null;
   installationDate: DateOnly | null;
-  proposition: HolderProposition | null;
+  proposition: MagistratProposition | null;
 };
 
 /** the label is the sentence of the specification, the short label fits in a table cell */
-export type HolderAlert = {
+export type MagistratAlert = {
   /** null beyond twelve months, which only a proposition for a far session can reach */
   deadline: AlertDeadline | null;
   dueDate: DateOnly;
@@ -100,11 +100,11 @@ export type HolderAlert = {
 };
 
 /** the most urgent first: the sort by alert reads the first one */
-export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly): HolderAlert[] {
-  const alerts: Omit<HolderAlert, 'deadline'>[] = [];
+export function alertsOf(magistrat: MagistratFacts, rules: AlertRules, today: DateOnly): MagistratAlert[] {
+  const alerts: Omit<MagistratAlert, 'deadline'>[] = [];
 
-  if (holder.birthDate) {
-    const dueDate = plusMonths(holder.birthDate, rules.retirementAge * 12);
+  if (magistrat.birthDate) {
+    const dueDate = plusMonths(magistrat.birthDate, rules.retirementAge * 12);
     if (!plusMonths(dueDate, -RETIREMENT_NOTICE_MONTHS).isAfter(today)) {
       alerts.push({
         dueDate,
@@ -121,8 +121,8 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
       });
     }
   }
-  if (rules.movesAfterSevenYears && holder.installationDate) {
-    const dueDate = plusMonths(holder.installationDate, YEARS_BEFORE_A_MOVE * 12);
+  if (rules.movesAfterSevenYears && magistrat.installationDate) {
+    const dueDate = plusMonths(magistrat.installationDate, YEARS_BEFORE_A_MOVE * 12);
     if (!plusMonths(dueDate, -MOVE_NOTICE_MONTHS).isAfter(today)) {
       alerts.push({
         dueDate,
@@ -139,10 +139,10 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
       });
     }
   }
-  if (holder.proposition) {
-    const { sessionDate, sessionName, stage, targetedPoste } = holder.proposition;
+  if (magistrat.proposition) {
+    const { sessionDate, sessionName, stage, targetedPoste } = magistrat.proposition;
     const session = `la session "${sessionName}" du ${frenchDate(sessionDate)}`;
-    const verb = holder.civility === 'MME' ? PROPOSITION_VERBS[stage].woman : PROPOSITION_VERBS[stage].man;
+    const verb = magistrat.civility === 'MME' ? PROPOSITION_VERBS[stage].woman : PROPOSITION_VERBS[stage].man;
     alerts.push({
       dueDate: sessionDate,
       id: 'PROPOSED_IN_SESSION',
@@ -158,7 +158,7 @@ export function alertsOf(holder: HolderFacts, rules: AlertRules, today: DateOnly
     .toSorted((a, b) => a.dueDate.toDate().getTime() - b.dueDate.toDate().getTime());
 }
 
-/** the deadlines a holder answers: an alert within six months is within twelve months too */
+/** the deadlines a magistrat answers: an alert within six months is within twelve months too */
 export function deadlinesOf(alerts: readonly { deadline: AlertDeadline | null }[]): AlertDeadline[] {
   if (alerts.some(({ deadline }) => deadline === 'WITHIN_SIX_MONTHS')) return [...ALERT_DEADLINES];
   return alerts.some(({ deadline }) => deadline === 'WITHIN_TWELVE_MONTHS') ? ['WITHIN_TWELVE_MONTHS'] : [];

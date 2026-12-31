@@ -42,7 +42,7 @@ export type SentCandidature = {
 export type CandidatureTarget =
   | {
       id: string;
-      poste: Pick<TargetPoste, 'chamber' | 'fonction' | 'posteProfileId' | 'precision' | 'profiled'>;
+      poste: Pick<TargetPoste, 'chambre' | 'fonction' | 'posteProfileId' | 'precision' | 'profiled'>;
       type: 'POSTE';
     }
   | { id: string; type: 'JURIDICTION' };
@@ -184,8 +184,8 @@ function targetOf(targetId: string, appel: AppelForCandidates): CandidatureTarge
   if (postes.juridictions.some(({ id }) => id === targetId)) return { id: targetId, type: 'JURIDICTION' };
 
   if (!postes.postes.some(({ id }) => id === targetId)) return undefined;
-  const { chamber, fonction, posteProfileId, precision, profiled } = appel.targetPostes.find(
+  const { chambre, fonction, posteProfileId, precision, profiled } = appel.targetPostes.find(
     ({ id }) => id === targetId,
   )!;
-  return { id: targetId, poste: { chamber, fonction, posteProfileId, precision, profiled }, type: 'POSTE' };
+  return { id: targetId, poste: { chambre, fonction, posteProfileId, precision, profiled }, type: 'POSTE' };
 }

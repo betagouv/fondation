@@ -22,7 +22,7 @@ describe('AdminUserFonctionAuCsm', () => {
   `(
     `should take the fonction au CSM back from $source -> $expected`,
     ({ source, expected }: { expected: AdminUserRoleEnum; source: AdminUserRoleEnum }) => {
-      expect(AdminUserFonctionAuCsm.from(source).takenBack().toString()).toBe(expected);
+      expect(AdminUserFonctionAuCsm.from(source).retiree().toString()).toBe(expected);
     },
   );
 });

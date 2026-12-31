@@ -23,7 +23,7 @@ import { AppelACandidaturesDetailsPage } from './AppelACandidaturesDetailsPage';
 
 type Appel = FoundAppelACandidaturesDto['appel'];
 
-const COUR_DE_CASSATION_SIGNATORIES: FoundAppelACandidaturesDto['signatories'] = [
+const COUR_DE_CASSATION_SIGNATAIRES: FoundAppelACandidaturesDto['signataires'] = [
   { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège : Claire DUPONT' },
   {
     id: 'PRESIDENT_SUPPLEANT_SIEGE',
@@ -320,7 +320,7 @@ function poste(
 ): Appel['targetPostes'][number] {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
     precision: null,
@@ -336,18 +336,18 @@ const TARGETS = {
     appel: {
       targetLabel: 'Premier président, Président de la chambre sociale, Conseiller et Conseiller (profilé)',
       targetPostes: [
-        poste({ fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
+        poste({ fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
         poste({
           adaptsGuidelines: true,
-          chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-          fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+          chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
+          fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
           id: 'poste-2',
           label: 'Président de la chambre sociale',
           title: 'Président de la chambre sociale',
         }),
-        poste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-3' }),
+        poste({ fonction: { id: 'CONSEILLER', label: 'Conseiller' }, id: 'poste-3' }),
         poste({
-          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+          fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'poste-4',
           label: 'Conseiller (profilé)',
           posteProfileId: SRI_POSTE_PROFILE_ID,
@@ -411,8 +411,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
   ],
   targetPostes: [
     {
-      chamber: null,
-      fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      chambre: null,
+      fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
       label: 'Premier président',
       postesProfiles: [],
       profiled: false,
@@ -420,8 +420,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'premier président',
     },
     {
-      chamber: { id: 'FIRST_CIVIL', label: 'Première chambre civile' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'PREMIERE_CIVILE', label: 'Première chambre civile' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la première chambre civile',
       postesProfiles: [],
       profiled: false,
@@ -429,8 +429,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la première chambre civile',
     },
     {
-      chamber: { id: 'SECOND_CIVIL', label: 'Deuxième chambre civile' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'DEUXIEME_CIVILE', label: 'Deuxième chambre civile' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la deuxième chambre civile',
       postesProfiles: [],
       profiled: false,
@@ -438,8 +438,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la deuxième chambre civile',
     },
     {
-      chamber: { id: 'THIRD_CIVIL', label: 'Troisième chambre civile' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'TROISIEME_CIVILE', label: 'Troisième chambre civile' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la troisième chambre civile',
       postesProfiles: [],
       profiled: false,
@@ -447,8 +447,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la troisième chambre civile',
     },
     {
-      chamber: { id: 'COMMERCIAL', label: 'Chambre commerciale, financière et économique' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'COMMERCIALE', label: 'Chambre commerciale, financière et économique' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la chambre commerciale, financière et économique',
       postesProfiles: [],
       profiled: false,
@@ -456,8 +456,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la chambre commerciale, financière et économique',
     },
     {
-      chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la chambre sociale',
       postesProfiles: [],
       profiled: false,
@@ -465,8 +465,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la chambre sociale',
     },
     {
-      chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'CRIMINELLE', label: 'Chambre criminelle' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la chambre criminelle',
       postesProfiles: [],
       profiled: false,
@@ -474,8 +474,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la chambre criminelle',
     },
     {
-      chamber: null,
-      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER', label: 'Conseiller' },
       label: 'Conseiller',
       postesProfiles: [],
       profiled: false,
@@ -483,8 +483,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller',
     },
     {
-      chamber: null,
-      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER', label: 'Conseiller' },
       label: 'Conseiller (profilé)',
       postesProfiles: [
         {
@@ -504,8 +504,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller',
     },
     {
-      chamber: null,
-      fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER_REFERENDAIRE', label: 'Conseiller référendaire' },
       label: 'Conseiller référendaire',
       postesProfiles: [],
       profiled: false,
@@ -513,8 +513,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller référendaire',
     },
     {
-      chamber: null,
-      fonction: { id: 'REFERENDARY_COUNSELLOR', label: 'Conseiller référendaire' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER_REFERENDAIRE', label: 'Conseiller référendaire' },
       label: 'Conseiller référendaire (profilé)',
       postesProfiles: [],
       profiled: true,
@@ -522,8 +522,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller référendaire',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       label: 'Auditeur 2e grade',
       postesProfiles: [],
       profiled: false,
@@ -531,8 +531,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'auditeur 2e grade',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_SECOND_GRADE', label: 'Auditeur 2e grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2e grade' },
       label: 'Auditeur 2e grade (profilé)',
       postesProfiles: [],
       profiled: true,
@@ -540,8 +540,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'auditeur 2e grade',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade',
       postesProfiles: [],
       profiled: false,
@@ -549,8 +549,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'auditeur 1er grade',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade (profilé)',
       postesProfiles: [],
       profiled: true,
@@ -628,13 +628,13 @@ const AGEN_POSTE = {
   shortLabel: "Cour d'appel d'Agen",
 };
 
-const COUNSELLOR_POSTE = {
+const CONSEILLER_POSTE = {
   hasCandidatures: true,
   id: 'poste-3',
   label: 'Conseiller',
   shortLabel: 'Conseiller',
 };
-const PROFILED_COUNSELLOR_POSTE = {
+const PROFILED_CONSEILLER_POSTE = {
   hasCandidatures: true,
   id: 'poste-4',
   label: 'Conseiller (profilé) - chargé de mission à la première présidence',
@@ -647,9 +647,9 @@ type PosteGroup = Omit<AppelACandidaturesPosteGroup, 'postes'> & {
 
 // fixed groups: the story does not redo the grouping of the API
 const POSTE_GROUPS = {
-  CCASS: [{ id: 'ALL', label: 'Poste', postes: [COUNSELLOR_POSTE, PROFILED_COUNSELLOR_POSTE] }],
+  CCASS: [{ id: 'ALL', label: 'Poste', postes: [CONSEILLER_POSTE, PROFILED_CONSEILLER_POSTE] }],
   JURIDICTIONS: [
-    { id: 'FIRST_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN_POSTE] },
+    { id: 'PREMIER_PRESIDENT', label: "Premier président de cour d'appel", postes: [AGEN_POSTE] },
     { id: 'PRESIDENT', label: 'Président de tribunal', postes: [AUCH_POSTE, CAHORS_POSTE] },
   ],
   SINGLE_POSTE: [{ id: 'PRESIDENT', label: 'Président de tribunal', postes: [AUCH_POSTE] }],
@@ -1081,7 +1081,7 @@ const meta = {
               candidatureCount: appliedPostes.length * candidatures.ALL.length,
               heading: target.heading,
               period: { id: args.period, label: args.period === 'ONGOING' ? 'En cours' : 'Passé' },
-              signatories: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATORIES : [],
+              signataires: args.type === 'CCASS' ? COUR_DE_CASSATION_SIGNATAIRES : [],
               title: target.title,
             })
           : new HttpResponse(null, { status: 404 }),

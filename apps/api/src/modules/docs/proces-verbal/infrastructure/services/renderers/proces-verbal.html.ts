@@ -7,7 +7,7 @@ import {
   adminUserRoleLabel,
   type PresidentDeSeanceRole,
   presidentDeSeanceRoleLabel,
-  signatoryRoleLabel,
+  signataireRoleLabel,
 } from '../../../../../shared/admin-user-role.enum';
 import { FormationEnum } from '../../../../../shared/formation.enum';
 import {
@@ -346,9 +346,9 @@ function displayConclusion(
 }
 
 function displayFooterSignatures(ctx: ProcesVerbalRenderContext): SafeHtml {
-  const secretaireDeSeance = `${signatoryRoleLabel(ctx.secretaireDeSeance.fonctionAuCsm ?? 'SECRETAIRE_GENERAL_ADJOINT', ctx.secretaireDeSeance.gender)},`;
+  const secretaireDeSeance = `${signataireRoleLabel(ctx.secretaireDeSeance.fonctionAuCsm ?? 'SECRETAIRE_GENERAL_ADJOINT', ctx.secretaireDeSeance.gender)},`;
   const president = ctx.presidentDeSeance.fonctionAuCsm
-    ? `${signatoryRoleLabel(ctx.presidentDeSeance.fonctionAuCsm, ctx.presidentDeSeance.gender)},`
+    ? `${signataireRoleLabel(ctx.presidentDeSeance.fonctionAuCsm, ctx.presidentDeSeance.gender)},`
     : '';
 
   return html`

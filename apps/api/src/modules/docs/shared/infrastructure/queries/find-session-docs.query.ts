@@ -13,7 +13,7 @@ import {
   noticeDeRestitutionStatusOf,
   noticeDeRestitutionStatusSchema,
 } from '../../../notice-de-restitution/infrastructure/notice-de-restitution-status';
-import { printedPresidentDeSeanceName } from '../../../proces-verbal/infrastructure/recorded-signatories';
+import { printedPresidentDeSeanceName } from '../../../proces-verbal/infrastructure/recorded-signataires';
 import { docFileName } from '../../domain/doc-file-name';
 import { DOC_SYSTEM_UPDATE_CAUSES } from '../../domain/doc-system-update-cause';
 import { restitutionTraceOf, restitutionTraceSchema } from '../document-trace';

@@ -18,14 +18,14 @@ import {
   TARGET_JURIDICTION_TYPES,
 } from '../domain/appel-a-candidatures';
 import { APPEL_A_CANDIDATURES_ATTACHMENT_TYPES } from '../domain/appel-a-candidatures-attachments';
+import { FONCTIONS_DES_DESTINATAIRES } from '../domain/appel-a-candidatures-destinataires';
 import {
   APPEL_A_CANDIDATURES_DOCUMENT_STATUSES,
-  APPEL_A_CANDIDATURES_SIGNATORIES,
+  APPEL_A_CANDIDATURES_SIGNATAIRES,
 } from '../domain/appel-a-candidatures-document';
 import { APPEL_A_CANDIDATURES_PERIODS } from '../domain/appel-a-candidatures-period';
-import { RECIPIENT_OFFICES } from '../domain/appel-a-candidatures-recipients';
 import { APPEL_A_CANDIDATURES_SORTABLE_COLUMNS } from '../domain/appel-a-candidatures-sorting';
-import { COUR_DE_CASSATION_CHAMBERS } from '../domain/cour-de-cassation-chamber';
+import { COUR_DE_CASSATION_CHAMBRES } from '../domain/cour-de-cassation-chambre';
 
 export const appelACandidaturesTypeSchema = z.object({
   id: z.enum(APPEL_A_CANDIDATURES_TYPES),
@@ -48,13 +48,13 @@ export const targetJuridictionTypeSchema = z.object({
 });
 export const changedTargetSchema = z.object({ label: z.string() });
 export const targetFonctionSchema = z.object({ id: z.enum(COUR_DE_CASSATION_FONCTIONS), label: z.string() });
-export const courDeCassationChamberSchema = z.object({
-  id: z.enum(COUR_DE_CASSATION_CHAMBERS),
+export const courDeCassationChambreSchema = z.object({
+  id: z.enum(COUR_DE_CASSATION_CHAMBRES),
   label: z.string(),
 });
 export const targetPosteSchema = z.object({
   adaptsGuidelines: z.boolean(),
-  chamber: courDeCassationChamberSchema.nullable(),
+  chambre: courDeCassationChambreSchema.nullable(),
   fonction: targetFonctionSchema,
   id: z.uuid(),
   label: z.string(),
@@ -154,8 +154,8 @@ const appelACandidaturesForm = z.object({
     .array(
       z.object({
         adaptsGuidelines: z.boolean(),
-        /** required for a chamber president and ignored for another fonction */
-        chamber: z.enum(COUR_DE_CASSATION_CHAMBERS).nullish(),
+        /** required for a président de chambre and ignored for another fonction */
+        chambre: z.enum(COUR_DE_CASSATION_CHAMBRES).nullish(),
         fonction: z.enum(COUR_DE_CASSATION_FONCTIONS),
         /** absent for a new line */
         id: z.uuid().nullish(),
@@ -205,21 +205,22 @@ const appelACandidaturesDocumentForm = z.object({
     .max(TARGET_POSTES_MAX)
     .nullish(),
   publishedOn: typedDateSchema.nullish(),
-  signatory: z.enum(APPEL_A_CANDIDATURES_SIGNATORIES).nullish(),
+  signataire: z.enum(APPEL_A_CANDIDATURES_SIGNATAIRES).nullish(),
 });
 
 export class GenerateAppelACandidaturesDocumentDto extends createZodDto(appelACandidaturesDocumentForm) {}
 
 export class UpdateAppelACandidaturesDocumentDto extends createZodDto(appelACandidaturesDocumentForm) {}
 
-export class ChangeAppelACandidaturesDocumentRecipientsDto extends createZodDto(
+export class ChangeAppelACandidaturesDocumentDestinatairesDto extends createZodDto(
   z.object({
-    /** the offices left out keep their civility */
-    recipients: z
-      .array(z.object({ civility: z.enum(GenderEnum), office: z.enum(RECIPIENT_OFFICES) }))
-      .max(RECIPIENT_OFFICES.length)
+    /** the fonctions left out keep their civility */
+    destinataires: z
+      .array(z.object({ civility: z.enum(GenderEnum), fonction: z.enum(FONCTIONS_DES_DESTINATAIRES) }))
+      .max(FONCTIONS_DES_DESTINATAIRES.length)
       .refine(
-        (recipients) => new Set(recipients.map(({ office }) => office)).size === recipients.length,
+        (destinataires) =>
+          new Set(destinataires.map(({ fonction }) => fonction)).size === destinataires.length,
         "Une fonction ne peut figurer qu'une fois",
       ),
   }),

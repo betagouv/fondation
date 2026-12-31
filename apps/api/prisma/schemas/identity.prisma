@@ -61,7 +61,7 @@ model User {
   authorOfMagistratPhoneNumbers             MagistratPhoneNumber[]
   authorOfJuridictionComments               JuridictionComment[]
   authorOfPosteComments                     PosteComment[]
-  authorOfPosteVacancies                    PosteVacancy[]
+  authorOfVacancesPoste                     VacancePoste[]
   authorOfPropositionAuditionVersions       PropositionAuditionVersion[]            @relation("proposition_audition_version_author")
   authorOfPropositionCommentVersions        PropositionCommentVersion[]             @relation("proposition_comment_version_author")
   authorOfNoticesDeRestitution              NoticeDeRestitution[]                   @relation("notice_de_restitution_author")

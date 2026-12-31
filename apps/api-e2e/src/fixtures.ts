@@ -172,11 +172,11 @@ export const test = base
       throwOnError: true,
     });
     return new Map(
-      data.appel.targetPostes.map(({ chamber, label, fonction, ...line }) => [
+      data.appel.targetPostes.map(({ chambre, label, fonction, ...line }) => [
         label,
         {
           adaptsGuidelines: line.adaptsGuidelines,
-          chamber: chamber?.id ?? null,
+          chambre: chambre?.id ?? null,
           fonction: fonction.id,
           id: line.id,
           posteProfileId: line.posteProfileId,
@@ -192,7 +192,7 @@ export const test = base
     await sql`UPDATE nominations_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
-  /** published with the version its signatory signed: only an administrator replaces it after */
+  /** published with the version its signataire signed: only an administrator replaces it after */
   .extend(
     'signedAppel',
     ({ agent, createAppel }) =>

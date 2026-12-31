@@ -76,7 +76,7 @@ describe('viviersOfPostesProfiles', () => {
 
 describe('posteProfileVivierLabelOf', () => {
   it('names the vivier of a profiled poste after its fonction and its precision', () => {
-    expect(posteProfileVivierLabelOf({ fonction: 'COUNSELLOR', id: 'sri', precision: 'chef du SRI' })).toBe(
+    expect(posteProfileVivierLabelOf({ fonction: 'CONSEILLER', id: 'sri', precision: 'chef du SRI' })).toBe(
       'Conseiller (profilé) de la Cour de cassation - chef du SRI',
     );
   });
@@ -84,73 +84,73 @@ describe('posteProfileVivierLabelOf', () => {
 
 describe('profiledFonctionVivierLabelOf', () => {
   it('leaves out the precision of the poste', () => {
-    expect(profiledFonctionVivierLabelOf('COUNSELLOR')).toBe('Conseiller (profilé) de la Cour de cassation');
+    expect(profiledFonctionVivierLabelOf('CONSEILLER')).toBe('Conseiller (profilé) de la Cour de cassation');
   });
 });
 
 describe('fonctionVivierLabelOf', () => {
-  it('names the vivier of a fonction after the holders of its tab', () => {
+  it('names the vivier of a fonction after the magistrats of its tab', () => {
     expect([
-      fonctionVivierLabelOf({ chamber: null, fonction: 'FIRST_PRESIDENT' }),
-      fonctionVivierLabelOf({ chamber: null, fonction: 'COUNSELLOR' }),
+      fonctionVivierLabelOf({ chambre: null, fonction: 'PREMIER_PRESIDENT' }),
+      fonctionVivierLabelOf({ chambre: null, fonction: 'CONSEILLER' }),
     ]).toEqual(['Premier président de la Cour de cassation', 'Conseillers de la Cour de cassation']);
   });
 
-  it('names the vivier of a chamber after its president', () => {
-    expect(fonctionVivierLabelOf({ chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT' })).toBe(
+  it('names the vivier of a chambre after its president', () => {
+    expect(fonctionVivierLabelOf({ chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE' })).toBe(
       'Président de la chambre sociale de la Cour de cassation',
     );
   });
 });
 
 describe('hasVivier', () => {
-  it('gives a vivier to each chamber of the chamber presidents and to each other fonction', () => {
+  it('gives a vivier to each chambre of the présidents de chambre and to each other fonction', () => {
     expect([
-      hasVivier({ chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT' }),
-      hasVivier({ chamber: null, fonction: 'COUNSELLOR' }),
+      hasVivier({ chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE' }),
+      hasVivier({ chambre: null, fonction: 'CONSEILLER' }),
     ]).toEqual([true, true]);
   });
 
-  it('gives no vivier to the chamber presidents together nor to a chamber of another fonction', () => {
+  it('gives no vivier to the présidents de chambre together nor to a chambre of another fonction', () => {
     expect([
-      hasVivier({ chamber: null, fonction: 'CHAMBER_PRESIDENT' }),
-      hasVivier({ chamber: 'SOCIAL', fonction: 'COUNSELLOR' }),
+      hasVivier({ chambre: null, fonction: 'PRESIDENT_DE_CHAMBRE' }),
+      hasVivier({ chambre: 'SOCIALE', fonction: 'CONSEILLER' }),
     ]).toEqual([false, false]);
   });
 });
 
 describe('courDeCassationViviersOf', () => {
-  it('counts the candidatures of each chamber in their order and of each other fonction', () => {
+  it('counts the candidatures of each chambre in their order and of each other fonction', () => {
     const viviers = courDeCassationViviersOf(
       [
-        { chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT' },
-        { chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT' },
-        { chamber: 'FIRST_CIVIL', fonction: 'CHAMBER_PRESIDENT' },
-        { chamber: null, fonction: 'COUNSELLOR' },
+        { chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE' },
+        { chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE' },
+        { chambre: 'PREMIERE_CIVILE', fonction: 'PRESIDENT_DE_CHAMBRE' },
+        { chambre: null, fonction: 'CONSEILLER' },
       ],
       [],
     );
 
     expect(
       viviers
-        .get('CHAMBER_PRESIDENT')
-        ?.map(({ candidatureCount, chamber }) => [chamber?.id, candidatureCount]),
+        .get('PRESIDENT_DE_CHAMBRE')
+        ?.map(({ candidatureCount, chambre }) => [chambre?.id, candidatureCount]),
     ).toEqual([
-      ['FIRST_CIVIL', 1],
-      ['SECOND_CIVIL', 0],
-      ['THIRD_CIVIL', 0],
-      ['COMMERCIAL', 0],
-      ['SOCIAL', 2],
-      ['CRIMINAL', 0],
+      ['PREMIERE_CIVILE', 1],
+      ['DEUXIEME_CIVILE', 0],
+      ['TROISIEME_CIVILE', 0],
+      ['COMMERCIALE', 0],
+      ['SOCIALE', 2],
+      ['CRIMINELLE', 0],
     ]);
-    expect([viviers.get('COUNSELLOR'), viviers.get('FIRST_PRESIDENT')]).toEqual([
-      [{ candidatureCount: 1, chamber: null, posteProfile: null }],
-      [{ candidatureCount: 0, chamber: null, posteProfile: null }],
+    expect([viviers.get('CONSEILLER'), viviers.get('PREMIER_PRESIDENT')]).toEqual([
+      [{ candidatureCount: 1, chambre: null, posteProfile: null }],
+      [{ candidatureCount: 0, chambre: null, posteProfile: null }],
     ]);
   });
 
   it('adds after the vivier of a fonction those of its profiled postes with candidatures', () => {
-    const poste = (id: string) => ({ fonction: 'COUNSELLOR' as const, id, precision: `chef du ${id}` });
+    const poste = (id: string) => ({ fonction: 'CONSEILLER' as const, id, precision: `chef du ${id}` });
 
     const viviers = courDeCassationViviersOf(
       [],
@@ -160,9 +160,9 @@ describe('courDeCassationViviersOf', () => {
       ],
     );
 
-    expect(viviers.get('COUNSELLOR')).toEqual([
-      { candidatureCount: 0, chamber: null, posteProfile: null },
-      { candidatureCount: 2, chamber: null, posteProfile: { id: 'SRI', precision: 'chef du SRI' } },
+    expect(viviers.get('CONSEILLER')).toEqual([
+      { candidatureCount: 0, chambre: null, posteProfile: null },
+      { candidatureCount: 2, chambre: null, posteProfile: { id: 'SRI', precision: 'chef du SRI' } },
     ]);
   });
 });

@@ -99,8 +99,8 @@ enum PrismaAppelACandidaturesFieldEnum {
   COMMENT
   DEADLINE
   DOCUMENT_DATE
-  DOCUMENT_RECIPIENTS
-  DOCUMENT_SIGNATORY
+  DOCUMENT_DESTINATAIRES
+  DOCUMENT_SIGNATAIRE
   DOCUMENT_SIGNED
   DOCUMENT_TEXT
   GUIDELINES_ADAPTATION
@@ -132,7 +132,7 @@ model AppelACandidaturesChangedJuridiction {
 }
 
 model AppelACandidaturesChangedPoste {
-  chamber       PrismaCourDeCassationChamberEnum?
+  chambre       PrismaCourDeCassationChambreEnum?
   changeId      String                                  @map("change_id") @db.Uuid
   field         PrismaAppelACandidaturesFieldEnum       @default(TARGET_POSTES)
   fieldChange   PrismaAppelACandidaturesFieldChangeEnum @map("field_change")
@@ -149,19 +149,19 @@ model AppelACandidaturesChangedPoste {
 }
 
 model AppelACandidaturesDocument {
-  appelId   String                      @id @map("appel_id") @db.Uuid
-  date      DateTime                    @db.Date
+  appelId    String                      @id @map("appel_id") @db.Uuid
+  date       DateTime                    @db.Date
   // null while the text follows the appel
-  html      String?
+  html       String?
   // the appel changed since its text was edited by hand
-  outdated  Boolean                     @default(false)
+  outdated   Boolean                     @default(false)
   // a document with its pdf is validated
-  pdfId     String?                     @unique @map("pdf_id") @db.Uuid
-  signatory PrismaUserFonctionAuCsmEnum @default(PRESIDENT_SIEGE)
+  pdfId      String?                     @unique @map("pdf_id") @db.Uuid
+  signataire PrismaUserFonctionAuCsmEnum @default(PRESIDENT_SIEGE)
 
-  appel      AppelACandidatures                    @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  pdf        File?                                 @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  recipients AppelACandidaturesDocumentRecipient[]
+  appel         AppelACandidatures                       @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  destinataires AppelACandidaturesDocumentDestinataire[]
+  pdf           File?                                    @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@map("appel_a_candidatures_document")
   @@schema("nominations_context")
@@ -191,35 +191,35 @@ enum PrismaAppelACandidaturesAttachmentTypeEnum {
 }
 
 // the next generation proposes the civilities changed last
-model AppelACandidaturesRecipient {
-  gender PrismaGenderEnum
-  office PrismaRecipientOfficeEnum @id
+model AppelACandidaturesDestinataire {
+  fonction PrismaFonctionDuDestinataireEnum @id
+  gender   PrismaGenderEnum
 
-  @@map("appel_a_candidatures_recipient")
+  @@map("appel_a_candidatures_destinataire")
   @@schema("nominations_context")
 }
 
-model AppelACandidaturesDocumentRecipient {
-  appelId String                    @map("appel_id") @db.Uuid
-  gender  PrismaGenderEnum
-  office  PrismaRecipientOfficeEnum
+model AppelACandidaturesDocumentDestinataire {
+  appelId  String                           @map("appel_id") @db.Uuid
+  fonction PrismaFonctionDuDestinataireEnum
+  gender   PrismaGenderEnum
 
   document AppelACandidaturesDocument @relation(fields: [appelId], references: [appelId], onDelete: Cascade, onUpdate: NoAction)
 
-  @@id([appelId, office], name: "primaryKey")
-  @@map("appel_a_candidatures_document_recipient")
+  @@id([appelId, fonction], name: "primaryKey")
+  @@map("appel_a_candidatures_document_destinataire")
   @@schema("nominations_context")
 }
 
-enum PrismaRecipientOfficeEnum {
-  ENG_DIRECTOR
-  ENM_DIRECTOR
-  INSPECTION_HEAD
-  JUDICIAL_SERVICES_DIRECTOR
-  PROSECUTOR_GENERAL
-  TSA_PRESIDENT
+enum PrismaFonctionDuDestinataireEnum {
+  CHEF_INSPECTION_GENERALE
+  DIRECTEUR_ENG
+  DIRECTEUR_ENM
+  DIRECTEUR_SERVICES_JUDICIAIRES
+  PRESIDENT_TSA
+  PROCUREUR_GENERAL
 
-  @@map("recipient_office_enum")
+  @@map("fonction_du_destinataire_enum")
   @@schema("nominations_context")
 }
 
@@ -279,7 +279,7 @@ model CourDeCassationPosteProfile {
 model AppelACandidaturesTargetPoste {
   adaptsGuidelines Boolean                           @default(false) @map("adapts_guidelines")
   appelId          String                            @map("appel_id") @db.Uuid
-  chamber          PrismaCourDeCassationChamberEnum?
+  chambre          PrismaCourDeCassationChambreEnum?
   fonction         PrismaCourDeCassationFonctionEnum
   // kept while the line stays the same poste: the candidatures name it
   id               String                            @id @db.Uuid
@@ -299,25 +299,25 @@ model AppelACandidaturesTargetPoste {
   @@schema("nominations_context")
 }
 
-enum PrismaCourDeCassationChamberEnum {
-  COMMERCIAL
-  CRIMINAL
-  FIRST_CIVIL
-  SECOND_CIVIL
-  SOCIAL
-  THIRD_CIVIL
+enum PrismaCourDeCassationChambreEnum {
+  COMMERCIALE
+  CRIMINELLE
+  DEUXIEME_CIVILE
+  PREMIERE_CIVILE
+  SOCIALE
+  TROISIEME_CIVILE
 
-  @@map("cour_de_cassation_chamber_enum")
+  @@map("cour_de_cassation_chambre_enum")
   @@schema("nominations_context")
 }
 
 enum PrismaCourDeCassationFonctionEnum {
-  AUDITOR_FIRST_GRADE
-  AUDITOR_SECOND_GRADE
-  CHAMBER_PRESIDENT
-  COUNSELLOR
-  FIRST_PRESIDENT
-  REFERENDARY_COUNSELLOR
+  AUDITEUR_PREMIER_GRADE
+  AUDITEUR_SECOND_GRADE
+  CONSEILLER
+  CONSEILLER_REFERENDAIRE
+  PREMIER_PRESIDENT
+  PRESIDENT_DE_CHAMBRE
 
   @@map("cour_de_cassation_fonction_enum")
   @@schema("nominations_context")
@@ -343,7 +343,7 @@ model Candidature {
   magistratStatus        PrismaCandidatureMagistratStatusEnum @map("magistrat_status")
   // the poste of the Cour de cassation as the line of the appel named it: it outlives a line removed since
   fonction               PrismaCourDeCassationFonctionEnum?
-  posteChamber           PrismaCourDeCassationChamberEnum?    @map("poste_chamber")
+  posteChambre           PrismaCourDeCassationChambreEnum?    @map("poste_chambre")
   postePrecision         String?                              @map("poste_precision")
   posteProfiled          Boolean?                             @map("poste_profiled")
   // the profiled poste of its line that it follows when the appel corrects its precision

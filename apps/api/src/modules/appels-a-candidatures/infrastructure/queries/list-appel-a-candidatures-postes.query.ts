@@ -39,7 +39,7 @@ export class ListAppelACandidaturesPostesQuery {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
-            chamber: true,
+            chambre: true,
             fonction: true,
             id: true,
             posteProfileId: true,
@@ -70,7 +70,7 @@ export class ListAppelACandidaturesPostesQuery {
         fonction: true,
         juridictionId: true,
         magistrat: { select: { nominationDate: true } },
-        posteChamber: true,
+        posteChambre: true,
         postePrecision: true,
         posteProfiled: true,
         status: true,
@@ -131,7 +131,7 @@ export class ListedAppelACandidaturesPostesDto extends createZodDto(
       )
       .meta({
         description:
-          "FIRST_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. " +
+          "PREMIER_PRESIDENT groups the heads of the cours d'appel and PRESIDENT those of the other juridictions. " +
           'ALL groups the postes of the Cour de cassation. A group without postes is left out.',
       }),
   }),

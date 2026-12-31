@@ -1,6 +1,6 @@
 import { DateOnly } from '../../../utils/date-only';
 
-import { alertsOf, type HolderFacts } from './poste-alert';
+import { alertsOf, type MagistratFacts } from './poste-alert';
 import { posteStatusOf } from './poste-status';
 import { alertFacetValues, sortedByUrgency } from './poste-urgency';
 
@@ -8,7 +8,11 @@ const TODAY = new DateOnly(2026, 11, 13);
 const PRESIDENT = { movesAfterSevenYears: true, retirementAge: 67 };
 const NO_FILTER = { alert: [], deadline: [] };
 
-function poste(name: string, facts: Partial<HolderFacts> | null, vacancyStartDate: DateOnly | null = null) {
+function poste(
+  name: string,
+  facts: Partial<MagistratFacts> | null,
+  vacanceStartDate: DateOnly | null = null,
+) {
   const alerts = facts
     ? alertsOf(
         { birthDate: null, civility: null, installationDate: null, proposition: null, ...facts },
@@ -23,13 +27,13 @@ function poste(name: string, facts: Partial<HolderFacts> | null, vacancyStartDat
       {
         alertCount: alerts.length,
         held: !!facts,
-        vacancy: vacancyStartDate
-          ? { reason: 'RETIREMENT', reasonDetail: null, startDate: vacancyStartDate }
+        vacance: vacanceStartDate
+          ? { reason: 'RETRAITE', reasonDetail: null, startDate: vacanceStartDate }
           : null,
       },
       TODAY,
     ),
-    vacancyStartDate,
+    vacanceStartDate,
   };
 }
 
@@ -43,7 +47,7 @@ const LATER_RETIREMENT = poste('retirement in ten months, proposition next month
   },
 });
 const SOON_RETIREMENT = poste('retirement in three months', { birthDate: new DateOnly(1960, 2, 13) });
-const DECLARED = poste('vacancy declared in two months', {}, new DateOnly(2027, 1, 13));
+const DECLARED = poste('vacance declared in two months', {}, new DateOnly(2027, 1, 13));
 const OCCUPIED = poste('occupied without alert', {});
 const VACANT = poste('vacant', null);
 
@@ -55,27 +59,27 @@ describe('alertFacetValues', () => {
     expect(values.deadline(LATER_RETIREMENT)).toEqual(['WITHIN_TWELVE_MONTHS']);
   });
 
-  it('answers the deadline of a declared vacancy', () => {
+  it('answers the deadline of a declared vacance', () => {
     const values = alertFacetValues(NO_FILTER, TODAY);
 
-    expect(values.deadline(poste('vacancy in eight months', {}, new DateOnly(2027, 7, 21)))).toEqual([
+    expect(values.deadline(poste('vacance in eight months', {}, new DateOnly(2027, 7, 21)))).toEqual([
       'WITHIN_TWELVE_MONTHS',
     ]);
-    expect(values.deadline(poste('vacancy started', {}, new DateOnly(2026, 11, 1)))).toEqual([
+    expect(values.deadline(poste('vacance started', {}, new DateOnly(2026, 11, 1)))).toEqual([
       'WITHIN_SIX_MONTHS',
       'WITHIN_TWELVE_MONTHS',
     ]);
-    expect(values.deadline(poste('vacancy in two years', {}, new DateOnly(2028, 11, 13)))).toEqual([]);
+    expect(values.deadline(poste('vacance in two years', {}, new DateOnly(2028, 11, 13)))).toEqual([]);
   });
 
-  it('answers both deadlines for a juridiction without holder', () => {
+  it('answers both deadlines for a juridiction without magistrat', () => {
     expect(alertFacetValues(NO_FILTER, TODAY).deadline(VACANT)).toEqual([
       'WITHIN_SIX_MONTHS',
       'WITHIN_TWELVE_MONTHS',
     ]);
   });
 
-  it('leaves out a vacancy when an alert is asked', () => {
+  it('leaves out a vacance when an alert is asked', () => {
     const values = alertFacetValues({ alert: ['RETIREMENT'], deadline: [] }, TODAY);
 
     expect(values.deadline(DECLARED)).toEqual([]);
@@ -95,7 +99,7 @@ describe('sortedByUrgency', () => {
     ]);
   });
 
-  it('puts the vacancies first, then the earliest alerts, and the occupied postes last', () => {
+  it('puts the vacances first, then the earliest alerts, and the occupied postes last', () => {
     expect(sortedByUrgency(postes, NO_FILTER, false).map(({ name }) => name)).toEqual([
       'vacant',
       'retirement in ten months, proposition next month',
@@ -104,14 +108,14 @@ describe('sortedByUrgency', () => {
     ]);
   });
 
-  it('sorts a vacancy declared ahead by its start date', () => {
+  it('sorts a vacance declared ahead by its start date', () => {
     expect(
       sortedByUrgency([OCCUPIED, SOON_RETIREMENT, DECLARED, LATER_RETIREMENT], NO_FILTER, false).map(
         ({ name }) => name,
       ),
     ).toEqual([
       'retirement in ten months, proposition next month',
-      'vacancy declared in two months',
+      'vacance declared in two months',
       'retirement in three months',
       'occupied without alert',
     ]);

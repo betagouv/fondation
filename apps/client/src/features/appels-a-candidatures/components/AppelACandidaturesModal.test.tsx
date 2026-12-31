@@ -62,8 +62,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
   ],
   targetPostes: [
     {
-      chamber: null,
-      fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' },
+      chambre: null,
+      fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
       label: 'Premier président',
       postesProfiles: [],
       profiled: false,
@@ -71,8 +71,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'premier président',
     },
     {
-      chamber: { id: 'SOCIAL', label: 'Chambre sociale' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la chambre sociale',
       postesProfiles: [],
       profiled: false,
@@ -80,8 +80,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la chambre sociale',
     },
     {
-      chamber: { id: 'CRIMINAL', label: 'Chambre criminelle' },
-      fonction: { id: 'CHAMBER_PRESIDENT', label: 'Président de chambre' },
+      chambre: { id: 'CRIMINELLE', label: 'Chambre criminelle' },
+      fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
       label: 'Président de la chambre criminelle',
       postesProfiles: [],
       profiled: false,
@@ -89,8 +89,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'président de la chambre criminelle',
     },
     {
-      chamber: null,
-      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER', label: 'Conseiller' },
       label: 'Conseiller',
       postesProfiles: [],
       profiled: false,
@@ -98,8 +98,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller',
     },
     {
-      chamber: null,
-      fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+      chambre: null,
+      fonction: { id: 'CONSEILLER', label: 'Conseiller' },
       label: 'Conseiller (profilé)',
       postesProfiles: [],
       profiled: true,
@@ -107,8 +107,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'conseiller',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade',
       postesProfiles: [],
       profiled: false,
@@ -116,8 +116,8 @@ const FORM: FoundAppelACandidaturesFormDto = {
       titleInSentence: 'auditeur 1er grade',
     },
     {
-      chamber: null,
-      fonction: { id: 'AUDITOR_FIRST_GRADE', label: 'Auditeur 1er grade' },
+      chambre: null,
+      fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
       label: 'Auditeur 1er grade (profilé)',
       postesProfiles: [],
       profiled: true,
@@ -186,7 +186,7 @@ type SentPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number
 function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPoste>): SavedPoste {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     label: poste.profiled ? `${poste.fonction.label} (profilé)` : poste.fonction.label,
     posteProfileId: null,
     precision: null,
@@ -202,7 +202,7 @@ function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPo
 function sentPoste(poste: Pick<SentPoste, 'fonction'> & Partial<SentPoste>): SentPoste {
   return {
     adaptsGuidelines: false,
-    chamber: null,
+    chambre: null,
     id: null,
     posteProfileId: null,
     precision: null,
@@ -565,7 +565,7 @@ describe('AppelACandidaturesModal', () => {
     expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeDisabled();
   });
 
-  it('opens an appel for the Cour de cassation on its postes and saves a chamber president added', async () => {
+  it('opens an appel for the Cour de cassation on its postes and saves a président de chambre added', async () => {
     const update = vi
       .spyOn($api.appelsACandidatures, 'updateAppelACandidatures')
       .mockResolvedValue({ data: undefined } as never);
@@ -573,8 +573,8 @@ describe('AppelACandidaturesModal', () => {
       ...SAVED,
       targetLabel: 'Premier président et Conseiller',
       targetPostes: [
-        savedPoste({ fonction: { id: 'FIRST_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
-        savedPoste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-2' }),
+        savedPoste({ fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
+        savedPoste({ fonction: { id: 'CONSEILLER', label: 'Conseiller' }, id: 'poste-2' }),
       ],
       type: { id: 'CCASS', label: 'Cour de cassation' },
       typeInSentence: 'de la Cour de cassation',
@@ -597,9 +597,9 @@ describe('AppelACandidaturesModal', () => {
       expect.objectContaining({
         body: expect.objectContaining({
           targetPostes: [
-            sentPoste({ fonction: 'FIRST_PRESIDENT', id: 'poste-1' }),
-            sentPoste({ chamber: 'SOCIAL', fonction: 'CHAMBER_PRESIDENT' }),
-            sentPoste({ fonction: 'COUNSELLOR', id: 'poste-2' }),
+            sentPoste({ fonction: 'PREMIER_PRESIDENT', id: 'poste-1' }),
+            sentPoste({ chambre: 'SOCIALE', fonction: 'PRESIDENT_DE_CHAMBRE' }),
+            sentPoste({ fonction: 'CONSEILLER', id: 'poste-2' }),
           ],
         }),
       }),
@@ -623,7 +623,7 @@ describe('AppelACandidaturesModal', () => {
     expect(screen.getAllByRole('combobox', { name: 'Intitulé du poste' })).toHaveLength(1);
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ targetPostes: [sentPoste({ fonction: 'FIRST_PRESIDENT' })] }),
+        body: expect.objectContaining({ targetPostes: [sentPoste({ fonction: 'PREMIER_PRESIDENT' })] }),
       }),
     );
   });
@@ -920,7 +920,7 @@ describe('AppelACandidaturesModal', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          targetPostes: [sentPoste({ fonction: 'FIRST_PRESIDENT' }), sentPoste({ fonction: 'COUNSELLOR' })],
+          targetPostes: [sentPoste({ fonction: 'PREMIER_PRESIDENT' }), sentPoste({ fonction: 'CONSEILLER' })],
           type: 'CCASS',
         }),
       }),
@@ -950,9 +950,9 @@ describe('AppelACandidaturesModal', () => {
       expect.objectContaining({
         body: expect.objectContaining({
           targetPostes: [
-            sentPoste({ fonction: 'COUNSELLOR' }),
+            sentPoste({ fonction: 'CONSEILLER' }),
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               precision: 'chargé de mission à la première présidence',
               profiled: true,
             }),
@@ -984,7 +984,7 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               posteProfileId: KNOWN_POSTE.id,
               precision: KNOWN_POSTE.precision,
               profiled: true,
@@ -1016,7 +1016,7 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               posteProfileId: KNOWN_POSTE.id,
               precision: KNOWN_POSTE.precision,
               profiled: true,
@@ -1050,7 +1050,7 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               posteProfileId: KNOWN_POSTE.id,
               precision: 'chargé de mission auprès du SDER et du rapport',
               profiled: true,
@@ -1091,7 +1091,7 @@ describe('AppelACandidaturesModal', () => {
       expect.objectContaining({
         body: expect.objectContaining({
           targetPostes: [
-            sentPoste({ fonction: 'COUNSELLOR', posteProfileId: KNOWN_POSTE.id, precision, profiled: true }),
+            sentPoste({ fonction: 'CONSEILLER', posteProfileId: KNOWN_POSTE.id, precision, profiled: true }),
           ],
         }),
       }),
@@ -1207,7 +1207,7 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               posteProfileId: null,
               precision: 'chargé de mission à la première présidence',
               profiled: true,
@@ -1234,7 +1234,7 @@ describe('AppelACandidaturesModal', () => {
       targetLabel: 'Conseiller (profilé)',
       targetPostes: [
         savedPoste({
-          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+          fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'poste-1',
           posteProfileId: KNOWN_POSTE.id,
           precision: KNOWN_POSTE.precision,
@@ -1340,7 +1340,7 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({
-              fonction: 'COUNSELLOR',
+              fonction: 'CONSEILLER',
               posteProfileId: KNOWN_POSTE.id,
               precision: KNOWN_POSTE.precision,
               profiled: true,
@@ -1399,7 +1399,7 @@ describe('AppelACandidaturesModal', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          targetPostes: [sentPoste({ fonction: 'COUNSELLOR', posteProfileId: null, profiled: true })],
+          targetPostes: [sentPoste({ fonction: 'CONSEILLER', posteProfileId: null, profiled: true })],
         }),
       }),
     );
@@ -1412,7 +1412,7 @@ describe('AppelACandidaturesModal', () => {
       targetLabel: 'Conseiller (profilé)',
       targetPostes: [
         savedPoste({
-          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+          fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'poste-1',
           posteProfileId: KNOWN_POSTE.id,
           precision: KNOWN_POSTE.precision,
@@ -1469,8 +1469,8 @@ describe('AppelACandidaturesModal', () => {
       expect.objectContaining({
         body: expect.objectContaining({
           targetPostes: [
-            sentPoste({ fonction: 'FIRST_PRESIDENT' }),
-            sentPoste({ adaptsGuidelines: true, fonction: 'COUNSELLOR' }),
+            sentPoste({ fonction: 'PREMIER_PRESIDENT' }),
+            sentPoste({ adaptsGuidelines: true, fonction: 'CONSEILLER' }),
           ],
         }),
       }),
@@ -1487,7 +1487,7 @@ describe('AppelACandidaturesModal', () => {
       targetPostes: [
         savedPoste({
           adaptsGuidelines: true,
-          fonction: { id: 'COUNSELLOR', label: 'Conseiller' },
+          fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'poste-1',
         }),
       ],
@@ -1504,7 +1504,7 @@ describe('AppelACandidaturesModal', () => {
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          targetPostes: [sentPoste({ fonction: 'COUNSELLOR', id: 'poste-1' })],
+          targetPostes: [sentPoste({ fonction: 'CONSEILLER', id: 'poste-1' })],
         }),
       }),
     );
@@ -1518,7 +1518,7 @@ describe('AppelACandidaturesModal', () => {
         documentMetadataRequired,
         targetLabel: 'Conseiller (profilé)',
         targetPostes: [
-          savedPoste({ fonction: { id: 'COUNSELLOR', label: 'Conseiller' }, id: 'poste-1', profiled: true }),
+          savedPoste({ fonction: { id: 'CONSEILLER', label: 'Conseiller' }, id: 'poste-1', profiled: true }),
         ],
         type: { id: 'CCASS', label: 'Cour de cassation' },
         typeInSentence: 'de la Cour de cassation',

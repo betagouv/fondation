@@ -72,7 +72,7 @@ export class VivierFinder {
           ? { juridictionId: query.poste.juridictionId }
           : 'posteProfileId' in query.poste
             ? { posteProfileId: query.poste.posteProfileId }
-            : { fonction: query.poste.fonction, posteChamber: query.poste.chamber },
+            : { fonction: query.poste.fonction, posteChambre: query.poste.chambre },
     });
     const today = DateOnly.fromInstantInParis(query.now);
     const read = candidatures.map((candidature) => ({
@@ -148,9 +148,9 @@ export class VivierFinder {
   }
 }
 
-/** a chamber is told apart by its id: the ids of the chambers and of the fonctions differ */
+/** a chambre is told apart by its id: the ids of the chambres and of the fonctions differ */
 function courDeCassationPoste(poste: CourDeCassationVivierPoste): FoundVivierPoste {
   if (!hasVivier(poste)) throw new NotFoundException();
   const label = fonctionVivierLabelOf(poste);
-  return { id: poste.chamber ?? poste.fonction, label, shortLabel: label };
+  return { id: poste.chambre ?? poste.fonction, label, shortLabel: label };
 }

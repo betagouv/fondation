@@ -18,19 +18,19 @@ import type {
   PrecisionChange,
 } from '../domain/appel-a-candidatures';
 import {
-  documentStatusOf,
+  type Destinataire,
+  printedDestinatairesOf,
+  proposedDestinatairesOf,
+} from '../domain/appel-a-candidatures-destinataires';
+import {
   AppelACandidaturesDocument,
   AppelACandidaturesDocumentDeleted,
   AppelACandidaturesDocumentGenerated,
   AppelACandidaturesDocumentUpdated,
   AppelACandidaturesDocumentValidated,
   type DocumentActor,
+  documentStatusOf,
 } from '../domain/appel-a-candidatures-document';
-import {
-  printedRecipientsOf,
-  proposedRecipientsOf,
-  type Recipient,
-} from '../domain/appel-a-candidatures-recipients';
 
 import { changedPosteOf } from './appel-a-candidatures.repository';
 import { PostesProfiles } from './postes-profiles';
@@ -66,10 +66,10 @@ export class AppelACandidaturesDocumentRepository {
         document: {
           select: {
             date: true,
+            destinataires: { select: { fonction: true, gender: true } },
             html: true,
             pdfId: true,
-            recipients: { select: { gender: true, office: true } },
-            signatory: true,
+            signataire: true,
           },
         },
         id: true,
@@ -80,7 +80,7 @@ export class AppelACandidaturesDocumentRepository {
           orderBy: { rank: 'asc' },
           select: {
             adaptsGuidelines: true,
-            chamber: true,
+            chambre: true,
             fonction: true,
             id: true,
             posteProfileId: true,
@@ -93,9 +93,9 @@ export class AppelACandidaturesDocumentRepository {
       where: { id: appelId },
     });
     if (!appel) throw new NotFoundException();
-    const proposedRecipients = proposedRecipientsOf(
-      await this.db.tx.appelACandidaturesRecipient.findMany({
-        select: { gender: true, office: true } satisfies Prisma.AppelACandidaturesRecipientSelect,
+    const proposedDestinataires = proposedDestinatairesOf(
+      await this.db.tx.appelACandidaturesDestinataire.findMany({
+        select: { fonction: true, gender: true } satisfies Prisma.AppelACandidaturesDestinataireSelect,
       }),
     );
 
@@ -112,12 +112,12 @@ export class AppelACandidaturesDocumentRepository {
       },
       document: document && {
         date: DateOnly.fromUtcDate(document.date),
+        destinataires: printedDestinatairesOf(document.destinataires, proposedDestinataires),
         html: document.html,
-        recipients: printedRecipientsOf(document.recipients, proposedRecipients),
-        signatory: document.signatory,
+        signataire: document.signataire,
         status: documentStatusOf(appel, document, appel.attachments),
       },
-      proposedRecipients,
+      proposedDestinataires,
     });
   }
 
@@ -148,8 +148,8 @@ export class AppelACandidaturesDocumentRepository {
       data: {
         appelId: message.id,
         date: message.metadata.date.toDate(),
-        recipients: { create: [...message.metadata.recipients] },
-        signatory: message.metadata.signatory,
+        destinataires: { create: [...message.metadata.destinataires] },
+        signataire: message.metadata.signataire,
       },
     });
     await this.journal('DOCUMENT_GENERATED', message);
@@ -170,7 +170,7 @@ export class AppelACandidaturesDocumentRepository {
         // a text edited or generated again catches up with its appel while a kept one stays behind
         ...(message.html !== undefined && { outdated: false }),
         ...(message.backToDraft && { pdfId: null }),
-        signatory: message.metadata.signatory,
+        signataire: message.metadata.signataire,
       },
       where: { appelId: message.id },
     });
@@ -180,12 +180,15 @@ export class AppelACandidaturesDocumentRepository {
         where: { id: message.id },
       });
     if (message.backToDraft && previous?.pdf) this.files.delete([previous.pdf]);
-    if (message.fields.some(({ field }) => field === 'DOCUMENT_RECIPIENTS')) {
-      await this.db.tx.appelACandidaturesDocumentRecipient.deleteMany({ where: { appelId: message.id } });
-      await this.db.tx.appelACandidaturesDocumentRecipient.createMany({
-        data: message.metadata.recipients.map((recipient) => ({ ...recipient, appelId: message.id })),
+    if (message.fields.some(({ field }) => field === 'DOCUMENT_DESTINATAIRES')) {
+      await this.db.tx.appelACandidaturesDocumentDestinataire.deleteMany({ where: { appelId: message.id } });
+      await this.db.tx.appelACandidaturesDocumentDestinataire.createMany({
+        data: message.metadata.destinataires.map((destinataire) => ({
+          ...destinataire,
+          appelId: message.id,
+        })),
       });
-      await this.proposeRecipients(message.changedRecipients);
+      await this.proposeDestinataires(message.changedDestinataires);
     }
 
     // a change the document does not print is an update of the appel as from its form: the trace of the document dates
@@ -205,14 +208,19 @@ export class AppelACandidaturesDocumentRepository {
   }
 
   /** inserted once then updated in place since two saves may cross */
-  private async proposeRecipients(recipients: readonly Recipient[]) {
-    await this.db.tx.appelACandidaturesRecipient.createMany({ data: [...recipients], skipDuplicates: true });
+  private async proposeDestinataires(destinataires: readonly Destinataire[]) {
+    await this.db.tx.appelACandidaturesDestinataire.createMany({
+      data: [...destinataires],
+      skipDuplicates: true,
+    });
     for (const gender of ['FEMALE', 'MALE'] as const)
-      await this.db.tx.appelACandidaturesRecipient.updateMany({
+      await this.db.tx.appelACandidaturesDestinataire.updateMany({
         data: { gender },
         where: {
-          office: {
-            in: recipients.filter((recipient) => recipient.gender === gender).map(({ office }) => office),
+          fonction: {
+            in: destinataires
+              .filter((destinataire) => destinataire.gender === gender)
+              .map(({ fonction }) => fonction),
           },
         },
       });

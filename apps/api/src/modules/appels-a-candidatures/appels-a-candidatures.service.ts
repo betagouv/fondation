@@ -20,9 +20,9 @@ import {
   type TargetJuridictionType,
 } from './domain/appel-a-candidatures';
 import type { AppelACandidaturesAttachmentType } from './domain/appel-a-candidatures-attachments';
-import type { AppelACandidaturesSignatory } from './domain/appel-a-candidatures-document';
+import type { Destinataire } from './domain/appel-a-candidatures-destinataires';
+import type { AppelACandidaturesSignataire } from './domain/appel-a-candidatures-document';
 import type { AppelACandidaturesPeriod } from './domain/appel-a-candidatures-period';
-import type { Recipient } from './domain/appel-a-candidatures-recipients';
 import type { AppelACandidaturesSortableColumn } from './domain/appel-a-candidatures-sorting';
 import type { SentCandidature } from './domain/candidature';
 import { CANDIDATURE_ATTACHMENT_MAX_BYTES, FileTooLarge, formatOf } from './domain/candidature-attachment';
@@ -318,7 +318,7 @@ export class AppelsACandidaturesService {
     deadline: DateOnly | null;
     precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
-    signatory: AppelACandidaturesSignatory | null;
+    signataire: AppelACandidaturesSignataire | null;
   }): Promise<void> {
     const { actor, appelId, ...metadata } = command;
     const document = await this.documents.find({ appelId });
@@ -462,7 +462,7 @@ export class AppelsACandidaturesService {
     deadline: DateOnly | null;
     precisions: readonly PostePrecision[];
     publishedOn: DateOnly | null;
-    signatory: AppelACandidaturesSignatory | null;
+    signataire: AppelACandidaturesSignataire | null;
   }): Promise<void> {
     const { actor, appelId, ...update } = command;
     const document = await this.documents.find({ appelId });
@@ -476,15 +476,15 @@ export class AppelsACandidaturesService {
   }
 
   @Transactional()
-  async changeAppelACandidaturesDocumentRecipients(command: {
+  async changeAppelACandidaturesDocumentDestinataires(command: {
     actor: { id: string; isAdmin: boolean };
     appelId: string;
-    recipients: readonly Recipient[];
+    destinataires: readonly Destinataire[];
   }): Promise<void> {
     const document = await this.documents.find(command);
-    document.changeRecipients({
+    document.changeDestinataires({
       actor: await this.documents.actorOf(command.actor),
-      recipients: command.recipients,
+      destinataires: command.destinataires,
     });
     await this.documents.persist(document);
   }

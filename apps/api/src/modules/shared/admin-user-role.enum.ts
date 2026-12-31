@@ -78,7 +78,7 @@ export function presidentDeSeanceRoleLabel(role: PresidentDeSeanceRole, gender: 
 }
 
 /** the signatures of the procès-verbal keep their article and drop the formation */
-const SIGNATORY_ROLE_LABELS = {
+const SIGNATAIRE_ROLE_LABELS = {
   PRESIDENT_PARQUET: { FEMALE: 'la présidente', MALE: 'le président' },
   PRESIDENT_SIEGE: { FEMALE: 'la présidente', MALE: 'le président' },
   PRESIDENT_SUPPLEANT_PARQUET: { FEMALE: 'la présidente suppléante', MALE: 'le président suppléant' },
@@ -89,8 +89,8 @@ const SIGNATORY_ROLE_LABELS = {
     MALE: 'le secrétaire général adjoint',
   },
 } as const satisfies Partial<Record<AdminUserRoleEnum, Record<GenderEnum, string>>>;
-export type SignatoryRole = keyof typeof SIGNATORY_ROLE_LABELS;
+export type SignataireRole = keyof typeof SIGNATAIRE_ROLE_LABELS;
 
-export function signatoryRoleLabel(role: SignatoryRole, gender: GenderEnum): string {
-  return SIGNATORY_ROLE_LABELS[role][gender];
+export function signataireRoleLabel(role: SignataireRole, gender: GenderEnum): string {
+  return SIGNATAIRE_ROLE_LABELS[role][gender];
 }

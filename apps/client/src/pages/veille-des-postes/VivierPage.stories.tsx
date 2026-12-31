@@ -8,7 +8,7 @@ import type { FoundCandidatureDto, ListedVivierDto } from '@api/types';
 
 import {
   CourDAppelVivierPage,
-  CourDeCassationChamberVivierPage,
+  CourDeCassationChambreVivierPage,
   CourDeCassationPosteProfileVivierPage,
   CourDeCassationVivierPage,
 } from './VivierPage';
@@ -60,10 +60,10 @@ const SRI_PRECISION =
   "chargé de mission à la première présidence, chef du service des relations internationales (SRI), en charge des réseaux judiciaires européens, des coopérations avec les cours suprêmes étrangères et de l'accueil des délégations officielles";
 
 const TARGET_POSTES: Record<StoryArgs['poste'], FoundCandidatureDto['targetPoste']> = {
-  COUNSELLOR: { label: 'Conseiller' },
+  CHAMBRE_SOCIALE: { label: 'Président de la chambre sociale' },
+  CONSEILLER: { label: 'Conseiller' },
   COUR_D_APPEL: null,
-  PROFILED_COUNSELLOR: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
-  SOCIAL_CHAMBER: { label: 'Président de la chambre sociale' },
+  PROFILED_CONSEILLER: { label: `Conseiller (profilé) - ${SRI_PRECISION}` },
 };
 
 /** a magistrat answering both appels applies twice */
@@ -93,14 +93,14 @@ function vivierOf(candidatureCount: number): VivierItem[] {
 type StoryArgs = {
   candidatureCount: 0 | 3 | 45;
   found: boolean;
-  poste: 'COUNSELLOR' | 'COUR_D_APPEL' | 'PROFILED_COUNSELLOR' | 'SOCIAL_CHAMBER';
+  poste: 'CONSEILLER' | 'COUR_D_APPEL' | 'PROFILED_CONSEILLER' | 'CHAMBRE_SOCIALE';
 };
 
 const UNVERIFIED_COUNTS = { 0: 0, 3: 0, 45: 6 } satisfies Record<StoryArgs['candidatureCount'], number>;
 
 function VivierPageStory(props: StoryArgs) {
   // a control changed loads the vivier again rather than keeping the one already loaded
-  if (props.poste === 'COUNSELLOR')
+  if (props.poste === 'CONSEILLER')
     return (
       <PageStory
         key={JSON.stringify(props)}
@@ -113,7 +113,7 @@ function VivierPageStory(props: StoryArgs) {
         <CourDeCassationVivierPage />
       </PageStory>
     );
-  if (props.poste === 'PROFILED_COUNSELLOR')
+  if (props.poste === 'PROFILED_CONSEILLER')
     return (
       <PageStory
         key={JSON.stringify(props)}
@@ -127,17 +127,17 @@ function VivierPageStory(props: StoryArgs) {
         <CourDeCassationPosteProfileVivierPage />
       </PageStory>
     );
-  if (props.poste === 'SOCIAL_CHAMBER')
+  if (props.poste === 'CHAMBRE_SOCIALE')
     return (
       <PageStory
         key={JSON.stringify(props)}
-        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER, {
-          chamber: 'chambre-sociale',
+        location={generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER, {
+          chambre: 'chambre-sociale',
         })}
-        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBER_VIVIER}
+        path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER}
         view="sg"
       >
-        <CourDeCassationChamberVivierPage />
+        <CourDeCassationChambreVivierPage />
       </PageStory>
     );
   return (
@@ -171,7 +171,7 @@ const meta = {
       control: 'inline-radio',
       description:
         "Le premier président d'une cour d'appel, les conseillers de la Cour de cassation, la présidence de sa chambre sociale ou l'un de ses postes de conseiller profilés. Pour la Cour de cassation le panneau donne le poste que vise la candidature. Un poste profilé n'entre pas dans le vivier de sa fonction : il a le sien d'un appel à l'autre et son titre donne sa précision entière.",
-      options: ['COUR_D_APPEL', 'COUNSELLOR', 'SOCIAL_CHAMBER', 'PROFILED_COUNSELLOR'],
+      options: ['COUR_D_APPEL', 'CONSEILLER', 'CHAMBRE_SOCIALE', 'PROFILED_CONSEILLER'],
     },
   },
   beforeEach: ({ args, msw }) => {
@@ -196,15 +196,15 @@ const meta = {
           ],
           nextPageIndex: page * limit < vivier.length ? page + 1 : undefined,
           poste: {
-            COUNSELLOR: { id: 'COUNSELLOR', label: 'Conseillers de la Cour de cassation' },
+            CHAMBRE_SOCIALE: {
+              id: 'SOCIALE',
+              label: 'Président de la chambre sociale de la Cour de cassation',
+            },
+            CONSEILLER: { id: 'CONSEILLER', label: 'Conseillers de la Cour de cassation' },
             COUR_D_APPEL: { id: 'CA  AGEN', label: "Cour d'appel d'Agen" },
-            PROFILED_COUNSELLOR: {
+            PROFILED_CONSEILLER: {
               id: SRI_POSTE_PROFILE_ID,
               label: `Conseiller (profilé) de la Cour de cassation - ${SRI_PRECISION}`,
-            },
-            SOCIAL_CHAMBER: {
-              id: 'SOCIAL',
-              label: 'Président de la chambre sociale de la Cour de cassation',
             },
           }[args.poste],
           totalCount: vivier.length,

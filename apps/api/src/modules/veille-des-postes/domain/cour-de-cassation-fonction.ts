@@ -1,31 +1,31 @@
 import {
-  COUR_DE_CASSATION_FONCTION_HOLDERS,
+  COUR_DE_CASSATION_FONCTION_PLURALS,
   COUR_DE_CASSATION_FONCTIONS,
   type CourDeCassationFonction,
 } from '../../shared/cour-de-cassation-fonction.enum';
 
 export const COUR_DE_CASSATION_ID = 'CC  PARIS';
 
-export const HOLDER_SERVICES = ['EXTRAORDINARY', 'ORDINARY'] as const;
-export type HolderService = (typeof HOLDER_SERVICES)[number];
+export const SERVICE_TYPES = ['EXTRAORDINARY', 'ORDINARY'] as const;
+export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 export type RankedLolfiPostes = { fonctionIds: string[]; gradeIds: (string | null)[]; ranks: number[] };
 
-const EXTRAORDINARY_SERVICE_COUNSELLOR = 'C SE';
+const CONSEILLER_EN_SERVICE_EXTRAORDINAIRE = 'C SE';
 
 // the grades follow the scale of 01/12/2025, where G1 is the first and lowest grade. LOLFI still names many
 // fonctions after the former scale, where II was the second and lowest grade and I the first
 const LOLFI_POSTES: Record<CourDeCassationFonction, { fonctionIds: string[]; gradeIds: string[] | null }> = {
-  AUDITOR_FIRST_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G1', 'II'] },
-  AUDITOR_SECOND_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G2', 'I'] },
-  CHAMBER_PRESIDENT: { fonctionIds: ['PC'], gradeIds: null },
-  COUNSELLOR: { fonctionIds: ['C', EXTRAORDINARY_SERVICE_COUNSELLOR], gradeIds: null },
-  FIRST_PRESIDENT: { fonctionIds: ['PP'], gradeIds: null },
-  REFERENDARY_COUNSELLOR: { fonctionIds: ['CR'], gradeIds: null },
+  AUDITEUR_PREMIER_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G1', 'II'] },
+  AUDITEUR_SECOND_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G2', 'I'] },
+  CONSEILLER: { fonctionIds: ['C', CONSEILLER_EN_SERVICE_EXTRAORDINAIRE], gradeIds: null },
+  CONSEILLER_REFERENDAIRE: { fonctionIds: ['CR'], gradeIds: null },
+  PREMIER_PRESIDENT: { fonctionIds: ['PP'], gradeIds: null },
+  PRESIDENT_DE_CHAMBRE: { fonctionIds: ['PC'], gradeIds: null },
 };
 
 export function courDeCassationFonctions(): { id: CourDeCassationFonction; label: string }[] {
-  return COUR_DE_CASSATION_FONCTIONS.map((id) => ({ id, label: COUR_DE_CASSATION_FONCTION_HOLDERS[id] }));
+  return COUR_DE_CASSATION_FONCTIONS.map((id) => ({ id, label: COUR_DE_CASSATION_FONCTION_PLURALS[id] }));
 }
 
 /** the LOLFI fonctions ranked by the hierarchy, as parallel lists for SQL */
@@ -63,12 +63,12 @@ export function courDeCassationFonctionOfRank(rank: number): CourDeCassationFonc
   return COUR_DE_CASSATION_FONCTIONS[rank]!;
 }
 
-const SERVICE_LABELS: Record<HolderService, string> = {
+const SERVICE_LABELS: Record<ServiceType, string> = {
   EXTRAORDINARY: 'Service extraordinaire',
   ORDINARY: 'Service ordinaire',
 };
 
-export function holderServiceOf(fonctionId: string | null): { id: HolderService; label: string } {
-  const id = fonctionId === EXTRAORDINARY_SERVICE_COUNSELLOR ? 'EXTRAORDINARY' : 'ORDINARY';
+export function serviceTypeOf(fonctionId: string | null): { id: ServiceType; label: string } {
+  const id = fonctionId === CONSEILLER_EN_SERVICE_EXTRAORDINAIRE ? 'EXTRAORDINARY' : 'ORDINARY';
   return { id, label: SERVICE_LABELS[id] };
 }

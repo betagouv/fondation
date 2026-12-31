@@ -139,8 +139,8 @@ export function drawMagistratCareer(
   }
 
   const formation = poste.fonction?.formation ?? random.pick(Object.values(LolfiFormationEnum));
-  const auditor = civilite === 'MME' ? 'Auditric Just' : 'Aud Just';
-  const steps = [biographyStep(auditor, undefined, schoolEntry, schoolEntry)];
+  const auditeur = civilite === 'MME' ? 'Auditric Just' : 'Aud Just';
+  const steps = [biographyStep(auditeur, undefined, schoolEntry, schoolEntry)];
 
   for (let date = firstPoste; date < subYears(installation, 2); date = addYears(date, random.int(3, 6))) {
     const fonctions = gradeAt(date) === 'G1' ? FIRST_GRADE_FONCTIONS : HIGHER_GRADE_FONCTIONS;

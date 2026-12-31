@@ -4,23 +4,23 @@ describe('watchedPosteOf', () => {
   it.each([
     [
       { fonctionId: 'PP', gradeId: 'HH', juridictionId: 'CA  AGEN', juridictionTypeId: 'CA' },
-      'COUR_D_APPEL_FIRST_PRESIDENT',
+      'PREMIER_PRESIDENT_COUR_D_APPEL',
     ],
     [
       { fonctionId: 'ACC', gradeId: 'II', juridictionId: 'CC  PARIS', juridictionTypeId: 'CC' },
-      'AUDITOR_FIRST_GRADE',
+      'AUDITEUR_PREMIER_GRADE',
     ],
     [
       { fonctionId: 'PP', gradeId: 'HH', juridictionId: 'CC  PARIS', juridictionTypeId: 'CC' },
-      'FIRST_PRESIDENT',
+      'PREMIER_PRESIDENT',
     ],
     [
       { fonctionId: 'P', gradeId: 'I', juridictionId: 'TJ  AGEN', juridictionTypeId: 'TJ' },
-      'TRIBUNAL_JUDICIAIRE_PRESIDENT',
+      'PRESIDENT_TRIBUNAL_JUDICIAIRE',
     ],
     [
       { fonctionId: 'P', gradeId: 'I', juridictionId: 'TPI NOUMEA', juridictionTypeId: 'TPI' },
-      'TRIBUNAL_JUDICIAIRE_PRESIDENT',
+      'PRESIDENT_TRIBUNAL_JUDICIAIRE',
     ],
     [
       {
@@ -29,7 +29,7 @@ describe('watchedPosteOf', () => {
         juridictionId: 'TSA SAINT PIERRE ET MIQUELON',
         juridictionTypeId: 'TSA',
       },
-      'COUR_D_APPEL_FIRST_PRESIDENT',
+      'PREMIER_PRESIDENT_COUR_D_APPEL',
     ],
   ])('recognizes %j as %s', (lolfi, poste) => {
     expect(watchedPosteOf(lolfi)).toBe(poste);
