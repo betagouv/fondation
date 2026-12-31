@@ -4,7 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
-import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { type InitialEntry, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
@@ -12,6 +12,7 @@ import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { FROM_PARENT } from '@/shared/hooks/useBackThroughHistory';
 import { ACTION_ICONS } from '@/shared/ui/icons';
 import { ToastProvider } from '@/shared/ui/toast';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { httpAssert } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
@@ -135,7 +136,7 @@ function renderPage(options: { entries?: InitialEntry[]; userId?: string } = {})
       <QueryClientProvider client={client}>
         <ToastProvider>
           <ConfirmModalProvider>
-            <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+            <DataMemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
               <NuqsTestingAdapter>
                 <ErrorBoundary>
                   <CurrentPath />
@@ -160,7 +161,7 @@ function renderPage(options: { entries?: InitialEntry[]; userId?: string } = {})
                   </Routes>
                 </ErrorBoundary>
               </NuqsTestingAdapter>
-            </MemoryRouter>
+            </DataMemoryRouter>
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>

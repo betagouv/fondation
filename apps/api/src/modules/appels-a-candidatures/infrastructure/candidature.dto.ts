@@ -5,6 +5,7 @@ import { errorAnswerShape } from '../../framework/exception';
 import { FILE_NAME_MAX_LENGTH } from '../../framework/files';
 import { CANDIDATURE_MAGISTRAT_STATUSES, CANDIDATURE_STATUSES } from '../domain/candidature';
 import { CANDIDATURE_ATTACHMENT_MAX_BYTES, SIGNATURE_BYTES } from '../domain/candidature-attachment';
+import { CANDIDATURE_SG_COMMENT_MAX_LENGTH } from '../domain/candidature-sg-comment';
 import { CANDIDATURE_STATES } from '../domain/listed-candidature';
 
 /**
@@ -19,7 +20,7 @@ const text = (max: number) =>
     .max(max)
     .regex(/^[^\0]*$/);
 const TEXT_MAX_LENGTH = 200;
-const CANDIDATURE_COMMENT_MAX_LENGTH = 2_000;
+const MAGISTRAT_COMMENT_MAX_LENGTH = 2_000;
 // Any UUID, whatever its version, as ParseUUIDPipe takes one on the routes of the public API: z.uuid() would refuse
 // in a body an identifier a route took, as the `attachmentId` of a file
 const identifier = () => z.guid();
@@ -59,12 +60,12 @@ export class SendCandidatureDto extends createZodDto(
         'at the same millisecond, is ignored (204). Fondation judges the deadline of the appel on it (in Paris), not ' +
         'on when the sending comes in',
     }),
-    comment: text(CANDIDATURE_COMMENT_MAX_LENGTH)
+    comment: text(MAGISTRAT_COMMENT_MAX_LENGTH)
       .nullish()
       .transform((comment) => comment || null)
       .meta({
         description:
-          `What the magistrat typed in the "Commentaire" field of the form. ${CANDIDATURE_COMMENT_MAX_LENGTH} ` +
+          `What the magistrat typed in the "Commentaire" field of the form. ${MAGISTRAT_COMMENT_MAX_LENGTH} ` +
           'characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the ' +
           'previous one',
       }),
@@ -207,4 +208,8 @@ export class ListCandidaturesDto extends createZodDto(
     posteId: z.string().min(1).max(100),
     status: z.enum(CANDIDATURE_STATES).optional(),
   }),
+) {}
+
+export class WriteCandidatureSgCommentDto extends createZodDto(
+  z.object({ comment: text(CANDIDATURE_SG_COMMENT_MAX_LENGTH) }),
 ) {}

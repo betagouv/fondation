@@ -1,9 +1,13 @@
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { IntlProvider } from 'react-intl';
+import { Link } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useSidePanel, type SidePanelContextValue } from '../../context/side-panel.context';
 import { SidePanelProvider } from '../../context/SidePanelProvider';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { makeSessionPropositionList } from '@/test-utils/factories/session-proposition.factory';
 
 import { useUnsavedGuard } from './use-unsaved-guard.hook';
@@ -30,17 +34,24 @@ function setup() {
   }
 
   const ui = (isDirty: boolean) => (
-    <NuqsTestingAdapter hasMemory>
-      <SidePanelProvider
-        isFetching={false}
-        onEndReached={vi.fn()}
-        propositions={makeSessionPropositionList(['a', 'b'])}
-        totalCount={2}
-      >
-        <Consumer />
-        <Guarded isDirty={isDirty} />
-      </SidePanelProvider>
-    </NuqsTestingAdapter>
+    <IntlProvider defaultLocale="fr" locale="fr">
+      <NuqsTestingAdapter hasMemory>
+        <DataMemoryRouter>
+          <ConfirmModalProvider>
+            <SidePanelProvider
+              isFetching={false}
+              onEndReached={vi.fn()}
+              propositions={makeSessionPropositionList(['a', 'b'])}
+              totalCount={2}
+            >
+              <Consumer />
+              <Guarded isDirty={isDirty} />
+              <Link to="/ailleurs">Ailleurs</Link>
+            </SidePanelProvider>
+          </ConfirmModalProvider>
+        </DataMemoryRouter>
+      </NuqsTestingAdapter>
+    </IntlProvider>
   );
 
   const view = render(ui(false));
@@ -93,6 +104,16 @@ describe('useUnsavedGuard', () => {
     expect(t.panel().activeProposition?.id).toBe('b');
   });
 
+  it('asks before a link leaves the page and warns under the field', async () => {
+    const t = setup();
+    await t.setDirty(true);
+
+    await flushQueryState(() => screen.getByRole('link', { name: 'Ailleurs' }).click());
+
+    expect(screen.getByRole('dialog', { name: 'Modifications non enregistrées' })).toBeInTheDocument();
+    expect(t.showWarning()).toBe(true);
+  });
+
   it('unregisters its guard and releases the block on unmount', async () => {
     const panelRef: { current: SidePanelContextValue | null } = { current: null };
     function Consumer() {
@@ -104,17 +125,23 @@ describe('useUnsavedGuard', () => {
       return null;
     }
     const ui = (mounted: boolean) => (
-      <NuqsTestingAdapter hasMemory>
-        <SidePanelProvider
-          isFetching={false}
-          onEndReached={vi.fn()}
-          propositions={makeSessionPropositionList(['a', 'b'])}
-          totalCount={2}
-        >
-          <Consumer />
-          {mounted && <Guarded />}
-        </SidePanelProvider>
-      </NuqsTestingAdapter>
+      <IntlProvider defaultLocale="fr" locale="fr">
+        <NuqsTestingAdapter hasMemory>
+          <DataMemoryRouter>
+            <ConfirmModalProvider>
+              <SidePanelProvider
+                isFetching={false}
+                onEndReached={vi.fn()}
+                propositions={makeSessionPropositionList(['a', 'b'])}
+                totalCount={2}
+              >
+                <Consumer />
+                {mounted && <Guarded />}
+              </SidePanelProvider>
+            </ConfirmModalProvider>
+          </DataMemoryRouter>
+        </NuqsTestingAdapter>
+      </IntlProvider>
     );
     const view = render(ui(false));
     const panel = () => panelRef.current!;

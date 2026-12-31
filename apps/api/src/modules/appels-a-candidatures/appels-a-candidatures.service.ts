@@ -35,6 +35,7 @@ import type { CreatedAppelACandidaturesDto } from './infrastructure/appel-a-cand
 import { AppelACandidaturesRepository } from './infrastructure/appel-a-candidatures.repository';
 import { checkedContent } from './infrastructure/attachment-content';
 import { CandidatureAttachmentRepository } from './infrastructure/candidature-attachment.repository';
+import { CandidatureSgCommentRepository } from './infrastructure/candidature-sg-comment.repository';
 import { CandidatureRepository } from './infrastructure/candidature.repository';
 import { AppelACandidaturesDocumentHtmlFinder } from './infrastructure/finders/appel-a-candidatures-document-html.finder';
 import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-candidates.finder';
@@ -90,6 +91,7 @@ import { ValidateAppelACandidaturesDocumentUseCase } from './infrastructure/use-
 @Injectable()
 export class AppelsACandidaturesService {
   constructor(
+    private readonly candidatureSgComments: CandidatureSgCommentRepository,
     private readonly candidatures: CandidatureRepository,
     private readonly attachments: CandidatureAttachmentRepository,
     private readonly appelAttachments: AppelACandidaturesAttachmentsRepository,
@@ -146,7 +148,7 @@ export class AppelsACandidaturesService {
 
   /** @internal */
   internalListVivier(
-    query: VivierQuery & { pagination: Pagination; poste: VivierPoste },
+    query: VivierQuery & { pagination: Pagination; poste: VivierPoste; withComments: boolean },
   ): Promise<ListedVivierDto> {
     return this.listVivierQuery.handle(query);
   }
@@ -428,6 +430,18 @@ export class AppelsACandidaturesService {
     await this.candidatures.persist(candidature);
 
     return candidature.messages.length > 0 ? 'STORED' : 'IGNORED';
+  }
+
+  @Transactional()
+  async writeCandidatureSgComment(command: {
+    appelId: string;
+    authorId: string;
+    candidatureId: string;
+    comment: string;
+  }): Promise<void> {
+    const comment = await this.candidatureSgComments.find(command);
+    comment.write(command);
+    await this.candidatureSgComments.persist(comment);
   }
 
   @Transactional()

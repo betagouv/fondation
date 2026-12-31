@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SidePanelProvider } from '../context/SidePanelProvider';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import {
   makeSessionProposition,
   type PropositionOverrides,
@@ -20,22 +21,24 @@ function renderTrigger(overrides: PropositionOverrides, route = SG_ROUTE) {
   const proposition = makeSessionProposition(overrides);
 
   return render(
-    <MemoryRouter initialEntries={[route]}>
+    <DataMemoryRouter initialEntries={[route]}>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <IntlProvider defaultLocale="fr" locale="fr">
           <NuqsTestingAdapter hasMemory>
-            <SidePanelProvider
-              isFetching={false}
-              onEndReached={vi.fn()}
-              propositions={[proposition]}
-              totalCount={1}
-            >
-              <SidePanelTrigger proposition={proposition} />
-            </SidePanelProvider>
+            <ConfirmModalProvider>
+              <SidePanelProvider
+                isFetching={false}
+                onEndReached={vi.fn()}
+                propositions={[proposition]}
+                totalCount={1}
+              >
+                <SidePanelTrigger proposition={proposition} />
+              </SidePanelProvider>
+            </ConfirmModalProvider>
           </NuqsTestingAdapter>
         </IntlProvider>
       </QueryClientProvider>
-    </MemoryRouter>,
+    </DataMemoryRouter>,
   );
 }
 

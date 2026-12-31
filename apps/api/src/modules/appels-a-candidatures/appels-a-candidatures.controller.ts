@@ -51,7 +51,7 @@ import {
   UpdateAppelACandidaturesDto,
 } from './infrastructure/appel-a-candidatures.dto';
 import { AppelsACandidaturesFilter } from './infrastructure/appels-a-candidatures.filter';
-import { ListCandidaturesDto } from './infrastructure/candidature.dto';
+import { ListCandidaturesDto, WriteCandidatureSgCommentDto } from './infrastructure/candidature.dto';
 import { editedContentOf } from './infrastructure/document/appel-a-candidatures-document.html';
 import { FoundAppelACandidaturesDocumentDto } from './infrastructure/queries/find-appel-a-candidatures-document.query';
 import { FoundAppelACandidaturesFormDto } from './infrastructure/queries/find-appel-a-candidatures-form.query';
@@ -231,6 +231,26 @@ export class AppelsACandidaturesController {
     candidatureId: string,
   ): Promise<FoundCandidatureDto> {
     return this.appelsACandidatures.findCandidature({ appelId, candidatureId });
+  }
+
+  @Put('/:appelId/candidatures/:candidatureId/sg-comment')
+  @HasRole('SECRETARIAT_GENERAL')
+  @UsePipes(ZodValidationPipe)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('CANDIDATURE_SG_COMMENT_DEFINED', appelOfRoute)
+  async writeCandidatureSgComment(
+    @AuthedUserId() authorId: string,
+    @Param('appelId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) appelId: string,
+    @Param('candidatureId', new ParseUUIDPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND }))
+    candidatureId: string,
+    @Body() { comment }: WriteCandidatureSgCommentDto,
+  ): Promise<void> {
+    await this.appelsACandidatures.writeCandidatureSgComment({
+      appelId,
+      authorId,
+      candidatureId,
+      comment,
+    });
   }
 
   @Get('/:appelId/candidatures/:candidatureId/attachment')

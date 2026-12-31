@@ -1,12 +1,13 @@
 import clsx from 'clsx';
+import type { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
 
 export function CommentPreviewIcon(props: {
   className?: string;
-  commentPreview: string | null;
-  /** the API already cut the text: the bubble shows all of it */
+  commentPreview: ReactNode;
+  /** the text is already cut by the API or by the caller: the bubble shows all of it */
   unclamped?: boolean;
 }) {
   const { formatMessage } = useIntl();

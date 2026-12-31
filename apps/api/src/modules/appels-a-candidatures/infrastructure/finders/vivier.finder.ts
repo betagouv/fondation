@@ -57,6 +57,7 @@ export class VivierFinder {
       select: {
         appel: { select: CANDIDATURE_APPEL_SELECT },
         changedAt: true,
+        comment: true,
         id: true,
         magistrat: { select: { ...CANDIDATURE_MAGISTRAT_SELECT, currentPosteId: true, grade: true } },
         magistratId: true,
@@ -64,6 +65,7 @@ export class VivierFinder {
         posteProfiled: true,
         posteProfileId: true,
         replacedAt: true,
+        sgComment: { select: { comment: true } },
         status: true,
         submittedAt: true,
       } satisfies Prisma.CandidatureSelect,

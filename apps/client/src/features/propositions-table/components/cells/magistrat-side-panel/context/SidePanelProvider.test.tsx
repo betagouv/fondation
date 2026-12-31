@@ -1,7 +1,10 @@
 import { act, render } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { makeSessionPropositionList } from '@/test-utils/factories/session-proposition.factory';
 import type { SessionProposition } from '@queries/sessions.queries';
 
@@ -26,11 +29,17 @@ function renderProvider(initialProps: ProviderProps, searchParams?: string) {
   }
 
   const view = render(
-    <NuqsTestingAdapter hasMemory searchParams={searchParams}>
-      <SidePanelProvider {...initialProps}>
-        <Consumer />
-      </SidePanelProvider>
-    </NuqsTestingAdapter>,
+    <IntlProvider defaultLocale="fr" locale="fr">
+      <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+        <DataMemoryRouter>
+          <ConfirmModalProvider>
+            <SidePanelProvider {...initialProps}>
+              <Consumer />
+            </SidePanelProvider>
+          </ConfirmModalProvider>
+        </DataMemoryRouter>
+      </NuqsTestingAdapter>
+    </IntlProvider>,
   );
 
   return {
@@ -40,11 +49,17 @@ function renderProvider(initialProps: ProviderProps, searchParams?: string) {
     },
     rerender: (props: ProviderProps) =>
       view.rerender(
-        <NuqsTestingAdapter hasMemory>
-          <SidePanelProvider {...props}>
-            <Consumer />
-          </SidePanelProvider>
-        </NuqsTestingAdapter>,
+        <IntlProvider defaultLocale="fr" locale="fr">
+          <NuqsTestingAdapter hasMemory>
+            <DataMemoryRouter>
+              <ConfirmModalProvider>
+                <SidePanelProvider {...props}>
+                  <Consumer />
+                </SidePanelProvider>
+              </ConfirmModalProvider>
+            </DataMemoryRouter>
+          </NuqsTestingAdapter>
+        </IntlProvider>,
       ),
   };
 }

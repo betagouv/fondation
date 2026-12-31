@@ -59,7 +59,8 @@ export function SessionCommentPanel(props: { isArchived: boolean; sessionId: str
 
   return (
     <FloatingAction>
-      <div className="relative" ref={rootRef}>
+      {/* not relative: the panel lines up with the last action of the stack rather than with its own button */}
+      <div ref={rootRef}>
         <section
           aria-labelledby={titleId}
           className={clsx(

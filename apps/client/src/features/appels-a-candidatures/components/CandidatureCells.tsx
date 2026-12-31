@@ -3,6 +3,7 @@ import { FormattedMessage } from 'react-intl';
 import { generatePath, Link } from 'react-router';
 
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
+import { CommentPreviewIcon } from '@/shared/components/comment-preview-icon';
 import { BACK_TO_REFERRER } from '@/shared/hooks/useBackThroughHistory';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { getMagistratDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
@@ -12,22 +13,57 @@ import { UnverifiedMagistratBadge } from './CandidatureBadges';
 
 type ListedCandidature = ListedCandidaturesDto['items'][number];
 
-export function CandidatureMagistratCell(props: Pick<ListedCandidature, 'magistrat' | 'magistratStatus'>) {
+export function CandidatureMagistratCell(
+  props: Pick<ListedCandidature, 'comment' | 'magistrat' | 'magistratStatus' | 'sgComment'>,
+) {
   const isSg = useIsSgNavigation();
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-6">
-      {/* the span keeps the link inline: as a flex item it would draw the DSFR underline under its last line only */}
-      <span>
+      {/* the div keeps the link inline: as a flex item it would draw the DSFR underline under its last line only */}
+      <div>
         <Link
           className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone"
           to={getMagistratDetailsPath({ context: isSg ? 'sg' : 'membre', magistratId: props.magistrat.id })}
         >
           {props.magistrat.name}
         </Link>
-      </span>
+        <CandidatureCommentsIcon magistratComment={props.comment} sgComment={props.sgComment.comment} />
+      </div>
       <UnverifiedMagistratBadge magistratStatus={props.magistratStatus} />
     </div>
+  );
+}
+
+function CandidatureCommentsIcon(props: { magistratComment: string | null; sgComment: string | null }) {
+  const { magistratComment, sgComment } = props;
+  if (!magistratComment && !sgComment) return null;
+
+  return (
+    <CommentPreviewIcon
+      className="fr-ml-1v"
+      commentPreview={
+        <>
+          {sgComment && (
+            <span className="line-clamp-6">
+              <FormattedMessage
+                defaultMessage="<b>Commentaire du secrétariat général :</b> {comment}"
+                values={{ b: (chunks) => <strong>{chunks}</strong>, comment: sgComment }}
+              />
+            </span>
+          )}
+          {magistratComment && (
+            <span className={clsx('line-clamp-6', sgComment && 'mt-2')}>
+              <FormattedMessage
+                defaultMessage="<b>Commentaire du magistrat :</b> {comment}"
+                values={{ b: (chunks) => <strong>{chunks}</strong>, comment: magistratComment }}
+              />
+            </span>
+          )}
+        </>
+      }
+      unclamped
+    />
   );
 }
 

@@ -73,6 +73,7 @@ model User {
   authorOfTechnicalAccountChanges           TechnicalAccountChange[]                @relation("technical_account_change_author")
   authorOfUserStatusChanges                 UserStatusChange[]                      @relation("user_status_change_author")
   authorOfVacancesPoste                     VacancePoste[]
+  candidatureSgComments                     CandidatureSgComment[]
   createdObservations                       Observation[]                           @relation("user_to_observation")
   creatorOfFiles                            File[]                                  @relation("file_creator")
   deletorOfSessions                         Session[]                               @relation("session_deletion_author")

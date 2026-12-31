@@ -35,7 +35,7 @@ export class ListVivierQuery {
 
   @Transactional()
   async handle(
-    query: VivierQuery & { pagination: Pagination; poste: VivierPoste },
+    query: VivierQuery & { pagination: Pagination; poste: VivierPoste; withComments: boolean },
   ): Promise<ListedVivierDto> {
     const now = this.clock.now();
     const { candidatureCount, magistratStatusCounts, matching, poste } = await this.vivierFinder.find({
@@ -53,6 +53,7 @@ export class ListVivierQuery {
       ...paginate({
         items: page.map((candidature) => ({
           appel: candidatureAppelOf(candidature.appel),
+          comment: query.withComments ? candidature.comment : null,
           id: candidature.id,
           magistrat: {
             ...candidatureMagistratOf(candidature.magistrat),
@@ -63,6 +64,7 @@ export class ListVivierQuery {
           modifiedOn:
             candidatureStateOf(candidature, candidature.magistratNominatedOn, today).modifiedOn?.toJson() ??
             null,
+          sgComment: { comment: query.withComments ? (candidature.sgComment?.comment ?? null) : null },
           submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt).toJson(),
         })),
         pagination: query.pagination,
@@ -104,6 +106,8 @@ export class ListVivierOfCourDeCassationDto extends createSortableDto(
 export class ListedVivierDto extends createPaginatedZodDto(
   z.object({
     appel: candidatureAppelSchema,
+    /** typed by the magistrat on the website. Null for a membre, like the comment of the secretariat general */
+    comment: z.string().nullable(),
     id: z.uuid(),
     magistrat: z.object({
       ...candidatureMagistratSchema.shape,
@@ -112,6 +116,7 @@ export class ListedVivierDto extends createPaginatedZodDto(
     magistratStatus: candidatureMagistratStatusSchema,
     /** null while the candidature is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
+    sgComment: z.object({ comment: z.string().nullable() }),
     submittedOn: dateOnlyJsonSchema,
   }),
   z.object({

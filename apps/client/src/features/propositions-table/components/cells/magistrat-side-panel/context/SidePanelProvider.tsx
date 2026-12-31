@@ -1,6 +1,7 @@
 import { useQueryState } from 'nuqs';
 import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
+import { useUnsavedPanelGuard } from '@/shared/hooks/useLeaveGuard';
 import { useRowNavigation } from '@/shared/hooks/useRowNavigation';
 import { SIDE_PANEL_PROPOSITION_PARAM } from '@/utils/route-path.utils';
 import type { SessionProposition } from '@queries/sessions.queries';
@@ -37,6 +38,7 @@ export function SidePanelProvider(
     for (const guard of leaveGuardsRef.current) if (!guard()) allowed = false;
     return allowed;
   }, []);
+  useUnsavedPanelGuard(useCallback(() => !canLeave(), [canLeave]));
 
   const [blockedKeys, setBlockedKeys] = useState<readonly string[]>([]);
   const setLeaveBlocked = useCallback((key: string, blocked: boolean) => {

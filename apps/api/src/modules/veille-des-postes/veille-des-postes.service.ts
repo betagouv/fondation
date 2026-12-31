@@ -13,7 +13,7 @@ import type { CourDeCassationFonction } from '../shared/cour-de-cassation-foncti
 import type { AlertDeadline, PosteAlert } from './domain/poste-alert';
 import type { PosteStatus } from './domain/poste-status';
 import type { VacanceReason } from './domain/vacance-poste';
-import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
+import { readsCandidatureComments, type VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import type {
   ListMagistratsCourDeCassationDto,
   ListPremiersPresidentsCourDAppelDto,
@@ -106,11 +106,12 @@ export class VeilleDesPostesService {
   }
 
   listVivierOfJuridiction(
-    query: VivierQuery & { juridictionId: string; pagination: Pagination },
+    query: VivierQuery & { juridictionId: string; pagination: Pagination; reader: VeilleDesPostesReader },
   ): Promise<ListedVivierDto> {
     return this.appelsACandidatures.internalListVivier({
       ...query,
       poste: { juridictionId: query.juridictionId },
+      withComments: readsCandidatureComments(query.reader),
     });
   }
 
@@ -122,11 +123,12 @@ export class VeilleDesPostesService {
   }
 
   listVivierOfCourDeCassation(
-    query: VivierQuery & CourDeCassationPoste & { pagination: Pagination },
+    query: VivierQuery & CourDeCassationPoste & { pagination: Pagination; reader: VeilleDesPostesReader },
   ): Promise<ListedVivierDto> {
     return this.appelsACandidatures.internalListVivier({
       ...query,
       poste: courDeCassationVivierPosteOf(query),
+      withComments: readsCandidatureComments(query.reader),
     });
   }
 
