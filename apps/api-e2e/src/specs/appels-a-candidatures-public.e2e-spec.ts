@@ -259,7 +259,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       await sql`
         update files_context.files set created_at = '2026-12-07T09:00:00'
         where name in ('Annexe-1 fiche de poste.pdf', 'Annexe 2 calendrier.pdf')
-          and id in (select file_id from nominations_context.appel_a_candidatures_attachment where appel_id = ${id})`;
+          and id in (select file_id from appels_a_candidatures_context.appel_a_candidatures_attachment where appel_id = ${id})`;
       const { data: fondation } = await admin.appelsACandidatures.listAppelACandidaturesAttachments({
         path: { appelId: id },
         throwOnError: true,
@@ -324,7 +324,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       const { data } = await listPublished();
       const [signed] = data.items.find((item) => item.id === id)?.documents ?? [];
       // no action takes an appel back from publication yet
-      await sql`UPDATE nominations_context.appel_a_candidatures SET status = 'UNPUBLISHED' WHERE id = ${id}`;
+      await sql`UPDATE appels_a_candidatures_context.appel_a_candidatures SET status = 'UNPUBLISHED' WHERE id = ${id}`;
 
       const response = await download(signed?.url ?? '');
 

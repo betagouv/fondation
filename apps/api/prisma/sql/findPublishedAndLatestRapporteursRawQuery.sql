@@ -5,11 +5,11 @@ WITH last_versions AS (
     a.session_id,
     MAX(a."version") AS latest,
     MAX(a."version") FILTER (WHERE a.statut = 'PUBLIEE') AS published
-  FROM nominations_context.affectation AS a
+  FROM sessions_context.affectation AS a
   WHERE
     a.session_id IN (
       SELECT d.session_id
-      FROM nominations_context.proposition AS d
+      FROM sessions_context.proposition AS d
       WHERE d.id = ANY($1::UUID[])
     )
   GROUP BY a.session_id
@@ -20,8 +20,8 @@ SELECT
   r.user_id AS "userId",
   a."version" = lv.latest AS "isLatest",
   a."version" = lv.published AS "isPublished"
-FROM nominations_context.proposition_to_rapporteur AS r
-  INNER JOIN nominations_context.affectation AS a
+FROM sessions_context.proposition_to_rapporteur AS r
+  INNER JOIN sessions_context.affectation AS a
     ON a.id = r.version_id
   INNER JOIN last_versions AS lv
     ON

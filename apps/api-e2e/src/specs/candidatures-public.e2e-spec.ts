@@ -25,7 +25,7 @@ async function* tooLargePdf() {
 
 function recorded(sql: Sql, id: string) {
   return sql`
-    select id from nominations_context.candidature_attachment where id = ${id}
+    select id from appels_a_candidatures_context.candidature_attachment where id = ${id}
     union all
     select id from files_context.files where name like ${`${id}.%`}
   `;
@@ -41,7 +41,7 @@ test.describe('public attachments routes', () => {
 
     const stored = await sql<{ file_id: string; name: string; path: string[]; size_in_bytes: number }[]>`
       select a.file_id, f.name, f.path, f.size_in_bytes
-      from nominations_context.candidature_attachment a join files_context.files f on f.id = a.file_id
+      from appels_a_candidatures_context.candidature_attachment a join files_context.files f on f.id = a.file_id
       where a.id = ${id}
     `;
     const fileId = stored[0]?.file_id;
@@ -219,11 +219,11 @@ test.describe('public candidatures routes', () => {
       select appel_id, changed_at, contact_email, contact_phone, fonction, juridiction_id, magistrat_id, magistrat_status,
         prior_profession, prior_profession_ended_on, prior_workplace, spouse_profession, spouse_workplace, status,
         submitted_at
-      from nominations_context.candidature where id = ${candidatureId}
+      from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     const related = await sql`
       select first_name, last_name, rank, relationship
-      from nominations_context.candidature_related_magistrat where candidature_id = ${candidatureId}
+      from appels_a_candidatures_context.candidature_related_magistrat where candidature_id = ${candidatureId}
       order by rank
     `;
     expect({
@@ -292,7 +292,7 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select fonction, juridiction_id from nominations_context.candidature where id = ${candidatureId}
+      select fonction, juridiction_id from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     expect(stored).toEqual([{ fonction: null, juridiction_id: 'CA  LYON' }]);
   });
@@ -338,7 +338,7 @@ test.describe('public candidatures routes', () => {
 
     const stored = await sql`
       select fonction, juridiction_id, poste_chambre, poste_profiled, target_poste_id
-      from nominations_context.candidature where id = ${candidatureId}
+      from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     expect(stored).toEqual([
       {
@@ -405,11 +405,11 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select changed_at, contact_email from nominations_context.candidature where id = ${candidatureId}
+      select changed_at, contact_email from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     const related = await sql`
       select first_name, last_name, rank, relationship
-      from nominations_context.candidature_related_magistrat where candidature_id = ${candidatureId}
+      from appels_a_candidatures_context.candidature_related_magistrat where candidature_id = ${candidatureId}
     `;
     expect({ related, stored }).toEqual({
       related: [{ first_name: 'Léa', last_name: 'Bernard', rank: 0, relationship: 'Cousine' }],
@@ -470,7 +470,7 @@ test.describe('public candidatures routes', () => {
     ];
 
     const cited = await sql`
-      select attachment_id, attachment_name from nominations_context.candidature
+      select attachment_id, attachment_name from appels_a_candidatures_context.candidature
       where id in ${sql(candidatureIds)}
     `;
     const files = await sql`select id from files_context.files where name = ${`${attachmentId}.pdf`}`;
@@ -519,7 +519,7 @@ test.describe('public candidatures routes', () => {
       path: { applicationId: candidatureId },
     });
 
-    const stored = await sql`select id from nominations_context.candidature where id = ${candidatureId}`;
+    const stored = await sql`select id from appels_a_candidatures_context.candidature where id = ${candidatureId}`;
     expect({ error, status: response?.status, stored }).toEqual({
       error: expect.objectContaining({ error: 'MISSING_ATTACHMENT' }),
       status: 409,
@@ -569,7 +569,7 @@ test.describe('public candidatures routes', () => {
     await send({ ...deposit, changedAt: withdrawnAt.toISOString(), status: 'WITHDRAWN' });
 
     const stored = await sql`
-      select changed_at, status from nominations_context.candidature where id = ${candidatureId}
+      select changed_at, status from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     expect(stored).toEqual([{ changed_at: withdrawnAt, status: 'WITHDRAWN' }]);
   });
@@ -610,7 +610,7 @@ test.describe('public candidatures routes', () => {
     await send(deposit);
     const { error, response } = await send({ ...deposit, changedAt: '2026-12-06T09:00:00+01:00', status: 'WITHDRAWN' });
 
-    const stored = await sql`select status from nominations_context.candidature where id = ${candidatureId}`;
+    const stored = await sql`select status from appels_a_candidatures_context.candidature where id = ${candidatureId}`;
     expect({ error, status: response?.status, stored }).toEqual({
       error: expect.objectContaining({ error: 'APPLICATION_CLOSED' }),
       status: 409,
@@ -659,7 +659,7 @@ test.describe('public candidatures routes', () => {
     await send(deposit);
     await send({ ...deposit, changedAt: '2026-12-06T18:00:00+01:00', status: 'WITHDRAWN' });
 
-    const stored = await sql`select status from nominations_context.candidature where id = ${candidatureId}`;
+    const stored = await sql`select status from appels_a_candidatures_context.candidature where id = ${candidatureId}`;
     expect(stored).toEqual([{ status: 'WITHDRAWN' }]);
   });
 
@@ -718,7 +718,7 @@ test.describe('public candidatures routes', () => {
     });
 
     const stored = await sql`
-      select attachment_id, attachment_name, status from nominations_context.candidature where id = ${candidatureId}
+      select attachment_id, attachment_name, status from appels_a_candidatures_context.candidature where id = ${candidatureId}
     `;
     expect({ status: response.status, stored }).toEqual({
       status: 204,
@@ -772,24 +772,24 @@ test.describe('purge of the unused files', () => {
     // past the day during which the purge keeps any new file, attached or not
     await sql`
       update files_context.files f set created_at = now() - interval '8 days'
-      from nominations_context.candidature_attachment a
+      from appels_a_candidatures_context.candidature_attachment a
       where a.file_id = f.id and a.id in ${sql(ids)}
     `;
     await sql`
-      update nominations_context.candidature_attachment
+      update appels_a_candidatures_context.candidature_attachment
       set received_at = now() - case when id = ${recent} then interval '6 days' else interval '8 days' end
       where id in ${sql(ids)}
     `;
     const paths = await sql<{ id: string; path: string[] }[]>`
       select a.id, f.path
-      from nominations_context.candidature_attachment a join files_context.files f on f.id = a.file_id
+      from appels_a_candidatures_context.candidature_attachment a join files_context.files f on f.id = a.file_id
       where a.id in ${sql(ids)}
     `;
 
     await runCli('delete-unused-files', '--delete');
 
     const attachments = await sql<{ id: string }[]>`
-      select id from nominations_context.candidature_attachment where id in ${sql(ids)}
+      select id from appels_a_candidatures_context.candidature_attachment where id in ${sql(ids)}
     `;
     const files = await sql<{ name: string }[]>`
       select name from files_context.files where name in ${sql(ids.map((id) => `${id}.pdf`))}

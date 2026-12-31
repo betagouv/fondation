@@ -2562,9 +2562,9 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     const fileIds = await sql<{ id: string }[]>`
-      select pdf_id as id from nominations_context.appel_a_candidatures_document where appel_id = ${created.id}
+      select pdf_id as id from appels_a_candidatures_context.appel_a_candidatures_document where appel_id = ${created.id}
       union all
-      select file_id as id from nominations_context.appel_a_candidatures_attachment where appel_id = ${created.id}
+      select file_id as id from appels_a_candidatures_context.appel_a_candidatures_attachment where appel_id = ${created.id}
     `.then((rows) => rows.map(({ id }) => id));
     expect(fileIds).toHaveLength(2);
     const { data: found } = await admin.appelsACandidatures.findAppelACandidatures({ path, throwOnError: true });
@@ -2977,7 +2977,7 @@ test.describe('Appels à candidatures E2E', () => {
     });
     // the API refuses a signature past the deadline: only time brings a signed appel there
     await sql`
-      update nominations_context.appel_a_candidatures
+      update appels_a_candidatures_context.appel_a_candidatures
       set deadline = '2001-02-10', published_on = '2001-01-10'
       where id = ${created.id}
     `;

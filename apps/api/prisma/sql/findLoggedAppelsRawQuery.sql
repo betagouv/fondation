@@ -7,8 +7,8 @@ SELECT
   creation."at" AS "createdAt",
   (
     SELECT appel."type"
-    FROM nominations_context.appel_a_candidatures AS appel
+    FROM appels_a_candidatures_context.appel_a_candidatures AS appel
     WHERE appel.id = creation.appel_id
   ) AS "type"
-FROM nominations_context.appel_a_candidatures_change AS creation
+FROM appels_a_candidatures_context.appel_a_candidatures_change AS creation
 WHERE creation."action" = 'CREATED' AND creation.appel_id = ANY($1::UUID[])

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { unrecognisedNominationMessage } from './unrecognised-nomination';
+import { unrecognisedTransparenceMessage } from './unrecognised-transparence';
 
 const recognised = {
   unknownCurrentPosteId: null,
@@ -9,9 +9,9 @@ const recognised = {
   unknownTargetPosteId: null,
 };
 
-describe('unrecognisedNominationMessage', () => {
+describe('unrecognisedTransparenceMessage', () => {
   it('only warns about a current poste gone from LOLFI', () => {
-    expect(unrecognisedNominationMessage({ ...recognised, unknownCurrentPosteId: 1234 })).toEqual({
+    expect(unrecognisedTransparenceMessage({ ...recognised, unknownCurrentPosteId: 1234 })).toEqual({
       severity: 'WARNING',
       text: 'poste actuel "1234" inconnu',
     });
@@ -19,7 +19,7 @@ describe('unrecognisedNominationMessage', () => {
 
   it('reports the unknown magistrat first when the current poste is unknown too', () => {
     expect(
-      unrecognisedNominationMessage({
+      unrecognisedTransparenceMessage({
         ...recognised,
         unknownCurrentPosteId: 1234,
         unknownMagistratId: 'M42',
@@ -28,7 +28,7 @@ describe('unrecognisedNominationMessage', () => {
   });
 
   it('reports an unknown target poste as an error', () => {
-    expect(unrecognisedNominationMessage({ ...recognised, unknownTargetPosteId: 5678 })).toEqual({
+    expect(unrecognisedTransparenceMessage({ ...recognised, unknownTargetPosteId: 5678 })).toEqual({
       severity: 'ERROR',
       text: 'poste visé "5678" inconnu',
     });

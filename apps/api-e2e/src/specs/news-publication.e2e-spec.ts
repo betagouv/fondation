@@ -40,7 +40,7 @@ test.describe('News publication E2E', () => {
 
     const publications = await sql<{ newsId: string; publishedAt: number; tag: string }[]>`
       select news_id as "newsId", (extract(epoch from published_at) * 1000)::float8 as "publishedAt", tag
-      from nominations_context.news_publications
+      from support_context.news_publications
       where news_id in ${sql([first!, second!, third!, 'README'])}
       order by tag, news_id
     `;
@@ -61,6 +61,6 @@ test.describe('News publication E2E', () => {
 
     await expect(publishNews(directory, '')).rejects.toThrow(/Usage/);
 
-    expect(await sql`select from nominations_context.news_publications where news_id = ${newsId}`).toHaveLength(0);
+    expect(await sql`select from support_context.news_publications where news_id = ${newsId}`).toHaveLength(0);
   });
 });

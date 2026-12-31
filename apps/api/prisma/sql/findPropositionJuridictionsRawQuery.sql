@@ -6,7 +6,7 @@ SELECT
     current_j.libelle AS "currentJuridictionLabel",
     targeted_j.codejur AS "targetedJuridictionId",
     targeted_j.libelle AS "targetedJuridictionLabel"
-FROM nominations_context.proposition AS d
+FROM sessions_context.proposition AS d
 LEFT JOIN data_administration_context.magistrat AS m
     ON m.id = d.detected_magistrat_id
 LEFT JOIN data_administration_context."poste" AS pos

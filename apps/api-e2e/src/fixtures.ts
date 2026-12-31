@@ -189,7 +189,7 @@ export const test = base
   /** published straight in the base without the signed version that the action "Publier" requires */
   .extend('publishedAppel', ({ createAppel, sql }) => async (body: CreateAppelACandidaturesDto) => {
     const id = await createAppel(body);
-    await sql`UPDATE nominations_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
+    await sql`UPDATE appels_a_candidatures_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
   /** published with the version its signataire signed: only an administrator replaces it after */

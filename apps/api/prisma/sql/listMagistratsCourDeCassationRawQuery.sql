@@ -36,9 +36,9 @@ FROM data_administration_context.magistrat AS m
   INNER JOIN ranked_poste AS rp
     ON rp.fonction_id = p.fonction_id AND (rp.grade_id IS NULL OR rp.grade_id = p.grade_id)
   -- a vacance declared on another poste of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.vacance_poste AS pv
+  LEFT JOIN appels_a_candidatures_context.vacance_poste AS pv
     ON pv.magistrat_id = m.id AND pv.poste_id = p.id
-  LEFT JOIN nominations_context.poste_comment AS pc
+  LEFT JOIN appels_a_candidatures_context.poste_comment AS pc
     ON pc.magistrat_id = m.id AND pc.poste_id = p.id
 
 WHERE (

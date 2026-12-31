@@ -21,7 +21,7 @@ qu'une lecture interne (`internalDetailsLolfiSession`, utilisée par session pou
 session). Ces tables n'appartiennent à aucun module métier : elles décrivent les postes, les
 juridictions et les candidatures telles que LOLFI les transmet. La table `magistrat`, elle aussi
 écrite par ingest (`insertMagistratRawQuery`), y vit depuis FON-326 : elle était rangée
-auparavant dans `nominations_context`.
+auparavant dans `sessions_context`.
 
 Plusieurs modules les lisaient déjà directement. FON-550 ajoute une nouvelle lecture : la fiche
 magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candidature.
@@ -33,7 +33,7 @@ magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candida
 - **Seul le module ingest les écrit.** Une donnée saisie dans Fondation vit dans les tables du
   module qui la possède, jamais dans celles de LOLFI, que chaque réingestion met à jour. Les
   numéros saisis par le Secrétariat général vivent ainsi dans
-  `nominations_context.magistrat_phone_number`.
+  `sessions_context.magistrat_phone_number`.
 
 ## Cas particuliers
 

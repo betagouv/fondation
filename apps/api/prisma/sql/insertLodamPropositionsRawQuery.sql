@@ -117,7 +117,7 @@ silver_propositions AS (
     LEFT JOIN data_administration_context.grade gd ON gd.grade = pos.grade_id
 )
 
-INSERT INTO nominations_context.proposition (
+INSERT INTO sessions_context.proposition (
  "session_id",
  "id",
  "biography",

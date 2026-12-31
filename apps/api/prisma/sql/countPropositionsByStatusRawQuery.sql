@@ -13,7 +13,7 @@ SELECT
       p.issue IS NULL
       AND NOT EXISTS (
         SELECT 1
-        FROM nominations_context.proposition_to_rapporteur AS pr
+        FROM sessions_context.proposition_to_rapporteur AS pr
         WHERE (
           pr.proposition_id = p.id
           AND (
@@ -29,12 +29,12 @@ SELECT
     WHERE
       /* versionId */$2::UUID IS NOT NULL
       AND (
-        p.issue = ANY(/* nonFinalIssues */$3::nominations_context.issue_proposition_enum[])
+        p.issue = ANY(/* nonFinalIssues */$3::sessions_context.issue_proposition_enum[])
         OR (
           p.issue IS NULL
           AND EXISTS (
             SELECT 1
-            FROM nominations_context.proposition_to_rapporteur AS pr
+            FROM sessions_context.proposition_to_rapporteur AS pr
             WHERE (
               pr.proposition_id = p.id
               AND pr.version_id = /* versionId */$2::UUID
@@ -48,7 +48,7 @@ SELECT
   COUNT(*) FILTER (
     WHERE
       /* versionId */$2::UUID IS NOT NULL
-      AND p.issue = ANY(/* finalIssues */$4::nominations_context.issue_proposition_enum[])
+      AND p.issue = ANY(/* finalIssues */$4::sessions_context.issue_proposition_enum[])
   )::INT AS "withIssue",
 
   /* -- MISSING EVALUATION -- */
@@ -60,6 +60,6 @@ SELECT
       AND p.missing_evaluation_comment IS NOT NULL
   )::INT AS "missingEvaluationWithComment"
 
-FROM nominations_context.proposition AS p
+FROM sessions_context.proposition AS p
 
 WHERE p.session_id = /* sessionId */$1::UUID;

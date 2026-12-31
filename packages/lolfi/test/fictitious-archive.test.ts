@@ -164,8 +164,9 @@ describe('fictitious archive', () => {
   it('should bring back magistrats from one transparence to another', () => {
     const sessionsPerMagistrat = Map.groupBy(candidates, (c) => c.id);
     const inSeveralSessions = [...sessionsPerMagistrat.values()].filter(
-      (nominations) =>
-        new Set(nominations.map((n) => content.sessions.findIndex((s) => s.candidates.includes(n)))).size > 1,
+      (transparences) =>
+        new Set(transparences.map((t) => content.sessions.findIndex((s) => s.candidates.includes(t)))).size >
+        1,
     );
 
     assert.ok(inSeveralSessions.length > 100, `${inSeveralSessions.length}`);
@@ -206,7 +207,7 @@ describe('fictitious archive', () => {
   });
 
   it('should number each candidature apart from its magistrat', () => {
-    assert.strictEqual(new Set(candidates.map((c) => c.nominationId)).size, candidates.length);
+    assert.strictEqual(new Set(candidates.map((c) => c.transparenceId)).size, candidates.length);
   });
 
   it('should rank the candidates of a poste', () => {
@@ -557,15 +558,15 @@ describe('fictitious archive', () => {
     assert.ok(new Set(ids(first)).isSupersetOf(new Set(ids(next))));
   });
 
-  it('should keep the nominations of a proposed magistrat who left', () => {
+  it('should keep the transparences of a proposed magistrat who left', () => {
     faker.seed(FICTITIOUS_ARCHIVE_SEED);
     const archive = new FictitiousArchive(faker);
     const drawn = archive.content();
     const absent = new Set(archive.afterDepartures(drawn).absentMagistratIds);
-    const nominations = drawn.sessions.flatMap((s) => s.candidates).filter((c) => absent.has(c.id!));
+    const transparences = drawn.sessions.flatMap((s) => s.candidates).filter((c) => absent.has(c.id!));
 
-    assert.strictEqual(nominations.filter((c) => c.designated).length, 1);
-    assert.strictEqual(nominations.length, 3);
+    assert.strictEqual(transparences.filter((c) => c.designated).length, 1);
+    assert.strictEqual(transparences.length, 3);
   });
 
   it('should produce files the ingestion accepts', async () => {

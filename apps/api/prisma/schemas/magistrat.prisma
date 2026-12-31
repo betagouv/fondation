@@ -12,5 +12,5 @@ model MagistratPhoneNumber {
 
   @@unique([magistratId, number])
   @@map("magistrat_phone_number")
-  @@schema("nominations_context")
+  @@schema("sessions_context")
 }

@@ -93,7 +93,7 @@ function displayPropositionContent(ctx: {
   return html`<strong>${ctx.proposition.name}</strong>${currentPoste}${targetPoste}${rapporteurs}.`;
 }
 
-function ordreDuJourNominationParagraph(ctx: {
+function ordreDuJourPropositionParagraph(ctx: {
   index: number;
   proposition: OrdreDuJourRenderContextProposition;
   root: OrdreDuJourRenderContext;
@@ -106,7 +106,7 @@ function ordreDuJourNominationParagraph(ctx: {
 function ordreDuJourContent(ctx: OrdreDuJourRenderContext): SafeHtml {
   return html` ${SafeHtml.join(
     ctx.propositions.map((proposition, index) =>
-      ordreDuJourNominationParagraph({ index: index + 1, proposition, root: ctx }),
+      ordreDuJourPropositionParagraph({ index: index + 1, proposition, root: ctx }),
     ),
     '\n',
   )}`;

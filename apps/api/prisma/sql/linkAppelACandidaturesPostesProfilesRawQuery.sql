@@ -4,9 +4,9 @@
 
 -- a line left out of the arrays names no poste. The candidatures of a line follow it
 WITH linked AS (
-  UPDATE nominations_context.appel_a_candidatures_target_poste AS tp
+  UPDATE appels_a_candidatures_context.appel_a_candidatures_target_poste AS tp
   SET poste_profile_id = named.poste_profile_id
-  FROM nominations_context.appel_a_candidatures_target_poste AS line
+  FROM appels_a_candidatures_context.appel_a_candidatures_target_poste AS line
   LEFT JOIN UNNEST($2::UUID [], $3::UUID []) AS named (target_poste_id, poste_profile_id)
     ON line.id = named.target_poste_id
   WHERE
@@ -15,7 +15,7 @@ WITH linked AS (
   RETURNING tp.id, tp.poste_profile_id
 )
 
-UPDATE nominations_context.candidature AS c
+UPDATE appels_a_candidatures_context.candidature AS c
 SET poste_profile_id = linked.poste_profile_id
 FROM linked
 WHERE

@@ -804,7 +804,7 @@ test.describe('Observation', () => {
   }) => {
     const session = await sessions.createOne(SESSION);
     const archived = await sessions.createOne(SESSION);
-    await sql`update nominations_context.session set archived_at = now() where id = ${archived.id}`;
+    await sql`update sessions_context.session set archived_at = now() where id = ${archived.id}`;
     const [first, second] = session.propositions;
 
     const added = await agent.observations.createObservations({

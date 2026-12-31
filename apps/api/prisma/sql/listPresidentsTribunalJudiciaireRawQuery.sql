@@ -60,9 +60,9 @@ FROM data_administration_context.juridictions AS j
   INNER JOIN data_administration_context.juridictions AS r ON r.codejur = j.ressort
   LEFT JOIN magistrat AS m ON m.juridiction_id = j.codejur
   -- a vacance declared on another poste of the magistrat lapsed when LOLFI moved them
-  LEFT JOIN nominations_context.vacance_poste AS pv
+  LEFT JOIN appels_a_candidatures_context.vacance_poste AS pv
     ON pv.magistrat_id = m.id AND pv.poste_id = m.poste_id
-  LEFT JOIN nominations_context.juridiction_comment AS cc ON cc.juridiction_id = j.codejur
+  LEFT JOIN appels_a_candidatures_context.juridiction_comment AS cc ON cc.juridiction_id = j.codejur
 
 WHERE (
   j.type_jur = ANY($1::TEXT[])

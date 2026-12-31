@@ -486,7 +486,7 @@ describe('SessionTransparence', () => {
 
   describe('Session tree creation (LODAM)', () => {
     it('should create a session tree', () => {
-      const session = SessionTransparence.createLodamNominationTreeAndAffectMembres({
+      const session = SessionTransparence.createLodamPropositionsAndAffectMembres({
         date: new DateOnly(2025, 1, 1),
         dueDate: null,
         formation: 'PARQUET',
@@ -620,7 +620,7 @@ describe('SessionTransparence', () => {
 
     it('should throw, when affecting an unknown rapporteur', () => {
       const act = () =>
-        SessionTransparence.createLodamNominationTreeAndAffectMembres({
+        SessionTransparence.createLodamPropositionsAndAffectMembres({
           date: new DateOnly(2025, 1, 1),
           dueDate: null,
           formation: 'PARQUET',
@@ -651,7 +651,7 @@ describe('SessionTransparence', () => {
 
     it('should throw, when affecting a deactivated rapporteur', () => {
       const act = () =>
-        SessionTransparence.createLodamNominationTreeAndAffectMembres({
+        SessionTransparence.createLodamPropositionsAndAffectMembres({
           date: new DateOnly(2025, 1, 1),
           dueDate: null,
           formation: 'PARQUET',

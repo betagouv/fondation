@@ -771,7 +771,7 @@ test.describe('Session E2E', () => {
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       // the API archives only once every proposition is restituée, which a session never published hardly reaches
-      await sql`update nominations_context.session set archived_at = now() where id = ${session.id}`;
+      await sql`update sessions_context.session set archived_at = now() where id = ${session.id}`;
 
       const listedToSecretariat = await agent.archivedSessions.listArchivedSessions({
         query: { search: session.name },
@@ -988,7 +988,7 @@ test.describe('Session E2E', () => {
       expect(responses.map(({ response }) => response?.status)).toEqual([200, 200]);
 
       const changes = await sql`
-        select action from nominations_context.membre_deporte_change
+        select action from sessions_context.membre_deporte_change
         where proposition_id = ${path.propositionId}`;
       expect(changes).toEqual([{ action: 'ADDED' }]);
     });
@@ -1311,7 +1311,7 @@ test.describe('Session E2E', () => {
       const { data: before } = await agent.sessions.countUsersNewSessions({ throwOnError: true });
 
       // only the sessions validated before September 2026 were archived without a validation date
-      await sql`update nominations_context.session set archived_at = now() where id = ${id}`;
+      await sql`update sessions_context.session set archived_at = now() where id = ${id}`;
 
       const { data: after } = await agent.sessions.countUsersNewSessions({ throwOnError: true });
       expect(after.count).toBe(before.count - 1);

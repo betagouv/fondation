@@ -10,5 +10,5 @@ generator rotateRoles {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["data_administration_context", "docs", "files_context", "identity_and_access_context", "jobs", "nominations_context", "public", "reports_context", "shared_kernel_context"]
+  schemas  = ["appels_a_candidatures_context", "data_administration_context", "docs", "files_context", "identity_and_access_context", "jobs", "public", "reports_context", "sessions_context", "shared_kernel_context", "support_context"]
 }

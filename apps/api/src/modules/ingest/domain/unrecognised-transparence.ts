@@ -10,7 +10,7 @@ export type UnrecognisedReferences = {
  * current poste is only a warning: LOLFI drops old postes, and the proposition is recorded without it.
  * Only the first unknown reference is reported, the magistrat first.
  */
-export function unrecognisedNominationMessage(
+export function unrecognisedTransparenceMessage(
   references: UnrecognisedReferences,
 ): { severity: 'ERROR' | 'WARNING'; text: string } | null {
   if (references.unknownMagistratId !== null)

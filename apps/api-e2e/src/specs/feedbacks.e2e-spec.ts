@@ -58,7 +58,7 @@ test.describe('Feedbacks E2E', () => {
     });
     // the history is kept for the record only: the application never shows it
     const history = await sql`
-      select changed_by, comment, status from nominations_context.feedback_status_change where feedback_id = ${feedback!.id}
+      select changed_by, comment, status from support_context.feedback_status_change where feedback_id = ${feedback!.id}
     `;
     expect(history).toEqual([
       { changed_by: admin['@user']?.id, comment: 'Corrigé en production le 15/11', status: 'PROCESSED' },
@@ -79,7 +79,7 @@ test.describe('Feedbacks E2E', () => {
 
     expect(responses.map(({ response }) => response?.status)).toEqual([204, 204]);
     const history = await sql`
-      select status from nominations_context.feedback_status_change where feedback_id = ${feedback!.id}
+      select status from support_context.feedback_status_change where feedback_id = ${feedback!.id}
     `;
     expect(history).toEqual([{ status: 'ACKNOWLEDGED' }]);
   });
@@ -123,7 +123,7 @@ test.describe('Feedbacks E2E', () => {
       await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
     }
     await sql`
-      update nominations_context.feedback set sent_at = now() - interval '20 days' where text = ${waiting}
+      update support_context.feedback set sent_at = now() - interval '20 days' where text = ${waiting}
     `;
 
     const listed = await admin.feedbacks.listFeedbacks({
@@ -164,7 +164,7 @@ test.describe('Feedbacks E2E', () => {
     for (const [index, text] of texts.entries()) {
       await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
       await sql`
-        update nominations_context.feedback set sent_at = now() - ${3 - index} * interval '1 day' where text = ${text}
+        update support_context.feedback set sent_at = now() - ${3 - index} * interval '1 day' where text = ${text}
       `;
     }
 

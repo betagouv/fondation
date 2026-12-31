@@ -19,21 +19,21 @@ const TABLES_KEPT = [
   'docs.representant_dsj',
   'files_context.file_public_url',
   'files_context.files',
-  'nominations_context.feedback',
-  'nominations_context.feedback_status_change',
-  'nominations_context.help_page_screenshots',
-  'nominations_context.help_pages',
-  'nominations_context.membre_survey',
+  'support_context.feedback',
+  'support_context.feedback_status_change',
+  'support_context.help_page_screenshots',
+  'support_context.help_pages',
+  'support_context.membre_survey',
   // emptied, the next deployment would publish every news again, at its own date
-  'nominations_context.news_publications',
+  'support_context.news_publications',
   // emptied, every account would see the news it already read as new
-  'nominations_context.news_readings',
-  'nominations_context.secretariat_survey',
-  'nominations_context.survey',
+  'support_context.news_readings',
+  'support_context.secretariat_survey',
+  'support_context.survey',
 ];
 const OBJECTS_KEPT_PREFIX = 'help/';
 const FILES_NOT_KEPT = `FROM files_context.files
-  WHERE id NOT IN (SELECT file_id FROM nominations_context.help_page_screenshots)`;
+  WHERE id NOT IN (SELECT file_id FROM support_context.help_page_screenshots)`;
 
 async function main() {
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
