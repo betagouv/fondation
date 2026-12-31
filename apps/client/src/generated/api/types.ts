@@ -3238,12 +3238,12 @@ export type WritePosteCommentDto = {
 export type CreateAppelACandidaturesDto = {
     comment?: string | null;
     deadline?: string | null;
-    guidelinesAdaptations?: Array<string> | null;
+    lignesDirectricesDeGestionAdaptations?: Array<string> | null;
     publishedOn?: string | null;
     targetJuridictions?: Array<string> | null;
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
-        adaptsGuidelines: boolean;
+        adaptsLignesDirectricesDeGestion: boolean;
         chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
         fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;
@@ -3352,13 +3352,6 @@ export type ListedAppelsACandidaturesDto = {
             typeChangeDiscardsText: boolean;
         } | null;
         documentMetadataRequired: boolean;
-        guidelinesAdaptationCheckRequired: boolean;
-        guidelinesAdaptations: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
@@ -3385,6 +3378,13 @@ export type ListedAppelsACandidaturesDto = {
                 name: string;
             } | null;
         } | null;
+        lignesDirectricesDeGestionAdaptations: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        lignesDirectricesDeGestionCheckRequired: boolean;
         publicationRefusal: string | null;
         published: {
             at: string;
@@ -3414,7 +3414,7 @@ export type ListedAppelsACandidaturesDto = {
         }>;
         targetLabel: string;
         targetPostes: Array<{
-            adaptsGuidelines: boolean;
+            adaptsLignesDirectricesDeGestion: boolean;
             chambre: {
                 id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
@@ -3490,13 +3490,6 @@ export type FoundAppelACandidaturesDto = {
             typeChangeDiscardsText: boolean;
         } | null;
         documentMetadataRequired: boolean;
-        guidelinesAdaptationCheckRequired: boolean;
-        guidelinesAdaptations: Array<{
-            id: string;
-            label: string;
-            shortLabel: string;
-            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
-        }>;
         history: Array<{
             action: 'CREATED' | 'UPDATED' | 'DELETED' | 'DOCUMENT_GENERATED' | 'DOCUMENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'PUBLISHED';
             at: string;
@@ -3523,6 +3516,13 @@ export type FoundAppelACandidaturesDto = {
                 name: string;
             } | null;
         } | null;
+        lignesDirectricesDeGestionAdaptations: Array<{
+            id: string;
+            label: string;
+            shortLabel: string;
+            type: 'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE';
+        }>;
+        lignesDirectricesDeGestionCheckRequired: boolean;
         publicationRefusal: string | null;
         published: {
             at: string;
@@ -3552,7 +3552,7 @@ export type FoundAppelACandidaturesDto = {
         }>;
         targetLabel: string;
         targetPostes: Array<{
-            adaptsGuidelines: boolean;
+            adaptsLignesDirectricesDeGestion: boolean;
             chambre: {
                 id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                 label: string;
@@ -3811,12 +3811,12 @@ export type ListedAppelACandidaturesPostesDto = {
 export type UpdateAppelACandidaturesDto = {
     comment?: string | null;
     deadline?: string | null;
-    guidelinesAdaptations?: Array<string> | null;
+    lignesDirectricesDeGestionAdaptations?: Array<string> | null;
     publishedOn?: string | null;
     targetJuridictions?: Array<string> | null;
     targetJuridictionTypes?: Array<'COUR_D_APPEL' | 'TRIBUNAL_JUDICIAIRE'> | null;
     targetPostes?: Array<{
-        adaptsGuidelines: boolean;
+        adaptsLignesDirectricesDeGestion: boolean;
         chambre?: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE' | null;
         fonction: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
         id?: string | null;

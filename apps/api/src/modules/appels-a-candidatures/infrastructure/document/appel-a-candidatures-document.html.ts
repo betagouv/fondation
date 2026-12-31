@@ -41,7 +41,7 @@ type Context = {
   date: DateOnly;
   deadline: DateOnly;
   destinataires: readonly Destinataire[];
-  guidelinesAdaptations: readonly Juridiction[];
+  lignesDirectricesDeGestionAdaptations: readonly Juridiction[];
   /** the président suppléant names the president they replace: null while no one holds the presidence */
   presidentGender: GenderEnum | null;
   signataire: Signataire;
@@ -201,7 +201,7 @@ function generalContent(ctx: Context): SafeHtml {
   `;
 }
 
-function guidelinesAdaptation(
+function lignesDirectricesDeGestionAdaptation(
   postes: readonly string[],
   several: { movements: boolean; postes: boolean },
   place = '',
@@ -222,7 +222,7 @@ function guidelinesAdaptation(
 /** one poste may open in several juridictions */
 function specificContent(ctx: Context): SafeHtml {
   const postes = targetPostesOf(ctx.targetJuridictions);
-  const adaptedPostes = targetPostesOf(ctx.guidelinesAdaptations);
+  const adaptedPostes = targetPostesOf(ctx.lignesDirectricesDeGestionAdaptations);
   const severalPostes = postes.length > 1;
   const severalJuridictions = ctx.targetJuridictions.length > 1;
   return html`
@@ -238,8 +238,8 @@ function specificContent(ctx: Context): SafeHtml {
       ${severalPostes ? 'aux fonctions' : 'à la fonction'} ${postesInSentence(postes)},
       ${severalJuridictions ? 'postes susceptibles de devenir vacants' : 'poste susceptible de devenir vacant'}.
     </p>
-    ${guidelinesAdaptation(adaptedPostes, {
-      movements: ctx.guidelinesAdaptations.length > 1,
+    ${lignesDirectricesDeGestionAdaptation(adaptedPostes, {
+      movements: ctx.lignesDirectricesDeGestionAdaptations.length > 1,
       postes: adaptedPostes.length > 1,
     })}
     <p>
@@ -259,7 +259,9 @@ function specificContent(ctx: Context): SafeHtml {
 function courDeCassationContent(ctx: Context): SafeHtml {
   const postes = courDeCassationPostesOf(ctx.targetPostes);
   const several = ctx.targetPostes.length > 1;
-  const adaptedPostes = ctx.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines);
+  const adaptedPostes = ctx.targetPostes.filter(
+    ({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion,
+  );
   // both grades of auditeur make one poste but two movements
   const adapted = adaptedPostes.length > 1;
   const vacance = several
@@ -278,7 +280,7 @@ function courDeCassationContent(ctx: Context): SafeHtml {
       ${several ? 'aux fonctions' : 'à la fonction'} ${postesInSentence(postes)} à la Cour de
       cassation${ctx.targetPostes.some(({ profiled }) => profiled) ? '' : vacance}.
     </p>
-    ${guidelinesAdaptation(
+    ${lignesDirectricesDeGestionAdaptation(
       courDeCassationPostesOf(adaptedPostes),
       { movements: adapted, postes: adapted },
       ' à la Cour de cassation',

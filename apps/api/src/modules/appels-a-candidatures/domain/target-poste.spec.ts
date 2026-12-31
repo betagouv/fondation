@@ -55,7 +55,7 @@ describe('preciseTargetPosteLabelOf', () => {
 
 describe('withKnownPostesProfiles', () => {
   const line = (props: Partial<TargetPoste>): TargetPoste => ({
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     fonction: 'CONSEILLER',
     id: 'line',

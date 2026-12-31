@@ -7,7 +7,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Tooltip } from '@/shared/ui/tooltip';
 import type { AppelACandidatures } from '@queries/appels-a-candidatures.queries';
 
-import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
+import { LignesDirectricesDeGestionBadge } from './LignesDirectricesDeGestionBadge';
 import { PosteProfileBadge, ProfiledBadge } from './PosteProfileBadge';
 
 type Target = {
@@ -25,27 +25,29 @@ export function targetsShownOf(appel: Pick<AppelACandidatures, 'targetJuridictio
 export function appelTargetsOf(
   appel: Pick<
     AppelACandidatures,
-    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel' | 'targetPostes'
+    'lignesDirectricesDeGestionAdaptations' | 'targetJuridictions' | 'targetLabel' | 'targetPostes'
   >,
   options: { precisionsInBadges: boolean },
 ): Target[] {
   if (appel.targetPostes.length > 0)
-    return appel.targetPostes.map(({ adaptsGuidelines, id, label, precision, profiled, title }) => ({
-      badge: (adaptsGuidelines || profiled) && (
-        <>
-          {adaptsGuidelines && <GuidelinesAdaptationBadge />}
-          {profiled &&
-            (options.precisionsInBadges ? <PosteProfileBadge precision={precision} /> : <ProfiledBadge />)}
-        </>
-      ),
-      id,
-      label,
-      title,
-    }));
+    return appel.targetPostes.map(
+      ({ adaptsLignesDirectricesDeGestion, id, label, precision, profiled, title }) => ({
+        badge: (adaptsLignesDirectricesDeGestion || profiled) && (
+          <>
+            {adaptsLignesDirectricesDeGestion && <LignesDirectricesDeGestionBadge />}
+            {profiled &&
+              (options.precisionsInBadges ? <PosteProfileBadge precision={precision} /> : <ProfiledBadge />)}
+          </>
+        ),
+        id,
+        label,
+        title,
+      }),
+    );
   if (appel.targetJuridictions.length > 0)
     return appel.targetJuridictions.map(({ id, label, shortLabel }) => ({
-      badge: appel.guidelinesAdaptations.some((adaptation) => adaptation.id === id) && (
-        <GuidelinesAdaptationBadge />
+      badge: appel.lignesDirectricesDeGestionAdaptations.some((adaptation) => adaptation.id === id) && (
+        <LignesDirectricesDeGestionBadge />
       ),
       id,
       label,

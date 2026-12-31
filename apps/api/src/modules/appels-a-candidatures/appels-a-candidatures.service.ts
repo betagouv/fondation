@@ -161,7 +161,7 @@ export class AppelsACandidaturesService {
     authorId: string;
     comment: string | null;
     deadline: DateOnly | null;
-    guidelinesAdaptations: readonly string[];
+    lignesDirectricesDeGestionAdaptations: readonly string[];
     publishedOn: DateOnly | null;
     targetJuridictions: readonly string[];
     targetJuridictionTypes: readonly TargetJuridictionType[];
@@ -435,8 +435,8 @@ export class AppelsACandidaturesService {
     actor: { id: string; isAdmin: boolean };
     comment: string | null;
     deadline: DateOnly | null;
-    guidelinesAdaptations: readonly string[];
     id: string;
+    lignesDirectricesDeGestionAdaptations: readonly string[];
     publishedOn: DateOnly | null;
     targetJuridictions: readonly string[];
     targetJuridictionTypes: readonly TargetJuridictionType[];

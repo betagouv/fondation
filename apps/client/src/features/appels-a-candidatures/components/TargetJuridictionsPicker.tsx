@@ -8,16 +8,16 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import { matchesSearch } from '@/utils/string.utils';
 import type { FoundAppelACandidaturesFormDto } from '@api/types';
 
-import { GuidelinesAdaptationBadge } from './GuidelinesAdaptationBadge';
+import { LignesDirectricesDeGestionBadge } from './LignesDirectricesDeGestionBadge';
 import { TargetTags } from './TargetTags';
 
 export function TargetJuridictionsPicker(props: {
-  guidelinesAdaptations: readonly string[];
   checked: readonly string[];
-  juridictionGroup: FoundAppelACandidaturesFormDto['targetJuridictionTypes'][number];
   isEmpty: boolean;
-  onGuidelinesAdaptationsChange: (guidelinesAdaptations: string[]) => void;
+  juridictionGroup: FoundAppelACandidaturesFormDto['targetJuridictionTypes'][number];
+  lignesDirectricesDeGestionAdaptations: readonly string[];
   onChange: (checked: string[]) => void;
+  onLignesDirectricesDeGestionAdaptationsChange: (lignesDirectricesDeGestionAdaptations: string[]) => void;
 }) {
   const { formatMessage } = useIntl();
   const [search, setSearch] = useState('');
@@ -96,14 +96,16 @@ export function TargetJuridictionsPicker(props: {
                     <Tag
                       nativeButtonProps={{
                         onClick: () =>
-                          props.onGuidelinesAdaptationsChange(
-                            props.guidelinesAdaptations.includes(juridiction.id)
-                              ? props.guidelinesAdaptations.filter((id) => id !== juridiction.id)
-                              : [...props.guidelinesAdaptations, juridiction.id],
+                          props.onLignesDirectricesDeGestionAdaptationsChange(
+                            props.lignesDirectricesDeGestionAdaptations.includes(juridiction.id)
+                              ? props.lignesDirectricesDeGestionAdaptations.filter(
+                                  (id) => id !== juridiction.id,
+                                )
+                              : [...props.lignesDirectricesDeGestionAdaptations, juridiction.id],
                           ),
                         type: 'button',
                       }}
-                      pressed={props.guidelinesAdaptations.includes(juridiction.id)}
+                      pressed={props.lignesDirectricesDeGestionAdaptations.includes(juridiction.id)}
                       small
                     >
                       <FormattedMessage defaultMessage="Adapter les lignes directrices de gestion" />{' '}
@@ -137,7 +139,9 @@ export function TargetJuridictionsPicker(props: {
       ) : (
         <TargetTags
           targets={chosen.map(({ id, label, shortLabel }) => ({
-            badge: props.guidelinesAdaptations.includes(id) && <GuidelinesAdaptationBadge />,
+            badge: props.lignesDirectricesDeGestionAdaptations.includes(id) && (
+              <LignesDirectricesDeGestionBadge />
+            ),
             id,
             label,
             shortLabel,

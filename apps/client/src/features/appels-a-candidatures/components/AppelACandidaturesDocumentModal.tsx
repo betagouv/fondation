@@ -33,7 +33,7 @@ function todayIso(): string {
 export function AppelACandidaturesDocumentModal(props: {
   appel: Pick<
     AppelACandidatures,
-    'deadline' | 'id' | 'publishedOn' | 'guidelinesAdaptationCheckRequired' | 'targetPostes'
+    'deadline' | 'id' | 'lignesDirectricesDeGestionCheckRequired' | 'publishedOn' | 'targetPostes'
   >;
   /** null to generate the document */
   document: {
@@ -133,7 +133,7 @@ export function AppelACandidaturesDocumentModal(props: {
       }
     >
       <form className="fr-mt-6v flex flex-col gap-8" id={formId} onSubmit={submit}>
-        {!props.document && props.appel.guidelinesAdaptationCheckRequired && (
+        {!props.document && props.appel.lignesDirectricesDeGestionCheckRequired && (
           <AlertBanner
             className="p-3"
             message={

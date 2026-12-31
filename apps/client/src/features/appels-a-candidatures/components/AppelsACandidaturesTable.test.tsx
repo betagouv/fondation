@@ -38,7 +38,7 @@ type TargetPoste = ListedAppelsACandidaturesDto['items'][number]['targetPostes']
 
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
@@ -84,11 +84,11 @@ const APPEL: ListedAppelsACandidaturesDto['items'][number] = {
   deletionRefusal: null,
   document: null,
   documentMetadataRequired: false,
-  guidelinesAdaptationCheckRequired: false,
-  guidelinesAdaptations: [],
   history: [],
   id: 'appel-1',
   lastUpdate: null,
+  lignesDirectricesDeGestionAdaptations: [],
+  lignesDirectricesDeGestionCheckRequired: false,
   publicationRefusal: null,
   published: null,
   publishedOn: null,
@@ -175,7 +175,7 @@ describe('AppelsACandidaturesTable', () => {
         listed([
           {
             ...APPEL,
-            guidelinesAdaptations: [juridictions[0]!],
+            lignesDirectricesDeGestionAdaptations: [juridictions[0]!],
             targetJuridictions: juridictions,
             type: { id: 'SPECIFIC', label: 'Spécifique' },
             typeInSentence: 'spécifique',
@@ -250,7 +250,7 @@ describe('AppelsACandidaturesTable', () => {
     ).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('gives in the badge of each profiled poste the precision filled and marks a poste whose guidelines are adapted', async () => {
+  it('gives in the badge of each profiled poste the precision filled and marks a poste whose lignes directrices de gestion are adapted', async () => {
     vi.spyOn($api.appelsACandidatures, 'listAppelsACandidatures').mockResolvedValue(
       listed([
         {
@@ -268,11 +268,11 @@ describe('AppelsACandidaturesTable', () => {
           deletionRefusal: null,
           document: null,
           documentMetadataRequired: false,
-          guidelinesAdaptationCheckRequired: false,
-          guidelinesAdaptations: [],
           history: [],
           id: 'appel',
           lastUpdate: null,
+          lignesDirectricesDeGestionAdaptations: [],
+          lignesDirectricesDeGestionCheckRequired: false,
           publicationRefusal: null,
           published: null,
           publishedOn: null,
@@ -282,7 +282,7 @@ describe('AppelsACandidaturesTable', () => {
           targetLabel: 'Premier président, Conseiller, Conseiller (profilé) et Auditeur 1er grade (profilé)',
           targetPostes: [
             poste({
-              adaptsGuidelines: true,
+              adaptsLignesDirectricesDeGestion: true,
               fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
               id: 'poste-1',
             }),
@@ -337,10 +337,10 @@ describe('AppelsACandidaturesTable', () => {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
-      guidelinesAdaptations: [],
       history: [],
       lastUpdate: null,
+      lignesDirectricesDeGestionAdaptations: [],
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: null,
@@ -390,11 +390,11 @@ describe('AppelsACandidaturesTable', () => {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
-      guidelinesAdaptationCheckRequired: false,
-      guidelinesAdaptations: [],
       history: [],
       id: 'validated',
       lastUpdate: null,
+      lignesDirectricesDeGestionAdaptations: [],
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: null,

@@ -32,13 +32,13 @@ export class ListAppelACandidaturesPostesQuery {
     const appel = await this.db.tx.appelACandidatures.findUnique({
       select: {
         targetJuridictions: {
-          select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+          select: { adaptsLignesDirectricesDeGestion: true, juridiction: { select: JURIDICTION_SELECT } },
         },
         targetJuridictionTypes: { select: { type: true } },
         targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
-            adaptsGuidelines: true,
+            adaptsLignesDirectricesDeGestion: true,
             chambre: true,
             fonction: true,
             id: true,
@@ -87,10 +87,12 @@ export class ListAppelACandidaturesPostesQuery {
     return {
       groups: appelPosteGroupsOf(
         {
-          targetJuridictions: appel.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
-            ...juridiction,
-            adaptsGuidelines,
-          })),
+          targetJuridictions: appel.targetJuridictions.map(
+            ({ adaptsLignesDirectricesDeGestion, juridiction }) => ({
+              ...juridiction,
+              adaptsLignesDirectricesDeGestion,
+            }),
+          ),
           targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
           targetPostes: appel.targetPostes,
           type: appel.type,

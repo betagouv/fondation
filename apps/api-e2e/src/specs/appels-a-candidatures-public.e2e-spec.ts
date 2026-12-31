@@ -36,7 +36,7 @@ publicTest.describe('public appels à candidatures routes', () => {
       const id = await publishedAppel({
         comment: 'Interne au CSM',
         deadline: '2100-01-15',
-        guidelinesAdaptations: ['TJ  GRASSE'],
+        lignesDirectricesDeGestionAdaptations: ['TJ  GRASSE'],
         publishedOn: '2020-01-06',
         targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',
@@ -107,7 +107,7 @@ publicTest.describe('public appels à candidatures routes', () => {
         deadline: '2100-01-15',
         publishedOn: '2020-01-06',
         targetPostes: [
-          targetPoste('CONSEILLER', { adaptsGuidelines: true, precision, profiled: true }),
+          targetPoste('CONSEILLER', { adaptsLignesDirectricesDeGestion: true, precision, profiled: true }),
           targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
         ],
         type: 'CCASS',

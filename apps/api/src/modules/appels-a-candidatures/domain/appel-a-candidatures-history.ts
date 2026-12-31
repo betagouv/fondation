@@ -8,7 +8,7 @@ import {
   type AppelACandidaturesField,
   type AppelACandidaturesFieldChange,
   appelACandidaturesTypeOf,
-  GUIDELINES_ADAPTATION_LABEL,
+  LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION_LABEL,
   publicationOf,
 } from './appel-a-candidatures';
 import { appelACandidaturesAttachmentTypeOf } from './appel-a-candidatures-attachments';
@@ -35,7 +35,9 @@ const FIELD_LABELS: Record<AppelACandidaturesField, Record<AppelACandidaturesFie
   DOCUMENT_SIGNATAIRE: always('le signataire du document'),
   DOCUMENT_SIGNED: always(`l'${lowerFirst(appelACandidaturesAttachmentTypeOf('SIGNED_DOCUMENT').label)}`),
   DOCUMENT_TEXT: always('le texte du document'),
-  GUIDELINES_ADAPTATION: always(`l'${lowerFirst(GUIDELINES_ADAPTATION_LABEL)}`),
+  LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION: always(
+    `l'${lowerFirst(LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION_LABEL)}`,
+  ),
   POSTE_PRECISION: always('la précision des postes profilés'),
   POSTE_PROFILE: always('le poste profilé'),
   POSTES_PROFILES: always('les postes profilés'),
@@ -63,7 +65,7 @@ const NAMED_ITEMS_MAX = 3;
 const LIST_WORDS: Partial<
   Record<AppelACandidaturesField, { added: string; counted: string; removed: string }>
 > = {
-  GUIDELINES_ADAPTATION: {
+  LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION: {
     added: "à l'adaptation aux lignes directrices de gestion",
     counted: "pour l'adaptation aux lignes directrices de gestion",
     removed: "de l'adaptation aux lignes directrices de gestion",
@@ -184,7 +186,7 @@ export function appelACandidaturesHistoryChangesOf(fields: readonly ChangedField
     if (words && added.length + removed.length > 0) {
       // both ways a list of targets goes without saying unless another list changed too
       const both =
-        changed.field !== 'GUIDELINES_ADAPTATION' &&
+        changed.field !== 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' &&
         changed.field !== 'POSTES_PROFILES' &&
         added.length > 0 &&
         removed.length > 0 &&

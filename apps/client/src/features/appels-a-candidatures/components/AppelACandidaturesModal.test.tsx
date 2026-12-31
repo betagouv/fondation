@@ -159,11 +159,11 @@ const SAVED = {
   deletionRefusal: null,
   document: null,
   documentMetadataRequired: false,
-  guidelinesAdaptationCheckRequired: false,
-  guidelinesAdaptations: [],
   history: [],
   id: 'appel-1',
   lastUpdate: null,
+  lignesDirectricesDeGestionAdaptations: [],
+  lignesDirectricesDeGestionCheckRequired: false,
   publicationRefusal: null,
   published: null,
   publishedOn: null,
@@ -185,7 +185,7 @@ type SentPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number
 
 function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPoste>): SavedPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     label: poste.profiled ? `${poste.fonction.label} (profilé)` : poste.fonction.label,
     posteProfileId: null,
@@ -201,7 +201,7 @@ function savedPoste(poste: Pick<SavedPoste, 'fonction' | 'id'> & Partial<SavedPo
 
 function sentPoste(poste: Pick<SentPoste, 'fonction'> & Partial<SentPoste>): SentPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     id: null,
     posteProfileId: null,
@@ -313,7 +313,7 @@ describe('AppelACandidaturesModal', () => {
         body: {
           comment: null,
           deadline: null,
-          guidelinesAdaptations: [],
+          lignesDirectricesDeGestionAdaptations: [],
           publishedOn: null,
           targetJuridictions: [],
           targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'],
@@ -396,7 +396,7 @@ describe('AppelACandidaturesModal', () => {
         body: {
           comment: 'Postes vacants et créés',
           deadline: '2027-01-15',
-          guidelinesAdaptations: [],
+          lignesDirectricesDeGestionAdaptations: [],
           publishedOn: '2026-12-01',
           targetJuridictions: [],
           targetJuridictionTypes: ['TRIBUNAL_JUDICIAIRE'],
@@ -766,7 +766,7 @@ describe('AppelACandidaturesModal', () => {
     );
   });
 
-  it('adapts the guidelines for a juridiction picked and drops the adaptation of a juridiction unchecked', async () => {
+  it('adapts the lignes directrices de gestion for a juridiction picked and drops the adaptation of a juridiction unchecked', async () => {
     const create = vi
       .spyOn($api.appelsACandidatures, 'createAppelACandidatures')
       .mockResolvedValue({ data: { id: 'appel-1' } } as never);
@@ -793,7 +793,7 @@ describe('AppelACandidaturesModal', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          guidelinesAdaptations: ['TJ  AUCH'],
+          lignesDirectricesDeGestionAdaptations: ['TJ  AUCH'],
           targetJuridictions: ['TJ  AUCH'],
         }),
       }),
@@ -818,7 +818,7 @@ describe('AppelACandidaturesModal', () => {
     } as const;
     renderModal({
       ...SAVED,
-      guidelinesAdaptations: [auch],
+      lignesDirectricesDeGestionAdaptations: [auch],
       targetJuridictions: [agen, auch],
       targetLabel: "Cour d'appel d'Agen et Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -831,7 +831,10 @@ describe('AppelACandidaturesModal', () => {
 
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.objectContaining({ guidelinesAdaptations: [], targetJuridictions: ['CA  AGEN'] }),
+        body: expect.objectContaining({
+          lignesDirectricesDeGestionAdaptations: [],
+          targetJuridictions: ['CA  AGEN'],
+        }),
       }),
     );
   });
@@ -848,7 +851,7 @@ describe('AppelACandidaturesModal', () => {
     } as const;
     renderModal({
       ...SAVED,
-      guidelinesAdaptations: [auch],
+      lignesDirectricesDeGestionAdaptations: [auch],
       targetJuridictions: [auch],
       targetLabel: "Tribunal judiciaire d'Auch",
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -867,7 +870,9 @@ describe('AppelACandidaturesModal', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ guidelinesAdaptations: [] }) }),
+      expect.objectContaining({
+        body: expect.objectContaining({ lignesDirectricesDeGestionAdaptations: [] }),
+      }),
     );
   });
 
@@ -1450,7 +1455,7 @@ describe('AppelACandidaturesModal', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('adapts the guidelines for a poste and drops a poste removed', async () => {
+  it('adapts the lignes directrices de gestion for a poste and drops a poste removed', async () => {
     const create = vi
       .spyOn($api.appelsACandidatures, 'createAppelACandidatures')
       .mockResolvedValue({ data: { id: 'appel-1' } } as never);
@@ -1470,14 +1475,14 @@ describe('AppelACandidaturesModal', () => {
         body: expect.objectContaining({
           targetPostes: [
             sentPoste({ fonction: 'PREMIER_PRESIDENT' }),
-            sentPoste({ adaptsGuidelines: true, fonction: 'CONSEILLER' }),
+            sentPoste({ adaptsLignesDirectricesDeGestion: true, fonction: 'CONSEILLER' }),
           ],
         }),
       }),
     );
   });
 
-  it('opens an appel on a poste it adapts the guidelines for and saves it no longer adapted', async () => {
+  it('opens an appel on a poste it adapts the lignes directrices de gestion for and saves it no longer adapted', async () => {
     const update = vi
       .spyOn($api.appelsACandidatures, 'updateAppelACandidatures')
       .mockResolvedValue({ data: undefined } as never);
@@ -1486,7 +1491,7 @@ describe('AppelACandidaturesModal', () => {
       targetLabel: 'Conseiller',
       targetPostes: [
         savedPoste({
-          adaptsGuidelines: true,
+          adaptsLignesDirectricesDeGestion: true,
           fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'poste-1',
         }),

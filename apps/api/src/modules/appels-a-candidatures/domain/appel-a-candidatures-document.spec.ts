@@ -62,7 +62,7 @@ type Appel = {
 function profiled(precision: string | null): TargetPoste[] {
   return [
     {
-      adaptsGuidelines: false,
+      adaptsLignesDirectricesDeGestion: false,
       chambre: null,
       fonction: 'CONSEILLER',
       id: 'conseiller',
@@ -71,7 +71,7 @@ function profiled(precision: string | null): TargetPoste[] {
       profiled: true,
     },
     {
-      adaptsGuidelines: false,
+      adaptsLignesDirectricesDeGestion: false,
       chambre: null,
       fonction: 'CONSEILLER_REFERENDAIRE',
       id: 'referendaire',

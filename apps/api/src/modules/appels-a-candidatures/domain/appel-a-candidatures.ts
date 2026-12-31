@@ -77,7 +77,7 @@ export function targetJuridictionTypeInSentenceOf(type: TargetJuridictionType): 
   return TARGET_JURIDICTION_TYPES_IN_SENTENCE[type];
 }
 
-export const GUIDELINES_ADAPTATION_LABEL =
+export const LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION_LABEL =
   "Adaptation aux lignes directrices de gestion sur la durée d'affectation du poste actuel";
 
 export function targetJuridictionTypeOptionOf(id: TargetJuridictionType) {
@@ -268,7 +268,7 @@ export const APPEL_A_CANDIDATURES_FIELDS = [
   'TYPE',
   'TARGET_JURIDICTION_TYPES',
   'TARGET_JURIDICTIONS',
-  'GUIDELINES_ADAPTATION',
+  'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
   'TARGET_POSTES',
   'POSTES_PROFILES',
   'POSTE_PRECISION',
@@ -296,9 +296,15 @@ const LETTER_FIELDS: readonly AppelACandidaturesField[] = [
  * document, it generates the text again
  */
 const PRINTED_FIELDS: Record<AppelACandidaturesType, readonly AppelACandidaturesField[]> = {
-  CCASS: [...LETTER_FIELDS, 'TARGET_POSTES', 'POSTES_PROFILES', 'POSTE_PRECISION', 'GUIDELINES_ADAPTATION'],
+  CCASS: [
+    ...LETTER_FIELDS,
+    'TARGET_POSTES',
+    'POSTES_PROFILES',
+    'POSTE_PRECISION',
+    'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
+  ],
   GENERAL: [...LETTER_FIELDS, 'TARGET_JURIDICTION_TYPES'],
-  SPECIFIC: [...LETTER_FIELDS, 'TARGET_JURIDICTIONS', 'GUIDELINES_ADAPTATION'],
+  SPECIFIC: [...LETTER_FIELDS, 'TARGET_JURIDICTIONS', 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION'],
 };
 
 export function printedFieldsOf(type: AppelACandidaturesType): readonly AppelACandidaturesField[] {
@@ -393,8 +399,8 @@ type DocumentState = { isEdited: boolean; isGenerated: boolean; status: AppelACa
 type Metadata = {
   comment: string | null;
   deadline: DateOnly | null;
-  /** the juridictions for which the appel waives the time on the current poste the management guidelines ask */
-  guidelinesAdaptations: readonly string[];
+  /** the juridictions for which the appel waives the time on the current poste the lignes directrices de gestion ask */
+  lignesDirectricesDeGestionAdaptations: readonly string[];
   publishedOn: DateOnly | null;
   targetJuridictions: readonly string[];
   targetJuridictionTypes: readonly TargetJuridictionType[];
@@ -446,15 +452,15 @@ export function documentMetadataMissing(appel: DocumentMetadata): 'DATES' | 'PRE
   return null;
 }
 
-export function guidelinesAdaptationCheckRequired(appel: {
-  guidelinesAdaptations: readonly unknown[];
-  targetPostes: readonly Pick<TargetPoste, 'adaptsGuidelines'>[];
+export function lignesDirectricesDeGestionCheckRequired(appel: {
+  lignesDirectricesDeGestionAdaptations: readonly unknown[];
+  targetPostes: readonly Pick<TargetPoste, 'adaptsLignesDirectricesDeGestion'>[];
   type: AppelACandidaturesType;
 }): boolean {
   return (
     appel.type !== 'GENERAL' &&
-    appel.guidelinesAdaptations.length === 0 &&
-    !appel.targetPostes.some(({ adaptsGuidelines }) => adaptsGuidelines)
+    appel.lignesDirectricesDeGestionAdaptations.length === 0 &&
+    !appel.targetPostes.some(({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion)
   );
 }
 
@@ -644,15 +650,15 @@ function validated(
   if (targetJuridictions.some((juridiction) => !knownJuridictions.get(juridiction)?.targetable))
     throw new UntargetableJuridiction();
 
-  const guidelinesAdaptations = uniqueJuridictions(metadata.guidelinesAdaptations).filter((juridiction) =>
-    targetJuridictions.includes(juridiction),
-  );
+  const lignesDirectricesDeGestionAdaptations = uniqueJuridictions(
+    metadata.lignesDirectricesDeGestionAdaptations,
+  ).filter((juridiction) => targetJuridictions.includes(juridiction));
   return {
     foundPosteProfileIds,
     metadata: {
       ...metadata,
       comment: metadata.comment?.trim() || null,
-      guidelinesAdaptations,
+      lignesDirectricesDeGestionAdaptations,
       targetJuridictions,
       targetJuridictionTypes,
       targetPostes,
@@ -752,7 +758,7 @@ function changedFields(
     DOCUMENT_SIGNATAIRE: { ...NO_VALUE, change: null },
     DOCUMENT_SIGNED: { ...NO_VALUE, change: null },
     DOCUMENT_TEXT: { ...NO_VALUE, change: null },
-    GUIDELINES_ADAPTATION: {
+    LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION: {
       ...NO_VALUE,
       change: listChangeOf<unknown>({
         added: [...targets.adaptations.added, ...targets.adaptedPostes.added],
@@ -890,7 +896,9 @@ export class AppelACandidatures {
       status,
       {
         ...metadata,
-        guidelinesAdaptations: uniqueJuridictions(metadata.guidelinesAdaptations),
+        lignesDirectricesDeGestionAdaptations: uniqueJuridictions(
+          metadata.lignesDirectricesDeGestionAdaptations,
+        ),
         targetJuridictions: uniqueJuridictions(metadata.targetJuridictions),
         targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
           metadata.targetJuridictionTypes.includes(type),
@@ -958,9 +966,12 @@ export class AppelACandidatures {
       today,
     );
     if (missing === 'PRECISION') throw new PrecisionRequired();
-    const adaptations = addedAndRemoved(this.metadata.guidelinesAdaptations, metadata.guidelinesAdaptations);
+    const adaptations = addedAndRemoved(
+      this.metadata.lignesDirectricesDeGestionAdaptations,
+      metadata.lignesDirectricesDeGestionAdaptations,
+    );
     const adapting = (lines: readonly TargetPoste[]) =>
-      lines.filter(({ adaptsGuidelines }) => adaptsGuidelines);
+      lines.filter(({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion);
     const adaptedPostes = linesAddedAndRemoved(
       adapting(this.metadata.targetPostes),
       adapting(metadata.targetPostes),

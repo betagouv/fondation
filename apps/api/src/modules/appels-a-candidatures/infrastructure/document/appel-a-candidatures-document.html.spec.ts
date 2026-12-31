@@ -18,7 +18,7 @@ const GENERAL = {
     { fonction: 'DIRECTEUR_ENG', gender: 'MALE' },
   ],
   edited: null,
-  guidelinesAdaptations: [],
+  lignesDirectricesDeGestionAdaptations: [],
   presidentGender: 'FEMALE',
   signataire: {
     fonctionAuCsm: 'PRESIDENT_SIEGE',
@@ -209,7 +209,10 @@ describe('appelACandidaturesDocumentHtml', () => {
       ville_jur: 'Grenoble',
     };
     type Juridiction = typeof TARBES;
-    const textOf = (appel: { guidelinesAdaptations?: Juridiction[]; targetJuridictions: Juridiction[] }) => {
+    const textOf = (appel: {
+      lignesDirectricesDeGestionAdaptations?: Juridiction[];
+      targetJuridictions: Juridiction[];
+    }) => {
       const $ = load(appelACandidaturesDocumentHtml({ ...GENERAL, ...appel, type: 'SPECIFIC' }));
       return $('.content > p')
         .map((_, paragraph) => $(paragraph).text().replace(/\s+/g, ' ').trim())
@@ -260,25 +263,25 @@ describe('appelACandidaturesDocumentHtml', () => {
       {
         expected:
           "à la fonction de président du tribunal judiciaire de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ce mouvement,",
-        guidelinesAdaptations: [TARBES],
+        lignesDirectricesDeGestionAdaptations: [TARBES],
       },
       {
         expected:
           "à la fonction de président des tribunaux judiciaires de Limoges et de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
-        guidelinesAdaptations: [LIMOGES, TARBES],
+        lignesDirectricesDeGestionAdaptations: [LIMOGES, TARBES],
       },
       {
         expected:
           "aux fonctions de premier président de la cour d'appel de Grenoble et de président du tribunal judiciaire de Tarbes, le Conseil se réserve la possibilité, pour l'examen de ces mouvements,",
-        guidelinesAdaptations: [GRENOBLE, TARBES],
+        lignesDirectricesDeGestionAdaptations: [GRENOBLE, TARBES],
       },
     ])(
-      'limits the adaptation of the guidelines to the juridictions it concerns: $guidelinesAdaptations.length',
-      ({ expected, guidelinesAdaptations }) => {
+      'limits the adaptation of the lignes directrices de gestion to the juridictions it concerns: $lignesDirectricesDeGestionAdaptations.length',
+      ({ expected, lignesDirectricesDeGestionAdaptations }) => {
         const $ = load(
           appelACandidaturesDocumentHtml({
             ...GENERAL,
-            guidelinesAdaptations,
+            lignesDirectricesDeGestionAdaptations,
             targetJuridictions: [GRENOBLE, LIMOGES, TARBES],
             type: 'SPECIFIC',
           }),
@@ -290,7 +293,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       },
     );
 
-    it('says nothing of the guidelines without an adaptation', () => {
+    it('says nothing of the lignes directrices de gestion without an adaptation', () => {
       expect(textOf({ targetJuridictions: [TARBES] }).join(' ')).not.toContain('lignes directrices');
     });
   });
@@ -300,7 +303,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       fonction: CourDeCassationFonction,
       props: Partial<Omit<TargetPoste, 'fonction' | 'id'>> = {},
     ) => ({
-      adaptsGuidelines: false,
+      adaptsLignesDirectricesDeGestion: false,
       chambre: null,
       fonction,
       posteProfileId: null,
@@ -369,11 +372,11 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('adapts the guidelines for both grades of auditeur as two movements', () => {
+    it('adapts the lignes directrices de gestion for both grades of auditeur as two movements', () => {
       const text = textOf([
         poste('CONSEILLER'),
-        poste('AUDITEUR_SECOND_GRADE', { adaptsGuidelines: true }),
-        poste('AUDITEUR_PREMIER_GRADE', { adaptsGuidelines: true }),
+        poste('AUDITEUR_SECOND_GRADE', { adaptsLignesDirectricesDeGestion: true }),
+        poste('AUDITEUR_PREMIER_GRADE', { adaptsLignesDirectricesDeGestion: true }),
       ]);
 
       expect(text[4]).toBe(
@@ -381,9 +384,13 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('adapts the guidelines for a single poste with its precision', () => {
+    it('adapts the lignes directrices de gestion for a single poste with its precision', () => {
       const text = textOf([
-        poste('CONSEILLER', { adaptsGuidelines: true, precision: 'chargé de mission', profiled: true }),
+        poste('CONSEILLER', {
+          adaptsLignesDirectricesDeGestion: true,
+          precision: 'chargé de mission',
+          profiled: true,
+        }),
         poste('CONSEILLER_REFERENDAIRE'),
       ]);
 
@@ -392,7 +399,7 @@ describe('appelACandidaturesDocumentHtml', () => {
       );
     });
 
-    it('leaves the guidelines alone without a poste to adapt them for', () => {
+    it('leaves the lignes directrices de gestion alone without a poste to adapt them for', () => {
       expect(textOf([poste('CONSEILLER')]).join()).not.toContain('lignes directrices');
     });
   });

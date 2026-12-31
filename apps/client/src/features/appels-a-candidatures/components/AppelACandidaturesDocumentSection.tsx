@@ -30,9 +30,9 @@ type Appel = Pick<
   | 'deadline'
   | 'document'
   | 'id'
+  | 'lignesDirectricesDeGestionCheckRequired'
   | 'publicationRefusal'
   | 'publishedOn'
-  | 'guidelinesAdaptationCheckRequired'
   | 'targetPostes'
 >;
 

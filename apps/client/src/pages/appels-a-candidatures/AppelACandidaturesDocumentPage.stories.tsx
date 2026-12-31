@@ -57,11 +57,11 @@ const GENERAL: FoundAppelACandidaturesDto = {
       typeChangeDiscardsText: false,
     },
     documentMetadataRequired: true,
-    guidelinesAdaptationCheckRequired: false,
-    guidelinesAdaptations: [],
     history: [],
     id: APPEL_ID,
     lastUpdate: null,
+    lignesDirectricesDeGestionAdaptations: [],
+    lignesDirectricesDeGestionCheckRequired: false,
     publicationRefusal: null,
     published: null,
     publishedOn: { day: 7, month: 12, year: 2026 },
@@ -122,7 +122,7 @@ const SEVERAL_POSTES: Juridictions = [
 function specificOf(
   appel: Pick<
     FoundAppelACandidaturesDto['appel'],
-    'guidelinesAdaptations' | 'targetJuridictions' | 'targetLabel'
+    'lignesDirectricesDeGestionAdaptations' | 'targetJuridictions' | 'targetLabel'
   >,
   title: string,
 ): FoundAppelACandidaturesDto {
@@ -143,7 +143,7 @@ type TargetPoste = FoundAppelACandidaturesDto['appel']['targetPostes'][number];
 
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
@@ -184,12 +184,12 @@ const FOUND = {
   COUR_DE_CASSATION: courDeCassationOf(
     [
       poste({
-        adaptsGuidelines: true,
+        adaptsLignesDirectricesDeGestion: true,
         fonction: { id: 'AUDITEUR_SECOND_GRADE', label: 'Auditeur 2e grade' },
         id: 'poste-1',
       }),
       poste({
-        adaptsGuidelines: true,
+        adaptsLignesDirectricesDeGestion: true,
         fonction: { id: 'AUDITEUR_PREMIER_GRADE', label: 'Auditeur 1er grade' },
         id: 'poste-2',
       }),
@@ -214,12 +214,16 @@ const FOUND = {
   ),
   GENERAL,
   SPECIFIC_ONE_POSTE: specificOf(
-    { guidelinesAdaptations: [], targetJuridictions: [TARBES], targetLabel: 'Tribunal judiciaire de Tarbes' },
+    {
+      lignesDirectricesDeGestionAdaptations: [],
+      targetJuridictions: [TARBES],
+      targetLabel: 'Tribunal judiciaire de Tarbes',
+    },
     'Président de tribunal judiciaire',
   ),
   SPECIFIC_SEVERAL_POSTES: specificOf(
     {
-      guidelinesAdaptations: SEVERAL_POSTES.slice(1),
+      lignesDirectricesDeGestionAdaptations: SEVERAL_POSTES.slice(1),
       targetJuridictions: SEVERAL_POSTES,
       targetLabel:
         "Cour d'appel de Grenoble, Tribunal judiciaire de Carpentras, Tribunal judiciaire de Châteauroux et Tribunal judiciaire de Limoges",

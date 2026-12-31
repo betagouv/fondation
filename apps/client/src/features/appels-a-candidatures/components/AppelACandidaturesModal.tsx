@@ -100,12 +100,14 @@ function completeOf(
   if (pick === 'POSTES' && targetPostes.length === 0) return null;
   if (pick === 'JURIDICTIONS' && targetJuridictions.length === 0) return null;
   if (groups.some((group) => checked.includes(group.type.id) && isEmptyGroup(draft, group))) return null;
-  const guidelinesAdaptations = targetJuridictions.filter((id) => draft.guidelinesAdaptations?.includes(id));
+  const lignesDirectricesDeGestionAdaptations = targetJuridictions.filter((id) =>
+    draft.lignesDirectricesDeGestionAdaptations?.includes(id),
+  );
 
   return {
     comment: draft.comment?.trim() || null,
     deadline: draft.deadline || null,
-    guidelinesAdaptations,
+    lignesDirectricesDeGestionAdaptations,
     publishedOn: draft.publishedOn || null,
     targetJuridictions,
     targetJuridictionTypes,
@@ -155,16 +157,16 @@ function TargetJuridictionsFields(props: {
         .filter(({ type }) => checkedTypes.includes(type.id))
         .map((group) => (
           <TargetJuridictionsPicker
-            guidelinesAdaptations={draft.guidelinesAdaptations ?? []}
             checked={checkedJuridictions}
-            juridictionGroup={group}
             isEmpty={isEmptyGroup(draft, group)}
+            juridictionGroup={group}
             key={group.type.id}
-            onGuidelinesAdaptationsChange={(guidelinesAdaptations) =>
-              onChange({ checkedJuridictionTypes: checkedTypes, guidelinesAdaptations })
-            }
+            lignesDirectricesDeGestionAdaptations={draft.lignesDirectricesDeGestionAdaptations ?? []}
             onChange={(targetJuridictions) =>
               onChange({ checkedJuridictionTypes: checkedTypes, targetJuridictions })
+            }
+            onLignesDirectricesDeGestionAdaptationsChange={(lignesDirectricesDeGestionAdaptations) =>
+              onChange({ checkedJuridictionTypes: checkedTypes, lignesDirectricesDeGestionAdaptations })
             }
           />
         ))}
@@ -344,14 +346,14 @@ function draftOf(appel: AppelACandidatures): Draft {
   return {
     comment: appel.comment ?? '',
     deadline: dateOnlyToIso(appel.deadline) ?? '',
-    guidelinesAdaptations: appel.guidelinesAdaptations.map(({ id }) => id),
+    lignesDirectricesDeGestionAdaptations: appel.lignesDirectricesDeGestionAdaptations.map(({ id }) => id),
     publishedOn: dateOnlyToIso(appel.publishedOn) ?? '',
     targetJuridictions: appel.targetJuridictions.map(({ id }) => id),
     // an appel of another type has none: a general appel picked instead starts with both checked
     targetJuridictionTypes:
       appel.targetJuridictionTypes.length > 0 ? appel.targetJuridictionTypes.map(({ id }) => id) : undefined,
     targetPostes: appel.targetPostes.map((poste) => ({
-      adaptsGuidelines: poste.adaptsGuidelines,
+      adaptsLignesDirectricesDeGestion: poste.adaptsLignesDirectricesDeGestion,
       chambre: poste.chambre?.id ?? null,
       fonction: poste.fonction.id,
       id: poste.id,

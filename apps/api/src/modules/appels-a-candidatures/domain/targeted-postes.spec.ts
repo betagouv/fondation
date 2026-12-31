@@ -18,7 +18,7 @@ const NO_TARGET = {
 };
 
 const CONSEILLER = {
-  adaptsGuidelines: false,
+  adaptsLignesDirectricesDeGestion: false,
   chambre: null,
   fonction: 'CONSEILLER',
   id: 'conseiller',
@@ -48,13 +48,13 @@ describe('targetedPostesOf', () => {
     expect(targetedPostesOf({ ...NO_TARGET, type: 'GENERAL' }, [AUCH, AGEN])).toEqual({
       juridictions: [
         {
-          adaptsGuidelines: false,
+          adaptsLignesDirectricesDeGestion: false,
           fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' },
           id: 'CA  AGEN',
           label: "Cour d'appel d'Agen",
         },
         {
-          adaptsGuidelines: false,
+          adaptsLignesDirectricesDeGestion: false,
           fonction: { id: 'PRESIDENT', label: 'Président' },
           id: 'TJ  AUCH',
           label: 'Tribunal judiciaire d’Auch',
@@ -80,14 +80,14 @@ describe('targetedPostesOf', () => {
   it('targets the head of the juridictions picked for a specific appel, removed since or not, with their adaptation', () => {
     const appel = {
       ...NO_TARGET,
-      targetJuridictions: [{ ...MAMOUDZOU, adaptsGuidelines: true }],
+      targetJuridictions: [{ ...MAMOUDZOU, adaptsLignesDirectricesDeGestion: true }],
       type: 'SPECIFIC' as const,
     };
 
     expect(targetedPostesOf(appel, [AGEN, AUCH])).toEqual({
       juridictions: [
         {
-          adaptsGuidelines: true,
+          adaptsLignesDirectricesDeGestion: true,
           fonction: { id: 'PRESIDENT', label: 'Président' },
           id: 'TSA MAMOUDZOU',
           label: "Tribunal supérieur d'appel de Mamoudzou",
@@ -101,7 +101,7 @@ describe('targetedPostesOf', () => {
     const appel = {
       ...NO_TARGET,
       targetPostes: [
-        { ...CONSEILLER, adaptsGuidelines: true, precision: 'SRI', profiled: true },
+        { ...CONSEILLER, adaptsLignesDirectricesDeGestion: true, precision: 'SRI', profiled: true },
         PRESIDENT_CHAMBRE_SOCIALE,
       ],
       type: 'CCASS' as const,
@@ -111,7 +111,7 @@ describe('targetedPostesOf', () => {
       juridictions: [],
       postes: [
         {
-          adaptsGuidelines: false,
+          adaptsLignesDirectricesDeGestion: false,
           chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
           fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
           id: 'social-chambre-president',
@@ -119,7 +119,7 @@ describe('targetedPostesOf', () => {
           precision: null,
         },
         {
-          adaptsGuidelines: true,
+          adaptsLignesDirectricesDeGestion: true,
           chambre: null,
           fonction: { id: 'CONSEILLER', label: 'Conseiller' },
           id: 'conseiller',
@@ -251,7 +251,10 @@ describe('appelPosteGroupsOf', () => {
   it('splits by fonction the heads of the juridictions of a specific appel and one removed since', () => {
     const appel = {
       ...NO_TARGET,
-      targetJuridictions: [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false })),
+      targetJuridictions: [AUCH, AGEN].map((juridiction) => ({
+        ...juridiction,
+        adaptsLignesDirectricesDeGestion: false,
+      })),
       type: 'SPECIFIC' as const,
     };
     const applied = { juridictions: [{ ...BASTIA, activeCandidatureCount: 1 }], postes: [] };
@@ -353,7 +356,10 @@ describe('appelPosteGroupsOf', () => {
 });
 
 describe('appelSheetGroupsOf', () => {
-  const targetJuridictions = [AUCH, AGEN].map((juridiction) => ({ ...juridiction, adaptsGuidelines: false }));
+  const targetJuridictions = [AUCH, AGEN].map((juridiction) => ({
+    ...juridiction,
+    adaptsLignesDirectricesDeGestion: false,
+  }));
   const applied = { juridictions: [{ ...AUCH, activeCandidatureCount: 1 }], postes: [] };
 
   it('keeps the postes of a specific appel in one group with the active candidatures first', () => {
@@ -366,7 +372,11 @@ describe('appelSheetGroupsOf', () => {
 
   it('keeps a juridiction removed from a specific appel after those it still targets', () => {
     const groups = appelSheetGroupsOf(
-      { ...NO_TARGET, targetJuridictions: [{ ...AUCH, adaptsGuidelines: false }], type: 'SPECIFIC' },
+      {
+        ...NO_TARGET,
+        targetJuridictions: [{ ...AUCH, adaptsLignesDirectricesDeGestion: false }],
+        type: 'SPECIFIC',
+      },
       [],
       {
         juridictions: [AGEN, AUCH].map((juridiction) => ({ ...juridiction, activeCandidatureCount: 1 })),
