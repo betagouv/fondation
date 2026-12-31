@@ -12,8 +12,14 @@ const LOCAL_AND_STAGING_DATABASES = ['fondation', 'fondation_a_3234'];
 const LOCAL_AND_STAGING_BUCKET_PREFIXES = ['sandbox-', 'staging-'];
 // public and drizzle hold the migrations history, of Prisma and of the ORM used before it on staging
 const SCHEMAS_KEPT = ['drizzle', 'identity_and_access_context', 'information_schema', 'public'];
-// Stored beside the accounts, but it references the juridictions: TRUNCATE refuses to empty them without it
-const EXCLUDED_JURIDICTIONS = 'identity_and_access_context.excluded_juridictions';
+// Stored beside the accounts, but they come from the sessions and the candidatures. TRUNCATE refuses to empty the
+// juridictions and the magistrats without the tables that reference them
+const EMPTIED_BESIDE_THE_ACCOUNTS = [
+  'identity_and_access_context.attached_magistrat_email',
+  'identity_and_access_context.excluded_juridictions',
+  'identity_and_access_context.excluded_magistrats',
+  'identity_and_access_context.unrecognised_magistrat_email',
+];
 // files_context.files is only kept for the files a kept table references, see FILES_NOT_KEPT
 const TABLES_KEPT = [
   'docs.representant_dsj',
@@ -52,7 +58,7 @@ async function main() {
     }
 
     const tables = await tablesToEmpty(db);
-    const otherAccountTables = tables.filter(({ name }) => name !== EXCLUDED_JURIDICTIONS);
+    const otherAccountTables = tables.filter(({ name }) => !EMPTIED_BESIDE_THE_ACCOUNTS.includes(name));
     if (otherAccountTables.some(({ name }) => name.startsWith('identity_and_access_context.'))) {
       throw new Error('Refusing to empty a table of the login accounts');
     }
@@ -125,7 +131,7 @@ async function tablesToEmpty(db) {
 
   const tables = [];
   const names = rows.map((row) => row.name).filter((name) => !TABLES_KEPT.includes(name));
-  for (const name of [...names, EXCLUDED_JURIDICTIONS]) {
+  for (const name of [...names, ...EMPTIED_BESIDE_THE_ACCOUNTS]) {
     const {
       rows: [{ count }],
     } = await db.query(`SELECT count(*)::int AS count FROM ${name}`);

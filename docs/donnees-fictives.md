@@ -90,9 +90,9 @@ moins de 30 magistrats, seuls les comptes s'écrivent dans le générateur.
 Le script [empty-local-or-staging-except-accounts.mjs](../apps/api/scripts/empty-local-or-staging-except-accounts.mjs)
 vide les sessions et ce qui en découle. Cela comprend les copies LOLFI, les magistrats, les dossiers,
 les rapports, les documents, les observations, les auditions, les ingestions et leurs fichiers. Il garde
-les comptes de connexion, le centre d'aide et ses fichiers, les retours, les avis et les
-représentants de la DSJ. Les juridictions exclues des membres sont effacées avec les juridictions
-qu'elles référencent.
+les comptes de connexion, les clients API, le centre d'aide et ses fichiers, les retours, les avis et les
+représentants de la DSJ. Les juridictions et les magistrats exclus des membres sont effacés avec les données
+qu'ils référencent. Il en va de même pour les adresses électroniques rattachées à un magistrat ou non reconnues.
 Il refuse toute autre base que celle du local ou de staging. Il n'efface rien sans `--confirm` suivi du
 nom de la base. Il ne se lance jamais pendant une ingestion.
 
