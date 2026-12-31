@@ -10,7 +10,7 @@ const MEMBRE_ROLES = ['MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE'];
 /** the membres of the parquet are left out of the pouvoir de proposition of the CSM */
 const CSM_MARK = '✓ si siège ou commun';
 
-const mark = (allowed: boolean) => (allowed ? '✓' : '—');
+const mark = (allowed: boolean) => (allowed ? '✓' : '-');
 
 function accessOf(endpoint: string, roles: readonly string[] | undefined): string {
   if (!roles) return 'public';
