@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { LoadFailure } from '@/shared/ui/load-failure';
@@ -72,8 +72,15 @@ export function PosteCandidatures(props: { appelId: string }) {
     [selectedId, setCandidatureId, setPosteId],
   );
 
+  // another status or poste closes the panel and would lose the comment being typed
+  const isCommentUnsaved = useRef(false);
+  const changeUnsaved = useCallback((isUnsaved: boolean) => {
+    isCommentUnsaved.current = isUnsaved;
+  }, []);
+
   const changeStatus = useCallback(
     (next: ListedCandidatureStatus) => {
+      if (isCommentUnsaved.current) return;
       void setStatus(next);
       void setCandidatureId(null);
     },
@@ -99,6 +106,7 @@ export function PosteCandidatures(props: { appelId: string }) {
   }
 
   const changePoste = (next: string) => {
+    if (isCommentUnsaved.current) return;
     void setPosteId(next);
     void setCandidatureId(null);
   };
@@ -135,6 +143,7 @@ export function PosteCandidatures(props: { appelId: string }) {
         className={clsx(isNavigationShown && 'lg:col-start-2 lg:row-[1/span_2] lg:pt-8')}
         onOpenCandidature={openCandidature}
         onStatusChange={changeStatus}
+        onUnsavedChange={changeUnsaved}
         openedCandidatureId={candidatureId}
         posteId={selected.id}
         posteLabel={selected.label}

@@ -11,3 +11,8 @@ export function readsAuthorship(reader: VeilleDesPostesReader): boolean {
 export function readsVacanceDetails(reader: VeilleDesPostesReader): boolean {
   return isSecretariat(reader.role);
 }
+
+/** a membre sees who applied but not what the secretariat general and the magistrat wrote */
+export function readsCandidatureComments(reader: VeilleDesPostesReader): boolean {
+  return isSecretariat(reader.role);
+}

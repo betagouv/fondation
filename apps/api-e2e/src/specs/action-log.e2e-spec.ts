@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { LolfiArchiveContent } from 'lolfi';
 
 import { test } from '../fixtures.ts';
@@ -636,6 +638,49 @@ test.describe('Action log E2E', () => {
         target: expect.objectContaining({ page: { appelId: created.id, type: 'APPEL_A_CANDIDATURES' } }),
       }),
       expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' }) }),
+    ]);
+  });
+
+  test('logs the comment of the secretariat general on a candidature under its appel', async ({
+    admin,
+    agent,
+    expect,
+    magistratId,
+    publishedAppel,
+    sendCandidature,
+  }) => {
+    const appelId = await publishedAppel({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetJuridictions: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const candidatureId = randomUUID();
+    await sendCandidature({
+      appelACandidatures: { id: appelId },
+      candidatureId,
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: 'Dossier à compléter' },
+      path: { appelId, candidatureId },
+      throwOnError: true,
+    });
+
+    const { data } = await admin.actionLogs.listActionLogs({
+      query: { kinds: ['UPDATE'], personIds: [agent['@user']!.id] },
+      throwOnError: true,
+    });
+
+    expect(data.items).toEqual([
+      expect.objectContaining({
+        action: {
+          id: 'CANDIDATURE_SG_COMMENT_DEFINED',
+          label: "Renseignement ou modification du commentaire SG d'une candidature",
+        },
+        target: expect.objectContaining({ page: { appelId, type: 'APPEL_A_CANDIDATURES' } }),
+      }),
     ]);
   });
 

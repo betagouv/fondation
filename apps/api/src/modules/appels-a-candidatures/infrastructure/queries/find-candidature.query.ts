@@ -4,9 +4,11 @@ import z from 'zod';
 
 import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly, dateOnlyJsonSchema } from '../../../../utils/date-only';
+import { lastChangeSchema, writerOf } from '../../../../utils/user.util';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../../magistrat/domain/magistrat-name';
+import { CANDIDATURE_SG_COMMENT_MAX_LENGTH } from '../../domain/candidature-sg-comment';
 import { candidatureStateOf, magistratStatusOf } from '../../domain/listed-candidature';
 import { CANDIDATURE_APPEL_SELECT, candidatureAppelOf, candidatureAppelSchema } from '../candidature-appel';
 import { candidatureMagistratGradeAndPosteSchema } from '../candidature-magistrat';
@@ -54,6 +56,13 @@ export class FindCandidatureQuery {
           select: { firstName: true, lastName: true, relationship: true },
         },
         replacedAt: true,
+        sgComment: {
+          select: {
+            author: { select: { firstName: true, id: true, lastName: true } },
+            comment: true,
+            updatedAt: true,
+          },
+        },
         spouseProfession: true,
         spouseWorkplace: true,
         status: true,
@@ -73,6 +82,7 @@ export class FindCandidatureQuery {
     // the table holds each of them whole or not at all
     const { priorProfession, priorProfessionEndedOn, priorWorkplace, spouseProfession, spouseWorkplace } =
       candidature;
+    const { sgComment } = candidature;
 
     return {
       appel: candidatureAppelOf(candidature.appel),
@@ -96,6 +106,14 @@ export class FindCandidatureQuery {
             }
           : null,
       relatedMagistrats: candidature.relatedMagistrats,
+      sgComment: {
+        comment: sgComment?.comment ?? null,
+        lastChange: sgComment && {
+          at: sgComment.updatedAt.toISOString(),
+          by: writerOf(sgComment.author),
+        },
+        maxLength: CANDIDATURE_SG_COMMENT_MAX_LENGTH,
+      },
       spouse:
         spouseProfession !== null && spouseWorkplace !== null
           ? { profession: spouseProfession, workplace: spouseWorkplace }
@@ -114,6 +132,7 @@ export class FoundCandidatureDto extends createZodDto(
     attachment: z.object({ name: z.string() }).nullable(),
     /** null for a nomination still to come, today included */
     closedOn: dateOnlyJsonSchema.nullable(),
+    /** typed by the magistrat on the website */
     comment: z.string().nullable(),
     /** typed at the deposit: they can differ from those Fondation knows */
     contact: z.object({ email: z.string(), phone: z.string() }),
@@ -127,6 +146,11 @@ export class FoundCandidatureDto extends createZodDto(
     relatedMagistrats: z.array(
       z.object({ firstName: z.string(), lastName: z.string(), relationship: z.string() }),
     ),
+    sgComment: z.object({
+      comment: z.string().nullable(),
+      lastChange: lastChangeSchema.nullable(),
+      maxLength: z.number().int(),
+    }),
     spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,

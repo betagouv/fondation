@@ -70,6 +70,7 @@ const TARGET_POSTES: Record<StoryArgs['poste'], FoundCandidatureDto['targetPoste
 function vivierOf(candidatureCount: number): VivierItem[] {
   return Array.from({ length: candidatureCount }, (_, index) => ({
     appel: APPELS[index % 2]!,
+    comment: index % 5 === 0 ? 'Disponible dès le 1er septembre.' : null,
     id: `candidature-${index}`,
     magistrat: {
       currentPoste:
@@ -86,6 +87,7 @@ function vivierOf(candidatureCount: number): VivierItem[] {
         ? { id: 'UNVERIFIED', label: 'Statut non vérifié' }
         : { id: 'VERIFIED', label: 'Statut vérifié' },
     modifiedOn: index % 5 === 1 ? { day: 12, month: 12, year: 2026 } : null,
+    sgComment: { comment: index % 4 === 0 ? 'Attestation de mobilité à demander.' : null },
     submittedOn: { day: 11 - (index % 10), month: 12, year: 2026 },
   }));
 }
@@ -225,6 +227,10 @@ const meta = {
         '*/api/veille-des-postes/v1/*/candidatures.xlsx',
         () => new HttpResponse(null, { status: 500 }),
       ),
+      http.put(
+        '*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId/sg-comment',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
       http.get('*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId', ({ params }) => {
         const candidature = vivier.find(({ id }) => id === params.candidatureId)!;
         const declared = candidature.id === 'candidature-0';
@@ -258,6 +264,7 @@ const meta = {
                 },
               ]
             : [],
+          sgComment: { comment: null, lastChange: null, maxLength: 500 },
           spouse: declared ? { profession: 'Avocate', workplace: 'Barreau de Toulouse' } : null,
           status: { id: 'ACTIVE', label: 'Candidature active' },
           submittedOn: candidature.submittedOn,

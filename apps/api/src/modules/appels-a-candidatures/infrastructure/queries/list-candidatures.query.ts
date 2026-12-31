@@ -43,10 +43,12 @@ export class ListCandidaturesQuery {
         candidatures: {
           select: {
             changedAt: true,
+            comment: true,
             id: true,
             magistrat: { select: CANDIDATURE_MAGISTRAT_SELECT },
             magistratStatus: true,
             replacedAt: true,
+            sgComment: { select: { comment: true } },
             status: true,
             submittedAt: true,
           },
@@ -71,10 +73,12 @@ export class ListCandidaturesQuery {
       ...paginate({
         items: pageOf(listed, query.pagination).map(({ candidature, state }) => ({
           closedOn: state.closedOn?.toJson() ?? null,
+          comment: candidature.comment,
           id: candidature.id,
           magistrat: candidatureMagistratOf(candidature.magistrat),
           magistratStatus: magistratStatusOf(candidature.magistratStatus),
           modifiedOn: state.modifiedOn?.toJson() ?? null,
+          sgComment: { comment: candidature.sgComment?.comment ?? null },
           status: listedStatusOf(state.status.id),
           submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt).toJson(),
           withdrawnOn: state.withdrawnOn?.toJson() ?? null,
@@ -95,11 +99,14 @@ export class ListedCandidaturesDto extends createPaginatedZodDto(
   z.object({
     /** null for a nomination still to come, today included */
     closedOn: dateOnlyJsonSchema.nullable(),
+    /** typed by the magistrat on the website */
+    comment: z.string().nullable(),
     id: z.uuid(),
     magistrat: candidatureMagistratSchema,
     magistratStatus: candidatureMagistratStatusSchema,
     /** null while the candidature is as Fondation first received it */
     modifiedOn: dateOnlyJsonSchema.nullable(),
+    sgComment: z.object({ comment: z.string().nullable() }),
     /** a withdrawal outweighs a nomination */
     status: candidatureStateSchema,
     submittedOn: dateOnlyJsonSchema,

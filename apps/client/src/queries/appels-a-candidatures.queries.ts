@@ -28,6 +28,8 @@ import type {
   UpdateAppelACandidaturesDto,
 } from '@api/types';
 
+import { VIVIERS_QUERY_KEY } from './veille-des-postes.queries';
+
 export type AppelACandidatures = ListedAppelsACandidaturesDto['items'][number];
 export type AppelACandidaturesAttachment = ListedAppelACandidaturesAttachmentsDto['items'][number];
 export type AppelACandidaturesAttachmentType = AddAppelACandidaturesAttachmentsDto['form']['type'];
@@ -84,6 +86,8 @@ const appelsACandidaturesKeys = {
     ['appelsACandidatures', 'details', appelId, 'candidature', candidatureId] as const,
   candidaturesOf: (appelId: string, posteId: string) =>
     ['appelsACandidatures', 'details', appelId, 'candidatures', posteId] as const,
+  candidaturesOfAppel: (appelId: string) =>
+    ['appelsACandidatures', 'details', appelId, 'candidatures'] as const,
   details: () => ['appelsACandidatures', 'details'] as const,
   detailsOf: (appelId: string) => ['appelsACandidatures', 'details', appelId] as const,
   documentHtmlOf: (appelId: string) => ['appelsACandidatures', 'document', appelId, 'html'] as const,
@@ -287,6 +291,27 @@ export function useDownloadCandidatureAttachmentMutation() {
       queryClient.invalidateQueries({
         queryKey: appelsACandidaturesKeys.candidatureOf(options.appelId, options.candidatureId),
       }),
+  });
+}
+
+export function useWriteCandidatureSgCommentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ comment, ...path }: { appelId: string; candidatureId: string; comment: string }) => {
+      await $api.appelsACandidatures.writeCandidatureSgComment({
+        body: { comment },
+        path,
+        throwOnError: true,
+      });
+    },
+    onSettled: (_data, _error, { appelId, candidatureId }) => {
+      void queryClient.invalidateQueries({ queryKey: appelsACandidaturesKeys.candidaturesOfAppel(appelId) });
+      void queryClient.invalidateQueries({ queryKey: VIVIERS_QUERY_KEY });
+      return queryClient.invalidateQueries({
+        queryKey: appelsACandidaturesKeys.candidatureOf(appelId, candidatureId),
+      });
+    },
   });
 }
 

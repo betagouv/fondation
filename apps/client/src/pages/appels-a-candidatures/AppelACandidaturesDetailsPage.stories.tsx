@@ -657,40 +657,48 @@ const POSTE_GROUPS = {
 
 const VERIFIED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
+  comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
   id: 'candidature-1',
   magistrat: { id: 'magistrat-1', lolfiId: '104582', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
+  sgComment: { comment: 'Attestation de mobilité à demander.\nRappeler le magistrat en janvier.' },
   status: { id: 'ACTIVE', label: 'Active' },
   submittedOn: { day: 3, month: 12, year: 2026 },
   withdrawnOn: null,
 };
 const UNVERIFIED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
+  comment: null,
   id: 'candidature-2',
   magistrat: { id: 'magistrat-2', lolfiId: '98731', name: 'MARTIN Paul' },
   magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
   modifiedOn: { day: 4, month: 12, year: 2026 },
+  sgComment: { comment: null },
   status: { id: 'ACTIVE', label: 'Active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   withdrawnOn: null,
 };
 const WITHDRAWN_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: null,
+  comment: null,
   id: 'candidature-3',
   magistrat: { id: 'magistrat-3', lolfiId: '110264', name: 'BERNARD Claire' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
+  sgComment: { comment: null },
   status: { id: 'INACTIVE', label: 'Retirée' },
   submittedOn: { day: 1, month: 12, year: 2026 },
   withdrawnOn: { day: 3, month: 12, year: 2026 },
 };
 const CLOSED_CANDIDATURE: ListedCandidaturesDto['items'][number] = {
   closedOn: { day: 5, month: 12, year: 2026 },
+  comment: null,
   id: 'candidature-4',
   magistrat: { id: 'magistrat-4', lolfiId: '87412', name: 'LEFEBVRE Antoine' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
+  sgComment: { comment: null },
   status: { id: 'CLOSED', label: 'Close' },
   submittedOn: { day: 1, month: 12, year: 2026 },
   withdrawnOn: null,
@@ -744,6 +752,7 @@ const FOUND_CANDIDATURES = {
     modifiedOn: null,
     priorProfession: null,
     relatedMagistrats: [],
+    sgComment: { comment: null, lastChange: null, maxLength: 500 },
     spouse: null,
     status: { id: 'CLOSED', label: 'Candidature close' },
     submittedOn: { day: 1, month: 12, year: 2026 },
@@ -779,6 +788,11 @@ const FOUND_CANDIDATURES = {
         relationship: 'Sœur, juge au tribunal judiciaire de Cahors',
       },
     ],
+    sgComment: {
+      comment: 'Attestation de mobilité à demander.\nRappeler le magistrat en janvier.',
+      lastChange: { at: '2026-12-10T09:30:00.000Z', by: { id: 'user-2', name: 'Lucas BERNARD' } },
+      maxLength: 500,
+    },
     spouse: { profession: 'Avocate', workplace: 'Barreau de Toulouse' },
     status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: { day: 2, month: 12, year: 2026 },
@@ -796,6 +810,7 @@ const FOUND_CANDIDATURES = {
     modifiedOn: null,
     priorProfession: null,
     relatedMagistrats: [],
+    sgComment: { comment: null, lastChange: null, maxLength: 500 },
     spouse: null,
     status: { id: 'INACTIVE', label: 'Candidature retirée' },
     submittedOn: { day: 1, month: 12, year: 2026 },
@@ -1193,6 +1208,10 @@ const meta = {
         args.candidature === 'NOT_FOUND'
           ? new HttpResponse(null, { status: 404 })
           : HttpResponse.json<FoundCandidatureDto>(FOUND_CANDIDATURES[args.candidature]),
+      ),
+      http.put(
+        '*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId/sg-comment',
+        () => new HttpResponse(null, { status: 204 }),
       ),
       http.get(
         '*/api/appels-a-candidatures/v1/:appelId/candidatures/:candidatureId/attachment',

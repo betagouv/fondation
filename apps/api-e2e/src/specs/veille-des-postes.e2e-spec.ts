@@ -1224,6 +1224,7 @@ test.describe('Veille des postes E2E', () => {
       ...reims,
       appelACandidatures: { id: generalAppelId },
       candidatureId: general,
+      comment: 'Disponible dès le 1er octobre',
       magistrat: { id: sand.id },
       submittedAt: '2026-12-05T10:00:00+01:00',
     });
@@ -1234,6 +1235,11 @@ test.describe('Veille des postes E2E', () => {
       magistrat: { id: martin.id },
       submittedAt: '2026-12-07T10:00:00+01:00',
     };
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: 'Dossier à compléter' },
+      path: { appelId: generalAppelId, candidatureId: general },
+      throwOnError: true,
+    });
     await sendCandidature(martinDeposit);
     await sendCandidature({ ...martinDeposit, changedAt: '2026-12-08T10:00:00+01:00', status: 'WITHDRAWN' });
 
@@ -1258,6 +1264,7 @@ test.describe('Veille des postes E2E', () => {
       items: [
         {
           appel: appelOf(generalAppelId, 'Appel à candidatures général'),
+          comment: 'Disponible dès le 1er octobre',
           id: general,
           magistrat: {
             currentPoste: {
@@ -1271,10 +1278,12 @@ test.describe('Veille des postes E2E', () => {
           },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
+          sgComment: { comment: 'Dossier à compléter' },
           submittedOn: { day: 5, month: 12, year: 2026 },
         },
         {
           appel: appelOf(specificAppelId, 'Appel à candidatures spécifique'),
+          comment: null,
           id: specific,
           magistrat: {
             currentPoste: {
@@ -1288,6 +1297,7 @@ test.describe('Veille des postes E2E', () => {
           },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
+          sgComment: { comment: null },
           submittedOn: { day: 3, month: 12, year: 2026 },
         },
       ],
@@ -1569,7 +1579,8 @@ test.describe('Veille des postes E2E', () => {
     expect(data.items.find(({ juridiction }) => juridiction.id === 'CA  AIX EN PROVENCE')?.candidatureCount).toBe(2);
   });
 
-  test("should show a membre the vivier of a cour d'appel", async ({
+  test("should show a membre the vivier of a cour d'appel without the comments", async ({
+    agent,
     expect,
     magistratId,
     membre,
@@ -1586,8 +1597,15 @@ test.describe('Veille des postes E2E', () => {
     await sendCandidature({
       appelACandidatures: { id: appelId },
       candidatureId,
+      comment: 'Disponible dès le 1er octobre',
       magistrat: { id: magistratId },
       target: { id: 'CA  LYON' },
+    });
+
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: 'Dossier à compléter' },
+      path: { appelId, candidatureId },
+      throwOnError: true,
     });
 
     const { data: vivier } = await membre.veilleDesPostes.listVivierOfJuridiction({
@@ -1596,7 +1614,10 @@ test.describe('Veille des postes E2E', () => {
       throwOnError: true,
     });
 
-    expect(vivier.items.map(({ id }) => id)).toContain(candidatureId);
+    expect(vivier.items.find(({ id }) => id === candidatureId)).toMatchObject({
+      comment: null,
+      sgComment: { comment: null },
+    });
   });
 
   test('should leave a candidature to a profiled poste out of the vivier of its fonction but name the poste in the candidature', async ({

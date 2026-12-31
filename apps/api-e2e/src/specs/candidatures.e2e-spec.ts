@@ -90,6 +90,7 @@ test.describe('Candidatures E2E', () => {
         { firstName: 'Jeanne', lastName: 'ZOLA', relationship: 'Sœur' },
         { firstName: 'Paul', lastName: 'ABEL', relationship: 'Beau-frère' },
       ],
+      sgComment: { comment: null, lastChange: null, maxLength: 500 },
       spouse: { profession: 'Médecin', workplace: 'Hôpital de Grasse' },
       status: { id: 'ACTIVE', label: 'Candidature active' },
       submittedOn: { day: 3, month: 12, year: 2026 },
@@ -159,6 +160,96 @@ test.describe('Candidatures E2E', () => {
       path: { appelId: otherAppelId, candidatureId },
     });
     expect(response?.status).toBe(404);
+  });
+
+  test('should keep the comment of the secretariat general in the list and the panel when the magistrat changes the candidature', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedAppel,
+    sendCandidature,
+  }) => {
+    const appelId = await publishedAppel({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetJuridictions: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const candidatureId = crypto.randomUUID();
+    const deposit = {
+      appelACandidatures: { id: appelId },
+      candidatureId,
+      magistrat: { id: magistratId },
+      submittedAt: '2026-12-03T15:00:00+01:00',
+      target: { id: 'TJ  GRASSE' },
+    };
+    await sendCandidature(deposit);
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: '  Dossier à compléter ' },
+      path: { appelId, candidatureId },
+      throwOnError: true,
+    });
+    await sendCandidature({
+      ...deposit,
+      changedAt: '2026-12-05T18:42:00+01:00',
+      comment: 'Disponible dès le 1er octobre',
+    });
+
+    const { data: found } = await agent.appelsACandidatures.findCandidature({
+      path: { appelId, candidatureId },
+      throwOnError: true,
+    });
+    const { data: listed } = await agent.appelsACandidatures.listCandidatures({
+      path: { appelId },
+      query: { posteId: 'TJ  GRASSE' },
+      throwOnError: true,
+    });
+    expect(found).toMatchObject({
+      comment: 'Disponible dès le 1er octobre',
+      sgComment: {
+        comment: 'Dossier à compléter',
+        lastChange: { at: expect.any(String), by: { id: agent['@user']!.id } },
+        maxLength: 500,
+      },
+    });
+    expect(listed.items).toMatchObject([
+      { comment: 'Disponible dès le 1er octobre', sgComment: { comment: 'Dossier à compléter' } },
+    ]);
+  });
+
+  test('should erase the comment of the secretariat general', async ({
+    agent,
+    expect,
+    magistratId,
+    publishedAppel,
+    sendCandidature,
+  }) => {
+    const appelId = await publishedAppel({
+      deadline: '2100-01-15',
+      publishedOn: '2020-01-06',
+      targetJuridictions: ['TJ  GRASSE'],
+      type: 'SPECIFIC',
+    });
+    const candidatureId = crypto.randomUUID();
+    await sendCandidature({
+      appelACandidatures: { id: appelId },
+      candidatureId,
+      magistrat: { id: magistratId },
+      target: { id: 'TJ  GRASSE' },
+    });
+    for (const comment of ['Dossier à compléter', '']) {
+      await agent.appelsACandidatures.writeCandidatureSgComment({
+        body: { comment },
+        path: { appelId, candidatureId },
+        throwOnError: true,
+      });
+    }
+
+    const { data } = await agent.appelsACandidatures.findCandidature({
+      path: { appelId, candidatureId },
+      throwOnError: true,
+    });
+    expect(data.sgComment).toEqual({ comment: null, lastChange: null, maxLength: 500 });
   });
 
   test('should download the attachment of a candidature under the name this candidature gives it', async ({
@@ -295,30 +386,36 @@ test.describe('Candidatures E2E', () => {
       items: [
         {
           closedOn: null,
+          comment: null,
           id: withdrawn,
           magistrat: { id: martin.id, lolfiId: martin.externalId, name: 'MARTIN Claire' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: null,
+          sgComment: { comment: null },
           status: { id: 'INACTIVE', label: 'Retirée' },
           submittedOn: { day: 4, month: 12, year: 2026 },
           withdrawnOn: { day: 6, month: 12, year: 2026 },
         },
         {
           closedOn: null,
+          comment: null,
           id: unverified,
           magistrat: { id: abel.id, lolfiId: abel.externalId, name: 'ABEL Anne' },
           magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
           modifiedOn: null,
+          sgComment: { comment: null },
           status: { id: 'ACTIVE', label: 'Active' },
           submittedOn: { day: 3, month: 12, year: 2026 },
           withdrawnOn: null,
         },
         {
           closedOn: null,
+          comment: null,
           id: changed,
           magistrat: { id: zola.id, lolfiId: zola.externalId, name: 'ZOLA Emile' },
           magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
           modifiedOn: { day: 5, month: 12, year: 2026 },
+          sgComment: { comment: null },
           status: { id: 'ACTIVE', label: 'Active' },
           submittedOn: { day: 3, month: 12, year: 2026 },
           withdrawnOn: null,

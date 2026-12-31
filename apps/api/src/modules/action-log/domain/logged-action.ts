@@ -51,6 +51,7 @@ export const LOGGED_ACTIONS = [
   'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED',
   'APPEL_A_CANDIDATURES_DOCUMENT_DELETED',
   'APPEL_A_CANDIDATURES_PUBLISHED',
+  'CANDIDATURE_SG_COMMENT_DEFINED',
 ] as const;
 export type LoggedAction = (typeof LOGGED_ACTIONS)[number];
 
@@ -125,6 +126,10 @@ const DEFINITIONS = {
   AUDITION_ADDED: { kind: 'ADDITION', label: "Ajout d'une audition" },
   AUDITION_DATE_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification de la date d'une audition" },
   AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
+  CANDIDATURE_SG_COMMENT_DEFINED: {
+    kind: 'UPDATE',
+    label: "Renseignement ou modification du commentaire SG d'une candidature",
+  },
   DOCUMENT_CONTENT_UPDATED: {
     continuous: true,
     kind: 'UPDATE',

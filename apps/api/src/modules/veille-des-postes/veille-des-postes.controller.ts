@@ -165,11 +165,13 @@ export class VeilleDesPostesController {
     @Param('juridictionId') juridictionId: string,
     @Query() query: ListVivierDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+    @AuthedUser() reader: VeilleDesPostesReader,
   ): Promise<ListedVivierDto> {
     return this.veilleDesPostes.listVivierOfJuridiction({
       juridictionId,
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
+      reader,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });
@@ -205,6 +207,7 @@ export class VeilleDesPostesController {
     fonction: CourDeCassationFonction,
     @Query() query: ListVivierOfCourDeCassationDto,
     @QueryPagination({ defaultLimit: 20 }) pagination: Pagination,
+    @AuthedUser() reader: VeilleDesPostesReader,
   ): Promise<ListedVivierDto> {
     return this.veilleDesPostes.listVivierOfCourDeCassation({
       chambre: query.chambre ?? null,
@@ -212,6 +215,7 @@ export class VeilleDesPostesController {
       magistratStatuses: query.magistratStatuses ?? [],
       pagination,
       posteProfileId: query.posteProfileId ?? null,
+      reader,
       search: query.search,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
     });

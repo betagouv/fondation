@@ -51,6 +51,7 @@ describe('AppelsACandidaturesService', () => {
       clock.now.mockReturnValue(new Date('2026-12-04T10:00:00Z'));
       service = new AppelsACandidaturesService(
         mock(),
+        mock(),
         attachments,
         mock(),
         mock(),

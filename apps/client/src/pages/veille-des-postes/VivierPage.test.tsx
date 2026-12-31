@@ -4,11 +4,13 @@ import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
-import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { Link, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { useBackThroughHistory } from '@/shared/hooks/useBackThroughHistory';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { failureWith } from '@/test-utils/http-failure';
 import { saveBlob } from '@/utils/file.utils';
 import { httpAssert } from '@/utils/http-exception';
@@ -48,6 +50,7 @@ const CONSEILLER = { label: 'Conseiller' };
 
 const GAUTHIER: ListedVivierDto['items'][number] = {
   appel: APPEL,
+  comment: null,
   id: 'candidature-1',
   magistrat: {
     currentPoste: {
@@ -61,6 +64,7 @@ const GAUTHIER: ListedVivierDto['items'][number] = {
   },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
+  sgComment: { comment: null },
   submittedOn: { day: 2, month: 12, year: 2026 },
 };
 
@@ -124,34 +128,36 @@ function renderPage(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory searchParams={searchParams}>
-          <MemoryRouter initialEntries={[entry]}>
-            {otherVivier && <Link to={otherVivier}>Autre vivier</Link>}
-            <ErrorBoundary>
-              <Routes>
-                <Route
-                  element={<CourDAppelVivierPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
-                />
-                <Route
-                  element={<CourDAppelVivierPage />}
-                  path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
-                />
-                <Route
-                  element={<CourDeCassationVivierPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER}
-                />
-                <Route
-                  element={<CourDeCassationChambreVivierPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER}
-                />
-                <Route
-                  element={<CourDeCassationPosteProfileVivierPage />}
-                  path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER}
-                />
-                <Route element={<AppelPage />} path={ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS} />
-              </Routes>
-            </ErrorBoundary>
-          </MemoryRouter>
+          <DataMemoryRouter initialEntries={[entry]}>
+            <ConfirmModalProvider>
+              {otherVivier && <Link to={otherVivier}>Autre vivier</Link>}
+              <ErrorBoundary>
+                <Routes>
+                  <Route
+                    element={<CourDAppelVivierPage />}
+                    path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
+                  />
+                  <Route
+                    element={<CourDAppelVivierPage />}
+                    path={ROUTE_PATHS.TRANSPARENCES.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER}
+                  />
+                  <Route
+                    element={<CourDeCassationVivierPage />}
+                    path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER}
+                  />
+                  <Route
+                    element={<CourDeCassationChambreVivierPage />}
+                    path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER}
+                  />
+                  <Route
+                    element={<CourDeCassationPosteProfileVivierPage />}
+                    path={ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER}
+                  />
+                  <Route element={<AppelPage />} path={ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS} />
+                </Routes>
+              </ErrorBoundary>
+            </ConfirmModalProvider>
+          </DataMemoryRouter>
         </NuqsTestingAdapter>
       </QueryClientProvider>
     </IntlProvider>,
@@ -462,6 +468,49 @@ describe('VivierPage', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveClass(
       'bg-(--background-alt-blue-france)',
     );
+  });
+
+  it('shows beside the magistrat the comment of the secretariat general once it is written in the panel', async () => {
+    const list = vivier([GAUTHIER]);
+    vi.spyOn($api.appelsACandidatures, 'findCandidature').mockResolvedValue({ data: candidature() } as never);
+    vi.spyOn($api.appelsACandidatures, 'writeCandidatureSgComment').mockResolvedValue({} as never);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Voir la candidature de GAUTHIER/ }));
+    await user.type(
+      await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ }),
+      'À vérifier',
+    );
+    expect(
+      within(screen.getByRole('table')).queryByRole('img', { name: 'Commentaire' }),
+    ).not.toBeInTheDocument();
+
+    list.mockClear();
+    vivier([{ ...GAUTHIER, sgComment: { comment: 'À vérifier' } }]);
+    await user.click(screen.getByRole('button', { name: 'Valider' }));
+
+    expect(
+      await within(screen.getByRole('table')).findByRole('img', { name: 'Commentaire' }),
+    ).toBeInTheDocument();
+  });
+
+  it('asks before a link beside the panel loses the comment being typed', async () => {
+    vivier([GAUTHIER]);
+    vi.spyOn($api.appelsACandidatures, 'findCandidature').mockResolvedValue({ data: candidature() } as never);
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Voir la candidature de GAUTHIER/ }));
+    const field = await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ });
+    await user.type(field, 'À vérifier');
+    const link = within(screen.getByRole('table')).getByRole('link', { name: GAUTHIER.magistrat.name });
+
+    await user.click(link);
+    await user.click(await screen.findByRole('button', { name: 'Rester sur la page' }));
+    expect(field).toHaveValue('À vérifier');
+
+    await user.click(link);
+    await user.click(await screen.findByRole('button', { name: 'Quitter sans enregistrer' }));
+    await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument());
   });
 
   it('leaves the focus to the search clicked beside the panel', async () => {
@@ -789,6 +838,7 @@ function candidature(): FoundCandidatureDto {
     modifiedOn: null,
     priorProfession: null,
     relatedMagistrats: [],
+    sgComment: { comment: null, lastChange: null, maxLength: 500 },
     spouse: null,
     status: { id: 'ACTIVE', label: 'Candidature active' },
     submittedOn: GAUTHIER.submittedOn,

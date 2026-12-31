@@ -5,6 +5,8 @@ import { IntlProvider } from 'react-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { saveBlob } from '@/utils/file.utils';
 import { httpAssert } from '@/utils/http-exception';
 import * as $api from '@api/sdk';
@@ -49,6 +51,7 @@ const COMPLETE: FoundCandidatureDto = {
     { firstName: 'Paul', lastName: 'Martin', relationship: 'Beau-frère' },
     { firstName: 'Claire', lastName: 'Gauthier', relationship: 'Sœur' },
   ],
+  sgComment: { comment: null, lastChange: null, maxLength: 500 },
   spouse: { profession: 'Avocate', workplace: 'Barreau de Nice' },
   status: { id: 'ACTIVE', label: 'Candidature active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
@@ -60,12 +63,16 @@ function candidature(found: FoundCandidatureDto) {
   return vi.spyOn($api.appelsACandidatures, 'findCandidature').mockResolvedValue({ data: found } as never);
 }
 
-function renderPanel() {
+function renderPanel(onClose = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
-        <CandidatureSidePanel appelId="appel-1" candidatureId="candidature-1" onClose={vi.fn()} />
+        <DataMemoryRouter>
+          <ConfirmModalProvider>
+            <CandidatureSidePanel appelId="appel-1" candidatureId="candidature-1" onClose={onClose} />
+          </ConfirmModalProvider>
+        </DataMemoryRouter>
       </QueryClientProvider>
     </IntlProvider>,
   );
@@ -93,7 +100,9 @@ describe('CandidatureSidePanel', () => {
       /^HH - Premier président Cour d'appel de Lyon$/,
     );
     expect(screen.getByText('Candidature active')).toBeInTheDocument();
-    expect(screen.getByText('Déposée le 02/12/2026')).toBeInTheDocument();
+    expect(screen.getByText('Candidature active').closest('[tabindex="0"]')).toHaveAccessibleDescription(
+      'Candidature déposée le 02/12/2026',
+    );
     expect(
       section('Coordonnées saisies sur le site du CSM').getByText('isabelle.gauthier@example.fr'),
     ).toBeInTheDocument();
@@ -141,9 +150,9 @@ describe('CandidatureSidePanel', () => {
     renderPanel();
 
     expect(await screen.findByText('Candidature retirée')).toBeInTheDocument();
-    expect(
-      screen.getByText('Déposée le 02/12/2026, modifiée le 04/12/2026 et retirée le 05/12/2026'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Candidature retirée').closest('[tabindex="0"]')).toHaveAccessibleDescription(
+      'Candidature déposée le 02/12/2026, modifiée le 04/12/2026 et retirée le 05/12/2026',
+    );
   });
 
   it('gives the day a candidature was closed, the panel opening from a link without the table', async () => {
@@ -155,9 +164,9 @@ describe('CandidatureSidePanel', () => {
     renderPanel();
 
     expect(await screen.findByText('Candidature close')).toBeInTheDocument();
-    expect(
-      screen.getByText('Déposée le 02/12/2026 et close le 05/12/2026 par la nomination du magistrat'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Candidature close').closest('[tabindex="0"]')).toHaveAccessibleDescription(
+      'Candidature déposée le 02/12/2026 et close le 05/12/2026 par la nomination du magistrat',
+    );
   });
 
   it('downloads the attachment under the name the server sends, a newer version having replaced it since the panel opened', async () => {
@@ -230,7 +239,11 @@ describe('CandidatureSidePanel', () => {
     const panel = (candidatureId: string) => (
       <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
         <QueryClientProvider client={client}>
-          <CandidatureSidePanel appelId="appel-1" candidatureId={candidatureId} onClose={vi.fn()} />
+          <DataMemoryRouter>
+            <ConfirmModalProvider>
+              <CandidatureSidePanel appelId="appel-1" candidatureId={candidatureId} onClose={vi.fn()} />
+            </ConfirmModalProvider>
+          </DataMemoryRouter>
         </QueryClientProvider>
       </IntlProvider>
     );
@@ -373,6 +386,89 @@ describe('CandidatureSidePanel', () => {
     await screen.findByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
     expect(screen.queryByRole('button', { name: /Curriculum vitae/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Pièce jointe' })).not.toBeInTheDocument();
+  });
+
+  it('stays open while a comment is not saved and closes once it is cancelled', async () => {
+    candidature(COMPLETE);
+    const onClose = vi.fn();
+    renderPanel(onClose);
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByRole('textbox', {
+        name: 'Commentaire du secrétariat général, 500 caractères maximum',
+      }),
+      'À vérifier',
+    );
+
+    expect(screen.getByRole('button', { name: 'Fermer' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    await user.click(document.body);
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('counts the characters typed in the comment', async () => {
+    candidature(COMPLETE);
+    renderPanel();
+    const field = await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ });
+    expect(screen.getByText('0 / 500')).toBeInTheDocument();
+
+    await userEvent.setup().type(field, 'À vérifier');
+    expect(screen.getByText('10 / 500')).toBeInTheDocument();
+  });
+
+  it('tells who changed the comment last once it is saved', async () => {
+    candidature(COMPLETE);
+    vi.spyOn($api.appelsACandidatures, 'writeCandidatureSgComment').mockImplementation((async () => {
+      candidature({
+        ...COMPLETE,
+        sgComment: {
+          comment: 'À vérifier',
+          lastChange: { at: '2026-12-07T10:00:00.000Z', by: { id: 'agent', name: 'Sophie BERNARD' } },
+          maxLength: 500,
+        },
+      });
+      return {};
+    }) as never);
+    renderPanel();
+    const user = userEvent.setup();
+    const name = /^Commentaire du secrétariat général/;
+    await user.type(await screen.findByRole('textbox', { name }), 'À vérifier');
+    await user.click(screen.getByRole('button', { name: 'Valider' }));
+
+    expect(await screen.findByText(/^Modifié le 07\/12\/2026/)).toHaveTextContent('Sophie BERNARD');
+    expect(screen.getByRole('textbox', { name })).toHaveValue('À vérifier');
+  });
+
+  it('keeps the focus in the panel once the comment is saved by keyboard', async () => {
+    candidature(COMPLETE);
+    vi.spyOn($api.appelsACandidatures, 'writeCandidatureSgComment').mockResolvedValue({} as never);
+    renderPanel();
+    const user = userEvent.setup();
+    const name = /^Commentaire du secrétariat général/;
+    await user.type(await screen.findByRole('textbox', { name }), 'À vérifier');
+    screen.getByRole('button', { name: 'Valider' }).focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.getByRole('group', { name })).toHaveFocus());
+  });
+
+  it('keeps the comment typed when it could not be saved', async () => {
+    candidature(COMPLETE);
+    vi.spyOn($api.appelsACandidatures, 'writeCandidatureSgComment').mockImplementation(
+      async () => httpAssert(new Response(null, { status: 500 })) as never,
+    );
+    renderPanel();
+    const user = userEvent.setup();
+    const field = await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ });
+    await user.type(field, 'À vérifier');
+    await user.click(screen.getByRole('button', { name: 'Valider' }));
+
+    expect(await screen.findByText("Échec de l'enregistrement. Réessayez.")).toBeInTheDocument();
+    expect(field).toHaveValue('À vérifier');
   });
 
   it('says a candidature the appel does not hold is not found', async () => {

@@ -116,6 +116,8 @@ export function PosteCandidaturesTable(props: {
   /** @warning must stay stable: the columns are built again when it changes */
   onOpenCandidature: (candidatureId: string | null) => void;
   onStatusChange: (status: ListedCandidatureStatus) => void;
+  /** @warning must stay stable */
+  onUnsavedChange: (isUnsaved: boolean) => void;
   openedCandidatureId: string | null;
   posteId: string;
   posteLabel: string;
@@ -194,6 +196,7 @@ export function PosteCandidaturesTable(props: {
         candidatureId={openedCandidatureId}
         navigation={{ onNext: navigation.next, onPrevious: navigation.previous }}
         onClose={() => onOpenCandidature(null)}
+        onUnsavedChange={props.onUnsavedChange}
       />
     </Tabs.Root>
   );

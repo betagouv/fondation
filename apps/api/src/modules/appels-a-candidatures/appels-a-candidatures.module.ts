@@ -10,6 +10,7 @@ import { AppelACandidaturesAttachmentsRepository } from './infrastructure/appel-
 import { AppelACandidaturesDocumentRepository } from './infrastructure/appel-a-candidatures-document.repository';
 import { AppelACandidaturesRepository } from './infrastructure/appel-a-candidatures.repository';
 import { CandidatureAttachmentRepository } from './infrastructure/candidature-attachment.repository';
+import { CandidatureSgCommentRepository } from './infrastructure/candidature-sg-comment.repository';
 import { CandidatureRepository } from './infrastructure/candidature.repository';
 import { AppelACandidaturesDocumentHtmlFinder } from './infrastructure/finders/appel-a-candidatures-document-html.finder';
 import { AppelForCandidatesFinder } from './infrastructure/finders/appel-for-candidates.finder';
@@ -46,6 +47,7 @@ import { ValidateAppelACandidaturesDocumentUseCase } from './infrastructure/use-
   imports: [ApiClientsModule],
   providers: [
     CandidatureAttachmentRepository,
+    CandidatureSgCommentRepository,
     CandidatureRepository,
     AppelACandidaturesAttachmentsRepository,
     AppelACandidaturesDocumentHtmlFinder,

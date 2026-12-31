@@ -1,13 +1,15 @@
 import Button from '@codegouvfr/react-dsfr/Button';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { candidatureAppelNameOf } from '../utils/candidature-appel-name.utils';
 import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
+import { useUnsavedPanelGuard } from '@/shared/hooks/useLeaveGuard';
 import { LoadFailure } from '@/shared/ui/load-failure';
 import { hasFocusLeftFor, SidePanel } from '@/shared/ui/side-panel';
 import { useToasts } from '@/shared/ui/toast';
+import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { isNotFound } from '@/utils/http-exception';
 import type { FoundCandidatureDto } from '@api/types';
@@ -19,6 +21,7 @@ import {
 
 import { CandidatureStatusBadge, UnverifiedMagistratBadge } from './CandidatureBadges';
 import { CandidatureAppel } from './CandidatureCells';
+import { CandidatureSgCommentSection } from './CandidatureSgCommentSection';
 
 const CANDIDATURE_SIDE_PANEL_ID = 'candidature-side-panel';
 const CANDIDATURE_TITLE_ID = 'candidature-side-panel-title';
@@ -78,16 +81,30 @@ export function CandidatureSidePanel(props: {
   candidatureId: string | null;
   navigation?: { onNext: (() => void) | undefined; onPrevious: (() => void) | undefined };
   onClose: () => void;
+  /** @warning must stay stable */
+  onUnsavedChange?: (isUnsaved: boolean) => void;
   withAppel?: boolean;
 }) {
+  const { onUnsavedChange } = props;
+  const [isUnsaved, setIsUnsaved] = useState(false);
+  const changeUnsaved = useCallback(
+    (next: boolean) => {
+      setIsUnsaved(next);
+      onUnsavedChange?.(next);
+    },
+    [onUnsavedChange],
+  );
+  useUnsavedPanelGuard(useCallback(() => isUnsaved, [isUnsaved]));
+
   return (
     <SidePanel
       ariaLabelledBy={CANDIDATURE_TITLE_ID}
+      disableClose={isUnsaved}
       header={
         props.navigation && (
           <>
             <Button
-              disabled={!props.navigation.onPrevious}
+              disabled={isUnsaved || !props.navigation.onPrevious}
               iconId="fr-icon-arrow-left-s-line"
               iconPosition="left"
               onClick={props.navigation.onPrevious}
@@ -97,7 +114,7 @@ export function CandidatureSidePanel(props: {
               <FormattedMessage defaultMessage="Précédent" />
             </Button>
             <Button
-              disabled={!props.navigation.onNext}
+              disabled={isUnsaved || !props.navigation.onNext}
               iconId="fr-icon-arrow-right-s-line"
               iconPosition="right"
               onClick={props.navigation.onNext}
@@ -110,7 +127,10 @@ export function CandidatureSidePanel(props: {
         )
       }
       id={CANDIDATURE_SIDE_PANEL_ID}
-      onClose={props.onClose}
+      // a click beside the panel closes it too
+      onClose={() => {
+        if (!isUnsaved) props.onClose();
+      }}
       open={!!props.candidatureId}
     >
       {/* keyed so that another candidature starts with its own download and focus state */}
@@ -119,6 +139,7 @@ export function CandidatureSidePanel(props: {
           appelId={props.appelId}
           candidatureId={props.candidatureId}
           key={props.candidatureId}
+          onUnsavedChange={changeUnsaved}
           withAppel={props.withAppel}
         />
       )}
@@ -126,7 +147,12 @@ export function CandidatureSidePanel(props: {
   );
 }
 
-function CandidatureSidePanelContent(props: { appelId: string; candidatureId: string; withAppel?: boolean }) {
+function CandidatureSidePanelContent(props: {
+  appelId: string;
+  candidatureId: string;
+  onUnsavedChange: (isUnsaved: boolean) => void;
+  withAppel?: boolean;
+}) {
   const { data, error, isFetching, refetch } = useCandidatureQuery(props);
   useFocusTitleWhenAttachmentRemoved(!!data?.attachment);
 
@@ -154,18 +180,19 @@ function CandidatureSidePanelContent(props: { appelId: string; candidatureId: st
       <CandidatureHeading
         badges={
           <>
-            <CandidatureStatusBadge status={data.status} />
+            <Tooltip focusable label={<CandidatureDates candidature={data} />}>
+              <CandidatureStatusBadge status={data.status} />
+            </Tooltip>
             <UnverifiedMagistratBadge magistratStatus={data.magistratStatus} />
           </>
         }
         title={data.magistrat.name}
       >
         {(data.magistrat.currentPoste || data.magistrat.grade) && (
-          <span className="text-xs leading-5">
+          <span className="text-base/6">
             <MagistratGradeAndPoste {...data.magistrat} />
           </span>
         )}
-        <CandidatureDates candidature={data} />
       </CandidatureHeading>
 
       {props.withAppel && (
@@ -271,6 +298,13 @@ function CandidatureSidePanelContent(props: { appelId: string; candidatureId: st
           />
         </CandidatureSection>
       )}
+
+      <CandidatureSgCommentSection
+        appelId={props.appelId}
+        candidatureId={props.candidatureId}
+        onDirtyChange={props.onUnsavedChange}
+        sgComment={data.sgComment}
+      />
     </div>
   );
 }
@@ -344,7 +378,7 @@ function CandidatureDates(props: { candidature: FoundCandidatureDto }) {
   const { formatList, formatMessage } = useIntl();
   const { closedOn, modifiedOn, submittedOn, withdrawnOn } = props.candidature;
   const events = [
-    formatMessage({ defaultMessage: 'Déposée le {date}' }, { date: formatDateOnly(submittedOn) }),
+    formatMessage({ defaultMessage: 'Candidature déposée le {date}' }, { date: formatDateOnly(submittedOn) }),
     modifiedOn &&
       formatMessage({ defaultMessage: 'modifiée le {date}' }, { date: formatDateOnly(modifiedOn) }),
     withdrawnOn &&
@@ -356,7 +390,7 @@ function CandidatureDates(props: { candidature: FoundCandidatureDto }) {
       ),
   ].filter((event) => typeof event === 'string');
 
-  return <p className="fr-mb-0">{formatList(events, { type: 'conjunction' })}</p>;
+  return formatList(events, { type: 'conjunction' });
 }
 
 function CandidatureSection(props: { children: ReactNode; title: ReactNode }) {

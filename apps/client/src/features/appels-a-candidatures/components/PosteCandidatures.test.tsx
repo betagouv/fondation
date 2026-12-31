@@ -3,10 +3,11 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
+import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import * as $api from '@api/sdk';
 import type {
   FoundCandidatureDto,
@@ -44,10 +45,12 @@ const NICE: Poste = {
 
 const ACTIVE: Candidature = {
   closedOn: null,
+  comment: null,
   id: 'candidature-1',
   magistrat: { id: 'magistrat-1', lolfiId: '12345', name: 'GAUTHIER Isabelle (ép. ROBERT)' },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
   modifiedOn: null,
+  sgComment: { comment: null },
   status: { id: 'ACTIVE', label: 'Active' },
   submittedOn: { day: 2, month: 12, year: 2026 },
   withdrawnOn: null,
@@ -108,6 +111,7 @@ function foundCandidature(status: FoundCandidatureDto['status'] = ACTIVE.status)
       modifiedOn: null,
       priorProfession: null,
       relatedMagistrats: [],
+      sgComment: { comment: null, lastChange: null, maxLength: 500 },
       spouse: null,
       status,
       submittedOn: ACTIVE.submittedOn,
@@ -123,9 +127,11 @@ function renderPosteCandidatures(searchParams = '', onUrlUpdate?: OnUrlUpdateFun
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={client}>
         <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate} searchParams={searchParams}>
-          <MemoryRouter initialEntries={['/secretariat-general/csm/appels-a-candidature/appel-1']}>
-            <PosteCandidatures appelId="appel-1" />
-          </MemoryRouter>
+          <DataMemoryRouter initialEntries={['/secretariat-general/csm/appels-a-candidature/appel-1']}>
+            <ConfirmModalProvider>
+              <PosteCandidatures appelId="appel-1" />
+            </ConfirmModalProvider>
+          </DataMemoryRouter>
         </NuqsTestingAdapter>
       </QueryClientProvider>
     </IntlProvider>,
@@ -653,6 +659,92 @@ describe('PosteCandidatures', () => {
     expect(screen.queryByRole('dialog', { name: 'GAUTHIER Isabelle (ép. ROBERT)' })).not.toBeInTheDocument();
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('poste')).toBe('TJ  NICE');
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.has('candidature')).toBe(false);
+  });
+
+  it('keeps the status, the poste and the candidature while a comment is typed and not saved', async () => {
+    postes([NICE, GRASSE]);
+    candidatures([{ ...ACTIVE, id: 'candidature-0' }, ACTIVE, { ...ACTIVE, id: 'candidature-2' }]);
+    foundCandidature();
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    renderPosteCandidatures('?poste=TJ++GRASSE&candidature=candidature-1', onUrlUpdate);
+    const user = userEvent.setup();
+    const field = await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ });
+    const previous = screen.getByRole('button', { name: 'Précédent' });
+    const next = screen.getByRole('button', { name: 'Suivant' });
+    expect(previous).toBeEnabled();
+    expect(next).toBeEnabled();
+    await user.type(field, 'À vérifier');
+    expect(previous).toBeDisabled();
+    expect(next).toBeDisabled();
+
+    act(() => screen.getByRole('tab', { name: /Actives/ }).focus());
+    await user.keyboard('{ArrowRight}');
+    act(() => screen.getByRole('combobox', { name: 'Poste' }).focus());
+    await user.keyboard('{Control>}a{/Control}Nice');
+    await screen.findByRole('option', { name: /Tribunal judiciaire de Nice/ });
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(field).toHaveValue('À vérifier');
+    expect(screen.getByText(/^Modifications non enregistrées/)).toBeInTheDocument();
+  });
+
+  it.each([
+    { comment: null, labels: [], sgComment: null },
+    { comment: 'Mobile', labels: ['Commentaire du magistrat : Mobile'], sgComment: null },
+    { comment: null, labels: ['Commentaire du secrétariat général : À vérifier'], sgComment: 'À vérifier' },
+    {
+      comment: 'Mobile',
+      labels: ['Commentaire du secrétariat général : À vérifier', 'Commentaire du magistrat : Mobile'],
+      sgComment: 'À vérifier',
+    },
+  ])('tells beside the name whose comments the candidature has: $labels', async (found) => {
+    postes([GRASSE]);
+    candidatures([{ ...ACTIVE, comment: found.comment, sgComment: { comment: found.sgComment } }]);
+    renderPosteCandidatures();
+    await screen.findByRole('link', { name: 'GAUTHIER Isabelle (ép. ROBERT)' });
+
+    const icon = screen.queryByRole('img', { name: 'Commentaire' });
+    expect(!!icon).toBe(found.labels.length > 0);
+    if (icon) await userEvent.hover(icon);
+
+    for (const label of found.labels) {
+      expect(
+        (await screen.findAllByText((_, element) => element?.textContent === label)).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it('shows the comment of the secretariat general in the table once it is saved in the panel', async () => {
+    postes([GRASSE]);
+    const list = candidatures([ACTIVE]);
+    foundCandidature();
+    const write = vi
+      .spyOn($api.appelsACandidatures, 'writeCandidatureSgComment')
+      .mockImplementation((async () => {
+        list.mockRestore();
+        candidatures([{ ...ACTIVE, sgComment: { comment: 'À vérifier' } }]);
+        return {};
+      }) as never);
+    renderPosteCandidatures('?candidature=candidature-1');
+    const user = userEvent.setup();
+    const field = await screen.findByRole('textbox', { name: /^Commentaire du secrétariat général/ });
+    expect(
+      within(screen.getByRole('table')).queryByRole('img', { name: 'Commentaire' }),
+    ).not.toBeInTheDocument();
+
+    await user.type(field, 'À vérifier');
+    await user.click(screen.getByRole('button', { name: 'Valider' }));
+
+    expect(
+      await within(screen.getByRole('table')).findByRole('img', { name: 'Commentaire' }),
+    ).toBeInTheDocument();
+    expect(write).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        body: { comment: 'À vérifier' },
+        path: { appelId: 'appel-1', candidatureId: 'candidature-1' },
+      }),
+    );
   });
 
   it.each([

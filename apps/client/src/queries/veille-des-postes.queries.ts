@@ -118,6 +118,8 @@ export type CommentedPoste = { juridictionId: string } | { magistratId: string }
 export type VacancePoste = NonNullable<FoundVacancePosteDto['vacance']>;
 export type VacanceReason = FoundVacancePosteDto['reasons'][number]['id'];
 
+export const VIVIERS_QUERY_KEY = ['veilleDesPostes', 'vivier'] as const;
+
 const veilleDesPostesKeys = {
   all: () => ['veilleDesPostes'] as const,
   magistratsCourDeCassation: (props: MagistratsCourDeCassationList) =>
@@ -128,7 +130,7 @@ const veilleDesPostesKeys = {
   presidentsTribunalJudiciaire: (props: PresidentsTribunalJudiciaireList) =>
     ['veilleDesPostes', 'presidentsTribunalJudiciaire', props] as const,
   vacancePoste: (magistratId: string) => ['veilleDesPostes', 'vacancePoste', magistratId] as const,
-  vivier: (props: Vivier) => ['veilleDesPostes', 'vivier', props] as const,
+  vivier: (props: Vivier) => [...VIVIERS_QUERY_KEY, props] as const,
 };
 
 /** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
