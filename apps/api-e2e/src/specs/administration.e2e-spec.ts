@@ -1,7 +1,7 @@
 import { test } from '../fixtures.ts';
-import { strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeStepsFixtures } from '../steps.ts';
 import { cookieHeader } from '../utils/cookies.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 
 test.describe('Administration', () => {
   test('should let a user log in with the email and password an admin gave them, and no longer with the former ones', async ({

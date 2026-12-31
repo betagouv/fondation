@@ -7,6 +7,7 @@ import { Client } from '../generated/api/client/index.ts';
 import { RegisteredUserDto, type RegisterUserDto } from '../generated/api/types.ts';
 import { makeStepsFixtures, TestSteps } from '../steps.ts';
 import { registrationToken } from '../utils/e2e-tokens.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 
 /** ADMIN stands for someone of the secrétariat général who holds the admin right, TEAM_MEMBER for a technical account of the Fondation team */
 export type RoleEnum = NonNullable<RegisterUserDto['role']> | 'ADMIN' | 'TEAM_MEMBER';
@@ -19,10 +20,6 @@ export type AuthUser = {
   lastName: string;
   gender: 'MALE' | 'FEMALE';
 };
-
-export function strongPassword(): string {
-  return `Aa1-${crypto.randomUUID()}`;
-}
 
 export async function registerUser<Role extends RoleEnum>(options: {
   client: Client;

@@ -568,8 +568,8 @@ export class FictitiousArchive {
     return postings.flatMap((posting) =>
       this.#random.shuffle(candidatesOf.get(posting)!).map(({ designated, magistrat }, index) => ({
         ...magistrat,
-        designated,
         desiderataId: this.#nextWishId++,
+        designated,
         posteSort: posteSorts.get(posting),
         rank: index + 1,
         targetPoste: posting.poste,

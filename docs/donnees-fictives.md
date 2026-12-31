@@ -2,7 +2,7 @@
 
 Le local et staging ne contiennent aucune personne réelle. On y ingère une archive LOLFI fictive qui est
 toujours la même. Ses volumes sont calqués sur la prod au 06/11/2026. La transparence de décembre 2026 est
-ajoutée pour avoir une session encore ouverte aux observations.
+ajoutée pour avoir une session encore ouverte aux observations. Le script qui remplit les écrans repousse sa date de clôture.
 
 Les juridictions et les fonctions sont réelles alors que les magistrats sont inventés. L'archive contient
 toujours les cas rares que l'application traite à part (audition, fiche de juridiction, détachement,
@@ -36,6 +36,45 @@ LOLFI" ([/admin/lolfi](http://localhost:5173/admin/lolfi) en local). Le suivi es
 
 Sur staging un job peut rester plusieurs minutes "en attente" de son conteneur. Envoyer la seconde archive
 avant le succès de la première peut les faire passer dans le désordre.
+
+## Remplir les écrans
+
+L'import donne des sessions vierges. Le script
+[fictitious-data](../apps/api-e2e/src/fictitious-data/index.ts) les remplit pour montrer les écrans dans
+leurs différents états. Les dates sont calculées à partir du jour où il tourne.
+
+Il écrit :
+
+- une session archivée, une session en cours, une session en préparation, une session sans affectation et une
+  session importée de Lodam
+- les affectations, les issues, les priorités, les déports, les rapports et les synthèses
+- les observations et les auditions
+- les ordres du jour, les procès-verbaux et les notices en brouillon, validés ou dépassés par un changement
+- les appels à candidatures de chaque type et leurs candidatures
+- une vacance de chaque motif dans la veille des postes
+- les numéros de téléphone et les adresses électroniques des magistrats
+
+Il se lance une seule fois après l'import des deux archives. Il refuse un second passage et toute autre adresse
+que celle du local ou de staging.
+
+```bash
+read "ADMIN_EMAIL?Adresse : " && read -s "ADMIN_PASSWORD?Mot de passe : " && export ADMIN_EMAIL ADMIN_PASSWORD
+pnpm --filter api-e2e seed:fictitious-data
+```
+
+Le compte demandé est un compte technique administrateur. Le script crée ses propres comptes fictifs qui se
+terminent par `.exemple@exemple.fr`. Il les réutilise au passage suivant. Le président de la formation et le
+secrétaire général déjà en place gardent leur fonction.
+
+Sur staging il faut aussi l'adresse de l'API et l'adresse IP publique du poste. Le script joue le rôle du site des
+candidats et l'API n'accepte ce site que depuis une adresse IP connue. Cet accès est révoqué à la fin.
+
+```bash
+export API_URL=https://fondation-api-staging.osc-secnum-fr1.scalingo.io MY_IP=<adresse IP publique>
+```
+
+Ces données servent à regarder l'application. Les fixtures des tests e2e ne servent qu'aux tests qui créent
+chacun leurs données.
 
 ## Remesurer la prod
 
@@ -126,7 +165,7 @@ pnpm --filter api local:empty-except-accounts                      # affiche ce 
 pnpm --filter api local:empty-except-accounts --confirm fondation  # efface
 ```
 
-Puis on réingère les deux archives.
+Réingérer ensuite les deux archives puis remplir les écrans.
 
 ### Sur staging
 
@@ -162,5 +201,6 @@ node apps/api/scripts/empty-local-or-staging-except-accounts.mjs --confirm fonda
 Pour finir :
 
 - envoyer les deux archives dans l'ordre par la page "Importer une archive LOLFI" de staging
+- remplir les écrans
 - supprimer `~/comptes-staging.sql` car il contient les empreintes des mots de passe
 - fermer les deux terminaux

@@ -1,8 +1,8 @@
 import { test } from '../fixtures.ts';
-import { strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
 import { isStored } from '../utils/screenshots.ts';
 import * as seed from '../utils/seed.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 import { waitFor } from '../utils/wait-for.ts';
 
 function pdf(name: string) {
