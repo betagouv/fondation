@@ -9,7 +9,7 @@ import { useLeaveSurveyGuard } from '@/features/survey/hooks/useLeaveSurveyGuard
 import type { AnswerSurveyDto } from '@api/types';
 import type { Survey } from '@queries/survey.queries';
 
-type MemberAnswers = NonNullable<AnswerSurveyDto['member']>;
+type MembreAnswers = NonNullable<AnswerSurveyDto['membre']>;
 type SecretariatAnswers = NonNullable<AnswerSurveyDto['secretariat']>;
 type Answers = Partial<Record<string, string>>;
 type Step = { name: string; question: ReactNode; title: ReactNode };
@@ -110,12 +110,12 @@ function answersOf(answers: Answers, questionnaire: Survey['questionnaire']): An
   return {
     comment: textOf(answers, 'comment'),
     easeRating: Number(answers.easeRating),
-    member:
-      questionnaire === 'MEMBER'
+    membre:
+      questionnaire === 'MEMBRE'
         ? {
-            debateContribution: answers.debateContribution as MemberAnswers['debateContribution'],
-            manualWorkShare: answers.manualWorkShare as MemberAnswers['manualWorkShare'],
-            reviewThoroughness: answers.reviewThoroughness as MemberAnswers['reviewThoroughness'],
+            debateContribution: answers.debateContribution as MembreAnswers['debateContribution'],
+            manualWorkShare: answers.manualWorkShare as MembreAnswers['manualWorkShare'],
+            reviewThoroughness: answers.reviewThoroughness as MembreAnswers['reviewThoroughness'],
           }
         : null,
     satisfactionRating: Number(answers.satisfactionRating),
@@ -133,7 +133,7 @@ function answersOf(answers: Answers, questionnaire: Survey['questionnaire']): An
 function useSteps(questionnaire: Survey['questionnaire'], answers: Answers): Step[] {
   const { formatMessage } = useIntl();
 
-  const manualWorkShares: { label: string; value: MemberAnswers['manualWorkShare'] }[] = [
+  const manualWorkShares: { label: string; value: MembreAnswers['manualWorkShare'] }[] = [
     { label: formatMessage({ defaultMessage: 'Moins de 10 %' }), value: 'LESS_THAN_10' },
     { label: formatMessage({ defaultMessage: '10 à 25 %' }), value: 'FROM_10_TO_25' },
     { label: formatMessage({ defaultMessage: '25 à 40 %' }), value: 'FROM_25_TO_40' },
@@ -186,7 +186,7 @@ function useSteps(questionnaire: Survey['questionnaire'], answers: Answers): Ste
     title: <FormattedMessage defaultMessage="Votre commentaire" />,
   };
 
-  if (questionnaire === 'MEMBER') {
+  if (questionnaire === 'MEMBRE') {
     return [
       ...common,
       {

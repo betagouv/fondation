@@ -10,7 +10,6 @@ import { loggedActionsOf } from './log-action.decorator';
 
 type Route = { actions: readonly LoggedAction[]; endpoint: string };
 
-/** Every route of the controllers, written as `docs/droits-par-role.md` writes them, and the actions it logs */
 async function routesOfControllers(): Promise<Route[]> {
   const routes: Route[] = [];
   const modules = join(__dirname, '..');
@@ -43,7 +42,6 @@ async function routesOfControllers(): Promise<Route[]> {
   return routes;
 }
 
-/** The « Journal » column of the actions of the API, by endpoint */
 function documentedJournal(listing: string): Map<string, string> {
   const journal = new Map<string, string>();
   let headers: string[] = [];
@@ -67,13 +65,12 @@ function documentedJournal(listing: string): Map<string, string> {
   return journal;
 }
 
-/** The labels of the actions a route logs, as the « Journal » column writes them */
 function journalOf(actions: readonly LoggedAction[]): string {
-  if (actions.length === 0) return '—';
+  if (actions.length === 0) return '-';
 
   return LOGGED_ACTIONS.filter((action) => actions.includes(action))
     .map(loggedActionLabel)
-    .join(' ; ');
+    .join(' + ');
 }
 
 describe('LogAction', () => {

@@ -7,23 +7,23 @@ import { ApiScopeGuard, HasApiScope } from './api-scope.guard';
 
 @Controller('/api/public/v1/')
 class PublicController {
-  @HasApiScope('applications:write')
+  @HasApiScope('candidatures:write')
   @Put('/attachments/:attachmentId')
   putAttachment(): void {}
 
-  @HasApiScope('applications:write')
-  @Put('applications/:applicationId')
-  putApplication(): void {}
+  @HasApiScope('candidatures:write')
+  @Put('candidatures/:candidatureId')
+  putCandidature(): void {}
 
-  @HasApiScope('applications:write')
-  @Get('/applications/:applicationId')
-  getApplication(): void {}
+  @HasApiScope('candidatures:write')
+  @Get('/candidatures/:candidatureId')
+  getCandidature(): void {}
 
   @HasApiScope('magistrats:status')
   @Get('/magistrats/:magistratId/status')
   getStatus(): void {}
 
-  @HasApiScope('calls-for-applications:read')
+  @HasApiScope('appels-a-candidatures:read')
   @Get()
   getRoot(): void {}
 
@@ -47,15 +47,15 @@ describe('ApiScopeRoutes', () => {
   });
 
   it('should list the routes a scope opens, by path then method, with their parameters as OpenAPI writes them', () => {
-    expect(routes.of('applications:write')).toEqual([
-      { method: 'GET', path: '/api/public/v1/applications/{applicationId}' },
-      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+    expect(routes.of('candidatures:write')).toEqual([
       { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
+      { method: 'GET', path: '/api/public/v1/candidatures/{candidatureId}' },
+      { method: 'PUT', path: '/api/public/v1/candidatures/{candidatureId}' },
     ]);
   });
 
   it('should write the route of a handler without path as its controller, without a trailing slash', () => {
-    expect(routes.of('calls-for-applications:read')).toEqual([{ method: 'GET', path: '/api/public/v1' }]);
+    expect(routes.of('appels-a-candidatures:read')).toEqual([{ method: 'GET', path: '/api/public/v1' }]);
   });
 
   it('should open no route for a scope no handler carries', () => {

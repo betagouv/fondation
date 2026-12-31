@@ -1,10 +1,10 @@
-import React from 'react';
+import { useCallback, useEffect } from 'react';
 
 export function useBeforeUnloadOrUnmount(action: () => unknown): void {
   // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  const callback = React.useCallback(action, []);
+  const callback = useCallback(action, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.addEventListener('beforeunload', callback);
 
     return () => {

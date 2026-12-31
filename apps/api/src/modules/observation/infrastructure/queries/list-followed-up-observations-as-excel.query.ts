@@ -28,7 +28,7 @@ const FOLLOW_UP_LABELS = {
 const SESSION_STATUS_LABELS = {
   ARCHIVED: 'Sessions archivées',
   ONGOING: 'Sessions en cours',
-  REPORTED: 'Sessions restituées',
+  RESTITUE: 'Sessions restituées',
   TO_VALIDATE: 'Nouvelles sessions',
 } as const satisfies Record<SessionStatus, string>;
 
@@ -38,15 +38,15 @@ const TRACKING_STATUS_LABELS = {
 } as const satisfies Record<ObservationBlockTrackingStatus, string>;
 
 type Row = {
-  file: { name: string; targetedGrade: string | null; targetedPosition: string | null };
+  laterPropositions: string[];
   observation: FollowedUpObservation;
-  propositions: string[];
+  proposition: { name: string; targetedGrade: string | null; targetedPoste: string | null };
 };
 
-// as the tables write it: the position alone without a grade, nothing without a position
-function gradeAndPosition(targeted: { grade: string | null; position: string | null }): string {
-  if (!targeted.position) return '';
-  return targeted.grade ? `${targeted.grade} - ${targeted.position}` : targeted.position;
+// as the tables write it: the poste alone without a grade, nothing without a poste
+function gradeAndPoste(targeted: { grade: string | null; poste: string | null }): string {
+  if (!targeted.poste) return '';
+  return targeted.grade ? `${targeted.grade} - ${targeted.poste}` : targeted.poste;
 }
 
 // the sort is left out: it does not change which observations are exported
@@ -85,29 +85,29 @@ export class ListFollowedUpObservationsAsExcelQuery {
     sortBy: 'dateReception' | null;
     sortDesc: boolean;
   }): Promise<StreamableFile> {
-    const { files, observations, propositions } = await this.db.withTransaction(async () => {
+    const { laterPropositions, observations, propositions } = await this.db.withTransaction(async () => {
       const observations = await this.followedUpObservations.find(query);
       return {
-        files: await this.sessions.internalFindNominationFilesByIds({
-          nominationFileIds: observations.map(({ nominationFileId }) => nominationFileId),
+        laterPropositions: await this.followedUpObservations.findLaterPropositions({
+          observationIds: observations.map(({ id }) => id),
         }),
         observations,
-        propositions: await this.followedUpObservations.findLaterPropositions({
-          observationIds: observations.map(({ id }) => id),
+        propositions: await this.sessions.internalFindPropositionsByIds({
+          propositionIds: observations.map(({ propositionId }) => propositionId),
         }),
       };
     });
 
     const rows = observations.map((observation): Row => {
-      const file = files.get(observation.nominationFileId);
-      assert.ok(file, `no nomination file ${observation.nominationFileId}`);
+      const proposition = propositions.get(observation.propositionId);
+      assert.ok(proposition, `no proposition ${observation.propositionId}`);
       return {
-        file,
-        observation,
-        propositions: (propositions.get(observation.id) ?? []).map(
-          ({ number, session, targetedGrade, targetedPosition }) =>
-            `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPosition({ grade: targetedGrade, position: targetedPosition })}`,
+        laterPropositions: (laterPropositions.get(observation.id) ?? []).map(
+          ({ number, session, targetedGrade, targetedPoste }) =>
+            `${session.name} (${frenchDate(session.date)})${number === null ? '' : `, n° ${number}`} : ${gradeAndPoste({ grade: targetedGrade, poste: targetedPoste })}`,
         ),
+        observation,
+        proposition,
       };
     });
     const { filters } = query;
@@ -149,7 +149,7 @@ export class ListFollowedUpObservationsAsExcelQuery {
           {
             label: "Poste actuel de l'observant",
             type: 'longText',
-            valueOf: ({ observation }) => observation.observant.currentPosition,
+            valueOf: ({ observation }) => observation.observant.currentPoste,
             width: 18,
           },
           {
@@ -158,12 +158,17 @@ export class ListFollowedUpObservationsAsExcelQuery {
             valueOf: ({ observation }) => DateOnly.fromUtcDate(observation.dateReception),
             width: 11,
           },
-          { label: 'Magistrat observé', type: 'longText', valueOf: ({ file }) => file.name, width: 18 },
+          {
+            label: 'Magistrat observé',
+            type: 'longText',
+            valueOf: ({ proposition }) => proposition.name,
+            width: 18,
+          },
           {
             label: 'Poste cible',
             type: 'longText',
-            valueOf: ({ file }) =>
-              gradeAndPosition({ grade: file.targetedGrade, position: file.targetedPosition }),
+            valueOf: ({ proposition }) =>
+              gradeAndPoste({ grade: proposition.targetedGrade, poste: proposition.targetedPoste }),
             width: 18,
           },
           {
@@ -181,7 +186,7 @@ export class ListFollowedUpObservationsAsExcelQuery {
           {
             label: 'Proposé depuis',
             type: 'longText',
-            valueOf: ({ propositions }) => propositions,
+            valueOf: ({ laterPropositions }) => laterPropositions,
             width: 30,
           },
         ],

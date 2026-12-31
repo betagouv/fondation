@@ -39,7 +39,7 @@ const USAGES: (ComponentProps<typeof IconLink> & { title: string })[] = [
     to: '/documents/1',
   },
   {
-    iconId: ACTION_ICONS.ordreDuJourFiles,
+    iconId: ACTION_ICONS.ordreDuJourPropositions,
     label: "Sélectionner les propositions de l'ordre du jour",
     title: "Propositions de l'ordre du jour",
     to: '/ordres-du-jour/1/propositions',
@@ -53,6 +53,14 @@ const USAGES: (ComponentProps<typeof IconLink> & { title: string })[] = [
 ];
 
 const meta = {
+  title: 'Shared/IconLink',
+  component: IconLink,
+  parameters: {
+    controls: { include: ['disabled', 'iconId', 'label', 'newTab', 'small'] },
+    layout: 'padded',
+  },
+  tags: ['autodocs'],
+  argTypes: { iconId: { control: 'select', options: LINK_ICONS } },
   args: {
     disabled: false,
     iconId: 'fr-icon-account-circle-line',
@@ -61,14 +69,6 @@ const meta = {
     small: true,
     to: '/magistrats/1',
   },
-  argTypes: { iconId: { control: 'select', options: LINK_ICONS } },
-  component: IconLink,
-  parameters: {
-    controls: { include: ['disabled', 'iconId', 'label', 'newTab', 'small'] },
-    layout: 'padded',
-  },
-  tags: ['autodocs'],
-  title: 'Shared/IconLink',
 } satisfies Meta<typeof IconLink>;
 
 export default meta;

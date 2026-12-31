@@ -6,7 +6,7 @@ import { defineMessage, FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, useNavigate, useParams } from 'react-router';
 
 import { GeneratedPasswordInput } from '@/features/administration/components/GeneratedPasswordInput';
-import { useFonctionAuCsmTakenBackWarning } from '@/features/administration/hooks/useFonctionAuCsmTakenBackWarning';
+import { useFonctionAuCsmDejaAttribueeWarning } from '@/features/administration/hooks/useFonctionAuCsmDejaAttribueeWarning';
 import { TitreField } from '@/shared/components/titre-field';
 import { UserStatusBadge } from '@/shared/components/user-status-badge';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
@@ -22,7 +22,7 @@ import { generatePassword } from '@/utils/password.utils';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
 import { tabImpersonation } from '@/utils/tab-impersonation';
-import { memberFullName, whoWrote } from '@/utils/user.utils';
+import { membreFullName, whoWrote } from '@/utils/user.utils';
 import type { DetailedAdminUserDto } from '@api/types';
 import {
   type AdminUserRoleEnum,
@@ -262,7 +262,7 @@ function PasswordField(props: { user: DetailedAdminUserDto }) {
           onSuccess: async () => {
             changeEdition(false);
 
-            const fullName = memberFullName(props.user);
+            const fullName = membreFullName(props.user);
             const { isConfirmed } = await confirmation.waitForConfirmation({
               content: (
                 <p>
@@ -470,7 +470,7 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
   const { data: roleGroups } = useAdminUserRolesQuery(props.user.gender, { enabled: isEditing });
 
   const { error, isPending, mutate: updateRole, reset } = useUpdateUserRoleMutation(props.user.id);
-  const fonctionAuCsmTakenBack = useFonctionAuCsmTakenBackWarning(role, {
+  const fonctionAuCsmWarning = useFonctionAuCsmDejaAttribueeWarning(role, {
     enabled: isEditing,
     userId: props.user.id,
   });
@@ -544,11 +544,11 @@ function RoleField(props: { user: DetailedAdminUserDto }) {
             onChange: (e) => setRole(e.target.value as AdminUserRoleEnum),
             value: role,
           }}
-          state={error ? 'error' : fonctionAuCsmTakenBack ? 'info' : undefined}
+          state={error ? 'error' : fonctionAuCsmWarning ? 'info' : undefined}
           stateRelatedMessage={
             error
               ? intl.formatMessage({ defaultMessage: 'Erreur à la mise à jour du rôle' })
-              : fonctionAuCsmTakenBack
+              : fonctionAuCsmWarning
           }
         >
           {roleGroups?.map((group) => (
@@ -588,7 +588,7 @@ function AccessCard(props: { user: DetailedAdminUserDto }) {
             defaultMessage="<bold>{fullName}</bold> ne pourra plus se connecter à Fondation et sa session en cours sera fermée. Son nom reste sur les dossiers, rapports et documents existants. Le compte pourra être réactivé à tout moment."
             values={{
               bold: (chunks) => <strong>{chunks}</strong>,
-              fullName: memberFullName(props.user),
+              fullName: membreFullName(props.user),
             }}
           />
         </p>
@@ -763,7 +763,7 @@ function AdminLoadedUserDetail(props: { user: DetailedAdminUserDto }) {
       header={
         <AdminUserDetailHeader
           action={user.canImpersonate ? <ImpersonateButton userId={user.id} /> : undefined}
-          name={memberFullName(user)}
+          name={membreFullName(user)}
         />
       }
       identity={

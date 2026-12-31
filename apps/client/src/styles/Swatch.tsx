@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 function rgbToHex(color: string): string {
   const channels = color.match(/[\d.]+/g);
@@ -10,10 +10,10 @@ function rgbToHex(color: string): string {
 }
 
 export function Swatch(props: { name: string; variable: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const [hex, setHex] = React.useState('');
+  const ref = useRef<HTMLDivElement>(null);
+  const [hex, setHex] = useState('');
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (ref.current) setHex(rgbToHex(getComputedStyle(ref.current).backgroundColor));
   }, []);
 
@@ -33,6 +33,6 @@ export function Swatch(props: { name: string; variable: string }) {
   );
 }
 
-export function SwatchGrid(props: { children: React.ReactNode }) {
+export function SwatchGrid(props: { children: ReactNode }) {
   return <div className="my-4 flex flex-wrap gap-6">{props.children}</div>;
 }

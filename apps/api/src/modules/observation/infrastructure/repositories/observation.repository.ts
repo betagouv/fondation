@@ -19,18 +19,18 @@ import { Files } from '../../../framework/files/files';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import {
   ObservationAlreadyExist,
+  ObservationAttachmentLinked,
+  ObservationAttachmentRenamed,
+  ObservationAttachmentsAdded,
+  ObservationAttachmentsRemoved,
   ObservationBlockEmptied,
   ObservationBlockReopened,
   Observation,
   ObservationCreated,
   ObservationDeleted,
-  ObservationFileLinked,
-  ObservationFileRenamed,
-  ObservationFilesAttached,
-  ObservationFilesDetached,
   ObservationFollowedUp,
-  ObservationMemberCommentScreenshotsAttached,
-  ObservationMemberCommentWritten,
+  ObservationMembreCommentScreenshotsAttached,
+  ObservationMembreCommentWritten,
   ObservationUpdated,
 } from '../../domain/observation';
 
@@ -47,8 +47,8 @@ export class ObservationRepository {
   ) {}
 
   async findById(predicate: {
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }): Promise<Observation> {
     const result = await this.db.tx.observation.findUnique({
@@ -56,12 +56,12 @@ export class ObservationRepository {
         dateReception: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,
       where: {
         id: predicate.observationId,
-        nominationFileId: predicate.nominationFileId,
+        propositionId: predicate.propositionId,
         sessionId: predicate.sessionId,
       },
     });
@@ -83,7 +83,7 @@ export class ObservationRepository {
         dateReception: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
       } satisfies Prisma.ObservationSelect,
       where: { id: { in: [...ids] }, sessionId: predicate.sessionId },
@@ -119,24 +119,24 @@ export class ObservationRepository {
     for (const message of observation.messages) {
       if (message instanceof ObservationCreated) {
         await this.persistObservationCreated(message);
-      } else if (message instanceof ObservationFilesAttached) {
-        await this.persistObservationFilesAttached(message);
+      } else if (message instanceof ObservationAttachmentsAdded) {
+        await this.persistObservationAttachmentsAdded(message);
       } else if (message instanceof ObservationDeleted) {
         await this.persistObservationDeleted(message);
       } else if (message instanceof ObservationUpdated) {
         await this.persistObservationUpdated(message);
-      } else if (message instanceof ObservationFilesDetached) {
-        await this.persistObservationFilesDetached(message);
-      } else if (message instanceof ObservationFileRenamed) {
-        await this.persistObservationFileRenamed(message);
-      } else if (message instanceof ObservationMemberCommentWritten) {
-        await this.persistObservationMemberCommentWritten(message);
-      } else if (message instanceof ObservationMemberCommentScreenshotsAttached) {
-        await this.persistObservationMemberCommentScreenshotsAttached(message);
+      } else if (message instanceof ObservationAttachmentsRemoved) {
+        await this.persistObservationAttachmentsRemoved(message);
+      } else if (message instanceof ObservationAttachmentRenamed) {
+        await this.persistObservationAttachmentRenamed(message);
+      } else if (message instanceof ObservationMembreCommentWritten) {
+        await this.persistObservationMembreCommentWritten(message);
+      } else if (message instanceof ObservationMembreCommentScreenshotsAttached) {
+        await this.persistObservationMembreCommentScreenshotsAttached(message);
       } else if (message instanceof ObservationFollowedUp) {
         await this.persistObservationFollowedUp(message);
-      } else if (message instanceof ObservationFileLinked) {
-        await this.persistObservationFileLinked(message);
+      } else if (message instanceof ObservationAttachmentLinked) {
+        await this.persistObservationAttachmentLinked(message);
       } else if (message instanceof ObservationBlockEmptied) {
         await this.persistObservationBlockEmptied(message);
       } else if (message instanceof ObservationBlockReopened) {
@@ -151,24 +151,24 @@ export class ObservationRepository {
   @Transactional(Propagation.Mandatory)
   async persistAll(observations: readonly Observation[]): Promise<void> {
     const created: ObservationCreated[] = [];
-    const attached: ObservationFilesAttached[] = [];
-    const linked: ObservationFileLinked[] = [];
+    const added: ObservationAttachmentsAdded[] = [];
+    const linked: ObservationAttachmentLinked[] = [];
     // each observation reopens the bloc of its observant: once per observant is enough
     const reopened = new Map<string, { magistratId: string; sessionId: string }>();
     for (const message of observations.flatMap(({ messages }) => messages)) {
       if (message instanceof ObservationCreated) created.push(message);
-      else if (message instanceof ObservationFilesAttached) attached.push(message);
-      else if (message instanceof ObservationFileLinked) linked.push(message);
+      else if (message instanceof ObservationAttachmentsAdded) added.push(message);
+      else if (message instanceof ObservationAttachmentLinked) linked.push(message);
       else if (message instanceof ObservationBlockReopened) {
         const { magistratId, sessionId } = message;
         reopened.set(`${sessionId}/${magistratId}`, { magistratId, sessionId });
       } else if (
         message instanceof ObservationDeleted ||
         message instanceof ObservationUpdated ||
-        message instanceof ObservationFilesDetached ||
-        message instanceof ObservationFileRenamed ||
-        message instanceof ObservationMemberCommentWritten ||
-        message instanceof ObservationMemberCommentScreenshotsAttached ||
+        message instanceof ObservationAttachmentsRemoved ||
+        message instanceof ObservationAttachmentRenamed ||
+        message instanceof ObservationMembreCommentWritten ||
+        message instanceof ObservationMembreCommentScreenshotsAttached ||
         message instanceof ObservationFollowedUp ||
         message instanceof ObservationBlockEmptied
       ) {
@@ -176,14 +176,14 @@ export class ObservationRepository {
       } else assertNever(message);
     }
 
-    // a linked file points to the file it copies, which may be attached by this same batch: attached first
+    // a linked attachment points to the one it copies, which may be added by this same batch: added first
     await this.db.tx.observation
       .createMany({ data: created.map(observationRow) })
       .catch(rejectObservedTwice(created));
-    if (attached.length > 0) {
-      await this.db.tx.observationFile.createMany({ data: attached.flatMap(attachedFileRows) });
+    if (added.length > 0) {
+      await this.db.tx.observationAttachment.createMany({ data: added.flatMap(addedAttachmentRows) });
     }
-    await this.linkFiles(linked);
+    await this.linkAttachments(linked);
     if (reopened.size > 0) {
       await this.db.tx.observationBlockTracking.updateMany({
         data: { status: 'IN_PROGRESS' },
@@ -198,18 +198,18 @@ export class ObservationRepository {
       .catch(rejectObservedTwice([message]));
   }
 
-  private persistObservationFilesAttached(message: ObservationFilesAttached) {
-    return this.db.tx.observationFile.createMany({ data: attachedFileRows(message) });
+  private persistObservationAttachmentsAdded(message: ObservationAttachmentsAdded) {
+    return this.db.tx.observationAttachment.createMany({ data: addedAttachmentRows(message) });
   }
 
   private async persistObservationDeleted(message: ObservationDeleted) {
-    const files = await this.db.tx.observationFile.findMany({
-      select: { file: { select: { id: true, path: true } } } satisfies Prisma.ObservationFileSelect,
+    const attachments = await this.db.tx.observationAttachment.findMany({
+      select: { file: { select: { id: true, path: true } } } satisfies Prisma.ObservationAttachmentSelect,
       where: { observationId: message.id },
     });
 
     await this.db.tx.observation.delete({ where: { id: message.id } });
-    this.files.delete(files.map(({ file }) => file));
+    this.files.delete(attachments.map(({ file }) => file));
   }
 
   private async persistObservationBlockEmptied(message: ObservationBlockEmptied) {
@@ -253,31 +253,31 @@ export class ObservationRepository {
     });
   }
 
-  private async persistObservationFilesDetached(message: ObservationFilesDetached) {
-    const detached = await this.db.tx.observationFile.findMany({
-      select: { file: { select: { id: true, path: true } } } satisfies Prisma.ObservationFileSelect,
+  private async persistObservationAttachmentsRemoved(message: ObservationAttachmentsRemoved) {
+    const removed = await this.db.tx.observationAttachment.findMany({
+      select: { file: { select: { id: true, path: true } } } satisfies Prisma.ObservationAttachmentSelect,
       where: { fileId: { in: [...message.fileIds] }, observationId: message.observationId },
     });
 
-    await this.db.tx.observationFile.deleteMany({
-      where: { fileId: { in: detached.map(({ file }) => file.id) }, observationId: message.observationId },
+    await this.db.tx.observationAttachment.deleteMany({
+      where: { fileId: { in: removed.map(({ file }) => file.id) }, observationId: message.observationId },
     });
 
-    this.files.delete(detached.map(({ file }) => file));
+    this.files.delete(removed.map(({ file }) => file));
   }
 
-  private async persistObservationFileRenamed(message: ObservationFileRenamed) {
-    const file = await this.db.tx.observationFile.findFirst({
-      select: { fileId: true } satisfies Prisma.ObservationFileSelect,
+  private async persistObservationAttachmentRenamed(message: ObservationAttachmentRenamed) {
+    const attachment = await this.db.tx.observationAttachment.findFirst({
+      select: { fileId: true } satisfies Prisma.ObservationAttachmentSelect,
       where: { fileId: message.fileId, observationId: message.observationId },
     });
-    if (!file) throw new NotFoundException();
+    if (!attachment) throw new NotFoundException();
 
     await this.files.rename({ id: message.fileId, name: message.name });
   }
 
-  private async persistObservationMemberCommentWritten(message: ObservationMemberCommentWritten) {
-    await this.db.tx.observationMemberComment.upsert({
+  private async persistObservationMembreCommentWritten(message: ObservationMembreCommentWritten) {
+    await this.db.tx.observationMembreComment.upsert({
       create: {
         comment: message.comment,
         observationId: message.observationId,
@@ -301,20 +301,20 @@ export class ObservationRepository {
     const embedded = [...fileIdsReferencedIn(message.comment)];
     const comment = { observationId: message.observationId, userId: message.userId };
 
-    await this.db.tx.observationMemberCommentScreenshot.updateMany({
+    await this.db.tx.observationMembreCommentScreenshot.updateMany({
       data: { detachedAt: this.clock.now() },
       where: { ...comment, detachedAt: null, fileId: { notIn: embedded } },
     });
-    await this.db.tx.observationMemberCommentScreenshot.updateMany({
+    await this.db.tx.observationMembreCommentScreenshot.updateMany({
       data: { detachedAt: null },
       where: { ...comment, detachedAt: { not: null }, fileId: { in: embedded } },
     });
   }
 
-  private async persistObservationMemberCommentScreenshotsAttached(
-    message: ObservationMemberCommentScreenshotsAttached,
+  private async persistObservationMembreCommentScreenshotsAttached(
+    message: ObservationMembreCommentScreenshotsAttached,
   ) {
-    await this.db.tx.observationMemberComment.upsert({
+    await this.db.tx.observationMembreComment.upsert({
       create: {
         comment: '',
         observationId: message.observationId,
@@ -329,7 +329,7 @@ export class ObservationRepository {
       },
     });
 
-    await this.db.tx.observationMemberCommentScreenshot.createMany({
+    await this.db.tx.observationMembreCommentScreenshot.createMany({
       data: message.files.map((file) => ({
         fileId: file.id,
         observationId: message.observationId,
@@ -363,12 +363,12 @@ export class ObservationRepository {
     }
   }
 
-  private persistObservationFileLinked(message: ObservationFileLinked) {
-    return this.linkFiles([message]);
+  private persistObservationAttachmentLinked(message: ObservationAttachmentLinked) {
+    return this.linkAttachments([message]);
   }
 
   /** each link copies the row of its file, under an id of its own, pointing to the same object of the storage */
-  private async linkFiles(messages: readonly ObservationFileLinked[]): Promise<void> {
+  private async linkAttachments(messages: readonly ObservationAttachmentLinked[]): Promise<void> {
     if (messages.length === 0) return;
 
     const originals = await this.db.tx.file.findMany({
@@ -381,12 +381,12 @@ export class ObservationRepository {
         path: true,
         sizeInBytes: true,
       } satisfies Prisma.FileSelect,
-      where: { id: { in: [...new Set(messages.map(({ file }) => file.fileId))] } },
+      where: { id: { in: [...new Set(messages.map(({ attachment }) => attachment.fileId))] } },
     });
     const byId = new Map(originals.map(({ id, ...file }) => [id, file]));
 
     const copies = messages.map((message) => {
-      const original = byId.get(message.file.fileId);
+      const original = byId.get(message.attachment.fileId);
       if (!original) {
         this.logger.error(`tried linking an observation to an unknown file`);
         throw new InternalServerErrorException();
@@ -395,36 +395,36 @@ export class ObservationRepository {
     });
 
     await this.db.tx.file.createMany({ data: copies.map(({ file }) => file) });
-    await this.db.tx.observationFile.createMany({
+    await this.db.tx.observationAttachment.createMany({
       data: copies.map(({ file, message }) => ({
         fileId: file.id,
         observationId: message.id,
-        originalFileId: message.file.fileId,
-        originalObservationId: message.file.observationId,
+        originalFileId: message.attachment.fileId,
+        originalObservationId: message.attachment.observationId,
       })),
     });
   }
 }
 
-// the unique index catches an observant observing the dossier in another request since the domain checked it
+// the unique index catches an observant observing the proposition in another request since the domain checked it
 function rejectObservedTwice(messages: readonly ObservationCreated[]) {
   return (err: unknown): never => {
     const [first] = messages;
     if (first && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      const nominationFileIds = messages.map(({ nominationFileId }) => nominationFileId);
-      throw new ObservationAlreadyExist(nominationFileIds, first.magistratId);
+      const propositionIds = messages.map(({ propositionId }) => propositionId);
+      throw new ObservationAlreadyExist(propositionIds, first.magistratId);
     }
     throw err;
   };
 }
 
-function attachedFileRows(message: ObservationFilesAttached) {
+function addedAttachmentRows(message: ObservationAttachmentsAdded) {
   return message.files.map(
     (file) =>
       ({
         fileId: file.id,
         observationId: message.observationId,
-      }) satisfies Prisma.ObservationFileCreateManyInput,
+      }) satisfies Prisma.ObservationAttachmentCreateManyInput,
   );
 }
 
@@ -435,7 +435,7 @@ function observationRow(message: ObservationCreated) {
     description: message.description || '',
     id: message.id,
     magistratId: message.magistratId,
-    nominationFileId: message.nominationFileId,
+    propositionId: message.propositionId,
     sessionId: message.sessionId,
   } satisfies Prisma.ObservationCreateManyInput;
 }

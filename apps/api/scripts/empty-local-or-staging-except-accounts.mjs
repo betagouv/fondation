@@ -12,28 +12,28 @@ const LOCAL_AND_STAGING_DATABASES = ['fondation', 'fondation_a_3234'];
 const LOCAL_AND_STAGING_BUCKET_PREFIXES = ['sandbox-', 'staging-'];
 // public and drizzle hold the migrations history, of Prisma and of the ORM used before it on staging
 const SCHEMAS_KEPT = ['drizzle', 'identity_and_access_context', 'information_schema', 'public'];
-// Stored beside the accounts, but it references the jurisdictions: TRUNCATE refuses to empty them without it
-const EXCLUDED_JURISDICTIONS = 'identity_and_access_context.excluded_jurisdictions';
+// Stored beside the accounts, but it references the juridictions: TRUNCATE refuses to empty them without it
+const EXCLUDED_JURIDICTIONS = 'identity_and_access_context.excluded_juridictions';
 // files_context.files is only kept for the files a kept table references, see FILES_NOT_KEPT
 const TABLES_KEPT = [
-  'docs.justice_department_contact',
+  'docs.representant_dsj',
   'files_context.file_public_url',
   'files_context.files',
-  'nominations_context.feedback',
-  'nominations_context.feedback_status_change',
-  'nominations_context.help_page_screenshots',
-  'nominations_context.help_pages',
-  'nominations_context.member_survey',
+  'support_context.feedback',
+  'support_context.feedback_status_change',
+  'support_context.help_page_screenshots',
+  'support_context.help_pages',
+  'support_context.membre_survey',
   // emptied, the next deployment would publish every news again, at its own date
-  'nominations_context.news_publications',
+  'support_context.news_publications',
   // emptied, every account would see the news it already read as new
-  'nominations_context.news_readings',
-  'nominations_context.secretariat_survey',
-  'nominations_context.survey',
+  'support_context.news_readings',
+  'support_context.secretariat_survey',
+  'support_context.survey',
 ];
 const OBJECTS_KEPT_PREFIX = 'help/';
 const FILES_NOT_KEPT = `FROM files_context.files
-  WHERE id NOT IN (SELECT file_id FROM nominations_context.help_page_screenshots)`;
+  WHERE id NOT IN (SELECT file_id FROM support_context.help_page_screenshots)`;
 
 async function main() {
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -46,13 +46,13 @@ async function main() {
     if (!LOCAL_AND_STAGING_DATABASES.includes(database))
       throw new Error(`Refusing to empty the database "${database}"`);
 
-    const bucket = process.env.S3_BUCKET || process.env.S3_REPORTS_ATTACHED_FILES_BUCKET;
+    const bucket = process.env.S3_BUCKET;
     if (!LOCAL_AND_STAGING_BUCKET_PREFIXES.some((prefix) => bucket?.startsWith(prefix))) {
       throw new Error(`Refusing to empty the bucket "${bucket}"`);
     }
 
     const tables = await tablesToEmpty(db);
-    const otherAccountTables = tables.filter(({ name }) => name !== EXCLUDED_JURISDICTIONS);
+    const otherAccountTables = tables.filter(({ name }) => name !== EXCLUDED_JURIDICTIONS);
     if (otherAccountTables.some(({ name }) => name.startsWith('identity_and_access_context.'))) {
       throw new Error('Refusing to empty a table of the login accounts');
     }
@@ -125,7 +125,7 @@ async function tablesToEmpty(db) {
 
   const tables = [];
   const names = rows.map((row) => row.name).filter((name) => !TABLES_KEPT.includes(name));
-  for (const name of [...names, EXCLUDED_JURISDICTIONS]) {
+  for (const name of [...names, EXCLUDED_JURIDICTIONS]) {
     const {
       rows: [{ count }],
     } = await db.query(`SELECT count(*)::int AS count FROM ${name}`);
@@ -137,8 +137,8 @@ async function tablesToEmpty(db) {
 function s3Client() {
   return new S3Client({
     credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY || process.env.SCW_ACCESS_KEY,
-      secretAccessKey: process.env.S3_SECRET_KEY || process.env.SCW_SECRET_KEY,
+      accessKeyId: process.env.S3_ACCESS_KEY,
+      secretAccessKey: process.env.S3_SECRET_KEY,
     },
     endpoint: process.env.S3_ENDPOINT || 'https://s3.fr-par.scw.cloud',
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',

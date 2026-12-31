@@ -2,6 +2,11 @@
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "ignorePatterns": ["jest*.config.js", "dist", "src/generated"],
   "rules": {
+    "sort-keys": [
+      "error",
+      "asc",
+      { "allowLineSeparatedGroups": true, "caseSensitive": false, "natural": true }
+    ],
     "no-restricted-imports": [
       "error",
       {

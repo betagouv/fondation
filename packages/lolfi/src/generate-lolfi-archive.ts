@@ -21,8 +21,8 @@ export async function generateLolfiArchive(data: LolfiArchiveContent): Promise<A
   }
 
   return archive.generateAsync({
+    compressionOptions: { level: 0 },
     mimeType: ZIP_MIME,
     type: 'arraybuffer',
-    compressionOptions: { level: 0 },
   });
 }

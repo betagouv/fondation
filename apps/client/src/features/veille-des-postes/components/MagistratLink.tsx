@@ -7,14 +7,14 @@ import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { getMagistratDetailsPath } from '@/utils/route-path.utils';
 import type { CommentPreview } from '@queries/veille-des-postes.queries';
 
-import { PositionCommentPreview } from './PositionCommentPreview';
+import { PosteCommentPreview } from './PosteCommentPreview';
 
 export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
-  /** where one magistrat can have two rows: the vacancy they left on their former court and their new court */
-  courtLabel?: string;
-  /** the date of their declared vacancy is past, or it is kept since they left their position */
+  /** the date of their declared vacance is past, or it is kept since they left their poste */
   isVacant?: boolean;
+  /** where one magistrat can have two rows: the vacance they left on their former juridiction and their new juridiction */
+  juridictionLabel?: string;
   magistrat: { id: string; name: string };
   onClick: (event: MouseEvent, rowId: string) => void;
   onCommentOpened: () => void;
@@ -39,15 +39,15 @@ export function MagistratLink(props: {
         >
           {name}
         </Link>
-        <PositionCommentPreview
+        <PosteCommentPreview
           className="fr-ml-1v"
           commentPreview={props.commentPreview}
           onOpen={props.onCommentOpened}
           openLabel={
-            props.courtLabel
+            props.juridictionLabel
               ? formatMessage(
-                  { defaultMessage: 'Lire le commentaire du poste de {name}, {court}' },
-                  { court: props.courtLabel, name },
+                  { defaultMessage: 'Lire le commentaire du poste de {name}, {juridiction}' },
+                  { juridiction: props.juridictionLabel, name },
                 )
               : formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })
           }

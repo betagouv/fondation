@@ -18,6 +18,6 @@ export function sessionLabel(session: { date: DateOnly; name: string }): string 
   return `T ${format(session.date.toLocalStartOfDay(), 'dd/MM/yyyy')} (${session.name})`;
 }
 
-export function nominationFileLabel(file: { number: number | null; sessionLabel: string }): string {
-  return `${file.sessionLabel} · ${file.number === null ? 'dossier sans numéro' : `dossier n° ${file.number}`}`;
+export function propositionLabel(proposition: { number: number | null; sessionLabel: string }): string {
+  return `${proposition.sessionLabel} · ${proposition.number === null ? 'dossier sans numéro' : `dossier n° ${proposition.number}`}`;
 }

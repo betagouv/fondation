@@ -12,7 +12,7 @@ import { ValidationError } from '@/utils/validation-error';
 // see renamedFileName in apps/api/src/modules/framework/files: the extension counts in it
 const FILE_NAME_MAX_LENGTH = 255;
 
-// see ObservationAttachmentsLocked, SummaryAttachmentsLocked and CantUpdateNominationFiles: the mutation then reloads the attachments
+// see ObservationAttachmentsLocked, SyntheseAttachmentsLocked and CantUpdatePropositions: the mutation then reloads the attachments
 const FAILURES = defineMessages({
   conflict: {
     defaultMessage: 'Le dossier a été figé entre-temps : ses pièces jointes ne se renomment plus.',

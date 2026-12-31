@@ -103,7 +103,7 @@ export class RegisterUserCliCommand extends CommandRunner {
   }
 
   @Option({
-    description: 'gives the admin right, to a member of the general secretariat only',
+    description: 'gives the admin right, to someone of the secrétariat général only',
     flags: '-a, --admin',
     name: RegisterUserKey.isAdmin,
   })
@@ -112,7 +112,7 @@ export class RegisterUserCliCommand extends CommandRunner {
   }
 
   @Option({
-    description: 'keeps the account out of the lists of the CSM, to a member of the general secretariat only',
+    description: 'keeps the account out of the lists of the CSM, to someone of the secrétariat général only',
     flags: '-t, --technical',
     name: RegisterUserKey.isTechnical,
   })

@@ -1,4 +1,4 @@
-/** the session cookies a response sets, as a request sends them back: an expired one is dropped, like a browser does */
+/** an expired cookie is dropped, like a browser does */
 export function cookieHeader(response: Response): string {
   return response.headers
     .getSetCookie()

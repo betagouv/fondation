@@ -28,14 +28,14 @@ export class LolfiSessionsFinder {
 
   async find(): Promise<LolfiSessionToSynchronise[]> {
     const sessions = await this.db.tx.lolfiSession.findMany({
+      select: { createdAt: true, id: true, label: true } satisfies Prisma.LolfiSessionSelect,
       where: this.publishedFrom ? { createdAt: { gte: this.publishedFrom } } : undefined,
-      select: { id: true, label: true, createdAt: true } satisfies Prisma.LolfiSessionSelect,
     });
 
     return sessions.map(({ id, label, createdAt }) => ({
+      creationDate: DateOnly.fromUtcDate(createdAt),
       id,
       name: label,
-      creationDate: DateOnly.fromUtcDate(createdAt),
     }));
   }
 
@@ -47,7 +47,7 @@ export class LolfiSessionsFinder {
         sessionId,
         {
           candidatures: candidatures ?? 0,
-          perFormation: { SIEGE: siege ?? 0, PARQUET: parquet ?? 0 },
+          perFormation: { PARQUET: parquet ?? 0, SIEGE: siege ?? 0 },
         },
       ]),
     );

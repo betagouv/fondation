@@ -25,9 +25,9 @@ export class AppModule {
     // Scalingo's router appends the browser IP to X-Forwarded-For: req.ip takes that last entry, which no client can forge
     app.set('trust proxy', 1);
     app.enableCors({
+      credentials: true,
       exposedHeaders: ['Content-Disposition', APP_VERSION_HEADER],
       origin: config.frontendOriginUrl,
-      credentials: true,
     });
     // After CORS: a preflight carries no user request
     WideEvent.mount(app);

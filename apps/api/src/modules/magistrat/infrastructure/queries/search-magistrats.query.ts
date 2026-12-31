@@ -8,9 +8,9 @@ import { toMagistratFullTextQuery } from '../../../../utils/fulltext-search';
 import { Db } from '../../../framework/database';
 import { createPaginatedZodDto, paginate, Pagination } from '../../../framework/pagination';
 import { magistratFullName, magistratUsedName } from '../../domain/magistrat-name';
-import { magistratGradeAndJurisdiction } from '../../domain/magistrat-position';
+import { magistratGradeAndJuridiction } from '../../domain/magistrat-poste';
 
-import { PositionSchema } from './detail-magistrat.query';
+import { PosteSchema } from './detail-magistrat.query';
 
 @Injectable()
 export class SearchMagistratsQuery {
@@ -41,20 +41,20 @@ export class SearchMagistratsQuery {
 
     const items = resultItems.map(
       ({ id, grade, firstName, lastName, marriedName, status, usedName, ...item }) => ({
-        id,
-        grade,
-        firstName,
-        lastName,
-        name: magistratFullName({ firstName, lastName, marriedName }),
-        usedName: magistratUsedName({ lastName, marriedName, usedName }),
-        status,
-        gradeAndJurisdiction: magistratGradeAndJurisdiction({ grade, jurisdictionCode: item.jurisdictionId }),
-        currentPosition: item.jurisdictionId
+        currentPoste: item.juridictionId
           ? {
-              function: item.functionId ? { id: item.functionId, label: item.functionLabel } : null,
-              jurisdiction: { id: item.jurisdictionId, label: item.jurisdictionLabel },
+              fonction: item.fonctionId ? { id: item.fonctionId, label: item.fonctionLabel } : null,
+              juridiction: { id: item.juridictionId, label: item.juridictionLabel },
             }
           : null,
+        firstName,
+        grade,
+        gradeAndJuridiction: magistratGradeAndJuridiction({ grade, juridictionCode: item.juridictionId }),
+        id,
+        lastName,
+        name: magistratFullName({ firstName, lastName, marriedName }),
+        status,
+        usedName: magistratUsedName({ lastName, marriedName, usedName }),
       }),
     );
 
@@ -68,14 +68,14 @@ export class SearchMagistratsQuery {
 
 export class SearchMagistratsResponseDto extends createPaginatedZodDto(
   z.object({
-    id: z.string(),
+    currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
     firstName: z.string(),
+    grade: z.string().nullable(),
+    gradeAndJuridiction: z.string().nullable(),
+    id: z.string(),
     lastName: z.string(),
     name: z.string(),
-    usedName: z.string().nullable(),
     status: z.enum(PrismaMagistratStatusEnum),
-    grade: z.string().nullable(),
-    gradeAndJurisdiction: z.string().nullable(),
-    currentPosition: PositionSchema.pick({ function: true, jurisdiction: true }).nullable(),
+    usedName: z.string().nullable(),
   }),
 ) {}

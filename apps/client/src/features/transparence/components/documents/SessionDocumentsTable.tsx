@@ -12,7 +12,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { generatePath, Link, useLocation } from 'react-router';
 
 import { useSystemUpdateCauses } from '@/features/documents/hooks/useSystemUpdateCauses';
-import { PresentationMoment } from '@/shared/components/presentation-moment';
+import { RestitutionMoment } from '@/shared/components/restitution-moment';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { DataTable } from '@/shared/ui/data-table';
 import { compareDateOnly, formatLongDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
@@ -24,7 +24,7 @@ import {
   sessionDocumentGroupState,
   sessionDocumentStates,
   type OrdreDuJourDocument,
-  type OfficialReportDocument,
+  type ProcesVerbalDocument,
   type SessionDocument,
   type SessionDocumentGroup,
   type SessionDocumentGroupState,
@@ -32,37 +32,37 @@ import {
 
 export type { SessionDocument } from './session-document-groups';
 
-type SessionMeeting = {
+type Seance = {
   id: string;
-  meetingDate: PlainDateOnly;
-  officialReport: OfficialReportDocument | undefined;
   ordreDuJour: OrdreDuJourDocument | undefined;
+  procesVerbal: ProcesVerbalDocument | undefined;
+  seanceDate: PlainDateOnly;
   state: SessionDocumentGroupState | null;
 };
 
-const h = createColumnHelper<SessionMeeting>();
+const h = createColumnHelper<Seance>();
 
 export const SessionDocumentsTableContext = createContext<{
   actions?: (doc: SessionDocument) => ReactNode;
   currentUserId?: string;
-  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
-  officialReports?: ReadonlyMap<string, OfficialReportDocument>;
+  newProcesVerbal?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
+  procesVerbaux?: ReadonlyMap<string, ProcesVerbalDocument>;
   renderName?: (doc: SessionDocument) => ReactNode;
   returnPath?: string;
   states?: ReadonlyMap<string, SessionDocumentGroupState>;
 }>({});
 
-function toSessionMeeting(group: SessionDocumentGroup): SessionMeeting {
+function toSeance(group: SessionDocumentGroup): Seance {
   const ordreDuJour = group.find((doc): doc is OrdreDuJourDocument => doc.type === 'ordreDuJour');
-  const officialReport = group.find((doc): doc is OfficialReportDocument => doc.type === 'officialReport');
+  const procesVerbal = group.find((doc): doc is ProcesVerbalDocument => doc.type === 'procesVerbal');
   const [first] = group;
 
   return {
     id: first.id,
-    // the report takes its meeting date from its ordre du jour, but can be moved away from it by hand
-    meetingDate: (ordreDuJour ?? first).meetingDate,
-    officialReport,
     ordreDuJour,
+    procesVerbal,
+    // the procès-verbal takes its séance date from its ordre du jour, but can be moved away from it by hand
+    seanceDate: (ordreDuJour ?? first).seanceDate,
     state: sessionDocumentGroupState(group),
   };
 }
@@ -123,10 +123,10 @@ function DocumentStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function OrdreDuJourPresentationStatus(props: { doc: SessionDocument }) {
+function OrdreDuJourRestitutionStatus(props: { doc: SessionDocument }) {
   const { doc } = props;
-  // a presented ordre du jour shows only its "Restitué le" trace underneath
-  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'TO_PRESENT') return null;
+  // an ordre du jour restitué shows only its "Restitué le" trace underneath
+  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'A_RESTITUER') return null;
 
   return (
     <StatusBadge severity="new">
@@ -135,13 +135,13 @@ function OrdreDuJourPresentationStatus(props: { doc: SessionDocument }) {
   );
 }
 
-function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
+function OrdreDuJourRestitutionTrace(props: { doc: SessionDocument }) {
   const authorship = useAuthorship();
   const { returnPath } = useContext(SessionDocumentsTableContext);
   const { doc } = props;
-  if (doc.type !== 'ordreDuJour' || doc.presentation?.status !== 'PRESENTED') return null;
+  if (doc.type !== 'ordreDuJour' || doc.restitution?.status !== 'RESTITUE') return null;
 
-  const { by, date, endTime, planId } = doc.presentation;
+  const { by, date, endTime, noticeDeRestitutionId } = doc.restitution;
 
   return (
     // a link inside a line of text reads smaller than the text around it at the same size
@@ -149,12 +149,12 @@ function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
       <FormattedMessage
         defaultMessage="Restitué dans <notice>la notice</notice> du {moment}{who, select, self { par vous} someone { par {author}} other {}}"
         values={{
-          ...authorship(<PresentationMoment date={date} endTime={endTime} />, by),
+          ...authorship(<RestitutionMoment date={date} endTime={endTime} />, by),
           notice: (chunks) => (
             <Link
               className="text-(--text-action-high-blue-france)"
               state={{ returnPath }}
-              to={generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId })}
+              to={generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW, { noticeDeRestitutionId })}
             >
               {chunks}
             </Link>
@@ -166,7 +166,7 @@ function OrdreDuJourPresentationTrace(props: { doc: SessionDocument }) {
 }
 
 function OutdatedDocument(props: { state: SessionDocumentGroupState | undefined }) {
-  if (props.state !== 'outdatedOfficialReport' && props.state !== 'outdatedOrdreDuJour') return null;
+  if (props.state !== 'outdatedProcesVerbal' && props.state !== 'outdatedOrdreDuJour') return null;
 
   return (
     <Badge as="span" className="rounded-full" severity="warning" small>
@@ -193,7 +193,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0">{renderName?.(doc) ?? doc.name}</div>
           <DocumentStatus doc={doc} />
-          <OrdreDuJourPresentationStatus doc={doc} />
+          <OrdreDuJourRestitutionStatus doc={doc} />
           <OutdatedDocument state={states?.get(doc.id)} />
         </div>
         {/* the file name carries no time, so two documents of the same day are told apart here */}
@@ -211,7 +211,7 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
             />
           </Trace>
         )}
-        <OrdreDuJourPresentationTrace doc={doc} />
+        <OrdreDuJourRestitutionTrace doc={doc} />
         {doc.draftUpdate && (
           <Trace>
             {doc.draftUpdate.origin === 'SYSTEM' ? (
@@ -237,28 +237,28 @@ function SessionDocumentItem(props: { doc: SessionDocument }) {
   );
 }
 
-function MeetingDateCell(props: CellContext<SessionMeeting, PlainDateOnly>) {
+function SeanceDateCell(props: CellContext<Seance, PlainDateOnly>) {
   return formatLongDateOnly(props.getValue());
 }
 
-function OrdreDuJourCell(props: CellContext<SessionMeeting, unknown>) {
+function OrdreDuJourCell(props: CellContext<Seance, unknown>) {
   const { ordreDuJour } = props.row.original;
   return ordreDuJour ? <SessionDocumentItem doc={ordreDuJour} /> : null;
 }
 
-function OfficialReportCell(props: CellContext<SessionMeeting, unknown>) {
-  const { newOfficialReport } = useContext(SessionDocumentsTableContext);
-  const { ordreDuJour, officialReport, state } = props.row.original;
+function ProcesVerbalCell(props: CellContext<Seance, unknown>) {
+  const { newProcesVerbal } = useContext(SessionDocumentsTableContext);
+  const { ordreDuJour, procesVerbal, state } = props.row.original;
 
-  if (officialReport) return <SessionDocumentItem doc={officialReport} />;
-  if (state !== 'awaitingOfficialReport') return null;
+  if (procesVerbal) return <SessionDocumentItem doc={procesVerbal} />;
+  if (state !== 'awaitingProcesVerbal') return null;
 
   return (
     <div className="flex w-full flex-col items-center gap-3 py-4">
       <StatusBadge severity="error">
         <FormattedMessage defaultMessage="pv attendu" />
       </StatusBadge>
-      {ordreDuJour && newOfficialReport?.(ordreDuJour)}
+      {ordreDuJour && newProcesVerbal?.(ordreDuJour)}
     </div>
   );
 }
@@ -266,21 +266,21 @@ function OfficialReportCell(props: CellContext<SessionMeeting, unknown>) {
 export function SessionDocumentsTable(props: {
   actions?: (doc: SessionDocument) => ReactNode;
   groups: readonly SessionDocumentGroup[];
-  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
+  newProcesVerbal?: (ordreDuJour: OrdreDuJourDocument) => ReactNode;
   renderName?: (doc: SessionDocument) => ReactNode;
   scrollsWithPage?: boolean;
 }) {
   const { formatMessage } = useIntl();
-  const { actions, groups, newOfficialReport, renderName } = props;
+  const { actions, groups, newProcesVerbal, renderName } = props;
 
-  const data = useMemo(() => groups.map(toSessionMeeting), [groups]);
+  const data = useMemo(() => groups.map(toSeance), [groups]);
   const states = useMemo(() => sessionDocumentStates(groups), [groups]);
 
-  const officialReports = useMemo(
+  const procesVerbaux = useMemo(
     () =>
       new Map(
-        data.flatMap(({ ordreDuJour, officialReport }) =>
-          ordreDuJour && officialReport ? [[ordreDuJour.id, officialReport] as const] : [],
+        data.flatMap(({ ordreDuJour, procesVerbal }) =>
+          ordreDuJour && procesVerbal ? [[ordreDuJour.id, procesVerbal] as const] : [],
         ),
       ),
     [data],
@@ -292,14 +292,14 @@ export function SessionDocumentsTable(props: {
   const returnPath = `${pathname}${search}`;
 
   const renderers = useMemo(
-    () => ({ actions, currentUserId, newOfficialReport, officialReports, renderName, returnPath, states }),
-    [actions, currentUserId, newOfficialReport, officialReports, renderName, returnPath, states],
+    () => ({ actions, currentUserId, newProcesVerbal, procesVerbaux, renderName, returnPath, states }),
+    [actions, currentUserId, newProcesVerbal, procesVerbaux, renderName, returnPath, states],
   );
 
   const columns = useMemo(
     () => [
-      h.accessor('meetingDate', {
-        cell: MeetingDateCell,
+      h.accessor('seanceDate', {
+        cell: SeanceDateCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Séance de restitution' }),
         meta: {
@@ -308,7 +308,7 @@ export function SessionDocumentsTable(props: {
           headerClassName: 'border-r border-(--border-default-grey)',
         },
         size: 200,
-        sortingFn: (a, b) => compareDateOnly(a.original.meetingDate, b.original.meetingDate),
+        sortingFn: (a, b) => compareDateOnly(a.original.seanceDate, b.original.seanceDate),
       }),
 
       h.display({
@@ -323,9 +323,9 @@ export function SessionDocumentsTable(props: {
       }),
 
       h.display({
-        cell: OfficialReportCell,
+        cell: ProcesVerbalCell,
         header: formatMessage({ defaultMessage: 'Procès-verbal' }),
-        id: 'officialReport',
+        id: 'procesVerbal',
         meta: { cellClassName: () => 'py-0!' },
         size: 520,
       }),
@@ -340,7 +340,7 @@ export function SessionDocumentsTable(props: {
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     getSortedRowModel: getSortedRowModel(),
-    initialState: { sorting: [{ desc: true, id: 'meetingDate' }] },
+    initialState: { sorting: [{ desc: true, id: 'seanceDate' }] },
   });
 
   return (

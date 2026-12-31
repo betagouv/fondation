@@ -2,10 +2,10 @@ import { AdminUserFonctionAuCsm } from './admin-user-fonction-au-csm';
 import { AdminUserRole } from './admin-user-role';
 import {
   CantDeactivateOwnAccount,
-  CantGiveAdminAMemberRole,
+  CantGiveAdminAMembreRole,
   CantGiveTechnicalAccountThisRole,
   CantManageTechnicalAccounts,
-  CantPromoteMemberToAdmin,
+  CantPromoteMembreToAdmin,
   CantResetPasswordOfDeactivatedAccount,
   EmailAlreadyTaken,
   User,
@@ -18,7 +18,7 @@ import {
   UserRegistered,
   UserRoleUpdated,
   UserTechnicalAccountUpdated,
-  FonctionAuCsmTakenBack,
+  FonctionAuCsmRetiree,
 } from './user';
 
 describe('User', () => {
@@ -73,13 +73,13 @@ describe('User', () => {
       const user = User.register({ ...registration, role });
 
       expect(user.messages).toEqual([
-        new FonctionAuCsmTakenBack(user.id, 'PRESIDENT_SIEGE', AdminUserFonctionAuCsm.from('MEMBRE_SIEGE')),
+        new FonctionAuCsmRetiree(user.id, 'PRESIDENT_SIEGE', AdminUserFonctionAuCsm.from('MEMBRE_SIEGE')),
         expect.any(UserRegistered),
         new UserRoleUpdated(user.id, role),
       ]);
     });
 
-    it('should give the admin right to a new account of the general secretariat', () => {
+    it('should give the admin right to a new account of the secrétariat général', () => {
       const user = User.register({
         ...registration,
         isAdmin: true,
@@ -91,13 +91,13 @@ describe('User', () => {
       );
     });
 
-    it('should refuse the admin right to a new member', () => {
+    it('should refuse the admin right to a new membre', () => {
       expect(() =>
         User.register({ ...registration, isAdmin: true, role: AdminUserRole.ofNewAccount('MEMBRE_COMMUN') }),
-      ).toThrow(CantPromoteMemberToAdmin);
+      ).toThrow(CantPromoteMembreToAdmin);
     });
 
-    it('should refuse to make a new member a technical account', () => {
+    it('should refuse to make a new membre a technical account', () => {
       expect(() =>
         User.register({
           ...registration,
@@ -107,7 +107,7 @@ describe('User', () => {
       ).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
-    it('should let a member of the Fondation team register a technical account', () => {
+    it('should let a membre of the Fondation team register a technical account', () => {
       const user = User.register({
         ...registration,
         isTechnical: true,
@@ -154,7 +154,7 @@ describe('User', () => {
       ).toThrow(CantGiveTechnicalAccountThisRole);
     });
 
-    it('should keep a technical account in the roles of the general secretariat without an exclusive fonction au CSM', () => {
+    it('should keep a technical account in the roles of the secrétariat général without an exclusive fonction au CSM', () => {
       const user = User.from({ ...baseProps, isTechnical: true });
 
       expect(user.assignableRoles()).toEqual(['SECRETAIRE_GENERAL_ADJOINT', 'AGENT_DU_POLE_NOMINATION']);
@@ -171,14 +171,14 @@ describe('User', () => {
     const now = new Date('2026-10-30T09:00:00Z');
     const teamMember = User.from({ ...baseProps, id: 'team-member-1', isAdmin: true, isTechnical: true });
 
-    it('should let a member of the Fondation team mark an agent as a technical account', () => {
+    it('should let a membre of the Fondation team mark an agent as a technical account', () => {
       const user = User.from(baseProps);
       user.updateTechnicalAccount({ actor: teamMember, isTechnical: true, now });
 
       expect(user.messages).toEqual([new UserTechnicalAccountUpdated(user.id, true, now, 'team-member-1')]);
     });
 
-    it('should let a member of the Fondation team unmark a technical account', () => {
+    it('should let a membre of the Fondation team unmark a technical account', () => {
       const user = User.from({ ...baseProps, isTechnical: true });
       user.updateTechnicalAccount({ actor: teamMember, isTechnical: false, now });
 
@@ -215,7 +215,7 @@ describe('User', () => {
       );
     });
 
-    it('should refuse to mark a member as a technical account', () => {
+    it('should refuse to mark a membre as a technical account', () => {
       const user = User.from({
         ...baseProps,
         role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
@@ -270,7 +270,7 @@ describe('User', () => {
     user.updateRole('SECRETAIRE_GENERAL');
 
     expect(user.messages).toContainEqual(
-      new FonctionAuCsmTakenBack(
+      new FonctionAuCsmRetiree(
         user.id,
         'SECRETAIRE_GENERAL',
         AdminUserFonctionAuCsm.from('SECRETAIRE_GENERAL_ADJOINT'),
@@ -299,7 +299,7 @@ describe('User', () => {
 
     user.updateRole('MEMBRE_COMMUN');
 
-    expect(user.messages).not.toContainEqual(expect.any(FonctionAuCsmTakenBack));
+    expect(user.messages).not.toContainEqual(expect.any(FonctionAuCsmRetiree));
     expect(user.messages).toContainEqual(
       new UserRoleUpdated(
         user.id,
@@ -322,13 +322,13 @@ describe('User', () => {
       expect(user.messages).toEqual([new UserPromotedToAdmin(user.id, now, 'admin-1')]);
     });
 
-    it('should refuse to promote a member to admin', () => {
+    it('should refuse to promote a membre to admin', () => {
       const user = User.from({
         ...baseProps,
         role: AdminUserRole.from({ fonctionAuCsm: null, role: 'MEMBRE_COMMUN' }),
       });
 
-      expect(() => user.promoteAdmin({ actorId: 'admin-1', now })).toThrow(CantPromoteMemberToAdmin);
+      expect(() => user.promoteAdmin({ actorId: 'admin-1', now })).toThrow(CantPromoteMembreToAdmin);
     });
 
     it('should leave an admin as is when promoted again', () => {
@@ -345,10 +345,10 @@ describe('User', () => {
       expect(user.messages).toEqual([new UserDemotedFromAdmin(user.id, now, 'admin-1')]);
     });
 
-    it('should refuse to give an admin the role of a member', () => {
+    it('should refuse to give an admin the role of a membre', () => {
       const user = User.from(admin);
 
-      expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveAdminAMemberRole);
+      expect(() => user.updateRole('MEMBRE_SIEGE')).toThrow(CantGiveAdminAMembreRole);
       expect(user.assignableRoles()).toEqual([
         'SECRETAIRE_GENERAL',
         'SECRETAIRE_GENERAL_ADJOINT',
@@ -356,7 +356,7 @@ describe('User', () => {
       ]);
     });
 
-    it('should let an admin change role within the general secretariat', () => {
+    it('should let an admin change role within the secrétariat général', () => {
       const user = User.from(admin);
       user.updateRole('SECRETAIRE_GENERAL_ADJOINT');
 

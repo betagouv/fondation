@@ -11,7 +11,7 @@ export function StagingBanner() {
   if (!isStaging) return null;
 
   return (
-    <PermanentBanner style={{ color: textColor, backgroundColor: bgColor }}>
+    <PermanentBanner style={{ backgroundColor: bgColor, color: textColor }}>
       <span className="font-bold">Environnement hors-production.</span>
       <span className="fr-ml-1v">Les données affichées sont fictives</span>
     </PermanentBanner>

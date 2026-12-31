@@ -228,13 +228,13 @@ Les tests se lancent ensuite ainsi :
 ```bash
 pnpm --filter client test:e2e                      # toute la suite, sur 4 workers
 pnpm --filter client test:e2e observations         # un seul fichier
-pnpm --filter client test:e2e --workers=1          # un test à la fois, pour déboguer
+pnpm --filter client test:e2e --workers=1          # un test à la fois pour déboguer
 CI=1 pnpm --filter client test:e2e --shard=1/2     # comme la CI, qui répartit la suite sur deux machines
 pnpm --filter client playwright test --ui          # avec l'interface, en y cochant le projet `setup`
 ```
 
 > [!WARNING]
-> Chaque lancement commence par vider la base : `fondation_test`, ou celle de `DATABASE_URL`. En local,
+> Chaque lancement commence par vider la base `fondation_test` ou celle de `DATABASE_URL`. En local,
 > Playwright réutilise l'api déjà lancée sur le port 3000. Si elle est branchée sur une autre base (celle de
 > `pnpm --filter api dev` par exemple), l'arrêter d'abord.
 
@@ -245,49 +245,49 @@ et un même test peut en combiner plusieurs.
 | ------------------ | --------------------------------------------------- |
 | `app`              | Secrétariat général, sans le droit d'administrateur |
 | `adminApp`         | Secrétariat général, avec le droit d'administrateur |
-| `siegeMemberApp`   | Membre du siège                                     |
-| `parquetMemberApp` | Membre du parquet                                   |
-| `anonymousApp`     | Personne, pour tester la connexion                  |
+| `siegeMembreApp`   | Membre du siège                                     |
+| `parquetMembreApp` | Membre du parquet                                   |
+| `anonymousApp`     | Aucun (sert à tester la connexion)                  |
 
 Ajouter un parcours revient à écrire un fichier dans [apps/client/tests/e2e](./apps/client/tests/e2e).
 L'application s'ouvre sur une page vierge, d'où le `goto` avant toute action.
 
 ```ts
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions } from '../utils/seed';
+import { fonctions, juridictions } from '../utils/seed';
 
-test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMemberApp }) => {
+test('un membre du siège ouvre la session où il est affecté', async ({ sessions, siegeMembreApp }) => {
   const session = await sessions.createOne(
     {
       candidates: [
         {
           firstName: 'antoine',
           lastName: 'dupond',
-          position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
+          poste: { fonction: fonctions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPoste: { fonction: fonctions.P, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
         },
       ],
     },
-    { reporters: [siegeMemberApp.member] },
+    { rapporteurs: [siegeMembreApp.membre] },
   );
 
-  await siegeMemberApp.pages.home.goto();
-  await siegeMemberApp.pages.home.affectedSessionLink(session.name).click();
+  await siegeMembreApp.pages.home.goto();
+  await siegeMembreApp.pages.home.affectedSessionLink(session.name).click();
 
-  await expect(siegeMemberApp.page.getByRole('row', { name: 'DUPOND ANTOINE' })).toBeVisible();
+  await expect(siegeMembreApp.page.getByRole('row', { name: 'DUPOND ANTOINE' })).toBeVisible();
 });
 ```
 
-- Une archive LOLFI s'importe par `sessions.createOne()` ou, pour un autre envoi, par `importLolfiSessions`.
+- Une archive LOLFI s'importe par `sessions.createOne()`. Les autres envois passent par `importLolfiSessions`.
   Leur verrou fait passer les imports un par un : lancés ensemble, ils se bloquent ou créent une session en double.
   Le temps passé à attendre son tour s'ajoute aux 30 s du test.
-- Les fonctions et les juridictions viennent de [seed.ts](./apps/client/tests/utils/seed.ts), car chaque import
+- Les fonctions et les juridictions viennent de [seed.ts](./apps/client/tests/utils/seed.ts). Chaque import
   les réécrit pour les sessions de tous les tests.
 - Une vérification réessaie jusqu'à réussir (`await expect(locator).toBeVisible()`, `toHaveText()`). Éviter
   `networkidle` et les lectures immédiates comme `allInnerTexts()`, qui rendent un test instable.
 
 Pour reproduire un test instable, le répéter avec `--repeat-each=5`. Au-delà, les sessions s'accumulent dans la
-liste, qui ne dessine que les lignes visibles, et les tests d'import ne retrouvent plus la leur.
+liste. Comme elle ne dessine que les lignes visibles, les tests d'import ne retrouvent plus la leur.
 
 La CI réessaie deux fois un test en échec. Elle publie la trace de son premier échec, même si un réessai
 réussit, dans l'artefact `playwright-traces-1` ou `playwright-traces-2` de l'exécution, selon la machine. Une
@@ -335,7 +335,7 @@ d'utilisation à destination du métier est intégré au Storybook (page "Guide 
 > s'adressent aux LLMs mais servent aussi de référence aux développeurs. Le projet suit aussi les principes
 > de [cognitive-load](https://github.com/zakirullin/cognitive-load/blob/main/README.md).
 
-Le front et le back ont chacun leur configuration [oxlint](https://oxc.rs/docs/guide/usage/linter) et
+Le dépôt et les applications ont leur configuration [oxlint](https://oxc.rs/docs/guide/usage/linter) et
 [oxfmt](https://oxc.rs/docs/guide/usage/formatter) (`.oxlintrc.json`, `.oxfmtrc.json`). La CI les vérifie
 sur chaque pull request. La même vérification se lance en local depuis la racine.
 

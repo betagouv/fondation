@@ -4,7 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import { useUser } from '@queries/auth.queries';
-import { useValidateSessionMutation } from '@queries/nomination-sessions.queries';
+import { useValidateSessionMutation } from '@queries/sessions.queries';
 
 export function SessionValidationBanner(props: { session: { id: string; isValidated: boolean } }) {
   const { formatMessage } = useIntl();
@@ -16,7 +16,6 @@ export function SessionValidationBanner(props: { session: { id: string; isValida
     if (!user) return;
 
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Valider les données de la session\u00A0?' }),
       content: (
         <p>
           <FormattedMessage
@@ -31,6 +30,7 @@ export function SessionValidationBanner(props: { session: { id: string; isValida
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
         confirm: formatMessage({ defaultMessage: 'Valider les données' }),
       },
+      title: formatMessage({ defaultMessage: 'Valider les données de la session\u00A0?' }),
     });
 
     if (!isConfirmed) return;

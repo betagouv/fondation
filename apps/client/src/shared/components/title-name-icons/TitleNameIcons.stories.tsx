@@ -22,7 +22,12 @@ function TitleNameIconsStory(props: {
           magistratId={props.hasDetectedMagistrat ? 'magistrat-1' : null}
           small={props.small}
         />
-        <LolfiLink name={props.name} nominationFileId="file-1" sessionId="session-1" small={props.small} />
+        <LolfiLink
+          name={props.name}
+          propositionId="proposition-1"
+          sessionId="session-1"
+          small={props.small}
+        />
       </TitleNameIcons>
     </h2>
   );

@@ -125,12 +125,12 @@ export function SessionObservationsTable(props: {
         sortDescFirst: true,
       }),
       h.display({
-        cell: fileNumberCell,
+        cell: propositionNumberCell,
         header: intl.formatMessage({ defaultMessage: 'N°' }),
-        id: 'fileNumber',
+        id: 'propositionNumber',
         size: 50,
       }),
-      h.accessor(({ nominationFile }) => nominationFile.magistrat.name, {
+      h.accessor(({ proposition }) => proposition.magistrat.name, {
         cell: observedCell,
         enableSorting: true,
         header: intl.formatMessage({ defaultMessage: 'Magistrat observé' }),
@@ -277,7 +277,7 @@ const observantCell = (sessionId: string) =>
 
 const dateReceptionCell = rowCell<SessionObservation>(({ dateReception }) => formatDateOnly(dateReception));
 
-const fileNumberCell = rowCell<SessionObservation>(({ nominationFile }) => nominationFile.number ?? '-');
+const propositionNumberCell = rowCell<SessionObservation>(({ proposition }) => proposition.number ?? '-');
 
 const observedCell = rowCell<SessionObservation>((observation) => <ObservedCell observation={observation} />);
 

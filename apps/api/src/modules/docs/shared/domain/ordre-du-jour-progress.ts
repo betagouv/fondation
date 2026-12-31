@@ -1,33 +1,34 @@
-export type OrdreDuJourFileProgress = {
-  /** a reporter in any version of the affectations, published or not */
-  hasAnyReporter: boolean;
-  hasOutcome: boolean;
-  /** a reporter in the published version of the affectations */
+export type OrdreDuJourPropositionProgress = {
+  /** a rapporteur in any version of the affectations, published or not */
+  hasAnyRapporteur: boolean;
+  hasIssue: boolean;
+  /** a rapporteur in the published version of the affectations */
   isAffected: boolean;
 };
 
 export type OrdreDuJourProgress = {
-  filesCount: number;
-  filesWithUnpublishedReporter: number;
-  filesWithoutOutcome: number;
-  filesWithoutReporter: number;
-  isReportable: boolean;
+  propositionsCount: number;
+  propositionsWithoutIssue: number;
+  propositionsWithoutRapporteur: number;
+  propositionsWithUnpublishedRapporteur: number;
+  isReadyForProcesVerbal: boolean;
 };
 
-/** a file taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer be reported */
+/** a proposition taken off its session since the ordre du jour listed it is null: the ordre du jour can no longer get its procès-verbal */
 export function ordreDuJourProgressOf(
-  files: readonly (OrdreDuJourFileProgress | null)[],
+  propositions: readonly (OrdreDuJourPropositionProgress | null)[],
 ): OrdreDuJourProgress {
-  const listed = files.filter((file) => file !== null);
+  const listed = propositions.filter((proposition) => proposition !== null);
   const unaffected = listed.filter(({ isAffected }) => !isAffected);
 
   return {
-    filesCount: listed.length,
-    filesWithUnpublishedReporter: unaffected.filter(({ hasAnyReporter }) => hasAnyReporter).length,
-    filesWithoutOutcome: listed.filter(({ hasOutcome }) => !hasOutcome).length,
-    filesWithoutReporter: unaffected.filter(({ hasAnyReporter }) => !hasAnyReporter).length,
-    isReportable:
-      listed.length === files.length &&
-      listed.every(({ hasOutcome, isAffected }) => hasOutcome && isAffected),
+    isReadyForProcesVerbal:
+      listed.length === propositions.length &&
+      listed.every(({ hasIssue, isAffected }) => hasIssue && isAffected),
+    propositionsCount: listed.length,
+    propositionsWithoutIssue: listed.filter(({ hasIssue }) => !hasIssue).length,
+    propositionsWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
+    propositionsWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur)
+      .length,
   };
 }

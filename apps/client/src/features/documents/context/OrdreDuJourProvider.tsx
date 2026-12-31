@@ -5,8 +5,8 @@ import { generatePath, useNavigate, useParams } from 'react-router';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { HttpException } from '@/utils/http-exception';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useDetailedNominationSessionQuery } from '@queries/nomination-sessions.queries';
 import { useCreateOrdreDuJourMutation } from '@queries/ordre-du-jour.queries';
+import { useDetailedSessionQuery } from '@queries/sessions.queries';
 
 import { OrdreDuJourContext } from './OrdreDuJourContext';
 import type { OrdreDuJourMetadata, OrdreDuJourStep } from './OrdreDuJourContext.types';
@@ -19,7 +19,7 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
 
   const createOrdreDuJour = useCreateOrdreDuJourMutation();
 
-  const { data: session, isLoading: isLoadingSession } = useDetailedNominationSessionQuery({
+  const { data: session, isLoading: isLoadingSession } = useDetailedSessionQuery({
     sessionId,
   });
 
@@ -45,7 +45,7 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
   );
 
   const goToMetadata = useCallback(() => setState((s) => ({ ...s, stepIndex: 1 })), []);
-  const goToFiles = useCallback((metadata: OrdreDuJourMetadata) => {
+  const goToPropositions = useCallback((metadata: OrdreDuJourMetadata) => {
     setState((s) => ({ ...s, metadata, stepIndex: 2 }));
   }, []);
 
@@ -54,7 +54,7 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
   }, [navigate, sessionId]);
 
   const submit = useCallback(
-    async (selectedFileIds: readonly string[]) => {
+    async (selectedPropositionIds: readonly string[]) => {
       const metadata = state.metadata;
       if (!metadata) {
         const { isConfirmed } = await waitForConfirmation({
@@ -74,10 +74,10 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
       createOrdreDuJour.mutate(
         {
           date: metadata.date,
-          nominationFileIds: [...selectedFileIds],
           presidentDeSeanceId: metadata.presidentDeSeanceId,
+          propositionIds: [...selectedPropositionIds],
+          seanceDate: metadata.seanceDate,
           sessionId,
-          sessionMeetingDate: metadata.sessionMeetingDate,
         },
         {
           onError: async (error) => {
@@ -118,15 +118,15 @@ export function OrdreDuJourProvider(props: PropsWithChildren) {
       value={{
         cancel,
         error: state.error,
-        goToFiles,
         goToMetadata,
+        goToPropositions,
         isSubmitting: createOrdreDuJour.isPending,
         metadata: state.metadata,
         session: {
           dueDate: session?.dueDate ?? null,
           formation: session?.formation ?? 'SIEGE',
           id: sessionId,
-          outcomes: session?.outcomes ?? [],
+          issues: session?.issues ?? [],
         },
         step: steps[state.stepIndex],
         submit,

@@ -29,23 +29,23 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
   },
   {
     defaultLimitPerMinute: 60,
-    id: 'calls-for-applications:read',
+    id: 'appels-a-candidatures:read',
     label: 'Lire les appels à candidatures publiés et leurs documents',
     routes: [
-      { method: 'GET', path: '/api/public/v1/calls-for-applications' },
+      { method: 'GET', path: '/api/public/v1/appels-a-candidatures' },
       {
         method: 'GET',
-        path: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}',
+        path: '/api/public/v1/appels-a-candidatures/{appelId}/documents/{documentId}',
       },
     ],
     shortLabel: 'Appels à candidatures',
   },
   {
     defaultLimitPerMinute: 60,
-    id: 'applications:write',
+    id: 'candidatures:write',
     label: 'Envoyer les candidatures déposées sur le site',
     routes: [
-      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+      { method: 'PUT', path: '/api/public/v1/candidatures/{candidatureId}' },
       { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
     ],
     shortLabel: 'Candidatures',
@@ -68,9 +68,9 @@ const CLIENTS: ListedApiClientsDto['items'] = [
       { limitPerMinute: 300, scope: { id: 'magistrats:status', shortLabel: 'Statut' } },
       {
         limitPerMinute: 60,
-        scope: { id: 'calls-for-applications:read', shortLabel: 'Appels à candidatures' },
+        scope: { id: 'appels-a-candidatures:read', shortLabel: 'Appels à candidatures' },
       },
-      { limitPerMinute: 60, scope: { id: 'applications:write', shortLabel: 'Candidatures' } },
+      { limitPerMinute: 60, scope: { id: 'candidatures:write', shortLabel: 'Candidatures' } },
     ],
     status: { value: 'ACTIVE' },
   },
@@ -114,8 +114,8 @@ const CHANGES: ListedApiClientChangesDto['items'] = [
   {
     change: { id: 'UPDATED', label: 'Modification des IP, des accès ou des limites' },
     changedAt: '2026-11-23T08:30:00.000Z',
-    previousSecretValidUntil: null,
     changedBy: { id: 'b6f0c2a4-1d3e-4f5a-9b7c-8d2e1f0a3c55', name: 'Alice ADMIN' },
+    previousSecretValidUntil: null,
   },
   {
     change: { id: 'CREATED', label: 'Création' },
@@ -140,15 +140,18 @@ function AdminApiClientsPageStory(props: { empty: boolean }) {
 }
 
 const meta = {
-  args: { empty: false },
+  title: 'Pages/ApiClients',
+  component: AdminApiClientsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { empty: { control: 'boolean', description: "Aucun client n'est encore créé." } },
+  args: { empty: false },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/administration/v1/api-clients', () =>
         HttpResponse.json<ListedApiClientsDto>({
           items: args.empty ? [] : CLIENTS,
+          limitPerMinute: { max: 10_000, min: 1 },
           scopes: SCOPES,
-          limitPerMinute: { min: 1, max: 10_000 },
           secretRotationDays: { default: 7, max: 30 },
         }),
       ),
@@ -184,9 +187,6 @@ const meta = {
       ),
     );
   },
-  component: AdminApiClientsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/ApiClients',
 } satisfies Meta<typeof AdminApiClientsPageStory>;
 
 export default meta;

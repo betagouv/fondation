@@ -1,30 +1,30 @@
-import { describeTarget, targetOfNominationFiles, targetOfRoute } from './action-target';
+import { describeTarget, targetOfPropositions, targetOfRoute } from './action-target';
 
 describe('ActionTarget', () => {
   describe('of a route', () => {
-    it('is the nomination file named in the path', () => {
-      expect(targetOfRoute({ nominationFileId: 'file-1', sessionId: 'session-1' })).toEqual({
-        nominationFileId: 'file-1',
+    it('is the proposition named in the path', () => {
+      expect(targetOfRoute({ propositionId: 'proposition-1', sessionId: 'session-1' })).toEqual({
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
-        type: 'NOMINATION_FILE',
+        type: 'PROPOSITION',
       });
     });
 
-    it('is the session when the path names no nomination file', () => {
+    it('is the session when the path names no proposition', () => {
       expect(targetOfRoute({ sessionId: 'session-1' })).toEqual({ sessionId: 'session-1', type: 'SESSION' });
     });
   });
 
-  describe('of several nomination files', () => {
-    it('is the only nomination file concerned', () => {
+  describe('of several propositions', () => {
+    it('is the only proposition concerned', () => {
       expect(
-        targetOfNominationFiles({ nominationFileIds: ['file-1', 'file-1'], sessionId: 'session-1' }),
-      ).toEqual({ nominationFileId: 'file-1', sessionId: 'session-1', type: 'NOMINATION_FILE' });
+        targetOfPropositions({ propositionIds: ['proposition-1', 'proposition-1'], sessionId: 'session-1' }),
+      ).toEqual({ propositionId: 'proposition-1', sessionId: 'session-1', type: 'PROPOSITION' });
     });
 
     it('is their session when there are several of them', () => {
       expect(
-        targetOfNominationFiles({ nominationFileIds: ['file-1', 'file-2'], sessionId: 'session-1' }),
+        targetOfPropositions({ propositionIds: ['proposition-1', 'proposition-2'], sessionId: 'session-1' }),
       ).toEqual({
         sessionId: 'session-1',
         type: 'SESSION',
@@ -34,10 +34,10 @@ describe('ActionTarget', () => {
 
   describe('description', () => {
     const session = { sessionId: 'session-1', type: 'SESSION' } as const;
-    const nominationFile = {
-      nominationFileId: 'file-1',
+    const proposition = {
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
-      type: 'NOMINATION_FILE',
+      type: 'PROPOSITION',
     } as const;
     const ordreDuJour = {
       documentId: 'ordreDuJour-1',
@@ -63,10 +63,10 @@ describe('ActionTarget', () => {
       });
     });
 
-    // « dossier n° 12 (supprimée) » would read as a deleted nomination file
-    it('tells that the session of a nomination file was deleted, without a link', () => {
+    // « dossier n° 12 (supprimée) » would read as a deleted proposition
+    it('tells that the session of a proposition was deleted, without a link', () => {
       expect(
-        describeTarget(nominationFile, {
+        describeTarget(proposition, {
           owner: { deleted: true, label: 'T 12/03/2026 (Transparence) · dossier n° 12' },
         }),
       ).toEqual({ label: 'T 12/03/2026 (Transparence) · dossier n° 12 (session supprimée)', page: null });
@@ -77,21 +77,21 @@ describe('ActionTarget', () => {
     });
 
     describe('of an observation', () => {
-      const observation = { ...nominationFile, observationId: 'observation-1', type: 'OBSERVATION' } as const;
+      const observation = { ...proposition, observationId: 'observation-1', type: 'OBSERVATION' } as const;
       const owner = { deleted: false, label: 'T 12/03/2026 (Transparence) · dossier n° 12' };
 
-      it('tells its observant and its nomination file, and links to the file', () => {
+      it('tells its observant and its proposition, and links to the proposition', () => {
         expect(describeTarget(observation, { observant: 'DUPONT Jean', owner })).toEqual({
           label: 'Observation de DUPONT Jean · T 12/03/2026 (Transparence) · dossier n° 12',
-          page: nominationFile,
+          page: proposition,
         });
       });
 
       // a deleted observation is gone from the database with its observant
-      it('tells a deleted observation by its nomination file', () => {
+      it('tells a deleted observation by its proposition', () => {
         expect(describeTarget(observation, { owner })).toEqual({
           label: 'Observation supprimée · T 12/03/2026 (Transparence) · dossier n° 12',
-          page: nominationFile,
+          page: proposition,
         });
       });
     });
@@ -130,7 +130,7 @@ describe('ActionTarget', () => {
     });
 
     it('tells a deleted notice, which has no session', () => {
-      expect(describeTarget({ documentId: 'plan-1', type: 'PRESENTATION_PLAN' }, {})).toEqual({
+      expect(describeTarget({ documentId: 'notice-1', type: 'NOTICE_DE_RESTITUTION' }, {})).toEqual({
         label: 'Notice de restitution supprimée',
         page: null,
       });
@@ -145,29 +145,29 @@ describe('ActionTarget', () => {
       });
     });
 
-    // the content of a report is not the log's: its nomination file tells it
-    it('tells a report by its nomination file, and links to it', () => {
+    // the content of a rapport is not the log's: its proposition tells it
+    it('tells a rapport by its proposition, and links to it', () => {
       expect(
         describeTarget(
-          { ...nominationFile, reportId: 'report-1', type: 'REPORT' },
+          { ...proposition, rapportId: 'rapport-1', type: 'RAPPORT' },
           { owner: { deleted: false, label: 'T 12/03/2026 (Transparence) · dossier n° 12' } },
         ),
-      ).toEqual({ label: 'Rapport · T 12/03/2026 (Transparence) · dossier n° 12', page: nominationFile });
+      ).toEqual({ label: 'Rapport · T 12/03/2026 (Transparence) · dossier n° 12', page: proposition });
     });
 
-    describe('of a call for applications', () => {
-      const call = { callId: 'call-1', type: 'CALL_FOR_APPLICATIONS' } as const;
+    describe('of an appel à candidatures', () => {
+      const appel = { appelId: 'appel-1', type: 'APPEL_A_CANDIDATURES' } as const;
 
       it('tells its label and links to it', () => {
         const label = 'Appel à candidatures général créé le 09/12/2026 à 15:32';
 
-        expect(describeTarget(call, { call: { deleted: false, label } })).toEqual({ label, page: call });
+        expect(describeTarget(appel, { appel: { deleted: false, label } })).toEqual({ label, page: appel });
       });
 
-      it('tells a deleted call without a link', () => {
+      it('tells a deleted appel without a link', () => {
         const label = 'Appel à candidatures créé le 09/12/2026 à 15:32 (supprimé)';
 
-        expect(describeTarget(call, { call: { deleted: true, label } })).toEqual({ label, page: null });
+        expect(describeTarget(appel, { appel: { deleted: true, label } })).toEqual({ label, page: null });
       });
     });
   });

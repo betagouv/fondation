@@ -16,12 +16,12 @@ const CREATION = {
   dateReception: new Date(2026, 4, 2),
   description: null,
   files: [],
-  linkedFiles: [],
+  linkedAttachments: [],
   magistratId: 'magistrat-1',
   sessionId: 'session-1',
 };
 
-// another member created the same observation between the read and the write
+// another membre created the same observation between the read and the write
 const UNIQUE_VIOLATION = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
   clientVersion: 'test',
   code: 'P2002',
@@ -44,11 +44,11 @@ describe('ObservationRepository', () => {
     persistAll = (observations) => inTransaction(() => repository.persistAll(observations));
   });
 
-  it('refuses an observation its observant made on the dossier at the same time', async () => {
+  it('refuses an observation its observant made on the proposition at the same time', async () => {
     prisma.observation.create.mockRejectedValue(UNIQUE_VIOLATION);
     const observation = Observation.create({
       ...CREATION,
-      nominationFile: { id: 'file-1', observations: [] },
+      proposition: { id: 'proposition-1', observations: [] },
     });
 
     await expect(persist(observation)).rejects.toBeInstanceOf(ObservationAlreadyExist);
@@ -58,9 +58,9 @@ describe('ObservationRepository', () => {
     prisma.observation.createMany.mockRejectedValue(UNIQUE_VIOLATION);
     const observations = Observation.createOnEach({
       ...CREATION,
-      nominationFiles: [
-        { id: 'file-1', observations: [] },
-        { id: 'file-2', observations: [] },
+      propositions: [
+        { id: 'proposition-1', observations: [] },
+        { id: 'proposition-2', observations: [] },
       ],
     });
 

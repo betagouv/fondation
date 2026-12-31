@@ -1,6 +1,7 @@
 import Badge from '@codegouvfr/react-dsfr/Badge';
+import type { ReactNode } from 'react';
 
-import { useCountUsersNewSessionsQuery } from '@queries/nomination-sessions.queries';
+import { useCountUsersNewSessionsQuery } from '@queries/sessions.queries';
 
 export function ManageSessionsLink() {
   const { data } = useCountUsersNewSessionsQuery();
@@ -14,7 +15,7 @@ export function ManageSessionsLink() {
           small
           className="fr-ml-1v before:m-0! before:content-['']"
           // oxlint-disable-next-line react/no-children-prop
-          children={undefined as unknown as NonNullable<React.ReactNode>}
+          children={undefined as unknown as NonNullable<ReactNode>}
         />
       )}
     </>

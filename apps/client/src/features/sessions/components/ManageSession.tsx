@@ -15,17 +15,17 @@ import { DataTable, DataTableCount, DataTableFilters, useDataTableUrlState } fro
 import { formatDateOnly } from '@/utils/date-only.util';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import { capitalize } from '@/utils/string.utils';
-import type { ListedNominationSessionsDto } from '@api/types';
+import type { ListedSessionsDto } from '@api/types';
 import {
   type GdsSessionsSorting,
-  useCreateNominationSessionFromLodamMutation,
-  useInfiniteGdsNominationSessionsQuery,
-} from '@queries/nomination-sessions.queries';
+  useCreateSessionFromLodamMutation,
+  useInfiniteGdsSessionsQuery,
+} from '@queries/sessions.queries';
 
 import { SessionCreationModal } from './SessionCreationModal';
 import { SessionStatusBadge } from './SessionStatusBadge';
 
-type ManagedSession = ListedNominationSessionsDto['items'][number];
+type ManagedSession = ListedSessionsDto['items'][number];
 
 const h = createColumnHelper<ManagedSession>();
 function useManagedSessionColumns() {
@@ -101,7 +101,7 @@ function scrollIntoView(element: HTMLDivElement | null) {
 }
 
 function CreateSessionButton(props: { onCreated: (session: { id: string; name: string }) => void }) {
-  const createSession = useCreateNominationSessionFromLodamMutation();
+  const createSession = useCreateSessionFromLodamMutation();
   const [creation, setCreation] = useState<{ open: boolean } | null>(null);
 
   const close = () => {
@@ -155,11 +155,10 @@ export function ManageSession() {
     sorting: [] as GdsSessionsSorting,
   });
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteGdsNominationSessionsQuery({
-      filters: { formations: tableState.columnFilters.find(({ id }) => id === 'formation')?.value },
-      sorting: tableState.sorting,
-    });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteGdsSessionsQuery({
+    filters: { formations: tableState.columnFilters.find(({ id }) => id === 'formation')?.value },
+    sorting: tableState.sorting,
+  });
 
   const fetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();

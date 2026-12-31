@@ -1,10 +1,6 @@
-import { LolfiFunction, LolfiJurisdiction } from 'lolfi';
+import { LolfiFonction, LolfiJuridiction } from 'lolfi';
 
-/**
- * @warning this is the test seed data, and should be preferred in tests.
- */
-
-export const functions = {
+export const fonctions = {
   C: {
     formation: 'SIEGE',
     id: 'C',
@@ -48,9 +44,9 @@ export const functions = {
     labelOneFemale: 'procureure de la République',
     labelOneMale: 'procureur de la République',
   },
-} as const satisfies Record<string, LolfiFunction>;
+} as const satisfies Record<string, LolfiFonction>;
 
-export const jurisdictions = {
+export const juridictions = {
   'CA  AIX EN PROVENCE': { id: 'CA  AIX EN PROVENCE', label: "Cour d'appel d'Aix en Provence" },
   'CA  AMIENS': { id: 'CA  AMIENS', label: "Cour d'appel d'Amiens" },
   'CA  DIJON': { id: 'CA  DIJON', label: "Cour d'appel de Dijon" },
@@ -59,7 +55,7 @@ export const jurisdictions = {
   'CA  MONTPELLIER': { id: 'CA  MONTPELLIER', label: "Cour d'appel de Montpellier" },
   'CA  REIMS': { id: 'CA  REIMS', label: "Cour d'appel de Reims" },
   'CA  TOULOUSE': { id: 'CA  TOULOUSE', label: "Cour d'appel de Toulouse" },
-  // its first president (PP) is alone on the position and belongs to one test of the veille des postes
+  // its premier président (PP) is alone on the poste and belongs to one test of the veille des postes
   'CC  PARIS': { id: 'CC  PARIS', label: 'Cour de Cassation' },
   'TJ  ALBI': { id: 'TJ  ALBI', label: "Tribunal judiciaire d'Albi", ressort: 'CA  TOULOUSE' },
   'TJ  BEZIERS': {
@@ -113,4 +109,4 @@ export const jurisdictions = {
     id: 'TSA SAINT PIERRE ET MIQUELON',
     label: "Tribunal supérieur d'appel de Saint-Pierre et Miquelon",
   },
-} as const satisfies Record<string, LolfiJurisdiction>;
+} as const satisfies Record<string, LolfiJuridiction>;

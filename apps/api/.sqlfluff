@@ -19,7 +19,7 @@ extended_capitalisation_policy = upper
 
 [sqlfluff:rules:capitalisation.types]
 extended_capitalisation_policy = upper
-ignore_words = formation, role, gender, storage_provider, file_type, type_de_saisine, statut_affectation, transparency, rule_group, rule_name, reports_state, domain_event_status
+ignore_words = formation, role, gender, file_type, type_de_saisine, statut_affectation, transparency, reports_state, domain_event_status
 ignore_words_regex = '_enum$'
 
 [sqlfluff:rules:structure.join_condition_order]

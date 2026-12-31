@@ -15,13 +15,13 @@ import {
   OrdreDuJourDraftEdited,
   OrdreDuJourDraftOpened,
   OrdreDuJourDraftUpdatedBySystem,
-  OrdreDuJourFileBlockEdited,
-  OrdreDuJourFileBlockReset,
-  UnknownOrdreDuJourFileBlock,
-  OrdreDuJourFilesAlreadyReported,
-  OrdreDuJourFilesOutsideSession,
-  OrdreDuJourFilesReportersUpdated,
-  OrdreDuJourFilesUpdated,
+  OrdreDuJourPropositionBlockEdited,
+  OrdreDuJourPropositionBlockReset,
+  UnknownOrdreDuJourPropositionBlock,
+  OrdreDuJourPropositionsAlreadyInNotice,
+  OrdreDuJourPropositionsOutsideSession,
+  OrdreDuJourPropositionsRapporteursUpdated,
+  OrdreDuJourPropositionsUpdated,
   OrdreDuJourValidated,
   OrdreDuJourWithoutValidatedVersion,
   EmptyOrdreDuJour,
@@ -29,33 +29,19 @@ import {
 import { OrdreDuJourSnapshot } from './ordre-du-jour-snapshot';
 
 const AUTHOR = 'author-1';
-const NO_PRESENTED_FILE: ReadonlySet<string> = new Set();
+const NO_PROPOSITION_IN_NOTICE: ReadonlySet<string> = new Set();
 const DURAND = { id: 'user-durand', name: 'Mme Lucie DURAND' };
 const MARTIN = { id: 'user-martin', name: 'M. Paul MARTIN' };
 
-function presentedFiles(...nominationFileIds: string[]): ReadonlySet<string> {
-  return new Set(nominationFileIds);
+function propositionsInNotice(...propositionIds: string[]): ReadonlySet<string> {
+  return new Set(propositionIds);
 }
 
 describe('OrdreDuJour', () => {
   const props = Object.freeze({
-    actedNominationFileIds: NO_PRESENTED_FILE,
+    actedPropositionIds: NO_PROPOSITION_IN_NOTICE,
     authorId: 'author-1',
     date: DateOnly.fromJson({ day: 2, month: 2, year: 2026 }),
-    nominationFileIds: new Set(['nf-1']),
-    nominationFiles: [
-      {
-        currentPosition: faker.lorem.sentence(10),
-        grade: 'G3',
-        id: 'nf-1',
-        name: faker.person.fullName(),
-        number: 1,
-        outcome: { comment: null, value: 'VALIDATED' },
-        reporters: [],
-        targetedGrade: 'G3',
-        targetedPosition: faker.lorem.sentence(10),
-      },
-    ],
     presidentDeSeance: {
       firstName: faker.person.firstName(),
       fonctionAuCsm: null,
@@ -64,9 +50,23 @@ describe('OrdreDuJour', () => {
       lastName: faker.person.lastName(),
       titre: null,
     },
+    propositionIds: new Set(['proposition-1']),
+    propositions: [
+      {
+        currentPoste: faker.lorem.sentence(10),
+        grade: 'G3',
+        id: 'proposition-1',
+        issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
+        name: faker.person.fullName(),
+        number: 1,
+        rapporteurs: [],
+        targetedGrade: 'G3',
+        targetedPoste: faker.lorem.sentence(10),
+      },
+    ],
+    seanceDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
     sessionId: 'session-1',
-    sessionMeetingDate: DateOnly.fromJson({ day: 10, month: 2, year: 2026 }),
-    sessionNominationFileIds: new Set(['nf-1']),
+    sessionPropositionIds: new Set(['proposition-1']),
   } as const satisfies Parameters<(typeof OrdreDuJour)['create']>[0]);
 
   type OrdreDuJourWithSnapshotProps = Partial<
@@ -81,21 +81,21 @@ describe('OrdreDuJour', () => {
     return OrdreDuJour.from({
       actorId: AUTHOR,
       id,
-      officialReportId: null,
+      procesVerbalId: null,
       sessionId: makeId('SessionId'),
       snapshot: OrdreDuJourSnapshot.from({
         date: props.date,
-        nominationFiles: [
+        ordreDuJourId: id,
+        presidentDeSeance: props.presidentDeSeance,
+        propositions: [
           {
             id: 1n,
             isManuallyEdited: false,
-            nominationFileId: props.nominationFiles[0].id,
-            reporters: props.nominationFiles[0].reporters,
+            propositionId: props.propositions[0].id,
+            rapporteurs: props.propositions[0].rapporteurs,
           },
         ],
-        ordreDuJourId: id,
-        presidentDeSeance: props.presidentDeSeance,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
         ...snapshot,
       }),
 
@@ -103,130 +103,154 @@ describe('OrdreDuJour', () => {
     });
   }
 
-  it('should prevent creating an ordre du jour without files', () => {
+  it('should prevent creating an ordre du jour without propositions', () => {
     const act = () =>
       OrdreDuJour.create({
         ...props,
-        nominationFiles: [],
+        propositions: [],
       });
 
     expect(act).toThrow(EmptyOrdreDuJour);
   });
 
-  it('should prevent creating an ordre du jour with a file already presented', () => {
+  it('should prevent creating an ordre du jour with a proposition already restituée', () => {
     const act = () =>
       OrdreDuJour.create({
         ...props,
-        actedNominationFileIds: presentedFiles(props.nominationFiles[0].id),
+        actedPropositionIds: propositionsInNotice(props.propositions[0].id),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesAlreadyReported);
+    expect(act).toThrow(OrdreDuJourPropositionsAlreadyInNotice);
   });
 
-  it('should prevent creating an ordre du jour with a file of another session', () => {
+  it('should prevent creating an ordre du jour with a proposition of another session', () => {
     const act = () =>
       OrdreDuJour.create({
         ...props,
-        nominationFileIds: new Set([props.nominationFiles[0].id, 'nf-2']),
+        propositionIds: new Set([props.propositions[0].id, 'proposition-2']),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesOutsideSession);
+    expect(act).toThrow(OrdreDuJourPropositionsOutsideSession);
   });
 
-  it('should prevent adding a file already presented', () => {
+  it('should prevent adding a proposition already restituée', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const act = () =>
-      ordreDuJour.updateFiles({
-        actedNominationFileIds: presentedFiles('nf-2'),
+      ordreDuJour.updatePropositions({
+        actedPropositionIds: propositionsInNotice('proposition-2'),
         authorId: props.authorId,
-        nominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
-        sessionNominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
+        propositionIds: new Set([
+          ...props.propositions.map((proposition) => proposition.id),
+          'proposition-2',
+        ]),
+        sessionPropositionIds: new Set([
+          ...props.propositions.map((proposition) => proposition.id),
+          'proposition-2',
+        ]),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesAlreadyReported);
+    expect(act).toThrow(OrdreDuJourPropositionsAlreadyInNotice);
   });
 
-  it('should allow keeping a file of the ordre du jour that became presented', () => {
+  it('should allow keeping a proposition of the ordre du jour that became restituée', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const act = () =>
-      ordreDuJour.updateFiles({
-        actedNominationFileIds: presentedFiles(props.nominationFiles[0].id),
+      ordreDuJour.updatePropositions({
+        actedPropositionIds: propositionsInNotice(props.propositions[0].id),
         authorId: props.authorId,
-        nominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
-        sessionNominationFileIds: new Set([...props.nominationFiles.map((nf) => nf.id), 'nf-2']),
+        propositionIds: new Set([
+          ...props.propositions.map((proposition) => proposition.id),
+          'proposition-2',
+        ]),
+        sessionPropositionIds: new Set([
+          ...props.propositions.map((proposition) => proposition.id),
+          'proposition-2',
+        ]),
       });
 
     expect(act).not.toThrow();
   });
 
-  it('should allow removing a file that became presented', () => {
+  it('should allow removing a proposition that became restituée', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const act = () =>
-      ordreDuJour.updateFiles({
-        actedNominationFileIds: presentedFiles(props.nominationFiles[0].id),
+      ordreDuJour.updatePropositions({
+        actedPropositionIds: propositionsInNotice(props.propositions[0].id),
         authorId: props.authorId,
-        nominationFileIds: new Set(['nf-2']),
-        sessionNominationFileIds: new Set(['nf-2']),
+        propositionIds: new Set(['proposition-2']),
+        sessionPropositionIds: new Set(['proposition-2']),
       });
 
     expect(act).not.toThrow();
   });
 
-  it('should prevent adding a file of another session', () => {
+  it('should prevent adding a proposition of another session', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const act = () =>
-      ordreDuJour.updateFiles({
-        actedNominationFileIds: NO_PRESENTED_FILE,
+      ordreDuJour.updatePropositions({
+        actedPropositionIds: NO_PROPOSITION_IN_NOTICE,
         authorId: props.authorId,
-        nominationFileIds: new Set([props.nominationFiles[0].id, 'nf-2']),
-        sessionNominationFileIds: new Set([props.nominationFiles[0].id]),
+        propositionIds: new Set([props.propositions[0].id, 'proposition-2']),
+        sessionPropositionIds: new Set([props.propositions[0].id]),
       });
 
-    expect(act).toThrow(OrdreDuJourFilesOutsideSession);
+    expect(act).toThrow(OrdreDuJourPropositionsOutsideSession);
   });
 
-  it('should allow keeping a file of the ordre du jour that left its session', () => {
+  it('should allow keeping a proposition of the ordre du jour that left its session', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     const act = () =>
-      ordreDuJour.updateFiles({
-        actedNominationFileIds: NO_PRESENTED_FILE,
+      ordreDuJour.updatePropositions({
+        actedPropositionIds: NO_PROPOSITION_IN_NOTICE,
         authorId: props.authorId,
-        nominationFileIds: new Set([props.nominationFiles[0].id, 'nf-2']),
-        sessionNominationFileIds: new Set(['nf-2']),
+        propositionIds: new Set([props.propositions[0].id, 'proposition-2']),
+        sessionPropositionIds: new Set(['proposition-2']),
       });
 
     expect(act).not.toThrow();
   });
 
-  it('should emit an edited event when editing a file block', () => {
+  it('should emit an edited event when editing a proposition block', () => {
     const ordreDuJour = makeOrdreDuJour();
 
-    ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>custom</p>', outdated: true });
+    ordreDuJour.editPropositionBlock({
+      authorId: AUTHOR,
+      html: '<p>custom</p>',
+      ordreDuJourPropositionId: 1n,
+      outdated: true,
+    });
 
     expect(ordreDuJour.messages).toContainEqual(
-      new OrdreDuJourFileBlockEdited(ordreDuJour.id, 'nf-1', '<p>custom</p>', true, AUTHOR),
+      new OrdreDuJourPropositionBlockEdited(ordreDuJour.id, 'proposition-1', '<p>custom</p>', true, AUTHOR),
     );
   });
 
-  it('should emit a reset event when resetting a file block', () => {
+  it('should emit a reset event when resetting a proposition block', () => {
     const ordreDuJour = makeOrdreDuJour();
 
-    ordreDuJour.resetFileBlock({ fileId: 1n });
+    ordreDuJour.resetPropositionBlock({ ordreDuJourPropositionId: 1n });
 
-    expect(ordreDuJour.messages).toContainEqual(new OrdreDuJourFileBlockReset(ordreDuJour.id, 'nf-1'));
+    expect(ordreDuJour.messages).toContainEqual(
+      new OrdreDuJourPropositionBlockReset(ordreDuJour.id, 'proposition-1'),
+    );
   });
 
   it('should refuse a block the ordre du jour does not carry', () => {
     const ordreDuJour = makeOrdreDuJour();
 
     expect(() =>
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 42n, html: '<p>custom</p>', outdated: true }),
-    ).toThrow(UnknownOrdreDuJourFileBlock);
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>custom</p>',
+        ordreDuJourPropositionId: 42n,
+        outdated: true,
+      }),
+    ).toThrow(UnknownOrdreDuJourPropositionBlock);
     expect(ordreDuJour.messages).toEqual([]);
   });
 
@@ -237,7 +261,7 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date: props.date,
       presidentDeSeanceId: props.presidentDeSeance.id,
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
     expect(ordreDuJour.messages).toEqual([]);
@@ -251,12 +275,12 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date,
       presidentDeSeanceId: props.presidentDeSeance.id,
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
     expect(diff).toMatchObject({
       hasAny: true,
-      officialReportInvalidations: [
+      procesVerbalInvalidations: [
         {
           payload: {
             currentDate: date.toJson(),
@@ -276,43 +300,43 @@ describe('OrdreDuJour', () => {
       authorId: props.authorId,
       date: props.date,
       presidentDeSeanceId: 'presidentDeSeance-2',
-      sessionMeetingDate: props.sessionMeetingDate,
+      seanceDate: props.seanceDate,
     });
 
-    expect(diff).toMatchObject({ hasAny: true, officialReportInvalidations: [] });
+    expect(diff).toMatchObject({ hasAny: true, procesVerbalInvalidations: [] });
   });
 
-  it('should not emit an event when the files set is unchanged', () => {
+  it('should not emit an event when the propositions set is unchanged', () => {
     const ordreDuJour = makeOrdreDuJour();
 
-    ordreDuJour.updateFiles({
-      actedNominationFileIds: NO_PRESENTED_FILE,
+    ordreDuJour.updatePropositions({
+      actedPropositionIds: NO_PROPOSITION_IN_NOTICE,
       authorId: props.authorId,
-      nominationFileIds: new Set(props.nominationFiles.map(({ id }) => id)),
-      sessionNominationFileIds: new Set(props.nominationFiles.map(({ id }) => id)),
+      propositionIds: new Set(props.propositions.map(({ id }) => id)),
+      sessionPropositionIds: new Set(props.propositions.map(({ id }) => id)),
     });
 
     expect(ordreDuJour.messages).toEqual([]);
   });
 
-  it('should emit the added and removed files when the files set changes', () => {
+  it('should emit the added and removed propositions when the propositions set changes', () => {
     const ordreDuJour = makeOrdreDuJour();
 
-    ordreDuJour.updateFiles({
-      actedNominationFileIds: NO_PRESENTED_FILE,
+    ordreDuJour.updatePropositions({
+      actedPropositionIds: NO_PROPOSITION_IN_NOTICE,
       authorId: props.authorId,
-      nominationFileIds: new Set(['nf-2']),
-      sessionNominationFileIds: new Set(['nf-2']),
+      propositionIds: new Set(['proposition-2']),
+      sessionPropositionIds: new Set(['proposition-2']),
     });
 
     expect(ordreDuJour.messages).toContainEqual(
-      new OrdreDuJourFilesUpdated(
+      new OrdreDuJourPropositionsUpdated(
         ordreDuJour.id,
         makeId('AuthorId', props.authorId),
         ordreDuJour.sessionId,
         expect.objectContaining({
-          added: ['nf-2'],
-          removed: ['nf-1'],
+          added: ['proposition-2'],
+          removed: ['proposition-1'],
         }),
       ),
     );
@@ -324,19 +348,35 @@ describe('OrdreDuJour', () => {
     it('should open a draft before the first change', () => {
       const ordreDuJour = validated();
 
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>edited</p>', outdated: false });
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>edited</p>',
+        ordreDuJourPropositionId: 1n,
+        outdated: false,
+      });
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, AUTHOR),
-        new OrdreDuJourFileBlockEdited(ordreDuJour.id, 'nf-1', '<p>edited</p>', false, AUTHOR),
+        new OrdreDuJourPropositionBlockEdited(
+          ordreDuJour.id,
+          'proposition-1',
+          '<p>edited</p>',
+          false,
+          AUTHOR,
+        ),
       ]);
     });
 
     it('should open a single draft whatever the number of changes', () => {
       const ordreDuJour = validated();
 
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>edited</p>', outdated: false });
-      ordreDuJour.resetFileBlock({ fileId: 1n });
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>edited</p>',
+        ordreDuJourPropositionId: 1n,
+        outdated: false,
+      });
+      ordreDuJour.resetPropositionBlock({ ordreDuJourPropositionId: 1n });
 
       expect(
         ordreDuJour.messages.filter((message) => message instanceof OrdreDuJourDraftOpened),
@@ -350,7 +390,7 @@ describe('OrdreDuJour', () => {
         authorId: props.authorId,
         date: props.date,
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages).toEqual([]);
@@ -368,7 +408,12 @@ describe('OrdreDuJour', () => {
       const ordreDuJour = makeOrdreDuJour({ isDocumentStored: true });
 
       ordreDuJour.validate({ at: new Date(), authorId: props.authorId });
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>edited</p>', outdated: false });
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>edited</p>',
+        ordreDuJourPropositionId: 1n,
+        outdated: false,
+      });
 
       expect(
         ordreDuJour.messages.filter((message) => message instanceof OrdreDuJourDraftOpened),
@@ -376,7 +421,7 @@ describe('OrdreDuJour', () => {
     });
   });
 
-  describe('the reporters of a file', () => {
+  describe('the rapporteurs of a proposition', () => {
     const RENAMED = { ...DURAND, name: 'Mme Lucie DURAND-PETIT' };
 
     function ordreDuJourReportedBy(localProps: {
@@ -387,20 +432,22 @@ describe('OrdreDuJour', () => {
         actorId: null,
         isValidated: localProps.isValidated,
         snapshot: {
-          nominationFiles: [
+          propositions: [
             {
               id: 1n,
               isManuallyEdited: localProps.isManuallyEdited,
-              nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND],
+              propositionId: props.propositions[0].id,
+              rapporteurs: [DURAND],
             },
           ],
         },
       });
     }
 
-    function update(ordreDuJour: OrdreDuJour, reporters: readonly { id: string; name: string }[]): void {
-      ordreDuJour.updateFilesReporters({ nominationFiles: [{ id: props.nominationFiles[0].id, reporters }] });
+    function update(ordreDuJour: OrdreDuJour, rapporteurs: readonly { id: string; name: string }[]): void {
+      ordreDuJour.updatePropositionsRapporteurs({
+        propositions: [{ id: props.propositions[0].id, rapporteurs }],
+      });
     }
 
     it('should give a draft block nobody edited the new name, and say so', () => {
@@ -410,9 +457,9 @@ describe('OrdreDuJour', () => {
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'DESIGNATION'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourPropositionsRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] }],
+          [{ isOutdated: false, propositionId: props.propositions[0].id, rapporteurs: [RENAMED] }],
           true,
         ),
       ]);
@@ -424,40 +471,40 @@ describe('OrdreDuJour', () => {
       update(ordreDuJour, [RENAMED]);
 
       expect(ordreDuJour.messages).toEqual([
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourPropositionsRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] }],
+          [{ isOutdated: false, propositionId: props.propositions[0].id, rapporteurs: [RENAMED] }],
           false,
         ),
       ]);
     });
 
-    it('should outdate a block written by hand when another member reports', () => {
+    it('should outdate a block written by hand when another membre reports', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: true, isValidated: false });
 
       update(ordreDuJour, [MARTIN]);
 
       expect(ordreDuJour.messages).toEqual([
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
+        new OrdreDuJourPropositionsRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: true, nominationFileId: props.nominationFiles[0].id, reporters: [MARTIN] }],
+          [{ isOutdated: true, propositionId: props.propositions[0].id, rapporteurs: [MARTIN] }],
           true,
         ),
       ]);
     });
 
-    it('should leave a validated ordre du jour as it was sent when a renaming puts its reporters in another order', () => {
+    it('should leave a validated ordre du jour as it was sent when a renaming puts its rapporteurs in another order', () => {
       const ordreDuJour = makeOrdreDuJour({
         actorId: null,
         isValidated: true,
         snapshot: {
-          nominationFiles: [
+          propositions: [
             {
               id: 1n,
               isManuallyEdited: false,
-              nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND, MARTIN],
+              propositionId: props.propositions[0].id,
+              rapporteurs: [DURAND, MARTIN],
             },
           ],
         },
@@ -468,15 +515,15 @@ describe('OrdreDuJour', () => {
       expect(ordreDuJour.messages).toEqual([]);
     });
 
-    it('should change nothing once none of its files is found among the session ones', () => {
+    it('should change nothing once none of its propositions is found among the session ones', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: false });
 
-      ordreDuJour.updateFilesReporters({ nominationFiles: [] });
+      ordreDuJour.updatePropositionsRapporteurs({ propositions: [] });
 
       expect(ordreDuJour.messages).toEqual([]);
     });
 
-    it('should leave a validated ordre du jour as it was sent when a reporter is only renamed', () => {
+    it('should leave a validated ordre du jour as it was sent when a rapporteur is only renamed', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: true });
 
       update(ordreDuJour, [RENAMED]);
@@ -484,19 +531,19 @@ describe('OrdreDuJour', () => {
       expect(ordreDuJour.messages).toEqual([]);
     });
 
-    it('should name the reporters as they are today in a draft someone opens, without telling the application did', () => {
+    it('should name the rapporteurs as they are today in a draft someone opens, without telling the application did', () => {
       const ordreDuJour = makeOrdreDuJour({
-        currentNames: { recusedMembers: new Map(), reporters: new Map([[DURAND.id, RENAMED.name]]) },
+        currentNames: { membresDeportes: new Map(), rapporteurs: new Map([[DURAND.id, RENAMED.name]]) },
         isValidated: true,
         snapshot: {
-          nominationFiles: [
+          propositions: [
             {
               id: 1n,
               isManuallyEdited: false,
-              nominationFileId: props.nominationFiles[0].id,
-              reporters: [DURAND],
+              propositionId: props.propositions[0].id,
+              rapporteurs: [DURAND],
             },
-            { id: 2n, isManuallyEdited: true, nominationFileId: 'nf-2', reporters: [DURAND, MARTIN] },
+            { id: 2n, isManuallyEdited: true, propositionId: 'proposition-2', rapporteurs: [DURAND, MARTIN] },
           ],
         },
       });
@@ -505,16 +552,16 @@ describe('OrdreDuJour', () => {
         authorId: AUTHOR,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, AUTHOR),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourPropositionsRapporteursUpdated(
           ordreDuJour.id,
           [
-            { isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [RENAMED] },
-            { isOutdated: false, nominationFileId: 'nf-2', reporters: [RENAMED, MARTIN] },
+            { isOutdated: false, propositionId: props.propositions[0].id, rapporteurs: [RENAMED] },
+            { isOutdated: false, propositionId: 'proposition-2', rapporteurs: [RENAMED, MARTIN] },
           ],
           true,
         ),
@@ -524,17 +571,17 @@ describe('OrdreDuJour', () => {
       );
     });
 
-    it('should open a draft of a validated ordre du jour when another member reports', () => {
+    it('should open a draft of a validated ordre du jour when another membre reports', () => {
       const ordreDuJour = ordreDuJourReportedBy({ isManuallyEdited: false, isValidated: true });
 
       update(ordreDuJour, [MARTIN]);
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftOpened(ordreDuJour.id, null),
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
-        new OrdreDuJourFilesReportersUpdated(
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
+        new OrdreDuJourPropositionsRapporteursUpdated(
           ordreDuJour.id,
-          [{ isOutdated: false, nominationFileId: props.nominationFiles[0].id, reporters: [MARTIN] }],
+          [{ isOutdated: false, propositionId: props.propositions[0].id, rapporteurs: [MARTIN] }],
           true,
         ),
       ]);
@@ -578,7 +625,7 @@ describe('OrdreDuJour', () => {
         authorId: AUTHOR,
         date: DateOnly.fromJson({ day: 3, month: 3, year: 2026 }),
         presidentDeSeanceId: props.presidentDeSeance.id,
-        sessionMeetingDate: props.sessionMeetingDate,
+        seanceDate: props.seanceDate,
       });
 
       expect(ordreDuJour.messages.slice(0, 2)).toEqual([
@@ -595,7 +642,12 @@ describe('OrdreDuJour', () => {
     it('should record the person who edits it', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: AUTHOR });
 
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>edited</p>', outdated: false });
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>edited</p>',
+        ordreDuJourPropositionId: 1n,
+        outdated: false,
+      });
 
       expect(ordreDuJour.messages).toContainEqual(new OrdreDuJourDraftEdited(ordreDuJour.id, AUTHOR));
     });
@@ -603,12 +655,12 @@ describe('OrdreDuJour', () => {
     it('should tell the application updated it on its own', () => {
       const ordreDuJour = makeOrdreDuJour({ actorId: null });
 
-      ordreDuJour.updateFilesReporters({
-        nominationFiles: [{ id: props.nominationFiles[0].id, reporters: [DURAND] }],
+      ordreDuJour.updatePropositionsRapporteurs({
+        propositions: [{ id: props.propositions[0].id, rapporteurs: [DURAND] }],
       });
 
       expect(ordreDuJour.messages).toContainEqual(
-        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'REPORTERS'),
+        new OrdreDuJourDraftUpdatedBySystem(ordreDuJour.id, 'RAPPORTEURS'),
       );
 
       expect(ordreDuJour.messages.some((message) => message instanceof OrdreDuJourDraftEdited)).toBe(false);
@@ -617,11 +669,22 @@ describe('OrdreDuJour', () => {
     it('should not open another draft', () => {
       const ordreDuJour = makeOrdreDuJour();
 
-      ordreDuJour.editFileBlock({ authorId: AUTHOR, fileId: 1n, html: '<p>edited</p>', outdated: false });
+      ordreDuJour.editPropositionBlock({
+        authorId: AUTHOR,
+        html: '<p>edited</p>',
+        ordreDuJourPropositionId: 1n,
+        outdated: false,
+      });
 
       expect(ordreDuJour.messages).toEqual([
         new OrdreDuJourDraftEdited(ordreDuJour.id, AUTHOR),
-        new OrdreDuJourFileBlockEdited(ordreDuJour.id, 'nf-1', '<p>edited</p>', false, AUTHOR),
+        new OrdreDuJourPropositionBlockEdited(
+          ordreDuJour.id,
+          'proposition-1',
+          '<p>edited</p>',
+          false,
+          AUTHOR,
+        ),
       ]);
     });
 
@@ -668,7 +731,7 @@ describe('OrdreDuJour', () => {
         const ordreDuJour = makeOrdreDuJour();
 
         const act = () =>
-          ordreDuJour.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['REPORTERS'] });
+          ordreDuJour.discardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['RAPPORTEURS'] });
 
         expect(act).toThrow(OrdreDuJourDraftChangedByTheApplication);
         expect(ordreDuJour.messages).toEqual([]);

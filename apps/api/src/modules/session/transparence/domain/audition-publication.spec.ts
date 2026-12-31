@@ -5,11 +5,11 @@ const AT_NINE = { date: { day: 12, month: 12, year: 2028 }, time: { hours: 9, mi
 const AT_TEN = { date: { day: 12, month: 12, year: 2028 }, time: { hours: 10, minutes: 0, seconds: 0 } };
 
 function auditions(
-  props: Partial<Pick<PublishableAuditions, 'nominationFiles' | 'observants'>> = {},
+  props: Partial<Pick<PublishableAuditions, 'observants' | 'propositions'>> = {},
 ): PublishableAuditions {
   return PublishableAuditions.from({
-    nominationFiles: props.nominationFiles ?? new Map([['file-1', { audition: AT_NINE, requested: true }]]),
     observants: props.observants ?? new Map([['magistrat-1', AT_TEN]]),
+    propositions: props.propositions ?? new Map([['proposition-1', { audition: AT_NINE, requested: true }]]),
   });
 }
 
@@ -17,7 +17,7 @@ function session() {
   return SessionTransparence.from({
     formation: 'SIEGE',
     id: 'session-id',
-    nominationFiles: [],
+    propositions: [],
     version: null,
   });
 }
@@ -29,7 +29,7 @@ describe('PublishableAuditions.equals', () => {
 
   it('tells a moved audition apart', () => {
     const moved = auditions({
-      nominationFiles: new Map([['file-1', { audition: AT_TEN, requested: true }]]),
+      propositions: new Map([['proposition-1', { audition: AT_TEN, requested: true }]]),
     });
 
     expect(auditions().equals(moved)).toBe(false);
@@ -37,17 +37,17 @@ describe('PublishableAuditions.equals', () => {
 
   it('tells a dismissed audition apart', () => {
     const dismissed = auditions({
-      nominationFiles: new Map([['file-1', { audition: null, requested: false }]]),
+      propositions: new Map([['proposition-1', { audition: null, requested: false }]]),
     });
 
     expect(auditions().equals(dismissed)).toBe(false);
   });
 
-  it('ignores an audition request, which reaches the members without a publication', () => {
+  it('ignores an audition request, which reaches the membres without a publication', () => {
     const requested = auditions({
-      nominationFiles: new Map([
-        ['file-1', { audition: AT_NINE, requested: true }],
-        ['file-2', { audition: null, requested: true }],
+      propositions: new Map([
+        ['proposition-1', { audition: AT_NINE, requested: true }],
+        ['proposition-2', { audition: null, requested: true }],
       ]),
     });
 
@@ -69,13 +69,13 @@ describe('PublishableAuditions.equals', () => {
 describe('PublishableAuditions.waitsForAFirstPublication', () => {
   it('waits once a proposed magistrat or an observant is scheduled', () => {
     expect(auditions({ observants: new Map() }).waitsForAFirstPublication()).toBe(true);
-    expect(auditions({ nominationFiles: new Map() }).waitsForAFirstPublication()).toBe(true);
+    expect(auditions({ propositions: new Map() }).waitsForAFirstPublication()).toBe(true);
   });
 
   it('does not wait while the auditions are only requested', () => {
     const requested = auditions({
-      nominationFiles: new Map([['file-1', { audition: null, requested: true }]]),
       observants: new Map(),
+      propositions: new Map([['proposition-1', { audition: null, requested: true }]]),
     });
 
     expect(requested.waitsForAFirstPublication()).toBe(false);

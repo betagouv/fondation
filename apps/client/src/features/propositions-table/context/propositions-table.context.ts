@@ -1,0 +1,24 @@
+import { createContext, useContext } from 'react';
+
+import type { FormationEnum } from '@/shared/enums/formation.enum';
+import type { DetailedSessionDto } from '@api/types';
+
+export type SessionIssue = DetailedSessionDto['issues'][number];
+
+type PropositionsTableContextType = {
+  canManage: boolean;
+  formation: FormationEnum;
+  issues: readonly SessionIssue[];
+  sessionId: string;
+};
+
+export const PropositionsTableContext = createContext<PropositionsTableContextType>(
+  null as unknown as PropositionsTableContextType,
+);
+
+export function usePropositionsTable(): PropositionsTableContextType {
+  const ctx = useContext(PropositionsTableContext);
+  if (!ctx) throw new Error(`Unknown PropositionsTableContext`);
+
+  return ctx;
+}

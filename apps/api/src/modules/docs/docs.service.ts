@@ -2,30 +2,30 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 
 import { Db } from '../framework/database';
-import { MembersService } from '../members';
+import { MembresService } from '../membres';
 import { TransparenceService } from '../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../shared/formation.enum';
 import { isPresidence } from '../shared/user-fonction-au-csm.enum';
 
-import { OfficialReportsService } from './official-report/official-reports.service';
+import { NoticesDeRestitutionService } from './notice-de-restitution/notices-de-restitution.service';
 import { OrdresDuJourService } from './ordre-du-jour/ordres-du-jour.service';
-import { PresentationPlansService } from './presentation-plan/presentation-plans.service';
+import { ProcesVerbauxService } from './proces-verbal/proces-verbaux.service';
 import { SessionDocInvalidation } from './shared/domain/doc-invalidation';
-import { FoundDocsMembersDto } from './shared/infrastructure/docs.dto';
+import { FoundDocsMembresDto } from './shared/infrastructure/docs.dto';
 import {
-  DocsNominationFilesFinder,
-  FoundOrdreDuJourNominationFiles,
-} from './shared/infrastructure/finders/docs-nomination-files.finder';
+  DocsPropositionsFinder,
+  FoundOrdreDuJourPropositions,
+} from './shared/infrastructure/finders/docs-propositions.finder';
 import { LoggedDocumentsFinder } from './shared/infrastructure/finders/logged-documents.finder';
+import { PropositionsInProcesVerbalFinder } from './shared/infrastructure/finders/propositions-in-proces-verbal.finder';
 import {
-  NominationFileLinkedDoc,
-  NominationFilesLinkedDocsFinder,
-} from './shared/infrastructure/finders/nomination-files-linked-docs.finder';
-import { ReportedNominationFilesFinder } from './shared/infrastructure/finders/reported-nomination-files.finder';
+  PropositionLinkedDoc,
+  PropositionsLinkedDocsFinder,
+} from './shared/infrastructure/finders/propositions-linked-docs.finder';
 import {
-  FindJusticeContactsQuery,
-  FoundJusticeContactsDto,
-} from './shared/infrastructure/queries/find-justice-contacts.query';
+  FindRepresentantsDsjQuery,
+  FoundRepresentantsDsjDto,
+} from './shared/infrastructure/queries/find-representants-dsj.query';
 import {
   FindSessionDocsQuery,
   FoundSessionDocsDto,
@@ -46,22 +46,22 @@ export class DocsService {
     // ordres-du-jour.service imports this file back: loaded from the sessions first, the class would still be undefined here
     @Inject(forwardRef(() => OrdresDuJourService))
     readonly ordresDuJour: OrdresDuJourService,
-    readonly officialReports: OfficialReportsService,
-    readonly presentationPlans: PresentationPlansService,
+    readonly procesVerbaux: ProcesVerbauxService,
+    readonly noticesDeRestitution: NoticesDeRestitutionService,
 
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly loggedDocumentsFinder: LoggedDocumentsFinder,
 
-    private readonly findJusticeContactsQuery: FindJusticeContactsQuery,
+    private readonly findRepresentantsDsjQuery: FindRepresentantsDsjQuery,
     private readonly findSessionDocsQuery: FindSessionDocsQuery,
     private readonly invalidateDocsUseCase: InvalidateDocsUseCase,
     private readonly isSessionReadyForDocGenerationQuery: IsSessionReadyForDocGenerationQuery,
-    private readonly nominationFilesLinkedDocsFinder: NominationFilesLinkedDocsFinder,
-    private readonly reportedNominationFilesFinder: ReportedNominationFilesFinder,
+    private readonly propositionsLinkedDocsFinder: PropositionsLinkedDocsFinder,
+    private readonly propositionsInProcesVerbalFinder: PropositionsInProcesVerbalFinder,
     private readonly listSecretairesDeSeanceQuery: ListSecretairesDeSeanceQuery,
     private readonly db: Db,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -78,26 +78,26 @@ export class DocsService {
     return this.listSecretairesDeSeanceQuery.handle();
   }
 
-  searchJusticeContacts(query: { search: string }): Promise<FoundJusticeContactsDto> {
-    return this.findJusticeContactsQuery.handle(query);
+  searchRepresentantsDsj(query: { search: string }): Promise<FoundRepresentantsDsjDto> {
+    return this.findRepresentantsDsjQuery.handle(query);
   }
 
-  async createJusticeContact(command: {
+  async createRepresentantDsj(command: {
     name: string;
     authorId: string;
   }): Promise<{ id: string; name: string }> {
-    const result = await this.db.tx.justiceDepartmentContact.create({
-      data: { name: command.name, authorId: command.authorId },
+    const result = await this.db.tx.representantDsj.create({
+      data: { authorId: command.authorId, name: command.name },
     });
 
     return { id: String(result.id), name: result.name };
   }
 
-  async findDocsMembers(query: {
+  async findDocsMembres(query: {
     formation: FormationEnum;
     includeIds?: readonly string[];
-  }): Promise<FoundDocsMembersDto> {
-    const items = await this.members.internalFindMembersByFormation(query);
+  }): Promise<FoundDocsMembresDto> {
+    const items = await this.membres.internalFindMembresByFormation(query);
     return {
       items: items.map(({ fonctionAuCsm, role: _r, ...m }) => ({
         ...m,
@@ -106,14 +106,14 @@ export class DocsService {
     };
   }
 
-  findDocsNominationFiles(query: { sessionId: string }): Promise<FoundOrdreDuJourNominationFiles> {
-    return this.docsNominationFilesFinder.findForOrdreDuJour(query);
+  findDocsPropositions(query: { sessionId: string }): Promise<FoundOrdreDuJourPropositions> {
+    return this.docsPropositionsFinder.findForOrdreDuJour(query);
   }
 
-  internalFindNominationFilesLinkedDocs(query: {
-    nominationFileIds: Set<string>;
-  }): Promise<Map<string, NominationFileLinkedDoc[]>> {
-    return this.nominationFilesLinkedDocsFinder.find(query);
+  internalFindPropositionsLinkedDocs(query: {
+    propositionIds: Set<string>;
+  }): Promise<Map<string, PropositionLinkedDoc[]>> {
+    return this.propositionsLinkedDocsFinder.find(query);
   }
 
   @Transactional(Propagation.Mandatory)
@@ -122,34 +122,34 @@ export class DocsService {
   }
 
   /**
-   * a draft official report or ordre du jour prints the member's new name, or titre de déport, at once; a validated one
-   * keeps the one it was sent with. The presentation plan still keeps the name it was given.
+   * a validated document keeps the name it was sent with: only the drafts follow. The notice de restitution keeps the
+   * name it was given
    */
   @Transactional(Propagation.Mandatory)
-  internalFollowRenamedMember(command: {
+  internalFollowRenamedMembre(command: {
     change: 'NAME' | 'TITRE_DE_DEPORT';
     userId: string;
   }): Promise<void> {
-    return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MemberRenamed' }]);
+    return this.invalidateDocsUseCase.handle([{ payload: command, type: 'MembreRenamed' }]);
   }
 
-  internalFindReportedNominationFiles(query: { nominationFileIds: Set<string> }): Promise<Set<string>> {
-    return this.reportedNominationFilesFinder.find({ fileIds: query.nominationFileIds });
+  internalFindPropositionsInProcesVerbal(query: { propositionIds: Set<string> }): Promise<Set<string>> {
+    return this.propositionsInProcesVerbalFinder.find({ propositionIds: query.propositionIds });
   }
 
-  /** @internal the session of each ordre du jour and official report found, by its id */
+  /** @internal */
   internalFindDocumentSessions(query: {
-    officialReportIds: readonly string[];
     ordreDuJourIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.sessions(query);
   }
 
-  /** @internal the label of each document found, by its id */
+  /** @internal */
   internalFindDocumentLabels(query: {
-    officialReportIds: readonly string[];
+    noticeDeRestitutionIds: readonly string[];
     ordreDuJourIds: readonly string[];
-    presentationPlanIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
     return this.loggedDocumentsFinder.labels(query);
   }

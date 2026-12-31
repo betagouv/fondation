@@ -1,7 +1,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Button, type ButtonProps } from '@codegouvfr/react-dsfr/Button';
 import clsx from 'clsx';
-import React from 'react';
+import { memo, type PropsWithChildren } from 'react';
 
 export const MenuRoot = BaseMenu.Root;
 
@@ -9,7 +9,7 @@ export const MenuRoot = BaseMenu.Root;
 export const MenuGroup = BaseMenu.Group;
 export const MenuGroupLabel = BaseMenu.GroupLabel;
 
-export const MenuTrigger = React.memo((props: ButtonProps) => (
+export const MenuTrigger = memo((props: ButtonProps) => (
   <BaseMenu.Trigger
     nativeButton
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,7 +17,7 @@ export const MenuTrigger = React.memo((props: ButtonProps) => (
   />
 ));
 
-export const MenuContent = React.memo((props: React.PropsWithChildren) => (
+export const MenuContent = memo((props: PropsWithChildren) => (
   <BaseMenu.Portal>
     <BaseMenu.Positioner align="end" className="z-(--z-index-popover) outline-hidden" sideOffset={8}>
       <BaseMenu.Popup
@@ -35,7 +35,7 @@ export const MenuContent = React.memo((props: React.PropsWithChildren) => (
   </BaseMenu.Portal>
 ));
 
-export const MenuItem = React.memo((props: ButtonProps) => (
+export const MenuItem = memo((props: ButtonProps) => (
   <BaseMenu.Item
     nativeButton={!props.linkProps}
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any

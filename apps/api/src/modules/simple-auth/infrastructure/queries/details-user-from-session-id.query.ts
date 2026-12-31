@@ -20,9 +20,9 @@ export class DetailsUserFromSessionIdQuery {
         user: { select: { id: true, isAdmin: true, role: true } },
       } satisfies Prisma.AuthSessionSelect,
       where: {
+        expiresAt: { gt: this.clock.now() },
         invalidatedAt: null,
         sessionId: query.sessionId,
-        expiresAt: { gt: this.clock.now() },
       },
     });
 

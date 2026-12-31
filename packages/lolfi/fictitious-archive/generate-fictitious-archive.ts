@@ -7,7 +7,7 @@ import { generateLolfiArchive, type LolfiArchiveContent } from '../src';
 
 import { FICTITIOUS_ARCHIVE_SEED, FictitiousArchive } from './fictitious-archive';
 
-/* Seeded each time: both archives must draw the same people, posts and identifiers */
+/* Seeded each time: both archives must draw the same people, postes and identifiers */
 async function write(
   output: string,
   content: (archive: FictitiousArchive) => LolfiArchiveContent,

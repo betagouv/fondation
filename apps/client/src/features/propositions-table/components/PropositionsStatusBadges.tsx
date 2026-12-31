@@ -1,0 +1,43 @@
+import clsx from 'clsx';
+import { FormattedMessage } from 'react-intl';
+
+import { usePropositionsTable } from '../context/propositions-table.context';
+import { TotalBadge } from '@/shared/ui/total-badge';
+import { usePropositionsStatusCountsQuery } from '@queries/sessions.queries';
+
+export function PropositionsStatusBadges(props: { className?: string }) {
+  const { sessionId } = usePropositionsTable();
+  const { data: counts } = usePropositionsStatusCountsQuery({ sessionId });
+
+  if (!counts) return null;
+
+  const { unaffected, inProgress, withIssue } = counts;
+
+  return (
+    <ul className={clsx('fr-m-0 fr-p-0 flex list-none gap-6', props.className)}>
+      <li className="fr-p-0">
+        <TotalBadge value={unaffected + inProgress + withIssue}>
+          <FormattedMessage defaultMessage="Total" />
+        </TotalBadge>
+      </li>
+      <li className="fr-p-0">
+        <TotalBadge severity="warning" value={unaffected}>
+          <FormattedMessage defaultMessage="À affecter" />
+        </TotalBadge>
+      </li>
+      <li className="fr-p-0">
+        <TotalBadge severity="info" value={inProgress}>
+          <FormattedMessage defaultMessage="En cours" />
+        </TotalBadge>
+      </li>
+      <li className="fr-p-0">
+        <TotalBadge severity="success" value={withIssue}>
+          <FormattedMessage
+            defaultMessage="{count, plural, one {Issue renseignée} other {Issues renseignées}}"
+            values={{ count: withIssue }}
+          />
+        </TotalBadge>
+      </li>
+    </ul>
+  );
+}

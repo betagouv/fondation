@@ -7,79 +7,74 @@ import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
 import { documentLabel } from '../../domain/document-label';
 
-/** What the action log tells of the documents it names */
 @Injectable()
 export class LoggedDocumentsFinder {
   constructor(private readonly db: Db) {}
 
-  /** The session of each ordre du jour and official report found */
   @Transactional()
   async sessions(query: {
-    officialReportIds: readonly string[];
     ordreDuJourIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
-    assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds]);
+    assertPgParams([...query.ordreDuJourIds, ...query.procesVerbalIds]);
 
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      select: { id: true, officialReportId: true, sessionId: true } satisfies Prisma.OrdreDuJourSelect,
+      select: { id: true, procesVerbalId: true, sessionId: true } satisfies Prisma.OrdreDuJourSelect,
       where: {
         OR: [
           { id: { in: [...query.ordreDuJourIds] } },
-          { officialReportId: { in: [...query.officialReportIds] } },
+          { procesVerbalId: { in: [...query.procesVerbalIds] } },
         ],
       },
     });
 
     return new Map(
-      ordresDuJour.flatMap(({ id, officialReportId, sessionId }) =>
-        officialReportId
-          ? [[id, sessionId] as const, [officialReportId, sessionId] as const]
+      ordresDuJour.flatMap(({ id, procesVerbalId, sessionId }) =>
+        procesVerbalId
+          ? [[id, sessionId] as const, [procesVerbalId, sessionId] as const]
           : [[id, sessionId] as const],
       ),
     );
   }
 
-  /** The label of each document found, by its id */
   @Transactional()
   async labels(query: {
-    officialReportIds: readonly string[];
+    noticeDeRestitutionIds: readonly string[];
     ordreDuJourIds: readonly string[];
-    presentationPlanIds: readonly string[];
+    procesVerbalIds: readonly string[];
   }): Promise<Map<string, string>> {
-    assertPgParams([...query.ordreDuJourIds, ...query.officialReportIds, ...query.presentationPlanIds]);
+    assertPgParams([...query.ordreDuJourIds, ...query.procesVerbalIds, ...query.noticeDeRestitutionIds]);
 
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
       select: {
         id: true,
-        versions: { orderBy: { version: 'desc' }, select: { sessionMeetingDate: true }, take: 1 },
+        versions: { orderBy: { version: 'desc' }, select: { seanceDate: true }, take: 1 },
       } satisfies Prisma.OrdreDuJourSelect,
       where: { id: { in: [...query.ordreDuJourIds] } },
     });
-    const officialReports = await this.db.tx.officialReport.findMany({
+    const procesVerbaux = await this.db.tx.procesVerbal.findMany({
       select: {
         id: true,
-        versions: { orderBy: { version: 'desc' }, select: { sessionMeetingDate: true }, take: 1 },
-      } satisfies Prisma.OfficialReportSelect,
-      where: { id: { in: [...query.officialReportIds] } },
+        versions: { orderBy: { version: 'desc' }, select: { seanceDate: true }, take: 1 },
+      } satisfies Prisma.ProcesVerbalSelect,
+      where: { id: { in: [...query.procesVerbalIds] } },
     });
-    const plans = await this.db.tx.justicePresentationPlan.findMany({
-      select: { date: true, id: true } satisfies Prisma.JusticePresentationPlanSelect,
-      where: { id: { in: [...query.presentationPlanIds] } },
+    const noticesDeRestitution = await this.db.tx.noticeDeRestitution.findMany({
+      select: { date: true, id: true } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: { in: [...query.noticeDeRestitutionIds] } },
     });
 
     const ofSessionDocument =
-      (type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR') =>
-      ({ id, versions: [last] }: { id: string; versions: { sessionMeetingDate: Date }[] }) =>
-        last
-          ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.sessionMeetingDate), type })] as const]
-          : [];
+      (type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL') =>
+      ({ id, versions: [last] }: { id: string; versions: { seanceDate: Date }[] }) =>
+        last ? [[id, documentLabel({ date: DateOnly.fromUtcDate(last.seanceDate), type })] as const] : [];
 
     return new Map([
       ...ordresDuJour.flatMap(ofSessionDocument('ORDRE_DU_JOUR')),
-      ...officialReports.flatMap(ofSessionDocument('OFFICIAL_REPORT')),
-      ...plans.map(
+      ...procesVerbaux.flatMap(ofSessionDocument('PROCES_VERBAL')),
+      ...noticesDeRestitution.map(
         ({ date, id }) =>
-          [id, documentLabel({ date: DateOnly.fromUtcDate(date), type: 'PRESENTATION_PLAN' })] as const,
+          [id, documentLabel({ date: DateOnly.fromUtcDate(date), type: 'NOTICE_DE_RESTITUTION' })] as const,
       ),
     ]);
   }

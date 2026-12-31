@@ -37,28 +37,28 @@ describe('LOLFI XML Parser', () => {
 
     expect(destination).toEqual([
       {
-        name: 'entity',
         attributes: { id: '1' },
-        content: null,
         // oxfmt-ignore
         children: [
-          { name: 'id', content: '1001', attributes: {}, children: [] },
-          { name: 'name', content: 'HANNAH ARENDT', attributes: {}, children: [] },
-          { name: 'birth_year', content: '1906', attributes: {}, children: [] },
-          { name: 'role', content: null, attributes: {}, children: [] },
+          { attributes: {}, children: [], content: '1001', name: 'id' },
+          { attributes: {}, children: [], content: 'HANNAH ARENDT', name: 'name' },
+          { attributes: {}, children: [], content: '1906', name: 'birth_year' },
+          { attributes: {}, children: [], content: null, name: 'role' },
         ],
+        content: null,
+        name: 'entity',
       },
       {
-        name: 'entity',
         attributes: { id: '2' },
-        content: null,
         // oxfmt-ignore
         children: [
-          { name: 'id', content: '1002', attributes: {}, children: [] },
-          { name: 'name', content: 'ANTONIO GRAMSCI', attributes: {}, children: [] },
-          { name: 'birth_year', content: '1891', attributes: {}, children: [] },
-          { name: 'role', content: 'ADMIN', attributes: {}, children: [] },
+          { attributes: {}, children: [], content: '1002', name: 'id' },
+          { attributes: {}, children: [], content: 'ANTONIO GRAMSCI', name: 'name' },
+          { attributes: {}, children: [], content: '1891', name: 'birth_year' },
+          { attributes: {}, children: [], content: 'ADMIN', name: 'role' },
         ],
+        content: null,
+        name: 'entity',
       },
     ]);
   });

@@ -16,19 +16,19 @@ describe('renderer helpers', () => {
       process.env.TZ = timeZone;
       const { date: reloaded } = await import('./helpers');
 
-      expect(String(reloaded({ year: 2026, month: 6, day: 1 }))).toBe('01/06/2026');
-      expect(String(reloaded({ year: 2026, month: 6, day: 2 }, 'do MMMM yyyy'))).toBe('2 juin 2026');
-      expect(String(reloaded({ year: 2026, month: 6, day: 1 }, 'do MMMM yyyy'))).toBe(
+      expect(String(reloaded({ day: 1, month: 6, year: 2026 }))).toBe('01/06/2026');
+      expect(String(reloaded({ day: 2, month: 6, year: 2026 }, 'do MMMM yyyy'))).toBe('2 juin 2026');
+      expect(String(reloaded({ day: 1, month: 6, year: 2026 }, 'do MMMM yyyy'))).toBe(
         '1<sup>er</sup> juin 2026',
       );
     });
 
     it('takes an ordinal on the first of the month, and only there', () => {
-      expect(String(renderDate({ year: 2026, month: 6, day: 1 }, 'do MMMM yyyy'))).toBe(
+      expect(String(renderDate({ day: 1, month: 6, year: 2026 }, 'do MMMM yyyy'))).toBe(
         '1<sup>er</sup> juin 2026',
       );
-      expect(String(renderDate({ year: 2026, month: 6, day: 11 }, 'do MMMM yyyy'))).toBe('11 juin 2026');
-      expect(String(renderDate({ year: 2026, month: 6, day: 21 }, 'do MMMM yyyy'))).toBe('21 juin 2026');
+      expect(String(renderDate({ day: 11, month: 6, year: 2026 }, 'do MMMM yyyy'))).toBe('11 juin 2026');
+      expect(String(renderDate({ day: 21, month: 6, year: 2026 }, 'do MMMM yyyy'))).toBe('21 juin 2026');
     });
   });
 

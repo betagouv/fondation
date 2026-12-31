@@ -12,20 +12,20 @@ async function findFeedback(admin: TestStepsAdmin, text: string, statuses?: Feed
 }
 
 test.describe('Feedbacks E2E', () => {
-  test('a member sends a feedback, which the admin finds with its page to reopen as the member', async ({
+  test('a membre sends a feedback, which the admin finds with its page to reopen as the membre', async ({
     admin,
-    member,
+    membre,
     expect,
   }) => {
     const text = `Ce libellé est trompeur ${randomUUID()}`;
 
-    const sent = await member.feedbacks.sendFeedback({ body: { text, url: '/sessions?page=2' } });
+    const sent = await membre.feedbacks.sendFeedback({ body: { text, url: '/sessions?page=2' } });
     expect(sent.response?.status).toBe(204);
 
     expect(await findFeedback(admin, text)).toMatchObject({
-      author: { id: member['@user']?.id },
+      author: { id: membre['@user']?.id },
       impersonated: null,
-      openAs: { id: member['@user']?.id },
+      openAs: { id: membre['@user']?.id },
       status: { changedAt: null, changedBy: null, comment: null, value: 'NEW' },
       url: '/sessions?page=2',
     });
@@ -58,7 +58,7 @@ test.describe('Feedbacks E2E', () => {
     });
     // the history is kept for the record only: the application never shows it
     const history = await sql`
-      select changed_by, comment, status from nominations_context.feedback_status_change where feedback_id = ${feedback!.id}
+      select changed_by, comment, status from support_context.feedback_status_change where feedback_id = ${feedback!.id}
     `;
     expect(history).toEqual([
       { changed_by: admin['@user']?.id, comment: 'Corrigé en production le 15/11', status: 'PROCESSED' },
@@ -79,19 +79,19 @@ test.describe('Feedbacks E2E', () => {
 
     expect(responses.map(({ response }) => response?.status)).toEqual([204, 204]);
     const history = await sql`
-      select status from nominations_context.feedback_status_change where feedback_id = ${feedback!.id}
+      select status from support_context.feedback_status_change where feedback_id = ${feedback!.id}
     `;
     expect(history).toEqual([{ status: 'ACKNOWLEDGED' }]);
   });
 
   test('the admin searches the feedbacks by their words, whatever the accents, the ligatures and the case', async ({
     admin,
-    member,
+    membre,
     expect,
   }) => {
     const id = randomUUID();
     const text = `Le cœur de l’export du procès-verbal est coupé ${id}`;
-    await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+    await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
 
     const found = await admin.feedbacks.listFeedbacks({
       query: { limit: 200, search: `CŒUR l’export PROCES-VERBAL ${id}` },
@@ -100,12 +100,12 @@ test.describe('Feedbacks E2E', () => {
     expect(found.data).toMatchObject({ items: [{ text }], totalCount: 1 });
   });
 
-  test('the admin finds a feedback by the name of the one who sent it', async ({ admin, member, expect, sql }) => {
+  test('the admin finds a feedback by the name of the one who sent it', async ({ admin, membre, expect, sql }) => {
     const id = randomUUID();
     const text = `Il manque un export ${id}`;
-    await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+    await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
     const [author] = await sql<{ last_name: string }[]>`
-      select last_name from identity_and_access_context.users where id = ${member['@user']!.id}
+      select last_name from identity_and_access_context.users where id = ${membre['@user']!.id}
     `;
 
     const listed = await admin.feedbacks.listFeedbacks({
@@ -115,15 +115,15 @@ test.describe('Feedbacks E2E', () => {
     expect(listed.data?.items.map((feedback) => feedback.text)).toEqual([text]);
   });
 
-  test('the admin finds the feedbacks waiting for longer than a few days', async ({ admin, member, expect, sql }) => {
+  test('the admin finds the feedbacks waiting for longer than a few days', async ({ admin, membre, expect, sql }) => {
     const id = randomUUID();
     const waiting = `Envoyé il y a 20 jours ${id}`;
     const fresh = `Envoyé aujourd'hui ${id}`;
     for (const text of [fresh, waiting]) {
-      await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+      await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
     }
     await sql`
-      update nominations_context.feedback set sent_at = now() - interval '20 days' where text = ${waiting}
+      update support_context.feedback set sent_at = now() - interval '20 days' where text = ${waiting}
     `;
 
     const listed = await admin.feedbacks.listFeedbacks({
@@ -135,13 +135,13 @@ test.describe('Feedbacks E2E', () => {
 
   test('the admin counts the feedbacks of every status found, whatever the status listed', async ({
     admin,
-    member,
+    membre,
     expect,
   }) => {
     const id = randomUUID();
     const dismissed = `Écarté ${id}`;
     for (const text of [`Nouveau ${id}`, dismissed]) {
-      await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+      await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
     }
     await admin.feedbacks.changeFeedbackStatus({
       body: { comment: null, status: 'DISMISSED' },
@@ -158,13 +158,13 @@ test.describe('Feedbacks E2E', () => {
     ]);
   });
 
-  test('the admin pages through the feedbacks, the most recent first', async ({ admin, member, expect, sql }) => {
+  test('the admin pages through the feedbacks, the most recent first', async ({ admin, membre, expect, sql }) => {
     const id = randomUUID();
     const texts = [`Il y a trois jours ${id}`, `Il y a deux jours ${id}`, `Hier ${id}`];
     for (const [index, text] of texts.entries()) {
-      await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+      await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
       await sql`
-        update nominations_context.feedback set sent_at = now() - ${3 - index} * interval '1 day' where text = ${text}
+        update support_context.feedback set sent_at = now() - ${3 - index} * interval '1 day' where text = ${text}
       `;
     }
 
@@ -173,13 +173,13 @@ test.describe('Feedbacks E2E', () => {
     expect(second.data).toMatchObject({ items: [{ text: texts[0] }], totalCount: 3 });
   });
 
-  test('the admin sorts the feedbacks by status, in the order of the list', async ({ admin, member, expect }) => {
+  test('the admin sorts the feedbacks by status, in the order of the list', async ({ admin, membre, expect }) => {
     const acknowledged = `Pris en compte ${randomUUID()}`;
     const dismissed = `Écarté ${randomUUID()}`;
     const fresh = `Nouveau ${randomUUID()}`;
     const processed = `Traité ${randomUUID()}`;
     for (const text of [acknowledged, dismissed, fresh, processed]) {
-      await member.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
+      await membre.feedbacks.sendFeedback({ body: { text, url: '/transparences' } });
     }
     for (const [text, status] of [
       [acknowledged, 'ACKNOWLEDGED'],
@@ -195,8 +195,8 @@ test.describe('Feedbacks E2E', () => {
     const listed = await admin.feedbacks.listFeedbacks({ query: { limit: 200, sortBy: 'status', sortDesc: false } });
 
     const texts = listed.data!.items.map(({ text }) => text);
-    const positions = [fresh, acknowledged, processed, dismissed].map((text) => texts.indexOf(text));
-    expect(positions).not.toContain(-1);
-    expect(positions).toEqual(positions.toSorted((a, b) => a - b));
+    const postes = [fresh, acknowledged, processed, dismissed].map((text) => texts.indexOf(text));
+    expect(postes).not.toContain(-1);
+    expect(postes).toEqual(postes.toSorted((a, b) => a - b));
   });
 });

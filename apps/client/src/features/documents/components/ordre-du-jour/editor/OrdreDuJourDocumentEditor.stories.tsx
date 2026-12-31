@@ -30,10 +30,10 @@ function OrdreDuJourDocumentEditorStory(props: BlocksState) {
 }
 
 const meta = {
-  args: { outdated: false, rewritten: true },
+  title: 'Features/DocumentEditor/OrdreDuJour',
   component: OrdreDuJourDocumentEditorStory,
   parameters: { layout: 'fullscreen' },
-  title: 'Features/DocumentEditor/OrdreDuJour',
+  args: { outdated: false, rewritten: true },
 } satisfies Meta<typeof OrdreDuJourDocumentEditorStory>;
 
 export default meta;

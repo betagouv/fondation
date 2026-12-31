@@ -46,14 +46,14 @@ export class LolfiFilesIngestor {
     private readonly typeJuridictionIngestor: LolfiTypeJuridictionIngestor,
     private readonly juridictionIngestor: LolfiJuridictionIngestor,
     private readonly gradeIngestor: LolfiGradesIngestor,
-    private readonly functionsIngestor: LolfiFonctionsIngestor,
+    private readonly fonctionsIngestor: LolfiFonctionsIngestor,
     private readonly pausesIngestor: LolfiPosadsIngestor,
-    private readonly positionsIngestor: LolfiPostesIngestor,
+    private readonly postesIngestor: LolfiPostesIngestor,
     private readonly sessionsIngestor: LolfiSessionsIngestor,
     private readonly magistratIngestor: LolfiMagistratsIngestor,
     private readonly candidatesIngestor: LolfiCandidatsIngestor,
     private readonly candidateWishesIngestor: LolfiDesiderataIngestor,
-    private readonly nominationsIngestor: LolfiTransparencesIngestor,
+    private readonly transparencesIngestor: LolfiTransparencesIngestor,
     private readonly lolfiSessions: LolfiSessionsFinder,
     private readonly anomalies: TransparenceAnomaliesRepository,
     @Inject(forwardRef(() => TransparenceService))
@@ -75,8 +75,8 @@ export class LolfiFilesIngestor {
         return { success };
       }
 
-      // before the job reads as succeeded: whoever waits for it finds the vacancies and the comments cleaned
-      await this.deleteLapsedVacanciesAndComments();
+      // before the job reads as succeeded: whoever waits for it finds the vacances and the comments cleaned
+      await this.deleteLapsedVacancesAndComments();
       await this.succeedJob(jobId);
       await this.synchroniseSessions(jobId);
 
@@ -91,14 +91,12 @@ export class LolfiFilesIngestor {
     }
   }
 
-  private async deleteLapsedVacanciesAndComments(): Promise<void> {
+  private async deleteLapsedVacancesAndComments(): Promise<void> {
     await this.db
-      .withTransaction(() => this.veilleDesPostes.internalDeleteLapsedVacanciesAndComments())
-      .then(
-        (count) => count > 0 && this.logger.log(`${count} lapsed position vacancies and comments deleted`),
-      )
+      .withTransaction(() => this.veilleDesPostes.internalDeleteLapsedVacancesAndComments())
+      .then((count) => count > 0 && this.logger.log(`${count} lapsed vacances de poste and comments deleted`))
       .catch((error) => {
-        this.logger.error(`error while deleting the lapsed position vacancies and comments`, error);
+        this.logger.error(`error while deleting the lapsed vacances de poste and comments`, error);
         Sentry.captureException(error);
       });
   }
@@ -168,7 +166,7 @@ export class LolfiFilesIngestor {
       if (!sent) continue;
 
       await this.anomalies
-        .recordAlert({ lolfiSessionId: transparence.id, reason, alertedAt: now })
+        .recordAlert({ alertedAt: now, lolfiSessionId: transparence.id, reason })
         .catch((error) => {
           this.logger.error(`Failed recording the alert of transparence ${transparence.id}`, error);
         });
@@ -184,11 +182,11 @@ export class LolfiFilesIngestor {
   private async succeedJob(jobId: number): Promise<void> {
     await this.db.tx.ingestionJob
       .update({
-        where: { id: jobId, status: 'RUNNING' },
         data: {
-          status: 'SUCCEEDED',
           endedAt: this.clock.now(),
+          status: 'SUCCEEDED',
         },
+        where: { id: jobId, status: 'RUNNING' },
       })
       .catch((error) => {
         this.logger.error(`Failed succeeding job #${jobId}`, error);
@@ -198,8 +196,8 @@ export class LolfiFilesIngestor {
   private async failJob(jobId: number, error?: unknown): Promise<void> {
     await this.db.tx.ingestionJob
       .update({
+        data: { endedAt: this.clock.now(), status: 'FAILED' },
         where: { id: jobId, status: 'RUNNING' },
-        data: { status: 'FAILED', endedAt: this.clock.now() },
       })
       .catch((updateError) => {
         this.logger.error(`Failed failing job #${jobId}`, updateError);
@@ -218,8 +216,8 @@ export class LolfiFilesIngestor {
     const [lastSucceededJob, currentJob] = await this.db
       .withTransaction(async () => {
         const runningJob = await this.db.tx.ingestionJob.findFirst({
-          where: { status: 'RUNNING' },
           select: { id: true } satisfies Prisma.IngestionJobSelect,
+          where: { status: 'RUNNING' },
         });
 
         if (isDefined(runningJob)) {
@@ -230,33 +228,33 @@ export class LolfiFilesIngestor {
 
         const lastSucceededJob = await this.db.tx.ingestionJob.findFirst({
           orderBy: { endedAt: 'desc' },
-          where: { status: 'SUCCEEDED' },
           select: {
             files: {
+              select: {
+                file: { select: { id: true, name: true } },
+                fileSha256: true,
+              },
               // A file a succeeded job could not take as read is read again, even unchanged
               where: { status: 'SUCCEEDED' },
-              select: {
-                fileSha256: true,
-                file: { select: { id: true, name: true } },
-              },
             },
           } satisfies Prisma.IngestionJobSelect,
+          where: { status: 'SUCCEEDED' },
         });
 
         const currentJob = await this.db.tx.ingestionJob.update({
-          where: { id: jobId, status: 'IDLE' },
-          data: { status: 'RUNNING', startedAt: this.clock.now() },
+          data: { startedAt: this.clock.now(), status: 'RUNNING' },
           select: {
-            id: true,
             files: {
-              where: { status: 'IDLE' },
               select: {
+                file: { select: { id: true, name: true } },
                 fileSha256: true,
                 requirements: { select: { requiredFileId: true } },
-                file: { select: { id: true, name: true } },
               },
+              where: { status: 'IDLE' },
             },
+            id: true,
           } satisfies Prisma.IngestionJobSelect,
+          where: { id: jobId, status: 'IDLE' },
         });
 
         return [lastSucceededJob, currentJob] as const;
@@ -278,13 +276,13 @@ export class LolfiFilesIngestor {
     this.logger.debug(files.map(({ file }) => `- ${file.name}`).join('\n'));
 
     const job: LolfiJob = {
-      id: currentJob.id,
       files: files.map(({ file, fileSha256 }) => ({
         id: file.id,
+        lastSha256: lastHashByName.get(file.name),
         name: file.name,
         sha256: fileSha256,
-        lastSha256: lastHashByName.get(file.name),
       })),
+      id: currentJob.id,
     };
 
     const result: { success: boolean } = {
@@ -312,8 +310,8 @@ export class LolfiFilesIngestor {
       return this.gradeIngestor.ingest(props);
     }
 
-    if (this.functionsIngestor.handles(props.file)) {
-      return this.functionsIngestor.ingest(props);
+    if (this.fonctionsIngestor.handles(props.file)) {
+      return this.fonctionsIngestor.ingest(props);
     }
 
     if (this.pausesIngestor.handles(props.file)) {
@@ -328,8 +326,8 @@ export class LolfiFilesIngestor {
       return this.juridictionIngestor.ingest(props);
     }
 
-    if (this.positionsIngestor.handles(props.file)) {
-      return this.positionsIngestor.ingest(props);
+    if (this.postesIngestor.handles(props.file)) {
+      return this.postesIngestor.ingest(props);
     }
 
     if (this.sessionsIngestor.handles(props.file)) {
@@ -340,8 +338,8 @@ export class LolfiFilesIngestor {
       return this.magistratIngestor.ingest(props);
     }
 
-    if (this.nominationsIngestor.handles(props.file)) {
-      return this.nominationsIngestor.ingest(props);
+    if (this.transparencesIngestor.handles(props.file)) {
+      return this.transparencesIngestor.ingest(props);
     }
 
     if (this.candidatesIngestor.handles(props.file)) {
@@ -358,7 +356,7 @@ export class LolfiFilesIngestor {
   private async cancel(jobId: number) {
     try {
       await this.db.tx.ingestionJob.updateMany({
-        data: { status: 'CANCELED', endedAt: this.clock.now() },
+        data: { endedAt: this.clock.now(), status: 'CANCELED' },
         where: {
           id: jobId,
           status: { notIn: ['FAILED', 'SUCCEEDED', 'CANCELED'] },
@@ -366,8 +364,8 @@ export class LolfiFilesIngestor {
       });
 
       await this.db.tx.ingestionJobFile.updateMany({
-        where: { status: 'IDLE', jobId },
         data: { status: 'CANCELED' },
+        where: { jobId, status: 'IDLE' },
       });
     } catch (e) {
       this.logger.error(`Failed to write job as canceled`, e);

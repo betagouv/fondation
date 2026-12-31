@@ -2,8 +2,8 @@ import { parse } from 'node:path';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { GenerateOfficialReportPage } from './generate-official-report.page';
 import { GenerateOrdreDuJourPage } from './generate-ordre-du-jour.page';
+import { GenerateProcesVerbalPage } from './generate-proces-verbal.page';
 import type { TestApp } from './test-app';
 
 class ObservationModal {
@@ -112,22 +112,19 @@ class MagistratSidePanel {
   }
 
   async editAffectation(selection: {
-    priorities?: readonly (string | RegExp)[];
-    reporters?: readonly (string | RegExp)[];
+    priorites?: readonly (string | RegExp)[];
+    rapporteurs?: readonly (string | RegExp)[];
   }): Promise<void> {
     await this.editAffectationButton.click();
     await this.saveAffectationButton.waitFor();
 
-    if (selection.priorities) {
-      await this.pick(
-        this.dialog.getByRole('button', { name: 'Définir une priorité' }),
-        selection.priorities,
-      );
+    if (selection.priorites) {
+      await this.pick(this.dialog.getByRole('button', { name: 'Définir une priorité' }), selection.priorites);
     }
-    if (selection.reporters) {
+    if (selection.rapporteurs) {
       await this.pick(
         this.dialog.getByRole('button', { name: 'Affecter un rapporteur' }),
-        selection.reporters,
+        selection.rapporteurs,
       );
     }
 
@@ -241,7 +238,7 @@ export class ManageSingleSessionPage {
 
   async editAffectation(
     magistrat: string,
-    selection: { priorities?: readonly (string | RegExp)[]; reporters?: readonly (string | RegExp)[] },
+    selection: { priorites?: readonly (string | RegExp)[]; rapporteurs?: readonly (string | RegExp)[] },
   ): Promise<void> {
     const panel = await this.openMagistratDetails(magistrat);
     await panel.editAffectation(selection);
@@ -313,10 +310,10 @@ export class ManageSingleSessionPage {
     return page.goto();
   }
 
-  async startOfficialReportGeneration(): Promise<GenerateOfficialReportPage> {
+  async startProcesVerbalGeneration(): Promise<GenerateProcesVerbalPage> {
     await this.goToDocumentsTab();
 
-    const page = new GenerateOfficialReportPage(this.app);
+    const page = new GenerateProcesVerbalPage(this.app);
     return page.goto();
   }
 

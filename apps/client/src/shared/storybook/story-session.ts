@@ -1,11 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import type { DetailedNominationSessionDto } from '@api/types';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import type { DetailedSessionDto } from '@api/types';
+import { sessionKeys } from '@queries/sessions.queries';
 
 export const STORY_SESSION_ID = 'session-1';
 
-export const STORY_SESSION: DetailedNominationSessionDto = {
+export const STORY_SESSION: DetailedSessionDto = {
   date: { day: 20, month: 2, year: 2026 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
@@ -15,12 +15,12 @@ export const STORY_SESSION: DetailedNominationSessionDto = {
   isArchivable: false,
   isArchived: false,
   isDeletable: false,
+  issues: [],
   isValidated: true,
   label: 'T 20/02/2026 (Transparence annuelle)',
   name: 'Transparence annuelle',
   observationsClosingDate: { day: 27, month: 2, year: 2026 },
-  outcomes: [],
-  positionStartDate: null,
+  posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 

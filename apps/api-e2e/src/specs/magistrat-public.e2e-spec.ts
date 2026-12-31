@@ -11,12 +11,12 @@ type Candidate = LolfiArchiveContent['sessions'][number]['candidates'][number];
 
 function candidate(firstName: string, email: string): Candidate {
   return {
-    id: crypto.randomInt(1_000, 900_000),
-    firstName,
-    lastName: 'TREVOUX',
     email,
-    position: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'], function: seed.functions.PR },
-    targetPosition: { grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'], function: seed.functions.PR },
+    firstName,
+    id: crypto.randomInt(1_000, 900_000),
+    lastName: 'TREVOUX',
+    poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+    targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
   };
 }
 
@@ -32,7 +32,7 @@ test.describe('public magistrat routes', () => {
     sql,
   }) => {
     const email = randomEmail();
-    await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [candidate('ETIENNE', email)] }]);
+    await lolfi.ingest([{ candidates: [candidate('ETIENNE', email)], createdAt: '22/04/2026' }]);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
 
     const { data, response } = await magistrats.identifyMagistrat({
@@ -54,7 +54,7 @@ test.describe('public magistrat routes', () => {
   test('should not identify an address held by two active magistrats', async ({ apiClients, expect, lolfi }) => {
     const email = randomEmail();
     const job = await lolfi.ingest([
-      { createdAt: '22/04/2026', candidates: [candidate('ETIENNE', email), candidate('MICHEL', email)] },
+      { candidates: [candidate('ETIENNE', email), candidate('MICHEL', email)], createdAt: '22/04/2026' },
     ]);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
 
@@ -72,9 +72,9 @@ test.describe('public magistrat routes', () => {
         .identifyMagistrat({ body: { email: leaving.email! }, client: site.http, throwOnError: true })
         .then(({ data }) => data.status);
 
-    await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [staying, leaving] }]);
+    await lolfi.ingest([{ candidates: [staying, leaving], createdAt: '22/04/2026' }]);
     const before = await identify();
-    await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [staying] }]);
+    await lolfi.ingest([{ candidates: [staying], createdAt: '22/04/2026' }]);
 
     expect({ after: await identify(), before }).toEqual({ after: 'UNKNOWN', before: 'ACTIVE' });
   });
@@ -86,7 +86,7 @@ test.describe('public magistrat routes', () => {
   }) => {
     const staying = candidate('ETIENNE', randomEmail());
     const leaving = candidate('MICHEL', randomEmail());
-    await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [staying, leaving] }]);
+    await lolfi.ingest([{ candidates: [staying, leaving], createdAt: '22/04/2026' }]);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification', 'magistrats:status'] });
     const identified = await magistrats.identifyMagistrat({
       body: { email: leaving.email! },
@@ -99,7 +99,7 @@ test.describe('public magistrat routes', () => {
       magistrats.findMagistratStatus({ client: site.http, path: { magistratId }, throwOnError: true });
 
     const before = await readStatus();
-    await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [staying] }]);
+    await lolfi.ingest([{ candidates: [staying], createdAt: '22/04/2026' }]);
     const after = await readStatus();
 
     expect({
@@ -126,7 +126,7 @@ test.describe('public magistrat routes', () => {
   test('should take the address letter for letter', async ({ apiClients, expect, lolfi }) => {
     const id = crypto.randomUUID();
     const job = await lolfi.ingest([
-      { createdAt: '22/04/2026', candidates: [candidate('ETIENNE', `etienne.trevoux-${id}@justice.fr`)] },
+      { candidates: [candidate('ETIENNE', `etienne.trevoux-${id}@justice.fr`)], createdAt: '22/04/2026' },
     ]);
     const site = await apiClients.authenticated({ scopes: ['magistrats:identification'] });
 

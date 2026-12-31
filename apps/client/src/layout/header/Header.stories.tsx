@@ -13,13 +13,13 @@ import { AppHeader } from './Header';
 
 const USERS = {
   admin: { ...STORY_USERS.sg, isAdmin: true },
-  member: STORY_USERS.member,
+  membre: STORY_USERS.membre,
   secretariat: STORY_USERS.sg,
 } satisfies Record<string, SessionUser>;
 type Role = keyof typeof USERS;
 
 const SG_LOCATIONS = {
-  CSM: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+  CSM: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURS_D_APPEL,
   GDS: ROUTE_PATHS.SG.GDS.MANAGE_SESSION,
   none: ROUTE_PATHS.SG.DASHBOARD,
 };
@@ -33,7 +33,7 @@ function storyUser(props: AppHeaderStoryProps): SessionUser {
 
 function AppHeaderStory(props: AppHeaderStoryProps) {
   const location =
-    props.role === 'member' ? ROUTE_PATHS.TRANSPARENCES.DASHBOARD : SG_LOCATIONS[props.pouvoir];
+    props.role === 'membre' ? ROUTE_PATHS.TRANSPARENCES.DASHBOARD : SG_LOCATIONS[props.pouvoir];
 
   return (
     <StoryQueryClient
@@ -50,23 +50,7 @@ function AppHeaderStory(props: AppHeaderStoryProps) {
 }
 
 const meta = {
-  args: { hasUnreadNews: true, pouvoir: 'GDS', role: 'secretariat' },
-  argTypes: {
-    hasUnreadNews: { control: 'boolean' },
-    pouvoir: {
-      control: 'inline-radio',
-      if: { arg: 'role', neq: 'member' },
-      options: Object.keys(SG_LOCATIONS),
-    },
-    role: { control: 'inline-radio', options: Object.keys(USERS) },
-  },
-  beforeEach: ({ args, msw }) => {
-    msw.use(
-      http.get('*/api/sessions/v2/new/count', () => HttpResponse.json({ count: 2 })),
-      introspectionHandler(storyUser(args)),
-      ...newsHandlers,
-    );
-  },
+  title: 'Layout/Header',
   component: AppHeaderStory,
   parameters: {
     docs: {
@@ -78,7 +62,23 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-  title: 'Layout/Header',
+  argTypes: {
+    hasUnreadNews: { control: 'boolean' },
+    pouvoir: {
+      control: 'inline-radio',
+      if: { arg: 'role', neq: 'membre' },
+      options: Object.keys(SG_LOCATIONS),
+    },
+    role: { control: 'inline-radio', options: Object.keys(USERS) },
+  },
+  args: { hasUnreadNews: true, pouvoir: 'GDS', role: 'secretariat' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(
+      http.get('*/api/sessions/v2/new/count', () => HttpResponse.json({ count: 2 })),
+      introspectionHandler(storyUser(args)),
+      ...newsHandlers,
+    );
+  },
 } satisfies Meta<typeof AppHeaderStory>;
 
 export default meta;

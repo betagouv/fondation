@@ -38,8 +38,8 @@ async function next(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('SurveyForm', () => {
-  it('asks a member one question per step, then sends the answers', async () => {
-    const { onSubmit, user } = renderForm('MEMBER');
+  it('asks a membre one question per step, then sends the answers', async () => {
+    const { onSubmit, user } = renderForm('MEMBRE');
 
     await user.click(screen.getByLabelText('4'));
     await next(user);
@@ -57,7 +57,7 @@ describe('SurveyForm', () => {
     expect(onSubmit).toHaveBeenCalledWith({
       comment: 'La recherche des dossiers',
       easeRating: 4,
-      member: {
+      membre: {
         debateContribution: 'FROM_1_TO_5',
         manualWorkShare: 'FROM_10_TO_25',
         reviewThoroughness: 'PARTIALLY',
@@ -85,7 +85,7 @@ describe('SurveyForm', () => {
     expect(onSubmit).toHaveBeenCalledWith({
       comment: null,
       easeRating: 3,
-      member: null,
+      membre: null,
       satisfactionRating: 6,
       secretariat: {
         manualWorkShare: 'LESS_THAN_10',
@@ -96,7 +96,7 @@ describe('SurveyForm', () => {
   });
 
   it('keeps the answer of a step when coming back to it', async () => {
-    const { user } = renderForm('MEMBER');
+    const { user } = renderForm('MEMBRE');
 
     await user.click(screen.getByLabelText('4'));
     await next(user);
@@ -106,7 +106,7 @@ describe('SurveyForm', () => {
   });
 
   it('does not move on without an answer', async () => {
-    const { user } = renderForm('MEMBER');
+    const { user } = renderForm('MEMBRE');
 
     await next(user);
 
@@ -114,7 +114,7 @@ describe('SurveyForm', () => {
   });
 
   it('warns before leaving a questionnaire already started', async () => {
-    const { user } = renderForm('MEMBER');
+    const { user } = renderForm('MEMBRE');
 
     await user.click(screen.getByLabelText('4'));
     await user.click(screen.getByRole('link', { name: 'Ailleurs' }));
@@ -125,7 +125,7 @@ describe('SurveyForm', () => {
   });
 
   it('leaves a questionnaire already started once the leaving is confirmed', async () => {
-    const { user } = renderForm('MEMBER');
+    const { user } = renderForm('MEMBRE');
 
     await user.click(screen.getByLabelText('4'));
     await user.click(screen.getByRole('link', { name: 'Ailleurs' }));
@@ -135,7 +135,7 @@ describe('SurveyForm', () => {
   });
 
   it('leaves freely a questionnaire not started', async () => {
-    const { user } = renderForm('MEMBER');
+    const { user } = renderForm('MEMBRE');
 
     await user.click(screen.getByRole('link', { name: 'Ailleurs' }));
 

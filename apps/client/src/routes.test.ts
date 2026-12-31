@@ -11,8 +11,8 @@ import { queryClient } from '@queries/query-client';
 import { routes } from './routes';
 
 type View = { guards: LoaderFunction[]; path: string };
-type Access = { isPublic: boolean; member: MemberAccess; path: string; secretariat: boolean };
-type MemberAccess = 'all' | 'none' | 'siège ou commun';
+type Access = { isPublic: boolean; membre: MembreAccess; path: string; secretariat: boolean };
+type MembreAccess = 'all' | 'none' | 'siège ou commun';
 type NewsAudience = 'MEMBRE' | 'SECRETARIAT_GENERAL';
 type News = { audiences: NewsAudience[]; name: string; route?: string };
 
@@ -56,27 +56,27 @@ async function allows(view: View, user: { isAdmin: boolean; role: string } | nul
   return true;
 }
 
-function memberAccessOf(path: string, members: string[]): MemberAccess {
-  if (members.length === 0) return 'none';
-  if (members.length === AUTHORIZED_ROLES.MEMBER.length) return 'all';
-  if (members.toSorted().join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE') return 'siège ou commun';
-  throw new Error(`${path} lets some members in but neither all of them nor those of the siège and commun`);
+function membreAccessOf(path: string, membres: string[]): MembreAccess {
+  if (membres.length === 0) return 'none';
+  if (membres.length === AUTHORIZED_ROLES.MEMBRE.length) return 'all';
+  if (membres.toSorted().join() === 'MEMBRE_COMMUN,MEMBRE_DU_SIEGE') return 'siège ou commun';
+  throw new Error(`${path} lets some membres in but neither all of them nor those of the siège and commun`);
 }
 
-function listedMemberAccess(cell: string): MemberAccess {
+function listedMembreAccess(cell: string): MembreAccess {
   if (!cell.startsWith('✓')) return 'none';
   return cell.startsWith('✓ si siège ou commun') ? 'siège ou commun' : 'all';
 }
 
 async function accessOf(view: View): Promise<Access> {
   // one after the other: each check mocks the same session query
-  const members: string[] = [];
-  for (const role of AUTHORIZED_ROLES.MEMBER as string[])
-    if (await allows(view, { isAdmin: false, role })) members.push(role);
+  const membres: string[] = [];
+  for (const role of AUTHORIZED_ROLES.MEMBRE as string[])
+    if (await allows(view, { isAdmin: false, role })) membres.push(role);
 
   return {
     isPublic: await allows(view, null),
-    member: memberAccessOf(view.path, members),
+    membre: membreAccessOf(view.path, membres),
     path: view.path,
     secretariat: await allows(view, { isAdmin: false, role: 'SECRETARIAT_GENERAL' }),
   };
@@ -103,7 +103,7 @@ function listedAccesses(listing: string): Access[] {
 
     accesses.push({
       isPublic: section === 'Pages publiques',
-      member: listedMemberAccess(cells[headers.indexOf('Membre')]!),
+      membre: listedMembreAccess(cells[headers.indexOf('Membre')]!),
       path: cells[0]!.slice(1, -1),
       secretariat: cells[headers.indexOf('Secrétariat général')]!.startsWith('✓'),
     });
@@ -148,7 +148,7 @@ async function faultsOf(news: readonly News[], router: RouteObject[]): Promise<s
       .filter((loader): loader is LoaderFunction => typeof loader === 'function' && roleGuards.has(loader));
     const access = await accessOf({ guards, path: route });
     for (const audience of audiences) {
-      if (audience === 'MEMBRE' ? access.member === 'none' : !access.secretariat) {
+      if (audience === 'MEMBRE' ? access.membre === 'none' : !access.secretariat) {
         faults.push(`${name}: ${audience} cannot enter ${route}`);
       }
     }
@@ -181,7 +181,7 @@ describe('routes', () => {
 
   it('find the news linked to a view their audiences cannot enter', async () => {
     const news: News[] = [
-      { audiences: ['MEMBRE'], name: 'member.json', route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH },
+      { audiences: ['MEMBRE'], name: 'membre.json', route: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH },
       {
         audiences: ['SECRETARIAT_GENERAL'],
         name: 'secretariat.json',
@@ -190,15 +190,15 @@ describe('routes', () => {
       { audiences: ['MEMBRE', 'SECRETARIAT_GENERAL'], name: 'none.json' },
       {
         audiences: ['MEMBRE', 'SECRETARIAT_GENERAL'],
-        name: 'members-page.json',
-        route: ROUTE_PATHS.SG.MANAGE_MEMBERS,
+        name: 'membres-page.json',
+        route: ROUTE_PATHS.SG.MANAGE_MEMBRES,
       },
       { audiences: ['SECRETARIAT_GENERAL'], name: 'parameter.json', route: ROUTE_PATHS.SG.GDS.SESSION_ID },
       { audiences: ['SECRETARIAT_GENERAL'], name: 'unknown.json', route: '/secretariat-general/inconnue' },
     ];
 
     expect(await faultsOf(news, routes)).toEqual([
-      `members-page.json: MEMBRE cannot enter ${ROUTE_PATHS.SG.MANAGE_MEMBERS}`,
+      `membres-page.json: MEMBRE cannot enter ${ROUTE_PATHS.SG.MANAGE_MEMBRES}`,
       `parameter.json: ${ROUTE_PATHS.SG.GDS.SESSION_ID} is not a path of ROUTE_PATHS without parameter`,
       'unknown.json: /secretariat-general/inconnue is not a path of ROUTE_PATHS without parameter',
     ]);
@@ -206,18 +206,18 @@ describe('routes', () => {
 
   it('find the news linked to a path of ROUTE_PATHS that no view answers', async () => {
     const news: News[] = [
-      { audiences: ['MEMBRE'], name: 'member.json', route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH },
+      { audiences: ['MEMBRE'], name: 'membre.json', route: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH },
     ];
 
     expect(await faultsOf(news, [])).toEqual([
-      `member.json: no view of the router answers ${ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH}`,
+      `membre.json: no view of the router answers ${ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH}`,
     ]);
   });
 
   it.each([
     '/secretariat-general/archives/sessions',
-    '/secretariat-general/restitutions/plan-1/validation',
-    '/secretariat-general/session/session-1/dossiers/file-1/observations/observation-1',
+    '/secretariat-general/restitutions/notice-1/validation',
+    '/secretariat-general/session/session-1/dossiers/proposition-1/observations/observation-1',
     '/secretariat-general/sessions',
     '/secretariat-general/suivi-des-observations',
   ])('redirect the old GDS URL %s under /gds', (pathname) => {
@@ -226,7 +226,7 @@ describe('routes', () => {
 
   it.each([
     ['/secretariat-general/gds', ROUTE_PATHS.SG.GDS.MANAGE_SESSION],
-    ['/secretariat-general/restitutions/passees', ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST],
+    ['/secretariat-general/restitutions/passees', ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE],
   ])('redirect %s to %s', async (pathname, location) => {
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const response = (await loader({} as LoaderFunctionArgs)) as Response;
@@ -235,9 +235,9 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/secretariat-general/gds/membres', ROUTE_PATHS.SG.MANAGE_MEMBERS],
+    ['/secretariat-general/gds/membres', ROUTE_PATHS.SG.MANAGE_MEMBRES],
     ['/secretariat-general/gds/membres/user-1', '/secretariat-general/membres/user-1'],
-  ])('redirect the old GDS members URL %s to %s', async (pathname, location) => {
+  ])('redirect the old GDS membres URL %s to %s', async (pathname, location) => {
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const request = new Request(`http://localhost${pathname}`);
     const response = (await loader({ request } as LoaderFunctionArgs)) as Response;
@@ -256,7 +256,7 @@ describe('routes', () => {
     );
   });
 
-  it('opens the calls for applications on the ongoing ones, with the filters of its link', async () => {
+  it('opens the appels à candidatures on the ongoing ones, with the filters of its link', async () => {
     const pathname = '/secretariat-general/csm/appels-a-candidature';
     const loader = matchRoutes(routes, pathname)?.at(-1)?.route.loader as LoaderFunction;
     const request = new Request(`http://localhost${pathname}?filters=years%3A%5B%222025%22%5D`);
@@ -270,7 +270,7 @@ describe('routes', () => {
   it.each([
     ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
     '/secretariat-general/magistrats/magistrat-1',
-    ROUTE_PATHS.SG.MANAGE_MEMBERS,
+    ROUTE_PATHS.SG.MANAGE_MEMBRES,
     '/secretariat-general/membres/user-1',
   ])('leave the page %s common to both pouvoirs where it is', (pathname) => {
     expect(matchRoutes(routes, pathname)?.at(-1)?.route.loader).toBeUndefined();

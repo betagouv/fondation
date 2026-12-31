@@ -1,6 +1,6 @@
 import { FormattedMessage } from 'react-intl';
 
-import { useObservationFileActions } from '@/features/observations/hooks/useObservationFileActions';
+import { useObservationAttachmentActions } from '@/features/observations/hooks/useObservationAttachmentActions';
 import { FileList, FileListItem } from '@/shared/components/file-list';
 import { DetailsCard } from '@/shared/ui/details';
 import { AttachmentFormatsHint, Upload } from '@/shared/ui/upload';
@@ -8,18 +8,18 @@ import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
 export function ObservationAttachmentsCard(props: {
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
-  onDownloadFile: (file: { id: string; name: string }) => void;
-  onOpenFile: (file: { id: string; name: string }) => void;
+  onDownloadAttachment: (attachment: { id: string; name: string }) => void;
+  onOpenAttachment: (attachment: { id: string; name: string }) => void;
+  propositionId: string;
   sessionId: string;
 }) {
-  const { canEdit, canManageAttachments, files } = props.observation;
-  const { attach, detach, isPending, renaming } = useObservationFileActions({
+  const { attachments, canEdit, canManageAttachments } = props.observation;
+  const { attach, detach, isPending, renaming } = useObservationAttachmentActions({
     description: props.observation.description,
     id: props.observation.id,
     magistratId: props.observation.observant.id,
-    nominationFileId: props.nominationFileId,
+    propositionId: props.propositionId,
     receptionDate: props.observation.receptionDate,
     sessionId: props.sessionId,
   });
@@ -27,27 +27,27 @@ export function ObservationAttachmentsCard(props: {
   return (
     <DetailsCard>
       {renaming.modal}
-      <h2 className="fr-h4" id="observation-files-title">
+      <h2 className="fr-h4" id="observation-attachments-title">
         <FormattedMessage
           defaultMessage="{count, plural, one {Pièce jointe} other {Pièces jointes ({count})}}"
-          values={{ count: files.length }}
+          values={{ count: attachments.length }}
         />
       </h2>
 
-      {files.length > 0 ? (
-        <FileList aria-labelledby="observation-files-title">
-          {files.map((file) => (
+      {attachments.length > 0 ? (
+        <FileList aria-labelledby="observation-attachments-title">
+          {attachments.map((attachment) => (
             <FileListItem
-              addedAt={file.addedAt}
-              addedBy={file.addedBy}
+              addedAt={attachment.addedAt}
+              addedBy={attachment.addedBy}
               disabled={isPending}
-              key={file.id}
-              name={file.name}
-              onDelete={canManageAttachments ? () => detach(file) : undefined}
-              onDownload={() => props.onDownloadFile(file)}
-              onOpen={() => props.onOpenFile(file)}
-              onRename={canManageAttachments ? () => renaming.open(file) : undefined}
-              size={file.size}
+              key={attachment.id}
+              name={attachment.name}
+              onDelete={canManageAttachments ? () => detach(attachment) : undefined}
+              onDownload={() => props.onDownloadAttachment(attachment)}
+              onOpen={() => props.onOpenAttachment(attachment)}
+              onRename={canManageAttachments ? () => renaming.open(attachment) : undefined}
+              size={attachment.size}
             />
           ))}
         </FileList>
@@ -58,7 +58,7 @@ export function ObservationAttachmentsCard(props: {
       )}
 
       {canEdit && (
-        <div className={files.length > 0 ? 'fr-mt-6v' : undefined}>
+        <div className={attachments.length > 0 ? 'fr-mt-6v' : undefined}>
           <Upload
             accept={ATTACHMENT_FILE_TYPES}
             clearOnChange

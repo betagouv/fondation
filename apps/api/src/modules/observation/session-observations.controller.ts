@@ -15,7 +15,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
-import { LogAction, pathParam, targetOfNominationFiles } from '../action-log';
+import { LogAction, pathParam, targetOfPropositions } from '../action-log';
 import { FILE_EXTENSIONS, type Multipart, UseMultipartBody } from '../framework/files';
 import { ApiPaginated, type Pagination, QueryPagination } from '../framework/pagination';
 import type { RoleEnum } from '../shared/role.enum';
@@ -28,9 +28,9 @@ import {
 } from './infrastructure/dtos/observation.dto';
 import {
   CountedSessionObservationsDto,
-  ListedObservedNominationFilesDto,
+  ListedObservedPropositionsDto,
   ListedSessionObservationsDto,
-  ListObservedNominationFilesQueryDto,
+  ListObservedPropositionsQueryDto,
   ListSessionObservationsQueryDto,
 } from './infrastructure/dtos/session-observation.dto';
 import { ObservationsFilter } from './infrastructure/observation.filter';
@@ -85,20 +85,20 @@ export class SessionObservationsController {
     @Query() query: ListObservationsAttachmentsQueryDto,
   ): Promise<ListedObservationsAttachmentsDto> {
     return this.observations.listObservationsAttachments({
-      sessionId,
-      magistratId: query.magistratId,
       excludeObservationId: query.excludeObservationId,
+      magistratId: query.magistratId,
+      sessionId,
     });
   }
 
-  @Get('/observed-nomination-files')
+  @Get('/observed-propositions')
   @HasRole('SECRETARIAT_GENERAL')
-  @ZodResponse({ status: HttpStatus.OK, type: ListedObservedNominationFilesDto })
-  listObservedNominationFiles(
+  @ZodResponse({ status: HttpStatus.OK, type: ListedObservedPropositionsDto })
+  listObservedPropositions(
     @Param('sessionId', ParseUUIDPipe) sessionId: string,
-    @Query(ZodValidationPipe) query: ListObservedNominationFilesQueryDto,
-  ): Promise<ListedObservedNominationFilesDto> {
-    return this.observations.listObservedNominationFiles({ magistratId: query.magistratId, sessionId });
+    @Query(ZodValidationPipe) query: ListObservedPropositionsQueryDto,
+  ): Promise<ListedObservedPropositionsDto> {
+    return this.observations.listObservedPropositions({ magistratId: query.magistratId, sessionId });
   }
 
   @Post()
@@ -112,8 +112,8 @@ export class SessionObservationsController {
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   @LogAction('OBSERVATION_ADDED', (request) => [
-    targetOfNominationFiles({
-      nominationFileIds: (request.body as Multipart<typeof CreateObservationsDto>).form.nominationFileIds,
+    targetOfPropositions({
+      propositionIds: (request.body as Multipart<typeof CreateObservationsDto>).form.propositionIds,
       sessionId: pathParam(request, 'sessionId'),
     }),
   ])
@@ -128,7 +128,7 @@ export class SessionObservationsController {
       files: files ?? [],
       linkedAttachments: form.linkedObservationsAttachments,
       magistratId: form.magistratId,
-      nominationFileIds: form.nominationFileIds,
+      propositionIds: form.propositionIds,
       sessionId,
       userId,
     });
@@ -138,7 +138,7 @@ export class SessionObservationsController {
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  // like an outcome decided in bulk, the line is about the session, not each observation
+  // like an issue decided in bulk, the line is about the session, not each observation
   @LogAction('OBSERVATION_UPDATED')
   async followUpOnObservations(
     @AuthedUserId() userId: string,

@@ -7,7 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 
-const OBSERVATIONS_PER_FILE = 6;
+const OBSERVATIONS_PER_PROPOSITION = 6;
 
 @Injectable()
 export class ListObservationsAttachmentsQuery {
@@ -29,7 +29,7 @@ export class ListObservationsAttachmentsQuery {
     const observations = await this.db.tx.observation.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
-        files: {
+        attachments: {
           orderBy: { file: { createdAt: 'desc' } },
           select: { file: { select: { id: true, name: true } } },
           where: {
@@ -38,7 +38,7 @@ export class ListObservationsAttachmentsQuery {
           },
         },
         id: true,
-        nominationFileId: true,
+        propositionId: true,
       } satisfies Prisma.ObservationSelect,
       where: {
         id: { not: query.excludeObservationId },
@@ -47,13 +47,13 @@ export class ListObservationsAttachmentsQuery {
       },
     });
 
-    const keptPerFile = new Map<string, number>();
+    const keptPerProposition = new Map<string, number>();
     const items = observations.flatMap((observation) => {
-      const kept = keptPerFile.get(observation.nominationFileId) ?? 0;
-      if (kept === OBSERVATIONS_PER_FILE) return [];
-      keptPerFile.set(observation.nominationFileId, kept + 1);
+      const kept = keptPerProposition.get(observation.propositionId) ?? 0;
+      if (kept === OBSERVATIONS_PER_PROPOSITION) return [];
+      keptPerProposition.set(observation.propositionId, kept + 1);
 
-      return observation.files.map(({ file }) => ({
+      return observation.attachments.map(({ file }) => ({
         fileId: file.id,
         name: file.name,
         observationId: observation.id,
@@ -68,9 +68,9 @@ export class ListedObservationsAttachmentsDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        observationId: z.string(),
         fileId: z.string(),
         name: z.string(),
+        observationId: z.string(),
       }),
     ),
   }),

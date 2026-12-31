@@ -21,32 +21,32 @@ let searchFailed = false;
 let linkableAttachments: { observationId: string; fileId: string; name: string }[] = [];
 
 vi.mock('@queries/observations.queries', () => ({
-  useCreateObservationMutation: () => ({ mutate: createObservation, reset: vi.fn(), error: null }),
-  useCreateObservationsMutation: () => ({ mutate: vi.fn(), reset: vi.fn(), error: null }),
-  useUpdateObservationMutation: () => ({ mutate: updateObservation, reset: vi.fn(), error: updateError }),
+  useCreateObservationMutation: () => ({ error: null, mutate: createObservation, reset: vi.fn() }),
+  useCreateObservationsMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
+  useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
+  useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
+  useObservedPropositionsQuery: () => ({ data: undefined }),
   useSearchMagistratsQuery: () => ({
     data: searchFailed ? undefined : searchResults,
     isError: searchFailed,
     isLoading: false,
   }),
-  useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
-  useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
-  useObservedNominationFilesQuery: () => ({ data: undefined }),
+  useUpdateObservationMutation: () => ({ error: updateError, mutate: updateObservation, reset: vi.fn() }),
 }));
 let canManageAttachments = true;
 let updateError: Error | null = null;
 
-const PV = { observationId: 'other-observation', fileId: 'file-a', name: 'pv.pdf' };
-const NOTE = { observationId: 'other-observation', fileId: 'file-b', name: 'note.pdf' };
+const PV = { fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' };
+const NOTE = { fileId: 'file-b', name: 'note.pdf', observationId: 'other-observation' };
 
 const MARTIN: FoundMagistrat = {
-  currentPosition: {
-    function: { id: 'J', label: 'Juge' },
-    jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+  currentPoste: {
+    fonction: { id: 'J', label: 'Juge' },
+    juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',
   grade: 'G1',
-  gradeAndJurisdiction: 'G1 - TJ NANTES',
+  gradeAndJuridiction: 'G1 - TJ NANTES',
   id: 'magistrat-1',
   lastName: 'Martin',
   name: 'MARTIN Léa',
@@ -55,13 +55,13 @@ const MARTIN: FoundMagistrat = {
 };
 
 const DUPONT: FoundMagistrat = {
-  currentPosition: {
-    function: null,
-    jurisdiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
+  currentPoste: {
+    fonction: null,
+    juridiction: { id: 'TJ  RENNES', label: 'Tribunal judiciaire de Rennes' },
   },
   firstName: 'Marc',
   grade: null,
-  gradeAndJurisdiction: 'TJ RENNES',
+  gradeAndJuridiction: 'TJ RENNES',
   id: 'magistrat-2',
   lastName: 'Dupont',
   name: 'DUPONT Marc',
@@ -70,19 +70,19 @@ const DUPONT: FoundMagistrat = {
 };
 
 const OBSERVATION: Observation = {
+  attachments: [
+    { addedAt: '2026-07-02T08:30:00.000Z', addedBy: null, id: 'file-1', name: 'courrier.pdf', size: null },
+    { addedAt: '2026-07-02T08:30:00.000Z', addedBy: null, id: 'file-2', name: 'annexe.docx', size: null },
+  ],
   audition: null,
   createdAt: '2026-07-13',
   createdBy: { firstName: 'Anne', id: 'user-1', lastName: 'Roy' },
   dateReception: '2026-07-02T00:00:00.000Z',
   description: 'Observation initiale',
-  files: [
-    { addedAt: '2026-07-02T08:30:00.000Z', addedBy: null, id: 'file-1', name: 'courrier.pdf', size: null },
-    { addedAt: '2026-07-02T08:30:00.000Z', addedBy: null, id: 'file-2', name: 'annexe.docx', size: null },
-  ],
   followUp: null,
   id: 'observation-1',
   magistrat: {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'Léa',
     id: 'magistrat-1',
     lastName: 'Martin',
@@ -100,7 +100,7 @@ function renderForm(observation?: Observation, onFormStateChange?: (state: FormS
           onFormStateChange={onFormStateChange}
           onPending={vi.fn()}
           sessionId="session-1"
-          target={{ kind: 'nominationFile', nominationFileId: 'nomination-file', observation }}
+          target={{ kind: 'proposition', observation, propositionId: 'proposition' }}
         />
         <button form="observation-form" type="submit">
           Envoyer
@@ -163,7 +163,7 @@ describe('ObservationForm linkable attachments', () => {
 
     expect(updateObservation).toHaveBeenCalledWith(
       expect.objectContaining({
-        linkedObservationsAttachments: [{ observationId: NOTE.observationId, fileId: NOTE.fileId }],
+        linkedObservationsAttachments: [{ fileId: NOTE.fileId, observationId: NOTE.observationId }],
       }),
       expect.anything(),
     );
@@ -171,7 +171,7 @@ describe('ObservationForm linkable attachments', () => {
 });
 
 describe('ObservationForm magistrat combobox', () => {
-  it('describes each option by the grade and the labels of the current position', async () => {
+  it('describes each option by the grade and the labels of the current poste', async () => {
     const user = userEvent.setup();
     searchResults = [MARTIN, DUPONT];
     renderForm();
@@ -183,7 +183,7 @@ describe('ObservationForm magistrat combobox', () => {
     expect(dupont).not.toHaveTextContent('TJ');
   });
 
-  it('labels the selected magistrat with their current position', async () => {
+  it('labels the selected magistrat with their current poste', async () => {
     const user = userEvent.setup();
     searchResults = [MARTIN];
     renderForm();
@@ -318,7 +318,7 @@ describe('ObservationForm', () => {
     await user.click(screen.getByRole('button', { name: 'Envoyer' }));
 
     expect(updateObservation).toHaveBeenCalledWith(
-      expect.objectContaining({ observationId: 'observation-1', detachFileIds: ['file-1'] }),
+      expect.objectContaining({ detachFileIds: ['file-1'], observationId: 'observation-1' }),
       expect.anything(),
     );
   });
@@ -332,7 +332,7 @@ describe('ObservationForm', () => {
     );
   });
 
-  it('keeps the files of an observation in a dossier figé', () => {
+  it('keeps the files of an observation in a proposition figée', () => {
     canManageAttachments = false;
     renderForm(OBSERVATION);
 
@@ -387,7 +387,7 @@ describe('ObservationForm', () => {
 
   it('accepts an observation left without text nor attachment as the domain allows it', async () => {
     const user = userEvent.setup();
-    renderForm({ ...OBSERVATION, description: '', files: [OBSERVATION.files[0]!] });
+    renderForm({ ...OBSERVATION, attachments: [OBSERVATION.attachments[0]!], description: '' });
 
     await user.click(removeFileButton('courrier.pdf'));
     await user.click(screen.getByRole('button', { name: 'Envoyer' }));

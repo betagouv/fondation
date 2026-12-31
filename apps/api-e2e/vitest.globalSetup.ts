@@ -10,7 +10,7 @@ import { makeLolfiFixture } from './src/fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './src/fixtures/session.fixture.ts';
 import { TestStepsAdmin } from './src/steps.ts';
 import { startApi } from './src/utils/api.ts';
-import { functions, jurisdictions } from './src/utils/seed.ts';
+import { fonctions, juridictions } from './src/utils/seed.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fondation:secret@localhost:5435/fondation_test';
 
@@ -19,31 +19,31 @@ async function truncate() {
   await sql`
     -- one statement: each cascade reaches the same tables, and emptying one again in a transaction takes longer
     truncate
-      "identity_and_access_context"."users",
-      "identity_and_access_context"."login_attempts",
-      "identity_and_access_context"."api_clients",
-      "identity_and_access_context"."unrecognised_magistrat_email",
-      "data_administration_context"."session",
-      "data_administration_context"."jurisdictions",
-      "data_administration_context"."function",
+      -- the users, the juridictions and the magistrats below take with them the journal, the targets and the
+      -- candidatures of the appels, not the appels
+      "appels_a_candidatures_context"."appel_a_candidatures",
+      "appels_a_candidatures_context"."appel_a_candidatures_destinataire",
+      "data_administration_context"."fonction",
       "data_administration_context"."grade",
+      "data_administration_context"."juridictions",
       "data_administration_context"."magistrat",
-      "nominations_context"."session",
-      -- the users, the jurisdictions and the magistrats above take with them the journal, the targets and the
-      -- applications of the calls, not the calls
-      "nominations_context"."call_for_applications",
-      "nominations_context"."call_for_applications_recipient",
-      "nominations_context"."news_publications",
-      "reports_context"."reports",
+      "data_administration_context"."session",
+      "docs"."ordre_du_jour",
       "files_context"."files",
+      "identity_and_access_context"."api_clients",
+      "identity_and_access_context"."login_attempts",
+      "identity_and_access_context"."unrecognised_magistrat_email",
+      "identity_and_access_context"."users",
       "jobs"."ingestion_job",
       "jobs"."lolfi_transparence_anomaly",
-      "docs"."ordre_du_jour"
+      "reports_context"."rapports",
+      "sessions_context"."session",
+      "support_context"."news_publications"
     cascade;
 
     -- the files of assets/news, published at fixed dates: two news of a same day of Paris, one later, one whose
     -- file left the build. FON-1000004 is never published
-    insert into "nominations_context"."news_publications" ("news_id", "published_at", "tag")
+    insert into "support_context"."news_publications" ("news_id", "published_at", "tag")
     values
       ('FON-1000001', '2026-03-02T08:00:00', 'e2e'),
       ('FON-1000002', '2026-03-02T16:00:00', 'e2e'),
@@ -51,7 +51,7 @@ async function truncate() {
       ('FON-1000099', '2026-05-20T08:00:00', 'e2e');
 
     -- truncating the users takes the help pages along, which the migration created once
-    insert into "nominations_context"."help_pages" ("content", "page", "updated_at")
+    insert into "support_context"."help_pages" ("content", "page", "updated_at")
     values ('', 'MEMBRE', now()), ('', 'SECRETARIAT_GENERAL', now());
   `.simple();
 
@@ -76,76 +76,76 @@ async function seed(apiUrl: string) {
 
   await sessions.createMany([
     {
-      name: `${id('seed')}|PARQUET`,
-      createdAt: '01/07/2026',
       candidates: [
         {
-          position: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['CA  LYON'],
-          },
-          targetPosition: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['CA  AIX EN PROVENCE'],
-          },
           firstName: 'user #1 first name',
           lastName: 'user #1 last name',
+          poste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['CA  LYON'],
+          },
+          targetPoste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['CA  AIX EN PROVENCE'],
+          },
         },
         {
-          position: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['CA  REIMS'],
-          },
-          targetPosition: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['CA  AMIENS'],
-          },
           firstName: `user #2 first name`,
           lastName: 'user #2 last name',
+          poste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['CA  REIMS'],
+          },
+          targetPoste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['CA  AMIENS'],
+          },
         },
         {
-          position: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['TJ  NARBONNE'],
-          },
-          targetPosition: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['TJ  GRASSE'],
-          },
           firstName: `user #3 first name`,
           lastName: 'user #3 last name',
+          poste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['TJ  NARBONNE'],
+          },
+          targetPoste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['TJ  GRASSE'],
+          },
         },
         {
-          position: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['TJ  BEZIERS'],
-          },
-          targetPosition: {
-            function: functions.PR,
-            jurisdiction: jurisdictions['TJ  TOULON'],
-          },
           firstName: `user #4 first name`,
           lastName: 'user #4 last name',
+          poste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['TJ  BEZIERS'],
+          },
+          targetPoste: {
+            fonction: fonctions.PR,
+            juridiction: juridictions['TJ  TOULON'],
+          },
         },
       ],
+      createdAt: '01/07/2026',
+      name: `${id('seed')}|PARQUET`,
     },
     {
-      name: `${id('seed')}|SIEGE`,
-      createdAt: '01/07/2026',
       candidates: [
         {
-          position: {
-            function: functions.P,
-            jurisdiction: jurisdictions['CA  GRENOBLE'],
-          },
-          targetPosition: {
-            function: functions.P,
-            jurisdiction: jurisdictions['CA  AMIENS'],
-          },
           firstName: `user #4 first name`,
           lastName: 'user #4 last name',
+          poste: {
+            fonction: fonctions.P,
+            juridiction: juridictions['CA  GRENOBLE'],
+          },
+          targetPoste: {
+            fonction: fonctions.P,
+            juridiction: juridictions['CA  AMIENS'],
+          },
         },
       ],
+      createdAt: '01/07/2026',
+      name: `${id('seed')}|SIEGE`,
     },
   ]);
 }

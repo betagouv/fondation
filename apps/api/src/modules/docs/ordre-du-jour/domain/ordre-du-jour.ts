@@ -6,13 +6,13 @@ import { UserFonctionAuCsmEnum } from '../../../shared/user-fonction-au-csm.enum
 import { type DocSystemUpdateCause } from '../../shared/domain/doc-system-update-cause';
 import { canDiscardDraft, canValidateDocument } from '../../shared/domain/document.policies';
 import { type DraftChanges } from '../../shared/domain/draft-changes-by';
-import { type CurrentNames, type NamedMember, NO_CURRENT_NAMES } from '../../shared/domain/named-member';
+import { type CurrentNames, type NamedMembre, NO_CURRENT_NAMES } from '../../shared/domain/named-membre';
 
-import { OrdreDuJourNominationFile } from './ordre-du-jour-nomination-file';
+import { OrdreDuJourProposition } from './ordre-du-jour-proposition';
 import {
   type OrdreDuJourPresidentDeSeanceName,
-  OrdreDuJourFilesDiff,
-  OrdreDuJourFilesReportersDiff,
+  OrdreDuJourPropositionsDiff,
+  OrdreDuJourPropositionsRapporteursDiff,
   OrdreDuJourMetadataDiff,
   OrdreDuJourSnapshot,
 } from './ordre-du-jour-snapshot';
@@ -40,8 +40,8 @@ export class OrdreDuJourCreated {
       titre: string | null;
     },
     readonly date: Date,
-    readonly sessionMeetingDate: Date,
-    readonly nominationFiles: readonly OrdreDuJourNominationFile[],
+    readonly seanceDate: Date,
+    readonly propositions: readonly OrdreDuJourProposition[],
   ) {}
 }
 
@@ -90,25 +90,24 @@ export class OrdreDuJourMetadataUpdated {
   ) {}
 }
 
-export class OrdreDuJourFilesUpdated {
+export class OrdreDuJourPropositionsUpdated {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     readonly authorId: Id<'AuthorId'>,
     readonly sessionId: Id<'SessionId'>,
-    readonly update: Pick<Extract<OrdreDuJourFilesDiff, { hasAny: true }>, 'added' | 'removed'>,
+    readonly update: Pick<Extract<OrdreDuJourPropositionsDiff, { hasAny: true }>, 'added' | 'removed'>,
   ) {}
 }
 
-export class OrdreDuJourFilesReportersUpdated {
+export class OrdreDuJourPropositionsRapporteursUpdated {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
-    readonly files: readonly {
+    readonly propositions: readonly {
       /** the block written by hand keeps its text but no longer names who reports */
       isOutdated: boolean;
-      nominationFileId: string;
-      reporters: readonly NamedMember[];
+      propositionId: string;
+      rapporteurs: readonly NamedMembre[];
     }[],
-    /** the stored document reads differently and is rendered again */
     readonly changesDocument: boolean,
   ) {}
 }
@@ -122,36 +121,36 @@ export class OrdreDuJourPresidentDeSeanceRenamed {
   ) {}
 }
 
-export class OrdreDuJourFileBlockEdited {
+export class OrdreDuJourPropositionBlockEdited {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
     readonly html: string,
     readonly outdated: boolean,
     readonly authorId: string,
   ) {}
 }
 
-export class OrdreDuJourFileBlockReset {
+export class OrdreDuJourPropositionBlockReset {
   constructor(
     readonly ordreDuJourId: Id<'OrdreDuJourId'>,
-    readonly nominationFileId: string,
+    readonly propositionId: string,
   ) {}
 }
 
 export type OrdreDuJourEvent =
   | OrdreDuJourCreated
   | OrdreDuJourMetadataUpdated
-  | OrdreDuJourFilesUpdated
+  | OrdreDuJourPropositionsUpdated
   | OrdreDuJourDeleted
   | OrdreDuJourDraftOpened
   | OrdreDuJourDraftEdited
   | OrdreDuJourDraftUpdatedBySystem
   | OrdreDuJourValidated
   | OrdreDuJourDraftDiscarded
-  | OrdreDuJourFileBlockEdited
-  | OrdreDuJourFileBlockReset
-  | OrdreDuJourFilesReportersUpdated
+  | OrdreDuJourPropositionBlockEdited
+  | OrdreDuJourPropositionBlockReset
+  | OrdreDuJourPropositionsRapporteursUpdated
   | OrdreDuJourPresidentDeSeanceRenamed;
 
 export class EmptyOrdreDuJour extends Error {}
@@ -162,26 +161,26 @@ export class OrdreDuJourDocumentNotStored extends Error {}
 export class OrdreDuJourWithoutValidatedVersion extends Error {}
 export class OrdreDuJourDraftChangedByTheApplication extends Error {}
 
-export class UnknownOrdreDuJourFileBlock extends Error {}
+export class UnknownOrdreDuJourPropositionBlock extends Error {}
 
-export class OrdreDuJourFilesAlreadyReported extends Error {
-  constructor(readonly fileIds: readonly string[]) {
+export class OrdreDuJourPropositionsAlreadyInNotice extends Error {
+  constructor(readonly propositionIds: readonly string[]) {
     super();
   }
 }
 
-export class OrdreDuJourFilesOutsideSession extends Error {
-  constructor(readonly fileIds: readonly string[]) {
+export class OrdreDuJourPropositionsOutsideSession extends Error {
+  constructor(readonly propositionIds: readonly string[]) {
     super();
   }
 }
 
 /**
  * false when only the names behind a block written by hand changed: the ordre du jour reads the same.
- * TODO: see changesDocument in OfficialReport, which tells a renaming apart the same way
+ * TODO: see changesDocument in ProcesVerbal, which tells a renaming apart the same way
  */
-function changesDocument(diff: Extract<OrdreDuJourFilesReportersDiff, { hasAny: true }>): boolean {
-  return diff.updated.some((file) => file.whoChanged || !file.isManuallyEdited);
+function changesDocument(diff: Extract<OrdreDuJourPropositionsRapporteursDiff, { hasAny: true }>): boolean {
+  return diff.updated.some((proposition) => proposition.whoChanged || !proposition.isManuallyEdited);
 }
 
 export class OrdreDuJour {
@@ -193,7 +192,7 @@ export class OrdreDuJour {
   private constructor(
     readonly id: Id<'OrdreDuJourId'>,
     readonly sessionId: Id<'SessionId'>,
-    readonly officialReportId: Id<'OfficialReportId'> | null,
+    readonly procesVerbalId: Id<'ProcesVerbalId'> | null,
     actorId: string | null,
     isDocumentStored: boolean,
     isValidated: boolean,
@@ -213,24 +212,24 @@ export class OrdreDuJour {
   static from(props: {
     /** whoever is acting on the ordre du jour: the draft a change opens is theirs, not the previous author's */
     actorId?: string | null;
-    /** how its reporters are printed today: a draft opened on the validated ordre du jour starts from these names */
+    /** a draft opened on the validated ordre du jour starts from these names */
     currentNames?: CurrentNames;
     /**
      * how its président de séance is named today, for a draft opened on the validated ordre du jour to sign with it.
-     * TODO: see FON-805, for the official report to follow the name of its président de séance the same way
+     * TODO: see FON-805, for the procès-verbal to follow the name of its président de séance the same way
      */
     currentPresidentDeSeance?: OrdreDuJourPresidentDeSeanceName | null;
     id: Id<'OrdreDuJourId'>;
     isDocumentStored?: boolean;
     isValidated?: boolean;
-    officialReportId: Id<'OfficialReportId'> | null;
+    procesVerbalId: Id<'ProcesVerbalId'> | null;
     sessionId: Id<'SessionId'>;
     snapshot?: OrdreDuJourSnapshot;
   }): OrdreDuJour {
     return new OrdreDuJour(
       props.id,
       props.sessionId,
-      props.officialReportId,
+      props.procesVerbalId,
       props.actorId ?? null,
       props.isDocumentStored ?? false,
       props.isValidated ?? false,
@@ -277,7 +276,7 @@ export class OrdreDuJour {
     authorId: string;
     date: DateOnly;
     presidentDeSeanceId: string;
-    sessionMeetingDate: DateOnly;
+    seanceDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const diff = assertIsDefined(this.snapshot).diffMetadata(command);
     if (diff.hasAny) {
@@ -290,32 +289,32 @@ export class OrdreDuJour {
     return diff;
   }
 
-  updateFiles(command: {
-    actedNominationFileIds: ReadonlySet<string>;
+  updatePropositions(command: {
+    actedPropositionIds: ReadonlySet<string>;
     authorId: string;
-    nominationFileIds: Set<string>;
-    /** the requested files the ordre du jour's session holds: a file kept from before may have left it since */
-    sessionNominationFileIds: ReadonlySet<string>;
-  }): OrdreDuJourFilesDiff {
-    if (command.nominationFileIds.size === 0) throw new EmptyOrdreDuJour();
+    propositionIds: Set<string>;
+    /** a proposition kept from before may have left the session since */
+    sessionPropositionIds: ReadonlySet<string>;
+  }): OrdreDuJourPropositionsDiff {
+    if (command.propositionIds.size === 0) throw new EmptyOrdreDuJour();
 
-    const diff = assertIsDefined(this.snapshot).diffFiles({
-      fileIds: new Set(command.nominationFileIds),
+    const diff = assertIsDefined(this.snapshot).diffPropositions({
+      propositionIds: new Set(command.propositionIds),
     });
 
     if (!diff.hasAny) return diff;
 
-    const outsideSession = diff.added.filter((id) => !command.sessionNominationFileIds.has(id));
-    if (outsideSession.length > 0) throw new OrdreDuJourFilesOutsideSession(outsideSession);
+    const outsideSession = diff.added.filter((id) => !command.sessionPropositionIds.has(id));
+    if (outsideSession.length > 0) throw new OrdreDuJourPropositionsOutsideSession(outsideSession);
 
-    const alreadyPresented = diff.added.filter((nominationFileId) =>
-      command.actedNominationFileIds.has(nominationFileId),
+    const alreadyInNotice = diff.added.filter((propositionId) =>
+      command.actedPropositionIds.has(propositionId),
     );
-    if (alreadyPresented.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyPresented);
+    if (alreadyInNotice.length > 0) throw new OrdreDuJourPropositionsAlreadyInNotice(alreadyInNotice);
 
     this.openDraft();
     this.#messages.push(
-      new OrdreDuJourFilesUpdated(this.id, makeId('AuthorId', command.authorId), this.sessionId, diff),
+      new OrdreDuJourPropositionsUpdated(this.id, makeId('AuthorId', command.authorId), this.sessionId, diff),
     );
 
     return diff;
@@ -325,22 +324,22 @@ export class OrdreDuJour {
    * a validated ordre du jour was sent as it reads: only a change of who reports opens a draft. In a draft, a
    * new name tells the reader only when a block shows it, so a draft changed out of sight stays theirs.
    */
-  updateFilesReporters(command: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMember[] }[];
+  updatePropositionsRapporteurs(command: {
+    propositions: readonly { id: string; rapporteurs: readonly NamedMembre[] }[];
   }): void {
-    const diff = assertIsDefined(this.snapshot).diffReporters(command);
+    const diff = assertIsDefined(this.snapshot).diffRapporteurs(command);
     if (!diff.hasAny) return;
 
-    const whoChanged = diff.updated.some((file) => file.whoChanged);
+    const whoChanged = diff.updated.some((proposition) => proposition.whoChanged);
     if (this.#isValidated && !whoChanged) return;
 
-    if (whoChanged) this.openDraft('REPORTERS');
+    if (whoChanged) this.openDraft('RAPPORTEURS');
     else if (changesDocument(diff)) this.openDraft('DESIGNATION');
 
-    this.pushReportersUpdated(diff);
+    this.pushRapporteursUpdated(diff);
   }
 
-  /** a validated ordre du jour keeps the name it was sent with: only a draft signs with the new name of the président de séance */
+  /** a validated ordre du jour keeps the name it was sent with: only a draft follows */
   followPresidentDeSeanceName(presidentDeSeance: OrdreDuJourPresidentDeSeanceName): void {
     if (this.#isValidated || !assertIsDefined(this.snapshot).isPresidentDeSeanceRenamed(presidentDeSeance))
       return;
@@ -349,10 +348,10 @@ export class OrdreDuJour {
     this.pushPresidentDeSeanceRenamed(presidentDeSeance);
   }
 
-  /** a draft opened on the validated ordre du jour names its members as they are today, a change nobody made */
+  /** a draft opened on the validated ordre du jour names its membres as they are today, a change nobody made */
   private followCurrentNames(): void {
     const diff = this.snapshot?.diffNames(this.currentNames);
-    if (diff?.hasAny) this.pushReportersUpdated(diff);
+    if (diff?.hasAny) this.pushRapporteursUpdated(diff);
 
     const presidentDeSeance = this.currentPresidentDeSeance;
     if (presidentDeSeance && this.snapshot?.isPresidentDeSeanceRenamed(presidentDeSeance))
@@ -369,14 +368,16 @@ export class OrdreDuJour {
     );
   }
 
-  private pushReportersUpdated(diff: Extract<OrdreDuJourFilesReportersDiff, { hasAny: true }>): void {
+  private pushRapporteursUpdated(
+    diff: Extract<OrdreDuJourPropositionsRapporteursDiff, { hasAny: true }>,
+  ): void {
     this.#messages.push(
-      new OrdreDuJourFilesReportersUpdated(
+      new OrdreDuJourPropositionsRapporteursUpdated(
         this.id,
-        diff.updated.map(({ isManuallyEdited, nominationFileId, reporters, whoChanged }) => ({
+        diff.updated.map(({ isManuallyEdited, propositionId, rapporteurs, whoChanged }) => ({
           isOutdated: isManuallyEdited && whoChanged,
-          nominationFileId,
-          reporters,
+          propositionId,
+          rapporteurs,
         })),
         changesDocument(diff),
       ),
@@ -387,14 +388,19 @@ export class OrdreDuJour {
     this.#messages.push(new OrdreDuJourDeleted(this.id));
   }
 
-  editFileBlock(command: { authorId: string; fileId: bigint; html: string; outdated: boolean }): void {
-    const nominationFileId = this.blockProposition(command);
+  editPropositionBlock(command: {
+    authorId: string;
+    html: string;
+    ordreDuJourPropositionId: bigint;
+    outdated: boolean;
+  }): void {
+    const propositionId = this.blockProposition(command);
 
     this.openDraft();
     this.#messages.push(
-      new OrdreDuJourFileBlockEdited(
+      new OrdreDuJourPropositionBlockEdited(
         this.id,
-        nominationFileId,
+        propositionId,
         command.html,
         command.outdated,
         command.authorId,
@@ -402,27 +408,24 @@ export class OrdreDuJour {
     );
   }
 
-  resetFileBlock(command: { fileId: bigint }): void {
-    const nominationFileId = this.blockProposition(command);
+  resetPropositionBlock(command: { ordreDuJourPropositionId: bigint }): void {
+    const propositionId = this.blockProposition(command);
 
     this.openDraft();
-    this.#messages.push(new OrdreDuJourFileBlockReset(this.id, nominationFileId));
+    this.#messages.push(new OrdreDuJourPropositionBlockReset(this.id, propositionId));
   }
 
-  private blockProposition(command: { fileId: bigint }): string {
-    const nominationFileId = assertIsDefined(this.snapshot).nominationFileIdOf(command.fileId);
-    if (!nominationFileId) throw new UnknownOrdreDuJourFileBlock();
+  private blockProposition(command: { ordreDuJourPropositionId: bigint }): string {
+    const propositionId = assertIsDefined(this.snapshot).propositionIdOf(command.ordreDuJourPropositionId);
+    if (!propositionId) throw new UnknownOrdreDuJourPropositionBlock();
 
-    return nominationFileId;
+    return propositionId;
   }
 
   static create(props: {
-    actedNominationFileIds: ReadonlySet<string>;
+    actedPropositionIds: ReadonlySet<string>;
     authorId: string;
     date: DateOnly;
-    /** the requested files: nominationFiles holds only those of the session */
-    nominationFileIds: ReadonlySet<string>;
-    nominationFiles: readonly OrdreDuJourNominationFile[];
     presidentDeSeance: {
       firstName: string;
       fonctionAuCsm: UserFonctionAuCsmEnum | null;
@@ -431,25 +434,26 @@ export class OrdreDuJour {
       lastName: string;
       titre: string | null;
     };
+    /** the requested propositions: `propositions` holds only those of the session */
+    propositionIds: ReadonlySet<string>;
+    propositions: readonly OrdreDuJourProposition[];
+    seanceDate: DateOnly;
     sessionId: string;
-    sessionMeetingDate: DateOnly;
-    sessionNominationFileIds: ReadonlySet<string>;
+    sessionPropositionIds: ReadonlySet<string>;
   }): OrdreDuJour {
-    const outsideSession = [...props.nominationFileIds].filter(
-      (id) => !props.sessionNominationFileIds.has(id),
-    );
-    if (outsideSession.length > 0) throw new OrdreDuJourFilesOutsideSession(outsideSession);
+    const outsideSession = [...props.propositionIds].filter((id) => !props.sessionPropositionIds.has(id));
+    if (outsideSession.length > 0) throw new OrdreDuJourPropositionsOutsideSession(outsideSession);
 
-    if (props.nominationFiles.length === 0) throw new EmptyOrdreDuJour();
+    if (props.propositions.length === 0) throw new EmptyOrdreDuJour();
 
-    const alreadyPresented = props.nominationFiles.flatMap(({ id }) =>
-      props.actedNominationFileIds.has(id) ? [id] : [],
+    const alreadyInNotice = props.propositions.flatMap(({ id }) =>
+      props.actedPropositionIds.has(id) ? [id] : [],
     );
-    if (alreadyPresented.length > 0) throw new OrdreDuJourFilesAlreadyReported(alreadyPresented);
+    if (alreadyInNotice.length > 0) throw new OrdreDuJourPropositionsAlreadyInNotice(alreadyInNotice);
 
     const ordreDuJour = OrdreDuJour.from({
       id: makeId('OrdreDuJourId'),
-      officialReportId: null,
+      procesVerbalId: null,
       sessionId: makeId('SessionId', props.sessionId),
     });
 
@@ -460,8 +464,8 @@ export class OrdreDuJour {
         makeId('AuthorId', props.authorId),
         { ...props.presidentDeSeance, id: makeId('PresidentDeSeanceId', props.presidentDeSeance.id) },
         props.date.toDate(),
-        props.sessionMeetingDate.toDate(),
-        props.nominationFiles,
+        props.seanceDate.toDate(),
+        props.propositions,
       ),
     );
 

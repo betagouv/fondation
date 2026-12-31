@@ -1,5 +1,5 @@
 import { generateHTML, generateJSON } from '@tiptap/core';
-import React from 'react';
+import { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 
 import { lowerTitles, useTipTapExtensions } from '@/shared/ui/tip-tap-editor';
@@ -55,7 +55,7 @@ function withNavigation(html: string): { html: string; sections: Section[] } {
 export function HelpPageContent(props: { content: string }) {
   const extensions = useTipTapExtensions({ features: 'page' });
   const { formatMessage } = useIntl();
-  const { html, sections } = React.useMemo(
+  const { html, sections } = useMemo(
     () =>
       withNavigation(
         lowerTitles(generateHTML(generateJSON(props.content, extensions), extensions), { by: 1 }),

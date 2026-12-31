@@ -21,29 +21,29 @@ est remis à Akabia, qui code le site sans lire notre code.
 
 ## Décision
 
-- **Identifiant choisi par le client** : `PUT /api/public/v1/applications/:applicationId`, un UUID
+- **Identifiant choisi par le client** : `PUT /api/public/v1/candidatures/:candidatureId`, un UUID
   tiré par le site. Le site n'a aucun identifiant de Fondation à garder, et un renvoi après une
   réponse perdue ne crée pas de doublon.
 - **PUT idempotent** : le corps porte la ressource entière. Le même envoi répété répond 204 sans
   rien changer.
 - **Le `changedAt` le plus récent gagne** : un envoi dont le `changedAt` (à la milliseconde) ne
   dépasse pas celui qu'on a reçoit 204 sans effet. À `changedAt` égal, le premier reçu fait foi.
-  `fondation.application.outcome` (`STORED` ou `IGNORED`) dit dans l'évènement de requête ce qui
+  `fondation.candidature.outcome` (`STORED` ou `IGNORED`) dit dans l'évènement de requête ce qui
   s'est passé. Une ressource se retire par un statut (`WITHDRAWN`), jamais par un `DELETE`.
-- **Verrou sur le parent en tête de transaction** : `lockCallForApplicationsRawQuery` prend la
+- **Verrou sur le parent en tête de transaction** : `lockAppelACandidaturesRawQuery` prend la
   ligne de l'appel `FOR UPDATE` avant de lire la candidature. Deux envois rapprochés de la même
   candidature passent l'un après l'autre, le second lit ce que le premier a écrit. La
   modification et la suppression de l'appel attendent aussi : la suppression, refusée par le
   domaine dès la première candidature, l'est encore par la clé étrangère `RESTRICT` si une
   candidature arrive entre sa lecture et son `DELETE` (P2003 traduit en la même erreur).
-- **Insertion explicite plutôt qu'`upsert`** : le domaine choisit entre `ApplicationReceived`
-  (`create`) et `ApplicationReplaced` (`update` des seules colonnes modifiables). Une ligne
+- **Insertion explicite plutôt qu'`upsert`** : le domaine choisit entre `CandidatureReceived`
+  (`create`) et `CandidatureReplaced` (`update` des seules colonnes modifiables). Une ligne
   apparue entre la lecture et l'écriture, ce que le verrou ne couvre pas quand le même identifiant
   arrive sous deux appels différents, fait échouer l'insertion au lieu d'écraser une candidature
-  d'un autre appel sans passer par `APPLICATION_MISMATCH`.
+  d'un autre appel sans passer par `CANDIDATURE_MISMATCH`.
 - **Erreurs `{ error: CODE }` par un intercepteur de domaine** : le domaine lève ses propres
-  erreurs ; `ApplicationsFilter` les traduit en statut HTTP et en code, pris dans le `z.enum` de
-  `SendApplicationRefusedDto`, avec l'erreur du domaine en `cause` pour l'évènement de requête. Un
+  erreurs ; `CandidaturesFilter` les traduit en statut HTTP et en code, pris dans le `z.enum` de
+  `SendCandidatureRefusedDto`, avec l'erreur du domaine en `cause` pour l'évènement de requête. Un
   client API teste un code, là où l'interface du Secrétariat général affiche un
   `{ validationError }` en français.
 - **Descriptions du contrat par `.meta({ description })`** : la compilation efface la JSDoc, qui
@@ -84,7 +84,7 @@ est remis à Akabia, qui code le site sans lire notre code.
 - Le même identifiant envoyé en même temps sous deux appels différents finit en 500 (P2002) pour
   le second. C'est accepté : le site tire un UUID par candidature.
 - Un appel qui a reçu une candidature, même retirée, ne se supprime plus. Le contrat sert
-  `canDelete`, calculé par la même règle du domaine que `CallForApplications.delete` : le
+  `canDelete`, calculé par la même règle du domaine que `AppelACandidatures.delete` : le
   Secrétariat général ne voit plus le bouton « Supprimer ». Une candidature arrivée après
   l'affichage de la page reste refusée au clic, avec son message.
 - Une prochaine ressource envoyée par un client API reprend ce motif : identifiant du client, `PUT`

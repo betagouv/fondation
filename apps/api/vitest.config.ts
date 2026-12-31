@@ -3,13 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   oxc: { decorator: { emitDecoratorMetadata: true, legacy: true } },
   test: {
-    name: 'api',
-    globals: true,
-    environment: 'node',
-    env: { TZ: 'Etc/UTC' },
-    include: ['src/**/*.spec.ts'],
     coverage: {
-      include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.d.ts',
         'src/**/*.{spec,e2e-spec}.ts',
@@ -17,7 +11,13 @@ export default defineConfig({
         'src/main.e2e.ts',
         'src/main.ts',
       ],
+      include: ['src/**/*.ts'],
       reportsDirectory: './coverage',
     },
+    env: { TZ: 'Etc/UTC' },
+    environment: 'node',
+    globals: true,
+    include: ['src/**/*.spec.ts'],
+    name: 'api',
   },
 });

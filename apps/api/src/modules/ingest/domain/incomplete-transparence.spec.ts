@@ -13,7 +13,7 @@ describe('incompleteTransparenceReason', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 7, perFormation: { SIEGE: 0, PARQUET: 0 } },
+          designations: { candidatures: 7, perFormation: { PARQUET: 0, SIEGE: 0 } },
           formationsWithSession: noSession,
           publishedAt: published,
         },
@@ -26,7 +26,7 @@ describe('incompleteTransparenceReason', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 114, perFormation: { SIEGE: 20, PARQUET: 3 } },
+          designations: { candidatures: 114, perFormation: { PARQUET: 3, SIEGE: 20 } },
           formationsWithSession: new Set<FormationEnum>(['SIEGE']),
           publishedAt: published,
         },
@@ -39,7 +39,7 @@ describe('incompleteTransparenceReason', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 40, perFormation: { SIEGE: 1, PARQUET: 4 } },
+          designations: { candidatures: 40, perFormation: { PARQUET: 4, SIEGE: 1 } },
           formationsWithSession: noSession,
           publishedAt: published,
         },
@@ -48,11 +48,11 @@ describe('incompleteTransparenceReason', () => {
     ).toBe('1 proposition au siège sans session, 4 propositions au parquet sans session');
   });
 
-  it('stays quiet on a transparence whose positions are simply left unfilled', () => {
+  it('stays quiet on a transparence whose postes are simply left unfilled', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 3538, perFormation: { SIEGE: 707, PARQUET: 303 } },
+          designations: { candidatures: 3538, perFormation: { PARQUET: 303, SIEGE: 707 } },
           formationsWithSession: new Set<FormationEnum>(['SIEGE', 'PARQUET']),
           publishedAt: published,
         },
@@ -65,7 +65,7 @@ describe('incompleteTransparenceReason', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 98, perFormation: { SIEGE: 0, PARQUET: 18 } },
+          designations: { candidatures: 98, perFormation: { PARQUET: 18, SIEGE: 0 } },
           formationsWithSession: new Set<FormationEnum>(['PARQUET']),
           publishedAt: published,
         },
@@ -78,7 +78,7 @@ describe('incompleteTransparenceReason', () => {
     expect(
       incompleteTransparenceReason(
         {
-          designations: { candidatures: 1, perFormation: { SIEGE: 0, PARQUET: 0 } },
+          designations: { candidatures: 1, perFormation: { PARQUET: 0, SIEGE: 0 } },
           formationsWithSession: new Set<FormationEnum>(['PARQUET']),
           publishedAt: published,
         },

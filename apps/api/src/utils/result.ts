@@ -32,8 +32,8 @@ export class ResultBuilder<Success, Failure> {
   }
 
   build(): Result<Success, Failure> {
-    if (this.#success) return { success: true, data: this.#data };
+    if (this.#success) return { data: this.#data, success: true };
 
-    return { success: false, errors: this.#errors };
+    return { errors: this.#errors, success: false };
   }
 }

@@ -1,10 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
 /**
- * @param options
- * @param [options.interval=100]
- * @param [options.timeout=12000] two waits in a row, as `sessions.createOne` does, fit within the 30 s of a test, so
- * that the last error of `action` tells what never came; a test that chains more waits sets its own timeout
+ * Two waits in a row, as `sessions.createOne` does, fit within the 30 s of a test so that the last error of `action`
+ * tells what never came. A test that chains more waits sets its own timeout
  */
 export async function waitFor<T>(
   action: () => T,

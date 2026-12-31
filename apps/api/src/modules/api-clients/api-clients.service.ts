@@ -169,7 +169,6 @@ export class ApiClientsService {
     return { id, secret };
   }
 
-  /** The new secret is returned once, like the first one */
   @Transactional()
   async rotateSecret(command: {
     actorId: string;
@@ -192,9 +191,8 @@ export class ApiClientsService {
   }
 
   /**
-   * Once the partner confirms it has switched, or at once when the replaced secret is in doubt: the tokens already
-   * given go with it, the partner asks for a new one with the secret it holds. Nothing happens once the rotation is
-   * over, which a second click finds
+   * Once the partner has switched, or at once when the replaced secret is in doubt. The tokens already given go with
+   * it: the partner asks for a new one with the secret it holds. A second click changes nothing
    */
   @Transactional()
   async endSecretRotation(command: { actorId: string; clientId: string }): Promise<void> {
@@ -252,7 +250,6 @@ export class ApiClientsService {
     if (!(await this.repository.canBeManagedBy(actorId))) throw new CantManageApiClients();
   }
 
-  /** Counts the call of the client, then refuses it over the limit, reporting the first one refused in the minute */
   private async limitCall(
     window: RateWindow,
     call: { clientId: string; limit: number; route: string },

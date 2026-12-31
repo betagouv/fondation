@@ -6,29 +6,29 @@ import { editedHtml } from '../../shared/infrastructure/edited-html';
 
 export class CreateOrUpdateOrdreDuJourDto extends createZodDto(
   z.object({
-    sessionMeetingDate: dateOnlyJsonSchema,
     date: dateOnlyJsonSchema,
     presidentDeSeanceId: z.string(),
-    nominationFileIds: z.array(z.string()).nonempty(),
+    propositionIds: z.array(z.string()).nonempty(),
+    seanceDate: dateOnlyJsonSchema,
   }),
 ) {}
 
 export class UpdateOrdreDuJourMetadataDto extends createZodDto(
   z.object({
-    sessionMeetingDate: dateOnlyJsonSchema,
     date: dateOnlyJsonSchema,
     presidentDeSeanceId: z.string(),
+    seanceDate: dateOnlyJsonSchema,
   }),
 ) {}
 
-export class UpdateOrdreDuJourFilesDto extends createZodDto(
+export class UpdateOrdreDuJourPropositionsDto extends createZodDto(
   // an empty list is let through on purpose: the ordre du jour refuses it with its own words, where a
   // schema would answer an unexplained "validation failed"
-  z.object({ nominationFileIds: z.array(z.string()) }),
+  z.object({ propositionIds: z.array(z.string()) }),
 ) {}
 
 export class CreatedOrdreDuJourDto extends createZodDto(z.object({ id: z.uuid() })) {}
 
-export class EditOrdreDuJourFileBlockDto extends createZodDto(
+export class EditOrdreDuJourPropositionBlockDto extends createZodDto(
   z.object({ html: editedHtml, outdated: z.boolean() }),
 ) {}

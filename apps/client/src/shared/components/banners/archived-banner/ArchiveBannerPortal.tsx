@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, type PropsWithChildren } from 'react';
 
 import { useArchivedSession } from '@/shared/context/archived-session';
 
-export function ArchiveBannerPortal(
-  props: React.PropsWithChildren<{ isArchived: boolean | undefined | null }>,
-) {
+export function ArchiveBannerPortal(props: PropsWithChildren<{ isArchived: boolean | undefined | null }>) {
   const { isArchived } = props;
   const { setIsArchived } = useArchivedSession();
 

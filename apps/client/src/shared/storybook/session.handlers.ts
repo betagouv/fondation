@@ -2,30 +2,30 @@ import { http, HttpResponse } from 'msw';
 
 import { GradeEnum } from '@/shared/enums/grade.enum';
 import type {
-  CountedUnaffectedFilesDto,
+  CountedUnaffectedPropositionsDto,
   DetailedAffectationHistoryDto,
   DocGenerationSessionReadinessDto,
-  FoundOrdreDuJourNominationFiles,
-  ListedCurrentlyAffectedReportersDto,
-  ListedMemberSessionReportsDto,
-  NominationFilesStatusCountDto,
-  PaginatedMemberListItemDto,
-  PaginatedNominationFiles,
+  FoundOrdreDuJourPropositions,
+  ListedCurrentlyAffectedRapporteursDto,
+  ListedMembreSessionRapportsDto,
+  PaginatedMembreListItemDto,
+  PaginatedPropositions,
+  PropositionsStatusCountDto,
 } from '@api/types';
-import type { SessionNominationFile } from '@queries/nomination-sessions.queries';
+import type { SessionProposition } from '@queries/sessions.queries';
 
-type ListedMember = PaginatedMemberListItemDto['items'][number];
+type ListedMembre = PaginatedMembreListItemDto['items'][number];
 
-type OrdreDuJourIneligibleFile = FoundOrdreDuJourNominationFiles['ineligible'][number];
+type OrdreDuJourIneligibleProposition = FoundOrdreDuJourPropositions['ineligible'][number];
 
 export type SessionDataset = {
   affectationHistory?: DetailedAffectationHistoryDto;
-  files: readonly SessionNominationFile[];
   isOrdreDuJourEligibilityUnavailable?: boolean;
-  memberReports?: ListedMemberSessionReportsDto['items'];
-  members?: readonly ListedMember[];
-  ordreDuJourEligibleFileIds?: readonly string[];
-  ordreDuJourIneligibleFiles?: readonly OrdreDuJourIneligibleFile[];
+  membreRapports?: ListedMembreSessionRapportsDto['items'];
+  membres?: readonly ListedMembre[];
+  ordreDuJourEligiblePropositionIds?: readonly string[];
+  ordreDuJourIneligiblePropositions?: readonly OrdreDuJourIneligibleProposition[];
+  propositions: readonly SessionProposition[];
 };
 
 const DEFAULT_PAGE_SIZE = 100;
@@ -45,11 +45,11 @@ const SORTABLE_TARGETED_GRADE: Record<GradeEnum, number> = {
 };
 
 const sortValues = {
-  fileNumber: (file: SessionNominationFile) => file.content.numeroDeDossier ?? 0,
-  name: (file: SessionNominationFile) => file.content.nomMagistrat,
-  targetedGrade: (file: SessionNominationFile) =>
-    file.content.gradeCible ? SORTABLE_TARGETED_GRADE[file.content.gradeCible] : 0,
-  targetedPosition: (file: SessionNominationFile) => file.content.posteCible ?? '',
+  name: (proposition: SessionProposition) => proposition.content.nomMagistrat,
+  propositionNumber: (proposition: SessionProposition) => proposition.content.numeroDeProposition ?? 0,
+  targetedGrade: (proposition: SessionProposition) =>
+    proposition.content.gradeCible ? SORTABLE_TARGETED_GRADE[proposition.content.gradeCible] : 0,
+  targetedPoste: (proposition: SessionProposition) => proposition.content.posteCible ?? '',
 };
 
 function isSortable(sortBy: string | null): sortBy is keyof typeof sortValues {
@@ -60,30 +60,32 @@ function compare(a: number | string, b: number | string) {
   return a > b ? 1 : a < b ? -1 : 0;
 }
 
-function matchesSearch(file: SessionNominationFile, search: string) {
-  return [file.content.nomMagistrat, file.content.posteCible, `${file.content.numeroDeDossier}`].some(
-    (value) => value?.toLowerCase().includes(search),
-  );
+function matchesSearch(proposition: SessionProposition, search: string) {
+  return [
+    proposition.content.nomMagistrat,
+    proposition.content.posteCible,
+    `${proposition.content.numeroDeProposition}`,
+  ].some((value) => value?.toLowerCase().includes(search));
 }
 
 function matchesAny(values: readonly string[], selected: readonly string[]) {
   return (values.length ? values : [NO_VALUE]).some((value) => selected.includes(value));
 }
 
-function matchesFilters(file: SessionNominationFile, query: URLSearchParams) {
+function matchesFilters(proposition: SessionProposition, query: URLSearchParams) {
   const search = query.get('search')?.trim().toLowerCase();
-  const priorities = query.getAll('priorities');
-  const reporterIds = query.getAll('reporterIds');
-  const outcomes = query.get('outcomes')?.split(',').filter(Boolean) ?? [];
-  const nominationFileIds = query.getAll('nominationFileIds');
-  const fileReporterIds = file.reporters.map(({ id }) => id);
+  const priorites = query.getAll('priorites');
+  const rapporteurIds = query.getAll('rapporteurIds');
+  const issues = query.get('issues')?.split(',').filter(Boolean) ?? [];
+  const propositionIds = query.getAll('propositionIds');
+  const propositionRapporteurIds = proposition.rapporteurs.map(({ id }) => id);
 
-  if (nominationFileIds.length && !nominationFileIds.includes(file.id)) return false;
-  if (query.get('missingEvaluation') === 'true' && !file.missingEvaluation) return false;
-  if (search && !matchesSearch(file, search)) return false;
-  if (priorities.length && !matchesAny(file.priorities, priorities)) return false;
-  if (reporterIds.length && !matchesAny(fileReporterIds, reporterIds)) return false;
-  if (outcomes.length && !outcomes.includes(file.content.outcome?.value ?? NO_VALUE)) return false;
+  if (propositionIds.length && !propositionIds.includes(proposition.id)) return false;
+  if (query.get('missingEvaluation') === 'true' && !proposition.missingEvaluation) return false;
+  if (search && !matchesSearch(proposition, search)) return false;
+  if (priorites.length && !matchesAny(proposition.priorites, priorites)) return false;
+  if (rapporteurIds.length && !matchesAny(propositionRapporteurIds, rapporteurIds)) return false;
+  if (issues.length && !issues.includes(proposition.content.issue?.value ?? NO_VALUE)) return false;
 
   return true;
 }
@@ -97,34 +99,36 @@ function matchesFilters(file: SessionNominationFile, query: URLSearchParams) {
  */
 export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
   const datasetOf = (sessionId: string | readonly string[] | undefined): SessionDataset =>
-    sessions[String(sessionId)] ?? { files: [] };
+    sessions[String(sessionId)] ?? { propositions: [] };
 
-  const allMembers = [
+  const allMembres = [
     ...new Map(
       Object.values(sessions)
-        .flatMap(({ members = [] }) => members)
-        .map((member) => [member.id, member]),
+        .flatMap(({ membres = [] }) => membres)
+        .map((membre) => [membre.id, membre]),
     ).values(),
   ];
 
   return [
-    http.get('*/api/sessions/v2/:sessionId/files', ({ params, request }) => {
+    http.get('*/api/sessions/v2/:sessionId/propositions', ({ params, request }) => {
       const query = new URL(request.url).searchParams;
-      const filtered = datasetOf(params.sessionId).files.filter((file) => matchesFilters(file, query));
+      const filtered = datasetOf(params.sessionId).propositions.filter((proposition) =>
+        matchesFilters(proposition, query),
+      );
 
       const sortBy = query.get('sortBy');
       const direction = query.get('sortDesc') === 'true' ? -1 : 1;
-      const valueOf = isSortable(sortBy) ? sortValues[sortBy] : sortValues.fileNumber;
+      const valueOf = isSortable(sortBy) ? sortValues[sortBy] : sortValues.propositionNumber;
       const sorted = [...filtered].sort(
         (a, b) =>
           compare(valueOf(a), valueOf(b)) * direction ||
-          compare(sortValues.fileNumber(a), sortValues.fileNumber(b)),
+          compare(sortValues.propositionNumber(a), sortValues.propositionNumber(b)),
       );
 
       const limit = Number(query.get('limit')) || DEFAULT_PAGE_SIZE;
       const page = Number(query.get('page')) || 1;
 
-      return HttpResponse.json<PaginatedNominationFiles>({
+      return HttpResponse.json<PaginatedPropositions>({
         currentPageIndex: page,
         items: sorted.slice((page - 1) * limit, page * limit),
         nextPageIndex: page * limit < sorted.length ? page + 1 : undefined,
@@ -132,23 +136,24 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       });
     }),
 
-    http.get('*/api/sessions/v2/:sessionId/files/status-counts', ({ params }) => {
-      const { files } = datasetOf(params.sessionId);
+    http.get('*/api/sessions/v2/:sessionId/propositions/status-counts', ({ params }) => {
+      const { propositions } = datasetOf(params.sessionId);
 
-      return HttpResponse.json<NominationFilesStatusCountDto>({
-        inProgress: files.filter(({ content, reporters }) => reporters.length && !content.outcome).length,
-        missingEvaluation: files.filter(({ missingEvaluation }) => missingEvaluation).length,
-        missingEvaluationWithComment: files.filter(
+      return HttpResponse.json<PropositionsStatusCountDto>({
+        inProgress: propositions.filter(({ content, rapporteurs }) => rapporteurs.length && !content.issue)
+          .length,
+        missingEvaluation: propositions.filter(({ missingEvaluation }) => missingEvaluation).length,
+        missingEvaluationWithComment: propositions.filter(
           ({ missingEvaluation, missingEvaluationComment }) =>
             missingEvaluation && !!missingEvaluationComment,
         ).length,
-        total: files.length,
-        unaffected: files.filter(({ reporters }) => !reporters.length).length,
-        withOutcome: files.filter(({ content }) => !!content.outcome).length,
+        total: propositions.length,
+        unaffected: propositions.filter(({ rapporteurs }) => !rapporteurs.length).length,
+        withIssue: propositions.filter(({ content }) => !!content.issue).length,
       });
     }),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/history', ({ params }) => {
+    http.get('*/api/sessions/v2/:sessionId/propositions/rapporteurs/versions/history', ({ params }) => {
       const { affectationHistory } = datasetOf(params.sessionId);
 
       return HttpResponse.json<DetailedAffectationHistoryDto>(
@@ -160,65 +165,71 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
       );
     }),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/unaffected-count', ({ params }) =>
-      HttpResponse.json<CountedUnaffectedFilesDto>({
-        count: datasetOf(params.sessionId).files.filter(({ reporters }) => !reporters.length).length,
-      }),
+    http.get(
+      '*/api/sessions/v2/:sessionId/propositions/rapporteurs/versions/last/unaffected-count',
+      ({ params }) =>
+        HttpResponse.json<CountedUnaffectedPropositionsDto>({
+          count: datasetOf(params.sessionId).propositions.filter(({ rapporteurs }) => !rapporteurs.length)
+            .length,
+        }),
     ),
 
-    http.get('*/api/sessions/v2/:sessionId/files/reporters/versions/last/members', ({ params }) =>
-      HttpResponse.json<ListedCurrentlyAffectedReportersDto>({
+    http.get('*/api/sessions/v2/:sessionId/propositions/rapporteurs/versions/last/membres', ({ params }) =>
+      HttpResponse.json<ListedCurrentlyAffectedRapporteursDto>({
         items: [
           ...new Map(
             datasetOf(params.sessionId)
-              .files.flatMap(({ reporters }) => reporters)
-              .map((reporter) => [reporter.id, reporter]),
+              .propositions.flatMap(({ rapporteurs }) => rapporteurs)
+              .map((rapporteur) => [rapporteur.id, rapporteur]),
           ).values(),
         ],
       }),
     ),
 
     http.get(
-      '*/api/members/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/reports',
+      '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/rapports',
       ({ params }) =>
-        HttpResponse.json<ListedMemberSessionReportsDto>({
-          items: datasetOf(params.sessionId).memberReports ?? [],
+        HttpResponse.json<ListedMembreSessionRapportsDto>({
+          items: datasetOf(params.sessionId).membreRapports ?? [],
         }),
     ),
 
-    http.get('*/api/docs/v1/sessions/:sessionId/files', ({ params }) => {
+    http.get('*/api/docs/v1/sessions/:sessionId/propositions', ({ params }) => {
       const {
-        ordreDuJourEligibleFileIds,
-        ordreDuJourIneligibleFiles,
-        files,
+        ordreDuJourEligiblePropositionIds,
+        ordreDuJourIneligiblePropositions,
+        propositions,
         isOrdreDuJourEligibilityUnavailable,
       } = datasetOf(params.sessionId);
       if (isOrdreDuJourEligibilityUnavailable) return HttpResponse.error();
 
-      const ineligible: readonly OrdreDuJourIneligibleFile[] =
-        ordreDuJourIneligibleFiles ??
-        files
-          .filter(({ id }) => !!ordreDuJourEligibleFileIds && !ordreDuJourEligibleFileIds.includes(id))
+      const ineligible: readonly OrdreDuJourIneligibleProposition[] =
+        ordreDuJourIneligiblePropositions ??
+        propositions
+          .filter(
+            ({ id }) =>
+              !!ordreDuJourEligiblePropositionIds && !ordreDuJourEligiblePropositionIds.includes(id),
+          )
           .map(({ content, id }) => ({
             id,
-            reason: content.status.value === 'DSJ_REPORTED' ? 'REPORTED' : 'UNIDENTIFIED',
+            reason: content.status.value === 'DSJ_RESTITUE' ? 'RESTITUE' : 'UNIDENTIFIED',
           }));
       const unidentifiedIds = new Set(
         ineligible.flatMap(({ id, reason }) => (reason === 'UNIDENTIFIED' ? [id] : [])),
       );
 
-      return HttpResponse.json<FoundOrdreDuJourNominationFiles>({
+      return HttpResponse.json<FoundOrdreDuJourPropositions>({
         ineligible: [...ineligible],
-        // like the API, an unidentified file is never an item, a reported one stays one
-        items: files.flatMap(({ content, id, reporters }) =>
-          unidentifiedIds.has(id) || !content.detectedMagistratId || content.numeroDeDossier === null
+        // like the API, an unidentified proposition is never an item, one restituée stays one
+        items: propositions.flatMap(({ content, id, rapporteurs }) =>
+          unidentifiedIds.has(id) || !content.detectedMagistratId || content.numeroDeProposition === null
             ? []
             : [
                 {
                   id,
                   magistrat: { name: content.nomMagistrat },
-                  number: content.numeroDeDossier,
-                  reporters: reporters.map((reporter) => ({ id: reporter.id })),
+                  number: content.numeroDeProposition,
+                  rapporteurs: rapporteurs.map((rapporteur) => ({ id: rapporteur.id })),
                 },
               ],
         ),
@@ -227,20 +238,20 @@ export function makeSessionHandlers(sessions: Record<string, SessionDataset>) {
 
     http.get('*/api/docs/v1/sessions/:sessionId/readiness', ({ params }) =>
       HttpResponse.json<DocGenerationSessionReadinessDto>({
-        canCreateOfficialReport: false,
-        canCreateOrdreDuJour: datasetOf(params.sessionId).files.length > 0,
-        isReady: datasetOf(params.sessionId).files.length > 0,
-        officialReportBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
+        canCreateOrdreDuJour: datasetOf(params.sessionId).propositions.length > 0,
+        canCreateProcesVerbal: false,
+        isReady: datasetOf(params.sessionId).propositions.length > 0,
         ordreDuJourBlocker: null,
         ordreDuJourWarning: null,
+        procesVerbalBlocker: { ordresDuJour: [], reason: 'NO_ORDRE_DU_JOUR' },
       }),
     ),
 
-    http.get('*/api/members/v1', () =>
-      HttpResponse.json<PaginatedMemberListItemDto>({
+    http.get('*/api/membres/v1', () =>
+      HttpResponse.json<PaginatedMembreListItemDto>({
         currentPageIndex: 1,
-        items: allMembers,
-        totalCount: allMembers.length,
+        items: allMembres,
+        totalCount: allMembres.length,
       }),
     ),
   ];

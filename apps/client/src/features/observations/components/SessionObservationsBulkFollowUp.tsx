@@ -96,7 +96,7 @@ export function SessionObservationsBulkFollowUp(props: {
                       values={{
                         commentChange,
                         followUp: label(current),
-                        number: observation.nominationFile.number ?? 'none',
+                        number: observation.proposition.number ?? 'none',
                         observant: observation.observant.name,
                       }}
                     />

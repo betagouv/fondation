@@ -29,6 +29,7 @@ export async function startApi(
   env: Record<string, string> = {},
 ): Promise<[apiUrl: string, stop: () => Promise<void>]> {
   const server = spawn('pnpm', ['--filter', 'api', 'start:e2e'], {
+    detached: true,
     env: {
       ...process.env,
       APP_VERSION: 'e2e',
@@ -40,7 +41,6 @@ export async function startApi(
       ...env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
   });
 
   const signalGroup = (signal: NodeJS.Signals) => {
@@ -49,7 +49,7 @@ export async function startApi(
       process.kill(-server.pid, signal); // whole group
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ESRCH') throw err;
-      // group already gone — fall back to the direct child if it's still around
+      // the group is already gone: the direct child may still run
       try {
         server.kill(signal);
       } catch {

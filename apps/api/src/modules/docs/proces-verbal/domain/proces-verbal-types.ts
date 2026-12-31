@@ -1,0 +1,126 @@
+import { DocInvalidation } from '../../shared/domain/doc-invalidation';
+import { DocIssuePropositionEnum } from '../../shared/domain/doc-issue-proposition';
+import { NamedMembre } from '../../shared/domain/named-membre';
+
+import { ProcesVerbalMembresList } from './proces-verbal-membre-list';
+import { ProcesVerbalOrdreDuJour } from './proces-verbal-ordre-du-jour';
+import { ProcesVerbalPresidentDeSeance } from './proces-verbal-president-de-seance';
+import { ProcesVerbalSeance } from './proces-verbal-seance';
+import { ProcesVerbalSecretaireDeSeance } from './proces-verbal-secretaire-de-seance';
+
+export const PROCES_VERBAL_NOTE_STATUSES = ['GENERATED', 'EDITED', 'REMOVED'] as const;
+export type ProcesVerbalNoteStatus = (typeof PROCES_VERBAL_NOTE_STATUSES)[number];
+
+export const PROCES_VERBAL_NOTE_OUTDATED_BY = ['DEPORT', 'DESIGNATION'] as const;
+/** what changed since the slot was written or emptied by hand: who is déporté, or only how one is named */
+export type ProcesVerbalNoteOutdatedBy = (typeof PROCES_VERBAL_NOTE_OUTDATED_BY)[number];
+
+export type UpdateProcesVerbalCommand = {
+  authorId: string;
+  procesVerbal: {
+    hasRenunciation: boolean;
+    membres: ProcesVerbalMembresList;
+    ordreDuJour: ProcesVerbalOrdreDuJour;
+    presidentDeSeance: ProcesVerbalPresidentDeSeance;
+    propositions: readonly {
+      issue: { comment: string | null; value: DocIssuePropositionEnum };
+      membresDeportes: readonly NamedMembre[];
+      propositionId: string;
+      rapporteurs: readonly NamedMembre[];
+    }[];
+    representantDsjId: bigint;
+    seance: ProcesVerbalSeance;
+    secretaireDeSeance: ProcesVerbalSecretaireDeSeance;
+  };
+};
+
+export type InvalidateProcesVerbalCommand = { id: string } & (
+  | Extract<DocInvalidation, { type: 'SessionDateUpdated' | 'OrdreDuJourDateUpdated' }>
+  | {
+      type: 'IssuePropositionsUpdated';
+      payload: {
+        propositions: readonly {
+          issue: { value: DocIssuePropositionEnum; comment: string | null };
+          propositionId: string;
+        }[];
+      };
+    }
+  | {
+      type: 'OrdreDuJourPropositionsUpdated';
+      payload: {
+        propositions: readonly {
+          propositionId: string;
+          membresDeportes: readonly NamedMembre[];
+          rapporteurs: readonly NamedMembre[];
+          issue: { value: DocIssuePropositionEnum; comment: string | null };
+        }[];
+      };
+    }
+  | {
+      type: 'PropositionsRapporteursUpdated';
+      payload: {
+        propositions: readonly { propositionId: string; rapporteurs: readonly NamedMembre[] }[];
+      };
+    }
+  | {
+      /** how a membre is printed changed: their name, or their titre de déport */
+      type: 'MembreRenamed';
+      payload: {
+        change: 'NAME' | 'TITRE_DE_DEPORT';
+        propositions: readonly {
+          membresDeportes: readonly NamedMembre[];
+          propositionId: string;
+          rapporteurs: readonly NamedMembre[];
+        }[];
+        userId: string;
+      };
+    }
+  | {
+      type: 'PropositionsDeportsUpdated';
+      payload: {
+        propositions: readonly { membresDeportes: readonly NamedMembre[]; propositionId: string }[];
+      };
+    }
+  | {
+      type: 'OrdreDuJourPropositionBlockEdited';
+      payload: { propositionId: string };
+    }
+);
+
+type ProcesVerbalSnapshotDiffStatus = 'OUTDATED' | 'NOOP';
+export type ProcesVerbalSnapshotDiff = {
+  hasAny: boolean;
+  intro: ProcesVerbalSnapshotDiffStatus;
+  conclusion: ProcesVerbalSnapshotDiffStatus;
+  propositions: readonly (
+    | { action: 'noop' }
+    | {
+        /** `outdate` flags a block written by hand, `update` settles a generated one, `rename` lets the names a
+         * block written by hand will print once given back to the template follow, leaving its flag as it is */
+        action: 'outdate' | 'rename' | 'update';
+        propositionId: string;
+        rapporteurs: readonly NamedMembre[] | undefined;
+        issue: DocIssuePropositionEnum | undefined;
+        issueComment: string | null | undefined;
+      }
+    | ({
+        /** `follow`: the sentence reads the new déport, `outdate`: the hand-written slot is flagged,
+         * `generate`: a removal with nothing left to hide gives the slot back to the sentence,
+         * `keep`: the slot stays empty, only the names it would bring back follow */
+        action: 'updateDeports';
+        membresDeportes: readonly NamedMembre[];
+        propositionId: string;
+      } & (
+        | { note: 'follow' | 'generate' | 'keep' }
+        | { note: 'outdate'; outdatedBy: ProcesVerbalNoteOutdatedBy }
+      ))
+    | {
+        action: 'create';
+        propositionId: string;
+      }
+    | {
+        action: 'delete';
+        propositionId: string;
+      }
+  )[];
+};

@@ -7,7 +7,7 @@ import type { ListedSessionAuditionsDto } from '@api/types';
 export type SessionAudition = ListedSessionAuditionsDto['items'][number];
 
 type SessionAuditionsFilters = {
-  reporterIds: string[];
+  rapporteurIds: string[];
   search: string;
   sortBy: 'auditionDate' | null;
   sortDesc: boolean;
@@ -18,8 +18,7 @@ const SESSION_AUDITIONS_PAGE_SIZE = 50;
 export const auditionKeys = {
   all: () => ['auditions'] as const,
   counts: (props: { sessionId: string }) => ['auditions', 'counts', props] as const,
-  history: (props: { nominationFileId: string; sessionId: string }) =>
-    ['auditions', 'history', props] as const,
+  history: (props: { propositionId: string; sessionId: string }) => ['auditions', 'history', props] as const,
   lastPublication: (props: { sessionId: string }) => ['auditions', 'publications', 'last', props] as const,
   list: (props: { filters: SessionAuditionsFilters; sessionId: string }) =>
     ['auditions', 'list', props] as const,
@@ -39,17 +38,16 @@ export const useInfiniteSessionAuditionsQuery = (props: {
   sessionId: string;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedSessionAuditionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
-      const { reporterIds, search, sortBy, sortDesc } = props.filters;
+      const { rapporteurIds, search, sortBy, sortDesc } = props.filters;
       const { data = null } = await $api.sessions.listSessionAuditions({
         path: { sessionId: props.sessionId },
         query: {
           limit: SESSION_AUDITIONS_PAGE_SIZE,
           page: pageParam,
-          reporterIds: reporterIds.length ? reporterIds : undefined,
+          rapporteurIds: rapporteurIds.length ? rapporteurIds : undefined,
           search: search || undefined,
           sortBy: sortBy ?? undefined,
           sortDesc: sortDesc ? 'true' : undefined,
@@ -62,6 +60,8 @@ export const useInfiniteSessionAuditionsQuery = (props: {
       items: data.pages.flatMap((page) => page?.items ?? []),
       totalCount: data.pages.at(-1)?.totalCount ?? 0,
     }),
+
+    getNextPageParam: (lastPage: ListedSessionAuditionsDto | null) => lastPage?.nextPageIndex,
   });
 
 export const useListSessionAuditionsAsExcelMutation = () =>
@@ -99,13 +99,10 @@ export const usePublishAuditionsMutation = () => {
   });
 };
 
-export const useNominationFileAuditionHistoryQuery = (props: {
-  nominationFileId: string;
-  sessionId: string;
-}) =>
+export const usePropositionAuditionHistoryQuery = (props: { propositionId: string; sessionId: string }) =>
   useQuery({
     queryFn: async () => {
-      const { data } = await $api.sessions.detailNominationFileAuditionHistory({
+      const { data } = await $api.sessions.detailPropositionAuditionHistory({
         path: props,
         throwOnError: true,
       });

@@ -73,7 +73,7 @@ export const dateOnlyCodec = z.codec(
     year: z.number().int().gte(1900),
   }),
   {
-    encode: (dateOnly) => dateOnlyToIso(dateOnly),
     decode: (value) => dateOnlyFromIso(value),
+    encode: (dateOnly) => dateOnlyToIso(dateOnly),
   },
 );

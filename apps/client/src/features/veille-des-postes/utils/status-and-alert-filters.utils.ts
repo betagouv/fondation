@@ -3,14 +3,14 @@ import type { IntlShape } from 'react-intl';
 import type { TableMetaFilterEnum } from '@/shared/ui/data-table';
 import type {
   AlertDeadlineCount,
-  PositionAlertCount,
-  PositionStatusCount,
+  PosteAlertCount,
+  PosteStatusCount,
 } from '@queries/veille-des-postes.queries';
 
 export type StatusAndAlertCounts = {
-  alerts: PositionAlertCount[];
+  alerts: PosteAlertCount[];
   deadlines: AlertDeadlineCount[];
-  statuses: PositionStatusCount[];
+  statuses: PosteStatusCount[];
 };
 
 export const NO_STATUS_AND_ALERT_COUNTS: StatusAndAlertCounts = { alerts: [], deadlines: [], statuses: [] };

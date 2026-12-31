@@ -26,7 +26,7 @@ export type SessionCreationForm = {
   formation: FormationEnum;
   name: string;
   observationClosingDate: string;
-  positionStartDate?: string;
+  posteStartDate?: string;
 };
 
 function useSessionCreationSchema() {
@@ -49,7 +49,7 @@ function useSessionCreationSchema() {
       formation: z.enum(FormationEnum, { message: mandatoryField }),
       name: z.string({ message: mandatoryField }).trim().min(1, mandatoryField),
       observationClosingDate: z.iso.date(invalidDateFormat),
-      positionStartDate: optionalDate,
+      posteStartDate: optionalDate,
     }) satisfies z.ZodType<SessionCreationForm>;
   }, [formatMessage]);
 }
@@ -224,9 +224,9 @@ export function SessionCreationModal(props: {
               />
             )}
           />
-          <Controller<SessionCreationForm, 'positionStartDate'>
+          <Controller<SessionCreationForm, 'posteStartDate'>
             control={control}
-            name="positionStartDate"
+            name="posteStartDate"
             render={({ field: { onChange, value, ...field } }) => (
               <Input
                 id="date-prise-de-poste"
@@ -237,8 +237,8 @@ export function SessionCreationModal(props: {
                   type: 'date',
                   value,
                 }}
-                state={errors.positionStartDate ? 'error' : 'default'}
-                stateRelatedMessage={errors.positionStartDate?.message}
+                state={errors.posteStartDate ? 'error' : 'default'}
+                stateRelatedMessage={errors.posteStartDate?.message}
               />
             )}
           />

@@ -1,14 +1,14 @@
 import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
-  schema: 'prisma',
+  datasource: {
+    url: env('DATABASE_URL'),
+  },
   migrations: {
     path: 'prisma/migrations',
   },
+  schema: 'prisma',
   typedSql: {
     path: 'prisma/sql',
-  },
-  datasource: {
-    url: env('DATABASE_URL'),
   },
 });

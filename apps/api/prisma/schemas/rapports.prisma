@@ -1,0 +1,53 @@
+model Rapport {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  comment       String?
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
+  formation     PrismaFormationEnum
+  isDeleted     Boolean                @default(false) @map("is_deleted")
+  propositionId String                 @map("proposition_id") @db.Uuid
+  rapporteurId  String                 @map("rapporteur_id") @db.Uuid
+  sessionId     String                 @map("session_id") @db.Uuid
+  state         PrismaRapportStateEnum @default(NOUVEAU)
+  version       Int                    @default(1)
+
+  files       RapportFile[]
+  proposition Proposition   @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([sessionId, propositionId, rapporteurId], map: "rapports_one_active_per_rapporteur_and_proposition_key", where: raw("is_deleted = false"))
+  @@index([sessionId, isDeleted])
+  @@index([propositionId, rapporteurId])
+  @@map("rapports")
+  @@schema("reports_context")
+}
+
+model RapportFile {
+  detachedAt DateTime?                  @map("detached_at")
+  fileId     String                     @db.Uuid
+  rapportId  String                     @db.Uuid
+  usage      PrismaRapportFileUsageEnum
+
+  file    File    @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  rapport Rapport @relation(fields: [rapportId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([fileId, rapportId], name: "primaryKey")
+  @@map("rapport_files")
+  @@schema("reports_context")
+}
+
+enum PrismaRapportFileUsageEnum {
+  ATTACHMENT
+  EMBEDDED_SCREENSHOT
+
+  @@map("rapport_file_usage_enum")
+  @@schema("reports_context")
+}
+
+enum PrismaRapportStateEnum {
+  NOUVEAU
+  EN_COURS
+  PRET_A_SOUTENIR
+  SOUTENU
+
+  @@map("rapport_state")
+  @@schema("public")
+}

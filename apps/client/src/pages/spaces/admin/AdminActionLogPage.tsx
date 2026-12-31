@@ -18,7 +18,7 @@ import {
   useDataTableUrlState,
 } from '@/shared/ui/data-table';
 import { stringValues } from '@/utils/known-values.utils';
-import { openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { openedPropositionSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type { ListedActionLogFiltersDto, ListedActionLogsDto } from '@api/types';
 import {
   actionLogFiltersQuery,
@@ -67,22 +67,24 @@ const targetCell = rowCell<ListedActionLog>(({ target }) => {
 
 function pathOf(page: NonNullable<ListedActionLog['target']['page']>): string {
   switch (page.type) {
-    case 'CALL_FOR_APPLICATIONS':
-      return generatePath(ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS, { callId: page.callId });
+    case 'APPEL_A_CANDIDATURES':
+      return generatePath(ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS, { appelId: page.appelId });
     case 'ORDRE_DU_JOUR':
       return generatePath(ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_PREVIEW, {
         ordreDuJourId: page.documentId,
         sessionId: page.sessionId,
       });
-    case 'NOMINATION_FILE':
-      return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedDossierSearch(page.nominationFileId)}`;
-    case 'OFFICIAL_REPORT':
-      return generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW, {
-        officialReportId: page.documentId,
+    case 'PROPOSITION':
+      return `${generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId })}${openedPropositionSearch(page.propositionId)}`;
+    case 'PROCES_VERBAL':
+      return generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW, {
+        procesVerbalId: page.documentId,
         sessionId: page.sessionId,
       });
-    case 'PRESENTATION_PLAN':
-      return generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW, { planId: page.documentId });
+    case 'NOTICE_DE_RESTITUTION':
+      return generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW, {
+        noticeDeRestitutionId: page.documentId,
+      });
     case 'SESSION':
       return generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId: page.sessionId });
     case 'USER':

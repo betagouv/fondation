@@ -4,7 +4,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../../generated/prisma/client';
 import { assertIsDefined } from '../../../../utils/is-defined';
 import { fullname } from '../../../../utils/user.util';
-import { CallsForApplicationsService } from '../../../calls-for-applications/calls-for-applications.service';
+import { AppelsACandidaturesService } from '../../../appels-a-candidatures/appels-a-candidatures.service';
 import { DocsService } from '../../../docs/docs.service';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
@@ -43,7 +43,7 @@ export class ListActionLogsQuery {
     private readonly docs: DocsService,
     @Inject(forwardRef(() => ObservationService))
     private readonly observations: ObservationService,
-    private readonly calls: CallsForApplicationsService,
+    private readonly appels: AppelsACandidaturesService,
   ) {}
 
   @Transactional()
@@ -67,7 +67,7 @@ export class ListActionLogsQuery {
         at: true,
         id: true,
         impersonator: { select: PERSON_SELECT },
-        nominationFileId: true,
+        propositionId: true,
         sessionId: true,
         targetId: true,
         targetType: true,
@@ -83,20 +83,18 @@ export class ListActionLogsQuery {
       targets.flatMap((target) => (types.includes(target.type) ? [targetIdOf(target)] : []));
     const sessions = await this.transparence.internalFindSessionLabels({
       sessionIds: targets.flatMap((target) =>
-        target.type === 'SESSION' || target.type === 'ORDRE_DU_JOUR' || target.type === 'OFFICIAL_REPORT'
+        target.type === 'SESSION' || target.type === 'ORDRE_DU_JOUR' || target.type === 'PROCES_VERBAL'
           ? [target.sessionId]
           : [],
       ),
     });
-    const nominationFiles = await this.transparence.internalFindNominationFileLabels({
-      nominationFileIds: targets.flatMap((target) =>
-        'nominationFileId' in target ? [target.nominationFileId] : [],
-      ),
+    const propositions = await this.transparence.internalFindPropositionLabels({
+      propositionIds: targets.flatMap((target) => ('propositionId' in target ? [target.propositionId] : [])),
     });
     const documents = await this.docs.internalFindDocumentLabels({
-      officialReportIds: idsOf(['OFFICIAL_REPORT']),
+      noticeDeRestitutionIds: idsOf(['NOTICE_DE_RESTITUTION']),
       ordreDuJourIds: idsOf(['ORDRE_DU_JOUR']),
-      presentationPlanIds: idsOf(['PRESENTATION_PLAN']),
+      procesVerbalIds: idsOf(['PROCES_VERBAL']),
     });
     const observants = await this.observations.internalFindObservantNames({
       observationIds: idsOf(['OBSERVATION']),
@@ -106,30 +104,30 @@ export class ListActionLogsQuery {
       where: { id: { in: idsOf(['USER']) } },
     });
     const accountNames = new Map(accounts.map((account) => [account.id, fullname(account)]));
-    const calls = await this.calls.internalFindCallLabels({ callIds: idsOf(['CALL_FOR_APPLICATIONS']) });
+    const appels = await this.appels.internalFindAppelLabels({ appelIds: idsOf(['APPEL_A_CANDIDATURES']) });
 
     return paginate({
       items: lines.map((line, index) => {
         const target = targets[index]!;
         const found = {
           account: accountNames.get(line.targetId),
-          call: calls.get(line.targetId),
+          appel: appels.get(line.targetId),
           document: documents.get(line.targetId),
           observant: observants.get(line.targetId),
           owner:
-            'nominationFileId' in target
-              ? nominationFiles.get(target.nominationFileId)
+            'propositionId' in target
+              ? propositions.get(target.propositionId)
               : 'sessionId' in target
                 ? sessions.get(target.sessionId)
                 : undefined,
         };
 
         return {
-          id: line.id,
-          at: line.at.toISOString(),
-          person: personOf(line.user),
-          impersonator: line.impersonator && personOf(line.impersonator),
           action: { id: line.action, label: loggedActionLabel(line.action) },
+          at: line.at.toISOString(),
+          id: line.id,
+          impersonator: line.impersonator && personOf(line.impersonator),
+          person: personOf(line.user),
           target: describeTarget(target, found),
         };
       }),
@@ -144,38 +142,38 @@ function personOf(user: { firstName: string; id: string; lastName: string }) {
 }
 
 function targetOf(line: {
-  nominationFileId: string | null;
+  propositionId: string | null;
   sessionId: string | null;
   targetId: string;
   targetType: ActionTarget['type'];
 }): ActionTarget {
   const sessionId = () => assertIsDefined(line.sessionId, `the action on ${line.targetId} has no session`);
-  const nominationFileId = () =>
-    assertIsDefined(line.nominationFileId, `the action on ${line.targetId} has no nomination file`);
+  const propositionId = () =>
+    assertIsDefined(line.propositionId, `the action on ${line.targetId} has no proposition`);
 
   switch (line.targetType) {
     case 'ORDRE_DU_JOUR':
-    case 'OFFICIAL_REPORT':
+    case 'PROCES_VERBAL':
       return { documentId: line.targetId, sessionId: sessionId(), type: line.targetType };
-    case 'CALL_FOR_APPLICATIONS':
-      return { callId: line.targetId, type: 'CALL_FOR_APPLICATIONS' };
-    case 'NOMINATION_FILE':
-      return { nominationFileId: line.targetId, sessionId: sessionId(), type: 'NOMINATION_FILE' };
+    case 'APPEL_A_CANDIDATURES':
+      return { appelId: line.targetId, type: 'APPEL_A_CANDIDATURES' };
+    case 'PROPOSITION':
+      return { propositionId: line.targetId, sessionId: sessionId(), type: 'PROPOSITION' };
+    case 'NOTICE_DE_RESTITUTION':
+      return { documentId: line.targetId, type: 'NOTICE_DE_RESTITUTION' };
     case 'OBSERVATION':
       return {
-        nominationFileId: nominationFileId(),
         observationId: line.targetId,
+        propositionId: propositionId(),
         sessionId: sessionId(),
         type: 'OBSERVATION',
       };
-    case 'PRESENTATION_PLAN':
-      return { documentId: line.targetId, type: 'PRESENTATION_PLAN' };
-    case 'REPORT':
+    case 'RAPPORT':
       return {
-        nominationFileId: nominationFileId(),
-        reportId: line.targetId,
+        propositionId: propositionId(),
+        rapportId: line.targetId,
         sessionId: sessionId(),
-        type: 'REPORT',
+        type: 'RAPPORT',
       };
     case 'SESSION':
       return { sessionId: line.targetId, type: 'SESSION' };

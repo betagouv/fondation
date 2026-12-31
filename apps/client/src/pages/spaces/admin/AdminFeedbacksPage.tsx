@@ -51,11 +51,11 @@ const EMPTY_LABELS = defineMessages({
 } satisfies Record<FeedbackStatusEnum, { defaultMessage: string }>);
 
 const KNOWN_AGES: Record<FeedbackAgeEnum, true> = {
-  MORE_THAN_14_DAYS: true,
   MORE_THAN_1_MONTH: true,
-  MORE_THAN_21_DAYS: true,
   MORE_THAN_2_MONTHS: true,
   MORE_THAN_7_DAYS: true,
+  MORE_THAN_14_DAYS: true,
+  MORE_THAN_21_DAYS: true,
 };
 const NEWEST_FIRST: FeedbacksSorting = [{ desc: true, id: 'sentAt' }];
 const SORTABLE_COLUMNS = new Set<string>(['sentAt']);

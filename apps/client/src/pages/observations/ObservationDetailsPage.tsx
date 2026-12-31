@@ -13,17 +13,17 @@ import { useTab } from '@/shared/hooks/useTab';
 import { PageContentLayout } from '@/shared/ui/PageContentLayout';
 import type { FilesUploader } from '@/shared/ui/tip-tap-editor';
 import { HttpException } from '@/utils/http-exception';
-import { getSessionPath, openedDossierSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
+import { getSessionPath, openedPropositionSearch, ROUTE_PATHS } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
   observationMutationKeys,
-  useAttachObservationMemberCommentScreenshotsMutation,
-  useGetObservationFileUrlMutation,
+  useAttachObservationMembreCommentScreenshotsMutation,
+  useGetObservationAttachmentUrlMutation,
   useObservationDetailsQuery,
-  useWriteObservationMemberCommentMutation,
+  useWriteObservationMembreCommentMutation,
 } from '@queries/observations.queries';
 
-// see ObservationService.writeMemberComment in apps/api: a session no longer open, or a member no longer reporter, is refused with a 403
+// see ObservationService.writeMembreComment in apps/api: a session no longer open, or a membre no longer rapporteur, is refused with a 403
 const COMMENT_REFUSALS = defineMessages({
   forbidden: {
     defaultMessage:
@@ -32,14 +32,14 @@ const COMMENT_REFUSALS = defineMessages({
 });
 
 export function ObservationDetailsPage() {
-  const { nominationFileId, observationId, sessionId } = useParams<{
-    nominationFileId: string;
+  const { observationId, propositionId, sessionId } = useParams<{
     observationId: string;
+    propositionId: string;
     sessionId: string;
   }>();
 
   const [searchParams] = useSearchParams();
-  const reportId = searchParams.get('reportId');
+  const rapportId = searchParams.get('rapportId');
 
   const isSgContext = useIsSgNavigation();
   const context = isSgContext ? 'sg' : 'membre';
@@ -49,8 +49,8 @@ export function ObservationDetailsPage() {
     error,
     isLoading,
   } = useObservationDetailsQuery({
-    nominationFileId: nominationFileId ?? '',
     observationId: observationId ?? '',
+    propositionId: propositionId ?? '',
     sessionId: sessionId ?? '',
   });
 
@@ -58,30 +58,30 @@ export function ObservationDetailsPage() {
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
   const { mutate: download } = useDownloadFileMutation();
-  const { mutate: getFileUrl } = useGetObservationFileUrlMutation();
+  const { mutate: getAttachmentUrl } = useGetObservationAttachmentUrlMutation();
   const commentPath = {
-    nominationFileId: nominationFileId ?? '',
     observationId: observationId ?? '',
+    propositionId: propositionId ?? '',
     sessionId: sessionId ?? '',
   };
-  const { mutateAsync: writeMemberComment } = useWriteObservationMemberCommentMutation(commentPath);
-  const memberComment = useAutosave({
+  const { mutateAsync: writeMembreComment } = useWriteObservationMembreCommentMutation(commentPath);
+  const membreComment = useAutosave({
     failureTitle: formatMessage(
       { defaultMessage: "Le commentaire sur l'observation de {name} n'a pas pu être enregistré" },
       { name: observation?.observant.name },
     ),
-    mutateAsync: writeMemberComment,
-    mutationKey: observationMutationKeys.writeMemberComment(commentPath),
+    mutateAsync: writeMembreComment,
+    mutationKey: observationMutationKeys.writeMembreComment(commentPath),
     reasons: COMMENT_REFUSALS,
   });
-  const { mutateAsync: attachFiles } = useAttachObservationMemberCommentScreenshotsMutation();
+  const { mutateAsync: attachFiles } = useAttachObservationMembreCommentScreenshotsMutation();
 
   const uploadFiles = useCallback<FilesUploader>(
     async (files: readonly File[]) => {
       const result = await attachFiles({
         files: files as File[],
-        nominationFileId: nominationFileId ?? '',
         observationId: observationId ?? '',
+        propositionId: propositionId ?? '',
         sessionId: sessionId ?? '',
       });
       return (result?.items ?? []).map(({ id, name, url }) => ({
@@ -90,7 +90,7 @@ export function ObservationDetailsPage() {
         url: new URL(url),
       }));
     },
-    [attachFiles, sessionId, nominationFileId, observationId],
+    [attachFiles, sessionId, propositionId, observationId],
   );
 
   useScrollToTop(observationId);
@@ -110,47 +110,47 @@ export function ObservationDetailsPage() {
   const isForbiddenOrMissing = error instanceof HttpException && [403, 404].includes(error.statusCode);
   // a failed reload keeps the observation loaded before: the page stays, with the comment being written
   if (error && !isForbiddenOrMissing && !observation) throw error;
-  if (!observationId || !sessionId || !nominationFileId || isForbiddenOrMissing || !observation) {
+  if (!observationId || !sessionId || !propositionId || isForbiddenOrMissing || !observation) {
     return <Navigate replace={true} to={fallbackPath} />;
   }
 
-  const handleOpenFile = (file: { id: string; name: string }) => {
+  const handleOpenAttachment = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
       message: formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
-      title: file.name,
+      title: attachment.name,
     });
 
-    getFileUrl(
-      { fileId: file.id, nominationFileId, observationId, sessionId },
+    getAttachmentUrl(
+      { fileId: attachment.id, observationId, propositionId, sessionId },
       {
         onError: (error) => {
           attachmentTab.cancel();
-          notifyFailure('open', file.name, error);
+          notifyFailure('open', attachment.name, error);
         },
         onSuccess: (url) => attachmentTab.settle(url),
       },
     );
   };
 
-  const handleDownloadFile = (file: { id: string; name: string }) => {
-    getFileUrl(
-      { fileId: file.id, nominationFileId, observationId, sessionId },
+  const handleDownloadAttachment = (attachment: { id: string; name: string }) => {
+    getAttachmentUrl(
+      { fileId: attachment.id, observationId, propositionId, sessionId },
       {
-        onError: (error) => notifyFailure('download', file.name, error),
+        onError: (error) => notifyFailure('download', attachment.name, error),
         onSuccess: (url) =>
           download(
-            { name: file.name, url },
-            { onError: (error) => notifyFailure('download', file.name, error) },
+            { name: attachment.name, url },
+            { onError: (error) => notifyFailure('download', attachment.name, error) },
           ),
       },
     );
   };
 
-  const openedSidePanel = openedDossierSearch(nominationFileId);
+  const openedSidePanel = openedPropositionSearch(propositionId);
 
   const backTo =
-    reportId && !isSgContext
-      ? ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS.replace(':id', reportId)
+    rapportId && !isSgContext
+      ? ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS.replace(':id', rapportId)
       : `${getSessionPath({ context, sessionId })}${openedSidePanel}`;
 
   return (
@@ -159,16 +159,16 @@ export function ObservationDetailsPage() {
         <ObservationDetailsContent
           backTo={backTo}
           context={context}
-          memberCommentSaveStatus={memberComment.status}
-          nominationFileId={nominationFileId}
+          membreCommentSaveStatus={membreComment.status}
           observation={observation}
           observationId={observationId}
-          onDownloadFile={handleDownloadFile}
-          onOpenFile={handleOpenFile}
-          onRetryMemberComment={memberComment.retry}
-          onUpdateMemberComment={(text) => void memberComment.save({ text })}
+          onDownloadAttachment={handleDownloadAttachment}
+          onOpenAttachment={handleOpenAttachment}
+          onRetryMembreComment={membreComment.retry}
+          onUpdateMembreComment={(text) => void membreComment.save({ text })}
+          propositionId={propositionId}
           sessionId={sessionId}
-          unsavedMemberComment={memberComment.unsavedText}
+          unsavedMembreComment={membreComment.unsavedText}
           uploadFiles={uploadFiles}
         />
       </ObservationFollowUpCommentProvider>

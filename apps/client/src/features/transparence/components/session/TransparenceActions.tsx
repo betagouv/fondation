@@ -6,28 +6,21 @@ import { useNavigate } from 'react-router';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { useToasts } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { DetailedNominationSessionDto } from '@api/types';
-import {
-  useArchiveNominationSessionMutation,
-  useDeleteNominationSessionMutation,
-} from '@queries/nomination-sessions.queries';
+import type { DetailedSessionDto } from '@api/types';
+import { useArchiveSessionMutation, useDeleteSessionMutation } from '@queries/sessions.queries';
 
-export function TransparenceActions(props: {
-  onArchived: () => void;
-  transparence: DetailedNominationSessionDto;
-}) {
+export function TransparenceActions(props: { onArchived: () => void; transparence: DetailedSessionDto }) {
   const { onArchived, transparence } = props;
   const { formatMessage } = useIntl();
   const navigate = useNavigate();
   const confirmation = useConfirmModal();
   const toasts = useToasts();
 
-  const deleteSessionMutation = useDeleteNominationSessionMutation({ sessionId: transparence.id });
-  const archiveSessionMutation = useArchiveNominationSessionMutation({ sessionId: transparence.id });
+  const deleteSessionMutation = useDeleteSessionMutation({ sessionId: transparence.id });
+  const archiveSessionMutation = useArchiveSessionMutation({ sessionId: transparence.id });
 
   const onArchive = async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: `Confirmer l'archivage` }),
       content: (
         <>
           <p>
@@ -41,6 +34,7 @@ export function TransparenceActions(props: {
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: `Confirmer l'archivage` }),
     });
 
     if (!isConfirmed) return;
@@ -71,7 +65,6 @@ export function TransparenceActions(props: {
 
   const onDelete = async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la suppression' }),
       content: (
         <>
           <p>
@@ -91,6 +84,7 @@ export function TransparenceActions(props: {
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la suppression' }),
     });
 
     if (!isConfirmed) return;

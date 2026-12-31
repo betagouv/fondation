@@ -81,7 +81,7 @@ describe('RenameAttachmentModal', () => {
     ).toBeInTheDocument();
   });
 
-  it('tells the dossier was figé meanwhile, without advising to retry', async () => {
+  it('tells the proposition was figée meanwhile, without advising to retry', async () => {
     const user = userEvent.setup();
     renderModal(async () => httpAssert(new Response(null, { status: 409 })));
 

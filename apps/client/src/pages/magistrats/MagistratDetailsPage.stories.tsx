@@ -7,9 +7,9 @@ import { getMagistratDetailsPath, ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedMagistratDto,
   ListedMagistratEmailsDto,
-  ListedMagistratNominationFilesDto,
   ListedMagistratObservationsDto,
   ListedMagistratPhoneNumbersDto,
+  ListedMagistratPropositionsDto,
 } from '@api/types';
 import { authKeys } from '@queries/auth.queries';
 
@@ -19,11 +19,11 @@ const MAGISTRAT: DetailedMagistratDto = {
   birthDate: { day: 24, month: 3, year: 1971 },
   careerHistory:
     '- Juge au tribunal judiciaire de Lyon (2008) - Vice-présidente au tribunal judiciaire de Lyon (2014) - Conseillère à la cour d’appel de Lyon (2021)',
-  currentPosition: {
-    function: { id: 'C', label: 'Conseiller' },
+  currentPoste: {
+    fonction: { id: 'C', label: 'Conseiller' },
     grade: 'G2',
     id: 1,
-    jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+    juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
   },
   externalUrl: 'https://lolfi.example.fr/magistrat/1',
   firstName: 'Nathalie',
@@ -43,19 +43,19 @@ const MAGISTRAT: DetailedMagistratDto = {
 const RESPONSES = [200, 404] as const;
 const STATUSES = ['ACTIVE', 'INACTIVE'] as const satisfies readonly DetailedMagistratDto['status'][];
 
-type MagistratNominationFile = ListedMagistratNominationFilesDto['items'][number];
+type MagistratProposition = ListedMagistratPropositionsDto['items'][number];
 
-const NOMINATION_FILES: MagistratNominationFile[] = [
+const PROPOSITIONS: MagistratProposition[] = [
   {
     auditionDate: { day: 17, month: 11, year: 2026 },
     auditionRequired: true,
     auditionTime: { hours: 14, minutes: 30, seconds: 0 },
     canScheduleAudition: true,
-    id: 'dossier-1',
+    id: 'proposition-1',
+    issue: null,
     name: 'VASSEUR Nathalie',
     number: 12,
-    outcome: null,
-    reporters: [
+    rapporteurs: [
       { firstName: 'Rachel', id: 'user-1', lastName: 'Bernard' },
       { firstName: 'Antoine', id: 'user-2', lastName: 'Roche' },
     ],
@@ -68,18 +68,18 @@ const NOMINATION_FILES: MagistratNominationFile[] = [
       status: 'ONGOING',
     },
     targetedGrade: 'G1',
-    targetedPosition: 'Présidente de chambre CA Aix-en-Provence',
+    targetedPoste: 'Présidente de chambre CA Aix-en-Provence',
   },
   {
     auditionDate: null,
     auditionRequired: false,
     auditionTime: null,
     canScheduleAudition: false,
-    id: 'dossier-2',
+    id: 'proposition-2',
+    issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
     name: 'VASSEUR Nathalie',
     number: 4,
-    outcome: { comment: null, value: 'VALIDATED' },
-    reporters: [{ firstName: 'Marie', id: 'user-3', lastName: 'Lefevre' }],
+    rapporteurs: [{ firstName: 'Marie', id: 'user-3', lastName: 'Lefevre' }],
     session: {
       canOpen: false,
       date: { day: 18, month: 6, year: 2021 },
@@ -89,7 +89,7 @@ const NOMINATION_FILES: MagistratNominationFile[] = [
       status: 'ARCHIVED',
     },
     targetedGrade: 'G2',
-    targetedPosition: 'Conseillère CA Lyon',
+    targetedPoste: 'Conseillère CA Lyon',
   },
 ];
 
@@ -97,8 +97,7 @@ const OBSERVATIONS: ListedMagistratObservationsDto['items'] = [
   {
     dateReception: { day: 10, month: 3, year: 2026 },
     id: 'observation-1',
-    // the observations a magistrat made, on someone else's proposition
-    nominationFile: { ...NOMINATION_FILES[0]!, id: 'dossier-3', name: 'MARTIN Léa', number: 7 },
+    proposition: { ...PROPOSITIONS[0]!, id: 'proposition-3', name: 'MARTIN Léa', number: 7 },
   },
 ];
 
@@ -151,11 +150,11 @@ function page<T>(items: T[]) {
 }
 
 const magistratHandlers = [
-  http.get('*/api/magistrats/v1/:magistratId/nomination-files', () =>
-    HttpResponse.json<ListedMagistratNominationFilesDto>(page(NOMINATION_FILES)),
-  ),
   http.get('*/api/magistrats/v1/:magistratId/observations', () =>
     HttpResponse.json<ListedMagistratObservationsDto>(page(OBSERVATIONS)),
+  ),
+  http.get('*/api/magistrats/v1/:magistratId/propositions', () =>
+    HttpResponse.json<ListedMagistratPropositionsDto>(page(PROPOSITIONS)),
   ),
   http.get('*/api/magistrats/v1/:magistratId/phone-numbers', () =>
     HttpResponse.json<ListedMagistratPhoneNumbersDto>({ items: PHONE_NUMBERS }),
@@ -163,7 +162,7 @@ const magistratHandlers = [
 ];
 
 const PATHS = {
-  member: ROUTE_PATHS.MEMBER.MAGISTRAT_DETAILS,
+  membre: ROUTE_PATHS.MEMBRE.MAGISTRAT_DETAILS,
   sg: ROUTE_PATHS.SG.MAGISTRAT_DETAILS,
 } satisfies Record<StoryView, string>;
 
@@ -198,14 +197,9 @@ function MagistratDetailsPageStory(props: {
 }
 
 const meta = {
-  args: {
-    canManageMagistratEmails: true,
-    emailsLoadFails: false,
-    response: 200,
-    status: 'ACTIVE',
-    view: 'sg',
-    emails: 'attached',
-  },
+  title: 'Pages/Details/Magistrat',
+  component: MagistratDetailsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     canManageMagistratEmails: {
       control: 'boolean',
@@ -224,6 +218,14 @@ const meta = {
     response: { control: 'inline-radio', options: RESPONSES },
     status: { control: 'inline-radio', options: STATUSES },
     view: { control: 'inline-radio', options: STORY_VIEWS },
+  },
+  args: {
+    canManageMagistratEmails: true,
+    emails: 'attached',
+    emailsLoadFails: false,
+    response: 200,
+    status: 'ACTIVE',
+    view: 'sg',
   },
   beforeEach: ({ args, msw }) => {
     let emails: ListedMagistratEmailsDto['items'] = EMAILS[args.emails];
@@ -245,9 +247,6 @@ const meta = {
       }),
     );
   },
-  component: MagistratDetailsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Magistrat',
 } satisfies Meta<typeof MagistratDetailsPageStory>;
 
 export default meta;

@@ -9,26 +9,26 @@ import { formatDateOnly } from '@/utils/date-only.util';
 import { timeOnlyToDate } from '@/utils/time-only.util';
 import { toInitials } from '@/utils/user.utils';
 import type { FoundSessionDocsDto } from '@api/types';
-import { useDeleteOrdreDuJour, useDeleteOfficialReportMutation } from '@queries/ordre-du-jour.queries';
+import { useDeleteOrdreDuJour, useDeleteProcesVerbalMutation } from '@queries/ordre-du-jour.queries';
 
-import type { OfficialReportDocument, SessionDocument } from './session-document-groups';
+import type { ProcesVerbalDocument, SessionDocument } from './session-document-groups';
 import { SessionDocumentsTableContext } from './SessionDocumentsTable';
 
-/** everything a deletion carries away besides the document itself, in the order it matters */
+/** besides the document itself, in the order it matters */
 function deletionConsequences(query: {
   doc: SessionDocument;
-  officialReport: OfficialReportDocument | undefined;
+  procesVerbal: ProcesVerbalDocument | undefined;
 }): { key: string; message: ReactNode }[] {
-  const { doc, officialReport } = query;
+  const { doc, procesVerbal } = query;
   if (doc.type !== 'ordreDuJour') return [];
 
   const consequences: { key: string; message: ReactNode }[] = [];
 
-  if (doc.officialReportId) {
+  if (doc.procesVerbalId) {
     consequences.push({
-      key: 'official-report',
+      key: 'proces-verbal',
       message:
-        officialReport?.status === 'VALIDATED' ? (
+        procesVerbal?.status === 'VALIDATED' ? (
           <FormattedMessage defaultMessage="Le PV lié est validé et sera supprimé." />
         ) : (
           <FormattedMessage defaultMessage="Cela entraînera la suppression du PV lié." />
@@ -36,25 +36,25 @@ function deletionConsequences(query: {
     });
   }
 
-  for (const plan of doc.presentationPlans) {
+  for (const noticeDeRestitution of doc.noticesDeRestitution) {
     consequences.push({
-      key: `presentation-plan-${plan.id}`,
+      key: `notice-de-restitution-${noticeDeRestitution.id}`,
       message: (
         <FormattedMessage
-          defaultMessage="La notice {name}, {status, select, PRESENTED {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
+          defaultMessage="La notice {name}, {status, select, RESTITUE {restituée} VALIDATED {validée} other {en brouillon}}, sera supprimée elle aussi{others, plural, =0 {} one {, et son autre ordre du jour pourra être repris dans une autre notice} other {, et ses # autres ordres du jour pourront être repris dans une autre notice}}."
           values={{
             name: (
               <FormattedMessage
                 defaultMessage="NDR {date}, {time, time, short} - {initials}"
                 values={{
-                  date: formatDateOnly(plan.date),
-                  initials: toInitials(plan.presidentDeSeance),
-                  time: timeOnlyToDate(plan.time),
+                  date: formatDateOnly(noticeDeRestitution.date),
+                  initials: toInitials(noticeDeRestitution.presidentDeSeance),
+                  time: timeOnlyToDate(noticeDeRestitution.time),
                 }}
               />
             ),
-            others: plan.otherOrdresDuJourCount,
-            status: plan.isPresented ? 'PRESENTED' : plan.status,
+            others: noticeDeRestitution.otherOrdresDuJourCount,
+            status: noticeDeRestitution.hasRestitution ? 'RESTITUE' : noticeDeRestitution.status,
           }}
         />
       ),
@@ -75,18 +75,17 @@ export function DocActionDelete(props: {
   const confirmation = useConfirmModal();
   const toasts = useToasts();
   const { mutate: deleteOrdreDuJour, isPending: isDeletingOrdreDuJour } = useDeleteOrdreDuJour(sessionId);
-  const { mutate: deleteOfficialReport, isPending: isDeletingOfficialReport } =
-    useDeleteOfficialReportMutation(sessionId);
+  const { mutate: deleteProcesVerbal, isPending: isDeletingProcesVerbal } =
+    useDeleteProcesVerbalMutation(sessionId);
 
-  const { officialReports } = useContext(SessionDocumentsTableContext);
+  const { procesVerbaux } = useContext(SessionDocumentsTableContext);
   const consequences = useMemo(
-    () => deletionConsequences({ doc, officialReport: officialReports?.get(doc.id) }),
-    [doc, officialReports],
+    () => deletionConsequences({ doc, procesVerbal: procesVerbaux?.get(doc.id) }),
+    [doc, procesVerbaux],
   );
 
   const onDeleteDoc = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la suppression de "{name}"' }, { name: doc.name }),
       content: (
         <>
           <p>
@@ -102,6 +101,7 @@ export function DocActionDelete(props: {
           ))}
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la suppression de "{name}"' }, { name: doc.name }),
     });
 
     if (!isConfirmed) {
@@ -118,12 +118,12 @@ export function DocActionDelete(props: {
 
     return doc.type === 'ordreDuJour'
       ? deleteOrdreDuJour({ ordreDuJourId: doc.id }, { onError })
-      : deleteOfficialReport({ officialReportId: doc.id }, { onError });
-  }, [confirmation, consequences, doc, deleteOrdreDuJour, deleteOfficialReport, formatMessage, toasts]);
+      : deleteProcesVerbal({ procesVerbalId: doc.id }, { onError });
+  }, [confirmation, consequences, doc, deleteOrdreDuJour, deleteProcesVerbal, formatMessage, toasts]);
 
   return (
     <IconButton
-      disabled={isDeletingOrdreDuJour || isDeletingOfficialReport || disabled}
+      disabled={isDeletingOrdreDuJour || isDeletingProcesVerbal || disabled}
       iconId={ACTION_ICONS.delete}
       label={formatMessage({ defaultMessage: 'Supprimer {name}' }, { name: doc.name })}
       onClick={onDeleteDoc}

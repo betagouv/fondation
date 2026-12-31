@@ -1,0 +1,357 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseEnumPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
+
+import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
+import { AuthedUser, HasRole } from '../../simple-auth';
+import { DOC_ISSUES_PROPOSITION, DocIssuePropositionEnum } from '../shared/domain/doc-issue-proposition';
+import { FoundOrdresDuJourDto } from '../shared/infrastructure/finders/ordre-du-jour.finder';
+
+import {
+  CreatedProcesVerbalDto,
+  CreateProcesVerbalDto,
+  DetailedProcesVerbalDocumentDto,
+  EditProcesVerbalBlockDto,
+  EditedProcesVerbalPropositionNoteDto,
+  EditProcesVerbalPropositionNoteDto,
+  EditProcesVerbalSectionIntroBlockDto,
+  EditProcesVerbalSectionTitleDto,
+  ListOrdresDuJourForNewProcesVerbalQueryDto,
+  UpdateProcesVerbalDto,
+} from './infrastructure/proces-verbaux.dto';
+import { ProcesVerbauxFilter } from './infrastructure/proces-verbaux.filter';
+import { DetailedProcesVerbalMetadataDto } from './infrastructure/queries/details-proces-verbal.query';
+import { DetailedSessionProcesVerbalDto } from './infrastructure/queries/details-session-proces-verbal.query';
+import { ProcesVerbauxService } from './proces-verbaux.service';
+
+// one save of the document sends a request per block changed: the line of the day groups them
+const PROCES_VERBAL_OF_ROUTE = documentOfRoute('PROCES_VERBAL', 'procesVerbalId');
+
+@ApiTags('Docs')
+@Controller('/api/docs/v1')
+@UseInterceptors(ProcesVerbauxFilter)
+export class ProcesVerbauxController {
+  constructor(private readonly procesVerbaux: ProcesVerbauxService) {}
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/sessions/:sessionId/proces-verbaux/:procesVerbalId')
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: DetailedSessionProcesVerbalDto,
+  })
+  detailsSessionProcesVerbal(
+    @Param('sessionId') sessionId: string,
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<DetailedSessionProcesVerbalDto> {
+    return this.procesVerbaux.detailsSessionProcesVerbal({ procesVerbalId, sessionId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Post('/sessions/:sessionId/proces-verbaux')
+  @UsePipes(ZodValidationPipe)
+  @ZodResponse({ status: HttpStatus.CREATED, type: CreatedProcesVerbalDto })
+  @LogAction('DOCUMENT_CREATED', createdDocument('PROCES_VERBAL'))
+  createProcesVerbal(
+    @Param('sessionId') sessionId: string,
+    @AuthedUser() authUser: { id: string },
+    @Body() body: CreateProcesVerbalDto,
+  ): Promise<CreatedProcesVerbalDto> {
+    return this.procesVerbaux.createProcesVerbal({
+      absentMembreIds: body.absentMembreIds,
+      authorId: authUser.id,
+      hasRenunciation: body.hasRenunciation,
+      ordreDuJourId: body.ordreDuJourId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
+      representantDsjId: body.representantDsjId,
+      seanceDate: body.seanceDate,
+      seanceEndingTime: body.seanceEndingTime,
+      seanceTime: body.seanceTime,
+      secretaireDeSeanceId: body.secretaireDeSeanceId,
+      sessionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/sessions/:sessionId/new-proces-verbaux/ordres-du-jour')
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: FoundOrdresDuJourDto,
+  })
+  listOrdresDuJourForNewProcesVerbal(
+    @Param('sessionId') sessionId: string,
+    @Query() query: ListOrdresDuJourForNewProcesVerbalQueryDto,
+  ): Promise<FoundOrdresDuJourDto> {
+    return this.procesVerbaux.listOrdresDuJourForNewProcesVerbal({
+      ignoreProcesVerbalId: query.ignoreProcesVerbalId,
+      sessionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @ApiProduces('text/html')
+  @ApiOkResponse({ content: { 'text/html': {} } })
+  @Get('/proces-verbaux/:procesVerbalId.html')
+  generateProcesVerbalHtml(@Param('procesVerbalId') procesVerbalId: string): Promise<string> {
+    return this.procesVerbaux.getOrCreateProcesVerbalDocument({ id: procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/proces-verbaux/:procesVerbalId')
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: DetailedProcesVerbalMetadataDto,
+  })
+  detailsProcesVerbal(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<DetailedProcesVerbalMetadataDto> {
+    return this.procesVerbaux.detailsProcesVerbalMetadata({ procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Put('/proces-verbaux/:procesVerbalId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_METADATA_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  async updateProcesVerbal(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Body() body: UpdateProcesVerbalDto,
+  ): Promise<void> {
+    await this.procesVerbaux.updateProcesVerbal({
+      absentMembreIds: body.absentMembreIds,
+      authorId: authUser.id,
+      hasRenunciation: body.hasRenunciation,
+      id: procesVerbalId,
+      presidentDeSeanceId: body.presidentDeSeanceId,
+      representantDsjId: body.representantDsjId,
+      seanceDate: body.seanceDate,
+      seanceEndingTime: body.seanceEndingTime,
+      seanceTime: body.seanceTime,
+      secretaireDeSeanceId: body.secretaireDeSeanceId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Post('/proces-verbaux/:procesVerbalId/validation')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_VALIDATED', PROCES_VERBAL_OF_ROUTE)
+  validateProcesVerbal(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.validateProcesVerbal({ authorId: authUser.id, id: procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/draft')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  // going back to the validated content is the last change of the content
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  discardProcesVerbalDraft(@Param('procesVerbalId') procesVerbalId: string): Promise<void> {
+    return this.procesVerbaux.discardProcesVerbalDraft({ id: procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Get('/proces-verbaux/:procesVerbalId/blocks')
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedProcesVerbalDocumentDto })
+  detailsProcesVerbalDocument(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<DetailedProcesVerbalDocumentDto> {
+    return this.procesVerbaux.detailsProcesVerbalDocument({ id: procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/intro')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  editProcesVerbalIntro(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Body() body: EditProcesVerbalBlockDto,
+  ): Promise<void> {
+    return this.procesVerbaux.editProcesVerbalIntro({
+      authorId: authUser.id,
+      html: body.html,
+      id: procesVerbalId,
+      outdated: body.outdated,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/intro')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  resetProcesVerbalIntro(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.resetProcesVerbalIntro({ authorId: authUser.id, id: procesVerbalId });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/conclusion')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UsePipes(ZodValidationPipe)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  editProcesVerbalConclusion(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Body() body: EditProcesVerbalBlockDto,
+  ): Promise<void> {
+    return this.procesVerbaux.editProcesVerbalConclusion({
+      authorId: authUser.id,
+      html: body.html,
+      id: procesVerbalId,
+      outdated: body.outdated,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/conclusion')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  resetProcesVerbalConclusion(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.resetProcesVerbalConclusion({
+      authorId: authUser.id,
+      id: procesVerbalId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/title')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UsePipes(ZodValidationPipe)
+  @ApiParam({ enum: DOC_ISSUES_PROPOSITION, name: 'issue' })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  editProcesVerbalSectionTitle(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
+    @Body() body: EditProcesVerbalSectionTitleDto,
+  ): Promise<void> {
+    return this.procesVerbaux.editProcesVerbalSectionTitle({
+      authorId: authUser.id,
+      id: procesVerbalId,
+      issue,
+      text: body.text,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UsePipes(ZodValidationPipe)
+  @ApiParam({ enum: DOC_ISSUES_PROPOSITION, name: 'issue' })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  editProcesVerbalSectionIntro(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('issue', new ParseEnumPipe(DOC_ISSUES_PROPOSITION))
+    issue: DocIssuePropositionEnum,
+    @Body() body: EditProcesVerbalSectionIntroBlockDto,
+  ): Promise<void> {
+    return this.procesVerbaux.editProcesVerbalSectionIntro({
+      authorId: authUser.id,
+      html: body.html,
+      id: procesVerbalId,
+      issue,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  resetProcesVerbalProposition(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('propositionId') propositionId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.resetProcesVerbalProposition({
+      authorId: authUser.id,
+      id: procesVerbalId,
+      propositionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Patch('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note')
+  @UsePipes(ZodValidationPipe)
+  @ZodResponse({ status: HttpStatus.OK, type: EditedProcesVerbalPropositionNoteDto })
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  editProcesVerbalPropositionNote(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('propositionId') propositionId: string,
+    @Body() body: EditProcesVerbalPropositionNoteDto,
+  ): Promise<EditedProcesVerbalPropositionNoteDto> {
+    return this.procesVerbaux.editProcesVerbalPropositionNote({
+      authorId: authUser.id,
+      html: body.html,
+      id: procesVerbalId,
+      propositionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  deleteProcesVerbalPropositionNote(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('propositionId') propositionId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.deleteProcesVerbalPropositionNote({
+      authorId: authUser.id,
+      id: procesVerbalId,
+      propositionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId/blocks/propositions/:propositionId/note/edition')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
+  resetProcesVerbalPropositionNote(
+    @AuthedUser() authUser: { id: string },
+    @Param('procesVerbalId') procesVerbalId: string,
+    @Param('propositionId') propositionId: string,
+  ): Promise<void> {
+    return this.procesVerbaux.resetProcesVerbalPropositionNote({
+      authorId: authUser.id,
+      id: procesVerbalId,
+      propositionId,
+    });
+  }
+
+  @HasRole('SECRETARIAT_GENERAL')
+  @Delete('/proces-verbaux/:procesVerbalId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @LogAction('DOCUMENT_DELETED', PROCES_VERBAL_OF_ROUTE, { removesTarget: true })
+  async deleteProcesVerbal(@Param('procesVerbalId') procesVerbalId: string): Promise<void> {
+    await this.procesVerbaux.deleteProcesVerbal({ id: procesVerbalId });
+  }
+}

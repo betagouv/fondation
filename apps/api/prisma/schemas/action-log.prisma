@@ -1,20 +1,20 @@
 /// One successful action of a person, read by the administrators: neither the values entered nor a proof (see the ADR
 /// of the action log). Lines older than a year are purged every night
 model ActionLog {
-  action           PrismaLoggedActionEnum
+  id             String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  action         PrismaLoggedActionEnum
   /// For a continuous edit, the time of its last save of the day
-  at               DateTime                   @db.Timestamp(6)
+  at             DateTime                   @db.Timestamp(6)
   /// Only for the continuous edits: one line per person, impersonator, action, target and day in Paris
-  groupKey         String?                    @unique @map("group_key") @db.VarChar
-  id               String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupKey       String?                    @unique @map("group_key") @db.VarChar
   /// The administrator who acted while logged in as `userId`
-  impersonatorId   String?                    @map("impersonator_id") @db.Uuid
-  /// No foreign key on the target, its session and its nomination file: the line outlives them
-  nominationFileId String?                    @map("nomination_file_id") @db.Uuid
-  sessionId        String?                    @map("session_id") @db.Uuid
-  targetId         String                     @map("target_id") @db.Uuid
-  targetType       PrismaActionTargetTypeEnum @map("target_type")
-  userId           String                     @map("user_id") @db.Uuid
+  impersonatorId String?                    @map("impersonator_id") @db.Uuid
+  /// No foreign key on the target, its session and its proposition: the line outlives them
+  propositionId  String?                    @map("proposition_id") @db.Uuid
+  sessionId      String?                    @map("session_id") @db.Uuid
+  targetId       String                     @map("target_id") @db.Uuid
+  targetType     PrismaActionTargetTypeEnum @map("target_type")
+  userId         String                     @map("user_id") @db.Uuid
 
   /// Accounts are deactivated, never deleted: every line keeps its people
   impersonator User? @relation("action_log_impersonator", fields: [impersonatorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -31,23 +31,23 @@ enum PrismaLoggedActionEnum {
   ADMIN_RIGHT_GRANTED
   ADMIN_RIGHT_REVOKED
   AFFECTATIONS_PUBLISHED
+  APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED
+  APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED
+  APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED
+  APPEL_A_CANDIDATURES_CREATED
+  APPEL_A_CANDIDATURES_DELETED
+  APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED
+  APPEL_A_CANDIDATURES_DOCUMENT_CREATED
+  APPEL_A_CANDIDATURES_DOCUMENT_DELETED
+  APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED
+  APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED
+  APPEL_A_CANDIDATURES_DOCUMENT_SIGNED
+  APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED
+  APPEL_A_CANDIDATURES_PUBLISHED
+  APPEL_A_CANDIDATURES_UPDATED
   AUDITION_ADDED
   AUDITION_DATE_DEFINED
   AUDITIONS_PUBLISHED
-  CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED
-  CALL_FOR_APPLICATIONS_ATTACHMENT_RENAMED
-  CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED
-  CALL_FOR_APPLICATIONS_CREATED
-  CALL_FOR_APPLICATIONS_DELETED
-  CALL_FOR_APPLICATIONS_DOCUMENT_CONTENT_UPDATED
-  CALL_FOR_APPLICATIONS_DOCUMENT_CREATED
-  CALL_FOR_APPLICATIONS_DOCUMENT_DELETED
-  CALL_FOR_APPLICATIONS_DOCUMENT_METADATA_UPDATED
-  CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED
-  CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED
-  CALL_FOR_APPLICATIONS_DOCUMENT_VALIDATED
-  CALL_FOR_APPLICATIONS_PUBLISHED
-  CALL_FOR_APPLICATIONS_UPDATED
   DOCUMENT_CONTENT_UPDATED
   DOCUMENT_CREATED
   DOCUMENT_DELETED
@@ -56,20 +56,20 @@ enum PrismaLoggedActionEnum {
   EMAIL_CHANGED
   IMPERSONATION_ENDED
   IMPERSONATION_STARTED
+  ISSUE_PROPOSITION_DEFINED
   LOGGED_IN
   LOGGED_OUT
-  NOMINATION_FILE_COMMENT_DEFINED
-  NOMINATION_FILE_OUTCOME_DEFINED
+  NOTICE_DE_RESTITUTION_RESTITUEE
   OBSERVATION_ADDED
   OBSERVATION_DELETED
   OBSERVATION_UPDATED
-  ORDRE_DU_JOUR_FILES_UPDATED
+  ORDRE_DU_JOUR_PROPOSITIONS_UPDATED
   PASSWORD_CHANGED
-  PRESENTATION_PLAN_PRESENTED
-  REPORT_STATUS_DEFINED
-  REPORT_UPDATED
-  REPORTERS_AFFECTED
-  REPORTERS_AUTO_AFFECTED
+  PROPOSITION_COMMENT_DEFINED
+  RAPPORT_STATUS_DEFINED
+  RAPPORT_UPDATED
+  RAPPORTEURS_AFFECTED
+  RAPPORTEURS_AUTO_AFFECTED
   ROLE_CHANGED
   SESSION_ARCHIVED
   SESSION_COMMENT_UPDATED
@@ -82,13 +82,13 @@ enum PrismaLoggedActionEnum {
 }
 
 enum PrismaActionTargetTypeEnum {
-  CALL_FOR_APPLICATIONS
-  NOMINATION_FILE
+  APPEL_A_CANDIDATURES
+  PROPOSITION
+  NOTICE_DE_RESTITUTION
   OBSERVATION
-  OFFICIAL_REPORT
   ORDRE_DU_JOUR
-  PRESENTATION_PLAN
-  REPORT
+  PROCES_VERBAL
+  RAPPORT
   SESSION
   USER
 

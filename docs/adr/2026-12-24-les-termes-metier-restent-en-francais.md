@@ -48,12 +48,33 @@ Les termes dont la traduction trompe passent en premier. Le tableau suit l'ordre
 | `OfficialReport`                                                               | Procès-verbal                                                                           |
 | `JusticePresentationPlan`                                                      | Notice de restitution                                                                   |
 | `RecusedMember`                                                                | Membre déporté                                                                          |
-| `JusticeDepartmentContact`                                                     | Contact de la DSJ                                                                       |
+| `Member`                                                                       | Membre                                                                                  |
+| `Reporter`                                                                     | Rapporteur                                                                              |
+| `JusticeDepartmentContact`                                                     | Représentant de la DSJ                                                                  |
+| `Report`                                                                       | Rapport                                                                                 |
 | `Application`                                                                  | Candidature                                                                             |
-| `DossierDeNomination` et `NominationFile`                                      | Dossier                                                                                 |
+| `DossierDeNomination` et `NominationFile`                                      | Proposition                                                                             |
+| `PropositionOutcome`                                                           | Issue d'une proposition                                                                 |
+| `VALIDATED`, `NON_VALIDATED`                                                   | Avis conforme ou favorable, avis non conforme ou défavorable                            |
+| `SUSPENDED`, `WITHDRAWN`, `REMOVED`                                            | Sursis à statuer, désistement, retrait                                                  |
 | `Position`, `ProfiledPost`, `AdministrativePosition`                           | Poste, poste profilé, position administrative                                           |
+| `Function`                                                                     | Fonction                                                                                |
+| `Pool`                                                                         | Vivier                                                                                  |
+| `CourtOfCassation`, `CourtOfAppeal`, `JudicialCourt`                           | Cour de cassation, cour d'appel, tribunal judiciaire                                    |
+| `Court`, `Jurisdiction`                                                        | Juridiction                                                                             |
+| `CallForApplications`, `callId`                                                | Appel à candidatures                                                                    |
+| `Summary`                                                                      | Synthèse                                                                                |
+| `SessionMeeting`                                                               | Séance                                                                                  |
+| `observers`                                                                    | Observants annoncés par la DSJ                                                          |
+| `NEW`, `IN_PROGRESS`, `READY_TO_SUPPORT`, `SUPPORTED`                          | Nouveau, en cours, prêt à soutenir, soutenu (états du rapport)                          |
+| `PriorityEnum`, `priorities`                                                   | Priorité                                                                                |
 
-Les autres termes métier traduits suivront (`Report`, `Summary`, `Jurisdiction`…).
+`NominationFile` devait devenir "Dossier". Pour le CSM le dossier est celui du magistrat (son
+parcours et ses évaluations). La ligne d'une transparence est une proposition de nomination.
+
+Le type de l'issue s'appelle `IssueProposition` et non `Issue` qui se lirait "problème" en anglais.
+
+Les autres termes métier traduits suivront.
 
 ## Alternatives écartées
 

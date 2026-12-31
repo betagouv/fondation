@@ -1,4 +1,5 @@
 import DsfrBreadcrumb from '@codegouvfr/react-dsfr/Breadcrumb';
+import type { HTMLAttributes } from 'react';
 import type { To } from 'react-router';
 
 export type BreadcrumbVM = {
@@ -13,7 +14,7 @@ type BreadcrumbProps = {
   breadcrumb: BreadcrumbVM;
   id: string;
   ariaLabel: string;
-} & React.HTMLAttributes<HTMLDivElement>;
+} & HTMLAttributes<HTMLDivElement>;
 
 export function Breadcrumb({
   breadcrumb: { currentPageLabel, segments },

@@ -15,7 +15,7 @@ type Writer = { id: string; name: string } | null;
 export type DraftTrace = {
   openedAt: string;
   openedBy: Writer;
-  /** every reason the application changed the draft for, empty on the drafts updated before it said */
+  /** empty on the drafts updated before the reasons were kept */
   systemCauses: readonly SystemUpdateCause[];
   systemUpdatedAt: string | null;
   updatedAt: string | null;
@@ -26,8 +26,8 @@ export function DocumentDraftBanner(props: {
   children?: ReactNode;
   draft?: DraftTrace | null;
   hasValidatedVersion: boolean;
-  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
-  /** when the version the draft would replace was validated, null before that trace was kept */
+  kind: 'appelACandidatures' | 'notice' | 'ordreDuJour' | 'procesVerbal';
+  /** null before that trace was kept */
   validatedAt?: string | null;
 }) {
   const { draft, hasValidatedVersion, validatedAt } = props;
@@ -78,7 +78,7 @@ export function DocumentDraftBanner(props: {
 function DocumentDraftHistory(props: {
   draft: DraftTrace;
   hasValidatedVersion: boolean;
-  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
+  kind: 'appelACandidatures' | 'notice' | 'ordreDuJour' | 'procesVerbal';
 }) {
   const dateAndTime = useDateAndTime();
   const who = useWho();

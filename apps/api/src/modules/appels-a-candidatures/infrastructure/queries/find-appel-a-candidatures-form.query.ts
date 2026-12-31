@@ -1,0 +1,123 @@
+import { Injectable } from '@nestjs/common';
+import { createZodDto } from 'nestjs-zod';
+import z from 'zod';
+
+import { Prisma } from '../../../../generated/prisma/client';
+import { COMMENT_MAX_LENGTH } from '../../../../utils/comment';
+import { dateOnlyJsonSchema, TYPED_DATE_RANGE } from '../../../../utils/date-only';
+import { Clock } from '../../../framework/clock';
+import { Db } from '../../../framework/database';
+import {
+  HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
+  isOpenJuridictionHeadedByCsm,
+} from '../../../shared/juridiction';
+import {
+  APPEL_A_CANDIDATURES_TYPES,
+  appelACandidaturesTypeOptionOf,
+  POSTE_PRECISION_MAX_LENGTH,
+  sortedJuridictions,
+  TARGET_JURIDICTION_TYPES,
+  TARGET_PICKS,
+  targetJuridictionOf,
+  targetJuridictionTypeInSentenceOf,
+  targetJuridictionTypeOptionOf,
+} from '../../domain/appel-a-candidatures';
+import { generalAppelHeadOf } from '../../domain/appel-a-candidatures-postes';
+import { targetPosteOptions } from '../../domain/target-poste';
+import {
+  appelACandidaturesTypeSchema,
+  courDeCassationChambreSchema,
+  targetFonctionSchema,
+  targetJuridictionSchema,
+  targetJuridictionTypeSchema,
+} from '../appel-a-candidatures.dto';
+import { PostesProfiles } from '../postes-profiles';
+
+@Injectable()
+export class FindAppelACandidaturesFormQuery {
+  constructor(
+    private readonly clock: Clock,
+    private readonly db: Db,
+    private readonly postesProfiles: PostesProfiles,
+  ) {}
+
+  async handle(): Promise<FoundAppelACandidaturesFormDto> {
+    const juridictions = await this.db.tx.juridiction.findMany({
+      select: {
+        codejur: true,
+        dateSuppression: true,
+        libelle: true,
+        typeJur: true,
+        ville_jur: true,
+      } satisfies Prisma.JuridictionSelect,
+      where: { typeJur: { in: [...HEADED_BY_CSM_JURIDICTION_TYPE_IDS] } },
+    });
+    const postesProfiles = await this.postesProfiles.suggested();
+    const now = this.clock.now();
+    const targetable = sortedJuridictions(
+      juridictions.filter((juridiction) => isOpenJuridictionHeadedByCsm(juridiction, now)),
+    ).map(targetJuridictionOf);
+
+    return {
+      commentMaxLength: COMMENT_MAX_LENGTH,
+      dateRange: TYPED_DATE_RANGE,
+      generalAppelHeads: TARGET_JURIDICTION_TYPES.map(generalAppelHeadOf),
+      postePrecisionMaxLength: POSTE_PRECISION_MAX_LENGTH,
+      targetJuridictionTypes: TARGET_JURIDICTION_TYPES.map((type) => ({
+        juridictions: targetable.filter((juridiction) => juridiction.type === type),
+        type: targetJuridictionTypeOptionOf(type),
+        typeInSentence: targetJuridictionTypeInSentenceOf(type),
+      })),
+      targetPostes: targetPosteOptions().map((option) => ({
+        ...option,
+        postesProfiles: option.profiled
+          ? postesProfiles
+              .filter(({ fonction }) => fonction === option.fonction.id)
+              .map(({ id, lastAppelPublishedOn, precision }) => ({
+                id,
+                lastAppel: lastAppelPublishedOn && { publishedOn: lastAppelPublishedOn.toJson() },
+                precision,
+              }))
+          : [],
+      })),
+      types: APPEL_A_CANDIDATURES_TYPES.map(appelACandidaturesTypeOptionOf),
+    };
+  }
+}
+
+export class FoundAppelACandidaturesFormDto extends createZodDto(
+  z.object({
+    commentMaxLength: z.number().int(),
+    dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
+    generalAppelHeads: z.array(targetJuridictionTypeSchema),
+    postePrecisionMaxLength: z.number().int(),
+    targetJuridictionTypes: z.array(
+      z.object({
+        juridictions: z.array(targetJuridictionSchema),
+        type: targetJuridictionTypeSchema,
+        typeInSentence: z.string(),
+      }),
+    ),
+    targetPostes: z.array(
+      z.object({
+        chambre: courDeCassationChambreSchema.nullable(),
+        fonction: targetFonctionSchema,
+        label: z.string(),
+        postesProfiles: z.array(
+          z.object({
+            id: z.uuid(),
+            /** null while no published appel names the poste */
+            lastAppel: z.object({ publishedOn: dateOnlyJsonSchema }).nullable(),
+            precision: z.string(),
+          }),
+        ),
+        profiled: z.boolean(),
+        repeatable: z.boolean(),
+        titleInSentence: z.string(),
+      }),
+    ),
+    types: z.array(
+      z.object({ scope: z.string(), targetPick: z.enum(TARGET_PICKS), type: appelACandidaturesTypeSchema }),
+    ),
+  }),
+) {}

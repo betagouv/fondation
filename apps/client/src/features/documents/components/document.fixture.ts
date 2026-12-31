@@ -1,19 +1,19 @@
 import csmLogo from 'documents-assets/assets/logo-csm.svg?raw';
 
-import callForApplicationsCourtOfCassationProfiledMain from './__fixtures__/call-for-applications-court-of-cassation-profiled.main.html?raw';
-import callForApplicationsCourtOfCassationMain from './__fixtures__/call-for-applications-court-of-cassation.main.html?raw';
-import callForApplicationsSpecificOnePostMain from './__fixtures__/call-for-applications-specific-one-post.main.html?raw';
-import callForApplicationsSpecificSeveralPostsMain from './__fixtures__/call-for-applications-specific-several-posts.main.html?raw';
-import callForApplicationsCss from './__fixtures__/call-for-applications.css?raw';
-import callForApplicationsMain from './__fixtures__/call-for-applications.main.html?raw';
+import appelACandidaturesCourDeCassationProfiledMain from './__fixtures__/appel-a-candidatures-cour-de-cassation-profiled.main.html?raw';
+import appelACandidaturesCourDeCassationMain from './__fixtures__/appel-a-candidatures-cour-de-cassation.main.html?raw';
+import appelACandidaturesSpecificOnePosteMain from './__fixtures__/appel-a-candidatures-specific-one-poste.main.html?raw';
+import appelACandidaturesSpecificSeveralPostesMain from './__fixtures__/appel-a-candidatures-specific-several-postes.main.html?raw';
+import appelACandidaturesCss from './__fixtures__/appel-a-candidatures.css?raw';
+import appelACandidaturesMain from './__fixtures__/appel-a-candidatures.main.html?raw';
 import commonCss from './__fixtures__/common.css?raw';
 import { DOCUMENT_FONT_FACES } from './__fixtures__/document-fonts';
-import officialReportCss from './__fixtures__/official-report.css?raw';
-import officialReportMain from './__fixtures__/official-report.main.html?raw';
+import noticeDeRestitutionCss from './__fixtures__/notice-de-restitution.css?raw';
+import noticeDeRestitutionMain from './__fixtures__/notice-de-restitution.main.html?raw';
 import ordreDuJourCss from './__fixtures__/ordre-du-jour.css?raw';
 import ordreDuJourMain from './__fixtures__/ordre-du-jour.main.html?raw';
-import presentationNoticeCss from './__fixtures__/presentation-notice.css?raw';
-import presentationNoticeMain from './__fixtures__/presentation-notice.main.html?raw';
+import procesVerbalCss from './__fixtures__/proces-verbal.css?raw';
+import procesVerbalMain from './__fixtures__/proces-verbal.main.html?raw';
 
 /** Captured from the api renderers, never retold: regenerate from their snapshots when they move */
 function document(props: { css: string; main: string }): string {
@@ -35,24 +35,24 @@ export function ordreDuJourDocument(): string {
   return document({ css: ordreDuJourCss, main: ordreDuJourMain });
 }
 
-const CALL_FOR_APPLICATIONS_MAINS = {
-  COURT_OF_CASSATION: callForApplicationsCourtOfCassationMain,
-  COURT_OF_CASSATION_PROFILED: callForApplicationsCourtOfCassationProfiledMain,
-  GENERAL: callForApplicationsMain,
-  SPECIFIC_ONE_POST: callForApplicationsSpecificOnePostMain,
-  SPECIFIC_SEVERAL_POSTS: callForApplicationsSpecificSeveralPostsMain,
+const APPEL_A_CANDIDATURES_MAINS = {
+  COUR_DE_CASSATION: appelACandidaturesCourDeCassationMain,
+  COUR_DE_CASSATION_PROFILED: appelACandidaturesCourDeCassationProfiledMain,
+  GENERAL: appelACandidaturesMain,
+  SPECIFIC_ONE_POSTE: appelACandidaturesSpecificOnePosteMain,
+  SPECIFIC_SEVERAL_POSTES: appelACandidaturesSpecificSeveralPostesMain,
 };
 
-export function callForApplicationsDocument(
-  call: keyof typeof CALL_FOR_APPLICATIONS_MAINS = 'GENERAL',
+export function appelACandidaturesDocument(
+  appel: keyof typeof APPEL_A_CANDIDATURES_MAINS = 'GENERAL',
 ): string {
-  return document({ css: callForApplicationsCss, main: CALL_FOR_APPLICATIONS_MAINS[call] });
+  return document({ css: appelACandidaturesCss, main: APPEL_A_CANDIDATURES_MAINS[appel] });
 }
 
-export function officialReportDocument(): string {
-  return document({ css: officialReportCss, main: officialReportMain });
+export function procesVerbalDocument(): string {
+  return document({ css: procesVerbalCss, main: procesVerbalMain });
 }
 
-export function presentationNoticeDocument(): string {
-  return document({ css: presentationNoticeCss, main: presentationNoticeMain });
+export function noticeDeRestitutionDocument(): string {
+  return document({ css: noticeDeRestitutionCss, main: noticeDeRestitutionMain });
 }

@@ -8,24 +8,24 @@ import { getSessionPath, ROUTE_PATHS, SESSION_SPACES, type SessionSpace } from '
 import { assertNever } from './types.util';
 
 export enum TransparencesCurrentPage {
-  perGdsTransparencyReports = 'per-gds-transparency-reports',
-  gdsReport = 'gds-report',
+  perGdsTransparencyRapports = 'per-gds-transparency-rapports',
+  gdsRapport = 'gds-rapport',
 }
 
 type BreadcrumbSession = { isArchived: boolean; name: string };
 
 type TransparencesCurrentPageType =
   | {
-      name: typeof TransparencesCurrentPage.perGdsTransparencyReports;
+      name: typeof TransparencesCurrentPage.perGdsTransparencyRapports;
       session: BreadcrumbSession;
     }
   | {
-      name: typeof TransparencesCurrentPage.gdsReport;
-      nominationFileName: string;
+      name: typeof TransparencesCurrentPage.gdsRapport;
+      propositionName: string;
       session: BreadcrumbSession & { id: string };
     };
 
-export function useMemberBreadcrumbRoot(): BreadcrumbVM['segments'] {
+export function useMembreBreadcrumbRoot(): BreadcrumbVM['segments'] {
   const { formatMessage } = useIntl();
   return useMemo(
     () => [{ label: formatMessage({ defaultMessage: 'Accueil' }), to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD }],
@@ -37,10 +37,10 @@ export function useSessionBreadcrumbRoot(
   space: SessionSpace,
 ): (session: { isArchived: boolean } | null | undefined) => BreadcrumbVM['segments'] {
   const { formatMessage } = useIntl();
-  // the secretariat's sessions live in the GDS, even on a common page such as the summary, opened in a new tab
+  // the secretariat's sessions live in the GDS, even on a common page such as the synthèse, opened in a new tab
   const sgRoot = useBreadcrumbRoot('GDS');
-  const memberRoot = useMemberBreadcrumbRoot();
-  const root = space === 'SG' ? sgRoot : memberRoot;
+  const membreRoot = useMembreBreadcrumbRoot();
+  const root = space === 'SG' ? sgRoot : membreRoot;
 
   return useCallback(
     (session) =>
@@ -63,12 +63,12 @@ export function useTransparencesBreadCrumb(): (currentPage: TransparencesCurrent
   return useCallback(
     (currentPage: TransparencesCurrentPageType): BreadcrumbVM => {
       switch (currentPage.name) {
-        case TransparencesCurrentPage.perGdsTransparencyReports:
+        case TransparencesCurrentPage.perGdsTransparencyRapports:
           return { currentPageLabel: currentPage.session.name, segments: sessionRootOf(currentPage.session) };
 
-        case TransparencesCurrentPage.gdsReport:
+        case TransparencesCurrentPage.gdsRapport:
           return {
-            currentPageLabel: currentPage.nominationFileName,
+            currentPageLabel: currentPage.propositionName,
             segments: [
               ...sessionRootOf(currentPage.session),
               {

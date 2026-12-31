@@ -3,18 +3,17 @@ import type { LolfiArchiveContent } from 'lolfi';
 import { test } from '../fixtures.ts';
 import { type AuthUser, strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
-import { attachmentForm } from '../utils/nomination-file-attachment.ts';
 import { observationForm } from '../utils/observation.ts';
+import { attachmentForm } from '../utils/proposition-attachment.ts';
 import * as seed from '../utils/seed.ts';
 
 const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] = {
   firstName: 'SIMONE',
   lastName: 'WEIL',
-  position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
-  targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'] },
+  poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+  targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
 };
 
-/** The action of each line and the account it is about */
 const onAccounts = (items: readonly { action: { id: string }; target: { page: unknown } }[]) =>
   items.map(({ action, target }) => ({ action: action.id, page: target.page }));
 const onAccount = (action: string, userId: string) => ({ action, page: { type: 'USER', userId } });
@@ -35,7 +34,6 @@ test.describe('Action log E2E', () => {
         impersonator: null,
         person: expect.objectContaining({ id: agent['@user']!.id }),
         target: {
-          // the fixture suffixes the name of the session
           label: expect.stringMatching(/^T 23\/04\/2026 \(Journal /),
           page: { sessionId: session.id, type: 'SESSION' },
         },
@@ -43,27 +41,27 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('finds what an administrator did in the place of a member, under either of them', async ({
+  test('finds what an administrator did in the place of a membre, under either of them', async ({
     admin,
     expect,
-    member,
+    membre,
     sessions,
     sql,
   }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '24/04/2026', name: 'Journal' });
-    const memberId = member['@user']!.id;
+    const membreId = membre['@user']!.id;
     const administratorId = admin['@user']!.id;
-    // an administrator logged in as a member can change nothing the log keeps: the line is written as the interceptor
-    // would, ten months ago
+    // an administrator logged in as a membre can change nothing the log keeps: the line is written by hand, ten
+    // months ago
     const at = new Date(Date.now() - 300 * 24 * 60 * 60 * 1000);
     await sql`
       insert into identity_and_access_context.action_logs
         (action, "at", impersonator_id, session_id, target_id, target_type, user_id)
-      values ('SESSION_VALIDATED', ${at}, ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${memberId})
+      values ('SESSION_VALIDATED', ${at}, ${administratorId}, ${session.id}, ${session.id}, 'SESSION', ${membreId})
     `;
 
-    const byMember = await admin.actionLogs.listActionLogs({
-      query: { period: 'LAST_YEAR', personIds: [memberId], sessionIds: [session.id] },
+    const byMembre = await admin.actionLogs.listActionLogs({
+      query: { period: 'LAST_YEAR', personIds: [membreId], sessionIds: [session.id] },
       throwOnError: true,
     });
     const byAdministrator = await admin.actionLogs.listActionLogs({
@@ -72,36 +70,36 @@ test.describe('Action log E2E', () => {
     });
     const filters = await admin.actionLogs.listActionLogFilters({ throwOnError: true });
 
-    expect(byMember.data.items).toEqual([
+    expect(byMembre.data.items).toEqual([
       expect.objectContaining({
         impersonator: expect.objectContaining({ id: administratorId }),
-        person: expect.objectContaining({ id: memberId }),
+        person: expect.objectContaining({ id: membreId }),
       }),
     ]);
-    expect(byAdministrator.data.items).toEqual(byMember.data.items);
-    expect(filters.data.persons.map(({ id }) => id)).toEqual(expect.arrayContaining([memberId, administratorId]));
+    expect(byAdministrator.data.items).toEqual(byMembre.data.items);
+    expect(filters.data.persons.map(({ id }) => id)).toEqual(expect.arrayContaining([membreId, administratorId]));
     expect(new Date(filters.data.oldestAt!).getTime()).toBeLessThanOrEqual(at.getTime());
-    expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMember.data.items[0]!.target.label });
+    expect(filters.data.sessions).toContainEqual({ id: session.id, label: byMembre.data.items[0]!.target.label });
   });
 
-  test('tells the nomination file an account of the secretariat affected, by the action and its kind', async ({
+  test('tells the proposition an account of the secretariat affected, by the action and its kind', async ({
     admin,
     agent,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '25/04/2026', name: 'Journal' });
-    const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id }, throwOnError: true });
-    const nominationFileId = files.data.items[0]!.id;
-    await agent.sessions.affectReporters({
-      body: { items: [{ nominationFileId, reporterIds: [member['@user']!.id] }] },
+    const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id }, throwOnError: true });
+    const propositionId = propositions.data.items[0]!.id;
+    await agent.sessions.affectRapporteurs({
+      body: { items: [{ propositionId, rapporteurIds: [membre['@user']!.id] }] },
       path: { sessionId: session.id },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { actions: ['REPORTERS_AFFECTED'], kinds: ['UPDATE'], period: 'LAST_YEAR', sessionIds: [session.id] },
+      query: { actions: ['RAPPORTEURS_AFFECTED'], kinds: ['UPDATE'], period: 'LAST_YEAR', sessionIds: [session.id] },
       throwOnError: true,
     });
     const otherKind = await admin.actionLogs.listActionLogs({
@@ -113,7 +111,7 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: expect.stringMatching(/^T 25\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-          page: { nominationFileId, sessionId: session.id, type: 'NOMINATION_FILE' },
+          page: { propositionId, sessionId: session.id, type: 'PROPOSITION' },
         },
       }),
     ]);
@@ -147,13 +145,13 @@ test.describe('Action log E2E', () => {
 
   test('tells an observation by its observant', async ({ admin, agent, expect, sessions }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '29/04/2026', name: 'Journal' });
-    const [file] = session.files;
+    const [proposition] = session.propositions;
     await agent.observations.createObservation({
       body: {
         files: [makeFile({ name: 'courrier.pdf', type: 'application/pdf' })],
-        form: observationForm({ dateReception: '2026-05-02', magistratId: file!.magistratId }),
+        form: observationForm({ dateReception: '2026-05-02', magistratId: proposition!.magistratId }),
       },
-      path: { nominationFileId: file!.id, sessionId: session.id },
+      path: { propositionId: proposition!.id, sessionId: session.id },
       throwOnError: true,
     });
 
@@ -171,14 +169,14 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('tells a deleted observation by its nomination file', async ({ admin, agent, expect, sessions }) => {
+  test('tells a deleted observation by its proposition', async ({ admin, agent, expect, sessions }) => {
     const session = await sessions.createOne({ candidates: [CANDIDATE], createdAt: '27/04/2026', name: 'Journal' });
-    const [file] = session.files;
-    const path = { nominationFileId: file!.id, sessionId: session.id };
+    const [proposition] = session.propositions;
+    const path = { propositionId: proposition!.id, sessionId: session.id };
     const { data: created } = await agent.observations.createObservation({
       body: {
         files: [makeFile({ name: 'courrier.pdf', type: 'application/pdf' })],
-        form: observationForm({ dateReception: '2026-05-02', magistratId: file!.magistratId }),
+        form: observationForm({ dateReception: '2026-05-02', magistratId: proposition!.magistratId }),
       },
       path,
       throwOnError: true,
@@ -192,7 +190,7 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Observation supprimée · T 27\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-      page: { nominationFileId: file!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
+      page: { propositionId: proposition!.id, sessionId: session.id, type: 'PROPOSITION' },
     };
     expect(data.items).toEqual([
       expect.objectContaining({ action: expect.objectContaining({ id: 'OBSERVATION_DELETED' }), target }),
@@ -200,25 +198,24 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('keeps one line for a save of an official report that changes several of its blocks', async ({
+  test('keeps one line for a save of a procès-verbal that changes several of its blocks', async ({
     admin,
     agent,
     docs,
     expect,
-    member,
+    membre,
   }) => {
     const session = await docs.session({
-      outcome: { comment: null, value: 'VALIDATED' },
-      reporters: [member['@user']!],
+      issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
+      rapporteurs: [membre['@user']!],
     });
-    const path = { officialReportId: (await docs.officialReport(await docs.ordreDuJour(session))).id };
-    // the editor sends one request per block changed, one after the other
-    await agent.docs.editOfficialReportIntro({
+    const path = { procesVerbalId: (await docs.procesVerbal(await docs.ordreDuJour(session))).id };
+    await agent.docs.editProcesVerbalIntro({
       body: { html: '<p>Intro</p>', outdated: false },
       path,
       throwOnError: true,
     });
-    await agent.docs.editOfficialReportConclusion({
+    await agent.docs.editProcesVerbalConclusion({
       body: { html: '<p>Conclusion</p>', outdated: false },
       path,
       throwOnError: true,
@@ -233,21 +230,21 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: expect.stringMatching(/^Procès-verbal · séance du 10\/02\/2026 · T 23\/04\/2026 /),
-          page: { documentId: path.officialReportId, sessionId: session.id, type: 'OFFICIAL_REPORT' },
+          page: { documentId: path.procesVerbalId, sessionId: session.id, type: 'PROCES_VERBAL' },
         },
       }),
     ]);
   });
 
   // a notice gathers ordres du jour of several sessions: its lines have none
-  test('tells a notice the secretariat presented', async ({ admin, agent, docs, expect }) => {
+  test('tells a notice the secretariat marked as restituée', async ({ admin, agent, docs, expect }) => {
     const session = await docs.session();
     const notice = await docs.notice([await docs.ordreDuJour(session, { status: 'VALIDATED' })], {
-      status: 'PRESENTED',
+      status: 'RESTITUE',
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { actions: ['PRESENTATION_PLAN_PRESENTED'], personIds: [agent['@user']!.id] },
+      query: { actions: ['NOTICE_DE_RESTITUTION_RESTITUEE'], personIds: [agent['@user']!.id] },
       throwOnError: true,
     });
 
@@ -255,7 +252,7 @@ test.describe('Action log E2E', () => {
       expect.objectContaining({
         target: {
           label: 'Notice de restitution du 10/02/2026',
-          page: { documentId: notice.id, type: 'PRESENTATION_PLAN' },
+          page: { documentId: notice.id, type: 'NOTICE_DE_RESTITUTION' },
         },
       }),
     );
@@ -267,14 +264,14 @@ test.describe('Action log E2E', () => {
     expect,
     sessions,
   }) => {
-    // the position of a président is not auditioned of itself: its audition can be withdrawn
+    // the poste of a président is not auditioned of itself: its audition can be withdrawn
     const president = {
       ...CANDIDATE,
-      position: { ...CANDIDATE.position, function: seed.functions.P },
-      targetPosition: { ...CANDIDATE.targetPosition, function: seed.functions.P },
+      poste: { ...CANDIDATE.poste, fonction: seed.fonctions.P },
+      targetPoste: { ...CANDIDATE.targetPoste, fonction: seed.fonctions.P },
     };
     const session = await sessions.createOne({ candidates: [president], createdAt: '28/04/2026', name: 'Journal' });
-    const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+    const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
     const lines = async () => {
       const { data } = await admin.actionLogs.listActionLogs({
         query: { actions: ['AUDITION_ADDED'], sessionIds: [session.id] },
@@ -283,9 +280,9 @@ test.describe('Action log E2E', () => {
       return data.items;
     };
 
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: true }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: true }, path, throwOnError: true });
     const added = await lines();
-    await agent.sessions.updateNominationFileAuditionRequest({ body: { requested: false }, path, throwOnError: true });
+    await agent.sessions.updatePropositionAuditionRequest({ body: { requested: false }, path, throwOnError: true });
 
     expect(added).toHaveLength(1);
     expect(await lines()).toEqual(added);
@@ -329,20 +326,20 @@ test.describe('Action log E2E', () => {
     ]);
   });
 
-  test('tells the login of a member and the logout they clicked, on their account', async ({
+  test('tells the login of a membre and the logout they clicked, on their account', async ({
     admin,
     expect,
-    member,
+    membre,
   }) => {
-    const memberId = member['@user']!.id;
-    await member.auth.logout({ throwOnError: true });
+    const membreId = membre['@user']!.id;
+    await membre.auth.logout({ throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
-      query: { kinds: ['CONNECTION'], personIds: [memberId] },
+      query: { kinds: ['CONNECTION'], personIds: [membreId] },
       throwOnError: true,
     });
 
-    const target = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    const target = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: membreId } };
     expect(data.items).toEqual([
       expect.objectContaining({ action: { id: 'LOGGED_OUT', label: 'Déconnexion' }, impersonator: null, target }),
       expect.objectContaining({ action: { id: 'LOGGED_IN', label: 'Connexion' }, impersonator: null, target }),
@@ -350,13 +347,13 @@ test.describe('Action log E2E', () => {
   });
 
   test('tells what an administrator did on the accounts', async ({ admin, expect, registerUser }) => {
-    const member = await registerUser('MEMBRE_COMMUN');
-    const onMember = { path: { userId: member.id }, throwOnError: true } as const;
-    await admin.administration.updateRole({ ...onMember, body: { role: 'MEMBRE_SIEGE' } });
-    await admin.administration.updateEmail({ ...onMember, body: { email: `moved+${crypto.randomUUID()}@example.fr` } });
-    await admin.administration.updatePassword({ ...onMember, body: { password: strongPassword() } });
-    await admin.administration.deactivate(onMember);
-    await admin.administration.reactivate(onMember);
+    const membre = await registerUser('MEMBRE_COMMUN');
+    const onMembre = { path: { userId: membre.id }, throwOnError: true } as const;
+    await admin.administration.updateRole({ ...onMembre, body: { role: 'MEMBRE_SIEGE' } });
+    await admin.administration.updateEmail({ ...onMembre, body: { email: `moved+${crypto.randomUUID()}@example.fr` } });
+    await admin.administration.updatePassword({ ...onMembre, body: { password: strongPassword() } });
+    await admin.administration.deactivate(onMembre);
+    await admin.administration.reactivate(onMembre);
     // the admin right is given within the secretariat only
     const secretariatAccount = await registerUser('SECRETARIAT_GENERAL');
     const onSecretariatAccount = { path: { userId: secretariatAccount.id }, throwOnError: true } as const;
@@ -383,17 +380,16 @@ test.describe('Action log E2E', () => {
       onAccount('ACCOUNT_CREATED', created.id),
       onAccount('ADMIN_RIGHT_REVOKED', secretariatAccount.id),
       onAccount('ADMIN_RIGHT_GRANTED', secretariatAccount.id),
-      onAccount('ACCOUNT_REACTIVATED', member.id),
-      onAccount('ACCOUNT_DEACTIVATED', member.id),
-      onAccount('PASSWORD_CHANGED', member.id),
-      onAccount('EMAIL_CHANGED', member.id),
-      onAccount('ROLE_CHANGED', member.id),
+      onAccount('ACCOUNT_REACTIVATED', membre.id),
+      onAccount('ACCOUNT_DEACTIVATED', membre.id),
+      onAccount('PASSWORD_CHANGED', membre.id),
+      onAccount('EMAIL_CHANGED', membre.id),
+      onAccount('ROLE_CHANGED', membre.id),
     ]);
   });
 
   test('tells the password a person changed, on their account', async ({ admin, expect, logIn }) => {
     const secretariatAccount = await logIn('SECRETARIAT_GENERAL');
-    // the fixture keeps the whole account it registered
     const { password: currentPassword } = secretariatAccount['@user'] as AuthUser;
     await secretariatAccount.auth.changePassword({
       body: { currentPassword, newPassword: strongPassword() },
@@ -408,10 +404,10 @@ test.describe('Action log E2E', () => {
     expect(onAccounts(data.items)).toEqual([onAccount('PASSWORD_CHANGED', secretariatAccount['@user']!.id)]);
   });
 
-  test('tells an administrator who logged in as a member, and who stopped', async ({ admin, expect, member }) => {
+  test('tells an administrator who logged in as a membre, and who stopped', async ({ admin, expect, membre }) => {
     const administratorId = admin['@user']!.id;
-    const memberId = member['@user']!.id;
-    const { data: impersonation } = await admin.auth.impersonate({ path: { userId: memberId }, throwOnError: true });
+    const membreId = membre['@user']!.id;
+    const { data: impersonation } = await admin.auth.impersonate({ path: { userId: membreId }, throwOnError: true });
     await admin.auth.logout({ headers: { 'X-Impersonation-Id': impersonation.id }, throwOnError: true });
 
     const { data } = await admin.actionLogs.listActionLogs({
@@ -419,42 +415,41 @@ test.describe('Action log E2E', () => {
       throwOnError: true,
     });
 
-    // the end is the administrator's own action, not one made in the place of the member
-    const onMember = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: memberId } };
+    // the end is the administrator's own action, not one made in the place of the membre
+    const onMembre = { label: expect.stringMatching(/^Compte de /), page: { type: 'USER', userId: membreId } };
     expect(data.items.filter(({ action }) => action.id !== 'LOGGED_IN')).toEqual([
       expect.objectContaining({
         action: expect.objectContaining({ id: 'IMPERSONATION_ENDED' }),
         impersonator: null,
         person: expect.objectContaining({ id: administratorId }),
-        target: onMember,
+        target: onMembre,
       }),
       expect.objectContaining({
         action: expect.objectContaining({ id: 'IMPERSONATION_STARTED' }),
         impersonator: null,
         person: expect.objectContaining({ id: administratorId }),
-        target: onMember,
+        target: onMembre,
       }),
     ]);
   });
 
-  test('keeps one line a day of the report a member keeps working on, and one for each status', async ({
+  test('keeps one line a day of the rapport a membre keeps working on, and one for each status', async ({
     admin,
     expect,
-    member,
+    membre,
     sessions,
   }) => {
-    const memberId = member['@user']!.id;
+    const membreId = membre['@user']!.id;
     const session = await sessions.createOne(
       { candidates: [CANDIDATE], createdAt: '26/04/2026', name: 'Journal' },
-      { reporters: [member['@user']!] },
+      { rapporteurs: [membre['@user']!] },
     );
-    const reports = await member.members.listMemberSessionReports({
-      path: { sessionId: session.id, userId: memberId },
+    const rapports = await membre.membres.listMembreSessionRapports({
+      path: { sessionId: session.id, userId: membreId },
       throwOnError: true,
     });
-    const path = { reportId: reports.data.items[0]!.report.id };
-    // an attachment is part of the report, like its text
-    await member.reports.attachFiles({
+    const path = { rapportId: rapports.data.items[0]!.rapport.id };
+    await membre.rapports.attachFiles({
       body: { files: [makeFile({ name: `evaluation_${crypto.randomUUID()}.png`, type: 'image/png' })] },
       path,
       query: { usage: 'ATTACHMENT' },
@@ -462,12 +457,12 @@ test.describe('Action log E2E', () => {
     });
     const lines = () =>
       admin.actionLogs.listActionLogs({
-        query: { personIds: [memberId], sessionIds: [session.id] },
+        query: { personIds: [membreId], sessionIds: [session.id] },
         throwOnError: true,
       });
     const first = await lines();
-    await member.reports.updateReport({
-      body: { comment: '<p>Avis</p>', status: 'IN_PROGRESS' },
+    await membre.rapports.updateRapport({
+      body: { comment: '<p>Avis</p>', status: 'EN_COURS' },
       path,
       throwOnError: true,
     });
@@ -476,42 +471,42 @@ test.describe('Action log E2E', () => {
 
     const target = {
       label: expect.stringMatching(/^Rapport · T 26\/04\/2026 \(Journal .*\) · dossier n° \d+$/),
-      page: { nominationFileId: session.files[0]!.id, sessionId: session.id, type: 'NOMINATION_FILE' },
+      page: { propositionId: session.propositions[0]!.id, sessionId: session.id, type: 'PROPOSITION' },
     };
     // written by the same request, at the same time: their order is not the log's to tell
-    const updated = data.items.find(({ action }) => action.id === 'REPORT_UPDATED');
+    const updated = data.items.find(({ action }) => action.id === 'RAPPORT_UPDATED');
     expect(data.items).toHaveLength(2);
     expect(data.items).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ action: expect.objectContaining({ id: 'REPORT_STATUS_DEFINED' }), target }),
+        expect.objectContaining({ action: expect.objectContaining({ id: 'RAPPORT_STATUS_DEFINED' }), target }),
         expect.objectContaining({ id: first.data.items[0]!.id, target }),
       ]),
     );
     expect(new Date(updated!.at).getTime()).toBeGreaterThan(new Date(first.data.items[0]!.at).getTime());
   });
-  test('tells a call for applications by its type and its creation and links to it', async ({
+  test('tells an appel à candidatures by its type and its creation and links to it', async ({
     admin,
     agent,
     expect,
   }) => {
-    const { data: created } = await agent.callsForApplications.createCallForApplications({
+    const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
     });
-    await agent.callsForApplications.updateCallForApplications({
+    await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         comment: 'Postes de présidents',
         publishedOn: '2099-12-01',
-        targetCourtTypes: ['COURT_OF_APPEAL', 'JUDICIAL_COURT'],
+        targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
         type: 'GENERAL',
       },
-      path: { callId: created.id },
+      path: { appelId: created.id },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: {
-        actions: ['CALL_FOR_APPLICATIONS_CREATED', 'CALL_FOR_APPLICATIONS_UPDATED'],
+        actions: ['APPEL_A_CANDIDATURES_CREATED', 'APPEL_A_CANDIDATURES_UPDATED'],
         personIds: [agent['@user']!.id],
       },
       throwOnError: true,
@@ -520,27 +515,27 @@ test.describe('Action log E2E', () => {
     const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' }).format(new Date());
     const target = {
       label: expect.stringMatching(new RegExp(`^Appel à candidatures général créé le ${today} à \\d{2}:\\d{2}$`)),
-      page: { callId: created.id, type: 'CALL_FOR_APPLICATIONS' },
+      page: { appelId: created.id, type: 'APPEL_A_CANDIDATURES' },
     };
     expect(data.items).toEqual([
-      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_UPDATED' }), target }),
-      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_CREATED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_UPDATED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_CREATED' }), target }),
     ]);
   });
 
-  test('tells a deleted call for applications by its creation without a link', async ({ admin, agent, expect }) => {
-    const { data: created } = await agent.callsForApplications.createCallForApplications({
+  test('tells a deleted appel à candidatures by its creation without a link', async ({ admin, agent, expect }) => {
+    const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
     });
-    await agent.callsForApplications.deleteCallForApplications({
-      path: { callId: created.id },
+    await agent.appelsACandidatures.deleteAppelACandidatures({
+      path: { appelId: created.id },
       throwOnError: true,
     });
 
     const { data } = await admin.actionLogs.listActionLogs({
       query: {
-        actions: ['CALL_FOR_APPLICATIONS_CREATED', 'CALL_FOR_APPLICATIONS_DELETED'],
+        actions: ['APPEL_A_CANDIDATURES_CREATED', 'APPEL_A_CANDIDATURES_DELETED'],
         personIds: [agent['@user']!.id],
       },
       throwOnError: true,
@@ -554,27 +549,27 @@ test.describe('Action log E2E', () => {
       page: null,
     };
     expect(data.items).toEqual([
-      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_DELETED' }), target }),
-      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_CREATED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_DELETED' }), target }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_CREATED' }), target }),
     ]);
   });
 
-  test('tells the signature of the document of a call apart from its other attachments', async ({
+  test('tells the signature of the document of an appel apart from its other attachments', async ({
     admin,
     agent,
     expect,
   }) => {
-    const { data: created } = await agent.callsForApplications.createCallForApplications({
+    const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
     });
-    const path = { callId: created.id };
-    await agent.callsForApplications.generateCallForApplicationsDocument({
+    const path = { appelId: created.id };
+    await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
       path,
       throwOnError: true,
     });
-    await agent.callsForApplications.addCallForApplicationsAttachments({
+    await agent.appelsACandidatures.addAppelACandidaturesAttachments({
       body: {
         files: [makeFile({ name: 'Annexe.pdf', type: 'application/pdf' })],
         form: attachmentForm({ type: 'TEMPLATE_ANNEX' }),
@@ -582,7 +577,7 @@ test.describe('Action log E2E', () => {
       path,
       throwOnError: true,
     });
-    await agent.callsForApplications.addCallForApplicationsAttachments({
+    await agent.appelsACandidatures.addAppelACandidaturesAttachments({
       body: {
         files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
         form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
@@ -597,25 +592,25 @@ test.describe('Action log E2E', () => {
     });
 
     expect(data.items.map(({ action }) => action.id)).toEqual([
-      'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED',
-      'CALL_FOR_APPLICATIONS_ATTACHMENTS_ADDED',
-      'CALL_FOR_APPLICATIONS_DOCUMENT_CREATED',
-      'CALL_FOR_APPLICATIONS_CREATED',
+      'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED',
+      'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED',
+      'APPEL_A_CANDIDATURES_DOCUMENT_CREATED',
+      'APPEL_A_CANDIDATURES_CREATED',
     ]);
   });
 
-  test('logs the publication of a call', async ({ admin, agent, expect }) => {
-    const { data: created } = await agent.callsForApplications.createCallForApplications({
+  test('logs the publication of an appel', async ({ admin, agent, expect }) => {
+    const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
     });
-    const path = { callId: created.id };
-    await agent.callsForApplications.generateCallForApplicationsDocument({
+    const path = { appelId: created.id };
+    await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
       path,
       throwOnError: true,
     });
-    await agent.callsForApplications.addCallForApplicationsAttachments({
+    await agent.appelsACandidatures.addAppelACandidaturesAttachments({
       body: {
         files: [makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' })],
         form: attachmentForm({ type: 'SIGNED_DOCUMENT' }),
@@ -623,7 +618,7 @@ test.describe('Action log E2E', () => {
       path,
       throwOnError: true,
     });
-    await agent.callsForApplications.publishCallForApplications({
+    await agent.appelsACandidatures.publishAppelACandidatures({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01' },
       path,
       throwOnError: true,
@@ -636,10 +631,10 @@ test.describe('Action log E2E', () => {
 
     expect(data.items).toEqual([
       expect.objectContaining({
-        action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_PUBLISHED' }),
-        target: expect.objectContaining({ page: { callId: created.id, type: 'CALL_FOR_APPLICATIONS' } }),
+        action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_PUBLISHED' }),
+        target: expect.objectContaining({ page: { appelId: created.id, type: 'APPEL_A_CANDIDATURES' } }),
       }),
-      expect.objectContaining({ action: expect.objectContaining({ id: 'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNED' }) }),
+      expect.objectContaining({ action: expect.objectContaining({ id: 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' }) }),
     ]);
   });
 
@@ -648,12 +643,12 @@ test.describe('Action log E2E', () => {
     agent,
     expect,
   }) => {
-    const { data: created } = await agent.callsForApplications.createCallForApplications({
+    const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: { deadline: '2100-01-15', publishedOn: '2099-12-01', type: 'GENERAL' },
       throwOnError: true,
     });
-    const path = { callId: created.id };
-    await agent.callsForApplications.generateCallForApplicationsDocument({
+    const path = { appelId: created.id };
+    await agent.appelsACandidatures.generateAppelACandidaturesDocument({
       body: { date: '2099-11-20', deadline: '2100-01-15', publishedOn: '2099-12-01' },
       path,
       throwOnError: true,
@@ -662,20 +657,20 @@ test.describe('Action log E2E', () => {
       ['Annexe.pdf', 'TEMPLATE_ANNEX'],
       ['Appel signé.pdf', 'SIGNED_DOCUMENT'],
     ] as const)
-      await agent.callsForApplications.addCallForApplicationsAttachments({
+      await agent.appelsACandidatures.addAppelACandidaturesAttachments({
         body: { files: [makeFile({ name, type: 'application/pdf' })], form: attachmentForm({ type }) },
         path,
         throwOnError: true,
       });
-    const { data: attachments } = await agent.callsForApplications.listCallForApplicationsAttachments({
+    const { data: attachments } = await agent.appelsACandidatures.listAppelACandidaturesAttachments({
       path,
       throwOnError: true,
     });
-    await agent.callsForApplications.removeCallForApplicationsAttachment({
+    await agent.appelsACandidatures.removeAppelACandidaturesAttachment({
       path: { ...path, fileId: attachments.items[0]!.id },
       throwOnError: true,
     });
-    await agent.callsForApplications.removeCallForApplicationsSignedDocument({
+    await agent.appelsACandidatures.removeAppelACandidaturesSignedDocument({
       path: { ...path, fileId: attachments.signedDocument!.id },
       throwOnError: true,
     });
@@ -686,8 +681,8 @@ test.describe('Action log E2E', () => {
     });
 
     expect(data.items.map(({ action }) => action.id)).toEqual([
-      'CALL_FOR_APPLICATIONS_DOCUMENT_SIGNATURE_REMOVED',
-      'CALL_FOR_APPLICATIONS_ATTACHMENT_REMOVED',
+      'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED',
+      'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED',
     ]);
   });
 });

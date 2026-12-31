@@ -11,7 +11,6 @@ export function DeleteFileButton(props: { fileName: string; onDelete: () => void
 
   const onDelete = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la suppression du fichier' }),
       content: (
         <p>
           <FormattedMessage
@@ -23,6 +22,7 @@ export function DeleteFileButton(props: { fileName: string; onDelete: () => void
           />
         </p>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la suppression du fichier' }),
     });
 
     if (isConfirmed) props.onDelete();

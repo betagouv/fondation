@@ -1,4 +1,4 @@
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 /** @warning the page resolves the session before rendering the outlet, so tabs never have to guard it */
 export type TransparenceOutletContext = {
@@ -7,5 +7,5 @@ export type TransparenceOutletContext = {
   headerSlot: Element | null;
   onSelectingChange: (isSelecting: boolean) => void;
   toolbarSlot: Element | null;
-  transparence: DetailedNominationSessionDto;
+  transparence: DetailedSessionDto;
 };

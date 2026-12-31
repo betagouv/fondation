@@ -1,3 +1,3 @@
-export { AutoAffectationMember } from './auto-affectation-member';
-export { AutoAffectationNominationFile } from './auto-affectation-nomination-file';
+export { AutoAffectationMembre } from './auto-affectation-membre';
+export { AutoAffectationProposition } from './auto-affectation-proposition';
 export { AutoAffectations } from './auto-affectations';

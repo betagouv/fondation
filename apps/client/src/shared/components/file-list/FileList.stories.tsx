@@ -10,11 +10,11 @@ import { FileList, FileListItem } from './FileList';
 
 // one case per file: added by the viewer, by someone else, by nobody known, unknown size, long name, no extension
 const FILES = [
-  { addedBy: STORY_AUTHORS.member, id: 'file-1', name: 'cv-camille-durand.pdf', size: 248_900 },
+  { addedBy: STORY_AUTHORS.membre, id: 'file-1', name: 'cv-camille-durand.pdf', size: 248_900 },
   { addedBy: STORY_AUTHORS.sg, id: 'file-2', name: 'note-d-intention.docx', size: 24_576 },
   { addedBy: null, id: 'file-3', name: 'organigramme-juridiction.png', size: null },
   {
-    addedBy: STORY_AUTHORS.member,
+    addedBy: STORY_AUTHORS.membre,
     id: 'file-4',
     name: 'compte-rendu-de-la-commission-d-avancement-du-premier-trimestre-2026-version-definitive.pdf',
     size: 1_310_720,
@@ -52,12 +52,12 @@ function FileListStory(props: { count: number; deletable: boolean; disabled: boo
 }
 
 const meta = {
-  args: { count: FILES.length, deletable: true, disabled: false, withHeader: false },
-  argTypes: { count: { control: { max: FILES.length, min: 1, step: 1, type: 'range' } } },
+  title: 'Shared/FileList',
   component: FileListStory,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
-  title: 'Shared/FileList',
+  argTypes: { count: { control: { max: FILES.length, min: 1, step: 1, type: 'range' } } },
+  args: { count: FILES.length, deletable: true, disabled: false, withHeader: false },
 } satisfies Meta<typeof FileListStory>;
 
 export default meta;

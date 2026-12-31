@@ -10,7 +10,7 @@ import { frFormat } from '@/i18n/formats';
 import {
   groupSessionDocuments,
   type OrdreDuJourDocument,
-  type OfficialReportDocument,
+  type ProcesVerbalDocument,
 } from './session-document-groups';
 import { SessionDocumentsTable, type SessionDocument } from './SessionDocumentsTable';
 
@@ -25,20 +25,20 @@ function MountProbe(props: { name: string; onMount: () => void }) {
   return <span>{props.name}</span>;
 }
 
-const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
+const DOCS: [OrdreDuJourDocument, ProcesVerbalDocument] = [
   {
     createdAt: CREATED_AT,
     createdBy: null,
     draftChangesBy: null,
     draftUpdate: null,
     id: 'ordreDuJour-1',
-    meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Ordre du jour du 12 mars',
-    officialReportId: null,
-    officialReportReadiness: { status: 'READY' },
+    noticesDeRestitution: [],
     outdated: false,
-    presentation: { status: 'TO_PRESENT' },
-    presentationPlans: [],
+    procesVerbalId: null,
+    procesVerbalReadiness: { status: 'READY' },
+    restitution: { status: 'A_RESTITUER' },
+    seanceDate: { day: 12, month: 3, year: 2028 },
     status: 'VALIDATED',
     type: 'ordreDuJour',
     validatedAt: VALIDATED_AT,
@@ -50,11 +50,11 @@ const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
     draftChangesBy: null,
     draftUpdate: null,
     id: 'pv-1',
-    meetingDate: { day: 12, month: 3, year: 2028 },
     name: 'Procès-verbal du 12 mars',
     outdated: true,
+    seanceDate: { day: 12, month: 3, year: 2028 },
     status: 'VALIDATED',
-    type: 'officialReport',
+    type: 'procesVerbal',
     validatedAt: '2028-03-13T11:00:00.000Z',
     validatedBy: null,
   },
@@ -63,14 +63,14 @@ const DOCS: [OrdreDuJourDocument, OfficialReportDocument] = [
 function table(
   docs: readonly SessionDocument[],
   renderName?: (doc: SessionDocument) => ReactNode,
-  newOfficialReport?: (ordreDuJour: OrdreDuJourDocument) => ReactNode,
+  newProcesVerbal?: (ordreDuJour: OrdreDuJourDocument) => ReactNode,
 ) {
   return (
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <MemoryRouter>
         <SessionDocumentsTable
           groups={groupSessionDocuments(docs)}
-          newOfficialReport={newOfficialReport}
+          newProcesVerbal={newProcesVerbal}
           renderName={renderName}
         />
       </MemoryRouter>
@@ -89,7 +89,7 @@ describe('SessionDocumentsTable', () => {
     const [ordreDuJour] = DOCS;
 
     it('should call a document never validated a draft', () => {
-      render(table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }]));
+      render(table([{ ...ordreDuJour, restitution: null, status: 'DRAFT', validatedAt: null }]));
 
       expect(screen.getByText('brouillon')).toBeInTheDocument();
     });
@@ -112,24 +112,24 @@ describe('SessionDocumentsTable', () => {
   });
 
   describe('the restitution of an ordre du jour', () => {
-    const [ordreDuJour, officialReport] = DOCS;
-    const PRESENTED = {
+    const [ordreDuJour, procesVerbal] = DOCS;
+    const RESTITUE = {
       by: { id: 'user-1', name: 'Camille Martin' },
       date: { day: 15, month: 3, year: 2028 },
       endTime: { hours: 10, minutes: 15, seconds: 0 },
-      planId: 'plan-1',
-      status: 'PRESENTED',
+      noticeDeRestitutionId: 'notice-1',
+      status: 'RESTITUE',
     } as const;
 
-    it('should tell a validated ordre du jour is still to present', () => {
+    it('should tell a validated ordre du jour is still to restituer', () => {
       render(table([ordreDuJour]));
 
       expect(screen.getByText('À restituer')).toBeInTheDocument();
       expect(screen.queryByText(/Restitué dans/)).not.toBeInTheDocument();
     });
 
-    it('should tell when and by whom an ordre du jour was presented', () => {
-      render(table([{ ...ordreDuJour, presentation: PRESENTED }]));
+    it('should tell when and by whom an ordre du jour was restitué', () => {
+      render(table([{ ...ordreDuJour, restitution: RESTITUE }]));
 
       expect(screen.queryByText('À restituer')).not.toBeInTheDocument();
       expect(rowTexts()).toEqual([
@@ -139,9 +139,9 @@ describe('SessionDocumentsTable', () => {
       ]);
     });
 
-    it('should say "vous" to whoever presented the ordre du jour', () => {
+    it('should say "vous" to whoever marked the ordre du jour as restitué', () => {
       render(
-        table([{ ...ordreDuJour, presentation: { ...PRESENTED, by: { id: 'me', name: 'Lucas Bernard' } } }]),
+        table([{ ...ordreDuJour, restitution: { ...RESTITUE, by: { id: 'me', name: 'Lucas Bernard' } } }]),
       );
 
       expect(rowTexts()).toEqual([
@@ -149,37 +149,37 @@ describe('SessionDocumentsTable', () => {
       ]);
     });
 
-    it('should keep only the date of a presentation whose author and ending time are unknown', () => {
-      render(table([{ ...ordreDuJour, presentation: { ...PRESENTED, by: null, endTime: null } }]));
+    it('should keep only the date of a restitution whose author and ending time are unknown', () => {
+      render(table([{ ...ordreDuJour, restitution: { ...RESTITUE, by: null, endTime: null } }]));
 
       expect(rowTexts()).toEqual([
         expect.stringMatching(/Restitué dans la notice du 15\/03\/2028(?! à)(?! par)/),
       ]);
     });
 
-    it('should not badge an ordre du jour never validated, nor an official report', () => {
+    it('should not badge an ordre du jour never validated, nor a procès-verbal', () => {
       render(
-        table([{ ...ordreDuJour, presentation: null, status: 'DRAFT', validatedAt: null }, officialReport]),
+        table([{ ...ordreDuJour, restitution: null, status: 'DRAFT', validatedAt: null }, procesVerbal]),
       );
 
       expect(screen.queryByText('À restituer')).not.toBeInTheDocument();
     });
 
-    it('should lead from a presented ordre du jour to the preview of its notice', () => {
-      render(table([{ ...ordreDuJour, presentation: PRESENTED }]));
+    it('should lead from an ordre du jour restitué to the preview of its notice', () => {
+      render(table([{ ...ordreDuJour, restitution: RESTITUE }]));
 
       expect(screen.getByRole('link', { name: 'la notice' })).toHaveAttribute(
         'href',
-        '/secretariat-general/gds/restitutions/plan-1/validation',
+        '/secretariat-general/gds/restitutions/notice-1/validation',
       );
     });
 
-    it('should lead to no notice from an ordre du jour still to present, never validated, nor from an official report', () => {
+    it('should lead to no notice from an ordre du jour still to restituer, never validated, nor from a procès-verbal', () => {
       render(
         table([
           ordreDuJour,
-          { ...ordreDuJour, id: 'ordreDuJour-2', presentation: null, status: 'DRAFT', validatedAt: null },
-          officialReport,
+          { ...ordreDuJour, id: 'ordreDuJour-2', restitution: null, status: 'DRAFT', validatedAt: null },
+          procesVerbal,
         ]),
       );
 
@@ -212,7 +212,7 @@ describe('SessionDocumentsTable', () => {
           draftUpdate: {
             at: '2028-03-12T15:30:00.000Z',
             by: null,
-            causes: ['REPORTERS', 'ORDRE_DU_JOUR_TEXT'],
+            causes: ['RAPPORTEURS', 'ORDRE_DU_JOUR_TEXT'],
             origin: 'SYSTEM',
           },
         },
@@ -271,7 +271,7 @@ describe('SessionDocumentsTable', () => {
     expect(onMount.mock.calls.length).toBe(mountsAfterFirstRender);
   });
 
-  it('should show a meeting on a single row, its ordre du jour beside its official report', () => {
+  it('should show a séance on a single row, its ordre du jour beside its procès-verbal', () => {
     render(
       table([
         {
@@ -280,13 +280,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: 'pv-1',
-          officialReportReadiness: null,
+          noticesDeRestitution: [],
           outdated: false,
-          presentation: { status: 'TO_PRESENT' },
-          presentationPlans: [],
+          procesVerbalId: 'pv-1',
+          procesVerbalReadiness: null,
+          restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -298,13 +298,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-orphan',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ sans PV',
-          officialReportId: null,
-          officialReportReadiness: { status: 'READY' },
+          noticesDeRestitution: [],
           outdated: false,
-          presentation: { status: 'TO_PRESENT' },
-          presentationPlans: [],
+          procesVerbalId: null,
+          procesVerbalReadiness: { status: 'READY' },
+          restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -316,11 +316,11 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'pv-1',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'PV du 12 mars',
           outdated: false,
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
-          type: 'officialReport',
+          type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -333,14 +333,14 @@ describe('SessionDocumentsTable', () => {
     ]);
   });
 
-  it('should tell an ordre du jour still waiting for its official report', () => {
+  it('should tell an ordre du jour still waiting for its procès-verbal', () => {
     render(table(DOCS));
 
     expect(screen.getByText('pv attendu')).toBeVisible();
     expect(screen.getByText('À vérifier')).toBeVisible();
   });
 
-  it('should offer to generate the official report an ordre du jour is waiting for', () => {
+  it('should offer to generate the procès-verbal an ordre du jour is waiting for', () => {
     render(
       table(DOCS, undefined, (ordreDuJour) => (
         <button type="button">Générer le procès-verbal de {ordreDuJour.name}</button>
@@ -352,21 +352,21 @@ describe('SessionDocumentsTable', () => {
     ).toBeVisible();
   });
 
-  it('should list the newest meeting first, and the oldest on demand', async () => {
+  it('should list the newest séance first, and the oldest on demand', async () => {
     const [ordreDuJour] = DOCS;
     render(
       table([
         {
           ...ordreDuJour,
           id: 'ordre-du-jour-march',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ mars',
+          seanceDate: { day: 12, month: 3, year: 2028 },
         },
         {
           ...ordreDuJour,
           id: 'ordre-du-jour-january',
-          meetingDate: { day: 8, month: 1, year: 2028 },
           name: 'ODJ janvier',
+          seanceDate: { day: 8, month: 1, year: 2028 },
         },
       ]),
     );
@@ -378,7 +378,7 @@ describe('SessionDocumentsTable', () => {
     expect(rowTexts()).toEqual([expect.stringContaining('ODJ janvier'), expect.stringContaining('ODJ mars')]);
   });
 
-  it('should badge the official report rather than its ordre du jour', () => {
+  it('should badge the procès-verbal rather than its ordre du jour', () => {
     render(
       table([
         {
@@ -387,13 +387,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: 'pv-1',
-          officialReportReadiness: null,
+          noticesDeRestitution: [],
           outdated: false,
-          presentation: { status: 'TO_PRESENT' },
-          presentationPlans: [],
+          procesVerbalId: 'pv-1',
+          procesVerbalReadiness: null,
+          restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,
@@ -405,11 +405,11 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'pv-1',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'PV du 12 mars',
           outdated: true,
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
-          type: 'officialReport',
+          type: 'procesVerbal',
           validatedAt: VALIDATED_AT,
           validatedBy: null,
         },
@@ -429,13 +429,13 @@ describe('SessionDocumentsTable', () => {
           draftChangesBy: null,
           draftUpdate: null,
           id: 'ordre-du-jour-siege',
-          meetingDate: { day: 12, month: 3, year: 2028 },
           name: 'ODJ siège',
-          officialReportId: null,
-          officialReportReadiness: { status: 'READY' },
+          noticesDeRestitution: [],
           outdated: true,
-          presentation: { status: 'TO_PRESENT' },
-          presentationPlans: [],
+          procesVerbalId: null,
+          procesVerbalReadiness: { status: 'READY' },
+          restitution: { status: 'A_RESTITUER' },
+          seanceDate: { day: 12, month: 3, year: 2028 },
           status: 'VALIDATED',
           type: 'ordreDuJour',
           validatedAt: VALIDATED_AT,

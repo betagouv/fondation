@@ -5,7 +5,7 @@ import { Db } from '../../../framework/database';
 import { magistratFullName } from '../../domain/magistrat-name';
 
 export type MagistratProfile = {
-  currentPosition: string | null;
+  currentPoste: string | null;
   email: string | null;
   name: string;
   phoneNumber: { label: string | null; number: string } | null;
@@ -26,13 +26,13 @@ export class MagistratProfilesFinder {
 
     return new Map(
       magistrats.map((magistrat) => {
-        const position = [magistrat.functionLabel, magistrat.jurisdictionId?.replace(/\s+/g, ' ')]
+        const poste = [magistrat.fonctionLabel, magistrat.juridictionId?.replace(/\s+/g, ' ')]
           .filter(Boolean)
           .join(' ');
         return [
           magistrat.magistratId,
           {
-            currentPosition: [magistrat.grade, position].filter(Boolean).join(' - ') || null,
+            currentPoste: [magistrat.grade, poste].filter(Boolean).join(' - ') || null,
             email: magistrat.email?.toLowerCase() ?? null,
             name: magistratFullName(magistrat),
             phoneNumber: magistrat.phone ? { label: magistrat.phoneLabel, number: magistrat.phone } : null,

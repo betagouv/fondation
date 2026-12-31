@@ -21,15 +21,15 @@ export class AuditionPublicationFinder {
     private readonly observations: ObservationService,
   ) {}
 
-  // the files the secretariat never acted on follow their position, which the members see right away
+  // the propositions the secretariat never acted on follow their poste, which the membres see right away
   async current(query: { sessionId: string }): Promise<PublishableAuditions> {
-    const files = await this.db.tx.dossierDeNomination.findMany({
+    const propositions = await this.db.tx.proposition.findMany({
       select: {
         auditionDate: true,
         auditionRequested: true,
         auditionTime: true,
         id: true,
-      } satisfies Prisma.DossierDeNominationSelect,
+      } satisfies Prisma.PropositionSelect,
       where: {
         OR: [{ auditionDate: { not: null } }, { auditionRequested: { not: null } }],
         sessionId: query.sessionId,
@@ -37,16 +37,16 @@ export class AuditionPublicationFinder {
     });
 
     return PublishableAuditions.from({
-      nominationFiles: new Map(
-        files.map((file) => [
-          file.id,
+      observants: await this.observations.internalFindObservantAuditions(query),
+      propositions: new Map(
+        propositions.map((proposition) => [
+          proposition.id,
           {
-            audition: toOptionalAuditionSchedule(file.auditionDate, file.auditionTime),
-            requested: file.auditionRequested,
+            audition: toOptionalAuditionSchedule(proposition.auditionDate, proposition.auditionTime),
+            requested: proposition.auditionRequested,
           },
         ]),
       ),
-      observants: await this.observations.internalFindObservantAuditions(query),
     });
   }
 
@@ -65,10 +65,10 @@ export class AuditionPublicationFinder {
     });
     const publications = await this.db.tx.auditionPublication.findMany({
       select: {
-        nominationFileAuditions: {
-          select: { date: true, nominationFileId: true, requested: true, time: true },
-        },
         observantAuditions: { select: { date: true, magistratId: true, time: true } },
+        propositionAuditions: {
+          select: { date: true, propositionId: true, requested: true, time: true },
+        },
         publishedAt: true,
         publisher: { select: { firstName: true, id: true, lastName: true } },
         sessionId: true,
@@ -81,16 +81,16 @@ export class AuditionPublicationFinder {
         publication.sessionId,
         {
           auditions: PublishableAuditions.from({
-            nominationFiles: new Map(
-              publication.nominationFileAuditions.map(({ date, nominationFileId, requested, time }) => [
-                nominationFileId,
-                { audition: toOptionalAuditionSchedule(date, time), requested },
-              ]),
-            ),
             observants: new Map(
               publication.observantAuditions.map(({ date, magistratId, time }) => [
                 magistratId,
                 toAuditionSchedule(date, time),
+              ]),
+            ),
+            propositions: new Map(
+              publication.propositionAuditions.map(({ date, propositionId, requested, time }) => [
+                propositionId,
+                { audition: toOptionalAuditionSchedule(date, time), requested },
               ]),
             ),
           }),

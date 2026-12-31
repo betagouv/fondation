@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { BiographyList } from '@/shared/components/biography-list';
@@ -11,8 +11,8 @@ import type { GetObservationDetailsResponseDto } from '@api/types';
 
 export function ObservationIdentityCard(props: {
   context: 'sg' | 'membre';
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
+  propositionId: string;
   sessionId: string;
 }) {
   const { observant, observedMagistrat, receptionDate } = props.observation;
@@ -37,14 +37,14 @@ export function ObservationIdentityCard(props: {
             <LolfiLink
               className="-my-1"
               name={observedMagistrat.name}
-              nominationFileId={props.nominationFileId}
+              propositionId={props.propositionId}
               sessionId={props.sessionId}
               small
             />
           </TitleNameIcons>
         </InfoItem>
         <InfoItem label={<FormattedMessage defaultMessage="Poste observé" />}>
-          {observedMagistrat.proposedPosition ?? '-'}
+          {observedMagistrat.proposedPoste ?? '-'}
         </InfoItem>
       </dl>
       <h2 className="fr-h4 fr-mt-8v">
@@ -61,7 +61,7 @@ export function ObservationIdentityCard(props: {
   );
 }
 
-function InfoItem(props: { children: React.ReactNode; label: React.ReactNode }) {
+function InfoItem(props: { children: ReactNode; label: ReactNode }) {
   return (
     <>
       <dt className="p-0">{props.label}</dt>

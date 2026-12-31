@@ -1,15 +1,15 @@
 import {
   ObservationAlreadyExist,
+  ObservationAttachmentLinked,
+  ObservationAttachmentsAdded,
   ObservationAttachmentsLocked,
   ObservationBlockEmptied,
   ObservationBlockReopened,
   Observation,
   ObservationCreated,
   ObservationDeleted,
-  ObservationFileLinked,
-  ObservationFilesAttached,
   ObservationFollowedUp,
-  ObservationMemberCommentWritten,
+  ObservationMembreCommentWritten,
   ObservationUpdated,
   UserNotAllowedToAttachScreenshotsError,
   UserNotAllowedToWriteCommentError,
@@ -19,10 +19,10 @@ import { ObservationFollowUp } from './observation-follow-up';
 describe('Observation', () => {
   it('should follow-up on an observation', () => {
     const observation = Observation.from({
-      id: 'obs-1',
       dateReception: new Date(),
+      id: 'obs-1',
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
 
@@ -37,8 +37,8 @@ describe('Observation', () => {
       new ObservationFollowedUp(
         'obs-1',
         ObservationFollowUp.from({
-          followUp: 'INTERESTING',
           comment: 'this is a comment',
+          followUp: 'INTERESTING',
         }),
         'user-id',
       ),
@@ -47,10 +47,10 @@ describe('Observation', () => {
 
   it('should remove observation follow-up', () => {
     const observation = Observation.from({
-      id: 'obs-1',
       dateReception: new Date(),
+      id: 'obs-1',
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
 
@@ -71,7 +71,7 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
@@ -131,33 +131,33 @@ describe('Observation', () => {
       dateReception: new Date(2026, 4, 2),
       description: ' Courrier du chef de cour ',
       files: [],
-      linkedFiles: [],
+      linkedAttachments: [],
       magistratId: 'magistrat-1',
       sessionId: 'session-1',
     };
 
-    it('refuses an observant who already observed the dossier', () => {
+    it('refuses an observant who already observed the proposition', () => {
       expect(() =>
         Observation.create({
           ...CREATION,
-          nominationFile: { id: 'file-1', observations: [{ magistratId: 'magistrat-1' }] },
+          proposition: { id: 'proposition-1', observations: [{ magistratId: 'magistrat-1' }] },
         }),
-      ).toThrow(new ObservationAlreadyExist(['file-1'], 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['proposition-1'], 'magistrat-1'));
     });
 
     it('creates one observation on each proposition', () => {
       const created = Observation.createOnEach({
         ...CREATION,
-        nominationFiles: [
-          { id: 'file-1', observations: [] },
-          { id: 'file-2', observations: [{ magistratId: 'magistrat-2' }] },
+        propositions: [
+          { id: 'proposition-1', observations: [] },
+          { id: 'proposition-2', observations: [{ magistratId: 'magistrat-2' }] },
         ],
       });
 
       expect(created.flatMap(({ messages }) => messages)).toEqual([
         new ObservationCreated(
           created[0]!.id,
-          'file-1',
+          'proposition-1',
           'session-1',
           'magistrat-1',
           new Date(2026, 4, 2),
@@ -167,7 +167,7 @@ describe('Observation', () => {
         new ObservationBlockReopened('session-1', 'magistrat-1'),
         new ObservationCreated(
           created[1]!.id,
-          'file-2',
+          'proposition-2',
           'session-1',
           'magistrat-1',
           new Date(2026, 4, 2),
@@ -185,27 +185,27 @@ describe('Observation', () => {
       const [first, second, third] = Observation.createOnEach({
         ...CREATION,
         files: [{ id: 'file-scan' }],
-        linkedFiles: [letter],
-        nominationFiles: [
-          { id: 'file-1', observations: [] },
-          { id: 'file-2', observations: [] },
-          { id: 'file-3', observations: [] },
+        linkedAttachments: [letter],
+        propositions: [
+          { id: 'proposition-1', observations: [] },
+          { id: 'proposition-2', observations: [] },
+          { id: 'proposition-3', observations: [] },
         ],
       });
 
       const attachments = (observation: Observation) =>
         observation.messages.filter(
           (message) =>
-            message instanceof ObservationFilesAttached || message instanceof ObservationFileLinked,
+            message instanceof ObservationAttachmentsAdded || message instanceof ObservationAttachmentLinked,
         );
       expect(attachments(first!)).toEqual([
-        new ObservationFilesAttached(first!.id, [{ id: 'file-scan' }]),
-        new ObservationFileLinked(first!.id, letter),
+        new ObservationAttachmentsAdded(first!.id, [{ id: 'file-scan' }]),
+        new ObservationAttachmentLinked(first!.id, letter),
       ]);
       for (const other of [second!, third!]) {
         expect(attachments(other)).toEqual([
-          new ObservationFileLinked(other.id, letter),
-          new ObservationFileLinked(other.id, { fileId: 'file-scan', observationId: first!.id }),
+          new ObservationAttachmentLinked(other.id, letter),
+          new ObservationAttachmentLinked(other.id, { fileId: 'file-scan', observationId: first!.id }),
         ]);
       }
     });
@@ -214,12 +214,12 @@ describe('Observation', () => {
       expect(() =>
         Observation.createOnEach({
           ...CREATION,
-          nominationFiles: [
-            { id: 'file-1', observations: [] },
-            { id: 'file-2', observations: [{ magistratId: 'magistrat-1' }] },
+          propositions: [
+            { id: 'proposition-1', observations: [] },
+            { id: 'proposition-2', observations: [{ magistratId: 'magistrat-1' }] },
           ],
         }),
-      ).toThrow(new ObservationAlreadyExist(['file-2'], 'magistrat-1'));
+      ).toThrow(new ObservationAlreadyExist(['proposition-2'], 'magistrat-1'));
     });
   });
 
@@ -230,9 +230,9 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         description: null,
         files: [],
-        linkedFiles: [],
+        linkedAttachments: [],
         magistratId: 'magistrat-1',
-        nominationFile: { id: 'file-1', observations: [] },
+        proposition: { id: 'proposition-1', observations: [] },
         sessionId: 'session-1',
       });
 
@@ -244,7 +244,7 @@ describe('Observation', () => {
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
@@ -261,117 +261,116 @@ describe('Observation', () => {
     });
   });
 
-  it('keeps the attachments of a figé dossier as they are', () => {
+  it('keeps the attachments of a proposition figée as they are', () => {
     const observation = Observation.from({
       dateReception: new Date(2026, 4, 2),
       id: 'obs-1',
       magistratId: 'magistrat-1',
-      nominationFileId: 'file-1',
+      propositionId: 'proposition-1',
       sessionId: 'session-1',
     });
-    const isNominationFileLocked = true;
+    const isPropositionLocked = true;
 
-    expect(() => observation.detachFiles({ fileIds: ['f-1'], isNominationFileLocked })).toThrow(
+    expect(() => observation.removeAttachments({ fileIds: ['f-1'], isPropositionLocked })).toThrow(
       ObservationAttachmentsLocked,
     );
-    expect(() => observation.renameFile({ fileId: 'f-1', isNominationFileLocked, name: 'Avis' })).toThrow(
+    expect(() => observation.renameAttachment({ fileId: 'f-1', isPropositionLocked, name: 'Avis' })).toThrow(
       ObservationAttachmentsLocked,
     );
-    // an update that detaches nothing goes through
-    observation.detachFiles({ fileIds: [], isNominationFileLocked });
+    observation.removeAttachments({ fileIds: [], isPropositionLocked });
     expect(observation.messages).toEqual([]);
   });
 
-  describe('the comment of a member', () => {
+  describe('the comment of a membre', () => {
     const observation = () =>
       Observation.from({
         dateReception: new Date(2026, 4, 2),
         id: 'obs-1',
         magistratId: 'magistrat-1',
-        nominationFileId: 'file-1',
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       });
 
     const impersonation = { impersonatorId: 'admin-1' };
 
-    it('lets a reporter of the nomination file comment', () => {
+    it('lets a rapporteur of the proposition comment', () => {
       const commented = observation();
 
-      commented.writeMemberComment({
+      commented.writeMembreComment({
         comment: 'À vérifier',
         impersonation: undefined,
-        reporterIds: ['user-1'],
+        rapporteurIds: ['user-1'],
         userId: 'user-1',
       });
 
       expect(commented.messages).toEqual([
-        new ObservationMemberCommentWritten('obs-1', 'user-1', 'À vérifier'),
+        new ObservationMembreCommentWritten('obs-1', 'user-1', 'À vérifier'),
       ]);
     });
 
-    it('refuses the comment of a member who does not report on the nomination file', () => {
+    it('refuses the comment of a membre who does not report on the proposition', () => {
       expect(() =>
-        observation().writeMemberComment({
+        observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation: undefined,
-          reporterIds: ['user-2'],
+          rapporteurIds: ['user-2'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToWriteCommentError);
     });
 
-    it('refuses the comment written by the admin impersonating a reporter', () => {
+    it('refuses the comment written by the admin impersonating a rapporteur', () => {
       expect(() =>
-        observation().writeMemberComment({
+        observation().writeMembreComment({
           comment: 'À vérifier',
           impersonation,
-          reporterIds: ['user-1'],
+          rapporteurIds: ['user-1'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToWriteCommentError);
     });
 
-    it('refuses the screenshots of a member who does not report on the nomination file', () => {
+    it('refuses the screenshots of a membre who does not report on the proposition', () => {
       expect(() =>
-        observation().attachMemberCommentScreenshots({
+        observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation: undefined,
-          reporterIds: ['user-2'],
+          rapporteurIds: ['user-2'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToAttachScreenshotsError);
     });
 
-    it('shows a member the comment they wrote', () => {
-      const reader = { impersonation: undefined, reporterIds: ['user-1'], userId: 'user-1' };
+    it('shows a membre the comment they wrote', () => {
+      const reader = { impersonation: undefined, rapporteurIds: ['user-1'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
-    it('keeps the comment of a former reporter readable to them', () => {
-      const reader = { impersonation: undefined, reporterIds: ['user-2'], userId: 'user-1' };
+    it('keeps the comment of a former rapporteur readable to them', () => {
+      const reader = { impersonation: undefined, rapporteurIds: ['user-2'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBe('VISIBLE');
     });
 
-    it('keeps the comment of a reporter private from the admin impersonating them, written or not', () => {
-      const reader = { impersonation, reporterIds: ['user-1'], userId: 'user-1' };
+    it('keeps the comment of a rapporteur private from the admin impersonating them, written or not', () => {
+      const reader = { impersonation, rapporteurIds: ['user-1'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: false })).toBe('PRIVATE');
+      expect(Observation.membreCommentVisibility(reader, { exists: false })).toBe('PRIVATE');
     });
 
-    it('hides the comment of a former reporter from the admin impersonating them', () => {
-      const reader = { impersonation, reporterIds: ['user-2'], userId: 'user-1' };
+    it('hides the comment of a former rapporteur from the admin impersonating them', () => {
+      const reader = { impersonation, rapporteurIds: ['user-2'], userId: 'user-1' };
 
-      expect(Observation.memberCommentVisibility(reader, { exists: true })).toBeNull();
+      expect(Observation.membreCommentVisibility(reader, { exists: true })).toBeNull();
     });
 
-    it('refuses the screenshots attached by the admin impersonating a reporter', () => {
+    it('refuses the screenshots attached by the admin impersonating a rapporteur', () => {
       expect(() =>
-        observation().attachMemberCommentScreenshots({
+        observation().attachMembreCommentScreenshots({
           files: [{ id: 'file-1' }],
           impersonation,
-          reporterIds: ['user-1'],
+          rapporteurIds: ['user-1'],
           userId: 'user-1',
         }),
       ).toThrow(UserNotAllowedToAttachScreenshotsError);

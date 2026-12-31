@@ -5,7 +5,7 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { assertPgParams } from '../../../../../utils/assert-pg-params';
 import { DateOnly } from '../../../../../utils/date-only';
 import { Db } from '../../../../framework/database';
-import { nominationFileLabel, sessionLabel } from '../../domain/session-label';
+import { propositionLabel, sessionLabel } from '../../domain/session-label';
 
 /** `deleted` when the session was: the action log still names it */
 export type FoundLabel = { deleted: boolean; label: string };
@@ -31,24 +31,24 @@ export class SessionLabelsFinder {
   }
 
   @Transactional()
-  async nominationFiles(query: { nominationFileIds: readonly string[] }): Promise<Map<string, FoundLabel>> {
-    assertPgParams(query.nominationFileIds);
+  async propositions(query: { propositionIds: readonly string[] }): Promise<Map<string, FoundLabel>> {
+    assertPgParams(query.propositionIds);
 
-    const files = await this.db.tx.dossierDeNomination.findMany({
+    const propositions = await this.db.tx.proposition.findMany({
       select: {
         id: true,
         number: true,
         session: { select: SESSION_SELECT },
-      } satisfies Prisma.DossierDeNominationSelect,
-      where: { id: { in: [...query.nominationFileIds] } },
+      } satisfies Prisma.PropositionSelect,
+      where: { id: { in: [...query.propositionIds] } },
     });
 
     return new Map(
-      files.map(({ id, number, session }) => {
+      propositions.map(({ id, number, session }) => {
         const found = labelOf(session);
         return [
           id,
-          { deleted: found.deleted, label: nominationFileLabel({ number, sessionLabel: found.label }) },
+          { deleted: found.deleted, label: propositionLabel({ number, sessionLabel: found.label }) },
         ];
       }),
     );

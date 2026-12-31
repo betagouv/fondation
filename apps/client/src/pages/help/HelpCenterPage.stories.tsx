@@ -28,25 +28,25 @@ function HelpCenterPageStory(props: { state: HelpPageState; view: View }) {
 }
 
 const meta = {
-  args: { state: 'WRITTEN', view: 'sg' },
-  argTypes: {
-    state: { control: 'inline-radio', options: HELP_PAGE_STATES },
-    view: { control: 'inline-radio', options: VIEWS },
-  },
-  beforeEach: ({ args, msw }) => {
-    msw.use(...helpPageHandlers(args.state, args.view === 'member' ? 'MEMBRE' : 'SECRETARIAT_GENERAL'));
-  },
+  title: 'Pages/HelpCenter',
   component: HelpCenterPageStory,
   parameters: {
     docs: {
       description: {
         component:
-          "Le centre d'aide, lu depuis le bouton de l'en-tête (sg, member) : la page de l'espace de la personne connectée, dont les titres forment le sommaire latéral. Une page jamais rédigée (BLANK) le dit, sans sommaire. L'administrateur (admin) rédige les deux pages depuis l'espace Administration, une par onglet : enregistrement à la demande, brouillon retenu sur sa page, aperçu tel que les lecteurs verront la page. Une capture ou une vidéo ajoutée au texte est lue depuis la mémoire du navigateur.",
+          "Le centre d'aide, lu depuis le bouton de l'en-tête (sg, membre) : la page de l'espace de la personne connectée, dont les titres forment le sommaire latéral. Une page jamais rédigée (BLANK) le dit, sans sommaire. L'administrateur (admin) rédige les deux pages depuis l'espace Administration, une par onglet : enregistrement à la demande, brouillon retenu sur sa page, aperçu tel que les lecteurs verront la page. Une capture ou une vidéo ajoutée au texte est lue depuis la mémoire du navigateur.",
       },
     },
     layout: 'fullscreen',
   },
-  title: 'Pages/HelpCenter',
+  argTypes: {
+    state: { control: 'inline-radio', options: HELP_PAGE_STATES },
+    view: { control: 'inline-radio', options: VIEWS },
+  },
+  args: { state: 'WRITTEN', view: 'sg' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(...helpPageHandlers(args.state, args.view === 'membre' ? 'MEMBRE' : 'SECRETARIAT_GENERAL'));
+  },
 } satisfies Meta<typeof HelpCenterPageStory>;
 
 export default meta;

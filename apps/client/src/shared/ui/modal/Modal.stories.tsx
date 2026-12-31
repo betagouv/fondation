@@ -8,7 +8,7 @@ const CONTENTS = {
   long: (
     <div className="flex flex-col gap-4">
       {Array.from({ length: 20 }, (_, index) => (
-        <p key={index}>Paragraphe {index + 1} — le contenu défile dans la modale, pas la page.</p>
+        <p key={index}>Paragraphe {index + 1} - le contenu défile dans la modale, pas la page.</p>
       ))}
     </div>
   ),

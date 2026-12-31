@@ -15,7 +15,7 @@ import {
 import type { SaveStatus } from '@/shared/ui/tip-tap-editor';
 import { useToasts } from '@/shared/ui/toast';
 
-/** the text a save carries, beside what may share its request, such as the status of a report */
+/** the text a save carries, beside what may share its request, such as the status of a rapport */
 export type TextSave = { text?: string };
 
 export function carriesText(save: MutationState<unknown, Error, TextSave>): boolean {
@@ -30,15 +30,17 @@ export type Autosave<TVariables extends TextSave> = {
   status: SaveStatus;
   /**
    * the text a save still carries, kept as long as the save: the data read again may hold an older one.
-   * A refused text too, told "Non enregistré" without a way to send it again: the member copies it rather than loses it
+   * A refused text too, told "Non enregistré" without a way to send it again: the membre copies it rather than loses it
    */
   unsavedText: string | undefined;
 };
 
 /**
- * the state of a text saved as it is written, read from its mutation: a mutation outlives the page,
- * so the editor finds its state again on coming back. One toast tells the failure of the last text sent, until another leaves.
- * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` (see `queries/`) and `mutationKey`; `reasons` is a constant
+ * a mutation outlives the page: the editor finds its state again on coming back. One toast tells the failure of the
+ * last text sent, until another leaves
+ *
+ * `mutateAsync` comes from a mutation built with `autosaveMutationOptions` (see `queries/`) and `reasons` is a
+ * constant
  */
 export function useAutosave<TVariables extends TextSave>(props: {
   failureTitle: string;

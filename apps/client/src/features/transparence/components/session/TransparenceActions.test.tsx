@@ -6,18 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TransparenceActions } from './TransparenceActions';
 
 const { successToast } = vi.hoisted(() => ({ successToast: vi.fn() }));
 
-vi.mock('@queries/nomination-sessions.queries', () => ({
-  useArchiveNominationSessionMutation: () => ({
+vi.mock('@queries/sessions.queries', () => ({
+  useArchiveSessionMutation: () => ({
     isPending: false,
     mutate: (_: undefined, options: { onSuccess: () => void }) => options.onSuccess(),
   }),
-  useDeleteNominationSessionMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteSessionMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), success: successToast }) }));
@@ -28,8 +28,8 @@ function CurrentPath() {
   return <p>{useLocation().pathname}</p>;
 }
 
-const NEW_SESSION: DetailedNominationSessionDto = {
-  date: { year: 2028, month: 3, day: 12 },
+const NEW_SESSION: DetailedSessionDto = {
+  date: { day: 12, month: 3, year: 2028 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
   dueDate: null,
@@ -38,16 +38,16 @@ const NEW_SESSION: DetailedNominationSessionDto = {
   isArchivable: false,
   isArchived: false,
   isDeletable: true,
+  issues: [],
   isValidated: false,
   label: 'T 12/03/2028 (Transparence du 12 mars 2028)',
   name: 'Transparence du 12 mars 2028',
-  observationsClosingDate: { year: 2028, month: 2, day: 1 },
-  outcomes: [],
-  positionStartDate: null,
+  observationsClosingDate: { day: 1, month: 2, year: 2028 },
+  posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
 
-function renderActions(transparence: DetailedNominationSessionDto, onArchived = vi.fn()) {
+function renderActions(transparence: DetailedSessionDto, onArchived = vi.fn()) {
   return render(
     <MemoryRouter initialEntries={[SESSION_PATH]}>
       <IntlProvider defaultLocale="fr" locale="fr">
@@ -83,7 +83,7 @@ describe('TransparenceActions', () => {
     expect(deleteButton()).not.toBeInTheDocument();
   });
 
-  it('offers the archiving once every report is returned', () => {
+  it('offers the archiving once every proposition is restituée', () => {
     renderActions({ ...NEW_SESSION, isArchivable: true, isValidated: true });
 
     expect(archiveButton()).toBeInTheDocument();

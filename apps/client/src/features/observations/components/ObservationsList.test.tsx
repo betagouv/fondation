@@ -8,25 +8,25 @@ import { frFormat } from '@/i18n/formats';
 import { ObservationsList } from './ObservationsList';
 
 const mocks = vi.hoisted(() => ({
-  useObservationsQuery: vi.fn(),
   onAdd: vi.fn(),
   onEdit: vi.fn(),
   onRequestDelete: vi.fn(),
+  useObservationsQuery: vi.fn(),
 }));
 
 vi.mock('@queries/observations.queries', () => ({
+  useGetObservationAttachmentUrlMutation: () => ({ isPending: false, mutate: vi.fn() }),
   useObservationsQuery: mocks.useObservationsQuery,
-  useGetObservationFileUrlMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 function renderList() {
   return render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <ObservationsList
-        nominationFileId="nomination-file-1"
         onAdd={mocks.onAdd}
         onEdit={mocks.onEdit}
         onRequestDelete={mocks.onRequestDelete}
+        propositionId="proposition-1"
         sessionId="session-1"
       />
     </IntlProvider>,

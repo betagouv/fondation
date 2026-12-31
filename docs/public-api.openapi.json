@@ -1,10 +1,653 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "Fondation public API",
-    "version": "1.0.0",
-    "description": "Ask `POST /api/public/v1/auth` for a token, then send it as `Authorization: Bearer <token>`"
+  "components": {
+    "schemas": {
+      "AuthenticateApiClientDto": {
+        "type": "object",
+        "properties": {
+          "client_id": { "type": "string" },
+          "client_secret": { "type": "string" },
+          "grant_type": { "type": "string", "const": "client_credentials" }
+        },
+        "required": ["client_id", "client_secret", "grant_type"]
+      },
+      "AuthenticateApiClientRefusedDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "unsupported_grant_type",
+              "invalid_client",
+              "access_denied",
+              "slow_down"
+            ],
+            "description": "- `invalid_request` (400): a parameter is missing\n- `unsupported_grant_type` (400): the grant is not `client_credentials`\n- `invalid_client` (401): unknown or revoked identifier, or wrong secret\n- `access_denied` (403): the request does not come from an allowed IP\n- `slow_down` (429): too many requests within the minute, `Retry-After` tells how many seconds to wait"
+          }
+        },
+        "required": ["error"],
+        "additionalProperties": false
+      },
+      "AuthenticatedApiClientDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "Sent as `Authorization: Bearer <access_token>`"
+          },
+          "expires_in": { "type": "number", "description": "Seconds before the token stops working" },
+          "token_type": { "type": "string", "const": "Bearer" }
+        },
+        "required": ["access_token", "expires_in", "token_type"],
+        "additionalProperties": false
+      },
+      "FoundMagistratStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "INACTIVE"],
+            "description": "- `ACTIVE`: the _Magistrat_ is in the last LOLFI extraction imported successfully\n- `INACTIVE`: it is no longer"
+          }
+        },
+        "required": ["status"],
+        "additionalProperties": false
+      },
+      "IdentifiedMagistratDto": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "magistrat": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "The Fondation identifier, to read the status again later"
+                  }
+                },
+                "required": ["id"],
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "string",
+                "const": "ACTIVE",
+                "description": "The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_"
+              }
+            },
+            "required": ["magistrat", "status"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "UNKNOWN",
+                "description": "Unknown address, inactive _Magistrat_ or address held by several of them, never told apart"
+              }
+            },
+            "required": ["status"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IdentifyMagistratDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": ["email"]
+      },
+      "InvalidCandidatureDto": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "errors": {
+            "description": "For the body only: each field that does not follow its schema",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "path": {
+                  "type": "array",
+                  "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+                }
+              },
+              "required": ["code", "message", "path"],
+              "additionalProperties": {}
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier"
+          }
+        },
+        "required": ["path", "statusCode", "timestamp", "message"]
+      },
+      "InvalidMagistratEmailDto": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "string", "const": "invalid_format" },
+                    "format": { "type": "string", "const": "email" },
+                    "message": { "type": "string" },
+                    "origin": { "type": "string" },
+                    "path": { "type": "array", "items": { "type": "string" } },
+                    "pattern": { "type": "string" }
+                  },
+                  "required": ["code", "format", "message", "origin", "path", "pattern"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "string", "const": "too_big" },
+                    "inclusive": { "type": "boolean" },
+                    "maximum": { "type": "number" },
+                    "message": { "type": "string" },
+                    "origin": { "type": "string" },
+                    "path": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["code", "inclusive", "maximum", "message", "origin", "path"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "message": { "type": "string" },
+          "path": { "type": "string" },
+          "statusCode": { "type": "number", "const": 400 },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          }
+        },
+        "required": ["errors", "message", "path", "statusCode", "timestamp"],
+        "additionalProperties": false
+      },
+      "ListedPublishedAppelsACandidaturesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    { "type": "null" }
+                  ],
+                  "description": "the last day to apply (in Paris), included"
+                },
+                "documents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "the id of the file: a replaced file comes back under a new `id`, the old one answers 404"
+                      },
+                      "name": { "type": "string" },
+                      "type": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "enum": ["APPEL", "ANNEX"] },
+                          "label": { "type": "string" }
+                        },
+                        "required": ["id", "label"],
+                        "additionalProperties": false
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                        "description": "changes when the file changes: the site downloads it again only then"
+                      },
+                      "url": { "type": "string", "description": "the route that downloads it" }
+                    },
+                    "required": ["id", "name", "type", "updatedAt", "url"],
+                    "additionalProperties": false
+                  },
+                  "description": "the appel itself (`APPEL`), the version its signataire signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the appel, and once the appel is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "period": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "enum": ["ONGOING", "PAST"] },
+                    "label": { "type": "string" }
+                  },
+                  "required": ["id", "label"],
+                  "additionalProperties": false,
+                  "description": "- `ONGOING`: until the deadline, included\n- `PAST`: after it\n\nIt turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call"
+                },
+                "publishedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "the day the appel opened (in Paris)"
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "juridictions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "adaptsLignesDirectricesDeGestion": {
+                            "type": "boolean",
+                            "description": "whether the appel waives, for this juridiction, the time on the current poste the lignes directrices de gestion ask"
+                          },
+                          "fonction": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "enum": ["PREMIER_PRESIDENT", "PRESIDENT"] },
+                              "label": { "type": "string" }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false,
+                            "description": "the head of the juridiction, the poste a candidate applies to"
+                          },
+                          "id": { "type": "string" },
+                          "label": { "type": "string" }
+                        },
+                        "required": ["adaptsLignesDirectricesDeGestion", "fonction", "id", "label"],
+                        "additionalProperties": false
+                      },
+                      "description": "the juridictions whose head the appel targets: every open juridiction of the types a `GENERAL` appel picks (cours d'appel, tribunaux judiciaires or both), the juridictions picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the juridictions in LOLFI"
+                    },
+                    "label": { "type": "string", "description": "what the appel targets, ready to show" },
+                    "postes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "adaptsLignesDirectricesDeGestion": {
+                            "type": "boolean",
+                            "description": "whether the appel waives for this poste the time on the current poste the lignes directrices de gestion ask"
+                          },
+                          "chambre": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "enum": [
+                                      "PREMIERE_CIVILE",
+                                      "DEUXIEME_CIVILE",
+                                      "TROISIEME_CIVILE",
+                                      "COMMERCIALE",
+                                      "SOCIALE",
+                                      "CRIMINELLE"
+                                    ]
+                                  },
+                                  "label": { "type": "string" }
+                                },
+                                "required": ["id", "label"],
+                                "additionalProperties": false
+                              },
+                              { "type": "null" }
+                            ],
+                            "description": "the chambre a président de chambre heads (null for another fonction)"
+                          },
+                          "fonction": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "enum": [
+                                  "PREMIER_PRESIDENT",
+                                  "PRESIDENT_DE_CHAMBRE",
+                                  "CONSEILLER",
+                                  "CONSEILLER_REFERENDAIRE",
+                                  "AUDITEUR_SECOND_GRADE",
+                                  "AUDITEUR_PREMIER_GRADE"
+                                ]
+                              },
+                              "label": { "type": "string" }
+                            },
+                            "required": ["id", "label"],
+                            "additionalProperties": false
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "the poste a candidate applies to: it keeps its `id` while its fonction, its chambre and its profiling stay the same"
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "the poste as the candidates read it and ready to show"
+                          },
+                          "precision": {
+                            "anyOf": [{ "type": "string" }, { "type": "null" }],
+                            "description": "the duties of a profiled poste as its document prints them (null for another poste)"
+                          }
+                        },
+                        "required": [
+                          "adaptsLignesDirectricesDeGestion",
+                          "chambre",
+                          "fonction",
+                          "id",
+                          "label",
+                          "precision"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "the postes of the Cour de cassation a `CCASS` appel targets (none for another appel). A fonction may have several postes: one per chambre for a président de chambre or a profiled poste beside the others"
+                    }
+                  },
+                  "required": ["juridictions", "label", "postes"],
+                  "additionalProperties": false
+                },
+                "type": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "enum": ["GENERAL", "SPECIFIC", "CCASS"] },
+                    "label": { "type": "string" }
+                  },
+                  "required": ["id", "label"],
+                  "additionalProperties": false
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                  "description": "changes on each change of the appel, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give"
+                }
+              },
+              "required": [
+                "deadline",
+                "documents",
+                "id",
+                "period",
+                "publishedOn",
+                "target",
+                "type",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the latest publication first"
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "SendAttachmentRefusedDto": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "error": {
+            "type": "string",
+            "enum": ["FILE_TOO_LARGE", "UNSUPPORTED_FORMAT"],
+            "description": "- `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark"
+          }
+        },
+        "required": ["path", "statusCode", "timestamp", "error"],
+        "additionalProperties": false
+      },
+      "SendCandidatureDto": {
+        "type": "object",
+        "properties": {
+          "appelACandidatures": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+              }
+            },
+            "required": ["id"],
+            "description": "The appel the candidature came in through: the same at each sending"
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+                    "description": "The `attachmentId` the file was sent under"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "pattern": "^\\P{Cc}*$",
+                    "description": "The name of the file, extension included, as the magistrat sees it"
+                  }
+                },
+                "required": ["id", "name"]
+              },
+              { "type": "null" }
+            ],
+            "description": "The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the candidature, not with the file: the last version of the candidature gives it. Several candidatures can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the candidature Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the appel on it (in Paris), not on when the sending comes in"
+          },
+          "comment": {
+            "description": "What the magistrat typed in the \"Commentaire\" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one",
+            "anyOf": [{ "type": "string", "maxLength": 2000, "pattern": "^[^\\0]*$" }, { "type": "null" }]
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string", "minLength": 1, "maxLength": 254, "pattern": "^[^\\0]*$" },
+              "phone": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[^\\0]*$" }
+            },
+            "required": ["email", "phone"],
+            "description": "Typed at the deposit: they can differ from those Fondation knows"
+          },
+          "magistrat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+              }
+            },
+            "required": ["id"],
+            "description": "Its identifier in Fondation: its name does not travel, Fondation knows it already"
+          },
+          "magistratStatus": {
+            "type": "string",
+            "enum": ["VERIFIED", "UNVERIFIED"],
+            "description": "- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route"
+          },
+          "priorProfession": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "endedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" }
+                },
+                "required": ["endedOn", "profession", "workplace"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a prior profession"
+          },
+          "relatedMagistrats": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "firstName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                "lastName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                "relationship": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^[^\\0]*$",
+                  "description": "Free text"
+                }
+              },
+              "required": ["firstName", "lastName", "relationship"]
+            },
+            "description": "The magistrats related to the candidate, 20 at most: empty without any"
+          },
+          "spouse": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
+                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" }
+                },
+                "required": ["profession", "workplace"]
+              },
+              { "type": "null" }
+            ],
+            "description": "`null` without a spouse"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SUBMITTED", "WITHDRAWN"],
+            "description": "- `SUBMITTED`: a deposit or a change\n- `WITHDRAWN`: a withdrawal, taken even after the deadline of the appel. Of a candidature Fondation has, it is taken whatever became of the appel or the poste since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`CANDIDATURE_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`CANDIDATURE_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "description": "When the magistrat first deposited it on the site, the same at each sending"
+          },
+          "target": {
+            "type": "object",
+            "properties": { "id": { "type": "string", "maxLength": 100, "pattern": "^[^\\0]*$" } },
+            "required": ["id"],
+            "description": "The poste, the same at each sending: the `id` of one of the `target.juridictions` of the appel, for the head of that juridiction, or of one of its `target.postes`"
+          }
+        },
+        "required": [
+          "appelACandidatures",
+          "attachment",
+          "changedAt",
+          "contact",
+          "magistrat",
+          "magistratStatus",
+          "priorProfession",
+          "relatedMagistrats",
+          "spouse",
+          "status",
+          "submittedAt",
+          "target"
+        ]
+      },
+      "SendCandidatureRefusedDto": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "The path of the request, with its query string" },
+          "statusCode": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of the answer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "When Fondation answered"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "CANDIDATURE_MISMATCH",
+              "UNKNOWN_APPEL",
+              "UNKNOWN_MAGISTRAT",
+              "UNKNOWN_TARGET",
+              "DEADLINE_PASSED",
+              "CANDIDATURE_WITHDRAWN",
+              "CANDIDATURE_CLOSED",
+              "MISSING_ATTACHMENT"
+            ],
+            "description": "- `CANDIDATURE_MISMATCH` (400): a later sending names another appel, poste or _Magistrat_ than the candidature Fondation has: these never change\n- `UNKNOWN_APPEL` (404): the appel is not in the list of the published appels, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the appel no longer targets this poste\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the appel (`changedAt`, in Paris). Never for a withdrawal\n- `CANDIDATURE_WITHDRAWN` (409): a deposit or a change of a withdrawn candidature: a withdrawal is final, a new deposit takes a new identifier\n- `CANDIDATURE_CLOSED` (409): a withdrawal of a candidature closed by the nomination of the _Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has (`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the poste: a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an candidature Fondation does not have. A sending with another `submittedAt` replaces the stored one, like any correction from the site: the closure is then judged on that new day\n- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no candidature citing it 7 days after its reception (proposed): send the file, then the candidature again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the candidature already had, if any"
+          }
+        },
+        "required": ["path", "statusCode", "timestamp", "error"],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "bearer": { "description": "The `access_token` given by `/auth`", "scheme": "bearer", "type": "http" }
+    }
   },
+  "info": {
+    "description": "Ask `POST /api/public/v1/auth` for a token, then send it as `Authorization: Bearer <token>`",
+    "title": "Fondation public API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
   "paths": {
     "/api/public/v1/auth": {
       "post": {
@@ -133,30 +776,99 @@
         "tags": ["Magistrats"]
       }
     },
-    "/api/public/v1/applications/{applicationId}": {
-      "put": {
-        "operationId": "sendApplication",
+    "/api/public/v1/appels-a-candidatures": {
+      "get": {
+        "operationId": "listPublishedAppelsACandidatures",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ListedPublishedAppelsACandidaturesDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Appels a candidatures"]
+      }
+    },
+    "/api/public/v1/appels-a-candidatures/{appelId}/documents/{documentId}": {
+      "get": {
+        "operationId": "findPublishedAppelACandidaturesDocument",
         "parameters": [
-          { "name": "applicationId", "required": true, "in": "path", "schema": { "type": "string" } }
+          { "name": "appelId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "documentId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
+            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `appels-a-candidatures:read` allows"
+          },
+          "401": {
+            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
+          },
+          "403": {
+            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
+          },
+          "404": {
+            "description": "The appel is not published, or the list no longer gives this document for it"
+          },
+          "429": {
+            "description": "Too many calls within the minute",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
+            }
+          },
+          "503": {
+            "description": "Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay",
+            "headers": {
+              "Retry-After": { "description": "Seconds to wait: 300", "schema": { "type": "integer" } }
+            }
+          },
+          "5XX": { "description": "An error of Fondation: download the document again later" }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Appels a candidatures"]
+      }
+    },
+    "/api/public/v1/candidatures/{candidatureId}": {
+      "put": {
+        "operationId": "sendCandidature",
+        "parameters": [
+          { "name": "candidatureId", "required": true, "in": "path", "schema": { "type": "string" } }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationDto" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/SendCandidatureDto" } }
           }
         },
         "responses": {
           "204": {
-            "description": "Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way"
+            "description": "Stored, or ignored when Fondation already has a change of this candidature made at the same millisecond or later (see `changedAt`), or when it withdraws a candidature already withdrawn: nothing to do either way"
           },
           "400": {
-            "description": "Two forms, told apart by `error`:\n- `{ error: \"APPLICATION_MISMATCH\" }`: the sending changes the call, the post or the _Magistrat_ of the application\n- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)",
+            "description": "Two forms, told apart by `error`:\n- `{ error: \"CANDIDATURE_MISMATCH\" }`: the sending changes the appel, the poste or the _Magistrat_ of the candidature\n- `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)",
             "content": {
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/SendApplicationRefusedDto" },
-                    { "$ref": "#/components/schemas/InvalidApplicationDto" }
+                    { "$ref": "#/components/schemas/SendCandidatureRefusedDto" },
+                    { "$ref": "#/components/schemas/InvalidCandidatureDto" }
                   ]
                 }
               }
@@ -169,15 +881,15 @@
             "description": "The request comes from an IP, or asks for a route, the client is not allowed"
           },
           "404": {
-            "description": "The call or the _Magistrat_ is unknown",
+            "description": "The appel or the _Magistrat_ is unknown",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendCandidatureRefusedDto" } }
             }
           },
           "409": {
-            "description": "The call no longer takes this application, the application is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in",
+            "description": "The appel no longer takes this candidature, the candidature is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SendApplicationRefusedDto" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/SendCandidatureRefusedDto" } }
             }
           },
           "429": {
@@ -188,7 +900,7 @@
           }
         },
         "security": [{ "bearer": [] }],
-        "tags": ["Applications"]
+        "tags": ["Candidatures"]
       }
     },
     "/api/public/v1/attachments/{attachmentId}": {
@@ -199,7 +911,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no application cites 7 days after its reception, after which an application citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again",
+          "description": "The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the candidature that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no candidature cites 7 days after its reception, after which a candidature citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again",
           "content": {
             "application/msword": { "schema": { "format": "binary", "type": "string" } },
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
@@ -216,7 +928,7 @@
           "400": {
             "description": "The identifier is not a UUID",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/InvalidApplicationDto" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/InvalidCandidatureDto" } }
             }
           },
           "401": {
@@ -245,713 +957,8 @@
           }
         },
         "security": [{ "bearer": [] }],
-        "tags": ["Applications"]
+        "tags": ["Candidatures"]
       }
-    },
-    "/api/public/v1/calls-for-applications": {
-      "get": {
-        "operationId": "listPublishedCallsForApplications",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/ListedPublishedCallsForApplicationsDto" }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
-          },
-          "403": {
-            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
-          },
-          "429": {
-            "description": "Too many calls within the minute",
-            "headers": {
-              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
-            }
-          }
-        },
-        "security": [{ "bearer": [] }],
-        "tags": ["Calls for applications"]
-      }
-    },
-    "/api/public/v1/calls-for-applications/{callId}/documents/{documentId}": {
-      "get": {
-        "operationId": "findPublishedCallForApplicationsDocument",
-        "parameters": [
-          { "name": "callId", "required": true, "in": "path", "schema": { "type": "string" } },
-          { "name": "documentId", "required": true, "in": "path", "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "content": { "application/pdf": { "schema": { "format": "binary", "type": "string" } } },
-            "description": "The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows"
-          },
-          "401": {
-            "description": "Missing, unknown or expired token, or revoked client: ask for a new token"
-          },
-          "403": {
-            "description": "The request comes from an IP, or asks for a route, the client is not allowed"
-          },
-          "404": {
-            "description": "The call is not published, or the list no longer gives this document for it"
-          },
-          "429": {
-            "description": "Too many calls within the minute",
-            "headers": {
-              "Retry-After": { "description": "Seconds to wait", "schema": { "type": "integer" } }
-            }
-          },
-          "503": {
-            "description": "Fondation cannot read the file for now: the document stays in the list, download it again after the `Retry-After` delay",
-            "headers": {
-              "Retry-After": { "description": "Seconds to wait: 300", "schema": { "type": "integer" } }
-            }
-          },
-          "5XX": { "description": "An error of Fondation: download the document again later" }
-        },
-        "security": [{ "bearer": [] }],
-        "tags": ["Calls for applications"]
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "AuthenticateApiClientDto": {
-        "type": "object",
-        "properties": {
-          "client_id": { "type": "string" },
-          "client_secret": { "type": "string" },
-          "grant_type": { "type": "string", "const": "client_credentials" }
-        },
-        "required": ["client_id", "client_secret", "grant_type"]
-      },
-      "AuthenticateApiClientRefusedDto": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "enum": [
-              "invalid_request",
-              "unsupported_grant_type",
-              "invalid_client",
-              "access_denied",
-              "slow_down"
-            ],
-            "description": "- `invalid_request` (400): a parameter is missing\n- `unsupported_grant_type` (400): the grant is not `client_credentials`\n- `invalid_client` (401): unknown or revoked identifier, or wrong secret\n- `access_denied` (403): the request does not come from an allowed IP\n- `slow_down` (429): too many requests within the minute, `Retry-After` tells how many seconds to wait"
-          }
-        },
-        "required": ["error"],
-        "additionalProperties": false
-      },
-      "AuthenticatedApiClientDto": {
-        "type": "object",
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "description": "Sent as `Authorization: Bearer <access_token>`"
-          },
-          "token_type": { "type": "string", "const": "Bearer" },
-          "expires_in": { "type": "number", "description": "Seconds before the token stops working" }
-        },
-        "required": ["access_token", "token_type", "expires_in"],
-        "additionalProperties": false
-      },
-      "FoundMagistratStatusDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": ["ACTIVE", "INACTIVE"],
-            "description": "- `ACTIVE`: the _Magistrat_ is in the last LOLFI extraction imported successfully\n- `INACTIVE`: it is no longer"
-          }
-        },
-        "required": ["status"],
-        "additionalProperties": false
-      },
-      "IdentifiedMagistratDto": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "string",
-                "const": "ACTIVE",
-                "description": "The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_"
-              },
-              "magistrat": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                    "description": "The Fondation identifier, to read the status again later"
-                  }
-                },
-                "required": ["id"],
-                "additionalProperties": false
-              }
-            },
-            "required": ["status", "magistrat"],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "string",
-                "const": "UNKNOWN",
-                "description": "Unknown address, inactive _Magistrat_ or address held by several of them, never told apart"
-              }
-            },
-            "required": ["status"],
-            "additionalProperties": false
-          }
-        ]
-      },
-      "IdentifyMagistratDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "maxLength": 254,
-            "format": "email",
-            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          }
-        },
-        "required": ["email"]
-      },
-      "InvalidApplicationDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "The HTTP status of the answer"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-            "description": "When Fondation answered"
-          },
-          "path": { "type": "string", "description": "The path of the request, with its query string" },
-          "message": {
-            "type": "string",
-            "description": "`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier"
-          },
-          "errors": {
-            "description": "For the body only: each field that does not follow its schema",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "code": { "type": "string" },
-                "message": { "type": "string" },
-                "path": {
-                  "type": "array",
-                  "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
-                }
-              },
-              "required": ["code", "message", "path"],
-              "additionalProperties": {}
-            }
-          }
-        },
-        "required": ["statusCode", "timestamp", "path", "message"]
-      },
-      "InvalidMagistratEmailDto": {
-        "type": "object",
-        "properties": {
-          "message": { "type": "string" },
-          "path": { "type": "string" },
-          "statusCode": { "type": "number", "const": 400 },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "string", "const": "invalid_format" },
-                    "format": { "type": "string", "const": "email" },
-                    "message": { "type": "string" },
-                    "origin": { "type": "string" },
-                    "path": { "type": "array", "items": { "type": "string" } },
-                    "pattern": { "type": "string" }
-                  },
-                  "required": ["code", "format", "message", "origin", "path", "pattern"],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "string", "const": "too_big" },
-                    "inclusive": { "type": "boolean" },
-                    "maximum": { "type": "number" },
-                    "message": { "type": "string" },
-                    "origin": { "type": "string" },
-                    "path": { "type": "array", "items": { "type": "string" } }
-                  },
-                  "required": ["code", "inclusive", "maximum", "message", "origin", "path"],
-                  "additionalProperties": false
-                }
-              ]
-            }
-          }
-        },
-        "required": ["message", "path", "statusCode", "timestamp", "errors"],
-        "additionalProperties": false
-      },
-      "ListedPublishedCallsForApplicationsDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "deadline": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "format": "date",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                    },
-                    { "type": "null" }
-                  ],
-                  "description": "the last day to apply (in Paris), included"
-                },
-                "documents": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                        "description": "the id of the file: a replaced file comes back under a new `id`, the old one answers 404"
-                      },
-                      "name": { "type": "string" },
-                      "type": {
-                        "type": "object",
-                        "properties": {
-                          "id": { "type": "string", "enum": ["CALL", "ANNEX"] },
-                          "label": { "type": "string" }
-                        },
-                        "required": ["id", "label"],
-                        "additionalProperties": false
-                      },
-                      "url": { "type": "string", "description": "the route that downloads it" },
-                      "updatedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-                        "description": "changes when the file changes: the site downloads it again only then"
-                      }
-                    },
-                    "required": ["id", "name", "type", "url", "updatedAt"],
-                    "additionalProperties": false
-                  },
-                  "description": "the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`"
-                },
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "period": {
-                  "type": "object",
-                  "properties": {
-                    "id": { "type": "string", "enum": ["ONGOING", "PAST"] },
-                    "label": { "type": "string" }
-                  },
-                  "required": ["id", "label"],
-                  "additionalProperties": false,
-                  "description": "- `ONGOING`: until the deadline, included\n- `PAST`: after it\n\nIt turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call"
-                },
-                "publishedOn": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                  "description": "the day the call opened (in Paris)"
-                },
-                "target": {
-                  "type": "object",
-                  "properties": {
-                    "courts": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "adaptsGuidelines": {
-                            "type": "boolean",
-                            "description": "whether the call waives, for this court, the time on the current post the management guidelines ask"
-                          },
-                          "function": {
-                            "type": "object",
-                            "properties": {
-                              "id": { "type": "string", "enum": ["FIRST_PRESIDENT", "PRESIDENT"] },
-                              "label": { "type": "string" }
-                            },
-                            "required": ["id", "label"],
-                            "additionalProperties": false,
-                            "description": "the head of the court, the post a candidate applies to"
-                          },
-                          "id": { "type": "string" },
-                          "label": { "type": "string" }
-                        },
-                        "required": ["adaptsGuidelines", "function", "id", "label"],
-                        "additionalProperties": false
-                      },
-                      "description": "the courts whose head the call targets: every open court of the types a `GENERAL` call picks (courts of appeal, judicial courts or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI"
-                    },
-                    "label": { "type": "string", "description": "what the call targets, ready to show" },
-                    "positions": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "adaptsGuidelines": {
-                            "type": "boolean",
-                            "description": "whether the call waives for this post the time on the current post the management guidelines ask"
-                          },
-                          "chamber": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string",
-                                    "enum": [
-                                      "FIRST_CIVIL",
-                                      "SECOND_CIVIL",
-                                      "THIRD_CIVIL",
-                                      "COMMERCIAL",
-                                      "SOCIAL",
-                                      "CRIMINAL"
-                                    ]
-                                  },
-                                  "label": { "type": "string" }
-                                },
-                                "required": ["id", "label"],
-                                "additionalProperties": false
-                              },
-                              { "type": "null" }
-                            ],
-                            "description": "the chamber a chamber president heads (null for another position)"
-                          },
-                          "id": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same"
-                          },
-                          "label": {
-                            "type": "string",
-                            "description": "the post as the candidates read it and ready to show"
-                          },
-                          "position": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "enum": [
-                                  "FIRST_PRESIDENT",
-                                  "CHAMBER_PRESIDENT",
-                                  "COUNSELLOR",
-                                  "REFERENDARY_COUNSELLOR",
-                                  "AUDITOR_SECOND_GRADE",
-                                  "AUDITOR_FIRST_GRADE"
-                                ]
-                              },
-                              "label": { "type": "string" }
-                            },
-                            "required": ["id", "label"],
-                            "additionalProperties": false
-                          },
-                          "precision": {
-                            "anyOf": [{ "type": "string" }, { "type": "null" }],
-                            "description": "the duties of a profiled post as its document prints them (null for another post)"
-                          }
-                        },
-                        "required": ["adaptsGuidelines", "chamber", "id", "label", "position", "precision"],
-                        "additionalProperties": false
-                      },
-                      "description": "the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others"
-                    }
-                  },
-                  "required": ["courts", "label", "positions"],
-                  "additionalProperties": false
-                },
-                "type": {
-                  "type": "object",
-                  "properties": {
-                    "id": { "type": "string", "enum": ["GENERAL", "SPECIFIC", "CCASS"] },
-                    "label": { "type": "string" }
-                  },
-                  "required": ["id", "label"],
-                  "additionalProperties": false
-                },
-                "updatedAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-                  "description": "changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give"
-                }
-              },
-              "required": [
-                "deadline",
-                "documents",
-                "id",
-                "period",
-                "publishedOn",
-                "target",
-                "type",
-                "updatedAt"
-              ],
-              "additionalProperties": false
-            },
-            "description": "the latest publication first"
-          }
-        },
-        "required": ["items"],
-        "additionalProperties": false
-      },
-      "SendApplicationDto": {
-        "type": "object",
-        "properties": {
-          "callForApplications": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-              }
-            },
-            "required": ["id"],
-            "description": "The call the application came in through: the same at each sending"
-          },
-          "magistrat": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-              }
-            },
-            "required": ["id"],
-            "description": "Its identifier in Fondation: its name does not travel, Fondation knows it already"
-          },
-          "target": {
-            "type": "object",
-            "properties": { "id": { "type": "string", "maxLength": 100, "pattern": "^[^\\0]*$" } },
-            "required": ["id"],
-            "description": "The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["SUBMITTED", "WITHDRAWN"],
-            "description": "- `SUBMITTED`: a deposit or a change\n- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date"
-          },
-          "submittedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "When the magistrat first deposited it on the site, the same at each sending"
-          },
-          "changedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "description": "When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in"
-          },
-          "magistratStatus": {
-            "type": "string",
-            "enum": ["VERIFIED", "UNVERIFIED"],
-            "description": "- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route"
-          },
-          "contact": {
-            "type": "object",
-            "properties": {
-              "email": { "type": "string", "minLength": 1, "maxLength": 254, "pattern": "^[^\\0]*$" },
-              "phone": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[^\\0]*$" }
-            },
-            "required": ["email", "phone"],
-            "description": "Typed at the deposit: they can differ from those Fondation knows"
-          },
-          "spouse": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
-                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" }
-                },
-                "required": ["profession", "workplace"]
-              },
-              { "type": "null" }
-            ],
-            "description": "`null` without a spouse"
-          },
-          "relatedMagistrats": {
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "lastName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
-                "firstName": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
-                "relationship": {
-                  "type": "string",
-                  "maxLength": 200,
-                  "pattern": "^[^\\0]*$",
-                  "description": "Free text"
-                }
-              },
-              "required": ["lastName", "firstName", "relationship"]
-            },
-            "description": "The magistrats related to the applicant, 20 at most: empty without any"
-          },
-          "priorProfession": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "profession": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
-                  "workplace": { "type": "string", "maxLength": 200, "pattern": "^[^\\0]*$" },
-                  "endedOn": {
-                    "type": "string",
-                    "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                  }
-                },
-                "required": ["profession", "workplace", "endedOn"]
-              },
-              { "type": "null" }
-            ],
-            "description": "`null` without a prior profession"
-          },
-          "attachment": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
-                    "description": "The `attachmentId` the file was sent under"
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "pattern": "^\\P{Cc}*$",
-                    "description": "The name of the file, extension included, as the magistrat sees it"
-                  }
-                },
-                "required": ["id", "name"]
-              },
-              { "type": "null" }
-            ],
-            "description": "The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it"
-          },
-          "comment": {
-            "description": "What the magistrat typed in the \"Commentaire\" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one",
-            "anyOf": [{ "type": "string", "maxLength": 2000, "pattern": "^[^\\0]*$" }, { "type": "null" }]
-          }
-        },
-        "required": [
-          "callForApplications",
-          "magistrat",
-          "target",
-          "status",
-          "submittedAt",
-          "changedAt",
-          "magistratStatus",
-          "contact",
-          "spouse",
-          "relatedMagistrats",
-          "priorProfession",
-          "attachment"
-        ]
-      },
-      "SendApplicationRefusedDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "The HTTP status of the answer"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-            "description": "When Fondation answered"
-          },
-          "path": { "type": "string", "description": "The path of the request, with its query string" },
-          "error": {
-            "type": "string",
-            "enum": [
-              "APPLICATION_MISMATCH",
-              "UNKNOWN_CALL",
-              "UNKNOWN_MAGISTRAT",
-              "UNKNOWN_TARGET",
-              "DEADLINE_PASSED",
-              "APPLICATION_WITHDRAWN",
-              "APPLICATION_CLOSED",
-              "MISSING_ATTACHMENT"
-            ],
-            "description": "- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change\n- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it\n- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n- `UNKNOWN_TARGET` (409): the call no longer targets this post\n- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal\n- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier\n- `APPLICATION_CLOSED` (409): a withdrawal of an application closed by the nomination of the _Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has (`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the post: a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an application Fondation does not have. A sending with another `submittedAt` replaces the stored one, like any correction from the site: the closure is then judged on that new day\n- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any"
-          }
-        },
-        "required": ["statusCode", "timestamp", "path", "error"],
-        "additionalProperties": false
-      },
-      "SendAttachmentRefusedDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "The HTTP status of the answer"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-            "description": "When Fondation answered"
-          },
-          "path": { "type": "string", "description": "The path of the request, with its query string" },
-          "error": {
-            "type": "string",
-            "enum": ["FILE_TOO_LARGE", "UNSUPPORTED_FORMAT"],
-            "description": "- `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks\n- `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark"
-          }
-        },
-        "required": ["statusCode", "timestamp", "path", "error"],
-        "additionalProperties": false
-      }
-    },
-    "securitySchemes": {
-      "bearer": { "description": "The `access_token` given by `/auth`", "scheme": "bearer", "type": "http" }
     }
   }
 }

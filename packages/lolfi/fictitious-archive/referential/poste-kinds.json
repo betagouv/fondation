@@ -1,0 +1,1143 @@
+[
+  {
+    "fonctionId": "VPR",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 168,
+    "magistrats": 421
+  },
+  {
+    "fonctionId": "VPLD",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 166,
+    "magistrats": 249
+  },
+  {
+    "fonctionId": "VP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 165,
+    "magistrats": 1082
+  },
+  {
+    "fonctionId": "S",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 165,
+    "magistrats": 928
+  },
+  {
+    "fonctionId": "J",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 164,
+    "magistrats": 717
+  },
+  {
+    "fonctionId": "JAP",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 163,
+    "magistrats": 254
+  },
+  {
+    "fonctionId": "VPCP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 160,
+    "magistrats": 294
+  },
+  {
+    "fonctionId": "JI",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 159,
+    "magistrats": 270
+  },
+  {
+    "fonctionId": "JCP",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 156,
+    "magistrats": 205
+  },
+  {
+    "fonctionId": "VPAP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 155,
+    "magistrats": 205
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 155,
+    "magistrats": 64
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 153,
+    "magistrats": 63
+  },
+  {
+    "fonctionId": "JE",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 151,
+    "magistrats": 340
+  },
+  {
+    "fonctionId": "VPE",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 146,
+    "magistrats": 202
+  },
+  {
+    "fonctionId": "VPI",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 133,
+    "magistrats": 300
+  },
+  {
+    "fonctionId": "VPCP",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 110,
+    "magistrats": 124
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 108,
+    "magistrats": 84
+  },
+  {
+    "fonctionId": "JCP",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 108,
+    "magistrats": 91
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 106,
+    "magistrats": 81
+  },
+  {
+    "fonctionId": "PRA",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 67,
+    "magistrats": 110
+  },
+  {
+    "fonctionId": "1VP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 65,
+    "magistrats": 123
+  },
+  {
+    "fonctionId": "PC",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 53,
+    "magistrats": 415
+  },
+  {
+    "fonctionId": "C",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 48,
+    "magistrats": 885
+  },
+  {
+    "fonctionId": "AG",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 41,
+    "magistrats": 161
+  },
+  {
+    "fonctionId": "PCINS",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 39,
+    "magistrats": 60
+  },
+  {
+    "fonctionId": "SG",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 37,
+    "magistrats": 142
+  },
+  {
+    "fonctionId": "SGSG",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 36,
+    "magistrats": 34
+  },
+  {
+    "fonctionId": "VPP",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 36,
+    "magistrats": 111
+  },
+  {
+    "fonctionId": "PG",
+    "juridictionType": "CA",
+    "grade": "G3sup",
+    "count": 36,
+    "magistrats": 36
+  },
+  {
+    "fonctionId": "PP",
+    "juridictionType": "CA",
+    "grade": "G3sup",
+    "count": 36,
+    "magistrats": 35
+  },
+  {
+    "fonctionId": "VPRP",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 36,
+    "magistrats": 24
+  },
+  {
+    "fonctionId": "C",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 36,
+    "magistrats": 10
+  },
+  {
+    "fonctionId": "SP",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 36,
+    "magistrats": 149
+  },
+  {
+    "fonctionId": "CSG",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 36,
+    "magistrats": 34
+  },
+  {
+    "fonctionId": "JP",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 35,
+    "magistrats": 191
+  },
+  {
+    "fonctionId": "SG",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 32,
+    "magistrats": 9
+  },
+  {
+    "fonctionId": "1VPCP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 18,
+    "magistrats": 15
+  },
+  {
+    "fonctionId": "1SMACJ",
+    "juridictionType": "AC",
+    "grade": "G2",
+    "count": 18,
+    "magistrats": 152
+  },
+  {
+    "fonctionId": "1VP",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 17,
+    "magistrats": 53
+  },
+  {
+    "fonctionId": "1VPAP",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 16,
+    "magistrats": 14
+  },
+  {
+    "fonctionId": "1VPE",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 14,
+    "magistrats": 8
+  },
+  {
+    "fonctionId": "MACJ",
+    "juridictionType": "AC",
+    "grade": "G1",
+    "count": 14,
+    "magistrats": 97
+  },
+  {
+    "fonctionId": "1VPAP",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 14,
+    "magistrats": 6
+  },
+  {
+    "fonctionId": "PRA",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 14,
+    "magistrats": 48
+  },
+  {
+    "fonctionId": "1VPI",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 13,
+    "magistrats": 14
+  },
+  {
+    "fonctionId": "1VPI",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 13,
+    "magistrats": 12
+  },
+  {
+    "fonctionId": "1VPR",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 12,
+    "magistrats": 34
+  },
+  {
+    "fonctionId": "1PC",
+    "juridictionType": "CA",
+    "grade": "G3sup",
+    "count": 12,
+    "magistrats": 20
+  },
+  {
+    "fonctionId": "VPRSG",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 12,
+    "magistrats": 11
+  },
+  {
+    "fonctionId": "1VPA",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 12,
+    "magistrats": 58
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TJ",
+    "grade": "G3sup",
+    "count": 12,
+    "magistrats": 11
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TJ",
+    "grade": "G3sup",
+    "count": 12,
+    "magistrats": 12
+  },
+  {
+    "fonctionId": "1VPE",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 12,
+    "magistrats": 11
+  },
+  {
+    "fonctionId": "VPSG",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 12,
+    "magistrats": 11
+  },
+  {
+    "fonctionId": "1VPCP",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 10,
+    "magistrats": 7
+  },
+  {
+    "fonctionId": "CSG",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 10,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "1VPLD",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 7,
+    "magistrats": 4
+  },
+  {
+    "fonctionId": "JLF",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 7,
+    "magistrats": 30
+  },
+  {
+    "fonctionId": "C",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 6,
+    "magistrats": 13
+  },
+  {
+    "fonctionId": "J",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 6,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "PG",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 6,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VP",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 6,
+    "magistrats": 7
+  },
+  {
+    "fonctionId": "SGSG",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 5,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VPSEC",
+    "juridictionType": "SEC",
+    "grade": "G2",
+    "count": 5,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "JLF",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 4,
+    "magistrats": 9
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 4,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "1AG",
+    "juridictionType": "CA",
+    "grade": "G3sup",
+    "count": 4,
+    "magistrats": 8
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TPI",
+    "grade": "G3",
+    "count": 4,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TPI",
+    "grade": "G3",
+    "count": 3,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "JI",
+    "juridictionType": "TPI",
+    "grade": "G1",
+    "count": 3,
+    "magistrats": 4
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 3,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "SG",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 3,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 3,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "1VPCP",
+    "juridictionType": "TPR",
+    "grade": "G3",
+    "count": 3,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "VPI",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 3,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "SAT",
+    "juridictionType": "PNA",
+    "grade": "G1",
+    "count": 3,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 3,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "JAP",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "VPR",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "JAP",
+    "juridictionType": "TPI",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PG",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "CSG",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "1VP",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "S",
+    "juridictionType": "TPI",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "VPE",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "VPR",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 10
+  },
+  {
+    "fonctionId": "PRA F",
+    "juridictionType": "PNF",
+    "grade": "G3",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "VPRACO",
+    "juridictionType": "PNAC",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 10
+  },
+  {
+    "fonctionId": "J",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "PRACOADJ",
+    "juridictionType": "PNAC",
+    "grade": "G3",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "PRA",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "VPR F",
+    "juridictionType": "PNF",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 10
+  },
+  {
+    "fonctionId": "JE",
+    "juridictionType": "TPI",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "VPAP",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 6
+  },
+  {
+    "fonctionId": "VP",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 21
+  },
+  {
+    "fonctionId": "S",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "1VPRACO",
+    "juridictionType": "PNAC",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "VPLD",
+    "juridictionType": "TPI",
+    "grade": "G2",
+    "count": 2,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "JSEC",
+    "juridictionType": "SEC",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "J",
+    "juridictionType": "TPI",
+    "grade": "G1",
+    "count": 2,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "JCP",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "SGSG",
+    "juridictionType": "CA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "1VPRAT",
+    "juridictionType": "PNA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 4
+  },
+  {
+    "fonctionId": "VPRAT",
+    "juridictionType": "PNA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 17
+  },
+  {
+    "fonctionId": "IJ",
+    "juridictionType": "IGSJ",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 10
+  },
+  {
+    "fonctionId": "VPAP",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "AGR",
+    "juridictionType": "CC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 17
+  },
+  {
+    "fonctionId": "SGPR",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "IG-CIGJ",
+    "juridictionType": "IGSJ",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PRAT",
+    "juridictionType": "PNA",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "1SMACJ",
+    "juridictionType": "AC",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "ACC",
+    "juridictionType": "CC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 8
+  },
+  {
+    "fonctionId": "IGJ",
+    "juridictionType": "IGSJ",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 46
+  },
+  {
+    "fonctionId": "VPAP",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VPI",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TSA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "TSA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "CA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "1VPR F",
+    "juridictionType": "PNF",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 5
+  },
+  {
+    "fonctionId": "ACC",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "MSGPP",
+    "juridictionType": "CC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TSA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VPRSG F",
+    "juridictionType": "PNF",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "SACO",
+    "juridictionType": "PNAC",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 7
+  },
+  {
+    "fonctionId": "1AG",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 8
+  },
+  {
+    "fonctionId": "ACC",
+    "juridictionType": "CC",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 4
+  },
+  {
+    "fonctionId": "VPI",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VPRSG AT",
+    "juridictionType": "PNA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "JI",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "MACJ",
+    "juridictionType": "AC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "PC",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 7
+  },
+  {
+    "fonctionId": "PRATA",
+    "juridictionType": "PNA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 2
+  },
+  {
+    "fonctionId": "C",
+    "juridictionType": "CHA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "C",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 119
+  },
+  {
+    "fonctionId": "PRACO",
+    "juridictionType": "PNAC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "S F",
+    "juridictionType": "PNF",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PR",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "AG",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 34
+  },
+  {
+    "fonctionId": "1VPCP",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "P",
+    "juridictionType": "TSA",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PP",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "SGPG",
+    "juridictionType": "CA",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "AG",
+    "juridictionType": "CHA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "J",
+    "juridictionType": "SEC",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "AG SE",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 3
+  },
+  {
+    "fonctionId": "JE",
+    "juridictionType": "TPR",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "1VP",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "VP",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "CR",
+    "juridictionType": "CC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 84
+  },
+  {
+    "fonctionId": "VPE",
+    "juridictionType": "TPR",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "MHFJS",
+    "juridictionType": "TJ",
+    "grade": "G1",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "MSGPG",
+    "juridictionType": "CC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "VPR",
+    "juridictionType": "SEC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 0
+  },
+  {
+    "fonctionId": "PG",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "C SE",
+    "juridictionType": "CC",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 8
+  },
+  {
+    "fonctionId": "VPRSGACO",
+    "juridictionType": "PNAC",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PR F",
+    "juridictionType": "PNF",
+    "grade": "G3sup",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "1VPA",
+    "juridictionType": "TJ",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "1VPLD",
+    "juridictionType": "TJ",
+    "grade": "G2",
+    "count": 1,
+    "magistrats": 1
+  },
+  {
+    "fonctionId": "PC",
+    "juridictionType": "CHA",
+    "grade": "G3",
+    "count": 1,
+    "magistrats": 3
+  }
+]

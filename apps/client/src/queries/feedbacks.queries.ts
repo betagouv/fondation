@@ -41,7 +41,6 @@ export const useInfiniteFeedbacksQuery = (options: {
   sorting: FeedbacksSorting;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedFeedbacksDto) => lastPage.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -61,6 +60,8 @@ export const useInfiniteFeedbacksQuery = (options: {
         .then(({ data }) => data),
     queryKey: feedbackKeys.listFeedbacks(options),
     select: selectFeedbacks,
+
+    getNextPageParam: (lastPage: ListedFeedbacksDto) => lastPage.nextPageIndex,
   });
 
 export function useSendFeedbackMutation() {

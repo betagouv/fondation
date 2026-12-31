@@ -43,22 +43,25 @@ describe('useSessionBreadcrumbRoot', () => {
   });
 
   it('leads the secretariat through the GDS from a page common to both pouvoirs, opened in a new tab', () => {
-    const summary = generatePath(ROUTE_PATHS.SUMMARY, { fileId: 'file-1', sessionId: 'session-1' });
+    const synthese = generatePath(ROUTE_PATHS.SYNTHESE, {
+      propositionId: 'proposition-1',
+      sessionId: 'session-1',
+    });
 
-    expect(sessionRootOf('SG', { isArchived: true }, summary)).toEqual([
+    expect(sessionRootOf('SG', { isArchived: true }, synthese)).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.SG.DASHBOARD },
       { label: 'GDS', to: ROUTE_PATHS.SG.GDS.MANAGE_SESSION },
       { label: 'Sessions archivées', to: ROUTE_PATHS.SG.GDS.ARCHIVED_SESSIONS },
     ]);
   });
 
-  it('leads a member to a current session from the home', () => {
+  it('leads a membre to a current session from the home', () => {
     expect(sessionRootOf('TRANSPARENCES', { isArchived: false })).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD },
     ]);
   });
 
-  it('leads a member to an archived session through the archived sessions', () => {
+  it('leads a membre to an archived session through the archived sessions', () => {
     expect(sessionRootOf('TRANSPARENCES', { isArchived: true })).toEqual([
       { label: 'Accueil', to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD },
       { label: 'Sessions archivées', to: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS },

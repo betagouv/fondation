@@ -1,14 +1,14 @@
 import { FormattedMessage } from 'react-intl';
 
 import { useIsSg } from '@/features/auth/hooks/roles.hook';
-import { AuditionDateForm } from '@/features/nomination-files-table/components/cells/magistrat-side-panel/components/audition-date/AuditionDateForm';
+import { AuditionDateForm } from '@/features/propositions-table/components/cells/magistrat-side-panel/components/audition-date/AuditionDateForm';
 import { DetailsCard } from '@/shared/ui/details';
 import type { GetObservationDetailsResponseDto } from '@api/types';
 
-// members read the date in the banner on top of the page: the card is the place where the SG schedules it
+// membres read the date in the banner on top of the page: the card is the place where the SG schedules it
 export function ObservationAuditionCard(props: {
-  nominationFileId: string;
   observation: GetObservationDetailsResponseDto;
+  propositionId: string;
   sessionId: string;
 }) {
   const isSg = useIsSg();
@@ -30,8 +30,8 @@ export function ObservationAuditionCard(props: {
           isShared={isShared}
           sessionId={props.sessionId}
           target={{
-            nominationFileId: props.nominationFileId,
             observationId: props.observation.id,
+            propositionId: props.propositionId,
             type: 'OBSERVANT',
           }}
         />
@@ -65,7 +65,7 @@ function UnschedulableAuditionMessage(props: {
   }
 
   switch (props.scheduling) {
-    case 'FINAL_OUTCOME':
+    case 'FINAL_ISSUE':
       return (
         <FormattedMessage defaultMessage="Les dossiers observés ont une issue définitive : aucune audition ne peut plus être programmée." />
       );

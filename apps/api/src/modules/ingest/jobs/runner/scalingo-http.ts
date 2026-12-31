@@ -122,7 +122,7 @@ export class ScalingoHttpContainer {
         url,
         {},
         {
-          auth: { username: '', password: this.apiToken },
+          auth: { password: this.apiToken, username: '' },
           signal: this.abortController.signal,
         },
       ),

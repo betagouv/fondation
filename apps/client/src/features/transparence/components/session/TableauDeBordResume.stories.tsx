@@ -8,7 +8,7 @@ import { sgAuthHandlers } from '@/shared/storybook/msw.handlers';
 import { STORY_SESSION } from '@/shared/storybook/story-session';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
 import { ToastProvider } from '@/shared/ui/toast';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 
 import { TableauDeBordResume } from './TableauDeBordResume';
 
@@ -22,22 +22,22 @@ const sessionHandlers = [
   http.post('*/api/sessions/v2/:sessionId/validation', noContent),
 ];
 
-const SESSION: DetailedNominationSessionDto = {
+const SESSION: DetailedSessionDto = {
   ...STORY_SESSION,
   dueDate: { day: 13, month: 3, year: 2026 },
   isValidated: false,
-  positionStartDate: { day: 1, month: 9, year: 2026 },
+  posteStartDate: { day: 1, month: 9, year: 2026 },
 };
 
 // as the API decides them: deletable without any attachment nor affectation, archivable once validated
-// and every file reported
+// and every proposition restituée
 const STATUSES = {
-  newDraft: { isDeletable: true },
-  assignedDraft: {},
-  validated: { isValidated: true },
   archivable: { isArchivable: true, isValidated: true },
   archived: { isArchived: true, isValidated: true },
-} satisfies Record<string, Partial<DetailedNominationSessionDto>>;
+  assignedDraft: {},
+  newDraft: { isDeletable: true },
+  validated: { isValidated: true },
+} satisfies Record<string, Partial<DetailedSessionDto>>;
 type Status = keyof typeof STATUSES;
 
 function TableauDeBordResumeStory(props: {
@@ -45,7 +45,7 @@ function TableauDeBordResumeStory(props: {
   hasDsjPresentationDate: boolean;
   status: Status;
 }) {
-  const session: DetailedNominationSessionDto = {
+  const session: DetailedSessionDto = {
     ...SESSION,
     ...STATUSES[props.status],
     dsjPresentationDate: props.hasDsjPresentationDate ? { day: 20, month: 3, year: 2026 } : null,
@@ -68,18 +68,18 @@ function TableauDeBordResumeStory(props: {
 }
 
 const meta = {
-  args: { formation: 'SIEGE', hasDsjPresentationDate: false, status: 'newDraft' },
+  title: 'Session/GDS/SessionHeader',
+  component: TableauDeBordResumeStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     hasDsjPresentationDate: { control: 'boolean' },
     status: { control: 'inline-radio', options: Object.keys(STATUSES) },
   },
+  args: { formation: 'SIEGE', hasDsjPresentationDate: false, status: 'newDraft' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...sessionHandlers);
   },
-  component: TableauDeBordResumeStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Session/GDS/SessionHeader',
 } satisfies Meta<typeof TableauDeBordResumeStory>;
 
 export default meta;

@@ -7,7 +7,7 @@ import { tipTapNodeToHtml } from '@/features/documents/components/blocks/tiptap-
 import * as $api from '@api/sdk';
 
 import { type OrdreDuJourBlock } from './ordre-du-jour-blocks.type';
-import { OrdreDuJourFileBlock } from './OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from './OrdreDuJourPropositionBlock';
 
 type PendingChange =
   | { block: OrdreDuJourEditionBlock; kind: 'edit' }
@@ -39,11 +39,11 @@ export class OrdreDuJourBlocksModel {
   }
 
   get isDirty(): boolean {
-    return this.pending.size > 0 || this.removedNominationFileIds.length > 0;
+    return this.pending.size > 0 || this.removedPropositionIds.length > 0;
   }
 
   get isEmptied(): boolean {
-    return this.removedNominationFileIds.length > 0 && this.keptNominationFileIds.length === 0;
+    return this.removedPropositionIds.length > 0 && this.keptPropositionIds.length === 0;
   }
 
   private stage(key: BlockKey, change: PendingChange | null): void {
@@ -57,20 +57,20 @@ export class OrdreDuJourBlocksModel {
   }
 
   /**
-   * sends every staged edition to the server, in the order the reader made them.
-   * @warning the caller flushes the pending staging first: recomputing it here would duplicate
-   * the comparison and could unstage the very edition being saved.
+   * in the order the reader made the editions
+   *
+   * @warning the caller flushes the pending staging first: recomputing it here could unstage the edition being saved
    */
   async save(): Promise<{ hasRemovedPropositions: boolean }> {
-    // emptying the last block would leave a document with nothing to say, which deleting the
-    // ordre du jour does far better, and deleting it carries the official report away too
+    // a document without any block has nothing to say: deleting the ordre du jour does it better and carries the
+    // procès-verbal away too
     if (this.isEmptied) throw new OrdreDuJourEmptied();
 
-    const hasRemovedPropositions = this.removedNominationFileIds.length > 0;
+    const hasRemovedPropositions = this.removedPropositionIds.length > 0;
 
     // the propositions leave first: the texts that follow must not be written on dropped blocks
     if (hasRemovedPropositions) {
-      await this.persistor.keepOnly(this.keptNominationFileIds);
+      await this.persistor.keepOnly(this.keptPropositionIds);
     }
 
     for (const [key, change] of this.pending) {
@@ -96,15 +96,12 @@ export class OrdreDuJourBlocksModel {
     this.onDirtyChange(false);
   }
 
-  /**
-   * tiptap changes the provided html... In order to compare the user provided HTML
-   * with the server one, we need to use the `Editor` as source of truth.
-   */
+  /** tiptap rewrites the html it is given: an edition is compared with what the `Editor` makes of the server's html */
   withEditor(editor: Editor): void {
     const state = new Map<BlockKey, OrdreDuJourEditionBlock>();
 
     editor.state.doc.descendants((node) => {
-      if (node.type.name !== OrdreDuJourFileBlock.name) return true;
+      if (node.type.name !== OrdreDuJourPropositionBlock.name) return true;
 
       const block = OrdreDuJourEditionBlock.from(editor, node);
       if (block) {
@@ -117,19 +114,19 @@ export class OrdreDuJourBlocksModel {
     this.state = state;
   }
 
-  get removedNominationFileIds(): string[] {
+  get removedPropositionIds(): string[] {
     const kept = new Set(this.remaining);
 
     return this.blocks.flatMap((block) =>
-      block.nominationFileId && !kept.has(String(block.id)) ? [block.nominationFileId] : [],
+      block.propositionId && !kept.has(String(block.id)) ? [block.propositionId] : [],
     );
   }
 
-  get keptNominationFileIds(): string[] {
+  get keptPropositionIds(): string[] {
     const kept = new Set(this.remaining);
 
     return this.blocks.flatMap((block) =>
-      block.nominationFileId && kept.has(String(block.id)) ? [block.nominationFileId] : [],
+      block.propositionId && kept.has(String(block.id)) ? [block.propositionId] : [],
     );
   }
 
@@ -142,7 +139,7 @@ export class OrdreDuJourBlocksModel {
     // a block torn out of the document, or left blank, means its proposition leaves the ordre du jour:
     // whoever meant to keep it would have written something in it
     const kept = present.filter(({ block }) => plainText(block.html).trim());
-    this.remaining = new Set(kept.map(({ block }) => block.fileId));
+    this.remaining = new Set(kept.map(({ block }) => block.ordreDuJourPropositionId));
     this.onDirtyChange(this.isDirty);
 
     for (const block of kept) {
@@ -220,15 +217,15 @@ export class OrdreDuJourBlocksModel {
   }
 }
 
-type BlockKey = `file:${string}`;
+type BlockKey = `proposition:${string}`;
 
 type OrdreDuJourEditionBlockState = {
   edited: boolean;
-  fileId: string;
   generatedHtml: string | null;
   html: string;
   key: BlockKey;
-  kind: 'file';
+  kind: 'proposition';
+  ordreDuJourPropositionId: string;
   outdated: boolean;
 };
 
@@ -253,16 +250,16 @@ export class OrdreDuJourEditionBlock {
   }
 
   private static state(editor: Editor, node: PMNode): OrdreDuJourEditionBlockState | null {
-    if (node.type.name !== OrdreDuJourFileBlock.name) return null;
+    if (node.type.name !== OrdreDuJourPropositionBlock.name) return null;
 
-    const fileId = node.attrs.fileId as string;
+    const ordreDuJourPropositionId = node.attrs.ordreDuJourPropositionId as string;
     return {
       edited: node.attrs.edited as boolean,
-      fileId,
       generatedHtml: (node.attrs.generatedHtml as string | null) ?? null,
       html: tipTapNodeToHtml(node, editor.schema),
-      key: `file:${fileId}`,
-      kind: 'file',
+      key: `proposition:${ordreDuJourPropositionId}`,
+      kind: 'proposition',
+      ordreDuJourPropositionId,
       outdated: node.attrs.outdated as boolean,
     };
   }
@@ -279,7 +276,7 @@ class OrdreDuJourEditorDiff implements Iterable<OrdreDuJourEditionBlock> {
     const blocks: OrdreDuJourEditionBlock[] = [];
 
     editor.state.doc.descendants((node) => {
-      if (node.type.name !== OrdreDuJourFileBlock.name) return true;
+      if (node.type.name !== OrdreDuJourPropositionBlock.name) return true;
 
       const block = OrdreDuJourEditionBlock.from(editor, node);
       if (block) blocks.push(block);
@@ -294,7 +291,7 @@ class OrdreDuJourEditorDiff implements Iterable<OrdreDuJourEditionBlock> {
     const changedBlocks: OrdreDuJourEditionBlock[] = [];
 
     editor.state.doc.descendants((node) => {
-      if (node.type.name !== OrdreDuJourFileBlock.name) return true;
+      if (node.type.name !== OrdreDuJourPropositionBlock.name) return true;
 
       const nextBlock = OrdreDuJourEditionBlock.from(editor, node);
       if (!nextBlock) return false;
@@ -316,24 +313,24 @@ class OrdreDuJourEditorDiff implements Iterable<OrdreDuJourEditionBlock> {
 export class OrdreDuJourEditionBlockPersistor {
   constructor(private readonly ordreDuJourId: string) {}
 
-  /** reuses the propositions screen operation, which carries the guards and warns the official report */
-  keepOnly(nominationFileIds: readonly string[]): Promise<unknown> {
-    return $api.docs.updateOrdreDuJourFiles({
-      body: { nominationFileIds: [...nominationFileIds] },
+  /** reuses the propositions screen operation, which carries the guards and warns the procès-verbal */
+  keepOnly(propositionIds: readonly string[]): Promise<unknown> {
+    return $api.docs.updateOrdreDuJourPropositions({
+      body: { propositionIds: [...propositionIds] },
       path: { ordreDuJourId: this.ordreDuJourId },
     });
   }
 
   reset({ block }: OrdreDuJourEditionBlock): Promise<unknown> {
-    return $api.docs.resetOrdreDuJourFileBlock({
-      path: { nominationFileId: block.fileId, ordreDuJourId: this.ordreDuJourId },
+    return $api.docs.resetOrdreDuJourPropositionBlock({
+      path: { ordreDuJourId: this.ordreDuJourId, propositionId: block.ordreDuJourPropositionId },
     });
   }
 
   persist({ block }: OrdreDuJourEditionBlock): Promise<unknown> {
-    return $api.docs.editOrdreDuJourFileBlock({
+    return $api.docs.editOrdreDuJourPropositionBlock({
       body: { html: block.html, outdated: block.outdated },
-      path: { nominationFileId: block.fileId, ordreDuJourId: this.ordreDuJourId },
+      path: { ordreDuJourId: this.ordreDuJourId, propositionId: block.ordreDuJourPropositionId },
     });
   }
 }

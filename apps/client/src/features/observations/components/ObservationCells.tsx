@@ -1,16 +1,14 @@
 import { Link } from 'react-router';
 
-import { GradeAndPosition } from '@/shared/components/GradeAndPosition';
+import { GradeAndPoste } from '@/shared/components/GradeAndPoste';
 import { getMagistratDetailsPath, getObservationDetailsPath } from '@/utils/route-path.utils';
 import type { ListedObservation } from '@queries/observations.queries';
 
 import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 
-// the cells of a row of observations, shared by the session tab and the observations tracking table
-
 // the observant is repeated on each row of their bloc: each row opens its own observation
 export function ObservantCell(props: { observation: ListedObservation; sessionId: string }) {
-  const { id, nominationFile, observant } = props.observation;
+  const { id, observant, proposition } = props.observation;
 
   return (
     <div className="flex flex-col items-start gap-1 leading-6">
@@ -20,22 +18,22 @@ export function ObservantCell(props: { observation: ListedObservation; sessionId
           className="fr-link fr-link--sm box-decoration-clone"
           to={getObservationDetailsPath({
             context: 'sg',
-            nominationFileId: nominationFile.id,
             observationId: id,
+            propositionId: proposition.id,
             sessionId: props.sessionId,
           })}
         >
           {observant.name}
         </Link>
       </span>
-      {observant.currentPosition && <span className="text-xs leading-6">{observant.currentPosition}</span>}
+      {observant.currentPoste && <span className="text-xs leading-6">{observant.currentPoste}</span>}
     </div>
   );
 }
 
 // as in the auditions tab: the profile icon marks a link to the magistrat page
 export function ObservedCell(props: { observation: ListedObservation }) {
-  const { magistrat } = props.observation.nominationFile;
+  const { magistrat } = props.observation.proposition;
 
   return (
     <div className="flex flex-col items-start gap-1 leading-6">
@@ -52,18 +50,18 @@ export function ObservedCell(props: { observation: ListedObservation }) {
         <span className="font-medium text-(--text-default-grey)">{magistrat.name}</span>
       )}
       <span className="text-xs leading-6">
-        <GradeAndPosition boldGrade={false} grade={magistrat.grade} position={magistrat.currentPosition} />
+        <GradeAndPoste boldGrade={false} grade={magistrat.grade} poste={magistrat.currentPoste} />
       </span>
     </div>
   );
 }
 
 export function TargetedCell(props: { observation: ListedObservation }) {
-  const { targeted } = props.observation.nominationFile;
+  const { targeted } = props.observation.proposition;
 
   return (
     <span className="leading-6">
-      <GradeAndPosition boldGrade={false} grade={targeted.grade} position={targeted.position} />
+      <GradeAndPoste boldGrade={false} grade={targeted.grade} poste={targeted.poste} />
     </span>
   );
 }

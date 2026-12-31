@@ -1,12 +1,13 @@
 import { Card as DsfrCard } from '@codegouvfr/react-dsfr/Card';
 import type { RegisteredLinkProps } from '@codegouvfr/react-dsfr/link';
 import clsx from 'clsx';
+import type { HTMLAttributes } from 'react';
 
 export type CardProps = {
   title: string;
   description: string;
   linkProps: RegisteredLinkProps;
-} & React.HTMLAttributes<HTMLDivElement>;
+} & HTMLAttributes<HTMLDivElement>;
 
 export function Card({ title, description, className, linkProps }: CardProps) {
   return (

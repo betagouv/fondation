@@ -11,7 +11,10 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { changedWords } from '@/features/documents/components/blocks/changed-words';
 
 import type { OrdreDuJourBlocksModel } from './blocks/ordre-du-jour-blocks.model';
-import { OrdreDuJourFileBlock, OrdreDuJourFileBlockNode } from './blocks/OrdreDuJourFileBlock';
+import {
+  OrdreDuJourPropositionBlock,
+  OrdreDuJourPropositionBlockNode,
+} from './blocks/OrdreDuJourPropositionBlock';
 
 const OrdreDuJourModelExtension = Extension.create<{ model: OrdreDuJourBlocksModel | null }>({
   addCommands() {
@@ -39,9 +42,8 @@ const OrdreDuJourModelExtension = Extension.create<{ model: OrdreDuJourBlocksMod
 });
 
 /**
- * Undo/redo restore the block content *and* its `outdated` attribute (tracked by
- * prosemirror-history). `onHistory` lets the model restage the restored state so the
- * backend `outdated` flag follows the editor.
+ * undo and redo also restore the `outdated` attribute: `onHistory` restages the restored state so that the flag of
+ * the backend follows
  */
 const OrdreDuJourUndoRedo = UndoRedo.extend<{ onHistory: ((editor: Editor) => void) | null }>({
   addCommands() {
@@ -89,14 +91,14 @@ export const ordreDuJourInlineExtensions: AnyExtension[] = [
 
 export function buildOrdreDuJourExtensions(model: OrdreDuJourBlocksModel): AnyExtension[] {
   return [
-    Document.extend({ content: 'ordreDuJourFileBlock+' }),
+    Document.extend({ content: 'ordreDuJourPropositionBlock+' }),
     Text,
     Bold,
     Italic,
     OrdreDuJourHardBreak,
-    changedWords({ blocks: [OrdreDuJourFileBlock.name], name: 'ordreDuJourChangedWords' }),
+    changedWords({ blocks: [OrdreDuJourPropositionBlock.name], name: 'ordreDuJourChangedWords' }),
     OrdreDuJourModelExtension.configure({ model }),
     OrdreDuJourUndoRedo.configure({ onHistory: (editor) => model.onEditorUpdate(editor) }),
-    OrdreDuJourFileBlockNode,
+    OrdreDuJourPropositionBlockNode,
   ];
 }

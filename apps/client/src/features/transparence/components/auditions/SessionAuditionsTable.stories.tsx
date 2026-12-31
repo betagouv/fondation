@@ -21,31 +21,31 @@ const AUDITIONS: Auditions = [
   {
     audition: AT_NINE,
     contact: { email: 'marie-helene.de-la-rochefoucauld@justice.fr', phoneNumber: null },
-    id: 'PROPOSED-file-1',
+    id: 'PROPOSED-proposition-1',
     magistrat: {
-      currentPosition: 'Présidente du tribunal judiciaire de VALENCIENNES',
+      currentPoste: 'Présidente du tribunal judiciaire de VALENCIENNES',
       id: 'magistrat-1',
       name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
     },
     propositions: [
-      { label: 'HH - Première présidente CA DOUAI', nominationFileId: 'file-1', observationId: null },
+      { label: 'HH - Première présidente CA DOUAI', observationId: null, propositionId: 'proposition-1' },
     ],
-    reporters: [{ firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' }],
+    rapporteurs: [{ firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' }],
     role: 'PROPOSED',
   },
   {
     audition: null,
     contact: { email: null, phoneNumber: { label: null, number: '01 02 03 04 05' } },
-    id: 'PROPOSED-file-2',
+    id: 'PROPOSED-proposition-2',
     magistrat: {
-      currentPosition: 'Procureur de la République TJ LILLE',
+      currentPoste: 'Procureur de la République TJ LILLE',
       id: 'magistrat-2',
       name: 'KOFFI Aminata',
     },
     propositions: [
-      { label: 'HH - Procureur général CA AMIENS', nominationFileId: 'file-2', observationId: null },
+      { label: 'HH - Procureur général CA AMIENS', observationId: null, propositionId: 'proposition-2' },
     ],
-    reporters: [],
+    rapporteurs: [],
     role: 'PROPOSED',
   },
 ];
@@ -101,7 +101,7 @@ function SessionAuditionsTableStory(props: {
           context={props.view === 'sg' ? 'sg' : 'membre'}
           filtersSlot={null}
           formation="PARQUET"
-          outcomes={[]}
+          issues={[]}
           sessionId={sessionId}
           toolbarSlot={null}
         />
@@ -111,7 +111,9 @@ function SessionAuditionsTableStory(props: {
 }
 
 const meta = {
-  args: { publicationStatus: 'UNPUBLISHED_CHANGES', sessionId: 'few', view: 'sg' },
+  title: 'Session/GDS/SessionAuditionsTable',
+  component: SessionAuditionsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: {
     publicationStatus: {
       control: 'inline-radio',
@@ -120,12 +122,10 @@ const meta = {
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { publicationStatus: 'UNPUBLISHED_CHANGES', sessionId: 'few', view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...auditionsHandlers);
   },
-  component: SessionAuditionsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionAuditionsTable',
 } satisfies Meta<typeof SessionAuditionsTableStory>;
 
 export default meta;

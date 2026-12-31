@@ -19,8 +19,8 @@ type OpenIdOptionsFactory = Omit<FactoryProvider<OpenIdProviderOptions | null>, 
 export class OpenIdModule {
   static forRoot(...providers: readonly OpenIdOptionsFactory[]): DynamicModule {
     return {
-      module: OpenIdModule,
       exports: [OpenId],
+      module: OpenIdModule,
       providers: ([OpenId] as Provider[]).concat(providers.flatMap((provider) => this.register(provider))),
     };
   }
@@ -30,22 +30,22 @@ export class OpenIdModule {
 
     return [
       {
-        provide: internalOpenIdTokens.userOptions(id),
         inject: [...(optionsFactory.inject ?? [])],
+        provide: internalOpenIdTokens.userOptions(id),
         useFactory: async (...deps: unknown[]): Promise<OpenIdOptions | null> => {
           const config = await optionsFactory.useFactory(...deps);
           return config ? { ...config, id } : null;
         },
       },
       {
-        provide: internalOpenIdTokens.config(id),
         inject: [HttpService, API_CONFIG_TOKEN, internalOpenIdTokens.userOptions(id)],
+        provide: internalOpenIdTokens.config(id),
         useFactory: (http: HttpService, config: ApiConfig, providerOptions: OpenIdOptions | null) =>
           providerOptions ? internalOpenIdConfigFactory(http, config, providerOptions) : null,
       },
       {
-        provide: internalOpenIdTokens.client(id),
         inject: [internalOpenIdTokens.config(id), HttpService, Clock],
+        provide: internalOpenIdTokens.client(id),
         useFactory: (config: OpenIdConfig | null, http: HttpService, clock: Clock) =>
           config ? new InternalOpenIdService(config, http, clock) : null,
       },

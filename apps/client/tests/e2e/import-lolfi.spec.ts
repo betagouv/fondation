@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 
 import { expect, test } from '../fixtures';
-import { functions, jurisdictions, publicationDates } from '../utils/seed';
+import { fonctions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Importer une archive LOLFI', () => {
   test("je dépose une archive, je suis son ingestion et j'ouvre la session créée", async ({
@@ -9,7 +9,6 @@ test.describe('Importer une archive LOLFI', () => {
   }) => {
     const name = `Transparence ${crypto.randomUUID()}`;
 
-    // Quand je dépose une archive avec une session
     const lolfiForm = await app.pages.admin.goto('newIngestion');
     const { jobId } = await lolfiForm.upload({
       sessions: [
@@ -18,8 +17,8 @@ test.describe('Importer une archive LOLFI', () => {
             {
               firstName: 'simone',
               lastName: 'weil',
-              position: { function: functions.P, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-              targetPosition: { function: functions.P, grade: 'G3', jurisdiction: jurisdictions['TJ  CAEN'] },
+              poste: { fonction: fonctions.P, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+              targetPoste: { fonction: fonctions.P, grade: 'G3', juridiction: juridictions['TJ  CAEN'] },
             },
           ],
           createdAt: format(publicationDates.nextYear, 'dd/MM/yyyy'),
@@ -28,11 +27,9 @@ test.describe('Importer une archive LOLFI', () => {
       ],
     });
 
-    // Alors son ingestion est suivie jusqu'au succès
     await app.page.reload();
     await expect(app.pages.admin.ingestionRow(jobId)).toContainText('Succès');
 
-    // Et sa session s'ouvre depuis la liste
     await app.pages.manageSessions.goto();
     await app.pages.manageSessions.sessionRow(name).click();
     await app.pages.session.waitFor(name);

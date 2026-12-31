@@ -1,216 +1,244 @@
 import { Transactional } from '@nestjs-cls/transactional';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, type StreamableFile } from '@nestjs/common';
 
 import type { DateOnly } from '../../utils/date-only';
-import { CallsForApplicationsService } from '../calls-for-applications/calls-for-applications.service';
-import type { CourtOfCassationPoolPost } from '../calls-for-applications/domain/pool';
-import type {
-  ListedPoolApplicationsDto,
-  PoolQuery,
-} from '../calls-for-applications/infrastructure/queries/list-pool-applications.query';
+import { AppelsACandidaturesService } from '../appels-a-candidatures/appels-a-candidatures.service';
+import type { CourDeCassationVivierPoste } from '../appels-a-candidatures/domain/vivier';
+import type { VivierPoste, VivierQuery } from '../appels-a-candidatures/infrastructure/finders/vivier.finder';
+import type { ListedVivierDto } from '../appels-a-candidatures/infrastructure/queries/list-vivier.query';
 import { Pagination } from '../framework/pagination';
 import { Sortable } from '../framework/sorting';
-import type { CourtOfCassationPosition } from '../shared/court-of-cassation-position.enum';
+import type { CourDeCassationFonction } from '../shared/cour-de-cassation-fonction.enum';
 
-import type { AlertDeadline, PositionAlert } from './domain/position-alert';
-import type { PositionStatus } from './domain/position-status';
-import type { VacancyReason } from './domain/position-vacancy';
-import type { VeilleReader } from './domain/veille-reader';
+import type { AlertDeadline, PosteAlert } from './domain/poste-alert';
+import type { PosteStatus } from './domain/poste-status';
+import type { VacanceReason } from './domain/vacance-poste';
+import type { VeilleDesPostesReader } from './domain/veille-des-postes-reader';
 import type {
-  ListCourtOfAppealFirstPresidentsDto,
-  ListCourtOfCassationHoldersDto,
-  ListJudicialCourtPresidentsDto,
+  ListMagistratsCourDeCassationDto,
+  ListPremiersPresidentsCourDAppelDto,
+  ListPresidentsTribunalJudiciaireDto,
 } from './infrastructure/dtos/veille-des-postes.dto';
 import {
-  FindPositionCommentQuery,
-  FoundPositionCommentDto,
-} from './infrastructure/queries/find-position-comment.query';
+  FindPosteCommentQuery,
+  FoundPosteCommentDto,
+} from './infrastructure/queries/find-poste-comment.query';
 import {
-  FindPositionVacancyQuery,
-  FoundPositionVacancyDto,
-} from './infrastructure/queries/find-position-vacancy.query';
+  FindVacancePosteQuery,
+  FoundVacancePosteDto,
+} from './infrastructure/queries/find-vacance-poste.query';
 import {
-  ListCourtOfAppealFirstPresidentsQuery,
-  ListedCourtOfAppealFirstPresidentsDto,
-} from './infrastructure/queries/list-court-of-appeal-first-presidents.query';
+  ListedMagistratsCourDeCassationDto,
+  ListMagistratsCourDeCassationQuery,
+} from './infrastructure/queries/list-magistrats-cour-de-cassation.query';
 import {
-  ListCourtOfCassationHoldersQuery,
-  ListedCourtOfCassationHoldersDto,
-} from './infrastructure/queries/list-court-of-cassation-holders.query';
+  ListedPremiersPresidentsCourDAppelDto,
+  ListPremiersPresidentsCourDAppelQuery,
+} from './infrastructure/queries/list-premiers-presidents-cour-d-appel.query';
 import {
-  ListedJudicialCourtPresidentsDto,
-  ListJudicialCourtPresidentsQuery,
-} from './infrastructure/queries/list-judicial-court-presidents.query';
+  ListedPresidentsTribunalJudiciaireDto,
+  ListPresidentsTribunalJudiciaireQuery,
+} from './infrastructure/queries/list-presidents-tribunal-judiciaire.query';
 import {
-  OpenedPositionVacancyAttachmentDto,
-  OpenPositionVacancyAttachmentQuery,
-} from './infrastructure/queries/open-position-vacancy-attachment.query';
-import { PositionCommentRepository } from './infrastructure/repositories/position-comment.repository';
-import { PositionVacancyRepository } from './infrastructure/repositories/position-vacancy.repository';
+  OpenedVacancePosteAttachmentDto,
+  OpenVacancePosteAttachmentQuery,
+} from './infrastructure/queries/open-vacance-poste-attachment.query';
+import { PosteCommentRepository } from './infrastructure/repositories/poste-comment.repository';
+import { VacancePosteRepository } from './infrastructure/repositories/vacance-poste.repository';
 
 type StatusAndAlertFilters = {
-  alerts: readonly PositionAlert[];
+  alerts: readonly PosteAlert[];
   deadlines: readonly AlertDeadline[];
   pagination: Pagination;
   search: string | undefined;
-  statuses: readonly PositionStatus[];
+  statuses: readonly PosteStatus[];
 };
+
+type CourDeCassationPoste = CourDeCassationVivierPoste & { posteProfileId: string | null };
 
 @Injectable()
 export class VeilleDesPostesService {
   constructor(
-    private readonly callsForApplications: CallsForApplicationsService,
-    private readonly comments: PositionCommentRepository,
-    private readonly findPositionCommentQuery: FindPositionCommentQuery,
-    private readonly findPositionVacancyQuery: FindPositionVacancyQuery,
-    private readonly listCourtOfAppealFirstPresidentsQuery: ListCourtOfAppealFirstPresidentsQuery,
-    private readonly listCourtOfCassationHoldersQuery: ListCourtOfCassationHoldersQuery,
-    private readonly listJudicialCourtPresidentsQuery: ListJudicialCourtPresidentsQuery,
-    private readonly openPositionVacancyAttachmentQuery: OpenPositionVacancyAttachmentQuery,
-    private readonly vacancies: PositionVacancyRepository,
+    private readonly appelsACandidatures: AppelsACandidaturesService,
+    private readonly comments: PosteCommentRepository,
+    private readonly findPosteCommentQuery: FindPosteCommentQuery,
+    private readonly findVacancePosteQuery: FindVacancePosteQuery,
+    private readonly listPremiersPresidentsCourDAppelQuery: ListPremiersPresidentsCourDAppelQuery,
+    private readonly listMagistratsCourDeCassationQuery: ListMagistratsCourDeCassationQuery,
+    private readonly listPresidentsTribunalJudiciaireQuery: ListPresidentsTribunalJudiciaireQuery,
+    private readonly openVacancePosteAttachmentQuery: OpenVacancePosteAttachmentQuery,
+    private readonly vacances: VacancePosteRepository,
   ) {}
 
   @Transactional()
-  async declarePositionVacancy(command: {
+  async declareVacancePoste(command: {
     authorId: string;
     files: readonly { id: string }[];
     magistratId: string;
-    positionId: number;
-    reason: VacancyReason;
+    posteId: number;
+    reason: VacanceReason;
     reasonDetail: string | null;
     startDate: DateOnly;
   }): Promise<void> {
-    const vacancy = await this.vacancies.find(command);
-    vacancy.declare({ ...command, fileIds: command.files.map(({ id }) => id) });
-    await this.vacancies.persist(vacancy);
+    const vacance = await this.vacances.find(command);
+    vacance.declare({ ...command, fileIds: command.files.map(({ id }) => id) });
+    await this.vacances.persist(vacance);
   }
 
-  findCourtComment(query: { courtId: string; reader: VeilleReader }): Promise<FoundPositionCommentDto> {
-    return this.findPositionCommentQuery.handle(query);
+  findJuridictionComment(query: {
+    juridictionId: string;
+    reader: VeilleDesPostesReader;
+  }): Promise<FoundPosteCommentDto> {
+    return this.findPosteCommentQuery.handle(query);
   }
 
-  findPositionComment(query: {
+  findPosteComment(query: {
     magistratId: string;
-    positionId: number;
-    reader: VeilleReader;
-  }): Promise<FoundPositionCommentDto> {
-    return this.findPositionCommentQuery.handle(query);
+    posteId: number;
+    reader: VeilleDesPostesReader;
+  }): Promise<FoundPosteCommentDto> {
+    return this.findPosteCommentQuery.handle(query);
   }
 
-  findPositionVacancy(query: {
+  findVacancePoste(query: {
     magistratId: string;
-    positionId: number;
-    reader: VeilleReader;
-  }): Promise<FoundPositionVacancyDto> {
-    return this.findPositionVacancyQuery.handle(query);
+    posteId: number;
+    reader: VeilleDesPostesReader;
+  }): Promise<FoundVacancePosteDto> {
+    return this.findVacancePosteQuery.handle(query);
   }
 
-  listCourtPoolApplications(
-    query: PoolQuery & { courtId: string; pagination: Pagination },
-  ): Promise<ListedPoolApplicationsDto> {
-    return this.callsForApplications.internalListPoolApplications({
+  listVivierOfJuridiction(
+    query: VivierQuery & { juridictionId: string; pagination: Pagination },
+  ): Promise<ListedVivierDto> {
+    return this.appelsACandidatures.internalListVivier({
       ...query,
-      post: { courtId: query.courtId },
+      poste: { juridictionId: query.juridictionId },
     });
   }
 
-  listCourtOfCassationPoolApplications(
-    query: PoolQuery & CourtOfCassationPoolPost & { pagination: Pagination; profiledPostId: string | null },
-  ): Promise<ListedPoolApplicationsDto> {
-    const { chamber, position, profiledPostId } = query;
-    // a profiled post has no chamber: the address of the pool names one or the other
-    if (profiledPostId && chamber) throw new NotFoundException();
-    return this.callsForApplications.internalListPoolApplications({
+  listVivierOfJuridictionAsExcel(query: VivierQuery & { juridictionId: string }): Promise<StreamableFile> {
+    return this.appelsACandidatures.internalListVivierAsExcel({
       ...query,
-      post: profiledPostId ? { position, profiledPostId } : { chamber, position },
+      poste: { juridictionId: query.juridictionId },
     });
   }
 
-  listCourtOfAppealFirstPresidents(
-    query: StatusAndAlertFilters & {
-      reader: VeilleReader;
-      sorting: Sortable<ListCourtOfAppealFirstPresidentsDto>;
-    },
-  ): Promise<ListedCourtOfAppealFirstPresidentsDto> {
-    return this.listCourtOfAppealFirstPresidentsQuery.handle(query);
+  listVivierOfCourDeCassation(
+    query: VivierQuery & CourDeCassationPoste & { pagination: Pagination },
+  ): Promise<ListedVivierDto> {
+    return this.appelsACandidatures.internalListVivier({
+      ...query,
+      poste: courDeCassationVivierPosteOf(query),
+    });
   }
 
-  listCourtOfCassationHolders(
-    query: StatusAndAlertFilters & {
-      positions: readonly CourtOfCassationPosition[];
-      reader: VeilleReader;
-      sorting: Sortable<ListCourtOfCassationHoldersDto>;
-    },
-  ): Promise<ListedCourtOfCassationHoldersDto> {
-    return this.listCourtOfCassationHoldersQuery.handle(query);
+  listVivierOfCourDeCassationAsExcel(query: VivierQuery & CourDeCassationPoste): Promise<StreamableFile> {
+    return this.appelsACandidatures.internalListVivierAsExcel({
+      ...query,
+      poste: courDeCassationVivierPosteOf(query),
+    });
   }
 
-  listJudicialCourtPresidents(
+  listPremiersPresidentsCourDAppel(
     query: StatusAndAlertFilters & {
-      reader: VeilleReader;
+      reader: VeilleDesPostesReader;
+      sorting: Sortable<ListPremiersPresidentsCourDAppelDto>;
+    },
+  ): Promise<ListedPremiersPresidentsCourDAppelDto> {
+    return this.listPremiersPresidentsCourDAppelQuery.handle(query);
+  }
+
+  listMagistratsCourDeCassation(
+    query: StatusAndAlertFilters & {
+      fonctions: readonly CourDeCassationFonction[];
+      reader: VeilleDesPostesReader;
+      sorting: Sortable<ListMagistratsCourDeCassationDto>;
+    },
+  ): Promise<ListedMagistratsCourDeCassationDto> {
+    return this.listMagistratsCourDeCassationQuery.handle(query);
+  }
+
+  listPresidentsTribunalJudiciaire(
+    query: StatusAndAlertFilters & {
+      reader: VeilleDesPostesReader;
       ressorts: readonly string[];
-      sorting: Sortable<ListJudicialCourtPresidentsDto>;
+      sorting: Sortable<ListPresidentsTribunalJudiciaireDto>;
     },
-  ): Promise<ListedJudicialCourtPresidentsDto> {
-    return this.listJudicialCourtPresidentsQuery.handle(query);
+  ): Promise<ListedPresidentsTribunalJudiciaireDto> {
+    return this.listPresidentsTribunalJudiciaireQuery.handle(query);
   }
 
-  openPositionVacancyAttachment(query: {
+  openVacancePosteAttachment(query: {
     fileId: string;
     magistratId: string;
-    positionId: number;
-  }): Promise<OpenedPositionVacancyAttachmentDto> {
-    return this.openPositionVacancyAttachmentQuery.handle(query);
+    posteId: number;
+  }): Promise<OpenedVacancePosteAttachmentDto> {
+    return this.openVacancePosteAttachmentQuery.handle(query);
   }
 
   @Transactional()
-  async removePositionVacancyAttachment(command: {
+  async removeVacancePosteAttachment(command: {
     fileId: string;
     magistratId: string;
-    positionId: number;
+    posteId: number;
   }): Promise<void> {
-    const vacancy = await this.vacancies.find(command);
-    vacancy.removeAttachment(command.fileId);
-    await this.vacancies.persist(vacancy);
+    const vacance = await this.vacances.find(command);
+    vacance.removeAttachment(command.fileId);
+    await this.vacances.persist(vacance);
   }
 
   @Transactional()
-  async renamePositionVacancyAttachment(command: {
+  async renameVacancePosteAttachment(command: {
     fileId: string;
     magistratId: string;
     name: string;
-    positionId: number;
+    posteId: number;
   }): Promise<void> {
-    const vacancy = await this.vacancies.find(command);
-    vacancy.renameAttachment(command.fileId, command.name);
-    await this.vacancies.persist(vacancy);
+    const vacance = await this.vacances.find(command);
+    vacance.renameAttachment(command.fileId, command.name);
+    await this.vacances.persist(vacance);
   }
 
   @Transactional()
-  async withdrawPositionVacancy(command: { magistratId: string; positionId: number }): Promise<void> {
-    const vacancy = await this.vacancies.find(command);
-    vacancy.withdraw();
-    await this.vacancies.persist(vacancy);
-    // the comment on a former holder of the Cour de cassation was kept for as long as their vacancy
-    await this.comments.deleteLapsedOfHolder(command);
+  async withdrawVacancePoste(command: { magistratId: string; posteId: number }): Promise<void> {
+    const vacance = await this.vacances.find(command);
+    vacance.withdraw();
+    await this.vacances.persist(vacance);
+    // the comment on a former magistrat of the Cour de cassation was kept for as long as their vacance
+    await this.comments.deleteLapsedOfMagistrat(command);
   }
 
   @Transactional()
-  async writeCourtComment(command: { authorId: string; comment: string; courtId: string }): Promise<void> {
-    const comment = await this.comments.findOfCourt(command);
+  async writeJuridictionComment(command: {
+    authorId: string;
+    comment: string;
+    juridictionId: string;
+  }): Promise<void> {
+    const comment = await this.comments.findOfJuridiction(command);
     comment.write(command);
     await this.comments.persist(comment);
   }
 
   @Transactional()
-  async writePositionComment(command: {
+  async writePosteComment(command: {
     authorId: string;
     comment: string;
     magistratId: string;
-    positionId: number;
+    posteId: number;
   }): Promise<void> {
-    const comment = await this.comments.findOfHolder(command);
+    const comment = await this.comments.findOfMagistrat(command);
     comment.write(command);
     await this.comments.persist(comment);
   }
+}
+
+function courDeCassationVivierPosteOf({
+  chambre,
+  fonction,
+  posteProfileId,
+}: CourDeCassationPoste): VivierPoste {
+  // a profiled poste has no chambre: the address of the vivier names one or the other
+  if (posteProfileId && chambre) throw new NotFoundException();
+  return posteProfileId ? { fonction, posteProfileId } : { chambre, fonction };
 }

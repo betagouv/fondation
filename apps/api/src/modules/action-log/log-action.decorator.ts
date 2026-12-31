@@ -10,11 +10,11 @@ export type ActionTargets = (request: ExpressRequest, responseBody: unknown) => 
 
 export type DeclaredAction = { action: LoggedAction; removesTarget: boolean; targets: ActionTargets };
 
-/** By default, the nomination file or the session the path names */
+/** By default, the proposition or the session the path names */
 const targetOfPath: ActionTargets = (request) => [
   targetOfRoute({
-    nominationFileId:
-      request.params.nominationFileId === undefined ? undefined : pathParam(request, 'nominationFileId'),
+    propositionId:
+      request.params.propositionId === undefined ? undefined : pathParam(request, 'propositionId'),
     sessionId: pathParam(request, 'sessionId'),
   }),
 ];
@@ -52,60 +52,54 @@ export function when(
 /** The observation the path names, or the one the route created */
 export const observationOfRoute: ActionTargets = (request, responseBody) => [
   {
-    nominationFileId: pathParam(request, 'nominationFileId'),
     observationId:
       request.params.observationId === undefined
         ? createdId(responseBody)
         : pathParam(request, 'observationId'),
+    propositionId: pathParam(request, 'propositionId'),
     sessionId: pathParam(request, 'sessionId'),
     type: 'OBSERVATION',
   },
 ];
 
-/** The ordre du jour or the official report the path names: its session is read before writing the line */
-export function documentOfRoute(type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR', param: string): ActionTargets {
+export function documentOfRoute(type: 'ORDRE_DU_JOUR' | 'PROCES_VERBAL', param: string): ActionTargets {
   return (request) => [{ documentId: pathParam(request, param), type }];
 }
 
-export const presentationPlanOfRoute: ActionTargets = (request) => [
-  { documentId: pathParam(request, 'planId'), type: 'PRESENTATION_PLAN' },
+export const noticeDeRestitutionOfRoute: ActionTargets = (request) => [
+  { documentId: pathParam(request, 'noticeDeRestitutionId'), type: 'NOTICE_DE_RESTITUTION' },
 ];
 
 /** The document the route created, in the session its path names when it has one */
 export function createdDocument(
-  type: 'OFFICIAL_REPORT' | 'ORDRE_DU_JOUR' | 'PRESENTATION_PLAN',
+  type: 'NOTICE_DE_RESTITUTION' | 'ORDRE_DU_JOUR' | 'PROCES_VERBAL',
 ): ActionTargets {
   return (request, responseBody) => {
     const documentId = createdId(responseBody);
     return [
-      type === 'PRESENTATION_PLAN'
+      type === 'NOTICE_DE_RESTITUTION'
         ? { documentId, type }
         : { documentId, sessionId: pathParam(request, 'sessionId'), type },
     ];
   };
 }
 
-/** The report the path names: its nomination file and its session are read before writing the line */
-export const reportOfRoute: ActionTargets = (request) => [
-  { reportId: pathParam(request, 'reportId'), type: 'REPORT' },
+export const rapportOfRoute: ActionTargets = (request) => [
+  { rapportId: pathParam(request, 'rapportId'), type: 'RAPPORT' },
 ];
 
-/** The call for applications the path names */
-export const callOfRoute: ActionTargets = (request) => [
-  { callId: pathParam(request, 'callId'), type: 'CALL_FOR_APPLICATIONS' },
+export const appelOfRoute: ActionTargets = (request) => [
+  { appelId: pathParam(request, 'appelId'), type: 'APPEL_A_CANDIDATURES' },
 ];
 
-/** The call for applications the route created */
-export const createdCall: ActionTargets = (_request, responseBody) => [
-  { callId: createdId(responseBody), type: 'CALL_FOR_APPLICATIONS' },
+export const createdAppel: ActionTargets = (_request, responseBody) => [
+  { appelId: createdId(responseBody), type: 'APPEL_A_CANDIDATURES' },
 ];
 
-/** The account the path names */
 export const accountOfRoute: ActionTargets = (request) => [
   { type: 'USER', userId: pathParam(request, 'userId') },
 ];
 
-/** The account the route created */
 export const createdAccount: ActionTargets = (_request, responseBody) => [
   { type: 'USER', userId: createdId(responseBody) },
 ];
@@ -114,7 +108,6 @@ export const createdAccount: ActionTargets = (_request, responseBody) => [
 export const ownAccount: ActionTargets = ({ user }) =>
   user?.type === 'human' && !user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
 
-/** The account an administrator is logged in as, when they are */
 export const impersonatedAccount: ActionTargets = ({ user }) =>
   user?.type === 'human' && user.impersonation ? [{ type: 'USER', userId: user.id }] : [];
 

@@ -38,8 +38,8 @@ function OrdreDuJourPreviewPageStory(props: {
     outdated: props.outdated,
     outdatedPropositions: blocks.filter((block) => block.outdated).length,
     presidentDeSeanceId: null,
+    seanceDate: { day: 3, month: 3, year: 2026 },
     session: { id: STORY_SESSION_ID },
-    sessionMeetingDate: { day: 3, month: 3, year: 2026 },
   };
   storyBlocks = { blocks };
   storyMetadata = metadata;
@@ -68,6 +68,9 @@ function OrdreDuJourPreviewPageStory(props: {
 }
 
 const meta = {
+  title: 'Pages/Documents/OrdreDuJour',
+  component: OrdreDuJourPreviewPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     lifecycle: { control: 'inline-radio', options: Object.keys(DOCUMENT_LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },
@@ -79,22 +82,19 @@ const meta = {
       http.get('*/api/docs/v1/ordres-du-jour/:ordreDuJourId', () => HttpResponse.json(storyMetadata)),
       http.get('*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks', () => HttpResponse.json(storyBlocks)),
       http.patch(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.delete(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId',
         () => new HttpResponse(null, { status: 204 }),
       ),
       http.put(
-        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/files',
+        '*/api/docs/v1/ordres-du-jour/:ordreDuJourId/propositions',
         () => new HttpResponse(null, { status: 204 }),
       ),
     );
   },
-  component: OrdreDuJourPreviewPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Documents/OrdreDuJour',
 } satisfies Meta<typeof OrdreDuJourPreviewPageStory>;
 
 export default meta;

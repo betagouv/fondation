@@ -4,13 +4,12 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { findPublishedAndLatestReportersRawQuery } from '../../../../../generated/prisma/sql';
+import { findPublishedAndLatestRapporteursRawQuery } from '../../../../../generated/prisma/sql';
 import { Db } from '../../../../framework/database';
-import { prismaStatutAffectationEnumToStatutAffectationEnum } from '../../../../shared/mappers/statut-affectation.mapper';
 import type { PublicationStatus } from '../../../../shared/publication-status.enum';
 import type { StatutAffectationEnum } from '../../../../shared/statut-affectation.enum';
 import { PublishableAffectations } from '../../domain/affectations-publication';
-import type { FileReporters } from '../../domain/member-recusal';
+import type { PropositionRapporteurs } from '../../domain/membre-deport';
 import { publicationStatusOf } from '../../domain/publication';
 
 @Injectable()
@@ -21,13 +20,13 @@ export class AffectationVersionFinder {
   @Transactional(Propagation.Mandatory)
   async last(query: { sessionId: string }): Promise<OptionalAffectationVersion> {
     const { _max } = await this.db.tx.affectationVersion.aggregate({
-      where: { sessionId: query.sessionId },
       _max: { version: true },
+      where: { sessionId: query.sessionId },
     });
 
     return this.version({
-      version: _max.version,
       sessionId: query.sessionId,
+      version: _max.version,
     });
   }
 
@@ -35,17 +34,17 @@ export class AffectationVersionFinder {
   @Transactional(Propagation.Mandatory)
   async lastPublished(query: { sessionId: string }) {
     const { _max } = await this.db.tx.affectationVersion.aggregate({
-      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
       _max: { version: true },
+      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
     });
 
     return this.version({
-      version: _max.version,
       sessionId: query.sessionId,
+      version: _max.version,
     });
   }
 
-  /** the callers already read both versions: only their reporters are left to load */
+  /** the callers already read both versions: only their rapporteurs are left to load */
   @Transactional(Propagation.Mandatory)
   async publicationStatus(query: {
     draftVersionId: string | null;
@@ -62,13 +61,13 @@ export class AffectationVersionFinder {
   }
 
   private async affectations(query: { versionId: string }): Promise<PublishableAffectations> {
-    const affectations = await this.db.tx.nominationFileToReporter.findMany({
-      select: { nominationFileId: true, userId: true } satisfies Prisma.NominationFileToReporterSelect,
+    const affectations = await this.db.tx.propositionToRapporteur.findMany({
+      select: { propositionId: true, userId: true } satisfies Prisma.PropositionToRapporteurSelect,
       where: { versionId: query.versionId },
     });
 
     return PublishableAffectations.from(
-      affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, reporterId: userId })),
+      affectations.map(({ propositionId, userId }) => ({ propositionId, rapporteurId: userId })),
     );
   }
 
@@ -80,36 +79,35 @@ export class AffectationVersionFinder {
 
     const version = await this.db.tx.affectationVersion.findFirst({
       select: {
-        id: true,
-        version: true,
-        statut: true,
         datePublication: true,
-        user: { select: { id: true, firstName: true, lastName: true } },
+        id: true,
+        statut: true,
+        user: { select: { firstName: true, id: true, lastName: true } },
+        version: true,
       } satisfies Prisma.AffectationVersionSelect,
-      where: { version: props.version, sessionId: props.sessionId },
+      where: { sessionId: props.sessionId, version: props.version },
     });
 
     if (!version) return OptionalAffectationVersion.none();
 
     return OptionalAffectationVersion.some({
       '@type': 'fr.csm.fondation.affectations.version.some',
-      id: version.id,
-      version: version.version,
       author: version.user ?? null,
+      id: version.id,
       publicationDate: version.datePublication?.toISOString() ?? null,
-      status: prismaStatutAffectationEnumToStatutAffectationEnum(version.statut),
+      status: version.statut,
+      version: version.version,
     });
   }
 
-  /** the reporters of each file in the last published version of its session */
   @Transactional()
-  async findPublishedReporters(query: {
-    nominationFileIds: readonly string[];
+  async findPublishedRapporteurs(query: {
+    propositionIds: readonly string[];
   }): Promise<Map<string, { firstName: string; id: string; lastName: string }[]>> {
     const versions = await this.db.tx.affectationVersion.findMany({
       select: { id: true, sessionId: true, version: true } satisfies Prisma.AffectationVersionSelect,
       where: {
-        session: { dossierDeNominations: { some: { id: { in: [...query.nominationFileIds] } } } },
+        session: { propositions: { some: { id: { in: [...query.propositionIds] } } } },
         statut: 'PUBLIEE',
       },
     });
@@ -120,50 +118,49 @@ export class AffectationVersionFinder {
     }
     if (lastBySessionId.size === 0) return new Map();
 
-    const reporters = await this.db.tx.nominationFileToReporter.findMany({
+    const rapporteurs = await this.db.tx.propositionToRapporteur.findMany({
       select: {
-        nominationFileId: true,
+        propositionId: true,
         user: { select: { firstName: true, id: true, lastName: true } },
-      } satisfies Prisma.NominationFileToReporterSelect,
+      } satisfies Prisma.PropositionToRapporteurSelect,
       where: {
-        nominationFileId: { in: [...query.nominationFileIds] },
+        propositionId: { in: [...query.propositionIds] },
         versionId: { in: [...lastBySessionId.values()].map(({ id }) => id) },
       },
     });
 
-    const byNominationFileId = new Map<string, { firstName: string; id: string; lastName: string }[]>();
-    for (const { nominationFileId, user } of reporters) {
-      const list = byNominationFileId.get(nominationFileId) ?? [];
+    const byPropositionId = new Map<string, { firstName: string; id: string; lastName: string }[]>();
+    for (const { propositionId, user } of rapporteurs) {
+      const list = byPropositionId.get(propositionId) ?? [];
       list.push(user);
-      byNominationFileId.set(nominationFileId, list);
+      byPropositionId.set(propositionId, list);
     }
 
-    return byNominationFileId;
+    return byPropositionId;
   }
 
-  /** the reporters of each file in the last published version and in the latest version of its session */
   @Transactional()
-  async findPublishedAndLatestReporters(query: {
-    nominationFileIds: readonly string[];
-  }): Promise<Map<string, FileReporters>> {
-    if (query.nominationFileIds.length === 0) return new Map();
+  async findPublishedAndLatestRapporteurs(query: {
+    propositionIds: readonly string[];
+  }): Promise<Map<string, PropositionRapporteurs>> {
+    if (query.propositionIds.length === 0) return new Map();
 
     const rows = await this.db.tx.$queryRawTyped(
-      findPublishedAndLatestReportersRawQuery(query.nominationFileIds as string[]),
+      findPublishedAndLatestRapporteursRawQuery(query.propositionIds as string[]),
     );
 
-    const byNominationFileId = new Map<string, { latestIds: Set<string>; publishedIds: Set<string> }>();
-    for (const { isLatest, isPublished, nominationFileId, userId } of rows) {
-      const reporters = byNominationFileId.get(nominationFileId) ?? {
+    const byPropositionId = new Map<string, { latestIds: Set<string>; publishedIds: Set<string> }>();
+    for (const { isLatest, isPublished, propositionId, userId } of rows) {
+      const rapporteurs = byPropositionId.get(propositionId) ?? {
         latestIds: new Set(),
         publishedIds: new Set(),
       };
-      if (isLatest) reporters.latestIds.add(userId);
-      if (isPublished) reporters.publishedIds.add(userId);
-      byNominationFileId.set(nominationFileId, reporters);
+      if (isLatest) rapporteurs.latestIds.add(userId);
+      if (isPublished) rapporteurs.publishedIds.add(userId);
+      byPropositionId.set(propositionId, rapporteurs);
     }
 
-    return byNominationFileId;
+    return byPropositionId;
   }
 }
 
@@ -202,7 +199,7 @@ export class OptionalAffectationVersion<V extends FoundAffectationVersion = Foun
   }
 
   get optionalId(): SomeAffectationVersion['id'] | undefined {
-    return this.map({ some: ({ id }) => id, none: () => undefined });
+    return this.map({ none: () => undefined, some: ({ id }) => id });
   }
 
   /** @throws */

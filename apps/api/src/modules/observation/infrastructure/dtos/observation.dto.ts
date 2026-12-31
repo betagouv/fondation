@@ -6,14 +6,14 @@ import { attachmentFiles } from '../../../framework/files';
 import { ObservationFollowUp } from '../../domain/observation-follow-up';
 
 const linkedObservationsAttachmentsMultipartSchema = z
-  .array(z.object({ observationId: z.string(), fileId: z.string() }))
+  .array(z.object({ fileId: z.string(), observationId: z.string() }))
   .default([]);
 
 const createObservationFormSchema = z.object({
-  magistratId: z.uuid(),
   dateReception: z.iso.date(),
   description: z.string().nullish(),
   linkedObservationsAttachments: linkedObservationsAttachmentsMultipartSchema,
+  magistratId: z.uuid(),
 });
 
 export class CreateObservationDto extends createZodDto(
@@ -27,7 +27,7 @@ export class CreateObservationDto extends createZodDto(
 export class CreateObservationsDto extends createZodDto(
   z.object({
     files: attachmentFiles().optional(),
-    form: createObservationFormSchema.extend({ nominationFileIds: z.array(z.uuid()).min(1).max(500) }),
+    form: createObservationFormSchema.extend({ propositionIds: z.array(z.uuid()).min(1).max(500) }),
   }),
 ) {}
 
@@ -35,7 +35,7 @@ export class CreateObservationResponseDto extends createZodDto(z.object({ id: z.
 
 export class ListObservationsQueryDto extends createZodDto(
   z.object({
-    nominationFileId: z.uuid().optional(),
+    propositionId: z.uuid().optional(),
   }),
 ) {}
 
@@ -43,7 +43,6 @@ export class UpdateObservationDto extends createZodDto(
   z.object({
     files: attachmentFiles().optional(),
     form: z.object({
-      magistratId: z.uuid(),
       dateReception: z.iso.date(),
       description: z.string().nullish(),
       detachFileIds: z
@@ -51,13 +50,14 @@ export class UpdateObservationDto extends createZodDto(
         .transform((x) => ([] as string[]).concat(x))
         .optional(),
       linkedObservationsAttachments: linkedObservationsAttachmentsMultipartSchema,
+      magistratId: z.uuid(),
     }),
   }),
 ) {}
 
 const followUpSchema = z.object({
-  followUp: z.enum(ObservationFollowUp.enum).nullable(),
   comment: z.string().trim().nullable(),
+  followUp: z.enum(ObservationFollowUp.enum).nullable(),
 });
 
 export class FollowUpOnObservationDto extends createZodDto(followUpSchema) {}
@@ -71,7 +71,7 @@ export class ScheduleObservantAuditionDto extends createZodDto(scheduleAuditionS
 
 export class ListObservationsAttachmentsQueryDto extends createZodDto(
   z.object({
-    magistratId: z.string().optional(),
     excludeObservationId: z.string().optional(),
+    magistratId: z.string().optional(),
   }),
 ) {}

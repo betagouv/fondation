@@ -1,15 +1,15 @@
 import type { LolfiArchiveContent } from 'lolfi';
 
 import type {
-  CreateOfficialReportDto,
+  CreateProcesVerbalDto,
   CreateOrUpdateOrdreDuJourDto,
-  CreateOrUpdateJusticePresentationPlanDto,
+  CreateOrUpdateNoticeDeRestitutionDto,
 } from '../generated/api/types.ts';
 import type { TestStepsAdmin, TestStepsAgent } from '../steps.ts';
 import * as seed from '../utils/seed.ts';
 import type { CreatedSession, SessionStage } from './session.fixture.ts';
 
-export const MEETING_DATE = { day: 10, month: 2, year: 2026 } as const;
+export const SEANCE_DATE = { day: 10, month: 2, year: 2026 } as const;
 
 const SESSION: LolfiArchiveContent['sessions'][number] = {
   candidates: [
@@ -17,15 +17,15 @@ const SESSION: LolfiArchiveContent['sessions'][number] = {
       civilite: 'M.',
       firstName: 'ANTONIO',
       lastName: 'GRAMSCI',
-      position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  AMIENS'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  REIMS'] },
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  AMIENS'] },
+      targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  REIMS'] },
     },
     {
       civilite: 'MME',
       firstName: 'HANNAH',
       lastName: 'ARENDT',
-      position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  GRENOBLE'] },
-      targetPosition: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
+      poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
+      targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
     },
   ],
   createdAt: '23/04/2026',
@@ -35,7 +35,7 @@ type DocStatus = 'DRAFT' | 'VALIDATED';
 
 export type CreatedOrdreDuJour = { id: string; sessionId: string };
 
-/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and justice contact */
+/** brings the documents of a session to a status, signed by the same président de séance, secrétaire de séance and représentant de la DSJ */
 export async function makeDocsFixture({
   admin,
   agent,
@@ -63,12 +63,12 @@ export async function makeDocsFixture({
     throwOnError: true,
   });
 
-  const { data: justiceContact } = await agent.docs.createJusticeContact({
+  const { data: representantDsj } = await agent.docs.createRepresentantDsj({
     body: { name: `M. Vincent de la Porte, adjoint ${crypto.randomUUID()}` },
     throwOnError: true,
   });
 
-  let presentMember: Promise<unknown> | undefined;
+  let presentMembre: Promise<unknown> | undefined;
 
   async function session(stage: SessionStage = {}): Promise<CreatedSession> {
     const created = await sessions.createOne(SESSION, stage);
@@ -78,22 +78,22 @@ export async function makeDocsFixture({
   }
 
   async function ordreDuJour(
-    { files, id: sessionId }: CreatedSession,
+    { id: sessionId, propositions }: CreatedSession,
     {
-      files: listed = files,
+      propositions: listed = propositions,
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateOrdreDuJourDto, 'nominationFileIds'>> & {
-      files?: readonly { id: string }[];
+    }: Partial<Omit<CreateOrUpdateOrdreDuJourDto, 'propositionIds'>> & {
+      propositions?: readonly { id: string }[];
       status?: DocStatus;
     } = {},
   ): Promise<CreatedOrdreDuJour> {
     const { data } = await agent.docs.createOrdreDuJour({
       body: {
         date: { day: 1, month: 2, year: 2026 },
-        nominationFileIds: listed.map(({ id }) => id),
         presidentDeSeanceId: presidentDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
+        propositionIds: listed.map(({ id }) => id),
+        seanceDate: SEANCE_DATE,
         ...body,
       },
       path: { sessionId },
@@ -105,31 +105,28 @@ export async function makeDocsFixture({
     return { id: data.id, sessionId };
   }
 
-  async function officialReport(
+  async function procesVerbal(
     { id: ordreDuJourId, sessionId }: CreatedOrdreDuJour,
-    {
-      status = 'DRAFT',
-      ...body
-    }: Partial<Omit<CreateOfficialReportDto, 'ordreDuJourId'>> & { status?: DocStatus } = {},
+    { status = 'DRAFT', ...body }: Partial<Omit<CreateProcesVerbalDto, 'ordreDuJourId'>> & { status?: DocStatus } = {},
   ): Promise<{ id: string }> {
-    const { data } = await agent.docs.createOfficialReport({
+    const { data } = await agent.docs.createProcesVerbal({
       body: {
-        absentMemberIds: [],
+        absentMembreIds: [],
         hasRenunciation: true,
-        justiceDepartmentContactId: justiceContact.id,
         ordreDuJourId,
         presidentDeSeanceId: presidentDeSeance.id,
+        representantDsjId: representantDsj.id,
+        seanceDate: SEANCE_DATE,
+        seanceEndingTime: { hours: 18, minutes: 10, seconds: 0 },
+        seanceTime: { hours: 18, minutes: 0, seconds: 0 },
         secretaireDeSeanceId: secretaireDeSeance.id,
-        sessionMeetingDate: MEETING_DATE,
-        sessionMeetingEndingTime: { hours: 18, minutes: 10, seconds: 0 },
-        sessionMeetingTime: { hours: 18, minutes: 0, seconds: 0 },
         ...body,
       },
       path: { sessionId },
       throwOnError: true,
     });
     if (status === 'VALIDATED') {
-      await agent.docs.validateOfficialReport({ path: { officialReportId: data.id }, throwOnError: true });
+      await agent.docs.validateProcesVerbal({ path: { procesVerbalId: data.id }, throwOnError: true });
     }
 
     return { id: data.id };
@@ -140,37 +137,37 @@ export async function makeDocsFixture({
     {
       status = 'DRAFT',
       ...body
-    }: Partial<Omit<CreateOrUpdateJusticePresentationPlanDto, 'ordresDuJour'>> & {
-      status?: DocStatus | 'PRESENTED';
+    }: Partial<Omit<CreateOrUpdateNoticeDeRestitutionDto, 'ordresDuJour'>> & {
+      status?: DocStatus | 'RESTITUE';
     } = {},
   ): Promise<{ id: string }> {
-    // the notice refuses a formation whose only present member presides it
-    presentMember ??= registerUser('MEMBRE_DU_PARQUET');
-    await presentMember;
+    // the notice refuses a formation whose only present membre presides it
+    presentMembre ??= registerUser('MEMBRE_DU_PARQUET');
+    await presentMembre;
 
-    const { data } = await agent.docs.createJusticePresentationPlan({
+    const { data } = await agent.docs.createNoticeDeRestitution({
       body: {
-        absentMembers: [],
-        date: MEETING_DATE,
+        absentMembres: [],
+        date: SEANCE_DATE,
         hasRenunciation: true,
-        justiceContactId: justiceContact.id,
         ordresDuJour: ordresDuJour.map(({ id }) => ({ comment: null, id })),
         presidentDeSeanceId: presidentDeSeance.id,
+        representantDsjId: representantDsj.id,
         secretaireDeSeanceId: secretaireDeSeance.id,
         time: { hours: 9, minutes: 30, seconds: 0 },
         ...body,
       },
       throwOnError: true,
     });
-    const path = { planId: data.id };
+    const path = { noticeDeRestitutionId: data.id };
 
     if (status !== 'DRAFT') {
       // the notice holds no text until it is read, and the pdf has none without it
-      await agent.docs.generatePresentationPlanHtml({ path, throwOnError: true });
-      await agent.docs.validatePresentationPlan({ path, throwOnError: true });
+      await agent.docs.generateNoticeDeRestitutionHtml({ path, throwOnError: true });
+      await agent.docs.validateNoticeDeRestitution({ path, throwOnError: true });
     }
-    if (status === 'PRESENTED') {
-      await agent.docs.presentPlan({
+    if (status === 'RESTITUE') {
+      await agent.docs.restituerNoticeDeRestitution({
         body: { endTime: { hours: 11, minutes: 0, seconds: 0 } },
         path,
         throwOnError: true,
@@ -181,11 +178,11 @@ export async function makeDocsFixture({
   }
 
   return {
-    justiceContact,
     notice,
-    officialReport,
     ordreDuJour,
     presidentDeSeance: { id: presidentDeSeance.id },
+    procesVerbal,
+    representantDsj,
     secretaireDeSeance: { id: secretaireDeSeance.id },
     session,
   };

@@ -1,6 +1,6 @@
 import { colors } from '@codegouvfr/react-dsfr/fr/colors';
 import { useCurrentEditor, useEditorState } from '@tiptap/react';
-import React, { useRef } from 'react';
+import { useRef, useState, type ChangeEventHandler } from 'react';
 import { useIntl } from 'react-intl';
 
 import { EditorButton } from './EditorButton';
@@ -19,7 +19,7 @@ export const TextColorButton = () => {
     selector: ({ editor }) => !editor || !editor.can().setColor('#000000'),
   });
 
-  const [textColor, setTextColor] = React.useState(editorTextColor ?? textColors.default.grey.default);
+  const [textColor, setTextColor] = useState(editorTextColor ?? textColors.default.grey.default);
 
   const predefinedColors = [
     textColors.default.grey.default,
@@ -27,7 +27,7 @@ export const TextColorButton = () => {
     textColors.default.error.default,
   ];
 
-  const setColor: React.ChangeEventHandler<HTMLInputElement> = (event) => {
+  const setColor: ChangeEventHandler<HTMLInputElement> = (event) => {
     const nextTextColor = event.target.value;
 
     setTextColor(nextTextColor);
@@ -49,8 +49,7 @@ export const TextColorButton = () => {
       />
       <input
         ref={inputRef}
-        // L'input est positionné de façon absolue, relativement au div parent,
-        // afin que ses dimensions n'interfèrent pas avec la disposition des boutons.
+        // out of the flow, so that its size does not move the buttons
         className="invisible absolute top-1 left-0 h-full w-full"
         type="color"
         list="presetColors"

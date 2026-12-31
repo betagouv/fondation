@@ -62,7 +62,7 @@ describe('fictitious archive', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const proposed = session.candidates.filter((c) => c.designated);
       const count = (formation: string) =>
-        proposed.filter((c) => c.targetPosition.function!.formation === formation).length;
+        proposed.filter((c) => c.targetPoste.fonction!.formation === formation).length;
 
       assert.deepStrictEqual(
         { PARQUET: count('PARQUET'), SIEGE: count('SIEGE') },
@@ -72,7 +72,7 @@ describe('fictitious archive', () => {
     }
   });
 
-  it('should spread the propositions over as many positions as production', async () => {
+  it('should spread the propositions over as many postes as production', async () => {
     const files = new Map<string, string>();
     for await (const file of generateLolfiFiles(content, faker)) files.set(file.filename, file.buffer);
     const written = (name: string, tag: string) =>
@@ -81,48 +81,48 @@ describe('fictitious archive', () => {
     const writtenSessions = written('TRANSPARENCES.xml', 'num_session');
 
     for (const { session, transparence } of sessionsWithTransparences()) {
-      const designatedPerPosition = [
-        ...Map.groupBy(session.candidates, (c) => c.targetPosition).values(),
-      ].map((ranked) => ranked.filter((c) => c.designated).length);
+      const designatedPerPoste = [...Map.groupBy(session.candidates, (c) => c.targetPoste).values()].map(
+        (ranked) => ranked.filter((c) => c.designated).length,
+      );
 
       assert.strictEqual(
         new Set(writtenTargets.filter((_, index) => writtenSessions[index] === String(session.id))).size,
-        transparence.positions,
+        transparence.postes,
         transparence.label,
       );
 
-      assert.strictEqual(designatedPerPosition.length, transparence.positions, transparence.label);
+      assert.strictEqual(designatedPerPoste.length, transparence.postes, transparence.label);
       assert.strictEqual(
-        designatedPerPosition.filter((count) => count === 0).length,
-        transparence.positionsWithoutProposition,
+        designatedPerPoste.filter((count) => count === 0).length,
+        transparence.postesWithoutProposition,
         transparence.label,
       );
       assert.strictEqual(
-        designatedPerPosition.filter((count) => count > 1).length,
-        transparence.positionsWithSeveralPropositions,
+        designatedPerPoste.filter((count) => count > 1).length,
+        transparence.postesWithSeveralPropositions,
         transparence.label,
       );
     }
   });
 
-  it('should keep the auditors on the first grade', () => {
-    const auditors = content.sessions[0]!.candidates.filter((c) => c.designated);
+  it('should keep the auditeurs on the first grade', () => {
+    const auditeurs = content.sessions[0]!.candidates.filter((c) => c.designated);
 
-    assert.ok(auditors.every((c) => c.targetPosition.grade === 'G1'));
+    assert.ok(auditeurs.every((c) => c.targetPoste.grade === 'G1'));
   });
 
-  it('should keep the transparences of a single kind of position to their functions', () => {
-    const functions = (label: string) => [
+  it('should keep the transparences of a single kind of poste to their fonctions', () => {
+    const fonctions = (label: string) => [
       ...new Set(
         content.sessions
           .find((s) => s.label === label)!
           .candidates.filter((c) => c.designated)
-          .map((c) => c.targetPosition.function!.id),
+          .map((c) => c.targetPoste.fonction!.id),
       ),
     ];
 
-    assert.deepStrictEqual(functions('Transparence PG-PR de printemps').toSorted(), ['PG', 'PR']);
-    assert.deepStrictEqual(functions('Transparence mutation intérêt du service'), ['SG']);
+    assert.deepStrictEqual(fonctions('Transparence PG-PR de printemps').toSorted(), ['PG', 'PR']);
+    assert.deepStrictEqual(fonctions('Transparence mutation intérêt du service'), ['SG']);
   });
 
   it('should give a profile to as many propositions as production', () => {
@@ -130,17 +130,17 @@ describe('fictitious archive', () => {
       const proposed = session.candidates.filter((c) => c.designated);
 
       assert.strictEqual(
-        proposed.filter((c) => c.targetPosition.profile).length,
+        proposed.filter((c) => c.targetPoste.profile).length,
         transparence.propositionsWithProfile,
         transparence.label,
       );
     }
   });
 
-  it('should propose in their own jurisdiction about as many magistrats as production', () => {
+  it('should propose in their own juridiction about as many magistrats as production', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const inPlace = session.candidates.filter(
-        (c) => c.designated && c.position.jurisdiction.id === c.targetPosition.jurisdiction.id,
+        (c) => c.designated && c.poste.juridiction.id === c.targetPoste.juridiction.id,
       ).length;
 
       assert.ok(
@@ -164,16 +164,17 @@ describe('fictitious archive', () => {
   it('should bring back magistrats from one transparence to another', () => {
     const sessionsPerMagistrat = Map.groupBy(candidates, (c) => c.id);
     const inSeveralSessions = [...sessionsPerMagistrat.values()].filter(
-      (nominations) =>
-        new Set(nominations.map((n) => content.sessions.findIndex((s) => s.candidates.includes(n)))).size > 1,
+      (transparences) =>
+        new Set(transparences.map((t) => content.sessions.findIndex((s) => s.candidates.includes(t)))).size >
+        1,
     );
 
     assert.ok(inSeveralSessions.length > 100, `${inSeveralSessions.length}`);
   });
 
-  it('should only apply twice to a position as a magistrat who is not proposed on it', () => {
+  it('should only apply twice to a poste as a magistrat who is not proposed on it', () => {
     const doubles = content.sessions.flatMap((session) =>
-      [...Map.groupBy(session.candidates, (c) => c.targetPosition).values()].flatMap((ranked) =>
+      [...Map.groupBy(session.candidates, (c) => c.targetPoste).values()].flatMap((ranked) =>
         [...Map.groupBy(ranked, (c) => c.id).values()].filter((same) => same.length > 1),
       ),
     );
@@ -206,12 +207,12 @@ describe('fictitious archive', () => {
   });
 
   it('should number each candidature apart from its magistrat', () => {
-    assert.strictEqual(new Set(candidates.map((c) => c.nominationId)).size, candidates.length);
+    assert.strictEqual(new Set(candidates.map((c) => c.transparenceId)).size, candidates.length);
   });
 
-  it('should rank the candidates of a position', () => {
+  it('should rank the candidates of a poste', () => {
     for (const session of content.sessions) {
-      for (const ranked of Map.groupBy(session.candidates, (c) => c.targetPosition).values()) {
+      for (const ranked of Map.groupBy(session.candidates, (c) => c.targetPoste).values()) {
         assert.deepStrictEqual(
           ranked.map((c) => c.rank),
           ranked.map((_, i) => i + 1),
@@ -243,7 +244,7 @@ describe('fictitious archive', () => {
   it('should leave unassigned about as many propositions as production', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const unassigned = session.candidates.filter(
-        (c) => c.designated && c.position.jurisdiction.id === 'SANS AFFECTATION',
+        (c) => c.designated && c.poste.juridiction.id === 'SANS AFFECTATION',
       ).length;
       const expected = transparence.propositionsWithoutAssignment;
 
@@ -252,13 +253,13 @@ describe('fictitious archive', () => {
   });
 
   it('should propose overseas about as many magistrats as production', () => {
-    const overseas = (jurisdiction: { id: string; postalCode?: string }) =>
-      /^9[78]\d{3}/.test(jurisdiction.postalCode ?? '') ||
-      /(CAYENNE|MAMOUDZOU|SAINT MARTIN|SAINT LAURENT DU MARONI)$/.test(jurisdiction.id);
+    const overseas = (juridiction: { id: string; postalCode?: string }) =>
+      /^9[78]\d{3}/.test(juridiction.postalCode ?? '') ||
+      /(CAYENNE|MAMOUDZOU|SAINT MARTIN|SAINT LAURENT DU MARONI)$/.test(juridiction.id);
 
     for (const { session, transparence } of sessionsWithTransparences()) {
       const count = session.candidates.filter(
-        (c) => c.designated && (overseas(c.targetPosition.jurisdiction) || overseas(c.position.jurisdiction)),
+        (c) => c.designated && (overseas(c.targetPoste.juridiction) || overseas(c.poste.juridiction)),
       ).length;
 
       assert.ok(Math.abs(count - transparence.propositionsOverseas) <= 3, `${transparence.label}: ${count}`);
@@ -269,71 +270,71 @@ describe('fictitious archive', () => {
     assert.ok(magistrats.some((c) => c.lastName.includes("'")));
   });
 
-  it('should only propose a function at a grade it has', () => {
+  it('should only propose a fonction at a grade it has', () => {
     const referential = new LolfiReferential();
 
     for (const { session, transparence } of sessionsWithTransparences()) {
-      const guaranteed = new Set(transparence.guaranteedPositions?.map((p) => p.functionId));
+      const guaranteed = new Set(transparence.guaranteedPostes?.map((p) => p.fonctionId));
       const impossible = session.candidates
-        .filter((c) => c.designated && !guaranteed.has(c.targetPosition.function!.id))
+        .filter((c) => c.designated && !guaranteed.has(c.targetPoste.fonction!.id))
         .filter(
-          ({ targetPosition: { function: f, grade } }) =>
-            !referential.positionKindsOf(f!.id).some((kind) => kind.grade === grade),
+          ({ targetPoste: { fonction: f, grade } }) =>
+            !referential.posteKindsOf(f!.id).some((kind) => kind.grade === grade),
         )
-        .map((c) => `${c.targetPosition.function!.id} ${c.targetPosition.grade}`);
+        .map((c) => `${c.targetPoste.fonction!.id} ${c.targetPoste.grade}`);
 
       assert.deepStrictEqual(impossible, [], transparence.label);
     }
   });
 
-  it('should sort the positions by descending grade, those of a position following one another', () => {
+  it('should sort the postes by descending grade, those of a poste following one another', () => {
     const gradeOrder = ['G3sup', 'G3', 'G2', 'G1'];
 
     for (const session of content.sessions) {
-      const sorted = session.candidates.toSorted((a, b) => a.positionSort! - b.positionSort!);
-      const grades = sorted.map((c) => gradeOrder.indexOf(c.targetPosition.grade!));
-      const positions = sorted.map((c) => c.targetPosition);
+      const sorted = session.candidates.toSorted((a, b) => a.posteSort! - b.posteSort!);
+      const grades = sorted.map((c) => gradeOrder.indexOf(c.targetPoste.grade!));
+      const postes = sorted.map((c) => c.targetPoste);
 
       assert.deepStrictEqual(
         grades,
         grades.toSorted((a, b) => a - b),
       );
       assert.strictEqual(
-        positions.filter((position, index) => position !== positions[index - 1]).length,
-        new Set(positions).size,
+        postes.filter((poste, index) => poste !== postes[index - 1]).length,
+        new Set(postes).size,
       );
     }
   });
 
-  it('should propose a candidate for each guaranteed position', () => {
+  it('should propose a candidate for each guaranteed poste', () => {
     for (const { session, transparence } of sessionsWithTransparences()) {
       const proposed = session.candidates.filter((c) => c.designated);
 
-      for (const position of transparence.guaranteedPositions ?? []) {
+      for (const poste of transparence.guaranteedPostes ?? []) {
         assert.ok(
           proposed.some(
             (c) =>
-              c.targetPosition.function?.id === position.functionId &&
-              c.targetPosition.grade === position.grade &&
-              c.targetPosition.jurisdiction.id === position.jurisdictionId &&
-              (!position.proposedCandidateAdministrativePosition ||
-                c.administrativePosition === position.proposedCandidateAdministrativePosition),
+              c.targetPoste.fonction?.id === poste.fonctionId &&
+              c.targetPoste.grade === poste.grade &&
+              c.targetPoste.juridiction.id === poste.juridictionId &&
+              (!poste.proposedCandidatePositionAdministrative ||
+                c.positionAdministrative === poste.proposedCandidatePositionAdministrative),
           ),
-          `${position.functionId} ${position.jurisdictionId}`,
+          `${poste.fonctionId} ${poste.juridictionId}`,
         );
       }
     }
   });
 
-  it('should give dossiers every case the application treats apart', () => {
+  it('should give propositions every case the application treats apart', () => {
     const proposed = candidates.filter((c) => c.designated);
     const overseas = (postalCode?: string) => /^9[78]/.test(postalCode ?? '');
 
-    assert.ok(proposed.some((c) => overseas(c.targetPosition.jurisdiction.postalCode)));
-    assert.ok(proposed.some((c) => c.targetPosition.profile));
-    assert.ok(proposed.some((c) => c.administrativePosition === 'DET'));
-    assert.ok(proposed.some((c) => c.administrativePosition === 'CPR'));
-    assert.ok(proposed.some((c) => c.position.jurisdiction.id === 'SANS AFFECTATION'));
+    assert.ok(proposed.some((c) => overseas(c.targetPoste.juridiction.postalCode)));
+    assert.ok(proposed.some((c) => c.targetPoste.profile));
+    assert.ok(proposed.some((c) => c.positionAdministrative === 'DET'));
+    assert.ok(proposed.some((c) => c.positionAdministrative === 'CPR'));
+    assert.ok(proposed.some((c) => c.poste.juridiction.id === 'SANS AFFECTATION'));
     assert.ok(proposed.some((c) => c.marriedName));
     assert.ok(proposed.some((c) => !c.phone));
   });
@@ -345,7 +346,7 @@ describe('fictitious archive', () => {
     assert.ok(Math.abs(share((c) => c.civilite === 'MME') - 0.72) < 0.04);
     assert.ok(Math.abs(share((c) => !!c.marriedName, women) - 0.247) < 0.04);
     assert.ok(share((c) => !!c.marriedName, men) < 0.03);
-    assert.ok(Math.abs(share((c) => c.administrativePosition === 'DET') - 0.021) < 0.02);
+    assert.ok(Math.abs(share((c) => c.positionAdministrative === 'DET') - 0.021) < 0.02);
     assert.ok(Math.abs(share((c) => !!c.phone) - 0.67) < 0.04);
   });
 
@@ -389,16 +390,16 @@ describe('fictitious archive', () => {
     for (const c of magistrats) {
       const [day, month, year] = c.birthDate!.split('/').map(Number);
       const age = (Date.UTC(2026, 9, 1) - Date.UTC(year!, month! - 1, day)) / (365.25 * 24 * 3600 * 1000);
-      const [youngest, oldest] = ages[c.position.grade!];
-      assert.ok(age >= youngest! && age <= oldest! + 1, `${c.position.grade} at ${age}`);
+      const [youngest, oldest] = ages[c.poste.grade!];
+      assert.ok(age >= youngest! && age <= oldest! + 1, `${c.poste.grade} at ${age}`);
     }
   });
 
-  it('should never let a magistrat target the position held', () => {
+  it('should never let a magistrat target the poste held', () => {
     const holdingTheTarget = candidates.filter(
       (c) =>
-        c.position.function?.id === c.targetPosition.function?.id &&
-        c.position.jurisdiction.id === c.targetPosition.jurisdiction.id,
+        c.poste.fonction?.id === c.targetPoste.fonction?.id &&
+        c.poste.juridiction.id === c.targetPoste.juridiction.id,
     );
 
     assert.deepStrictEqual(holdingTheTarget, []);
@@ -410,23 +411,23 @@ describe('fictitious archive', () => {
     for (const c of magistrats) {
       for (const date of [c.gradeDate, c.installationDate, c.nominationDate].filter((d) => d !== undefined)) {
         const [day, month, year] = date.split('/').map(Number);
-        assert.ok(Date.UTC(year!, month! - 1, day) <= reference, `${c.position.grade} ${date}`);
+        assert.ok(Date.UTC(year!, month! - 1, day) <= reference, `${c.poste.grade} ${date}`);
       }
     }
   });
 
   it('should write the biography as LOLFI does', () => {
-    const auditor = String.raw`- (Aud|Auditric) Just \d\d/\d\d/\d{4} \(ins\.\d\d/\d\d/\d{4}\)\.`;
+    const auditeur = String.raw`- (Aud|Auditric) Just \d\d/\d\d/\d{4} \(ins\.\d\d/\d\d/\d{4}\)\.`;
 
     for (const c of magistrats.filter((c) => c.careerHistory)) {
-      assert.match(c.careerHistory!, new RegExp(`^${auditor}( - [^-].*\\.)*$`));
+      assert.match(c.careerHistory!, new RegExp(`^${auditeur}( - [^-].*\\.)*$`));
     }
   });
 
-  it('should attach detached magistrats to no function', () => {
-    for (const c of magistrats.filter((c) => c.administrativePosition === 'DET')) {
-      assert.strictEqual(c.position.jurisdiction.id, 'DETACHEMENT');
-      assert.strictEqual(c.position.function, undefined);
+  it('should attach detached magistrats to no fonction', () => {
+    for (const c of magistrats.filter((c) => c.positionAdministrative === 'DET')) {
+      assert.strictEqual(c.poste.juridiction.id, 'DETACHEMENT');
+      assert.strictEqual(c.poste.fonction, undefined);
     }
   });
 
@@ -440,69 +441,71 @@ describe('fictitious archive', () => {
     assert.ok(others.some((m) => !m.careerHistory));
   });
 
-  it('should place the holders of the veille des postes as in production', () => {
+  it('should place the magistrats of the veille des postes as in production', () => {
     const corps = [...magistrats, ...content.magistrats!];
-    const holdersOf = (functionId: string, jurisdictionType: string) =>
+    const magistratsOf = (fonctionId: string, juridictionType: string) =>
       corps.filter(
-        (m) =>
-          m.position.function?.id === functionId &&
-          m.position.jurisdiction.jurisdictionType === jurisdictionType,
+        (m) => m.poste.fonction?.id === fonctionId && m.poste.juridiction.juridictionType === juridictionType,
       );
-    const courtsOf = (holders: readonly { position: { jurisdiction: { id: string } } }[]) =>
-      new Set(holders.map((m) => m.position.jurisdiction.id)).size;
+    const juridictionsOf = (magistrats: readonly { poste: { juridiction: { id: string } } }[]) =>
+      new Set(magistrats.map((m) => m.poste.juridiction.id)).size;
 
     assert.deepStrictEqual(
-      ['PP', 'PC', 'C', 'C SE', 'CR'].map((functionId) => holdersOf(functionId, 'CC').length),
+      ['PP', 'PC', 'C', 'C SE', 'CR'].map((fonctionId) => magistratsOf(fonctionId, 'CC').length),
       [1, 7, 119, 8, 84],
     );
     assert.deepStrictEqual(
-      ['G1', 'G2'].map((grade) => holdersOf('ACC', 'CC').filter((m) => m.position.grade === grade).length),
+      ['G1', 'G2'].map((grade) => magistratsOf('ACC', 'CC').filter((m) => m.poste.grade === grade).length),
       [4, 8],
     );
-    assert.deepStrictEqual([holdersOf('PP', 'CA').length, courtsOf(holdersOf('PP', 'CA'))], [35, 35]);
-    assert.deepStrictEqual([holdersOf('P', 'TJ').length, courtsOf(holdersOf('P', 'TJ'))], [160, 159]);
+    assert.deepStrictEqual(
+      [magistratsOf('PP', 'CA').length, juridictionsOf(magistratsOf('PP', 'CA'))],
+      [35, 35],
+    );
+    assert.deepStrictEqual(
+      [magistratsOf('P', 'TJ').length, juridictionsOf(magistratsOf('P', 'TJ'))],
+      [160, 159],
+    );
   });
 
-  it('should leave a few holders of the veille des postes proposed or beyond the retirement age', () => {
-    const watched = ({ position }: { position: Candidate['position'] }) =>
+  it('should leave a few magistrats of the veille des postes proposed or beyond the retirement age', () => {
+    const watched = ({ poste }: { poste: Candidate['poste'] }) =>
       ['ACC CC', 'C CC', 'C SE CC', 'CR CC', 'P TJ', 'PC CC', 'PP CA', 'PP CC'].includes(
-        `${position.function?.id} ${position.jurisdiction.jurisdictionType}`,
+        `${poste.fonction?.id} ${poste.juridiction.juridictionType}`,
       );
     const yearsSince = (date: string) => {
       const [day, month, year] = date.split('/').map(Number);
       return (Date.UTC(2026, 9, 1) - Date.UTC(year!, month! - 1, day)) / (365.25 * 24 * 3600 * 1000);
     };
-    const holders = [...magistrats, ...content.magistrats!].filter(watched);
-    const beyondRetirement = holders.filter((m) => yearsSince(m.birthDate!) >= 67);
-    const closeToSeven = holders.filter(
+    const watchedMagistrats = [...magistrats, ...content.magistrats!].filter(watched);
+    const beyondRetirement = watchedMagistrats.filter((m) => yearsSince(m.birthDate!) >= 67);
+    const closeToSeven = watchedMagistrats.filter(
       (m) =>
         m.installationDate && yearsSince(m.installationDate) >= 6.5 && yearsSince(m.installationDate) < 7,
     );
-    const atCourtOfCassation = (m: { position: Candidate['position'] }) =>
-      m.position.jurisdiction.jurisdictionType === 'CC';
-    const presidentsOfTj = (m: { position: Candidate['position'] }) => m.position.function?.id === 'P';
+    const atCourDeCassation = (m: { poste: Candidate['poste'] }) =>
+      m.poste.juridiction.juridictionType === 'CC';
+    const presidentsOfTj = (m: { poste: Candidate['poste'] }) => m.poste.fonction?.id === 'P';
 
     assert.strictEqual(magistrats.filter(watched).length, 19);
-    assert.strictEqual(beyondRetirement.filter(atCourtOfCassation).length, 9);
+    assert.strictEqual(beyondRetirement.filter(atCourDeCassation).length, 9);
     assert.ok(
-      beyondRetirement.some((m) => atCourtOfCassation(m) && m.position.function?.id === 'PP'),
+      beyondRetirement.some((m) => atCourDeCassation(m) && m.poste.fonction?.id === 'PP'),
       'the premier président of the Cour de cassation',
     );
     assert.strictEqual(beyondRetirement.filter(presidentsOfTj).length, 1);
     assert.ok(closeToSeven.filter(presidentsOfTj).length >= 2);
     assert.ok(
       !closeToSeven.some((m) => presidentsOfTj(m) && beyondRetirement.includes(m)),
-      'each case has holders of its own',
+      'each case has magistrats of its own',
     );
-    const tjPresidents = holders.filter(presidentsOfTj);
-    const sharedCourt = tjPresidents.find((m) =>
-      tjPresidents.some(
-        (other) => other !== m && other.position.jurisdiction.id === m.position.jurisdiction.id,
-      ),
-    )!.position.jurisdiction.id;
+    const tjPresidents = watchedMagistrats.filter(presidentsOfTj);
+    const sharedJuridiction = tjPresidents.find((m) =>
+      tjPresidents.some((other) => other !== m && other.poste.juridiction.id === m.poste.juridiction.id),
+    )!.poste.juridiction.id;
     assert.ok(
       tjPresidents
-        .filter((m) => m.position.jurisdiction.id === sharedCourt)
+        .filter((m) => m.poste.juridiction.id === sharedJuridiction)
         .every((m) => !beyondRetirement.includes(m) && !closeToSeven.includes(m)),
       'the TJ led by two presidents is another case',
     );
@@ -555,30 +558,30 @@ describe('fictitious archive', () => {
     assert.ok(new Set(ids(first)).isSupersetOf(new Set(ids(next))));
   });
 
-  it('should keep the nominations of a proposed magistrat who left', () => {
+  it('should keep the transparences of a proposed magistrat who left', () => {
     faker.seed(FICTITIOUS_ARCHIVE_SEED);
     const archive = new FictitiousArchive(faker);
     const drawn = archive.content();
     const absent = new Set(archive.afterDepartures(drawn).absentMagistratIds);
-    const nominations = drawn.sessions.flatMap((s) => s.candidates).filter((c) => absent.has(c.id!));
+    const transparences = drawn.sessions.flatMap((s) => s.candidates).filter((c) => absent.has(c.id!));
 
-    assert.strictEqual(nominations.filter((c) => c.designated).length, 1);
-    assert.strictEqual(nominations.length, 3);
+    assert.strictEqual(transparences.filter((c) => c.designated).length, 1);
+    assert.strictEqual(transparences.length, 3);
   });
 
   it('should produce files the ingestion accepts', async () => {
     const files = new Map<string, string>();
     for await (const file of generateLolfiFiles(content, faker)) files.set(file.filename, file.buffer);
 
-    const jurisdictions = files.get('JURIDICTIONS.xml')!;
+    const juridictions = files.get('JURIDICTIONS.xml')!;
     const written = [
-      ...jurisdictions.matchAll(/<codejur>([^<]+)<\/codejur>[\s\S]*?<libelle>([^<]+)<\/libelle>/g),
+      ...juridictions.matchAll(/<codejur>([^<]+)<\/codejur>[\s\S]*?<libelle>([^<]+)<\/libelle>/g),
     ];
     assert.deepStrictEqual(
       written.map(([, id, label]) => `${id} ${label?.replaceAll('&amp;', '&')}`).sort(),
-      content.jurisdictions!.map((j) => `${j.id} ${j.label}`).sort(),
+      content.juridictions!.map((j) => `${j.id} ${j.label}`).sort(),
     );
-    assert.doesNotMatch(jurisdictions, /<ville_jur><\/ville_jur>|cour d'appel \+/);
+    assert.doesNotMatch(juridictions, /<ville_jur><\/ville_jur>|cour d'appel \+/);
     assert.doesNotMatch(files.get('SESSIONS.xml')!, /\(\d+\)<\/libelle>/);
     assert.match(
       files.get('POSADS.xml')!,
@@ -589,8 +592,8 @@ describe('fictitious archive', () => {
       /<libelle>[^<]+<\/libelle>\n<posad>P80<\/posad>\n<reel>0,8<\/reel>/,
     );
 
-    const ressorts = new Set([...jurisdictions.matchAll(/<ressort>([^<]+)<\/ressort>/g)].map((m) => m[1]));
-    const codes = new Set([...jurisdictions.matchAll(/<codejur>([^<]+)<\/codejur>/g)].map((m) => m[1]));
+    const ressorts = new Set([...juridictions.matchAll(/<ressort>([^<]+)<\/ressort>/g)].map((m) => m[1]));
+    const codes = new Set([...juridictions.matchAll(/<codejur>([^<]+)<\/codejur>/g)].map((m) => m[1]));
     assert.deepStrictEqual(
       [...ressorts].filter((r) => !codes.has(r)),
       [],

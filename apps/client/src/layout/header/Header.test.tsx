@@ -12,7 +12,7 @@ import { ArchivedSessionContext } from '@/shared/context/archived-session';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import { authKeys } from '@queries/auth.queries';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { AppHeader } from './Header';
 
@@ -37,10 +37,10 @@ const SG_USER = {
   role: 'SECRETARIAT_GENERAL',
 };
 
-const MEMBER_USER = {
+const MEMBRE_USER = {
   displayedRole: { label: 'Membre commun' },
   firstName: 'Nadia',
-  id: 'member-1',
+  id: 'membre-1',
   lastName: 'Lemoine',
   role: 'MEMBRE_COMMUN',
 };
@@ -64,7 +64,7 @@ function renderHeader(pathname: string, user: object = SG_USER) {
 }
 
 /** the user the introspection answers with once reading the news invalidated it */
-function stubNewsApi(introspectedUser: typeof MEMBER_USER & { hasUnreadNews: boolean }) {
+function stubNewsApi(introspectedUser: typeof MEMBRE_USER & { hasUnreadNews: boolean }) {
   vi.spyOn($api.news, 'listNewsEditions').mockResolvedValue({
     data: { currentPageIndex: 1, items: [], totalCount: 0 },
   } as never);
@@ -85,9 +85,9 @@ afterEach(() => {
 
 describe('AppHeader', () => {
   it.each([
-    ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW,
-    generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_UPDATE, { planId: 'plan-1' }),
-    generatePath(ROUTE_PATHS.SG.GDS.PRESENTATIONS_EDIT, { planId: 'plan-1' }),
+    ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_NEW,
+    generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_UPDATE, { noticeDeRestitutionId: 'notice-1' }),
+    generatePath(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_EDIT, { noticeDeRestitutionId: 'notice-1' }),
   ])('highlights Restitutions on the notice page %s', (pathname) => {
     renderHeader(pathname);
 
@@ -95,13 +95,15 @@ describe('AppHeader', () => {
   });
 
   it.each([
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL, { courtId: 'CA  REIMS' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL, { courtId: 'TJ  REIMS' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL, { position: 'conseillers' }),
-    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL, {
-      chamber: 'chambre-sociale',
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER, { juridictionId: 'CA  REIMS' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER, {
+      juridictionId: 'TJ  REIMS',
     }),
-  ])('highlights Veille des postes on the pool page %s', (pathname) => {
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER, { fonction: 'conseillers' }),
+    generatePath(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER, {
+      chambre: 'chambre-sociale',
+    }),
+  ])('highlights Veille des postes on the vivier page %s', (pathname) => {
     renderHeader(pathname);
 
     expect(screen.getByRole('link', { name: 'Veille des postes' })).toHaveAttribute('aria-current', 'page');
@@ -129,7 +131,7 @@ describe('AppHeader', () => {
   it.each([
     ['staging', 1],
     ['production', 0],
-  ])('shows the calls for applications in %s: %i tab', (deployEnv, count) => {
+  ])('shows the appels à candidatures in %s: %i tab', (deployEnv, count) => {
     vi.stubEnv('VITE_DEPLOY_ENV', deployEnv);
     renderHeader(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES);
 
@@ -147,7 +149,7 @@ describe('AppHeader', () => {
   });
 
   it.each([
-    [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    [ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER],
     [ROUTE_PATHS.SG.DASHBOARD, SG_USER],
   ])('opens a single news panel from each copy of the button on %s', async (pathname, user) => {
     stubNewsApi({ ...user, hasUnreadNews: false });
@@ -165,8 +167,8 @@ describe('AppHeader', () => {
   });
 
   it('folds the mobile menu as it opens the news panel', async () => {
-    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = await screen.findByRole('dialog', { name: 'Menu' });
 
@@ -177,8 +179,8 @@ describe('AppHeader', () => {
   });
 
   it('gives the focus back to the Menu button as the news panel opened from the mobile menu closes', async () => {
-    stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER);
+    stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const menu = await screen.findByRole('dialog', { name: 'Menu' });
     await userEvent.click(within(menu).getByRole('button', { name: 'Nouveautés' }));
@@ -194,13 +196,13 @@ describe('AppHeader', () => {
     [true, 'Nouveautés non lues'],
     [false, 'Nouveautés'],
   ])('names the news button after hasUnreadNews %s', (hasUnreadNews, name) => {
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBRE_USER, hasUnreadNews });
 
     expect(screen.getAllByRole('button', { name })).toHaveLength(2);
   });
 
   it.each([
-    ['Nadia LEMOINE', 'Membre commun', ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBER_USER],
+    ['Nadia LEMOINE', 'Membre commun', ROUTE_PATHS.TRANSPARENCES.DASHBOARD, MEMBRE_USER],
     ['Sophie BERNARD', 'Secrétaire générale adjointe', ROUTE_PATHS.SG.DASHBOARD, SG_USER],
     ['Sophie BERNARD', 'Administrateur', ROUTE_PATHS.SG.DASHBOARD, { ...SG_USER, isAdmin: true }],
   ])(
@@ -217,8 +219,8 @@ describe('AppHeader', () => {
   );
 
   it('reads the news on opening and turns the badge off once the session says so', async () => {
-    const { introspectSession, readNews } = stubNewsApi({ ...MEMBER_USER, hasUnreadNews: false });
-    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBER_USER, hasUnreadNews: true });
+    const { introspectSession, readNews } = stubNewsApi({ ...MEMBRE_USER, hasUnreadNews: false });
+    renderHeader(ROUTE_PATHS.TRANSPARENCES.DASHBOARD, { ...MEMBRE_USER, hasUnreadNews: true });
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Nouveautés non lues' })[0]!);
 

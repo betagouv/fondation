@@ -8,7 +8,7 @@ import { ObservationAuditionCard } from './ObservationAuditionCard';
 
 vi.mock('@/features/auth/hooks/roles.hook', () => ({ useIsSg: () => true }));
 vi.mock(
-  '@/features/nomination-files-table/components/cells/magistrat-side-panel/components/audition-date/AuditionDateForm',
+  '@/features/propositions-table/components/cells/magistrat-side-panel/components/audition-date/AuditionDateForm',
   () => ({
     AuditionDateForm: (props: { isShared?: boolean }) =>
       props.isShared ? 'shared audition' : 'own audition',
@@ -19,12 +19,12 @@ const SHARED_OBSERVATION = {
   canEdit: true,
   id: 'observation-1',
   observant: { audition: null, auditionScheduling: 'SCHEDULABLE' },
-  observedMagistrat: { name: 'Honorine VALROSE', proposedPosition: 'Procureur général CA MONTPELLIER' },
+  observedMagistrat: { name: 'Honorine VALROSE', proposedPoste: 'Procureur général CA MONTPELLIER' },
   relatedPropositions: [
     {
       magistratName: 'Gertrude MONTFERRAND',
       observationId: 'observation-2',
-      proposedPosition: 'Procureur de la République TJ LYON',
+      proposedPoste: 'Procureur de la République TJ LYON',
     },
   ],
 } as unknown as GetObservationDetailsResponseDto;
@@ -34,8 +34,8 @@ describe('ObservationAuditionCard', () => {
     render(
       <IntlProvider defaultLocale="fr" locale="fr">
         <ObservationAuditionCard
-          nominationFileId="file-1"
           observation={SHARED_OBSERVATION}
+          propositionId="proposition-1"
           sessionId="session-1"
         />
       </IntlProvider>,

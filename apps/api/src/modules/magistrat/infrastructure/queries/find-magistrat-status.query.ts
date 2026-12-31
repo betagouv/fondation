@@ -11,8 +11,8 @@ export class FindMagistratStatusQuery {
 
   async handle(query: { magistratId: string }): Promise<FoundMagistratStatusDto> {
     const magistrat = await this.db.tx.magistrat.findUnique({
-      where: { id: query.magistratId },
       select: { status: true } satisfies Prisma.MagistratSelect,
+      where: { id: query.magistratId },
     });
     // Fondation never deletes a magistrat: the partner takes an unknown identifier for an incident, not for a departure
     if (!magistrat) throw new NotFoundException();

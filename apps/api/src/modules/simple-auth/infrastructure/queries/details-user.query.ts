@@ -13,7 +13,7 @@ import {
 } from '../../../administration/infrastructure/dto/administration.dto';
 import { Db } from '../../../framework/database';
 import { canManageMagistratEmails } from '../../../magistrat/domain/magistrat-emails';
-import { canListDeactivatedMembers } from '../../../members/domain/member-list.policy';
+import { canListDeactivatedMembres } from '../../../membres/domain/membre-list.policy';
 import { NewsService } from '../../../news/news.service';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GenderEnum } from '../../../shared/gender.enum';
@@ -59,9 +59,9 @@ export class DetailsUserQuery {
     const isImpersonated = isDefined(query.impersonationId);
     return {
       ...user,
-      canListDeactivatedMembers: canListDeactivatedMembers(user),
-      canManageMagistratEmails: canManageMagistratEmails(user),
+      canListDeactivatedMembres: canListDeactivatedMembres(user),
       canManageApiClients: User.canManageApiClients({ isAdmin: user.isAdmin, isTechnical }),
+      canManageMagistratEmails: canManageMagistratEmails(user),
       canManageTechnicalAccounts: User.canManageTechnicalAccounts({ isTechnical }),
       displayedRole: servedAdminUserRole(
         AdminUserRole.from({ fonctionAuCsm: user.fonctionAuCsm, role }),
@@ -80,26 +80,26 @@ export class DetailsUserQuery {
 
 export class DetailedUserResponseDto extends createZodDto(
   z.object({
-    userId: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
-    email: z.string(),
-    role: z.enum(RoleEnum),
+    canListDeactivatedMembres: z.boolean(),
+    canManageApiClients: z.boolean(),
+    /** attaching, setting aside and detaching the addresses a magistrat logs in with on the website of the CSM */
+    canManageMagistratEmails: z.boolean(),
+    canManageTechnicalAccounts: z.boolean(),
     displayedRole: ServedAdminUserRoleSchema,
+    email: z.string(),
+    firstName: z.string(),
+    fonctionAuCsm: z.enum(USER_FONCTIONS_AU_CSM).nullable(),
     /** null when the user is not restricted to a formation */
     formation: z.enum(FormationEnum).nullable(),
     gender: z.enum(GenderEnum),
-    isImpersonated: z.boolean(),
     /** whether news of the user's space were published since it last read them, or since its account was created */
     hasUnreadNews: z.boolean(),
-    passwordChange: z.enum(PASSWORD_CHANGES),
     isAdmin: z.boolean(),
+    isImpersonated: z.boolean(),
+    lastName: z.string(),
+    passwordChange: z.enum(PASSWORD_CHANGES),
+    role: z.enum(RoleEnum),
     titre: z.string().nullable(),
-    canManageTechnicalAccounts: z.boolean(),
-    canManageApiClients: z.boolean(),
-    canListDeactivatedMembers: z.boolean(),
-    /** attaching, setting aside and detaching the addresses a magistrat logs in with on the website of the CSM */
-    canManageMagistratEmails: z.boolean(),
-    fonctionAuCsm: z.enum(USER_FONCTIONS_AU_CSM).nullable(),
+    userId: z.string(),
   }),
 ) {}

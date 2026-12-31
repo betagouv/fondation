@@ -3,15 +3,15 @@ import { FormationEnum } from '../../shared/formation.enum';
 
 export type ReceivedDesignations = { candidatures: number; perFormation: Record<FormationEnum, number> };
 
-const FORMATION_LABELS: Record<FormationEnum, string> = { SIEGE: 'siège', PARQUET: 'parquet' };
+const FORMATION_LABELS: Record<FormationEnum, string> = { PARQUET: 'parquet', SIEGE: 'siège' };
 
 // Every transparence ever received came with its candidatures, the longest gap observed between a
 // publication and its import being a weekend. Past a week, an empty one is outside anything seen.
 const EMPTY_TOLERANCE = time.WEEKS;
 
 /**
- * A designated candidature must become a nomination file, so a formation that has designations and no
- * session lost data. The reverse is not true: a position where nobody is appointed is ordinary, only a
+ * A designated candidature must become a proposition, so a formation that has designations and no
+ * session lost data. The reverse is not true: a poste where nobody is appointed is ordinary, only a
  * transparence without a single designation is the signature of a truncated file.
  */
 export function incompleteTransparenceReason(

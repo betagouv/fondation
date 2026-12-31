@@ -2,16 +2,15 @@ import type { DateOnly } from '../../../utils/date-only';
 
 type BlockedObservation = {
   dateReception: Date;
-  fileRank: number;
   observantId: string;
   observantName: string;
+  propositionRank: number;
   sessionId: string;
 };
 
-// a bloc gathers the observations of one observant in one session. It is placed by the reception
-// date that comes first in the requested order: its most recent one when descending, its oldest
-// when ascending. Inside a bloc, rows follow their own reception date in the same order, then the
-// nomination file order of the session
+// a bloc gathers the observations of one observant in one session, placed by the reception date that comes first in
+// the requested order. Inside a bloc the rows follow their reception date in the same order, then the order of the
+// propositions
 export function sortByObservationBlock<T extends BlockedObservation>(
   observations: readonly T[],
   order: 'asc' | 'desc',
@@ -37,25 +36,24 @@ export function sortByObservationBlock<T extends BlockedObservation>(
       a.observantId.localeCompare(b.observantId) ||
       a.sessionId.localeCompare(b.sessionId) ||
       direction * (a.dateReception.getTime() - b.dateReception.getTime()) ||
-      a.fileRank - b.fileRank,
+      a.propositionRank - b.propositionRank,
   );
 }
 
 type ObservedObservation = {
   dateReception: Date;
-  fileRank: number;
   observantId: string;
   observantName: string;
-  // the imported name stands in for the birth name when no magistrat is detected on the dossier
+  // the imported name stands in for the birth name when no magistrat is detected on the proposition
   observed: { detectedMagistrat: { firstName: string; lastName: string } | null; name: string };
+  propositionRank: number;
 };
 
 const compareNames = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 
-// the blocs dissolve: the observations of one dossier follow each other, whatever the observant. Only the
-// name follows the requested order: dossiers of the same name and the rows of a dossier keep theirs.
-// The married name plays no part, unlike in the displayed name
-// TODO: see listNominationFilesRawQuery.sql, which sorts the dossiers by name with the database collation
+// the observations of one proposition follow each other, whatever the observant. Only the name follows the requested
+// order, and the married name plays no part, unlike in the displayed name
+// TODO: see listPropositionsRawQuery.sql, which sorts the propositions by name with the database collation
 export function sortByObservedMagistrat<T extends ObservedObservation>(
   observations: readonly T[],
   order: 'asc' | 'desc',
@@ -68,7 +66,7 @@ export function sortByObservedMagistrat<T extends ObservedObservation>(
       direction *
         (compareNames(birthName(a).lastName, birthName(b).lastName) ||
           compareNames(birthName(a).firstName, birthName(b).firstName)) ||
-      a.fileRank - b.fileRank ||
+      a.propositionRank - b.propositionRank ||
       b.dateReception.getTime() - a.dateReception.getTime() ||
       compareNames(a.observantName, b.observantName) ||
       // two homonymous observants keep the same order on every page
@@ -76,8 +74,8 @@ export function sortByObservedMagistrat<T extends ObservedObservation>(
   );
 }
 
-// the observant is proposed again after their observations: in another session published after the most
-// recent reception date of the bloc, observations without a suite included
+// in another session published after the most recent reception date of the bloc, observations without a suite
+// included
 export function laterPropositions<T extends { session: { date: DateOnly; id: string } }>(
   block: { lastReception: Date; sessionId: string },
   propositions: readonly T[],
@@ -100,13 +98,11 @@ export function sortBySessionThenObservationBlock<T extends BlockedObservation &
   );
 }
 
-// the tracking table files an observation under the year of its session date
 export const sessionYear = (session: { date: DateOnly }): number => session.date.toJson().year;
 
 export const OBSERVATION_BLOCK_TRACKING_STATUSES = ['IN_PROGRESS', 'DONE'] as const;
 export type ObservationBlockTrackingStatus = (typeof OBSERVATION_BLOCK_TRACKING_STATUSES)[number];
 
-// a bloc without any tracking yet reads as in progress
 export const UNTRACKED_BLOCK = { comment: null, status: 'IN_PROGRESS' } as const;
 
 export class ObservationBlockTracked {

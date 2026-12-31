@@ -34,27 +34,27 @@ export class ListSessionObservationsQueryDto extends createSortableDto(
 ) {}
 
 export const ListedSessionObservationSchema = z.object({
-  id: z.string(),
   dateReception: dateOnlyJsonSchema,
   followUp: z.enum(ObservationFollowUp.enum).nullable(),
+  id: z.string(),
   observant: z.object({
+    currentPoste: z.string().nullable(),
     id: z.string(),
     name: z.string(),
-    currentPosition: z.string().nullable(),
   }),
-  nominationFile: z.object({
+  proposition: z.object({
     id: z.string(),
-    number: z.number().int().nullable(),
     magistrat: z.object({
+      currentPoste: z.string().nullable(),
+      grade: z.string().nullable(),
       // null until the proposed magistrat is detected in LOLFI
       id: z.string().nullable(),
       name: z.string(),
-      grade: z.string().nullable(),
-      currentPosition: z.string().nullable(),
     }),
+    number: z.number().int().nullable(),
     targeted: z.object({
       grade: z.string().nullable(),
-      position: z.string().nullable(),
+      poste: z.string().nullable(),
     }),
   }),
 });
@@ -66,9 +66,9 @@ export class ListedSessionObservationsDto extends createPaginatedZodDto(
 
 export class CountedSessionObservationsDto extends createZodDto(z.object({ total: z.number().int() })) {}
 
-export class ListObservedNominationFilesQueryDto extends createZodDto(z.object({ magistratId: z.uuid() })) {}
+export class ListObservedPropositionsQueryDto extends createZodDto(z.object({ magistratId: z.uuid() })) {}
 
-// the propositions an observant cannot receive a new observation on, by file number
-export class ListedObservedNominationFilesDto extends createZodDto(
+// the propositions an observant cannot receive a new observation on, by proposition number
+export class ListedObservedPropositionsDto extends createZodDto(
   z.object({ items: z.array(z.object({ id: z.string(), number: z.number().int().nullable() })) }),
 ) {}

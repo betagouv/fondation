@@ -18,7 +18,7 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import Underline from '@tiptap/extension-underline';
 import { UniqueID } from '@tiptap/extension-unique-id';
 import { Dropcursor, UndoRedo } from '@tiptap/extensions';
-import React from 'react';
+import { useMemo } from 'react';
 
 import { Callout } from './callout-extension';
 import {
@@ -40,7 +40,7 @@ export function useTipTapExtensions(opts?: {
   history?: { newGroupDelay: number };
 }) {
   const isPage = opts?.features === 'page';
-  const extensions = React.useMemo(
+  const extensions = useMemo(
     () => [
       Document,
       Paragraph,
@@ -52,8 +52,7 @@ export function useTipTapExtensions(opts?: {
         levels: [...headingLevels],
       }),
       Highlight.extend({
-        // Ordre important : le span doit être dans le mark
-        // pour que la couleur soit visible
+        // the order matters: the span has to be inside the mark for the color to show
         priority: 1000,
       }).configure({ multicolor: false }),
       BulletList,
@@ -67,18 +66,19 @@ export function useTipTapExtensions(opts?: {
       Dropcursor,
       Image.extend({
         addAttributes: () => ({
-          src: null,
-          alt: null,
-          title: null,
-          width: null,
-          height: null,
           [dataFileIdKey]: null,
           [dataFileNameKey]: null,
+
+          alt: null,
+          height: null,
+          src: null,
+          title: null,
+          width: null,
         }),
       }).configure({
         resize: {
-          enabled: true,
           alwaysPreserveAspectRatio: true,
+          enabled: true,
         },
       }),
       ...(opts?.uploadFiles

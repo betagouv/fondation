@@ -126,7 +126,7 @@ describe('AdminUserRole', () => {
   `(
     'should leave a $role holding $fonctionAuCsm as $expected once their fonction au CSM is taken back',
     ({ role, fonctionAuCsm, expected }) => {
-      expect(AdminUserRole.from({ fonctionAuCsm, role }).fonctionAuCsmTakenBack().toString()).toBe(expected);
+      expect(AdminUserRole.from({ fonctionAuCsm, role }).fonctionAuCsmRetiree().toString()).toBe(expected);
     },
   );
 

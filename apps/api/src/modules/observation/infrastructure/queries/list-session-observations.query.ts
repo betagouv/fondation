@@ -9,7 +9,7 @@ import { unaccent } from '../../../../utils/unaccent';
 import { Db } from '../../../framework/database';
 import { paginate, type Pagination } from '../../../framework/pagination';
 import { MagistratService } from '../../../magistrat/magistrat.service';
-import type { FoundNominationFile } from '../../../session/transparence/infrastructure/finders/hydrated-nomination-files.finder';
+import type { FoundProposition } from '../../../session/transparence/infrastructure/finders/hydrated-propositions.finder';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
 import type { RoleEnum } from '../../../shared/role.enum';
 import { Observation } from '../../domain/observation';
@@ -56,7 +56,7 @@ export class ListSessionObservationsQuery {
           followUpComment: true,
           id: true,
           magistratId: true,
-          nominationFileId: true,
+          propositionId: true,
         } satisfies Prisma.ObservationSelect,
         where: { sessionId: query.sessionId },
       });
@@ -75,21 +75,21 @@ export class ListSessionObservationsQuery {
         return [{ ...observation, observant }];
       });
 
-      const nominationFileIds = [...new Set(matching.map(({ nominationFileId }) => nominationFileId))];
-      // every matching file, whatever the sort, in one query: the sort by observed magistrat reads all their
+      const propositionIds = [...new Set(matching.map(({ propositionId }) => propositionId))];
+      // every matching proposition, whatever the sort, in one query: the sort by observed magistrat reads all their
       // names, and the page is only known once sorted
-      const files = await this.sessions.internalFindNominationFilesByIds({ nominationFileIds });
-      const sortedFileIds = await this.sessions.internalSortNominationFiles({ nominationFileIds });
-      const fileRanks = new Map(sortedFileIds.map((id, rank) => [id, rank]));
+      const propositions = await this.sessions.internalFindPropositionsByIds({ propositionIds });
+      const sortedPropositionIds = await this.sessions.internalSortPropositions({ propositionIds });
+      const propositionRanks = new Map(sortedPropositionIds.map((id, rank) => [id, rank]));
       const sortable = matching.map((observation) => {
-        const observed = files.get(observation.nominationFileId);
-        assert.ok(observed, `no nomination file ${observation.nominationFileId}`);
+        const observed = propositions.get(observation.propositionId);
+        assert.ok(observed, `no proposition ${observation.propositionId}`);
         return {
           ...observation,
-          fileRank: fileRanks.get(observation.nominationFileId) ?? sortedFileIds.length,
           observantId: observation.magistratId,
           observantName: observation.observant.name,
           observed,
+          propositionRank: propositionRanks.get(observation.propositionId) ?? sortedPropositionIds.length,
           sessionId: query.sessionId,
         };
       });
@@ -107,7 +107,7 @@ export class ListSessionObservationsQuery {
 
       return paginate({
         items: pageItems.map((observation) => ({
-          ...toListedSessionObservation(observation, files),
+          ...toListedSessionObservation(observation, propositions),
           canFollowUp,
           followUpComment: observation.followUpComment,
         })),
@@ -124,33 +124,33 @@ export function toListedSessionObservation(
     followUp: ObservationFollowUpEnum | null;
     id: string;
     magistratId: string;
-    nominationFileId: string;
-    observant: { currentPosition: string | null; name: string };
+    observant: { currentPoste: string | null; name: string };
+    propositionId: string;
   },
-  files: ReadonlyMap<string, FoundNominationFile>,
+  propositions: ReadonlyMap<string, FoundProposition>,
 ): ListedSessionObservation {
-  const file = files.get(observation.nominationFileId);
-  assert.ok(file, `no nomination file ${observation.nominationFileId}`);
+  const proposition = propositions.get(observation.propositionId);
+  assert.ok(proposition, `no proposition ${observation.propositionId}`);
 
   return {
     dateReception: DateOnly.fromUtcDate(observation.dateReception).toJson(),
     followUp: observation.followUp,
     id: observation.id,
-    nominationFile: {
-      id: observation.nominationFileId,
-      magistrat: {
-        currentPosition: file.currentPosition,
-        grade: file.grade,
-        id: file.detectedMagistratId,
-        name: file.name,
-      },
-      number: file.number,
-      targeted: { grade: file.targetedGrade, position: file.targetedPosition },
-    },
     observant: {
-      currentPosition: observation.observant.currentPosition,
+      currentPoste: observation.observant.currentPoste,
       id: observation.magistratId,
       name: observation.observant.name,
+    },
+    proposition: {
+      id: observation.propositionId,
+      magistrat: {
+        currentPoste: proposition.currentPoste,
+        grade: proposition.grade,
+        id: proposition.detectedMagistratId,
+        name: proposition.name,
+      },
+      number: proposition.number,
+      targeted: { grade: proposition.targetedGrade, poste: proposition.targetedPoste },
     },
   };
 }

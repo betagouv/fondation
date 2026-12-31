@@ -49,7 +49,6 @@ vi.mock('@queries/observations.queries', async (importOriginal) => {
   };
 });
 
-// the filters and the export button go to the header of the page, as there
 function TableWithFilters(props: { formation: FormationEnum }) {
   const [filtersSlot, setFiltersSlot] = useState<HTMLDivElement | null>(null);
   const [exportSlot, setExportSlot] = useState<HTMLDivElement | null>(null);
@@ -93,6 +92,12 @@ describe('FollowedUpObservationsTable', () => {
   it('should send only the years of a link edited by hand', () => {
     expect(renderTable('?filters=sessionYears:[2026,"abc","2025"]')).toMatchObject({
       sessionYears: ['2025'],
+    });
+  });
+
+  it('should leave out a former session status held by a saved link', () => {
+    expect(renderTable('?filters=sessionStatuses:["REPORTED","RESTITUE"]')).toMatchObject({
+      sessionStatuses: ['RESTITUE'],
     });
   });
 
@@ -157,9 +162,21 @@ describe('FollowedUpObservationsTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
 
     expect(exportAsExcel.mutate).toHaveBeenLastCalledWith(
-      { filters: null, formation: null },
+      { filters: null, formation: null, signal: expect.any(AbortSignal) },
       expect.anything(),
     );
+  });
+
+  it('should drop the export when the modal closes before its end', async () => {
+    renderTable('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter le fichier Excel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
+    const { signal } = exportAsExcel.mutate.mock.lastCall![0] as { signal: AbortSignal };
+    expect(signal.aborted).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+
+    expect(signal.aborted).toBe(true);
   });
 
   it('should tell a failed export inside the modal, where a toast would stay hidden', async () => {
@@ -193,6 +210,7 @@ describe('FollowedUpObservationsTable', () => {
           trackingStatuses: ['DONE'],
         },
         formation: 'PARQUET',
+        signal: expect.any(AbortSignal),
       },
       expect.anything(),
     );

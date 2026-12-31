@@ -80,7 +80,6 @@ async function putCaretIn(text: string, offset: number) {
 }
 const saveButton = () => screen.getByRole('button', { name: 'Enregistrer' });
 
-// a video on its way, whose upload ends when the returned function is called
 async function uploadVideo() {
   const upload = Promise.withResolvers<never>();
   const include = vi

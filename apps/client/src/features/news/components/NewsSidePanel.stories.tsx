@@ -32,7 +32,7 @@ function NewsSidePanelStory(props: { editions: (typeof EDITIONS)[number] }) {
   return (
     <StoryQueryClient
       key={props.editions}
-      seed={(client) => client.setQueryData(authKeys.introspectSession(), STORY_USERS.member)}
+      seed={(client) => client.setQueryData(authKeys.introspectSession(), STORY_USERS.membre)}
     >
       <NewsPanelProvider>
         <div className="fr-p-4v">
@@ -46,17 +46,7 @@ function NewsSidePanelStory(props: { editions: (typeof EDITIONS)[number] }) {
 }
 
 const meta = {
-  argTypes: {
-    editions: { control: 'inline-radio', options: EDITIONS },
-  },
-  args: { editions: 'SEVERAL' },
-  beforeEach: ({ args, msw }) => {
-    msw.use(
-      http.get('*/api/news/v1', () => answerOf(args.editions)),
-      introspectionHandler(STORY_USERS.member),
-      ...newsHandlers,
-    );
-  },
+  title: 'Features/News/NewsSidePanel',
   component: NewsSidePanelStory,
   parameters: {
     docs: {
@@ -67,7 +57,17 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Features/News/NewsSidePanel',
+  argTypes: {
+    editions: { control: 'inline-radio', options: EDITIONS },
+  },
+  args: { editions: 'SEVERAL' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(
+      http.get('*/api/news/v1', () => answerOf(args.editions)),
+      introspectionHandler(STORY_USERS.membre),
+      ...newsHandlers,
+    );
+  },
 } satisfies Meta<typeof NewsSidePanelStory>;
 
 export default meta;

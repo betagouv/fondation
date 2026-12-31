@@ -1,12 +1,12 @@
 model AuthSession {
+  sessionId     String    @id @default(dbgenerated("gen_random_uuid()")) @map("session_id") @db.Uuid
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   expiresAt     DateTime  @map("expires_at") @db.Timestamp(6)
-  sessionId     String    @id @default(dbgenerated("gen_random_uuid()")) @map("session_id") @db.Uuid
-  userId        String    @map("user_id") @db.Uuid
   invalidatedAt DateTime? @map("invalidated_at") @db.Timestamp(6)
+  userId        String    @map("user_id") @db.Uuid
 
-  user           User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
   impersonations AuthImpersonation[]
+  user           User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
 
   @@map("sessions")
   @@schema("identity_and_access_context")
@@ -16,124 +16,122 @@ model AuthImpersonation {
   id                 String   @id @db.Uuid
   createdAt          DateTime @map("created_at")
   expiresAt          DateTime @map("expires_at")
-  sessionId          String   @db.Uuid
   impersonatedUserId String   @map("impersonated_user_id") @db.Uuid
+  sessionId          String   @db.Uuid
 
-  session          AuthSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade, onUpdate: NoAction)
   impersonatedUser User        @relation(fields: [impersonatedUserId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session          AuthSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("impersonation")
   @@schema("identity_and_access_context")
 }
 
 model User {
-  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  firstName String           @map("first_name") @db.VarChar
-  lastName  String           @map("last_name") @db.VarChar
-  role      PrismaRoleEnum
-  email     String           @unique(map: "users_email_unique") @db.VarChar
-  password  String
-  gender    PrismaGenderEnum
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
-  sort      Int              @default(1000) @db.SmallInt
-
-  deactivatedAt DateTime? @map("deactivated_at") @db.Timestamp(6)
-  isAdmin       Boolean   @default(false) @map("is_admin")
-  isTechnical   Boolean   @default(false) @map("is_technical")
-
+  id            String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime                     @default(now()) @map("created_at") @db.Timestamp(6)
+  deactivatedAt DateTime?                    @map("deactivated_at") @db.Timestamp(6)
+  email         String                       @unique(map: "users_email_unique") @db.VarChar
+  firstName     String                       @map("first_name") @db.VarChar
   fonctionAuCsm PrismaUserFonctionAuCsmEnum? @map("fonction_au_csm")
+  gender        PrismaGenderEnum
+  isAdmin       Boolean                      @default(false) @map("is_admin")
+  isTechnical   Boolean                      @default(false) @map("is_technical")
+  lastName      String                       @map("last_name") @db.VarChar
+  password      String
+  role          PrismaRoleEnum
+  sort          Int                          @default(1000) @db.SmallInt
   titre         String?
   titreDeDeport String?                      @map("titre_de_deport")
 
-  actionLogs                                   ActionLog[]                                 @relation("action_log_user")
-  actionLogsAsImpersonator                     ActionLog[]                                 @relation("action_log_impersonator")
-  adminRightChanges                            AdminRightChange[]                          @relation("admin_right_change_user")
-  apiClientChanges                             ApiClientChange[]                           @relation("api_client_change_author")
-  archiverOfSessions                           Session[]                                   @relation("session_archive_author")
-  authImpersonations                           AuthImpersonation[]
-  authorOfAdminRightChanges                    AdminRightChange[]                          @relation("admin_right_change_author")
-  authorOfAffectationVersions                  AffectationVersion[]                        @relation("affectation_version_author")
-  authorOfCallForApplicationsChanges           CallForApplicationsChange[]
-  authorOfCourtOfCassationProfiledPosts        CourtOfCassationProfiledPost[]
-  authorOfFeedbacks                            Feedback[]                                  @relation("feedback_author")
-  authorOfFeedbackStatusChanges                FeedbackStatusChange[]                      @relation("feedback_status_change_author")
-  authorOfJusticeDepartmentContacts            JusticeDepartmentContact[]
-  authorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_author")
-  authorOfMagistratPhoneNumbers                MagistratPhoneNumber[]
-  authorOfCourtComments                        CourtComment[]
-  authorOfPositionComments                     PositionComment[]
-  authorOfPositionVacancies                    PositionVacancy[]
-  authorOfNominationFileAuditionVersions       NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_author")
-  authorOfNominationFileCommentVersions        NominationFileCommentVersion[]              @relation("nomination_file_comment_version_author")
-  authorOfObservantAuditionVersions            ObservantAuditionVersion[]                  @relation("observant_audition_version_author")
-  authorOfOfficialReports                      OfficialReport[]                            @relation("official_reports_author")
-  authorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_author")
-  authorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_author")
-  authorOfRecusalChanges                       RecusedMemberChange[]                       @relation("recused_member_change_author")
-  authorOfSessionCommentVersions               SessionCommentVersion[]                     @relation("session_comment_version_author")
-  authorOfSummaries                            Summary[]
-  authorOfTechnicalAccountChanges              TechnicalAccountChange[]                    @relation("technical_account_change_author")
-  authorOfUserStatusChanges                    UserStatusChange[]                          @relation("user_status_change_author")
-  presidentDeSeanceOfJusticePresentationPlans  JusticePresentationPlan[]                   @relation("justice_presentation_president_de_seance")
-  presidentDeSeanceOfOfficialReports           OfficialReportVersion[]                     @relation("official_report_version_president_de_seance")
-  presidentDeSeanceOfOrdreDuJourVersions       OrdreDuJourVersion[]
-  commentAccess                                CommentAccess[]                             @ignore
-  createdObservations                          Observation[]                               @relation("user_to_observation")
-  creatorOfFiles                               File[]                                      @relation("file_creator")
-  deletorOfSessions                            Session[]                                   @relation("session_deletion_author")
-  editorOfHelpPages                            HelpPage[]
-  editorOfJusticePresentationPlans             JusticePresentationPlan[]                   @relation("justice_presentation_editor")
-  editorOfOfficialReportBlocks                 OfficialReportNominationFile[]              @relation("official_report_block_editor")
-  editorOfOfficialReportNotes                  OfficialReportNominationFile[]              @relation("official_report_note_editor")
-  editorOfOfficialReportVersions               OfficialReportVersion[]                     @relation("official_report_version_editor")
-  editorOfOrdreDuJourBlocks                    OrdreDuJourNominationFile[]                 @relation("ordre_du_jour_block_editor")
-  editorOfOrdreDuJourVersions                  OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_editor")
-  excludedJurisdictionIds                      ExcludedJurisdiction[]
-  excludedMagistrats                           ExcludedMagistrat[]
-  attachedMagistratEmails                      AttachedMagistratEmail[]
-  followedUpObservations                       Observation[]                               @relation("user_to_observation_follow_up")
-  impersonatedInFeedbacks                      Feedback[]                                  @relation("feedback_impersonated")
-  impersonatorOfAuditionPublications           AuditionPublication[]                       @relation("audition_publication_impersonator")
-  impersonatorOfNominationFileAuditionVersions NominationFileAuditionVersion[]             @relation("nomination_file_audition_version_impersonator")
-  impersonatorOfNominationFileCommentVersions  NominationFileCommentVersion[]              @relation("nomination_file_comment_version_impersonator")
-  impersonatorOfObservantAuditionVersions      ObservantAuditionVersion[]                  @relation("observant_audition_version_impersonator")
-  impersonatorOfSessionCommentVersions         SessionCommentVersion[]                     @relation("session_comment_version_impersonator")
-  memos                                        MemberMemo[]
-  newsReading                                  NewsReading?
-  observationMemberComments                    ObservationMemberComment[]
-  ordresDuJourAuthor                           OrdreDuJour[]                               @relation("ordre_du_jour_author")
-  presenterOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_presenter")
-  publishedVersions                            AffectationVersion[]                        @relation("affectation_version_publisher")
-  publisherOfAuditionPublications              AuditionPublication[]                       @relation("audition_publication_publisher")
-  readerOfSummaries                            SummaryReader[]
-  recusalChanges                               RecusedMemberChange[]                       @relation("recused_member_change")
-  recusals                                     RecusedMember[]                             @relation("recused_member")
-  removerOfJusticePresentationOrdresDuJour     JusticePresentationPlanRemovedOrdreDuJour[] @relation("justice_presentation_ordre_du_jour_remover")
-  reporterOnNominationFileIds                  NominationFileToReporter[]
-  secretaireDeSeanceOfJusticePresentationPlans JusticePresentationPlan[]                   @relation("justice_presentation_secretaire_de_seance")
-  secretaireDeSeanceOfOfficialReports          OfficialReportVersion[]                     @relation("official_report_version_secretaire_de_seance")
-  sessions                                     AuthSession[]
-  statusChangerOfFeedbacks                     Feedback[]                                  @relation("feedback_status_changer")
-  statusChanges                                UserStatusChange[]                          @relation("user_status_change_user")
-  surveys                                      Survey[]
-  technicalAccountChanges                      TechnicalAccountChange[]                    @relation("technical_account_change_user")
-  validatedSessions                            Session[]
-  validatorOfJusticePresentationPlans          JusticePresentationPlan[]                   @relation("justice_presentation_validator")
-  validatorOfOfficialReportVersions            OfficialReportVersion[]                     @relation("official_report_version_validator")
-  validatorOfOrdreDuJourVersions               OrdreDuJourVersion[]                        @relation("ordre_du_jour_version_validator")
+  actionLogs                                ActionLog[]                             @relation("action_log_user")
+  actionLogsAsImpersonator                  ActionLog[]                             @relation("action_log_impersonator")
+  adminRightChanges                         AdminRightChange[]                      @relation("admin_right_change_user")
+  apiClientChanges                          ApiClientChange[]                       @relation("api_client_change_author")
+  archiverOfSessions                        Session[]                               @relation("session_archive_author")
+  attachedMagistratEmails                   AttachedMagistratEmail[]
+  authImpersonations                        AuthImpersonation[]
+  authorOfAdminRightChanges                 AdminRightChange[]                      @relation("admin_right_change_author")
+  authorOfAffectationVersions               AffectationVersion[]                    @relation("affectation_version_author")
+  authorOfAppelACandidaturesChanges         AppelACandidaturesChange[]
+  authorOfCourDeCassationPostesProfiles     CourDeCassationPosteProfile[]           @relation("cour_de_cassation_poste_profile_author")
+  authorOfDeportChanges                     MembreDeporteChange[]                   @relation("membre_deporte_change_author")
+  authorOfFeedbacks                         Feedback[]                              @relation("feedback_author")
+  authorOfFeedbackStatusChanges             FeedbackStatusChange[]                  @relation("feedback_status_change_author")
+  authorOfJuridictionComments               JuridictionComment[]
+  authorOfMagistratPhoneNumbers             MagistratPhoneNumber[]
+  authorOfNoticesDeRestitution              NoticeDeRestitution[]                   @relation("notice_de_restitution_author")
+  authorOfObservantAuditionVersions         ObservantAuditionVersion[]              @relation("observant_audition_version_author")
+  authorOfOrdreDuJourVersions               OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_author")
+  authorOfPosteComments                     PosteComment[]
+  authorOfProcesVerbalVersions              ProcesVerbalVersion[]                   @relation("proces_verbal_version_author")
+  authorOfProcesVerbaux                     ProcesVerbal[]                          @relation("proces_verbaux_author")
+  authorOfPropositionAuditionVersions       PropositionAuditionVersion[]            @relation("proposition_audition_version_author")
+  authorOfPropositionCommentVersions        PropositionCommentVersion[]             @relation("proposition_comment_version_author")
+  authorOfRepresentantsDsj                  RepresentantDsj[]
+  authorOfSessionCommentVersions            SessionCommentVersion[]                 @relation("session_comment_version_author")
+  authorOfSyntheses                         Synthese[]
+  authorOfTechnicalAccountChanges           TechnicalAccountChange[]                @relation("technical_account_change_author")
+  authorOfUserStatusChanges                 UserStatusChange[]                      @relation("user_status_change_author")
+  authorOfVacancesPoste                     VacancePoste[]
+  createdObservations                       Observation[]                           @relation("user_to_observation")
+  creatorOfFiles                            File[]                                  @relation("file_creator")
+  deletorOfSessions                         Session[]                               @relation("session_deletion_author")
+  deportChanges                             MembreDeporteChange[]                   @relation("membre_deporte_change")
+  deports                                   MembreDeporte[]                         @relation("membre_deporte")
+  editorOfHelpPages                         HelpPage[]
+  editorOfNoticesDeRestitution              NoticeDeRestitution[]                   @relation("notice_de_restitution_editor")
+  editorOfOrdreDuJourBlocks                 OrdreDuJourProposition[]                @relation("ordre_du_jour_block_editor")
+  editorOfOrdreDuJourVersions               OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_editor")
+  editorOfProcesVerbalBlocks                ProcesVerbalProposition[]               @relation("proces_verbal_block_editor")
+  editorOfProcesVerbalNotes                 ProcesVerbalProposition[]               @relation("proces_verbal_note_editor")
+  editorOfProcesVerbalVersions              ProcesVerbalVersion[]                   @relation("proces_verbal_version_editor")
+  excludedJuridictionIds                    ExcludedJuridiction[]
+  excludedMagistrats                        ExcludedMagistrat[]
+  followedUpObservations                    Observation[]                           @relation("user_to_observation_follow_up")
+  impersonatedInFeedbacks                   Feedback[]                              @relation("feedback_impersonated")
+  impersonatorOfAuditionPublications        AuditionPublication[]                   @relation("audition_publication_impersonator")
+  impersonatorOfObservantAuditionVersions   ObservantAuditionVersion[]              @relation("observant_audition_version_impersonator")
+  impersonatorOfPropositionAuditionVersions PropositionAuditionVersion[]            @relation("proposition_audition_version_impersonator")
+  impersonatorOfPropositionCommentVersions  PropositionCommentVersion[]             @relation("proposition_comment_version_impersonator")
+  impersonatorOfSessionCommentVersions      SessionCommentVersion[]                 @relation("session_comment_version_impersonator")
+  memos                                     MembreMemo[]
+  newsReading                               NewsReading?
+  observationMembreComments                 ObservationMembreComment[]
+  ordresDuJourAuthor                        OrdreDuJour[]                           @relation("ordre_du_jour_author")
+  presidentDeSeanceOfNoticesDeRestitution   NoticeDeRestitution[]                   @relation("notice_de_restitution_president_de_seance")
+  presidentDeSeanceOfOrdreDuJourVersions    OrdreDuJourVersion[]
+  presidentDeSeanceOfProcesVerbaux          ProcesVerbalVersion[]                   @relation("proces_verbal_version_president_de_seance")
+  publishedVersions                         AffectationVersion[]                    @relation("affectation_version_publisher")
+  publisherOfAuditionPublications           AuditionPublication[]                   @relation("audition_publication_publisher")
+  rapporteurOnPropositionIds                PropositionToRapporteur[]
+  readerOfSyntheses                         SyntheseReader[]
+  removerOfNoticeDeRestitutionOrdresDuJour  NoticeDeRestitutionRemovedOrdreDuJour[] @relation("notice_de_restitution_ordre_du_jour_remover")
+  restitutionAuthorOfNoticesDeRestitution   NoticeDeRestitution[]                   @relation("notice_de_restitution_restitution_author")
+  secretaireDeSeanceOfNoticesDeRestitution  NoticeDeRestitution[]                   @relation("notice_de_restitution_secretaire_de_seance")
+  secretaireDeSeanceOfProcesVerbaux         ProcesVerbalVersion[]                   @relation("proces_verbal_version_secretaire_de_seance")
+  sessions                                  AuthSession[]
+  statusChangerOfFeedbacks                  Feedback[]                              @relation("feedback_status_changer")
+  statusChanges                             UserStatusChange[]                      @relation("user_status_change_user")
+  surveys                                   Survey[]
+  technicalAccountChanges                   TechnicalAccountChange[]                @relation("technical_account_change_user")
+  validatedSessions                         Session[]
+  validatorOfNoticesDeRestitution           NoticeDeRestitution[]                   @relation("notice_de_restitution_validator")
+  validatorOfOrdreDuJourVersions            OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_validator")
+  validatorOfProcesVerbalVersions           ProcesVerbalVersion[]                   @relation("proces_verbal_version_validator")
+  withdrawerOfCourDeCassationPostesProfiles CourDeCassationPosteProfile[]           @relation("cour_de_cassation_poste_profile_withdrawer")
 
-  @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::nominations_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::nominations_context.user_fonction_au_csm_enum])"))
+  @@unique([fonctionAuCsm], map: "users_fonction_au_csm_key", where: raw("fonction_au_csm <> ALL (ARRAY['SECRETAIRE_GENERAL_ADJOINT'::identity_and_access_context.user_fonction_au_csm_enum, 'AGENT_DU_POLE_NOMINATION'::identity_and_access_context.user_fonction_au_csm_enum])"))
   @@map("users")
   @@schema("identity_and_access_context")
 }
 
 model OpenIdRequest {
-  id        String   @db.Uuid
-  provider  String
-  nonce     Bytes    @db.ByteA
   challenge Bytes    @db.ByteA
   createdAt DateTime @default(now()) @map("created_at")
   expiresAt DateTime @map("expires_at")
+  id        String   @db.Uuid
+  nonce     Bytes    @db.ByteA
+  provider  String
 
   @@id([provider, id], name: "primaryKey")
   @@map("openid_request")
@@ -168,24 +166,24 @@ enum PrismaUserFonctionAuCsmEnum {
   AGENT_DU_POLE_NOMINATION
 
   @@map("user_fonction_au_csm_enum")
-  @@schema("nominations_context")
+  @@schema("identity_and_access_context")
 }
 
-model ExcludedJurisdiction {
-  userId         String @map("user_id") @db.Uuid
-  jurisdictionId String @map("jurisdiction_id")
+model ExcludedJuridiction {
+  juridictionId String @map("juridiction_id")
+  userId        String @map("user_id") @db.Uuid
 
-  jurisdiction Jurisdiction @relation(fields: [jurisdictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction, map: "excluded_jurisdictions_jurisdiction_id_jurisdictions_codejur_fk")
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "excluded_jurisdictions_user_id_users_id_fk")
+  juridiction Juridiction @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_juridiction_id_juridictions_codejur_fk")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_user_id_users_id_fk")
 
-  @@id([userId, jurisdictionId], map: "excluded_jurisdictions_user_id_jurisdiction_id_pk")
-  @@map("excluded_jurisdictions")
+  @@id([userId, juridictionId], map: "excluded_juridictions_user_id_juridiction_id_pk")
+  @@map("excluded_juridictions")
   @@schema("identity_and_access_context")
 }
 
 model ExcludedMagistrat {
-  userId      String @map("user_id") @db.Uuid
   magistratId String @map("magistrat_id") @db.Uuid
+  userId      String @map("user_id") @db.Uuid
 
   magistrat Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -197,8 +195,8 @@ model ExcludedMagistrat {
 
 // an address the website of the CSM could not identify until an administrator attaches it or sets it aside
 model UnrecognisedMagistratEmail {
-  email         String   @unique
   id            String   @id @db.Uuid
+  email         String   @unique
   lastAttemptAt DateTime @map("last_attempt_at") @db.Timestamp(3)
 
   @@map("unrecognised_magistrat_email")
@@ -207,10 +205,10 @@ model UnrecognisedMagistratEmail {
 
 // an address an administrator attached to a magistrat that the identification reads before the one of LOLFI
 model AttachedMagistratEmail {
+  id          String   @id @db.Uuid
   attachedAt  DateTime @map("attached_at") @db.Timestamp(3)
   authorId    String?  @map("author_id") @db.Uuid
   email       String   @unique
-  id          String   @id @db.Uuid
   magistratId String   @map("magistrat_id") @db.Uuid
 
   author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
@@ -221,13 +219,13 @@ model AttachedMagistratEmail {
 }
 
 model UserStatusChange {
-  userId    String               @map("user_id") @db.Uuid
   changedAt DateTime             @map("changed_at") @db.Timestamp(6)
-  status    PrismaUserStatusEnum
   changedBy String?              @map("changed_by") @db.Uuid
+  status    PrismaUserStatusEnum
+  userId    String               @map("user_id") @db.Uuid
 
-  user   User  @relation("user_status_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("user_status_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("user_status_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("user_status_changes")
@@ -235,13 +233,13 @@ model UserStatusChange {
 }
 
 model AdminRightChange {
-  userId    String                     @map("user_id") @db.Uuid
-  changedAt DateTime                   @map("changed_at") @db.Timestamp(6)
   change    PrismaAdminRightChangeEnum
+  changedAt DateTime                   @map("changed_at") @db.Timestamp(6)
   changedBy String?                    @map("changed_by") @db.Uuid
+  userId    String                     @map("user_id") @db.Uuid
 
-  user   User  @relation("admin_right_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("admin_right_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("admin_right_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("admin_right_changes")
@@ -249,13 +247,13 @@ model AdminRightChange {
 }
 
 model TechnicalAccountChange {
-  userId      String   @map("user_id") @db.Uuid
   changedAt   DateTime @map("changed_at") @db.Timestamp(6)
-  isTechnical Boolean  @map("is_technical")
   changedBy   String?  @map("changed_by") @db.Uuid
+  isTechnical Boolean  @map("is_technical")
+  userId      String   @map("user_id") @db.Uuid
 
-  user   User  @relation("technical_account_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("technical_account_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("technical_account_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("technical_account_changes")
@@ -265,9 +263,9 @@ model TechnicalAccountChange {
 /// No index: a row lives 16 minutes at most, and bcrypt caps how many logins the API checks per second
 model LoginAttempt {
   id             String   @id @db.Uuid
+  attemptedAt    DateTime @map("attempted_at") @db.Timestamp(6)
   email          String   @db.VarChar
   ip             String   @db.VarChar
-  attemptedAt    DateTime @map("attempted_at") @db.Timestamp(6)
   /// The known browser it comes from: its failures then count for this browser, not for the address
   knownBrowserId String?  @map("known_browser_id") @db.Uuid
 

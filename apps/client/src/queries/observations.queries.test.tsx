@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { httpAssert } from '@/utils/http-exception';
@@ -12,7 +13,7 @@ import {
 } from './observations.queries';
 
 function withClient(client: QueryClient) {
-  return (props: { children: React.ReactNode }) => (
+  return (props: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{props.children}</QueryClientProvider>
   );
 }
@@ -51,7 +52,7 @@ describe('useDeleteObservationMutation', () => {
     const client = new QueryClient({
       defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
     });
-    const path = { nominationFileId: 'nomination-file', sessionId: 'session' };
+    const path = { propositionId: 'proposition', sessionId: 'session' };
 
     const { result } = renderHook(
       () => ({ deletion: useDeleteObservationMutation(), observations: useObservationsQuery(path) }),

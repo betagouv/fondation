@@ -10,7 +10,6 @@ import {
   Patch,
   Post,
   Put,
-  StreamableFile,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
@@ -18,21 +17,20 @@ import { ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { createdDocument, documentOfRoute, LogAction } from '../../action-log';
-import { FILE_MIME_TYPES } from '../../framework/files';
 import { ParseBigIntPipe } from '../../framework/pipes';
 import { AuthedUser, HasRole } from '../../simple-auth';
 
 import {
   CreatedOrdreDuJourDto,
   CreateOrUpdateOrdreDuJourDto,
-  EditOrdreDuJourFileBlockDto,
-  UpdateOrdreDuJourFilesDto,
+  EditOrdreDuJourPropositionBlockDto,
   UpdateOrdreDuJourMetadataDto,
+  UpdateOrdreDuJourPropositionsDto,
 } from './infrastructure/ordres-du-jour.dto';
 import { OrdresDuJourFilter } from './infrastructure/ordres-du-jour.filter';
 import { DetailedOrdreDuJourDocumentBlocksDto } from './infrastructure/queries/details-ordre-du-jour-document-blocks.query';
-import { DetailedOrdreDuJourFilesDto } from './infrastructure/queries/details-ordre-du-jour-files.query';
 import { DetailedOrdreDuJourMetadata } from './infrastructure/queries/details-ordre-du-jour-metadata.query';
+import { DetailedOrdreDuJourPropositionsDto } from './infrastructure/queries/details-ordre-du-jour-propositions.query';
 import { DetailedSessionOrdreDuJour } from './infrastructure/queries/details-session-ordre-du-jour.query';
 import { OrdresDuJourService } from './ordres-du-jour.service';
 
@@ -57,10 +55,10 @@ export class OrdresDuJourController {
     return this.ordresDuJour.createOrdreDuJour({
       authorId: authUser.id,
       date: body.date,
-      nominationFileIds: body.nominationFileIds,
       presidentDeSeanceId: body.presidentDeSeanceId,
+      propositionIds: body.propositionIds,
+      seanceDate: body.seanceDate,
       sessionId,
-      sessionMeetingDate: body.sessionMeetingDate,
     });
   }
 
@@ -79,24 +77,24 @@ export class OrdresDuJourController {
       date: body.date,
       ordreDuJourId,
       presidentDeSeanceId: body.presidentDeSeanceId,
-      sessionMeetingDate: body.sessionMeetingDate,
+      seanceDate: body.seanceDate,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Put('/ordres-du-jour/:ordreDuJourId/files')
+  @Put('/ordres-du-jour/:ordreDuJourId/propositions')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
-  @LogAction('ORDRE_DU_JOUR_FILES_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
-  updateOrdreDuJourFiles(
+  @LogAction('ORDRE_DU_JOUR_PROPOSITIONS_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
+  updateOrdreDuJourPropositions(
     @Param('ordreDuJourId') ordreDuJourId: string,
     @AuthedUser() authUser: { id: string },
-    @Body() body: UpdateOrdreDuJourFilesDto,
+    @Body() body: UpdateOrdreDuJourPropositionsDto,
   ): Promise<void> {
-    return this.ordresDuJour.updateOrdreDuJourFiles({
+    return this.ordresDuJour.updateOrdreDuJourPropositions({
       authorId: authUser.id,
-      nominationFileIds: body.nominationFileIds,
       ordreDuJourId,
+      propositionIds: body.propositionIds,
     });
   }
 
@@ -120,13 +118,6 @@ export class OrdresDuJourController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/ordres-du-jour/:ordreDuJourId.pdf')
-  @ApiOkResponse({ content: { [FILE_MIME_TYPES.pdf]: {} } })
-  generateOrdreDuJourPdf(@Param('ordreDuJourId') ordreDuJourId: string): Promise<StreamableFile> {
-    return this.ordresDuJour.getOrCreateOrdreDuJourDocumentPdf({ id: ordreDuJourId });
-  }
-
-  @HasRole('SECRETARIAT_GENERAL')
   @Get('/ordres-du-jour/:ordreDuJourId')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourMetadata })
   detailsOrdreDuJourMetadata(
@@ -136,12 +127,12 @@ export class OrdresDuJourController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/ordres-du-jour/:ordreDuJourId/files')
-  @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourFilesDto })
-  detailsOrdreDuJourFiles(
+  @Get('/ordres-du-jour/:ordreDuJourId/propositions')
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedOrdreDuJourPropositionsDto })
+  detailsOrdreDuJourPropositions(
     @Param('ordreDuJourId') ordreDuJourId: string,
-  ): Promise<DetailedOrdreDuJourFilesDto> {
-    return this.ordresDuJour.detailsOrdreDuJourFiles({ ordreDuJourId });
+  ): Promise<DetailedOrdreDuJourPropositionsDto> {
+    return this.ordresDuJour.detailsOrdreDuJourPropositions({ ordreDuJourId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -154,37 +145,41 @@ export class OrdresDuJourController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Patch('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
+  @Patch('/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ format: 'int64', name: 'nominationFileId', type: 'string' })
+  @ApiParam({ format: 'int64', name: 'propositionId', type: 'string' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
-  editOrdreDuJourFileBlock(
+  editOrdreDuJourPropositionBlock(
     @AuthedUser() authUser: { id: string },
     @Param('ordreDuJourId') ordreDuJourId: string,
-    @Param('nominationFileId', ParseBigIntPipe) fileId: bigint,
-    @Body() { html, outdated }: EditOrdreDuJourFileBlockDto,
+    @Param('propositionId', ParseBigIntPipe) ordreDuJourPropositionId: bigint,
+    @Body() { html, outdated }: EditOrdreDuJourPropositionBlockDto,
   ): Promise<void> {
-    return this.ordresDuJour.editOrdreDuJourFileBlock({
+    return this.ordresDuJour.editOrdreDuJourPropositionBlock({
       authorId: authUser.id,
-      fileId,
       html,
       ordreDuJourId,
+      ordreDuJourPropositionId,
       outdated,
     });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Delete('/ordres-du-jour/:ordreDuJourId/blocks/files/:nominationFileId')
+  @Delete('/ordres-du-jour/:ordreDuJourId/blocks/propositions/:propositionId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ format: 'int64', name: 'nominationFileId', type: 'string' })
+  @ApiParam({ format: 'int64', name: 'propositionId', type: 'string' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', ORDRE_DU_JOUR_OF_ROUTE)
-  resetOrdreDuJourFileBlock(
+  resetOrdreDuJourPropositionBlock(
     @AuthedUser() authUser: { id: string },
     @Param('ordreDuJourId') ordreDuJourId: string,
-    @Param('nominationFileId', ParseBigIntPipe) fileId: bigint,
+    @Param('propositionId', ParseBigIntPipe) ordreDuJourPropositionId: bigint,
   ): Promise<void> {
-    return this.ordresDuJour.resetOrdreDuJourFileBlock({ authorId: authUser.id, fileId, ordreDuJourId });
+    return this.ordresDuJour.resetOrdreDuJourPropositionBlock({
+      authorId: authUser.id,
+      ordreDuJourId,
+      ordreDuJourPropositionId,
+    });
   }
 
   @HasRole('SECRETARIAT_GENERAL')

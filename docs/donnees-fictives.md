@@ -32,8 +32,8 @@ archive avant le succès de la première peut les faire passer dans le désordre
 
 ## Remesurer la prod
 
-Les titulaires par sorte de poste (`holders` de
-[position-kinds.json](../packages/lolfi/fictitious-archive/referential/position-kinds.json)) et les chiffres
+Les titulaires par sorte de poste (`magistrats` de
+[poste-kinds.json](../packages/lolfi/fictitious-archive/referential/poste-kinds.json)) et les chiffres
 de la veille des postes se relèvent en prod, en lecture seule. On ne relève que des comptes, des parts et
 des déciles, jamais une valeur propre à une personne. Les déciles ne se publient que pour un groupe d'au
 moins 30 magistrats. Le dépôt est public.
@@ -49,10 +49,10 @@ scalingo --region osc-secnum-fr1 --app fondation-api-production run --file reque
 Titulaires actifs par sorte de poste :
 
 ```sql
-SELECT p.function_id, p.jurisdiction_type_id, p.grade_id, COUNT(m.id) AS holders
-FROM data_administration_context.position AS p
+SELECT p.fonction_id, p.juridiction_type_id, p.grade_id, COUNT(m.id) AS magistrats
+FROM data_administration_context.poste AS p
   INNER JOIN data_administration_context.magistrat AS m
-    ON m.current_position_id = p.id::TEXT AND m.status = 'ACTIVE'
+    ON m.current_poste_id = p.id::TEXT AND m.status = 'ACTIVE'
 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
 ```
 
@@ -60,15 +60,15 @@ Chiffres de la veille des postes, par poste :
 
 ```sql
 WITH veille AS (
-  SELECT p.function_id || ' ' || p.jurisdiction_type_id AS poste, m.*,
+  SELECT p.fonction_id || ' ' || p.juridiction_type_id AS poste, m.*,
     EXTRACT(EPOCH FROM AGE(m.birth_date)) / 31557600 AS age,
     EXTRACT(EPOCH FROM AGE(m.installation_date)) / 31557600 AS anciennete
   FROM data_administration_context.magistrat AS m
-    INNER JOIN data_administration_context.position AS p ON p.id = NULLIF(m.current_position_id, '')::INT
+    INNER JOIN data_administration_context.poste AS p ON p.id = NULLIF(m.current_poste_id, '')::INT
   WHERE m.status = 'ACTIVE' AND (
-    (p.jurisdiction_type_id = 'CC' AND p.function_id IN ('ACC', 'C', 'C SE', 'CR', 'PC', 'PP'))
-    OR (p.jurisdiction_type_id = 'CA' AND p.function_id = 'PP')
-    OR (p.jurisdiction_type_id = 'TJ' AND p.function_id = 'P'))
+    (p.juridiction_type_id = 'CC' AND p.fonction_id IN ('ACC', 'C', 'C SE', 'CR', 'PC', 'PP'))
+    OR (p.juridiction_type_id = 'CA' AND p.fonction_id = 'PP')
+    OR (p.juridiction_type_id = 'TJ' AND p.fonction_id = 'P'))
 )
 SELECT poste, COUNT(*) AS titulaires,
   ROUND(100.0 * COUNT(installation_date) / COUNT(*)) AS pct_dates,
@@ -77,12 +77,12 @@ SELECT poste, COUNT(*) AS titulaires,
   COUNT(*) FILTER (WHERE age >= 67) AS au_dela_de_67,
   COUNT(*) FILTER (WHERE anciennete BETWEEN 6.5 AND 7) AS pres_de_7_ans,
   COUNT(*) FILTER (WHERE EXISTS (
-    SELECT 1 FROM data_administration_context.nomination AS n WHERE n.magistrat_id = veille.external_id
+    SELECT 1 FROM data_administration_context.transparence AS t WHERE t.magistrat_id = veille.external_id
   )) AS en_session
 FROM veille GROUP BY 1 ORDER BY 1;
 ```
 
-La même table `veille` donne les positions administratives (`GROUP BY admin_position`). Pour un groupe de
+La même table `veille` donne les positions administratives (`GROUP BY position_administrative`). Pour un groupe de
 moins de 30 magistrats, seuls les comptes s'écrivent dans le générateur.
 
 ## Remettre à zéro
@@ -90,8 +90,9 @@ moins de 30 magistrats, seuls les comptes s'écrivent dans le générateur.
 Le script [empty-local-or-staging-except-accounts.mjs](../apps/api/scripts/empty-local-or-staging-except-accounts.mjs)
 vide les sessions et ce qui en découle. Cela comprend les copies LOLFI, les magistrats, les dossiers,
 les rapports, les documents, les observations, les auditions, les ingestions et leurs fichiers. Il garde
-les comptes de connexion, le centre d'aide et ses fichiers, les retours, les avis et les contacts du
-ministère. Les juridictions exclues des membres sont effacées avec les juridictions qu'elles référencent.
+les comptes de connexion, le centre d'aide et ses fichiers, les retours, les avis et les
+représentants de la DSJ. Les juridictions exclues des membres sont effacées avec les juridictions
+qu'elles référencent.
 Il refuse toute autre base que celle du local ou de staging. Il n'efface rien sans `--confirm` suivi du
 nom de la base. Il ne se lance jamais pendant une ingestion.
 

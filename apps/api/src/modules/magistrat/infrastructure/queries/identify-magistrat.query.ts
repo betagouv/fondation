@@ -19,7 +19,7 @@ export class IdentifyMagistratQuery {
       where: { email: query.email },
     });
     if (attached && recognisesThroughAttachment(attached.magistrat))
-      return { status: 'ACTIVE', magistrat: { id: attached.magistrat.id } };
+      return { magistrat: { id: attached.magistrat.id }, status: 'ACTIVE' };
 
     // Two rows tell an address held by several magistrats, which identifies none of them
     const [magistrat, homonym] = await this.db.tx.$queryRawTyped(
@@ -27,7 +27,7 @@ export class IdentifyMagistratQuery {
     );
 
     return magistrat && !homonym
-      ? { status: 'ACTIVE', magistrat: { id: magistrat.id } }
+      ? { magistrat: { id: magistrat.id }, status: 'ACTIVE' }
       : { status: 'UNKNOWN' };
   }
 }
@@ -38,12 +38,12 @@ export class IdentifyMagistratDto extends createZodDto(z.object({ email: z.email
 const identifiedMagistratSchema = z
   .discriminatedUnion('status', [
     z.object({
+      magistrat: z.object({
+        id: z.uuid().meta({ description: 'The Fondation identifier, to read the status again later' }),
+      }),
       status: z.literal('ACTIVE').meta({
         description:
           'The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_',
-      }),
-      magistrat: z.object({
-        id: z.uuid().meta({ description: 'The Fondation identifier, to read the status again later' }),
       }),
     }),
     z.object({
@@ -55,6 +55,6 @@ const identifiedMagistratSchema = z
   ])
   .meta({ id: 'IdentifiedMagistratDto' });
 
-// A union has no members known statically: TypeScript refuses it as a base class (TS2509)
+// A union has no membres known statically: TypeScript refuses it as a base class (TS2509)
 export type IdentifiedMagistratDto = z.infer<typeof identifiedMagistratSchema>;
 export const IdentifiedMagistratDto = createZodDto(identifiedMagistratSchema);

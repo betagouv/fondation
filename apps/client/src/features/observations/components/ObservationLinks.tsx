@@ -55,10 +55,10 @@ function ObservantName(props: { children: ReactNode; magistrat: { name: string }
 export function ObservationLinks(props: {
   context?: 'sg' | 'membre';
   sessionId: string;
-  nominationFile: {
+  proposition: {
     id: string;
     name: string;
-    legacyObservers: readonly string[];
+    observantsAnnonces: readonly string[];
     observations: {
       audition: { date: PlainDateOnly; time: PlainTimeOnly } | null;
       id: string;
@@ -70,26 +70,26 @@ export function ObservationLinks(props: {
 }) {
   return (
     <div className="flex flex-col gap-1">
-      {props.nominationFile.legacyObservers.length > 0 && (
+      {props.proposition.observantsAnnonces.length > 0 && (
         <div className="text-sm">
           <span className="font-medium text-(--text-mention-grey)">
             <FormattedMessage defaultMessage="LODAM :" />{' '}
           </span>
-          <span>{props.nominationFile.legacyObservers.join(', ')}</span>
+          <span>{props.proposition.observantsAnnonces.join(', ')}</span>
         </div>
       )}
 
-      {props.nominationFile.observations.length > 0 && (
+      {props.proposition.observations.length > 0 && (
         <ul className="fr-m-0 fr-p-0 flex list-none flex-col gap-y-1 text-sm">
-          {props.nominationFile.observations.map((obs) => (
+          {props.proposition.observations.map((obs) => (
             <li className="fr-p-0" key={obs.id}>
               <Link
                 className="bg-none! text-sm leading-6 whitespace-normal text-(--text-action-high-blue-france)"
                 to={getObservationDetailsPath({
                   context: props.context ?? 'sg',
-                  sessionId: props.sessionId,
-                  nominationFileId: props.nominationFile.id,
                   observationId: obs.id,
+                  propositionId: props.proposition.id,
+                  sessionId: props.sessionId,
                 })}
               >
                 <ObservantName magistrat={obs.magistrat}>
@@ -105,7 +105,7 @@ export function ObservationLinks(props: {
         </ul>
       )}
 
-      {!props.nominationFile.legacyObservers?.length && !props.nominationFile.observations?.length ? (
+      {!props.proposition.observantsAnnonces?.length && !props.proposition.observations?.length ? (
         <span className="text-sm text-(--text-mention-grey)">-</span>
       ) : null}
     </div>

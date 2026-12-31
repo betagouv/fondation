@@ -1,0 +1,438 @@
+import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
+import Input from '@codegouvfr/react-dsfr/Input';
+import Select from '@codegouvfr/react-dsfr/Select';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
+import { useCallback, useEffect, useMemo, type ChangeEvent } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { useLocation } from 'react-router';
+import z from 'zod';
+
+import { AbsentMembreSelector } from '@/features/documents/components/AbsentMembreSelector';
+import { PresidentDeSeanceSelector } from '@/features/documents/components/PresidentDeSeanceSelector';
+import { RepresentantDsjSelector } from '@/features/documents/components/RepresentantDsjSelector';
+import { useProcesVerbal } from '@/features/documents/context/ProcesVerbalContext';
+import { FormationEnumMessages } from '@/shared/enums/formation.enum';
+import { RequiredLabel } from '@/shared/ui/required-label';
+import { ToggleSwitch } from '@/shared/ui/toggle-switch';
+import { dateOnlyCodec, dateOnlyToIso, formatDateOnly } from '@/utils/date-only.util';
+import { normalizeSessionName } from '@/utils/session.utils';
+import { capitalize } from '@/utils/string.utils';
+import { formTimeOnlyCodec, timeOnlyToDate, timeOnlyToString } from '@/utils/time-only.util';
+import { membreFullName, toInitials } from '@/utils/user.utils';
+import {
+  useListOrdresDuJourForNewProcesVerbalQuery,
+  useListSecretairesDeSeanceQuery,
+} from '@queries/ordre-du-jour.queries';
+
+const ProcesVerbalMetadataSchema = z
+  .object({
+    hasRenunciation: z.boolean(),
+    membreIds: z.array(z.uuid()),
+    ordreDuJourId: z.string().nonempty('Veuillez sélectionner un ordre du jour'),
+    presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
+    representantDsjId: z.string().nonempty('Veuillez sélectionner un représentant DSJ'),
+    seanceDate: dateOnlyCodec,
+    seanceEndingTime: formTimeOnlyCodec,
+    seanceStartingTime: formTimeOnlyCodec,
+    secretaireDeSeanceId: z.uuid('Veuillez sélectionner un secrétaire'),
+  })
+  .superRefine(({ seanceStartingTime, seanceEndingTime }, ctx) => {
+    const start = timeOnlyToDate(seanceStartingTime);
+    if (!start) {
+      ctx.issues.push({
+        code: 'invalid_type',
+        expected: 'string',
+        input: seanceStartingTime,
+        path: ['seanceStartingTime'],
+      });
+    }
+
+    const end = timeOnlyToDate(seanceEndingTime);
+    if (!end) {
+      ctx.issues.push({
+        code: 'invalid_type',
+        expected: 'string',
+        input: seanceEndingTime,
+        path: ['seanceEndingTime'],
+      });
+    }
+
+    if (start && end && start.getTime() > end.getTime()) {
+      ctx.issues.push({
+        code: 'custom',
+        input: seanceStartingTime,
+        message: `L'heure de début doit être avant l'heure de fin`,
+        path: ['seanceStartingTime'],
+      });
+      ctx.issues.push({
+        code: 'custom',
+        input: seanceEndingTime,
+        message: `L'heure de fin doit être après l'heure de début`,
+        path: ['seanceEndingTime'],
+      });
+    }
+  });
+
+export function ProcesVerbalForm() {
+  const {
+    cancel,
+    changedSinceValidation,
+    procesVerbal: metadata,
+    procesVerbalId,
+    recordedMembreIds,
+    session,
+    submit,
+  } = useProcesVerbal();
+  const { formatMessage } = useIntl();
+  const { state } = useLocation();
+  const requestedOrdreDuJourId: string | null =
+    typeof state?.ordreDuJourId === 'string' ? state.ordreDuJourId : null;
+
+  const { data: secretairesDeSeanceData, isFetching: isFetchingSecretairesDeSeance } =
+    useListSecretairesDeSeanceQuery();
+
+  const { data: ordresDuJour, isFetchedAfterMount: areOrdresDuJourFresh } =
+    useListOrdresDuJourForNewProcesVerbalQuery({
+      ignoreProcesVerbalId: procesVerbalId ?? undefined,
+      sessionId: session.id,
+    });
+
+  const secretairesDeSeance = useMemo(() => secretairesDeSeanceData?.items ?? [], [secretairesDeSeanceData]);
+  const isRequestedOrdreDuJourListed =
+    ordresDuJour?.items.some(({ id }) => id === requestedOrdreDuJourId) ?? false;
+  // the table's button names the ordre du jour: it stays chosen unless the fresh list no longer offers it
+  const lockedOrdreDuJourId =
+    !procesVerbalId && (!areOrdresDuJourFresh || isRequestedOrdreDuJourListed)
+      ? requestedOrdreDuJourId
+      : null;
+
+  const defaultValues = useMemo(
+    () => ({
+      hasRenunciation: metadata?.hasRenunciation ?? true,
+      membreIds: metadata?.membreIds ?? ([] as string[]),
+      ordreDuJourId: metadata?.ordreDuJourId ?? '',
+      presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
+      representantDsjId: metadata?.representantDsjId ?? '',
+      seanceDate: dateOnlyToIso(metadata?.seanceDate) ?? format(new Date(), 'yyyy-MM-dd'),
+      seanceEndingTime: metadata?.seanceEndingTime
+        ? (timeOnlyToString(metadata.seanceEndingTime, 'HH:mm') ?? '')
+        : '',
+      seanceStartingTime: metadata?.seanceStartingTime
+        ? (timeOnlyToString(metadata.seanceStartingTime, 'HH:mm') ?? '')
+        : '',
+      secretaireDeSeanceId: metadata?.secretaireDeSeanceId ?? '',
+    }),
+    [metadata],
+  );
+
+  const {
+    control,
+    getValues,
+    setValue,
+    setValues,
+    handleSubmit,
+    subscribe,
+    formState: { errors, isDirty, isValid, dirtyFields },
+  } = useForm({
+    defaultValues,
+    mode: 'all',
+    resolver: zodResolver(ProcesVerbalMetadataSchema),
+  });
+
+  useEffect(() => {
+    if (!secretairesDeSeance.length || dirtyFields.secretaireDeSeanceId || metadata?.secretaireDeSeanceId)
+      return;
+
+    const secretaireDeSeance = secretairesDeSeance.find((m) => m.fonctionAuCsm === 'SECRETAIRE_GENERAL');
+    if (secretaireDeSeance) {
+      setValue('secretaireDeSeanceId', secretaireDeSeance.id, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
+    }
+  }, [secretairesDeSeance, metadata, dirtyFields, setValue]);
+
+  useEffect(() => {
+    const unsubscribe = subscribe({
+      callback: (state) => {
+        // setValues below notifies without a name, which reaches this subscription too
+        if (state.name !== 'ordreDuJourId') return;
+
+        const ordreDuJour = (ordresDuJour?.items ?? []).find(
+          (ordreDuJour) => ordreDuJour.id === state.values.ordreDuJourId,
+        );
+        if (!ordreDuJour) return;
+
+        const noticeDeRestitution = ordreDuJour.noticeDeRestitution;
+        const startTime = noticeDeRestitution?.startTime
+          ? formTimeOnlyCodec.encode(noticeDeRestitution.startTime)
+          : '';
+        const endTime = noticeDeRestitution?.endTime
+          ? formTimeOnlyCodec.encode(noticeDeRestitution.endTime)
+          : '';
+
+        // only the fields the ordre du jour fills: validating the others flags them before the user gets to them
+        setValues(
+          {
+            ...(ordreDuJour.presidentDeSeance.id
+              ? { presidentDeSeanceId: ordreDuJour.presidentDeSeance.id }
+              : {}),
+            ...(noticeDeRestitution && !noticeDeRestitution.hasRenunciation
+              ? { hasRenunciation: false }
+              : {}),
+            ...(noticeDeRestitution?.representantDsjId
+              ? { representantDsjId: noticeDeRestitution.representantDsjId }
+              : {}),
+            ...(noticeDeRestitution?.absentMembres
+              ? { membreIds: [...noticeDeRestitution.absentMembres] }
+              : {}),
+            ...(noticeDeRestitution?.secretaireDeSeanceId
+              ? { secretaireDeSeanceId: noticeDeRestitution.secretaireDeSeanceId }
+              : {}),
+            seanceDate: dateOnlyToIso(noticeDeRestitution?.date ?? ordreDuJour.seanceDate),
+            ...(endTime ? { seanceEndingTime: endTime } : {}),
+            ...(startTime ? { seanceStartingTime: startTime } : {}),
+          },
+          { shouldDirty: true, shouldTouch: true, shouldValidate: true },
+        );
+      },
+      formState: { dirtyFields: true, values: true },
+      name: 'ordreDuJourId',
+    });
+
+    return unsubscribe;
+  }, [subscribe, setValues, ordresDuJour]);
+
+  // a cached list can predate the notice and the selection is never redone once the fresh one arrives
+  useEffect(() => {
+    if (!areOrdresDuJourFresh || !lockedOrdreDuJourId || getValues('ordreDuJourId')) return;
+
+    setValue('ordreDuJourId', lockedOrdreDuJourId, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+  }, [areOrdresDuJourFresh, getValues, lockedOrdreDuJourId, setValue]);
+
+  // a failed creation refreshes the list: an ordre du jour that got its procès-verbal meanwhile must be chosen again
+  useEffect(() => {
+    if (procesVerbalId || !areOrdresDuJourFresh) return;
+
+    const ordreDuJourId = getValues('ordreDuJourId');
+    if (ordreDuJourId && !ordresDuJour?.items.some(({ id }) => id === ordreDuJourId)) {
+      setValue('ordreDuJourId', '', { shouldValidate: true });
+    }
+  }, [ordresDuJour, areOrdresDuJourFresh, getValues, procesVerbalId, setValue]);
+
+  const onOrdreDuJourSelected = useCallback(
+    (event: ChangeEvent<HTMLSelectElement>) => {
+      const ordreDuJourId: string = event.currentTarget.value;
+      if (!ordreDuJourId) return;
+
+      setValue('ordreDuJourId', ordreDuJourId, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
+    },
+    [setValue],
+  );
+
+  return (
+    <form onSubmit={handleSubmit(submit)} className="mx-auto max-w-2xl">
+      <Controller
+        name="ordreDuJourId"
+        control={control}
+        render={({ field }) => (
+          <Select
+            disabled={
+              Boolean(procesVerbalId) ||
+              lockedOrdreDuJourId !== null ||
+              (ordresDuJour?.items ?? []).length === 0
+            }
+            hint={
+              field.value === lockedOrdreDuJourId ? (
+                <FormattedMessage defaultMessage="Choisi depuis le tableau de la documentation" />
+              ) : undefined
+            }
+            label={
+              <RequiredLabel>
+                <FormattedMessage defaultMessage="Ordre du jour" />
+              </RequiredLabel>
+            }
+            nativeSelectProps={{ ...field, onChange: onOrdreDuJourSelected }}
+            state={errors.ordreDuJourId ? 'error' : 'default'}
+            stateRelatedMessage={errors.ordreDuJourId?.message}
+          >
+            <option value="" disabled>
+              <FormattedMessage defaultMessage="Sélectionner un ordre du jour" />
+            </option>
+            {(ordresDuJour?.items ?? []).map((ordreDuJour) => (
+              <option value={ordreDuJour.id} key={ordreDuJour.id}>
+                <FormattedMessage
+                  defaultMessage={`ODJ {date} - {name} - {initials} - {formation}`}
+                  values={{
+                    date: formatDateOnly(ordreDuJour.seanceDate),
+                    formation: capitalize(formatMessage(FormationEnumMessages[ordreDuJour.formation])),
+                    initials: toInitials(ordreDuJour.presidentDeSeance),
+                    name: normalizeSessionName(ordreDuJour.session),
+                  }}
+                />
+              </option>
+            ))}
+          </Select>
+        )}
+      />
+
+      <Controller
+        name="seanceDate"
+        control={control}
+        render={({ field }) => (
+          <Input
+            label={
+              <FormattedMessage
+                defaultMessage={`<mandatory>Date de la séance</mandatory>`}
+                values={{ mandatory: (chunk) => <RequiredLabel>{chunk}</RequiredLabel> }}
+              />
+            }
+            nativeInputProps={{ type: 'date', ...field }}
+            state={errors.seanceDate ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceDate?.message}
+          />
+        )}
+      />
+
+      <Controller
+        name="seanceStartingTime"
+        control={control}
+        render={({ field }) => (
+          <Input
+            label={
+              <RequiredLabel>
+                <FormattedMessage defaultMessage="Heure de début de la séance" />
+              </RequiredLabel>
+            }
+            nativeInputProps={{ type: 'time', ...field }}
+            state={errors.seanceStartingTime ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceStartingTime?.message}
+          />
+        )}
+      />
+
+      <Controller
+        name="seanceEndingTime"
+        control={control}
+        render={({ field }) => (
+          <Input
+            label={
+              <RequiredLabel>
+                <FormattedMessage defaultMessage="Heure de fin de la séance" />
+              </RequiredLabel>
+            }
+            nativeInputProps={{ type: 'time', ...field }}
+            state={errors.seanceEndingTime ? 'error' : 'default'}
+            stateRelatedMessage={errors.seanceEndingTime?.message}
+          />
+        )}
+      />
+
+      <PresidentDeSeanceSelector
+        // oxlint-disable-next-line typescript/no-explicit-any
+        control={control as any}
+        formation={session.formation}
+        includeIds={recordedMembreIds}
+        name="presidentDeSeanceId"
+      />
+
+      <AbsentMembreSelector
+        name="membreIds"
+        formation={session.formation}
+        // oxlint-disable-next-line typescript/no-explicit-any
+        control={control as any}
+        includeIds={recordedMembreIds}
+      />
+
+      <Controller
+        control={control}
+        name="secretaireDeSeanceId"
+        render={({ field }) => (
+          <Select
+            disabled={field.disabled || isFetchingSecretairesDeSeance}
+            label={
+              <RequiredLabel>
+                <FormattedMessage defaultMessage={'Secrétaire de séance'} />
+              </RequiredLabel>
+            }
+            nativeSelectProps={{
+              onChange: (e) => field.onChange(e.target.value),
+              value: field.value,
+            }}
+            state={errors.secretaireDeSeanceId ? 'error' : undefined}
+            stateRelatedMessage={errors.secretaireDeSeanceId?.message}
+          >
+            <option value="" disabled>
+              <FormattedMessage defaultMessage={'Sélectionner le secrétaire général'} />
+            </option>
+
+            {secretairesDeSeance.map((s) => (
+              <option key={s.id} value={s.id}>
+                {membreFullName(s)}
+              </option>
+            ))}
+          </Select>
+        )}
+      />
+
+      <RepresentantDsjSelector
+        label={
+          <RequiredLabel>
+            <FormattedMessage defaultMessage={`Représentant DSJ`} />
+          </RequiredLabel>
+        }
+        // oxlint-disable-next-line typescript/no-explicit-any
+        control={control as any}
+        name="representantDsjId"
+      />
+
+      <Controller
+        name="hasRenunciation"
+        control={control}
+        render={({ field }) => (
+          <ToggleSwitch
+            label={
+              <FormattedMessage
+                defaultMessage={`Renonciation du ministère au délai de convocation de huit jours`}
+              />
+            }
+            checked={field.value}
+            onChange={field.onChange}
+            name={field.name}
+            disabled={field.disabled}
+          />
+        )}
+      />
+
+      <ButtonsGroup
+        className="fr-mt-6v"
+        alignment="right"
+        inlineLayoutWhen="md and up"
+        buttons={[
+          { children: 'Annuler', onClick: cancel, priority: 'secondary', type: 'button' },
+          {
+            children: procesVerbalId ? (
+              <FormattedMessage defaultMessage="Mettre à jour" />
+            ) : (
+              <FormattedMessage defaultMessage="Générer le PV" />
+            ),
+            disabled:
+              !isValid || (Boolean(procesVerbalId) && !isDirty && changedSinceValidation.length === 0),
+            type: 'submit',
+          },
+        ]}
+      />
+    </form>
+  );
+}

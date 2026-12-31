@@ -35,12 +35,12 @@ export class MultipartFile extends File {
       buffers,
       filename: this.name,
       options: {
-        id: this.id,
-        path: this.path,
-        overrideFiles: this.overrideFiles,
         deleteOnFail: this.deleteOnFail,
-        type: this.mimeType,
+        id: this.id,
         lastModified: this.lastModified,
+        overrideFiles: this.overrideFiles,
+        path: this.path,
+        type: this.mimeType,
       },
     });
   }

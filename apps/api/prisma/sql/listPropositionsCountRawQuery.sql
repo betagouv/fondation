@@ -1,0 +1,90 @@
+-- @param {String} $1:versionId?
+
+-- @param $2:priorites?
+-- @param {Boolean} $3:hasNoPriorite?
+-- @param $4:rapporteurIds?
+-- @param {Boolean} $5:hasNoRapporteur?
+-- @param $6:issues?
+-- @param {Boolean} $7:hasNoIssue
+-- @param {String} $8:search?
+
+-- @param {String} $9:sessionId
+-- @param {Boolean} $10:missingEvaluation?
+-- @param $11:propositionIds?
+
+SELECT COUNT(p.id)
+
+FROM
+  sessions_context.proposition AS p,
+
+  TO_TSQUERY('unaccent_fr'::REGCONFIG, /* search */$8::TEXT) AS query
+
+-- see listPropositionsRawQuery.sql
+WHERE (
+  p.session_id = $9::UUID
+
+  /* -- PRIORITES -- */
+  AND (
+    (/* priorites */$2::sessions_context.priorite_enum[] IS NULL AND /* hasNoPriorite */$3 = FALSE)
+    OR (
+      ARRAY_LENGTH(/* priorites */$2::sessions_context.priorite_enum[], 1) IS NOT NULL
+      AND (p.priorites && /* priorites */$2::sessions_context.priorite_enum[])
+    ) OR (/* hasNoPriorite */$3::BOOLEAN = TRUE AND ARRAY_LENGTH(p.priorites, 1) IS NULL)
+  )
+
+  /* -- RAPPORTEURS -- */
+  AND (
+    (/* rapporteurIds */$4::UUID[] IS NULL AND $5::BOOLEAN = FALSE)
+    OR (
+      ARRAY_LENGTH(/* rapporteurIds */$4::UUID[], 1) IS NOT NULL
+      AND EXISTS (
+        SELECT user_id
+        FROM sessions_context.proposition_to_rapporteur AS sub_pr
+        WHERE (
+          sub_pr.version_id = /* versionId */$1::UUID
+          AND sub_pr.proposition_id = p.id
+          AND sub_pr.user_id = ANY(/* rapporteurIds */$4::UUID[])
+        )
+      )
+    ) OR (
+      /* hasNoRapporteur */$5::BOOLEAN
+      AND /* versionId */$1::UUID IS NOT NULL
+      AND NOT EXISTS (
+        SELECT user_id
+        FROM sessions_context.proposition_to_rapporteur AS sub_pr
+        WHERE (
+          sub_pr.version_id = /* versionId */$1::UUID
+          AND sub_pr.proposition_id = p.id
+        )
+      )
+    )
+  )
+
+  /* -- ISSUES -- */
+  AND (
+    (/* issues */$6::sessions_context.issue_proposition_enum[] IS NULL AND /* hasNoIssue */$7::BOOLEAN = FALSE)
+    OR (
+      ARRAY_LENGTH(/* issues */$6::sessions_context.issue_proposition_enum[], 1) IS NOT NULL
+      AND p.issue = ANY(/* issues */$6::sessions_context.issue_proposition_enum[])
+    ) OR (
+      /* hasNoIssue */$7::BOOLEAN
+      AND p.issue IS NULL
+    )
+  )
+
+  /* -- SEARCH -- */
+  AND ($8::TEXT IS NULL OR p."search" @@ query)
+
+  /* -- MISSING EVALUATION -- */
+  AND (
+    /* missingEvaluation */$10::BOOLEAN IS NULL
+    OR p.missing_evaluation = /* missingEvaluation */$10::BOOLEAN
+  )
+
+  /* -- Propositions -- */
+  AND (
+    /* propositionIds */$11::UUID[] IS NULL
+    OR p.id = ANY(/* propositionIds */$11::UUID[])
+  )
+)
+

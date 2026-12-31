@@ -1,18 +1,18 @@
 // The module itself is imported by its file: other modules decorate their routes with what is below
-export { targetOfNominationFiles } from './domain/action-target';
+export { targetOfPropositions } from './domain/action-target';
 export {
   accountOfRoute,
-  callOfRoute,
+  appelOfRoute,
   createdAccount,
-  createdCall,
+  createdAppel,
   createdDocument,
   documentOfRoute,
   impersonatedAccount,
   LogAction,
+  noticeDeRestitutionOfRoute,
   observationOfRoute,
   ownAccount,
   pathParam,
-  presentationPlanOfRoute,
-  reportOfRoute,
+  rapportOfRoute,
   when,
 } from './log-action.decorator';

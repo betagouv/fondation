@@ -5,7 +5,7 @@ import { tipTapNodeToHtml } from '@/features/documents/components/blocks/tiptap-
 
 import type { OrdreDuJourBlocksModel } from './blocks/ordre-du-jour-blocks.model';
 import type { OrdreDuJourBlock } from './blocks/ordre-du-jour-blocks.type';
-import { OrdreDuJourFileBlock } from './blocks/OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from './blocks/OrdreDuJourPropositionBlock';
 import { ordreDuJourInlineExtensions, buildOrdreDuJourExtensions } from './ordre-du-jour-tiptap-extensions';
 
 // ProseMirror flushes the DOM after a timeout: an editor left alive fires it once jsdom is torn down
@@ -22,17 +22,17 @@ function editorWith(html: string): Editor {
     generatedHtml: html,
     html,
     id: '1',
-    kind: 'file',
-    nominationFileId: 'nf-1',
+    kind: 'proposition',
     outdated: false,
-    reporters: [],
+    propositionId: 'proposition-1',
+    rapporteurs: [],
     weight: 1,
   };
   const model = { onEditorUpdate: () => {} } as unknown as OrdreDuJourBlocksModel;
 
   const editor = new Editor({
     content: {
-      content: OrdreDuJourFileBlock.map('ordreDuJour', block, ordreDuJourInlineExtensions),
+      content: OrdreDuJourPropositionBlock.map('ordreDuJour', block, ordreDuJourInlineExtensions),
       type: 'doc',
     },
     element: document.createElement('div'),

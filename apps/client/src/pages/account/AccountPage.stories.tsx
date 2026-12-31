@@ -35,20 +35,7 @@ function AccountPageStory(props: {
 }
 
 const meta = {
-  argTypes: {
-    answer: { control: 'inline-radio', options: ANSWERS },
-    view: { control: 'inline-radio', options: STORY_VIEWS },
-  },
-  args: { answer: 'CHANGED', isImpersonated: false, view: 'member' },
-  beforeEach: ({ args, msw }) => {
-    msw.use(
-      http.put('*/api/auth/v2/password', () =>
-        args.answer === 'CHANGED'
-          ? new HttpResponse(null, { status: 204 })
-          : HttpResponse.json({ validationError: 'Le mot de passe actuel est incorrect' }, { status: 400 }),
-      ),
-    );
-  },
+  title: 'Pages/Account',
   component: AccountPageStory,
   parameters: {
     docs: {
@@ -59,7 +46,20 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Pages/Account',
+  argTypes: {
+    answer: { control: 'inline-radio', options: ANSWERS },
+    view: { control: 'inline-radio', options: STORY_VIEWS },
+  },
+  args: { answer: 'CHANGED', isImpersonated: false, view: 'membre' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(
+      http.put('*/api/auth/v2/password', () =>
+        args.answer === 'CHANGED'
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.json({ validationError: 'Le mot de passe actuel est incorrect' }, { status: 400 }),
+      ),
+    );
+  },
 } satisfies Meta<typeof AccountPageStory>;
 
 export default meta;

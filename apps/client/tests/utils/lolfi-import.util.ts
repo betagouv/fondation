@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import postgres from 'postgres';
 
-import type { DetailedJobDto, ListedNominationSessionsDto } from '../../src/generated/api/types';
+import type { DetailedJobDto, ListedSessionsDto } from '../../src/generated/api/types';
 import { databaseUrl } from '../empty-database';
 
 /** known to the browser tests alone, the API takes no advisory lock */
@@ -109,7 +109,7 @@ async function waitForSession(http: APIRequestContext, name: string): Promise<st
       failOnStatusCode: true,
       params: { search: name },
     });
-    const { items }: ListedNominationSessionsDto = await response.json();
+    const { items }: ListedSessionsDto = await response.json();
 
     return items[0]?.id;
   }

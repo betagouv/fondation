@@ -36,20 +36,20 @@ export class S3Client implements Pick<S3, 'send'>, OnApplicationBootstrap {
         .digest('base64');
 
       this.sseHeaders = {
+        SSECustomerAlgorithm: 'AES256',
         SSECustomerKey,
         SSECustomerKeyMD5,
-        SSECustomerAlgorithm: 'AES256',
       };
     }
 
     this.bucketName = config.s3.bucket;
     // TODO: see Files, which builds the same client, encryption and CORS rules until this module replaces it
     this.client = new S3({
-      maxAttempts: 3,
-      region: config.s3.region,
       credentials: config.s3.credentials,
       endpoint: config.s3.endpoint,
       forcePathStyle: config.s3.forcePathStyle,
+      maxAttempts: 3,
+      region: config.s3.region,
     });
     timeStorageCalls(this.client, wideEvent);
 
@@ -68,8 +68,8 @@ export class S3Client implements Pick<S3, 'send'>, OnApplicationBootstrap {
     }) => T,
   ): T {
     return builder({
-      key: (x) => S3Client.buildKey(x),
       command: { Bucket: this.bucketName, ...this.sseHeaders },
+      key: (x) => S3Client.buildKey(x),
     });
   }
 
@@ -97,17 +97,17 @@ export class S3Client implements Pick<S3, 'send'>, OnApplicationBootstrap {
             CORSConfiguration: {
               CORSRules: [
                 {
-                  AllowedOrigins: [this.config.originUrl],
                   AllowedHeaders: ['*'],
-                  ExposeHeaders: ['ETag'],
                   AllowedMethods: ['GET', 'PUT', 'POST', 'DELETE', 'HEAD'],
+                  AllowedOrigins: [this.config.originUrl],
+                  ExposeHeaders: ['ETag'],
                   MaxAgeSeconds: (12 * time.HOURS) / time.SECONDS,
                 },
                 {
-                  AllowedOrigins: [this.config.frontendOriginUrl],
                   AllowedHeaders: ['*'],
-                  ExposeHeaders: ['ETag'],
                   AllowedMethods: ['GET', 'HEAD'],
+                  AllowedOrigins: [this.config.frontendOriginUrl],
+                  ExposeHeaders: ['ETag'],
                   MaxAgeSeconds: (12 * time.HOURS) / time.SECONDS,
                 },
               ],

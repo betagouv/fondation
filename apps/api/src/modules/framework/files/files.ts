@@ -52,7 +52,7 @@ import { isStorageFailure, timeStorageCalls } from './storage-calls';
 /** @internal */
 class RollbackFilePathOperationError {
   constructor(
-    readonly filesToDelete: readonly ({ id: string; path: readonly string[] } | string)[],
+    readonly propositionsToDelete: readonly ({ id: string; path: readonly string[] } | string)[],
     readonly cause: Error,
   ) {}
 }
@@ -70,12 +70,9 @@ class RollbackDeleteFilesCommandError {
 }
 
 /**
- * This is intended to be an abstraction over any S3 compatible client.
- * It synchronizes our database table "files_context"."files".
+ * An abstraction over any S3 compatible client, in sync with our table "files_context"."files"
  *
- * Design elements:
- *  - lean API, we limit the number of operations possible, always on a list of files
- *  - dual writes operations, if any fails we try to rollback the operations (in best effort)
+ * A lean API, always on a list of files: each dual write is rolled back in best effort when it fails
  */
 @Injectable()
 export class Files implements OnApplicationBootstrap {
@@ -435,7 +432,7 @@ export class Files implements OnApplicationBootstrap {
         if (err instanceof RollbackDeleteFilesCommandError) {
           versionsToDelete.push(...err.pathsToDelete);
         } else {
-          for (const file of err.filesToDelete) {
+          for (const file of err.propositionsToDelete) {
             try {
               const objectVersion = await this.client.send(
                 new ListObjectVersionsCommand({

@@ -8,7 +8,7 @@ import { Clock } from '../clock';
 import { API_CONFIG_TOKEN, type ApiConfig } from '../config';
 import { Db } from '../database';
 
-import { purgeUncitedAttachmentsBefore } from './application-attachments';
+import { purgeUncitedAttachmentsBefore } from './candidature-attachments';
 import { purgeDetachedBefore } from './embedded-screenshots';
 import { Files } from './files';
 
@@ -41,32 +41,32 @@ export class DeleteUnusedFilesCommand extends CommandRunner {
       this.db.tx.file.findMany({
         select: { createdAt: true, id: true, path: true } satisfies Prisma.FileSelect,
         where: {
-          attachedToApplications: {
+          appelACandidaturesDocumentPdf: { is: null },
+          attachedToAppelsACandidatures: { none: {} },
+          attachedToCandidatures: {
             none: {
               OR: [
-                { applications: { some: {} } },
+                { candidatures: { some: {} } },
                 { receivedAt: { gt: purgeUncitedAttachmentsBefore(this.clock) } },
               ],
             },
           },
-          attachedToCallsForApplications: { none: {} },
-          attachedToNominationFiles: { none: {} },
-          attachedToObservationMemberComments: { none: embedding },
+          attachedToObservationMembreComments: { none: embedding },
           attachedToObservations: { none: {} },
-          attachedToPositionVacancies: { none: {} },
-          attachedToReports: { none: embedding },
+          attachedToPropositions: { none: {} },
+          attachedToRapports: { none: embedding },
           attachedToSessions: { none: {} },
-          attachedToSummaries: { none: {} },
+          attachedToSyntheses: { none: {} },
+          attachedToVacancesPoste: { none: {} },
           bucket: this.config.s3.bucket,
-          callForApplicationsDocumentPdf: { is: null },
           // an upload stays unattached for a moment before its attachment is written
           createdAt: { lt: new Date(this.clock.now().getTime() - time.DAYS) },
           includedInHelpPagesContent: { none: embedding },
-          includedInSummariesContent: { none: embedding },
+          includedInSynthesesContent: { none: embedding },
           ingestionJobFile: { none: {} },
-          justicePresentationPdf: { none: {} },
-          officialReportPdf: { none: {} },
+          noticeDeRestitutionPdf: { none: {} },
           ordreDuJourPdf: { none: {} },
+          procesVerbalPdf: { none: {} },
         },
       }),
     );

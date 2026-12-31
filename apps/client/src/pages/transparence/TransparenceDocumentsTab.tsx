@@ -6,7 +6,7 @@ import { useOutletContext } from 'react-router';
 
 import { DocActionDetails } from '@/features/transparence/components/documents/DocActionDetails';
 import { DocGenerationMenu } from '@/features/transparence/components/documents/DocGenerationMenu';
-import { NewOfficialReportButton } from '@/features/transparence/components/documents/NewOfficialReportButton';
+import { NewProcesVerbalButton } from '@/features/transparence/components/documents/NewProcesVerbalButton';
 import {
   groupSessionDocuments,
   isSessionDocumentGroupState,
@@ -51,10 +51,10 @@ export function TransparenceDocumentsTab() {
 
   const isFiltered = states.length > 0 || !!search.trim();
   const stateLabels: Record<SessionDocumentGroupState, string> = {
-    awaitingOfficialReport: formatMessage({ defaultMessage: 'PV attendu' }),
-    outdatedOfficialReport: formatMessage({ defaultMessage: 'PV à vérifier' }),
-    upToDate: formatMessage({ defaultMessage: 'PV à jour' }),
+    awaitingProcesVerbal: formatMessage({ defaultMessage: 'PV attendu' }),
     outdatedOrdreDuJour: formatMessage({ defaultMessage: 'ODJ à vérifier' }),
+    outdatedProcesVerbal: formatMessage({ defaultMessage: 'PV à vérifier' }),
+    upToDate: formatMessage({ defaultMessage: 'PV à jour' }),
   };
 
   const filters = (
@@ -103,7 +103,7 @@ export function TransparenceDocumentsTab() {
         <TotalBadge value={allDocs.filter(({ type }) => type === 'ordreDuJour').length}>
           <FormattedMessage defaultMessage="ODJ" />
         </TotalBadge>
-        <TotalBadge value={allDocs.filter(({ type }) => type === 'officialReport').length}>
+        <TotalBadge value={allDocs.filter(({ type }) => type === 'procesVerbal').length}>
           <FormattedMessage defaultMessage="PV" />
         </TotalBadge>
       </div>
@@ -125,10 +125,8 @@ export function TransparenceDocumentsTab() {
           )
         }
         groups={groups}
-        newOfficialReport={(ordreDuJour) =>
-          isArchived ? null : (
-            <NewOfficialReportButton ordreDuJour={ordreDuJour} sessionId={transparence.id} />
-          )
+        newProcesVerbal={(ordreDuJour) =>
+          isArchived ? null : <NewProcesVerbalButton ordreDuJour={ordreDuJour} sessionId={transparence.id} />
         }
         renderName={(doc) => (
           <DocActionDetails

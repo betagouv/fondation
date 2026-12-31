@@ -14,7 +14,7 @@ const meta = {
   tags: ['autodocs'],
   argTypes: {
     className: { table: { disable: true } },
-    lines: { control: { type: 'number', min: 1 } },
+    lines: { control: { min: 1, type: 'number' } },
   },
   args: {
     lines: 3,

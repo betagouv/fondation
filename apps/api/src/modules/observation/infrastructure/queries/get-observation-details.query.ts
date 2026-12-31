@@ -33,8 +33,8 @@ export class GetObservationDetailsQuery {
 
   async handle(query: {
     impersonation: Impersonation | undefined;
-    nominationFileId: string;
     observationId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
     userId: string;
@@ -44,9 +44,7 @@ export class GetObservationDetailsQuery {
 
       const observation = await this.db.tx.observation.findUnique({
         select: {
-          dateReception: true,
-          description: true,
-          files: {
+          attachments: {
             select: {
               file: {
                 select: {
@@ -59,6 +57,8 @@ export class GetObservationDetailsQuery {
               },
             },
           },
+          dateReception: true,
+          description: true,
           followUp: true,
           followUpComment: true,
           id: true,
@@ -72,7 +72,7 @@ export class GetObservationDetailsQuery {
               marriedName: true,
             },
           },
-          memberComments: {
+          membreComments: {
             select: {
               comment: true,
               screenshots: {
@@ -93,7 +93,7 @@ export class GetObservationDetailsQuery {
         } satisfies Prisma.ObservationSelect,
         where: {
           id: query.observationId,
-          nominationFileId: query.nominationFileId,
+          propositionId: query.propositionId,
           sessionId: query.sessionId,
         },
       });
@@ -102,31 +102,31 @@ export class GetObservationDetailsQuery {
         throw new NotFoundException();
       }
 
-      const propositions = await this.observationFinder.findObservedPropositions({
+      const propositionsByObservant = await this.observationFinder.findObservedPropositionsByMagistrat({
         magistratIds: [observation.magistrat.id],
         sessionId: query.sessionId,
       });
-      const observantPropositions = propositions.get(observation.magistrat.id) ?? [];
+      const observantPropositions = propositionsByObservant.get(observation.magistrat.id) ?? [];
       const relatedPropositions = observantPropositions.filter(
         ({ observationId }) => observationId !== observation.id,
       );
-      const relatedFileIds = relatedPropositions.map(({ nominationFileId }) => nominationFileId);
-      const files = await this.transparences.internalFindNominationFilesByIds({
-        nominationFileIds: [query.nominationFileId],
+      const relatedPropositionIds = relatedPropositions.map(({ propositionId }) => propositionId);
+      const propositionsById = await this.transparences.internalFindPropositionsByIds({
+        propositionIds: [query.propositionId],
       });
-      const observedFile = files.get(query.nominationFileId);
-      if (!observedFile) throw new NotFoundException();
+      const observedProposition = propositionsById.get(query.propositionId);
+      if (!observedProposition) throw new NotFoundException();
 
-      const reporters = await this.transparences.internalFindPublishedReporters({
-        nominationFileIds: [query.nominationFileId],
+      const rapporteurs = await this.transparences.internalFindPublishedRapporteurs({
+        propositionIds: [query.propositionId],
       });
-      const reporterIds = (reporters.get(query.nominationFileId) ?? []).map(({ id }) => id);
+      const rapporteurIds = (rapporteurs.get(query.propositionId) ?? []).map(({ id }) => id);
 
-      const observedNominationFiles = await this.transparences.internalFindAuditionStates({
-        nominationFileIds: [query.nominationFileId, ...relatedFileIds],
+      const observedPropositions = await this.transparences.internalFindAuditionStates({
+        propositionIds: [query.propositionId, ...relatedPropositionIds],
         sessionId: query.sessionId,
       });
-      const isNominationFileLocked = await this.transparences.internalIsNominationFileLocked(query);
+      const isPropositionLocked = await this.transparences.internalIsPropositionLocked(query);
       const canEdit = Observation.canEdit({ isArchived: session.isArchived, role: query.role });
       const auditions = await this.transparences.internalFindSeenObservantAuditions({
         magistratIds: [observation.magistrat.id],
@@ -135,65 +135,65 @@ export class GetObservationDetailsQuery {
       });
 
       return {
-        // mutations refuse a session that is not open: ObservationRepository.findById, ObservationFinder
-        canComment:
-          !session.isArchived &&
-          Observation.canComment({ impersonation: query.impersonation, reporterIds, userId: query.userId }),
-        canEdit,
-        canManageAttachments: Observation.canManageAttachments({ canEdit, isNominationFileLocked }),
-        description: observation.description,
-        files: observation.files.map(({ file }) => ({
+        attachments: observation.attachments.map(({ file }) => ({
           addedAt: file.createdAt.toISOString(),
           addedBy: writerOf(file.createdBy),
           id: file.id,
           name: file.name,
           size: file.sizeInBytes,
         })),
+        // mutations refuse a session that is not open: ObservationRepository.findById, ObservationFinder
+        canComment:
+          !session.isArchived &&
+          Observation.canComment({ impersonation: query.impersonation, rapporteurIds, userId: query.userId }),
+        canEdit,
+        canManageAttachments: Observation.canManageAttachments({ canEdit, isPropositionLocked }),
+        description: observation.description,
         followUp: observation.followUp,
         followUpComment: observation.followUpComment,
         id: observation.id,
         isArchived: session.isArchived,
-        memberComment: await this.memberCommentOf(observation.memberComments, {
+        membreComment: await this.membreCommentOf(observation.membreComments, {
           impersonation: query.impersonation,
-          reporterIds,
+          rapporteurIds,
           userId: query.userId,
         }),
         observant: {
           audition: auditions.get(observation.magistrat.id) ?? null,
-          auditionScheduling: ObservantAudition.unschedulableReason(observedNominationFiles) ?? 'SCHEDULABLE',
+          auditionScheduling: ObservantAudition.unschedulableReason(observedPropositions) ?? 'SCHEDULABLE',
           biography: observation.magistrat.careerHistory,
           externalUrl: buildMagistratLolfiUrl(observation.magistrat.externalId),
           id: observation.magistrat.id,
           name: magistratFullName(observation.magistrat),
         },
         observedMagistrat: {
-          detectedMagistratId: observedFile.detectedMagistratId,
-          name: observedFile.name,
-          proposedPosition: observedFile.targetedPosition,
+          detectedMagistratId: observedProposition.detectedMagistratId,
+          name: observedProposition.name,
+          proposedPoste: observedProposition.targetedPoste,
         },
         receptionDate: DateOnly.fromUtcDate(observation.dateReception).toJson(),
         relatedPropositions: relatedPropositions.map((related) => ({
           magistratName: related.proposedMagistratName,
-          nominationFileId: related.nominationFileId,
           number: related.number,
           observationDate: DateOnly.fromUtcDate(related.dateReception).toJson(),
           observationId: related.observationId,
-          proposedPosition: related.proposedPosition,
+          proposedPoste: related.proposedPoste,
+          propositionId: related.propositionId,
         })),
       };
     });
   }
 
-  private async memberCommentOf(
+  private async membreCommentOf(
     comments: readonly { comment: string; screenshots: readonly { file: { id: string; name: string } }[] }[],
     reader: {
       impersonation: Impersonation | undefined;
-      reporterIds: readonly string[];
+      rapporteurIds: readonly string[];
       userId: string;
     },
-  ): Promise<z.infer<typeof MemberCommentSchema> | null> {
+  ): Promise<z.infer<typeof MembreCommentSchema> | null> {
     const [comment] = comments;
-    const visibility = Observation.memberCommentVisibility(reader, { exists: !!comment });
+    const visibility = Observation.membreCommentVisibility(reader, { exists: !!comment });
     if (visibility === 'PRIVATE') return { visibility };
     if (!visibility || !comment) return null;
 
@@ -221,62 +221,62 @@ export class GetObservationDetailsQuery {
 }
 
 const ObservationAttachmentSchema = z.object({
+  addedAt: z.iso.datetime(),
+  addedBy: writerSchema,
   id: z.string(),
   name: z.string(),
   size: z.number().int().nullable(),
-  addedAt: z.iso.datetime(),
-  addedBy: writerSchema,
 });
 
-const ObservationFileSchema = z.object({
+const ScreenshotSchema = z.object({
   id: z.string(),
   name: z.string(),
 });
 
-const MemberCommentSchema = z.discriminatedUnion('visibility', [
+const MembreCommentSchema = z.discriminatedUnion('visibility', [
   privateContentSchema,
   z.object({
-    visibility: z.literal('VISIBLE'),
     comment: z.string(),
-    screenshots: z.array(ObservationFileSchema.safeExtend({ url: z.url() })),
+    screenshots: z.array(ScreenshotSchema.safeExtend({ url: z.url() })),
+    visibility: z.literal('VISIBLE'),
   }),
 ]);
 
 const RelatedPropositionSchema = z.object({
-  observationId: z.string(),
-  nominationFileId: z.string(),
-  number: z.number().nullable(),
   magistratName: z.string(),
-  proposedPosition: z.string().nullable(),
+  number: z.number().nullable(),
   observationDate: dateOnlyJsonSchema,
+  observationId: z.string(),
+  proposedPoste: z.string().nullable(),
+  propositionId: z.string(),
 });
 
 export class GetObservationDetailsResponseDto extends createZodDto(
   z.object({
-    id: z.string(),
-    canEdit: z.boolean(),
-    canManageAttachments: z.boolean().describe('renaming or detaching the files, not adding some'),
+    attachments: z.array(ObservationAttachmentSchema),
     canComment: z.boolean(),
-    isArchived: z.boolean(),
-    receptionDate: dateOnlyJsonSchema,
-    observant: z.object({
-      id: z.string(),
-      name: z.string(),
-      biography: z.string().nullable(),
-      audition: auditionScheduleSchema.nullable(),
-      auditionScheduling: z.enum(['SCHEDULABLE', ...UNSCHEDULABLE_REASONS]),
-      externalUrl: z.url(),
-    }),
-    observedMagistrat: z.object({
-      name: z.string(),
-      proposedPosition: z.string().nullable(),
-      detectedMagistratId: z.string().nullable(),
-    }),
+    canEdit: z.boolean(),
+    canManageAttachments: z.boolean().describe('renaming or detaching the attachments, not adding some'),
     description: z.string(),
     followUp: z.enum(ObservationFollowUp.enum).nullable(),
     followUpComment: z.string().nullable(),
-    files: z.array(ObservationAttachmentSchema),
+    id: z.string(),
+    isArchived: z.boolean(),
+    membreComment: MembreCommentSchema.nullable(),
+    observant: z.object({
+      audition: auditionScheduleSchema.nullable(),
+      auditionScheduling: z.enum(['SCHEDULABLE', ...UNSCHEDULABLE_REASONS]),
+      biography: z.string().nullable(),
+      externalUrl: z.url(),
+      id: z.string(),
+      name: z.string(),
+    }),
+    observedMagistrat: z.object({
+      detectedMagistratId: z.string().nullable(),
+      name: z.string(),
+      proposedPoste: z.string().nullable(),
+    }),
+    receptionDate: dateOnlyJsonSchema,
     relatedPropositions: z.array(RelatedPropositionSchema),
-    memberComment: MemberCommentSchema.nullable(),
   }),
 ) {}

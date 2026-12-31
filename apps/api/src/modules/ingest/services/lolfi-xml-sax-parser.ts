@@ -52,10 +52,10 @@ class LolfiNodeBuilder {
 
   close(): LolfiNode {
     const snapshot: LolfiNode = {
-      name: this.name,
-      content: this.content,
-      children: this.children,
       attributes: this.attributes,
+      children: this.children,
+      content: this.content,
+      name: this.name,
     };
 
     this.parent?.replaceChild(this, snapshot);
@@ -77,41 +77,7 @@ class LolfiNodeBuilder {
   }
 }
 
-/**
- * takes latin1 encoded xml string as input and streams {@link LolfiNode}
- *
- * ```
- * import * as assert from 'node:assert';
- * import { Readable } from 'node:stream';
- * import { pipeline } from 'node:stream/promises'
- *
- * const content = Buffer.from(`
- *  <?xml version="1.0" encoding="ISO-8859-1" ?>
- *  <root>
- *    <subroot>
- *      <entity>
- *        <id>1</id>
- *        <name>Charles</name>
- *        <role null="TRUE" />
- *      </entity>
- *    </subroot>
- *  </root>
- * `, 'latin1')
- *
- * const parser = new LolfiXmlSaxParser({ tag: 'entity' });
- * await pipeline(Readable.from(content), parser, async function* (source: AsyncIterable<LolfiNode>) {
- *   for await (const item of source) {
- *      assert.equal(item, {
- *        name: 'entity', content: null, attributes: {}, children: [
- *          { name: 'id', content: '1', attributes: {}, children: [] },
- *          { name: 'name', content: 'Charles', attributes: {}, children: [] },
- *          { name: 'role', content: null, attributes: {}, children: [] },
- *        ]
- *      })
- *   }
- * })
- * ```
- */
+/** takes latin1 encoded xml as input and streams each `tag` element as a {@link LolfiNode} */
 export class LolfiXmlSaxParser extends Transform {
   private readonly parser: sax.SAXParser;
   private readonly tag: string;
@@ -130,12 +96,12 @@ export class LolfiXmlSaxParser extends Transform {
     this.tag = props.tag;
 
     this.parser = sax.parser(true, {
-      normalize: false,
       lowercase: true,
+      normalize: false,
+      noscript: true,
       position: true,
       trim: true,
       xmlns: false,
-      noscript: true,
     });
 
     this.parser.onopentag = this.onOpenTag.bind(this);
@@ -147,8 +113,8 @@ export class LolfiXmlSaxParser extends Transform {
     if (this.currentNode === null && node.name !== this.tag) return;
 
     this.currentNode = new LolfiNodeBuilder({
-      name: node.name,
       attributes: node.attributes,
+      name: node.name,
       parent: this.currentNode ?? undefined,
     });
   }

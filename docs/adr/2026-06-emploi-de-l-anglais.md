@@ -43,30 +43,20 @@ _Quand ne pas utiliser l'anglais ?_
 
 3. Dans les documents rédigés, comme celui-ci.
 
-## Glossaire métier _partiel_
+## Glossaire métier
 
-### Nomination
-
-| **Anglais**               | Français                            | Définition                                                                  |
-| ------------------------- | ----------------------------------- | --------------------------------------------------------------------------- |
-| **Nomination File**       | Proposition de nomination / Dossier | La combinaison de la candidature et de l'identité des magistrats concernés. |
-| **Call for applications** | Appel à candidatures (AàC)          | L'appel lancé par le CSM pour que les magistrats candidatent à des postes.  |
-
-### Éditique et documents
-
-| **Anglais**                   | Français                       | Définition                                                                                     |
-| ----------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| **Documents / Docs**          | Éditique                       | Génération documentaire                                                                        |
-| **Official report**           | Procès-verbal de restitution   | Le document rapportant les décisions du Conseil à la Direction des Services Judiciaires (DSJ)  |
-| **Justice Presentation Plan** | Notice de restitution à la DSJ | La notice / trame interne fournie au président pour l'accompagner dans sa restitution à la DSJ |
+Les termes métier et leur nom français sont listés dans le vocabulaire de [CLAUDE.md](../../CLAUDE.md).
 
 ## Termes non traduits
 
-1. **Transparence** : le code emploie plutôt `Nomination session`. Le terme reste dans
-   la valeur `TRANSPARENCE_GDS` de `TypeDeSaisine`.
+1. **Transparence** : le code emploie `Session` qui vaut pour tout type de saisine et `SessionTransparence` pour
+   ce qui n'existe que pour une transparence.
 
 2. **Magistrat**
 
 3. **Veille des postes** : faute d'équivalent anglais, le module garde son nom (`veille-des-postes`).
 
 4. **Ordre du jour** (`OrdreDuJour`). `Agenda` se confondait avec l'agenda des événements du CSM.
+
+5. **Vivier** (`Vivier`) : les candidatures en cours pour un poste, tous appels confondus. `Pool` ne disait rien
+   au métier et désigne déjà les connexions à la base.

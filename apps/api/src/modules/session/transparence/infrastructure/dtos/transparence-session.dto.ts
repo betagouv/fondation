@@ -7,53 +7,42 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { attachmentFiles, FILE_MIME_TYPES } from '../../../../framework/files';
 import { createSortableDto } from '../../../../framework/sorting';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { NominationFileAttachmentTypeEnum } from '../../../../shared/nomination-file-attachment-type.enum';
-import { NominationFileOutcome } from '../../../../shared/nomination-file-outcome.enum';
+import { IssueProposition } from '../../../../shared/issue-proposition.enum';
+import { PropositionAttachmentTypeEnum } from '../../../../shared/proposition-attachment-type.enum';
 
-const ImportNominationSessionFromLodamXlsxDtoSchema = z.object({
+const ImportSessionFromLodamXlsxDtoSchema = z.object({
   file: z
     .file()
     .mime(FILE_MIME_TYPES.xlsx)
     .max(5 * 1_024 * 1_024 /* 5MB */),
   form: z.object({
-    name: z.string().trim().nonempty(),
-    formation: z.enum(FormationEnum),
     date: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
-    observationClosingDate: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
     dueDate: z.iso
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
       .nullish(),
-    positionStartDate: z.iso
+    formation: z.enum(FormationEnum),
+    name: z.string().trim().nonempty(),
+    observationClosingDate: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
+    posteStartDate: z.iso
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
       .nullish(),
   }),
 });
 
-export class ImportNominationSessionFromLodamXlsxDto extends createZodDto(
-  ImportNominationSessionFromLodamXlsxDtoSchema,
-) {}
+export class ImportSessionFromLodamXlsxDto extends createZodDto(ImportSessionFromLodamXlsxDtoSchema) {}
 
-export class CreatedNominationSessionDto extends createZodDto(z.object({ id: z.string() })) {}
+export class CreatedSessionDto extends createZodDto(z.object({ id: z.string() })) {}
 
-export class UpdateNominationSessionFilesObserversDto extends createZodDto(
+export class UpdateSessionDto extends createZodDto(
   z.object({
-    file: z
-      .file()
-      .mime(FILE_MIME_TYPES.xlsx)
-      .max(5 * 1_024 * 1_024 /* 5MB */),
-  }),
-) {}
-
-export class UpdateNominationSessionDto extends createZodDto(
-  z.object({
-    name: z.string(),
     date: typedDateSchema,
-    observationsClosingDate: typedDateSchema,
-    dueDate: typedDateSchema.nullable(),
     dsjPresentationDate: typedDateSchema.nullable(),
-    positionStartDate: typedDateSchema.nullable(),
+    dueDate: typedDateSchema.nullable(),
+    name: z.string(),
+    observationsClosingDate: typedDateSchema,
+    posteStartDate: typedDateSchema.nullable(),
   }),
 ) {}
 
@@ -67,49 +56,49 @@ export class UploadSessionAttachmentsDto extends createZodDto(
   }),
 ) {}
 
-export class UploadNominationFileAttachmentsDto extends createZodDto(
+export class UploadPropositionAttachmentsDto extends createZodDto(
   z.object({
     files: z.preprocess((x) => ([] as unknown[]).concat(x), attachmentFiles()),
-    form: z.object({ type: z.enum(NominationFileAttachmentTypeEnum) }),
+    form: z.object({ type: z.enum(PropositionAttachmentTypeEnum) }),
   }),
 ) {}
 
-export class DefineNominationFileOutcomeDto extends createZodDto(
+export class DefineIssuePropositionDto extends createZodDto(
   z.object({
-    outcome: z.enum(NominationFileOutcome.enum).nullable(),
     comment: z.string().trim().nonempty().nullable(),
+    issue: z.enum(IssueProposition.enum).nullable(),
   }),
 ) {}
 
-export class DefineNominationFilesOutcomeDto extends createZodDto(
+export class DefineIssuePropositionsDto extends createZodDto(
   z.object({
+    issue: z.enum(IssueProposition.enum).nullable(),
     items: z
       .array(
         z.object({
           comment: z.string().trim().nonempty().nullable(),
-          nominationFileId: z.uuid(),
+          propositionId: z.uuid(),
         }),
       )
       .nonempty(),
-    outcome: z.enum(NominationFileOutcome.enum).nullable(),
   }),
 ) {}
 
 const ListSessionsFiltersSchema = z.object({
-  search: z
-    .string()
-    .trim()
-    .optional()
-    .transform((x) => (x?.length === 0 ? undefined : x)),
   formations: z
     .preprocess(
       (x) => (isDefined(x) ? ([] as unknown[]).concat(x) : x),
       z.array(z.enum(FormationEnum)).optional(),
     )
     .optional(),
+  search: z
+    .string()
+    .trim()
+    .optional()
+    .transform((x) => (x?.length === 0 ? undefined : x)),
 });
 
-export class ListGdsNominationSessionsQueryDto extends createSortableDto(
+export class ListGdsSessionsQueryDto extends createSortableDto(
   ListSessionsFiltersSchema.extend({ sortBy: z.enum(['date', 'dueDate']).optional() }),
 ) {}
 
@@ -117,9 +106,9 @@ export class ListArchivedSessionsQueryDto extends createSortableDto(
   ListSessionsFiltersSchema.extend({ sortBy: z.enum(['archivedAt', 'date']).optional() }),
 ) {}
 
-export class CountUnaffectedFilesQueryDto extends createZodDto(
+export class CountUnaffectedPropositionsQueryDto extends createZodDto(
   z.object({
-    nominationFileIds: z.codec(z.string().optional(), z.array(z.uuid()).optional(), {
+    propositionIds: z.codec(z.string().optional(), z.array(z.uuid()).optional(), {
       decode: (str) => str?.split(','),
       encode: (value) => value?.join(','),
     }),

@@ -6,16 +6,15 @@ import * as time from '../../../utils/time';
 export const API_SCOPES = [
   'magistrats:identification',
   'magistrats:status',
-  'calls-for-applications:read',
-  'applications:write',
+  'appels-a-candidatures:read',
+  'candidatures:write',
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
-/** What a new client gets */
 export const DEFAULT_LIMITS_PER_MINUTE = {
-  'applications:write': 60,
+  'appels-a-candidatures:read': 60,
   auth: 10,
-  'calls-for-applications:read': 60,
+  'candidatures:write': 60,
   'magistrats:identification': 20,
   'magistrats:status': 300,
 } as const satisfies Record<ApiScope | 'auth', number>;
@@ -24,7 +23,7 @@ export const DEFAULT_LIMITS_PER_MINUTE = {
  * The calls a minute an administrator may allow: at least one, a route being closed rather than set to 0, and well under
  * the 32-bit integers the limits are stored in
  */
-export const LIMIT_PER_MINUTE = { min: 1, max: 10_000 } as const;
+export const LIMIT_PER_MINUTE = { max: 10_000, min: 1 } as const;
 
 /**
  * How many calls of an IP may be refused (401, 403) in a minute, all routes together, before it is turned away
@@ -80,7 +79,6 @@ export const API_CLIENT_CHANGES = [
 ] as const;
 export type ApiClientChange = (typeof API_CLIENT_CHANGES)[number];
 
-/** Where a client may call from, what for and how often */
 export type ApiClientConfiguration = {
   allowedIps: readonly string[];
   authLimitPerMinute: number;
@@ -213,7 +211,6 @@ export class ApiClient {
     return !this.props.revokedAt;
   }
 
-  /** A revoked client no longer serves anybody */
   canUpdate(): boolean {
     return !this.props.revokedAt;
   }

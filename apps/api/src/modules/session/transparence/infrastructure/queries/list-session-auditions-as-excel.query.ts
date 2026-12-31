@@ -9,7 +9,7 @@ import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import type { RoleEnum } from '../../../../shared/role.enum';
 import { sessionExportContext } from '../../domain/session-label';
 import { SessionAuditionsFinder } from '../finders/session-auditions.finder';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 import { sortByName } from './list-session-auditions.query';
 
@@ -20,7 +20,7 @@ export class ListSessionAuditionsAsExcelQuery {
   constructor(
     private readonly db: Db,
     private readonly sessionAuditions: SessionAuditionsFinder,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
     private readonly spreadsheet: Spreadsheet,
   ) {}
 
@@ -46,7 +46,7 @@ export class ListSessionAuditionsAsExcelQuery {
             {
               label: 'Poste actuel',
               type: 'longText',
-              valueOf: (audition) => audition.magistrat.currentPosition,
+              valueOf: (audition) => audition.magistrat.currentPoste,
               width: 35,
             },
             { label: 'Qualité', type: 'text', valueOf: (audition) => ROLE_LABELS[audition.role], width: 10 },
@@ -72,7 +72,7 @@ export class ListSessionAuditionsAsExcelQuery {
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (audition) => audition.reporters.map(lastNameFirst),
+              valueOf: (audition) => audition.rapporteurs.map(lastNameFirst),
               width: 20,
             },
             {

@@ -31,9 +31,9 @@ export class MultipartBodyInterceptor implements NestInterceptor {
 
     this.schema = schema;
     this.options = {
+      deleteOnFail: options.deleteOnFail !== false,
       destination: options.destination ?? (() => null),
       overrideFiles: options.overrideFiles !== false,
-      deleteOnFail: options.deleteOnFail !== false,
     };
   }
 
@@ -92,15 +92,15 @@ export async function parseMultipartBody(
     if (isFileArraySchema(keySchema)) {
       output[key] = await toMultipartFileList({
         ...options,
-        request,
         files: value,
+        request,
         schema: keySchema,
       });
     } else if (isFileSchema(keySchema)) {
       output[key] = await toMultipartFile({
         ...options,
-        request,
         file: value,
+        request,
         schema: keySchema,
       });
     } else {
@@ -191,22 +191,22 @@ async function toMultipartFile(props: {
   const ext = FILE_EXTENSIONS[mimeType];
 
   const path = props.destination({
-    id,
     ext,
+    id,
     mimetype: mimeType,
-    request: props.request as Omit<ExpressRequest, 'params'> & { params: Record<string, string> },
     originalname: props.file.originalname,
+    request: props.request as Omit<ExpressRequest, 'params'> & { params: Record<string, string> },
   });
 
   const multipartFile = new MultipartFile({
     buffers: [props.file.buffer],
     filename: props.file.originalname,
     options: {
+      deleteOnFail: props.deleteOnFail,
       id,
+      overrideFiles: props.overrideFiles,
       path,
       type: mimeType,
-      deleteOnFail: props.deleteOnFail,
-      overrideFiles: props.overrideFiles,
     },
   });
   await props.schema.parseAsync(multipartFile);
@@ -235,9 +235,9 @@ async function toMultipartFileList(props: {
   const multipartFiles = await Promise.all(
     ([] as MulterFile[]).concat(props.files).map((file) =>
       toMultipartFile({
-        file,
         deleteOnFail,
         destination,
+        file,
         overrideFiles,
         request: props.request,
         schema: schema.element as FileSchema,

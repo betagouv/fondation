@@ -10,14 +10,12 @@ export function getBaseUrl() {
 }
 
 export const LONG_RUNNING_ROUTES = [
-  '/api/docs/v1/ordres-du-jour/{ordreDuJourId}.pdf',
-  '/api/docs/v1/official-reports/{officialReportId}.pdf',
-  '/api/docs/v1/presentation-plans/{planId}/url',
+  '/api/docs/v1/notices-de-restitution/{noticeDeRestitutionId}/url',
   '/api/docs/v1/sessions/{sessionId}/ordres-du-jour/{ordreDuJourId}',
-  '/api/docs/v1/sessions/{sessionId}/official-reports/{officialReportId}',
+  '/api/docs/v1/sessions/{sessionId}/proces-verbaux/{procesVerbalId}',
   '/api/observations/v1/export.xlsx',
-  '/api/sessions/v2/{sessionId}/files.xlsx',
-  '/api/sessions/v2/{sessionId}/files/missing-evaluations.xlsx',
+  '/api/sessions/v2/{sessionId}/propositions.xlsx',
+  '/api/sessions/v2/{sessionId}/propositions/missing-evaluations.xlsx',
 ] as const;
 
 export function routeToPattern(route: string): RegExp {
@@ -32,20 +30,20 @@ export function routeToPattern(route: string): RegExp {
 /** an upload lasts as long as the line is slow, whatever the server does: a video takes minutes */
 export const UPLOAD_ROUTES = [
   '/api/help/v1/pages/{page}/screenshots',
-  '/api/reports/v2/{reportId}/files',
-  '/api/reports/v2/{reportId}/screenshots',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/attachments',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/observations/{observationId}/member-comments/screenshots',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/attachments',
-  '/api/sessions/v2/{sessionId}/files/{nominationFileId}/summary/screenshots',
+  '/api/rapports/v2/{rapportId}/files',
+  '/api/rapports/v2/{rapportId}/screenshots',
   '/api/sessions/v2/{sessionId}/multiattachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/attachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/observations/{observationId}/membre-comments/screenshots',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/attachments',
+  '/api/sessions/v2/{sessionId}/propositions/{propositionId}/synthese/screenshots',
 ] as const;
 
 /** the timeout also aborts the reading of the body: a large file takes minutes on a slow line */
 export const DOWNLOAD_ROUTES = [
-  '/api/calls-for-applications/v1/{callId}/applications/{applicationId}/attachment',
+  '/api/appels-a-candidatures/v1/{appelId}/candidatures/{candidatureId}/attachment',
   '/api/files/v1/{fileUrlId}',
 ] as const;
 

@@ -50,17 +50,16 @@ function observation(props: {
     followUp: props.followUp ?? null,
     followUpComment: props.followUpComment ?? null,
     id: props.id,
-    nominationFile: {
-      id: `file-${props.id}`,
-      magistrat: { currentPosition: null, grade: null, id: null, name: 'CORVISART Blanche' },
+    observant: { currentPoste: null, id: `observant-${props.observant}`, name: props.observant },
+    proposition: {
+      id: `proposition-${props.id}`,
+      magistrat: { currentPoste: null, grade: null, id: null, name: 'CORVISART Blanche' },
       number: props.number,
-      targeted: { grade: null, position: null },
+      targeted: { grade: null, poste: null },
     },
-    observant: { currentPosition: null, id: `observant-${props.observant}`, name: props.observant },
   };
 }
 
-// the bulk actions go to the header of the page, as there
 function TableWithSlots() {
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
@@ -145,7 +144,6 @@ describe('SessionObservationsTable', () => {
     expect(summary.getByText(/Vous donnez la suite/)).toHaveTextContent(
       "Vous donnez la suite Digne d'intérêt à 3 observations.",
     );
-    // the third one keeps the same suite and the same comment: nothing of it is replaced
     expect(summary.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
       'DAUBENTON Lucien, dossier n° 12 : Signalement, commentaire remplacé',
     ]);
@@ -160,7 +158,7 @@ describe('SessionObservationsTable', () => {
   it('should take the suite back from the checked observations', async () => {
     listed.items[0] = {
       ...listed.items[0]!,
-      nominationFile: { ...listed.items[0]!.nominationFile, number: null },
+      proposition: { ...listed.items[0]!.proposition, number: null },
     };
     renderTable();
 
@@ -169,7 +167,6 @@ describe('SessionObservationsTable', () => {
     await chooseFollowUp('Aucune suite');
 
     const summary = within(await screen.findByRole('dialog', { name: 'Qualifier les observations' }));
-    // the second one has no suite to take back
     expect(summary.getByText(/Vous retirez la suite/)).toHaveTextContent(
       "Vous retirez la suite d'une observation.",
     );

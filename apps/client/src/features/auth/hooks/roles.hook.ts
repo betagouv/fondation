@@ -15,7 +15,6 @@ export function useIsAdmin(): boolean {
   return user?.isAdmin ?? false;
 }
 
-/** returns the current role, depending on the current route. */
 export function useIsSgNavigation(): boolean {
   const { pathname } = useLocation();
   return useMemo(() => pathname.includes(ROUTE_PATHS.SG.DASHBOARD), [pathname]);

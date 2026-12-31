@@ -17,7 +17,7 @@ export class CreateSessionPage {
     formation: 'PARQUET' | 'SIEGE';
     observationClosingDate: Date;
     dueDate?: Date;
-    positionStartDate?: Date;
+    posteStartDate?: Date;
     file: File;
   }): Promise<void> {
     await this.fillName(options.name);
@@ -25,7 +25,7 @@ export class CreateSessionPage {
     await this.fillFormation(options.formation);
     await this.fillObservationClosingDate(options.observationClosingDate);
     if (options.dueDate) await this.fillDueDate(options.dueDate);
-    if (options.positionStartDate) await this.fillPositionStartDate(options.positionStartDate);
+    if (options.posteStartDate) await this.fillPosteStartDate(options.posteStartDate);
     await this.fillFile(options.file);
 
     await this.formSubmitButton.click();
@@ -53,7 +53,7 @@ export class CreateSessionPage {
     return this.fillDateInput(this.dialog.getByLabel("Date d'échéance"), date);
   }
 
-  private fillPositionStartDate(date: Date): Promise<void> {
+  private fillPosteStartDate(date: Date): Promise<void> {
     return this.fillDateInput(this.dialog.getByLabel('Date de prise de poste'), date);
   }
 
@@ -65,9 +65,9 @@ export class CreateSessionPage {
 
   private async fillFile(file: File): Promise<void> {
     return this.dialog.getByLabel('Extraction LODAM').setInputFiles({
-      name: file.name,
-      mimeType: file.type,
       buffer: Buffer.from(await file.arrayBuffer()),
+      mimeType: file.type,
+      name: file.name,
     });
   }
 

@@ -8,12 +8,11 @@ export type Pagination = { path: string; page: number; limit: number };
 
 class PaginationQueryDto extends createZodDto(
   z.object({
-    page: z.number().int().gte(1).optional(),
     limit: z.number().int().gte(1).optional(),
+    page: z.number().int().gte(1).optional(),
   }),
 ) {}
 
-/** exposes the right openapi schema for the query pagination */
 export function ApiPaginated(): MethodDecorator {
   return ApiQuery({ type: PaginationQueryDto });
 }
@@ -50,7 +49,7 @@ export const QueryPagination = createParamDecorator(
       throw new BadRequestException(`invalid ?limit URL parameter`);
     }
 
-    return { path: req.path, page: pageNumber, limit: limitNumber };
+    return { limit: limitNumber, page: pageNumber, path: req.path };
   },
 );
 
@@ -65,17 +64,17 @@ type Paginated<T> = {
 
 function paginatedSchema<TItem extends z.ZodObject>(item: TItem) {
   return z.object({
-    items: z.array(item),
-    totalCount: z.number().int().gte(0),
     currentPageIndex: z.number().int().gte(1),
-    nextPageIndex: z.number().int().gte(2).optional(),
-    previousPageIndex: z.number().int().gte(1).optional(),
+    items: z.array(item),
     links: z
       .object({
         next: z.string().optional(),
         previous: z.string().optional(),
       })
       .optional(),
+    nextPageIndex: z.number().int().gte(2).optional(),
+    previousPageIndex: z.number().int().gte(1).optional(),
+    totalCount: z.number().int().gte(0),
   });
 }
 
@@ -118,14 +117,14 @@ export function paginate<T>(input: {
   const prevPath = prevUrl.toString().slice('http://example.com'.length);
 
   return {
-    items: input.items as T[],
-    totalCount: input.totalCount,
     currentPageIndex: pagination.page,
-    nextPageIndex: hasNext ? pagination.page + 1 : undefined,
-    previousPageIndex: hasPrev ? pagination.page - 1 : undefined,
+    items: input.items as T[],
     links: {
       next: hasNext ? nextPath : undefined,
       previous: hasPrev ? prevPath : undefined,
     },
+    nextPageIndex: hasNext ? pagination.page + 1 : undefined,
+    previousPageIndex: hasPrev ? pagination.page - 1 : undefined,
+    totalCount: input.totalCount,
   };
 }

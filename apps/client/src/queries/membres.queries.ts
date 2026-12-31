@@ -1,0 +1,471 @@
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
+
+import * as $api from '@api/sdk';
+import type {
+  DetailedSyntheseDto,
+  ListedMembreSessionsDto,
+  ListMembresData,
+  PaginatedMembreListItemDto,
+  UpdateAuditionDateDto,
+  UpdateAuditionRequestDto,
+  UpdateMissingEvaluationCommentDto,
+  UpdateMissingEvaluationDto,
+} from '@api/types';
+
+import { auditionKeys } from './auditions.queries';
+import { docsKeys } from './ordre-du-jour.queries';
+import { mapCachedPropositions, sessionKeys } from './sessions.queries';
+import { syntheseKeys } from './synthese.queries';
+
+export type ListMembresOptions = {
+  formations?: NonNullable<ListMembresData['query']>['formations'];
+  pagination?: { pageIndex: number; pageSize: number };
+  search?: string;
+  sorting?: { id: string; desc: boolean }[];
+};
+
+export type MembresFilters = {
+  formations?: NonNullable<ListMembresData['query']>['formations'];
+  search?: string;
+  statuses?: NonNullable<ListMembresData['query']>['statuses'];
+};
+export type MembresSorting =
+  | []
+  | [{ desc: boolean; id: NonNullable<NonNullable<ListMembresData['query']>['sortBy']> }];
+
+export const membreKeys = {
+  allListMembreGdsSessions: () => ['listMembreGdsSessions'] as const,
+
+  allListMembreSessionRapports: () => ['listMembreSessionRapports'] as const,
+
+  allListedMembres: () => ['listMembres'] as const,
+
+  detailsMembre: (props: { userId: string | undefined }) => ['detailsMembre', props.userId] as const,
+
+  infiniteListMembres: (props: { filters: MembresFilters; sorting: MembresSorting }) =>
+    ['listMembres', 'infinite', props] as const,
+
+  listMembreGdsSessions: (props: { userId: string | undefined }) =>
+    ['listMembreGdsSessions', props.userId] as const,
+
+  listMembreSessionRapports: (props: { sessionId: string | undefined; userId: string | undefined }) =>
+    ['listMembreSessionRapports', props.userId, props.sessionId] as const,
+
+  listMembres: (props: ListMembresOptions) => ['listMembres', props] as const,
+};
+
+export const useMembreListQuery = ({
+  enabled,
+  ...options
+}: ListMembresOptions & { enabled?: boolean } = {}) =>
+  useQuery({
+    enabled,
+    placeholderData: (prev) => prev,
+    queryFn: () => {
+      let page, limit;
+      if (options.pagination) {
+        page = options.pagination.pageIndex + 1;
+        limit = options.pagination.pageSize;
+      }
+
+      let sortBy: 'firstName' | 'lastName' | undefined, sortDirection: 'desc' | undefined;
+      if (options.sorting) {
+        const [{ id, desc } = {}] = options.sorting;
+        sortBy = id === 'lastName' ? 'lastName' : id === 'firstName' ? 'firstName' : undefined;
+        sortDirection = desc ? 'desc' : undefined;
+      }
+
+      return $api.membres
+        .listMembres({
+          query: {
+            formations: options.formations ?? [],
+            limit,
+            page,
+            search: options.search?.trim() || undefined,
+            sortBy,
+            sortDirection,
+          },
+        })
+        .then(({ data }) => data ?? null);
+    },
+    queryKey: membreKeys.listMembres(options),
+    staleTime: 1_000,
+  });
+
+const MEMBRES_PAGE_SIZE = 50;
+
+/** @warning must stay stable, tanstack only reuses the selection when the function identity does not change */
+function selectMembres(data: InfiniteData<PaginatedMembreListItemDto | null>) {
+  return {
+    items: data.pages.flatMap((page) => page?.items ?? []),
+    totalCount: data.pages.at(-1)?.totalCount ?? 0,
+  };
+}
+
+export const useInfiniteMembresQuery = (options: { filters: MembresFilters; sorting: MembresSorting }) =>
+  useInfiniteQuery({
+    initialPageParam: 1,
+    placeholderData: (previous) => previous,
+    queryFn: ({ pageParam }) =>
+      $api.membres
+        .listMembres({
+          query: {
+            formations: options.filters.formations ?? [],
+            limit: MEMBRES_PAGE_SIZE,
+            page: pageParam,
+            search: options.filters.search?.trim() || undefined,
+            sortBy: options.sorting[0]?.id,
+            sortDirection: options.sorting[0]?.desc ? 'desc' : undefined,
+            statuses: options.filters.statuses,
+          },
+        })
+        .then(({ data = null }) => data),
+    queryKey: membreKeys.infiniteListMembres(options),
+    select: selectMembres,
+
+    getNextPageParam: (lastPage: PaginatedMembreListItemDto | null) => lastPage?.nextPageIndex,
+  });
+
+export const useDetailedMembre = (options: { userId: string | undefined }) =>
+  useQuery({
+    enabled: !!options.userId,
+    queryFn: () =>
+      $api.membres.detailsMembre({ path: { userId: options.userId! } }).then(({ data = null }) => data),
+    queryKey: membreKeys.detailsMembre({ userId: options.userId }),
+  });
+
+export const useUpdateTitreMutation = (options: { userId: string }) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (titre: string | null) =>
+      $api.membres.updateTitre({
+        body: { titre },
+        path: { userId: options.userId },
+      }),
+
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: membreKeys.detailsMembre({ userId: options.userId }) }),
+        queryClient.invalidateQueries({ queryKey: docsKeys.membres() }),
+      ]),
+  });
+};
+
+export const useUpdateTitreDeDeportMutation = (options: { userId: string }) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (titreDeDeport: string | null) =>
+      $api.membres.updateTitreDeDeport({
+        body: { titreDeDeport },
+        path: { userId: options.userId },
+      }),
+
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: membreKeys.detailsMembre({ userId: options.userId }) }),
+  });
+};
+
+export function useExcludedJuridictionsMutation(options: { userId: string }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (juridictionIds: readonly string[]) => {
+      await $api.membres.excludeJuridictions({
+        body: { juridictionIds: juridictionIds as string[] },
+        path: { userId: options.userId },
+      });
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: membreKeys.detailsMembre({ userId: options.userId }),
+      });
+      await queryClient.invalidateQueries({ queryKey: membreKeys.allListedMembres() });
+      // the propositions serve the conflicts with the excluded juridictions
+      await queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions() });
+      await queryClient.invalidateQueries({
+        queryKey: sessionKeys.detailSessionProposition({
+          propositionId: undefined,
+          sessionId: undefined,
+        }),
+      });
+    },
+  });
+}
+
+export function useExcludedMagistratsMutation(options: { userId: string }) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (magistratIds: readonly string[]) => {
+      await $api.membres.excludeMagistrats({
+        body: { magistratIds: [...magistratIds] },
+        path: { userId: options.userId },
+        throwOnError: true,
+      });
+    },
+    // the propositions serve the membres who excluded their proposed magistrat
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: membreKeys.detailsMembre({ userId: options.userId }) }),
+        queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions() }),
+      ]),
+  });
+}
+
+export type ListedMembreSession = ListedMembreSessionsDto['items'][number];
+
+export function useListMembreGdsSessions(input: { userId: string | undefined }) {
+  return useQuery({
+    enabled: !!input.userId,
+    queryFn: async () => {
+      const { data } = await $api.membres.listMembreSessions({
+        path: { userId: input.userId! },
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: membreKeys.listMembreGdsSessions(input),
+  });
+}
+
+export function useListMembreSessionRapports(input: {
+  sessionId: string | undefined;
+  userId: string | undefined;
+}) {
+  return useQuery({
+    enabled: Boolean(input.sessionId && input.userId),
+    queryFn: async () => {
+      if (!input.sessionId || !input.userId) return null;
+
+      const { data } = await $api.membres.listMembreSessionRapports({
+        path: { sessionId: input.sessionId, userId: input.userId },
+      });
+
+      return data ?? null;
+    },
+    queryKey: membreKeys.listMembreSessionRapports(input),
+  });
+}
+
+export function useUpdatePropositionCommentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (mutation: { sessionId: string; propositionId: string; comment: string | null }) => {
+      await $api.sessions.updatePropositionComment({
+        body: { comment: mutation.comment },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
+      });
+    },
+    onSettled: (_data, _error, { propositionId, sessionId }) => {
+      // not awaited: "Valider" would wait for every loaded page
+      void queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) });
+      // the side panel reads a proposition left out of the loaded list on its own
+      void queryClient.invalidateQueries({
+        queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+      });
+    },
+    onSuccess: (_, { comment, propositionId, sessionId }) => {
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? { ...proposition, comment, commentLastChange: comment ? proposition.commentLastChange : null }
+            : proposition,
+        ),
+      );
+    },
+  });
+}
+
+export function useUpdatePropositionAuditionDateMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (mutation: UpdateAuditionDateDto & { sessionId: string; propositionId: string }) => {
+      await $api.sessions.updatePropositionAuditionDate({
+        body: { auditionDate: mutation.auditionDate, auditionTime: mutation.auditionTime },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
+      });
+    },
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+        }),
+      ]),
+    onSuccess: (_, { sessionId, propositionId, auditionDate, auditionTime }) => {
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? {
+                ...proposition,
+                auditionDate,
+                auditionTime: auditionTime
+                  ? {
+                      hours: auditionTime.hours,
+                      minutes: auditionTime.minutes ?? 0,
+                      seconds: auditionTime.seconds ?? 0,
+                    }
+                  : null,
+              }
+            : proposition,
+        ),
+      );
+
+      queryClient.setQueryData(
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
+        (old: DetailedSyntheseDto | undefined) => (old ? { ...old, auditionDate, auditionTime } : old),
+      );
+    },
+  });
+}
+
+export function useUpdatePropositionAuditionRequestMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (mutation: UpdateAuditionRequestDto & { propositionId: string; sessionId: string }) => {
+      await $api.sessions.updatePropositionAuditionRequest({
+        body: { requested: mutation.requested },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
+      });
+    },
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
+        }),
+      ]),
+    onSuccess: (_, { propositionId, requested, sessionId }) =>
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? {
+                ...proposition,
+                auditionDate: requested ? proposition.auditionDate : null,
+                auditionRequired: requested,
+                // the toggle is locked where the poste sets the audition: only the secretariat adds one
+                auditionRequirement: requested ? 'SECRETARIAT' : null,
+                auditionTime: requested ? proposition.auditionTime : null,
+              }
+            : proposition,
+        ),
+      ),
+  });
+}
+
+export function useUpdatePropositionMissingEvaluationMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (
+      mutation: UpdateMissingEvaluationDto & { sessionId: string; propositionId: string },
+    ) => {
+      await $api.sessions.updatePropositionMissingEvaluation({
+        body: { missingEvaluation: mutation.missingEvaluation },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
+      });
+    },
+    onSettled: (_data, _error, { sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.listSessionPropositions({ sessionId }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
+        }),
+      ]),
+    onSuccess: (_, { sessionId, propositionId, missingEvaluation }) => {
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? {
+                ...proposition,
+                missingEvaluation,
+                missingEvaluationComment: missingEvaluation ? proposition.missingEvaluationComment : null,
+              }
+            : proposition,
+        ),
+      );
+
+      queryClient.setQueryData(
+        syntheseKeys.detailsSynthese({ propositionId, sessionId }),
+        (old: DetailedSyntheseDto | undefined) => (old ? { ...old, missingEvaluation } : old),
+      );
+    },
+  });
+}
+
+export function useUpdatePropositionMissingEvaluationCommentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (
+      mutation: UpdateMissingEvaluationCommentDto & { sessionId: string; propositionId: string },
+    ) => {
+      await $api.sessions.updatePropositionMissingEvaluationComment({
+        body: { comment: mutation.comment },
+        path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
+      });
+    },
+    onSettled: (_data, _error, { sessionId }) =>
+      queryClient.invalidateQueries({
+        queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
+      }),
+    onSuccess: (_, { sessionId, propositionId, comment }) =>
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((proposition) =>
+          proposition.id === propositionId
+            ? { ...proposition, missingEvaluationComment: comment }
+            : proposition,
+        ),
+      ),
+  });
+}
+
+export function useWritePropositionMembreMemoMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (mutation: { memo: string; propositionId: string; sessionId: string; userId: string }) =>
+      $api.membres.writePropositionMembreMemo({
+        body: { memo: mutation.memo },
+        path: {
+          propositionId: mutation.propositionId,
+          sessionId: mutation.sessionId,
+          userId: mutation.userId,
+        },
+      }),
+    // a membre who became a rapporteur of the proposition is refused: the reload removes the memo from the panel,
+    // while a success, patched below, does not refetch every loaded page
+    onError: (_error, { sessionId }) =>
+      queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
+    // the side panel reads a proposition left out of the loaded list on its own
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
+      queryClient.invalidateQueries({
+        queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+      }),
+    onSuccess: (_, { memo, propositionId, sessionId }) =>
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
+        mapCachedPropositions((item) =>
+          item.id === propositionId
+            ? { ...item, memo: { value: memo.trim() || null, visibility: 'VISIBLE' } }
+            : item,
+        ),
+      ),
+  });
+}

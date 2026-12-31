@@ -1,0 +1,446 @@
+model AffectationVersion {
+  id                  String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  auteurPublicationId String?                     @map("auteur_publication") @db.Uuid
+  createdAt           DateTime                    @default(now()) @map("created_at") @db.Timestamp(6)
+  // the person whose change reopened the affectations after a publication, null when the application did
+  createdBy           String?                     @map("created_by") @db.Uuid
+  datePublication     DateTime?                   @map("date_publication") @db.Timestamp(6)
+  sessionId           String                      @map("session_id") @db.Uuid
+  statut              PrismaStatutAffectationEnum @default(BROUILLON)
+  version             Int                         @default(1)
+
+  affectations PropositionToRapporteur[]
+  author       User?                     @relation(fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_author")
+  session      Session                   @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user         User?                     @relation(fields: [auteurPublicationId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "affectation_version_publisher")
+
+  @@unique(fields: [sessionId, version])
+  @@map("affectation")
+  @@schema("sessions_context")
+}
+
+model PropositionToRapporteur {
+  createdAt     DateTime @default(now()) @map("created_at")
+  propositionId String   @map("proposition_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  versionId     String   @map("version_id") @db.Uuid
+
+  proposition Proposition        @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  version     AffectationVersion @relation(fields: [versionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([versionId, userId, propositionId], name: "primaryKey")
+  @@index([propositionId])
+  @@index([userId])
+  @@map("proposition_to_rapporteur")
+  @@schema("sessions_context")
+}
+
+enum PrismaIssuePropositionEnum {
+  AVIS_CONFORME_OU_FAVORABLE
+  AVIS_NON_CONFORME_OU_DEFAVORABLE
+  SURSIS_A_STATUER
+  RETRAIT
+  DESISTEMENT
+  ATTENTE_COMPLEMENT_DSJ
+
+  @@map("issue_proposition_enum")
+  @@schema("sessions_context")
+}
+
+model Proposition {
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alertHidden                Boolean                     @default(false) @map("alert_hidden")
+  auditionDate               DateTime?                   @map("audition_date") @db.Date
+  /// the secretariat's choice, null to follow the poste: see isAuditionRequired
+  auditionRequested          Boolean?                    @map("audition_requested")
+  auditionTime               DateTime?                   @map("audition_time") @db.Time(0)
+  biography                  String?
+  birthDate                  DateTime?                   @map("birth_date") @db.Date
+  careerInformation          String?                     @map("career_information")
+  comment                    String?                     @map("comment") @db.Text
+  createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamp(6)
+  currentPoste               String?                     @map("current_poste")
+  detectedJuridictionId      String?                     @map("detected_juridiction_id")
+  detectedMagistratId        String?                     @map("detected_magistrat_id") @db.Uuid
+  detectedTargetedFonctionId String?                     @map("detected_targeted_fonction_id")
+  detectedTargetedPosteId    Int?                        @map("detected_targeted_poste_id")
+  dueDate                    DateTime?                   @map("due_date") @db.Date
+  externalId                 Int?                        @map("external_id")
+  grade                      String?
+  issue                      PrismaIssuePropositionEnum?
+  issueComment               String?                     @map("issue_comment")
+  lastPosteDate              DateTime?                   @map("last_poste_date") @db.Date
+  lastRankingDate            DateTime?                   @map("last_ranking_date") @db.Date
+  missingEvaluation          Boolean                     @default(false) @map("missing_evaluation")
+  missingEvaluationComment   String?                     @map("missing_evaluation_comment")
+  name                       String
+  number                     Int?
+  /// @deprecated
+  observantsAnnonces         String[]                    @default([]) @map("observants_annonces")
+  priorites                  PrismaPrioriteEnum[]        @default([])
+  rank                       String?
+  search                     Unsupported("tsvector")?    @default(dbgenerated("to_tsvector('unaccent_fr'::regconfig, lower(name))"))
+  sessionId                  String                      @map("session_id") @db.Uuid
+  sortableTargetedGrade      Int                         @map("sortable_targeted_grade") @db.SmallInt
+  targetedGrade              String?                     @map("targeted_grade")
+  targetedPoste              String?                     @map("targeted_poste")
+
+  attachments                   PropositionAttachment[]
+  auditionVersions              PropositionAuditionVersion[]
+  commentVersions               PropositionCommentVersion[]
+  detectedJuridiction           Juridiction?                     @relation(fields: [detectedJuridictionId], references: [codejur], onDelete: SetNull, onUpdate: NoAction)
+  detectedMagistrat             Magistrat?                       @relation(fields: [detectedMagistratId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  detectedTargetedFonction      Fonction?                        @relation(fields: [detectedTargetedFonctionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  detectedTargetedPoste         Poste?                           @relation(fields: [detectedTargetedPosteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  membreDeporteChanges          MembreDeporteChange[]
+  membreMemos                   MembreMemo[]
+  membresDeportes               MembreDeporte[]
+  noticeDeRestitutionInclusions NoticeDeRestitutionProposition[]
+  observations                  Observation[]
+  ordreDuJourInclusions         OrdreDuJourProposition[]
+  procesVerbalInclusions        ProcesVerbalProposition[]
+  publishedAuditions            PublishedPropositionAudition[]
+  rapporteurIds                 PropositionToRapporteur[]
+  rapports                      Rapport[]
+  session                       Session                          @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  synthese                      Synthese?
+
+  @@unique([sessionId, externalId], name: "sessionExternalId")
+  // the target of the observation key, which ties an observation to the session of its proposition
+  @@unique([id, sessionId], map: "proposition_id_session_id_key")
+  @@index([sessionId, sortableTargetedGrade])
+  @@index([search], map: "proposition_search_idx_gin", type: Gin)
+  @@map("proposition")
+  @@schema("sessions_context")
+}
+
+model PropositionAttachment {
+  createdAt     DateTime                            @default(now()) @map("created_at")
+  fileId        String                              @map("file_id") @db.Uuid
+  propositionId String                              @map("proposition_id") @db.Uuid
+  type          PrismaPropositionAttachmentTypeEnum
+
+  file        File        @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([propositionId, fileId], name: "primaryKey")
+  @@map("proposition_attachment")
+  @@schema("sessions_context")
+}
+
+enum PrismaPropositionAttachmentTypeEnum {
+  FICHE_DE_JURIDICTION
+  NOTE_INTENTION
+  AUTRE
+
+  @@map("proposition_attachment_type_enum")
+  @@schema("sessions_context")
+}
+
+model Session {
+  id            String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  archivedAt    DateTime?               @map("archived_at")
+  archivedBy    String?                 @map("archived_by") @db.Uuid
+  comment       String?
+  createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamp(6)
+  date          DateTime                @db.Date
+  // the session is kept since LOLFI may still update it
+  deletedAt     DateTime?               @map("deleted_at")
+  deletedBy     String?                 @map("deleted_by") @db.Uuid
+  formation     PrismaFormationEnum
+  name          String
+  typeDeSaisine PrismaTypeDeSaisineEnum @map("type_de_saisine")
+  validatedAt   DateTime?               @map("validated_at")
+  validatedBy   String?                 @map("validated_by") @db.Uuid
+
+  affectationVersions       AffectationVersion[]
+  archiver                  User?                      @relation(fields: [archivedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "session_archive_author")
+  attachments               SessionAttachment[]
+  auditionPublications      AuditionPublication[]
+  commentVersions           SessionCommentVersion[]
+  deletionAuthor            User?                      @relation(fields: [deletedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "session_deletion_author")
+  observantAuditions        ObservantAudition[]
+  observantAuditionVersions ObservantAuditionVersion[]
+  observationBlockTrackings ObservationBlockTracking[]
+  propositions              Proposition[]
+  transparenceGds           SessionTransparenceGds?
+  validator                 User?                      @relation(fields: [validatedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([deletedAt])
+  @@index([archivedAt])
+  @@index([typeDeSaisine])
+  @@map("session")
+  @@schema("sessions_context")
+}
+
+model SessionTransparenceGds {
+  sessionId               String    @id @map("session_id") @db.Uuid
+  dsjPresentationDate     DateTime? @map("dsj_presentation_date") @db.Date
+  dueDate                 DateTime? @map("due_date") @db.Date
+  lolfiSessionId          Int?      @map("lolfi_session_id")
+  observationsClosingDate DateTime  @map("observations_closing_date") @db.Date
+  posteStartDate          DateTime? @map("poste_start_date") @db.Date
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([lolfiSessionId])
+  @@map("session_transparence_gds")
+  @@schema("sessions_context")
+}
+
+model SessionCommentVersion {
+  comment        String?
+  /// the admin who actually wrote it while impersonating `writtenBy`
+  impersonatorId String?  @map("impersonator_id") @db.Uuid
+  sessionId      String   @map("session_id") @db.Uuid
+  writtenAt      DateTime @map("written_at")
+  writtenBy      String?  @map("written_by") @db.Uuid
+
+  author       User?   @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "session_comment_version_author")
+  impersonator User?   @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "session_comment_version_impersonator")
+  session      Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([sessionId, writtenAt])
+  @@map("session_comment_version")
+  @@schema("sessions_context")
+}
+
+model PropositionCommentVersion {
+  comment        String?
+  /// the admin who actually wrote it while impersonating `writtenBy`
+  impersonatorId String?  @map("impersonator_id") @db.Uuid
+  propositionId  String   @map("proposition_id") @db.Uuid
+  writtenAt      DateTime @map("written_at")
+  writtenBy      String?  @map("written_by") @db.Uuid
+
+  author       User?       @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_author")
+  impersonator User?       @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_comment_version_impersonator")
+  proposition  Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([propositionId, writtenAt])
+  @@map("proposition_comment_version")
+  @@schema("sessions_context")
+}
+
+model SessionAttachment {
+  fileId    String @map("file_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+
+  file    File    @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([sessionId, fileId])
+  @@map("session_attachment")
+  @@schema("sessions_context")
+}
+
+model MembreMemo {
+  createdAt     DateTime  @default(now()) @map("created_at")
+  memo          String
+  propositionId String    @map("proposition_id") @db.Uuid
+  updatedAt     DateTime? @updatedAt @map("updated_at")
+  userId        String    @map("user_id") @db.Uuid
+
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, propositionId], name: "primaryKey")
+  @@map("membre_memo")
+  @@schema("sessions_context")
+}
+
+model MembreDeporte {
+  propositionId String @map("proposition_id") @db.Uuid
+  userId        String @map("user_id") @db.Uuid
+
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte")
+
+  @@id([propositionId, userId], name: "primaryKey")
+  @@map("membre_deporte")
+  @@schema("sessions_context")
+}
+
+enum PrismaDeportActionEnum {
+  ADDED
+  REMOVED
+
+  @@map("deport_action_enum")
+  @@schema("sessions_context")
+}
+
+/// a trace queried on demand: nothing reads it in the application
+model MembreDeporteChange {
+  action        PrismaDeportActionEnum
+  changedAt     DateTime               @map("changed_at") @db.Timestamp(6)
+  changedBy     String?                @map("changed_by") @db.Uuid
+  propositionId String                 @map("proposition_id") @db.Uuid
+  userId        String                 @map("user_id") @db.Uuid
+
+  author      User?       @relation(fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "membre_deporte_change_author")
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "membre_deporte_change")
+
+  @@id([propositionId, userId, changedAt], name: "primaryKey")
+  @@map("membre_deporte_change")
+  @@schema("sessions_context")
+}
+
+model Synthese {
+  propositionId String   @id @map("proposition_id") @db.Uuid
+  authorId      String?  @map("author_id") @db.Uuid
+  content       String
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  attachments SyntheseAttachment[]
+  author      User?                @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  proposition Proposition          @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  readers     SyntheseReader[]
+  screenshots SyntheseScreenshot[]
+
+  @@map("syntheses")
+  @@schema("sessions_context")
+}
+
+model SyntheseReader {
+  createdAt  DateTime @default(now()) @map("created_at")
+  syntheseId String   @map("synthese_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([userId, syntheseId])
+  @@map("synthese_readers")
+  @@schema("sessions_context")
+}
+
+model SyntheseAttachment {
+  fileId     String @map("file_id") @db.Uuid
+  syntheseId String @map("synthese_id") @db.Uuid
+
+  file     File     @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([syntheseId, fileId])
+  @@map("synthese_attachments")
+  @@schema("sessions_context")
+}
+
+model SyntheseScreenshot {
+  detachedAt DateTime? @map("detached_at")
+  fileId     String    @map("file_id") @db.Uuid
+  syntheseId String    @map("synthese_id") @db.Uuid
+
+  file     File     @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  synthese Synthese @relation(fields: [syntheseId], references: [propositionId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([syntheseId, fileId])
+  @@map("synthese_screenshots")
+  @@schema("sessions_context")
+}
+
+enum PrismaPrioriteEnum {
+  ETOILE
+  OUTRE_MER
+  PROFILE
+
+  @@map("priorite_enum")
+  @@schema("sessions_context")
+}
+
+enum PrismaTypeDeSaisineEnum {
+  TRANSPARENCE_GDS
+
+  @@map("type_de_saisine")
+  @@schema("sessions_context")
+}
+
+enum PrismaStatutAffectationEnum {
+  BROUILLON
+  PUBLIEE
+
+  @@map("statut_affectation")
+  @@schema("sessions_context")
+}
+
+enum PrismaFormationEnum {
+  PARQUET
+  SIEGE
+
+  @@map("formation")
+  @@schema("public")
+}
+
+// one row per change of the audition, never updated: who scheduled, moved or removed it and when
+model PropositionAuditionVersion {
+  /// empty with `time` once the audition is removed
+  date           DateTime? @db.Date
+  /// the admin who actually wrote it while impersonating `writtenBy`
+  impersonatorId String?   @map("impersonator_id") @db.Uuid
+  propositionId  String    @map("proposition_id") @db.Uuid
+  requested      Boolean?
+  time           DateTime? @db.Time(0)
+  writtenAt      DateTime  @map("written_at")
+  writtenBy      String?   @map("written_by") @db.Uuid
+
+  author       User?       @relation(fields: [writtenBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_author")
+  impersonator User?       @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "proposition_audition_version_impersonator")
+  proposition  Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([propositionId, writtenAt])
+  @@map("proposition_audition_version")
+  @@schema("sessions_context")
+}
+
+// one row per publication of the auditions table to the membres, never updated: the membres only see
+// the auditions of the last one, the secretariat keeps working on the current state
+model AuditionPublication {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// the admin who actually published while impersonating `publishedBy`
+  impersonatorId String?  @map("impersonator_id") @db.Uuid
+  publishedAt    DateTime @map("published_at")
+  publishedBy    String?  @map("published_by") @db.Uuid
+  sessionId      String   @map("session_id") @db.Uuid
+
+  impersonator         User?                          @relation(fields: [impersonatorId], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_impersonator")
+  observantAuditions   PublishedObservantAudition[]
+  propositionAuditions PublishedPropositionAudition[]
+  publisher            User?                          @relation(fields: [publishedBy], references: [id], onDelete: SetNull, onUpdate: NoAction, name: "audition_publication_publisher")
+  session              Session                        @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("audition_publication")
+  @@schema("sessions_context")
+}
+
+// the audition of a proposed magistrat as published, only for the propositions the secretariat acted on
+model PublishedPropositionAudition {
+  date          DateTime? @db.Date
+  propositionId String    @map("proposition_id") @db.Uuid
+  publicationId String    @map("publication_id") @db.Uuid
+  requested     Boolean?
+  time          DateTime? @db.Time(0)
+
+  proposition Proposition         @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  publication AuditionPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([publicationId, propositionId])
+  @@map("published_proposition_audition")
+  @@schema("sessions_context")
+}
+
+model PublishedObservantAudition {
+  date          DateTime @db.Date
+  magistratId   String   @map("magistrat_id") @db.Uuid
+  publicationId String   @map("publication_id") @db.Uuid
+  time          DateTime @db.Time(0)
+
+  magistrat   Magistrat           @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  publication AuditionPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([publicationId, magistratId])
+  @@map("published_observant_audition")
+  @@schema("sessions_context")
+}

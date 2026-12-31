@@ -4,16 +4,16 @@ import { ForbiddenException, forwardRef, Inject, Injectable } from '@nestjs/comm
 import { Prisma } from '../../../../generated/prisma/client';
 import { Db } from '../../../framework/database';
 import { TransparenceService } from '../../../session/transparence/infrastructure/transparence.service';
-import type { ObservableNominationFile } from '../../domain/observation';
+import type { ObservableProposition } from '../../domain/observation';
 
 export type ObservedProposition = {
   dateReception: Date;
   magistratId: string;
-  nominationFileId: string;
   number: number | null;
   observationId: string;
   proposedMagistratName: string;
-  proposedPosition: string | null;
+  proposedPoste: string | null;
+  propositionId: string;
 };
 
 @Injectable()
@@ -26,13 +26,13 @@ export class ObservationFinder {
 
   /** every proposition must belong to the session, or none is returned */
   @Transactional()
-  async findObservableNominationFiles(query: {
+  async findObservablePropositions(query: {
     magistratId: string;
-    nominationFileIds: ReadonlySet<string>;
+    propositionIds: ReadonlySet<string>;
     sessionId: string;
-  }): Promise<readonly [ObservableNominationFile, ...ObservableNominationFile[]] | null> {
-    const ids = [...query.nominationFileIds];
-    const inSession = await this.sessions.internalFindSessionNominationFileIds({
+  }): Promise<readonly [ObservableProposition, ...ObservableProposition[]] | null> {
+    const ids = [...query.propositionIds];
+    const inSession = await this.sessions.internalFindSessionPropositionIds({
       ids,
       sessionId: query.sessionId,
     });
@@ -43,29 +43,28 @@ export class ObservationFinder {
     if (state !== 'OPEN') throw new ForbiddenException();
 
     const observations = await this.db.tx.observation.findMany({
-      select: { magistratId: true, nominationFileId: true } satisfies Prisma.ObservationSelect,
-      where: { magistratId: query.magistratId, nominationFileId: { in: ids } },
+      select: { magistratId: true, propositionId: true } satisfies Prisma.ObservationSelect,
+      where: { magistratId: query.magistratId, propositionId: { in: ids } },
     });
-    const byNominationFile = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
+    const byProposition = Map.groupBy(observations, ({ propositionId }) => propositionId);
 
-    const [first, ...others] = ids.map((id) => ({ id, observations: byNominationFile.get(id) ?? [] }));
+    const [first, ...others] = ids.map((id) => ({ id, observations: byProposition.get(id) ?? [] }));
     return first ? [first, ...others] : null;
   }
 
-  /** the propositions of the session that hold observations, whatever their observant */
-  async findObservedNominationFiles(query: { sessionId: string }): Promise<ObservableNominationFile[]> {
+  async findSessionObservedPropositions(query: { sessionId: string }): Promise<ObservableProposition[]> {
     const observations = await this.db.tx.observation.findMany({
-      select: { magistratId: true, nominationFileId: true } satisfies Prisma.ObservationSelect,
+      select: { magistratId: true, propositionId: true } satisfies Prisma.ObservationSelect,
       where: { sessionId: query.sessionId },
     });
-    const byNominationFile = Map.groupBy(observations, ({ nominationFileId }) => nominationFileId);
+    const byProposition = Map.groupBy(observations, ({ propositionId }) => propositionId);
 
-    return [...byNominationFile].map(([id, observations]) => ({ id, observations }));
+    return [...byProposition].map(([id, observations]) => ({ id, observations }));
   }
 
-  /** by observant, the most recent reception first: a batch receives all its observations the same day, so the file number breaks the tie */
+  /** by observant, the most recent reception first: a batch receives all its observations the same day, so the number of the proposition breaks the tie */
   @Transactional()
-  async findObservedPropositions(query: {
+  async findObservedPropositionsByMagistrat(query: {
     magistratIds: readonly string[];
     sessionId: string;
   }): Promise<Map<string, ObservedProposition[]>> {
@@ -74,55 +73,55 @@ export class ObservationFinder {
         dateReception: true,
         id: true,
         magistratId: true,
-        nominationFileId: true,
+        propositionId: true,
       } satisfies Prisma.ObservationSelect,
       where: { magistratId: { in: [...query.magistratIds] }, sessionId: query.sessionId },
     });
     if (observations.length === 0) return new Map();
 
-    const nominationFileIds = [...new Set(observations.map(({ nominationFileId }) => nominationFileId))];
-    const files = await this.sessions.internalFindNominationFilesByIds({ nominationFileIds });
-    const sortedFileIds = await this.sessions.internalSortNominationFiles({ nominationFileIds });
-    const rankOf = new Map(sortedFileIds.map((id, index) => [id, index]));
+    const propositionIds = [...new Set(observations.map(({ propositionId }) => propositionId))];
+    const propositionsById = await this.sessions.internalFindPropositionsByIds({ propositionIds });
+    const sortedPropositionIds = await this.sessions.internalSortPropositions({ propositionIds });
+    const rankOf = new Map(sortedPropositionIds.map((id, index) => [id, index]));
 
-    const propositions = observations
+    const observedPropositions = observations
       .flatMap((observation) => {
-        const file = files.get(observation.nominationFileId);
-        if (!file) return [];
+        const proposition = propositionsById.get(observation.propositionId);
+        if (!proposition) return [];
 
         return [
           {
             dateReception: observation.dateReception,
             magistratId: observation.magistratId,
-            nominationFileId: observation.nominationFileId,
-            number: file.number,
+            number: proposition.number,
             observationId: observation.id,
-            proposedMagistratName: file.name,
-            proposedPosition: file.targetedPosition,
+            proposedMagistratName: proposition.name,
+            proposedPoste: proposition.targetedPoste,
+            propositionId: observation.propositionId,
           },
         ];
       })
       .sort(
         (a, b) =>
           b.dateReception.getTime() - a.dateReception.getTime() ||
-          (rankOf.get(a.nominationFileId) ?? 0) - (rankOf.get(b.nominationFileId) ?? 0),
+          (rankOf.get(a.propositionId) ?? 0) - (rankOf.get(b.propositionId) ?? 0),
       );
 
-    return Map.groupBy(propositions, ({ magistratId }) => magistratId);
+    return Map.groupBy(observedPropositions, ({ magistratId }) => magistratId);
   }
 
   @Transactional()
-  async findExistingFiles(query: {
-    files: readonly {
+  async findExistingAttachments(query: {
+    attachments: readonly {
       observationId: string;
       magistratId: string;
       fileId: string;
     }[];
   }): Promise<{ items: { observationId: string; fileId: string }[] }> {
-    const items = await this.db.tx.observationFile.findMany({
-      select: { fileId: true, observationId: true } satisfies Prisma.ObservationFileSelect,
+    const items = await this.db.tx.observationAttachment.findMany({
+      select: { fileId: true, observationId: true } satisfies Prisma.ObservationAttachmentSelect,
       where: {
-        OR: query.files.map(({ magistratId, observationId, fileId }) => ({
+        OR: query.attachments.map(({ magistratId, observationId, fileId }) => ({
           fileId,
           observation: { magistratId },
           observationId,

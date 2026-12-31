@@ -1,6 +1,6 @@
 import { FormattedMessage } from 'react-intl';
 
-import { PresentationMoment } from '@/shared/components/presentation-moment';
+import { RestitutionMoment } from '@/shared/components/restitution-moment';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
 import { AlertBanner } from '@/shared/ui/alert-banner';
 import type { PlainDateOnly } from '@/utils/date-only.util';
@@ -10,16 +10,16 @@ import { useUser } from '@queries/auth.queries';
 
 type Writer = { id: string; name: string } | null;
 type Trace = { at: string; by: Writer };
-type Presentation = { by: Writer; date: PlainDateOnly; endTime: PlainTimeOnly | null };
+type Restitution = { by: Writer; date: PlainDateOnly; endTime: PlainTimeOnly | null };
 
 export function DocumentValidatedBanner(props: {
-  kind: 'callForApplications' | 'notice' | 'officialReport' | 'ordreDuJour';
-  presentation?: Presentation | null;
+  kind: 'appelACandidatures' | 'notice' | 'ordreDuJour' | 'procesVerbal';
+  restitution?: Restitution | null;
   validation: Trace | null;
 }) {
   const dateAndTime = useDateAndTime();
   const { user } = useUser();
-  const { kind, presentation, validation } = props;
+  const { kind, restitution, validation } = props;
 
   const authorship = (by: Writer) => ({
     kind,
@@ -27,8 +27,8 @@ export function DocumentValidatedBanner(props: {
     writer: by?.name,
   });
 
-  if (!validation && !presentation) return null;
-  const sameWriter = Boolean(validation?.by && presentation?.by?.id === validation.by.id);
+  if (!validation && !restitution) return null;
+  const sameWriter = Boolean(validation?.by && restitution?.by?.id === validation.by.id);
 
   return (
     <AlertBanner
@@ -42,19 +42,19 @@ export function DocumentValidatedBanner(props: {
               values={{ ...dateAndTime(validation.at), ...authorship(sameWriter ? null : validation.by) }}
             />
           )}
-          {validation && kind === 'callForApplications' && (
+          {validation && kind === 'appelACandidatures' && (
             <>
               <br />
               <FormattedMessage defaultMessage="Vous pouvez l'imprimer et le transmettre au président de formation ou à son suppléant pour signature" />
             </>
           )}
-          {validation && presentation && ' - '}
-          {presentation && (
+          {validation && restitution && ' - '}
+          {restitution && (
             <FormattedMessage
               defaultMessage="{kind, select, notice {Restituée} other {Restitué}} le {moment}{who, select, self { par vous} someone { par {writer}} other {}}"
               values={{
-                ...authorship(presentation.by),
-                moment: <PresentationMoment date={presentation.date} endTime={presentation.endTime} />,
+                ...authorship(restitution.by),
+                moment: <RestitutionMoment date={restitution.date} endTime={restitution.endTime} />,
               }}
             />
           )}

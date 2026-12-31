@@ -18,13 +18,13 @@ const EMAILS: ListedUnrecognisedMagistratEmailsDto['items'] = [
 
 const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
   {
-    currentPosition: {
-      function: { id: 'PR', label: 'Procureur de la République' },
-      jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+    currentPoste: {
+      fonction: { id: 'PR', label: 'Procureur de la République' },
+      juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'Claire',
     grade: 'I',
-    gradeAndJurisdiction: 'I - Tribunal judiciaire de Lyon',
+    gradeAndJuridiction: 'I - Tribunal judiciaire de Lyon',
     id: 'magistrat-1',
     lastName: 'FONTAINE',
     name: 'Claire FONTAINE',
@@ -32,10 +32,10 @@ const MAGISTRATS: SearchMagistratsResponseDto['items'] = [
     usedName: null,
   },
   {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'Claude',
     grade: 'HH',
-    gradeAndJurisdiction: null,
+    gradeAndJuridiction: null,
     id: 'magistrat-2',
     lastName: 'FONTANA',
     name: 'Claude FONTANA',
@@ -68,7 +68,17 @@ function UnrecognisedMagistratEmailsTableStory(props: {
 }
 
 const meta = {
-  args: { attachRefused: false, dismissFails: false, empty: false, loadFails: false, nextPageFails: false },
+  title: 'Session/CSM/AppelsACandidatures/UnrecognisedMagistratEmailsTable',
+  component: UnrecognisedMagistratEmailsTableStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Les adresses avec lesquelles un magistrat n'a pas pu se connecter au site du CSM ces 30 derniers jours. La plus récente vient en premier. Rattacher ouvre la recherche d'un magistrat que le site reconnaîtra ensuite à cette adresse. Écarter retire l'adresse après confirmation jusqu'à la prochaine demande du site.",
+      },
+    },
+    layout: 'fullscreen',
+  },
   argTypes: {
     attachRefused: {
       control: 'boolean',
@@ -85,6 +95,7 @@ const meta = {
       description: 'La première page arrive puis la suivante répond par une erreur.',
     },
   },
+  args: { attachRefused: false, dismissFails: false, empty: false, loadFails: false, nextPageFails: false },
   beforeEach: ({ args, msw }) => {
     let emails = args.empty ? [] : EMAILS;
     const handle = (id: unknown) => {
@@ -124,17 +135,6 @@ const meta = {
       ),
     );
   },
-  component: UnrecognisedMagistratEmailsTableStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Les adresses avec lesquelles un magistrat n'a pas pu se connecter au site du CSM ces 30 derniers jours. La plus récente vient en premier. Rattacher ouvre la recherche d'un magistrat que le site reconnaîtra ensuite à cette adresse. Écarter retire l'adresse après confirmation jusqu'à la prochaine demande du site.",
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Session/CSM/CallsForApplications/UnrecognisedMagistratEmailsTable',
 } satisfies Meta<typeof UnrecognisedMagistratEmailsTableStory>;
 
 export default meta;

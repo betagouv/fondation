@@ -84,7 +84,7 @@ describe('MagistratSearch', () => {
     expect(within(breadcrumb).getByText('Rechercher un magistrat')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('leads a member back to their home from the breadcrumb', () => {
+  it('leads a membre back to their home from the breadcrumb', () => {
     renderSearch({ path: '/magistrats' });
 
     const breadcrumb = screen.getByRole('navigation', {
@@ -110,22 +110,22 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: {
-            function: { id: 'PR', label: 'Procureur de la République' },
-            jurisdiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+          currentPoste: {
+            fonction: { id: 'PR', label: 'Procureur de la République' },
+            juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
           },
           grade: 'G3',
-          gradeAndJurisdiction: 'G3 - CA LYON',
+          gradeAndJuridiction: 'G3 - CA LYON',
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
         {
-          currentPosition: {
-            function: null,
-            jurisdiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
+          currentPoste: {
+            fonction: null,
+            juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
           },
           grade: 'G2',
-          gradeAndJurisdiction: 'G2 - TJ RODEZ',
+          gradeAndJuridiction: 'G2 - TJ RODEZ',
           id: 'magistrat-2',
           name: 'VALROSE Marc',
         },
@@ -152,13 +152,13 @@ describe('MagistratSearch', () => {
     );
   });
 
-  it('opens the details page of a found magistrat in the space of a member', async () => {
+  it('opens the details page of a found magistrat in the space of a membre', async () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -176,9 +176,9 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -219,9 +219,9 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -237,9 +237,9 @@ describe('MagistratSearch', () => {
     searchMagistrats.mockResolvedValue(
       found([
         {
-          currentPosition: null,
+          currentPoste: null,
           grade: null,
-          gradeAndJurisdiction: null,
+          gradeAndJuridiction: null,
           id: 'magistrat-1',
           name: 'VALROSE Honorine',
         },
@@ -337,7 +337,7 @@ describe('MagistratSearch', () => {
 });
 
 function found(
-  items: Pick<FoundMagistrat, 'currentPosition' | 'grade' | 'gradeAndJurisdiction' | 'id' | 'name'>[],
+  items: Pick<FoundMagistrat, 'currentPoste' | 'grade' | 'gradeAndJuridiction' | 'id' | 'name'>[],
   page?: { nextPageIndex?: number; totalCount: number },
 ) {
   return {
@@ -360,9 +360,9 @@ function firstPageOfValrose() {
   return found(
     [
       {
-        currentPosition: null,
+        currentPoste: null,
         grade: null,
-        gradeAndJurisdiction: null,
+        gradeAndJuridiction: null,
         id: 'magistrat-1',
         name: 'VALROSE Honorine',
       },
@@ -378,9 +378,9 @@ function lastPageOfValrose() {
   return found(
     [
       {
-        currentPosition: null,
+        currentPoste: null,
         grade: null,
-        gradeAndJurisdiction: null,
+        gradeAndJuridiction: null,
         id: 'magistrat-2',
         name: 'VALROSE Marc',
       },

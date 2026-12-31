@@ -19,13 +19,13 @@ import { dateOnlyCodec, dateOnlyToIso, type PlainDateOnly } from '@/utils/date-o
 type OrdreDuJourMetadataFormValues = {
   date?: PlainDateOnly | null;
   presidentDeSeanceId?: string | null;
-  sessionMeetingDate?: PlainDateOnly | null;
+  seanceDate?: PlainDateOnly | null;
 };
 
 const OrdreDuJourMetadataSchema = z.object({
   date: dateOnlyCodec,
   presidentDeSeanceId: z.uuid('Veuillez sélectionner un président'),
-  sessionMeetingDate: dateOnlyCodec,
+  seanceDate: dateOnlyCodec,
 });
 
 export function OrdreDuJourMetadataForm(props: {
@@ -50,7 +50,7 @@ export function OrdreDuJourMetadataForm(props: {
     () => ({
       date: dateOnlyToIso(metadata?.date) ?? format(new Date(), 'yyyy-MM-dd'),
       presidentDeSeanceId: metadata?.presidentDeSeanceId ?? '',
-      sessionMeetingDate: metadata?.sessionMeetingDate ? dateOnlyToIso(metadata.sessionMeetingDate) : '',
+      seanceDate: metadata?.seanceDate ? dateOnlyToIso(metadata.seanceDate) : '',
     }),
     [metadata],
   );
@@ -121,7 +121,7 @@ export function OrdreDuJourMetadataForm(props: {
         />
         <Controller
           control={control}
-          name="sessionMeetingDate"
+          name="seanceDate"
           render={({ field }) => (
             <Input
               label={
@@ -130,8 +130,8 @@ export function OrdreDuJourMetadataForm(props: {
                 </RequiredLabel>
               }
               nativeInputProps={{ type: 'date', ...field }}
-              state={errors.sessionMeetingDate ? 'error' : 'default'}
-              stateRelatedMessage={errors.sessionMeetingDate?.message}
+              state={errors.seanceDate ? 'error' : 'default'}
+              stateRelatedMessage={errors.seanceDate?.message}
             />
           )}
         />

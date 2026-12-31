@@ -6,14 +6,14 @@ import { AuthedUser, HasRole } from '../../../simple-auth';
 import { DocsService } from '../../docs.service';
 
 import {
-  CreatedJusticeContactDto,
-  CreateJusticeContactDto,
-  FindDocsMembersQueryDto,
-  FoundDocsMembersDto,
-  SearchJusticeContactsQueryDto,
+  CreatedRepresentantDsjDto,
+  CreateRepresentantDsjDto,
+  FindDocsMembresQueryDto,
+  FoundDocsMembresDto,
+  SearchRepresentantsDsjQueryDto,
 } from './docs.dto';
-import { FoundOrdreDuJourNominationFiles } from './finders/docs-nomination-files.finder';
-import { FoundJusticeContactsDto } from './queries/find-justice-contacts.query';
+import { FoundOrdreDuJourPropositions } from './finders/docs-propositions.finder';
+import { FoundRepresentantsDsjDto } from './queries/find-representants-dsj.query';
 import { FoundSessionDocsDto } from './queries/find-session-docs.query';
 import { DocGenerationSessionReadinessDto } from './queries/is-session-ready-for-doc-generation.query';
 import { ListedSecretairesDeSeanceDto } from './queries/list-secretaires-de-seance.query';
@@ -34,38 +34,38 @@ export class DocsController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/justice-contacts')
+  @Get('/representants-dsj')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ type: FoundJusticeContactsDto, status: HttpStatus.OK })
-  searchJusticeContact(@Query() query: SearchJusticeContactsQueryDto): Promise<FoundJusticeContactsDto> {
-    return this.docs.searchJusticeContacts({ search: query.search });
+  @ZodResponse({ status: HttpStatus.OK, type: FoundRepresentantsDsjDto })
+  searchRepresentantDsj(@Query() query: SearchRepresentantsDsjQueryDto): Promise<FoundRepresentantsDsjDto> {
+    return this.docs.searchRepresentantsDsj({ search: query.search });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Post('/justice-contacts')
+  @Post('/representants-dsj')
   @UsePipes(ZodValidationPipe)
   @ZodResponse({
     status: HttpStatus.CREATED,
-    type: CreatedJusticeContactDto,
+    type: CreatedRepresentantDsjDto,
   })
-  createJusticeContact(
+  createRepresentantDsj(
     @AuthedUser() user: { id: string },
-    @Body() { name }: CreateJusticeContactDto,
-  ): Promise<CreatedJusticeContactDto> {
-    return this.docs.createJusticeContact({ name, authorId: user.id });
+    @Body() { name }: CreateRepresentantDsjDto,
+  ): Promise<CreatedRepresentantDsjDto> {
+    return this.docs.createRepresentantDsj({ authorId: user.id, name });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/members')
+  @Get('/membres')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ status: HttpStatus.OK, type: FoundDocsMembersDto })
-  findDocsMembers(@Query() query: FindDocsMembersQueryDto): Promise<FoundDocsMembersDto> {
-    return this.docs.findDocsMembers(query);
+  @ZodResponse({ status: HttpStatus.OK, type: FoundDocsMembresDto })
+  findDocsMembres(@Query() query: FindDocsMembresQueryDto): Promise<FoundDocsMembresDto> {
+    return this.docs.findDocsMembres(query);
   }
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/docs')
-  @ZodResponse({ type: FoundSessionDocsDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: FoundSessionDocsDto })
   findSessionDocs(@Param('sessionId') sessionId: string): Promise<FoundSessionDocsDto> {
     return this.docs.findSessionDocs({ sessionId });
   }
@@ -73,8 +73,8 @@ export class DocsController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/readiness')
   @ZodResponse({
-    type: DocGenerationSessionReadinessDto,
     status: HttpStatus.OK,
+    type: DocGenerationSessionReadinessDto,
   })
   isSessionReadyForDocGeneration(
     @Param('sessionId') sessionId: string,
@@ -83,11 +83,9 @@ export class DocsController {
   }
 
   @HasRole('SECRETARIAT_GENERAL')
-  @Get('/sessions/:sessionId/files')
-  @ZodResponse({ type: FoundOrdreDuJourNominationFiles, status: HttpStatus.OK })
-  findOrdreDuJourNominationFiles(
-    @Param('sessionId') sessionId: string,
-  ): Promise<FoundOrdreDuJourNominationFiles> {
-    return this.docs.findDocsNominationFiles({ sessionId });
+  @Get('/sessions/:sessionId/propositions')
+  @ZodResponse({ status: HttpStatus.OK, type: FoundOrdreDuJourPropositions })
+  findOrdreDuJourPropositions(@Param('sessionId') sessionId: string): Promise<FoundOrdreDuJourPropositions> {
+    return this.docs.findDocsPropositions({ sessionId });
   }
 }

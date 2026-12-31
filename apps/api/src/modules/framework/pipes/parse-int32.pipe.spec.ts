@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import { ParseInt32Pipe } from './parse-int32.pipe';
 
-const PARAM = { data: 'positionId', type: 'param' } as const;
+const PARAM = { data: 'posteId', type: 'param' } as const;
 
 describe('ParseInt32Pipe', () => {
   it.each([

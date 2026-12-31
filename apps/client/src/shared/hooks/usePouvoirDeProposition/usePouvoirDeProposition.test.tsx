@@ -28,7 +28,7 @@ describe('usePouvoirDeProposition', () => {
   });
 
   it('keeps the CSM on a common page opened from the CSM', () => {
-    expect(pouvoirOn(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COURT_OF_CASSATION)).toBe('CSM');
+    expect(pouvoirOn(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES_COUR_DE_CASSATION)).toBe('CSM');
 
     expect(pouvoirOn(ROUTE_PATHS.SG.MAGISTRAT_SEARCH)).toBe('CSM');
   });
@@ -41,7 +41,7 @@ describe('usePouvoirDeProposition', () => {
     expect(pouvoirOn(ROUTE_PATHS.ACCOUNT)).toBeNull();
   });
 
-  it('never gives a pouvoir to a member, even in a tab opened from the secretariat', () => {
+  it('never gives a pouvoir to a membre, even in a tab opened from the secretariat', () => {
     pouvoirOn(ROUTE_PATHS.SG.GDS.MANAGE_SESSION);
     pouvoirOn(ROUTE_PATHS.TRANSPARENCES.DASHBOARD);
 

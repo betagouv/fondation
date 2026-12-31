@@ -25,13 +25,13 @@ const ROW: FollowedUpObservation = {
     dateReception: { day: 1, month: 5, year: 2026 },
     followUp: 'ALERT',
     id: 'observation-1',
-    nominationFile: {
-      id: 'file-1',
-      magistrat: { currentPosition: null, grade: null, id: null, name: 'CORVISART Blanche' },
+    observant: { currentPoste: null, id: 'observant-1', name: 'DAUBENTON Lucien' },
+    proposition: {
+      id: 'proposition-1',
+      magistrat: { currentPoste: null, grade: null, id: null, name: 'CORVISART Blanche' },
       number: 1,
-      targeted: { grade: null, position: null },
+      targeted: { grade: null, poste: null },
     },
-    observant: { currentPosition: null, id: 'observant-1', name: 'DAUBENTON Lucien' },
   },
   session: {
     date: { day: 22, month: 4, year: 2026 },

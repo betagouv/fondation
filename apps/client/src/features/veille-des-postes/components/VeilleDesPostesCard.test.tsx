@@ -8,9 +8,9 @@ import { axe } from 'vitest-axe';
 import { VeilleDesPostesCard } from './VeilleDesPostesCard';
 
 const queries = vi.hoisted(() => ({
-  useUnfilteredCourtOfAppealFirstPresidentsQuery: vi.fn(),
-  useUnfilteredCourtOfCassationHoldersQuery: vi.fn(),
-  useUnfilteredJudicialCourtPresidentsQuery: vi.fn(),
+  useUnfilteredMagistratsCourDeCassationQuery: vi.fn(),
+  useUnfilteredPremiersPresidentsCourDAppelQuery: vi.fn(),
+  useUnfilteredPresidentsTribunalJudiciaireQuery: vi.fn(),
 }));
 
 vi.mock('@queries/veille-des-postes.queries', () => queries);
@@ -40,12 +40,12 @@ function renderCard() {
 
 describe('VeilleDesPostesCard', () => {
   beforeEach(() => {
-    queries.useUnfilteredCourtOfAppealFirstPresidentsQuery.mockReturnValue(counted(21, 12, 3));
-    queries.useUnfilteredCourtOfCassationHoldersQuery.mockReturnValue(counted(150, 60, 0));
-    queries.useUnfilteredJudicialCourtPresidentsQuery.mockReturnValue(counted(118, 45, 5));
+    queries.useUnfilteredPremiersPresidentsCourDAppelQuery.mockReturnValue(counted(21, 12, 3));
+    queries.useUnfilteredMagistratsCourDeCassationQuery.mockReturnValue(counted(150, 60, 0));
+    queries.useUnfilteredPresidentsTribunalJudiciaireQuery.mockReturnValue(counted(118, 45, 5));
   });
 
-  it('adds up the statuses of the three tables with the vacant positions first', async () => {
+  it('adds up the statuses of the three tables with the vacant postes first', async () => {
     const { container } = renderCard();
 
     const statuses = within(screen.getByRole('list', { name: 'Postes par statut' })).getAllByRole('listitem');
@@ -66,7 +66,7 @@ describe('VeilleDesPostesCard', () => {
   });
 
   it.each(Object.values(queries))(
-    'offers to retry the table that failed and still leads to the veille',
+    'offers to retry the table that failed and still leads to the veille des postes',
     async (useQuery) => {
       const refetch = vi.fn();
       useQuery.mockReturnValue({ data: undefined, isError: true, isRefetching: false, refetch });

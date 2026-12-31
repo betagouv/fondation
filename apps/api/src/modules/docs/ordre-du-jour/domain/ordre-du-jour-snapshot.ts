@@ -3,17 +3,17 @@ import { Id } from '../../../../utils/id';
 import { DocInvalidation } from '../../shared/domain/doc-invalidation';
 import {
   type CurrentNames,
-  NamedMember,
+  NamedMembre,
   namedToday,
-  sameMembers,
+  sameMembres,
   sameNames,
-} from '../../shared/domain/named-member';
+} from '../../shared/domain/named-membre';
 
-export type OrdreDuJourSnapshotFile = {
+export type OrdreDuJourSnapshotProposition = {
   id: bigint;
   isManuallyEdited: boolean;
-  nominationFileId: string;
-  reporters: readonly NamedMember[];
+  propositionId: string;
+  rapporteurs: readonly NamedMembre[];
 };
 
 export type OrdreDuJourPresidentDeSeanceName = { firstName: string; id: string; lastName: string };
@@ -27,24 +27,24 @@ export class OrdreDuJourSnapshot {
   private constructor(
     private readonly ordreDuJourId: Id<'OrdreDuJourId'>,
     private readonly date: DateOnly,
-    private readonly sessionMeetingDate: DateOnly,
+    private readonly seanceDate: DateOnly,
     private readonly presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance,
-    private readonly nominationFiles: Map<string, OrdreDuJourSnapshotFile>,
+    private readonly propositions: Map<string, OrdreDuJourSnapshotProposition>,
   ) {}
 
   static from(plain: {
     date: DateOnly;
-    nominationFiles: readonly OrdreDuJourSnapshotFile[];
     ordreDuJourId: Id<'OrdreDuJourId'>;
     presidentDeSeance: OrdreDuJourSnapshotPresidentDeSeance;
-    sessionMeetingDate: DateOnly;
+    propositions: readonly OrdreDuJourSnapshotProposition[];
+    seanceDate: DateOnly;
   }): OrdreDuJourSnapshot {
     return new OrdreDuJourSnapshot(
       plain.ordreDuJourId,
       plain.date,
-      plain.sessionMeetingDate,
+      plain.seanceDate,
       plain.presidentDeSeance,
-      new Map(plain.nominationFiles.map((f) => [f.nominationFileId, f])),
+      new Map(plain.propositions.map((f) => [f.propositionId, f])),
     );
   }
 
@@ -59,16 +59,16 @@ export class OrdreDuJourSnapshot {
   diffMetadata(next: {
     date: DateOnly;
     presidentDeSeanceId: string;
-    sessionMeetingDate: DateOnly;
+    seanceDate: DateOnly;
   }): OrdreDuJourMetadataDiff {
     const dateChanged = !this.date.equals(next.date);
-    const sessionMeetingDateChanged = !this.sessionMeetingDate.equals(next.sessionMeetingDate);
+    const seanceDateChanged = !this.seanceDate.equals(next.seanceDate);
     const presidentDeSeanceChanged = this.presidentDeSeance.id !== next.presidentDeSeanceId;
 
-    const hasAny = dateChanged || sessionMeetingDateChanged || presidentDeSeanceChanged;
+    const hasAny = dateChanged || seanceDateChanged || presidentDeSeanceChanged;
     if (!hasAny) return { hasAny: false };
 
-    const officialReportInvalidations: DocInvalidation[] = dateChanged
+    const procesVerbalInvalidations: DocInvalidation[] = dateChanged
       ? [
           {
             payload: {
@@ -81,59 +81,60 @@ export class OrdreDuJourSnapshot {
         ]
       : [];
 
-    return { hasAny: true, metadata: next, officialReportInvalidations };
+    return { hasAny: true, metadata: next, procesVerbalInvalidations };
   }
 
   /**
-   * the row id only names a block inside one version, since opening a draft copies every row under
-   * fresh ids. The proposition it stands for is what survives, so every write is addressed by it.
+   * the row id names a block inside one version only: a draft copies every row under a fresh id. The proposition
+   * survives, so every write is addressed by it
    */
-  nominationFileIdOf(fileId: bigint): string | null {
-    for (const file of this.nominationFiles.values()) {
-      if (file.id === fileId) return file.nominationFileId;
+  propositionIdOf(ordreDuJourPropositionId: bigint): string | null {
+    for (const proposition of this.propositions.values()) {
+      if (proposition.id === ordreDuJourPropositionId) return proposition.propositionId;
     }
 
     return null;
   }
 
-  diffFiles(next: { fileIds: ReadonlySet<string> }): OrdreDuJourFilesDiff {
-    const nominationFileIds = new Set(this.nominationFiles.keys());
+  diffPropositions(next: { propositionIds: ReadonlySet<string> }): OrdreDuJourPropositionsDiff {
+    const propositionIds = new Set(this.propositions.keys());
 
-    const added = [...next.fileIds.difference(nominationFileIds)];
-    const removed = [...nominationFileIds.difference(next.fileIds)];
+    const added = [...next.propositionIds.difference(propositionIds)];
+    const removed = [...propositionIds.difference(next.propositionIds)];
     const hasAny = added.length > 0 || removed.length > 0;
 
     if (!hasAny) return { hasAny: false };
 
-    const officialReportInvalidations: DocInvalidation[] = [
-      { payload: { ordreDuJourId: this.ordreDuJourId }, type: 'OrdreDuJourNominationFilesUpdated' },
+    const procesVerbalInvalidations: DocInvalidation[] = [
+      { payload: { ordreDuJourId: this.ordreDuJourId }, type: 'OrdreDuJourPropositionsUpdated' },
     ];
 
-    return { added, hasAny, officialReportInvalidations, removed };
+    return { added, hasAny, procesVerbalInvalidations, removed };
   }
 
-  /** the files whose reporters bear another name today */
-  diffNames(names: CurrentNames): OrdreDuJourFilesReportersDiff {
-    return this.diffReporters({
-      nominationFiles: [...this.nominationFiles].map(([id, { reporters }]) => ({
+  diffNames(names: CurrentNames): OrdreDuJourPropositionsRapporteursDiff {
+    return this.diffRapporteurs({
+      propositions: [...this.propositions].map(([id, { rapporteurs }]) => ({
         id,
-        reporters: namedToday(reporters, names.reporters),
+        rapporteurs: namedToday(rapporteurs, names.rapporteurs),
       })),
     });
   }
 
-  /** the files whose reporters changed, telling a member who joined or left apart from one only named anew */
-  diffReporters(next: {
-    nominationFiles: readonly { id: string; reporters: readonly NamedMember[] }[];
-  }): OrdreDuJourFilesReportersDiff {
-    const updated = next.nominationFiles.flatMap(({ id, reporters }) => {
-      const knownFile = this.nominationFiles.get(id);
-      if (!knownFile) return [];
+  /** tells a membre who joined or left from one only renamed */
+  diffRapporteurs(next: {
+    propositions: readonly { id: string; rapporteurs: readonly NamedMembre[] }[];
+  }): OrdreDuJourPropositionsRapporteursDiff {
+    const updated = next.propositions.flatMap(({ id, rapporteurs }) => {
+      const knownProposition = this.propositions.get(id);
+      if (!knownProposition) return [];
 
-      const whoChanged = !sameMembers(knownFile.reporters, reporters);
-      if (!whoChanged && sameNames(knownFile.reporters, reporters)) return [];
+      const whoChanged = !sameMembres(knownProposition.rapporteurs, rapporteurs);
+      if (!whoChanged && sameNames(knownProposition.rapporteurs, rapporteurs)) return [];
 
-      return [{ isManuallyEdited: knownFile.isManuallyEdited, nominationFileId: id, reporters, whoChanged }];
+      return [
+        { isManuallyEdited: knownProposition.isManuallyEdited, propositionId: id, rapporteurs, whoChanged },
+      ];
     });
 
     return updated.length > 0 ? { hasAny: true, updated } : { hasAny: false };
@@ -144,28 +145,27 @@ export type OrdreDuJourMetadataDiff =
   | { hasAny: false }
   | {
       hasAny: true;
-      metadata: { date: DateOnly; presidentDeSeanceId: string; sessionMeetingDate: DateOnly };
-      officialReportInvalidations: readonly DocInvalidation[];
+      metadata: { date: DateOnly; presidentDeSeanceId: string; seanceDate: DateOnly };
+      procesVerbalInvalidations: readonly DocInvalidation[];
     };
 
-export type OrdreDuJourFilesDiff =
+export type OrdreDuJourPropositionsDiff =
   | { hasAny: false }
   | {
       added: readonly string[];
       hasAny: true;
-      officialReportInvalidations: readonly DocInvalidation[];
+      procesVerbalInvalidations: readonly DocInvalidation[];
       removed: readonly string[];
     };
 
-export type OrdreDuJourFilesReportersDiff =
+export type OrdreDuJourPropositionsRapporteursDiff =
   | { hasAny: false }
   | {
       hasAny: true;
       updated: readonly {
         isManuallyEdited: boolean;
-        nominationFileId: string;
-        reporters: readonly NamedMember[];
-        /** a member joined or left the file's reporters, rather than only being named anew */
+        propositionId: string;
+        rapporteurs: readonly NamedMembre[];
         whoChanged: boolean;
       }[];
     };

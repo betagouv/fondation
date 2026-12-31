@@ -1,0 +1,418 @@
+model AppelACandidatures {
+  id                    String                             @id @db.Uuid
+  comment               String?
+  createdOn             DateTime                           @map("created_on") @db.Date
+  deadline              DateTime?                          @db.Date
+  publishedOn           DateTime?                          @map("published_on") @db.Date
+  // the signed version online no longer matches the appel: it stays until the next one replaces it
+  signedVersionOutdated Boolean                            @default(false) @map("signed_version_outdated")
+  status                PrismaAppelACandidaturesStatusEnum @default(UNPUBLISHED)
+  type                  PrismaAppelACandidaturesTypeEnum
+
+  attachments            AppelACandidaturesAttachment[]
+  candidatures           Candidature[]
+  document               AppelACandidaturesDocument?
+  targetJuridictions     AppelACandidaturesTargetJuridiction[]
+  targetJuridictionTypes AppelACandidaturesTargetJuridictionType[]
+  targetPostes           AppelACandidaturesTargetPoste[]
+
+  @@map("appel_a_candidatures")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesStatusEnum {
+  PUBLISHED
+  UNPUBLISHED
+
+  @@map("appel_a_candidatures_status_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesTypeEnum {
+  CCASS
+  GENERAL
+  SPECIFIC
+
+  @@map("appel_a_candidatures_type_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+// no key to the appel: its history outlives its deletion
+model AppelACandidaturesChange {
+  id       String                             @id @db.Uuid
+  action   PrismaAppelACandidaturesActionEnum
+  appelId  String                             @map("appel_id") @db.Uuid
+  at       DateTime                           @db.Timestamp(3)
+  authorId String?                            @map("author_id") @db.Uuid
+
+  author              User?                                  @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  changedJuridictions AppelACandidaturesChangedJuridiction[]
+  changedPostes       AppelACandidaturesChangedPoste[]
+  fields              AppelACandidaturesChangedField[]
+
+  @@map("appel_a_candidatures_change")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesActionEnum {
+  CREATED
+  DELETED
+  DOCUMENT_DELETED
+  DOCUMENT_GENERATED
+  DOCUMENT_UPDATED
+  DOCUMENT_VALIDATED
+  PUBLISHED
+  UPDATED
+
+  @@map("appel_a_candidatures_action_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesChangedField {
+  changeId    String                                  @map("change_id") @db.Uuid
+  dateAfter   DateTime?                               @map("date_after") @db.Date
+  dateBefore  DateTime?                               @map("date_before") @db.Date
+  field       PrismaAppelACandidaturesFieldEnum
+  fieldChange PrismaAppelACandidaturesFieldChangeEnum @default(CHANGED) @map("field_change")
+  typeAfter   PrismaAppelACandidaturesTypeEnum?       @map("type_after")
+  typeBefore  PrismaAppelACandidaturesTypeEnum?       @map("type_before")
+
+  change AppelACandidaturesChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([changeId, field], name: "primaryKey")
+  @@map("appel_a_candidatures_changed_field")
+  @@schema("appels_a_candidatures_context")
+}
+
+// the rows journaled before ADDED and REMOVED existed read as CHANGED
+enum PrismaAppelACandidaturesFieldChangeEnum {
+  ADDED
+  CHANGED
+  REMOVED
+
+  @@map("appel_a_candidatures_field_change_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesFieldEnum {
+  ATTACHMENT
+  COMMENT
+  DEADLINE
+  DOCUMENT_DATE
+  DOCUMENT_DESTINATAIRES
+  DOCUMENT_SIGNATAIRE
+  DOCUMENT_SIGNED
+  DOCUMENT_TEXT
+  LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION
+  POSTE_PRECISION
+  POSTES_PROFILES
+  POSTE_PROFILE
+  PUBLISHED_ON
+  TARGET_JURIDICTIONS
+  TARGET_JURIDICTION_TYPES
+  TARGET_POSTES
+  TYPE
+
+  @@map("appel_a_candidatures_field_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesChangedJuridiction {
+  changeId      String                                  @map("change_id") @db.Uuid
+  field         PrismaAppelACandidaturesFieldEnum       @default(TARGET_JURIDICTIONS)
+  fieldChange   PrismaAppelACandidaturesFieldChangeEnum @map("field_change")
+  juridictionId String                                  @map("juridiction_id")
+
+  change      AppelACandidaturesChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridiction Juridiction              @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([changeId, field, juridictionId], name: "primaryKey")
+  @@map("appel_a_candidatures_changed_juridiction")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesChangedPoste {
+  chambre       PrismaCourDeCassationChambreEnum?
+  changeId      String                                  @map("change_id") @db.Uuid
+  field         PrismaAppelACandidaturesFieldEnum       @default(TARGET_POSTES)
+  fieldChange   PrismaAppelACandidaturesFieldChangeEnum @map("field_change")
+  fonction      PrismaCourDeCassationFonctionEnum
+  profiled      Boolean                                 @default(false)
+  // no key to the line: it may leave the appel
+  targetPosteId String                                  @map("target_poste_id") @db.Uuid
+
+  change AppelACandidaturesChange @relation(fields: [changeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([changeId, field, targetPosteId], name: "primaryKey")
+  @@map("appel_a_candidatures_changed_poste")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesDocument {
+  appelId    String                      @id @map("appel_id") @db.Uuid
+  date       DateTime                    @db.Date
+  // null while the text follows the appel
+  html       String?
+  // the appel changed since its text was edited by hand
+  outdated   Boolean                     @default(false)
+  // a document with its pdf is validated
+  pdfId      String?                     @unique @map("pdf_id") @db.Uuid
+  signataire PrismaUserFonctionAuCsmEnum @default(PRESIDENT_SIEGE)
+
+  appel         AppelACandidatures                       @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  destinataires AppelACandidaturesDocumentDestinataire[]
+  pdf           File?                                    @relation(fields: [pdfId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("appel_a_candidatures_document")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesAttachment {
+  appelId String                                     @map("appel_id") @db.Uuid
+  fileId  String                                     @map("file_id") @db.Uuid
+  type    PrismaAppelACandidaturesAttachmentTypeEnum
+
+  appel AppelACandidatures @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  file  File               @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([appelId, fileId], name: "primaryKey")
+  @@unique([appelId], map: "appel_a_candidatures_attachment_one_signed_per_appel_key", where: raw("type = 'SIGNED_DOCUMENT'"))
+  @@map("appel_a_candidatures_attachment")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesAttachmentTypeEnum {
+  OTHER
+  SIGNED_DOCUMENT
+  TEMPLATE_ANNEX
+
+  @@map("appel_a_candidatures_attachment_type_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+// the next generation proposes the civilities changed last
+model AppelACandidaturesDestinataire {
+  fonction PrismaFonctionDuDestinataireEnum @id
+  gender   PrismaGenderEnum
+
+  @@map("appel_a_candidatures_destinataire")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesDocumentDestinataire {
+  appelId  String                           @map("appel_id") @db.Uuid
+  fonction PrismaFonctionDuDestinataireEnum
+  gender   PrismaGenderEnum
+
+  document AppelACandidaturesDocument @relation(fields: [appelId], references: [appelId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([appelId, fonction], name: "primaryKey")
+  @@map("appel_a_candidatures_document_destinataire")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaFonctionDuDestinataireEnum {
+  CHEF_INSPECTION_GENERALE
+  DIRECTEUR_ENG
+  DIRECTEUR_ENM
+  DIRECTEUR_SERVICES_JUDICIAIRES
+  PRESIDENT_TSA
+  PROCUREUR_GENERAL
+
+  @@map("fonction_du_destinataire_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesTargetJuridiction {
+  adaptsLignesDirectricesDeGestion Boolean @default(false) @map("adapts_lignes_directrices_de_gestion")
+  appelId                          String  @map("appel_id") @db.Uuid
+  juridictionId                    String  @map("juridiction_id")
+
+  appel       AppelACandidatures @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  juridiction Juridiction        @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([appelId, juridictionId], name: "primaryKey")
+  @@map("appel_a_candidatures_target_juridiction")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesTargetJuridictionType {
+  appelId String                                            @map("appel_id") @db.Uuid
+  type    PrismaAppelACandidaturesTargetJuridictionTypeEnum
+
+  appel AppelACandidatures @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([appelId, type], name: "primaryKey")
+  @@map("appel_a_candidatures_target_juridiction_type")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaAppelACandidaturesTargetJuridictionTypeEnum {
+  COUR_D_APPEL
+  TRIBUNAL_JUDICIAIRE
+
+  @@map("appel_a_candidatures_target_juridiction_type_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+// picked again from one appel to the next, whatever the precision typed there
+model CourDeCassationPosteProfile {
+  id            String                            @id @db.Uuid
+  authorId      String?                           @map("author_id") @db.Uuid
+  createdAt     DateTime                          @map("created_at") @db.Timestamp(3)
+  fonction      PrismaCourDeCassationFonctionEnum
+  // offered while no line names the poste with a precision
+  precision     String
+  // the appels and the veille des postes keep a poste withdrawn from the suggestions
+  withdrawnAt   DateTime?                         @map("withdrawn_at") @db.Timestamp(3)
+  withdrawnById String?                           @map("withdrawn_by_id") @db.Uuid
+
+  author       User?                           @relation("cour_de_cassation_poste_profile_author", fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  candidatures Candidature[]
+  lines        AppelACandidaturesTargetPoste[]
+  withdrawnBy  User?                           @relation("cour_de_cassation_poste_profile_withdrawer", fields: [withdrawnById], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@map("cour_de_cassation_poste_profile")
+  @@schema("appels_a_candidatures_context")
+}
+
+model AppelACandidaturesTargetPoste {
+  // kept while the line stays the same poste: the candidatures name it
+  id                               String                            @id @db.Uuid
+  adaptsLignesDirectricesDeGestion Boolean                           @default(false) @map("adapts_lignes_directrices_de_gestion")
+  appelId                          String                            @map("appel_id") @db.Uuid
+  chambre                          PrismaCourDeCassationChambreEnum?
+  fonction                         PrismaCourDeCassationFonctionEnum
+  posteProfileId                   String?                           @map("poste_profile_id") @db.Uuid
+  precision                        String?
+  // the suggestions show the precision typed last
+  precisionTypedAt                 DateTime?                         @map("precision_typed_at") @db.Timestamp(3)
+  profiled                         Boolean                           @default(false)
+  // the order of the form: two postes of the same name keep their number
+  rank                             Int                               @db.SmallInt
+
+  appel        AppelACandidatures           @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  posteProfile CourDeCassationPosteProfile? @relation(fields: [posteProfileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([appelId])
+  @@map("appel_a_candidatures_target_poste")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaCourDeCassationChambreEnum {
+  COMMERCIALE
+  CRIMINELLE
+  DEUXIEME_CIVILE
+  PREMIERE_CIVILE
+  SOCIALE
+  TROISIEME_CIVILE
+
+  @@map("cour_de_cassation_chambre_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaCourDeCassationFonctionEnum {
+  AUDITEUR_PREMIER_GRADE
+  AUDITEUR_SECOND_GRADE
+  CONSEILLER
+  CONSEILLER_REFERENDAIRE
+  PREMIER_PRESIDENT
+  PRESIDENT_DE_CHAMBRE
+
+  @@map("cour_de_cassation_fonction_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+// only its last version: withdrawn, it is dated by changedAt. Its poste is the head of a juridiction or a fonction of
+// the Cour de cassation, never both
+model Candidature {
+  // chosen by the website: the same for the deposit, each change and the withdrawal
+  id                     String                               @id @db.Uuid
+  appelId                String                               @map("appel_id") @db.Uuid
+  // set together with its name or not at all: the CHECK of the table holds it
+  attachmentId           String?                              @map("attachment_id") @db.Uuid
+  // given by the last version of the candidature: the file itself comes without a name
+  attachmentName         String?                              @map("attachment_name")
+  // the latest change wins, whatever the order they come in
+  changedAt              DateTime                             @map("changed_at") @db.Timestamp(3)
+  comment                String?
+  contactEmail           String                               @map("contact_email")
+  contactPhone           String                               @map("contact_phone")
+  // with posteChambre, postePrecision and posteProfiled, the poste of the Cour de cassation as the line of the appel
+  // named it: it outlives a line removed since
+  fonction               PrismaCourDeCassationFonctionEnum?
+  juridictionId          String?                              @map("juridiction_id")
+  magistratId            String                               @map("magistrat_id") @db.Uuid
+  magistratStatus        PrismaCandidatureMagistratStatusEnum @map("magistrat_status")
+  posteChambre           PrismaCourDeCassationChambreEnum?    @map("poste_chambre")
+  postePrecision         String?                              @map("poste_precision")
+  posteProfiled          Boolean?                             @map("poste_profiled")
+  // the profiled poste of its line that it follows when the appel corrects its precision
+  posteProfileId         String?                              @map("poste_profile_id") @db.Uuid
+  priorProfession        String?                              @map("prior_profession")
+  priorProfessionEndedOn DateTime?                            @map("prior_profession_ended_on") @db.Date
+  priorWorkplace         String?                              @map("prior_workplace")
+  // null while the candidature is as Fondation first received it
+  replacedAt             DateTime?                            @map("replaced_at") @db.Timestamp(3)
+  spouseProfession       String?                              @map("spouse_profession")
+  spouseWorkplace        String?                              @map("spouse_workplace")
+  status                 PrismaCandidatureStatusEnum
+  submittedAt            DateTime                             @map("submitted_at") @db.Timestamp(3)
+  // no key to the line: it may leave the appel
+  targetPosteId          String?                              @map("target_poste_id") @db.Uuid
+
+  appel             AppelACandidatures            @relation(fields: [appelId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attachment        CandidatureAttachment?        @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  juridiction       Juridiction?                  @relation(fields: [juridictionId], references: [codejur], onDelete: Restrict, onUpdate: NoAction)
+  magistrat         Magistrat                     @relation(fields: [magistratId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  posteProfile      CourDeCassationPosteProfile?  @relation(fields: [posteProfileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  relatedMagistrats CandidatureRelatedMagistrat[]
+
+  @@index([appelId])
+  @@map("candidature")
+  @@schema("appels_a_candidatures_context")
+}
+
+// received before the candidature that names it and kept once however many times it is sent
+model CandidatureAttachment {
+  // chosen by the website
+  id         String   @id @db.Uuid
+  fileId     String   @unique @map("file_id") @db.Uuid
+  receivedAt DateTime @map("received_at") @db.Timestamp(3)
+
+  candidatures Candidature[]
+  file         File          @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("candidature_attachment")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaCandidatureStatusEnum {
+  SUBMITTED
+  WITHDRAWN
+
+  @@map("candidature_status_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+enum PrismaCandidatureMagistratStatusEnum {
+  UNVERIFIED
+  VERIFIED
+
+  @@map("candidature_magistrat_status_enum")
+  @@schema("appels_a_candidatures_context")
+}
+
+model CandidatureRelatedMagistrat {
+  candidatureId String @map("candidature_id") @db.Uuid
+  firstName     String @map("first_name")
+  lastName      String @map("last_name")
+  rank          Int    @db.SmallInt
+  relationship  String
+
+  candidature Candidature @relation(fields: [candidatureId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([candidatureId, rank], name: "primaryKey")
+  @@map("candidature_related_magistrat")
+  @@schema("appels_a_candidatures_context")
+}

@@ -19,7 +19,7 @@ function OrdreDuJourBlockerHint(props: { blocker: DocGenerationSessionReadinessD
     );
   }
 
-  if (props.blocker === 'ALL_FILES_REPORTED') {
+  if (props.blocker === 'ALL_PROPOSITIONS_IN_NOTICE') {
     return (
       <FormattedMessage defaultMessage="Toutes les propositions ont déjà été actées dans des ordres du jour restitués" />
     );
@@ -28,8 +28,8 @@ function OrdreDuJourBlockerHint(props: { blocker: DocGenerationSessionReadinessD
   return null;
 }
 
-function OfficialReportBlockerHint(props: {
-  blocker: DocGenerationSessionReadinessDto['officialReportBlocker'];
+function ProcesVerbalBlockerHint(props: {
+  blocker: DocGenerationSessionReadinessDto['procesVerbalBlocker'];
 }) {
   const { blocker } = props;
 
@@ -41,7 +41,7 @@ function OfficialReportBlockerHint(props: {
     return <FormattedMessage defaultMessage="Vous devez d'abord générer un ordre du jour" />;
   }
 
-  if (blocker.reason === 'ALL_ORDRES_DU_JOUR_REPORTED') {
+  if (blocker.reason === 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL') {
     return <FormattedMessage defaultMessage="Tous les ordres du jour ont déjà un procès-verbal" />;
   }
 
@@ -67,8 +67,8 @@ function OfficialReportBlockerHint(props: {
           other {{count, number} propositions}})`,
       },
       {
-        count: ordreDuJour.filesCount,
-        date: formatDateOnly(ordreDuJour.meetingDate),
+        count: ordreDuJour.propositionsCount,
+        date: formatDateOnly(ordreDuJour.seanceDate),
         initials: ordreDuJour.presidentDeSeanceInitials,
       },
     );
@@ -77,25 +77,25 @@ function OfficialReportBlockerHint(props: {
   function formatMissing(ordreDuJour: (typeof ordresDuJour)[number]): string {
     return formatList(
       [
-        ordreDuJour.filesWithoutOutcome > 0 &&
+        ordreDuJour.propositionsWithoutIssue > 0 &&
           formatMessage(
             {
               defaultMessage: `renseigner l'issue de {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.filesWithoutOutcome },
+            { count: ordreDuJour.propositionsWithoutIssue },
           ),
-        ordreDuJour.filesWithoutReporter > 0 &&
+        ordreDuJour.propositionsWithoutRapporteur > 0 &&
           formatMessage(
             {
               defaultMessage: `affecter un rapporteur à {count, plural,
                 one {1 proposition}
                 other {{count, number} propositions}}`,
             },
-            { count: ordreDuJour.filesWithoutReporter },
+            { count: ordreDuJour.propositionsWithoutRapporteur },
           ),
-        ordreDuJour.filesWithUnpublishedReporter > 0 &&
+        ordreDuJour.propositionsWithUnpublishedRapporteur > 0 &&
           formatMessage({ defaultMessage: 'publier la transparence aux membres' }),
       ].filter((label) => typeof label === 'string'),
       { type: 'conjunction' },
@@ -120,16 +120,16 @@ export function DocGenerationMenu(props: { sessionId: string }) {
     sessionId: props.sessionId,
   });
 
-  const officialReportPath = useMemo(
+  const procesVerbalPath = useMemo(
     () =>
-      generatePath(ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_NEW, {
+      generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_NEW, {
         sessionId: props.sessionId,
       }),
     [props.sessionId],
   );
 
   const canCreateOrdreDuJour = !!readiness?.canCreateOrdreDuJour;
-  const canCreateOfficialReport = !!readiness?.canCreateOfficialReport;
+  const canCreateProcesVerbal = !!readiness?.canCreateProcesVerbal;
 
   return (
     <MenuRoot>
@@ -171,8 +171,8 @@ export function DocGenerationMenu(props: { sessionId: string }) {
           </MenuItem>
         )}
 
-        {!readiness ? null : canCreateOfficialReport ? (
-          <MenuItem className="px-3! py-2!" linkProps={{ to: officialReportPath }}>
+        {!readiness ? null : canCreateProcesVerbal ? (
+          <MenuItem className="px-3! py-2!" linkProps={{ to: procesVerbalPath }}>
             <span className="flex items-center gap-2">
               <i aria-hidden className="ri-file-text-line fr-icon--sm" />
               <FormattedMessage defaultMessage="Procès-verbal" />
@@ -186,7 +186,7 @@ export function DocGenerationMenu(props: { sessionId: string }) {
                 <FormattedMessage defaultMessage="Procès-verbal" />
               </span>
               <span className="text-xs leading-5 font-normal text-(--text-mention-grey)">
-                <OfficialReportBlockerHint blocker={readiness?.officialReportBlocker ?? null} />
+                <ProcesVerbalBlockerHint blocker={readiness?.procesVerbalBlocker ?? null} />
               </span>
             </span>
           </MenuItem>

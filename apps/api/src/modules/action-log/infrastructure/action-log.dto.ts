@@ -22,24 +22,23 @@ const option = <T extends z.ZodType<string>>(id: T) => z.object({ id, label: z.s
 
 export class ListedActionLogsDto extends createPaginatedZodDto(
   z.object({
-    id: z.uuid(),
-    at: z.iso.datetime(),
-    person: option(z.uuid()),
-    /** The administrator who acted while logged in as `person` */
-    impersonator: option(z.uuid()).nullable(),
     action: option(z.enum(LOGGED_ACTIONS)),
+    at: z.iso.datetime(),
+    id: z.uuid(),
+    impersonator: option(z.uuid()).nullable(),
+    person: option(z.uuid()),
     target: z.object({
       label: z.string(),
       /** null when the target has no page anymore */
       page: z
         .discriminatedUnion('type', [
-          z.object({ type: z.literal('SESSION'), sessionId: z.uuid() }),
-          z.object({ type: z.literal('NOMINATION_FILE'), sessionId: z.uuid(), nominationFileId: z.uuid() }),
-          z.object({ type: z.literal('ORDRE_DU_JOUR'), sessionId: z.uuid(), documentId: z.uuid() }),
-          z.object({ type: z.literal('OFFICIAL_REPORT'), sessionId: z.uuid(), documentId: z.uuid() }),
-          z.object({ type: z.literal('PRESENTATION_PLAN'), documentId: z.uuid() }),
+          z.object({ sessionId: z.uuid(), type: z.literal('SESSION') }),
+          z.object({ propositionId: z.uuid(), sessionId: z.uuid(), type: z.literal('PROPOSITION') }),
+          z.object({ documentId: z.uuid(), sessionId: z.uuid(), type: z.literal('ORDRE_DU_JOUR') }),
+          z.object({ documentId: z.uuid(), sessionId: z.uuid(), type: z.literal('PROCES_VERBAL') }),
+          z.object({ documentId: z.uuid(), type: z.literal('NOTICE_DE_RESTITUTION') }),
           z.object({ type: z.literal('USER'), userId: z.uuid() }),
-          z.object({ type: z.literal('CALL_FOR_APPLICATIONS'), callId: z.uuid() }),
+          z.object({ appelId: z.uuid(), type: z.literal('APPEL_A_CANDIDATURES') }),
         ])
         .nullable(),
     }),
@@ -51,7 +50,6 @@ export class ListedActionLogFiltersDto extends createZodDto(
   z.object({
     /** Sorted by label */
     actions: z.array(option(z.enum(LOGGED_ACTIONS))),
-    /** The period read when none is asked */
     defaultPeriod: z.enum(ACTION_LOG_PERIODS),
     kinds: z.array(option(z.enum(ACTION_KINDS))),
     /** The log starts with its production and loses its lines after its retention: nothing older is in it. null while empty */

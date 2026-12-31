@@ -13,10 +13,10 @@ du service propriétaire, dans la même transaction quand il écrit.
 ## Contexte
 
 L'ADR du 20/07/2026 fixait cette règle pour le tableau des dossiers. Ailleurs, plusieurs modules
-lisaient encore les tables de session. Session écrivait aussi dans celles de report à la
+lisaient encore les tables de session. Session écrivait aussi dans celles de rapport à la
 publication des affectations (FON-591).
 
-Le schéma Postgres ne suffit pas à dire qui possède une table : `nominations_context` accueille
+Le schéma Postgres ne suffit pas à dire qui possède une table : `sessions_context` accueille
 session, observation et magistrat.
 
 ## Décision
@@ -27,7 +27,7 @@ session, observation et magistrat.
   qui prend des identifiants.
 - Une écriture passe aussi par une méthode `internal...`, appelée dans la transaction de
   l'appelant. Côté propriétaire, elle porte `@Transactional(Propagation.Mandatory)`. Exemple :
-  session appelle `ReportService.internalSyncReportsWithAffectations` à la publication des
+  session appelle `RapportService.internalSyncRapportsWithAffectations` à la publication des
   affectations.
 - Ces écritures ne passent pas par un évènement. Les évènements d'intégration partent après le
   commit et ne garantissent pas que les deux écritures réussissent ensemble.
@@ -37,9 +37,9 @@ session, observation et magistrat.
 ## Conséquences
 
 - Les modules qui s'appellent mutuellement le font par `forwardRef`. FON-606 en retire une partie
-  et Members comme Magistrat ne dépendent plus d'aucun autre module :
+  et Membres comme Magistrat ne dépendent plus d'aucun autre module :
   - les routes membres sur les sessions et les rapports sont servies par les modules session et
-    report, sous le même chemin ;
+    rapport, sous le même chemin ;
   - les dossiers et les observations d'un magistrat sont servis par un module dédié,
     `magistrat-history`.
 - Le cycle entre session et observation reste. La publication des auditions enregistre aussi
@@ -49,5 +49,5 @@ session, observation et magistrat.
 - Le cycle entre session et docs reste, dans les deux sens : session écrit dans docs par
   `DocsService.internalInvalidateDocs`, dans sa transaction (FON-579), et docs lit
   `TransparenceService`. L'évènement qui invalidait les documents après le commit a disparu.
-- Les cycles entre session et les modules report et ingest ne sont pas traités.
+- Les cycles entre session et les modules rapport et ingest ne sont pas traités.
 - Un cas reste ouvert : la charge d'un membre, dont la définition est à fixer avec le métier.

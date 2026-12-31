@@ -84,7 +84,7 @@ export function SidePanel(props: {
       isOpenerHidden && id
         ? row?.querySelectorAll<HTMLElement>(openersOf(id))[index]
         : previouslyFocused.current;
-    // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first file opened
+    // the page scrolled on under the panel: bringing the trigger back into view would jump it to the first proposition opened
     if (!hasFocusLeftFor(panelRef.current)) opener?.focus({ preventScroll: true });
     openerInRow.current = null;
     previouslyFocused.current = null;

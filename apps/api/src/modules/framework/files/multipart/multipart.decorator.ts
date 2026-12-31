@@ -11,22 +11,7 @@ import { MultipartBodyInterceptor } from './multipart.interceptor';
 import { MultipartDestinationFactory } from './multipart.types';
 import { StoreFileInterceptor } from './store-file.interceptor';
 
-/**
- * @warning this interceptor overrides the request.body
- *
- * @example
- * ```
- * const ImportMultipartDtoSchema = z.object({ file: z.file(), data: z.object({ hello: z.string() }) });
- * class ImportMultipartDto extends createZodDto(ImportMultipartDtoSchema) {}
- *
- * @UseMultipartBody({ schema: ImportMultipartDto })
- * importFile(
- *   @Body() body: Multipart<typeof ImportMultipartDto>,
- *  ) {
- *   // ...
- * }
- * ```
- */
+/** @warning this interceptor overrides the request.body */
 export function UseMultipartBody<Schema extends z.ZodObject>(options: {
   deleteOnFail?: false;
   destination?: MultipartDestinationFactory;

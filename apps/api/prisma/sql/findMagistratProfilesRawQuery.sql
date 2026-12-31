@@ -7,23 +7,23 @@ SELECT
   m.married_name AS "marriedName",
   m.grade,
   m.professional_email AS email,
-  func."label" AS "functionLabel",
-  pos.jurisdiction_id AS "jurisdictionId",
+  func."label" AS "fonctionLabel",
+  pos.juridiction_id AS "juridictionId",
   latest_saved."label" AS "phoneLabel",
   -- the latest number saved by the secretariat, else the one of the latest candidacy
   COALESCE(latest_saved.number, latest_candidacy.phone) AS phone
 FROM data_administration_context.magistrat AS m
   LEFT JOIN
-    data_administration_context."position" AS pos
-    ON pos.id = NULLIF(m.current_position_id, '')::INT
+    data_administration_context."poste" AS pos
+    ON pos.id = NULLIF(m.current_poste_id, '')::INT
   LEFT JOIN
-    data_administration_context."function" AS func
-    ON func.id = pos.function_id
+    data_administration_context."fonction" AS func
+    ON func.id = pos.fonction_id
   LEFT JOIN LATERAL (
     SELECT
       saved.number,
       saved."label"
-    FROM nominations_context.magistrat_phone_number AS saved
+    FROM sessions_context.magistrat_phone_number AS saved
     WHERE saved.magistrat_id = m.id
     ORDER BY saved.updated_at DESC
     LIMIT 1

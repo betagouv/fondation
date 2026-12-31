@@ -9,19 +9,19 @@ import { capabilityGuard, isAuthorized, roleGuard } from './role-guard';
 
 describe('isAuthorized', () => {
   it('rejects an anonymous user', () => {
-    expect(isAuthorized(null, AUTHORIZED_ROLES.MEMBER)).toBe(false);
+    expect(isAuthorized(null, AUTHORIZED_ROLES.MEMBRE)).toBe(false);
     expect(isAuthorized(undefined, AUTHORIZED_ROLES.ALL)).toBe(false);
   });
 
   it('rejects a role outside the authorized ones', () => {
     expect(isAuthorized({ isAdmin: false, role: 'MEMBRE_COMMUN' }, AUTHORIZED_ROLES.SG)).toBe(false);
-    expect(isAuthorized({ isAdmin: false, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.MEMBER)).toBe(
+    expect(isAuthorized({ isAdmin: false, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.MEMBRE)).toBe(
       false,
     );
   });
 
   it('accepts an authorized role', () => {
-    expect(isAuthorized({ isAdmin: false, role: 'MEMBRE_DU_SIEGE' }, AUTHORIZED_ROLES.MEMBER)).toBe(true);
+    expect(isAuthorized({ isAdmin: false, role: 'MEMBRE_DU_SIEGE' }, AUTHORIZED_ROLES.MEMBRE)).toBe(true);
     expect(isAuthorized({ isAdmin: false, role: 'SECRETARIAT_GENERAL' }, AUTHORIZED_ROLES.SG)).toBe(true);
   });
 
@@ -30,13 +30,13 @@ describe('isAuthorized', () => {
   });
 });
 
-const member = {
-  canListDeactivatedMembers: false,
-  canManageMagistratEmails: false,
+const membre = {
+  canListDeactivatedMembres: false,
   canManageApiClients: false,
+  canManageMagistratEmails: false,
   canManageTechnicalAccounts: false,
   civility: 'Madame LOVELACE',
-  displayedRole: { group: 'MEMBER' as const, id: 'MEMBRE_SIEGE' as const, label: 'Membre du siège' },
+  displayedRole: { group: 'MEMBRE' as const, id: 'MEMBRE_SIEGE' as const, label: 'Membre du siège' },
   email: 'ada.lovelace@justice.fr',
   firstName: 'Ada',
   formation: 'SIEGE' as const,
@@ -57,15 +57,15 @@ afterEach(() => {
 
 describe('roleGuard', () => {
   it('lets an authorized user through', async () => {
-    vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue(member);
+    vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue(membre);
 
-    await expect(roleGuard(AUTHORIZED_ROLES.MEMBER)()).resolves.toBeNull();
+    await expect(roleGuard(AUTHORIZED_ROLES.MEMBRE)()).resolves.toBeNull();
   });
 
   it('redirects an unauthenticated user to the login page', async () => {
     vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue(null);
 
-    const response = await roleGuard(AUTHORIZED_ROLES.MEMBER)();
+    const response = await roleGuard(AUTHORIZED_ROLES.MEMBRE)();
 
     expect(response).toBeInstanceOf(Response);
     expect((response as Response).status).toBe(302);
@@ -73,22 +73,22 @@ describe('roleGuard', () => {
 
   it('keeps the cached session on a technical error', async () => {
     vi.spyOn(queryClient, 'ensureQueryData').mockRejectedValue(new Error('network down'));
-    queryClient.setQueryData(sessionQueryOptions.queryKey, member);
+    queryClient.setQueryData(sessionQueryOptions.queryKey, membre);
 
-    await expect(roleGuard(AUTHORIZED_ROLES.MEMBER)()).resolves.toBeNull();
+    await expect(roleGuard(AUTHORIZED_ROLES.MEMBRE)()).resolves.toBeNull();
   });
 
   it('rethrows a technical error when no session is cached', async () => {
     vi.spyOn(queryClient, 'ensureQueryData').mockRejectedValue(new Error('network down'));
 
-    await expect(roleGuard(AUTHORIZED_ROLES.MEMBER)()).rejects.toThrow('network down');
+    await expect(roleGuard(AUTHORIZED_ROLES.MEMBRE)()).rejects.toThrow('network down');
   });
 });
 
 describe('capabilityGuard', () => {
   it('lets an admin who has the capability through', async () => {
     vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue({
-      ...member,
+      ...membre,
       canManageApiClients: true,
       isAdmin: true,
     });
@@ -97,7 +97,7 @@ describe('capabilityGuard', () => {
   });
 
   it('sends an admin without the capability back to the administration', async () => {
-    vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue({ ...member, isAdmin: true });
+    vi.spyOn(queryClient, 'ensureQueryData').mockResolvedValue({ ...membre, isAdmin: true });
 
     const response = await capabilityGuard('canManageApiClients')();
 

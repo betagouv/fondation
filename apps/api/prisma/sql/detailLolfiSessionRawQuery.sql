@@ -1,11 +1,11 @@
 -- @param {Int} $1:sessionId
 
 SELECT
-  n.id AS "externalId",
-  n.is_designated AS "isDesignated",
-  n.rank,
+  t.id AS "externalId",
+  t.is_designated AS "isDesignated",
+  t.rank,
 
-  COALESCE(target_position.formation, m.formation) AS "formation",
+  COALESCE(target_poste.formation, m.formation) AS "formation",
   m.id AS "magistratId",
   m.external_id::INT AS "magistratExternalId", 
   m.first_name AS "magistratFirstName", 
@@ -15,27 +15,27 @@ SELECT
   m.birth_date AS "magistratBirthDate", 
   m.career_history AS "magistratBiography", 
   m.grade AS "magistratGrade", 
-  m.current_position AS "magistratCurrentPosition", 
-  m.installation_date AS "lastPositionDate",
+  m.current_poste AS "magistratCurrentPoste", 
+  m.installation_date AS "lastPosteDate",
   m.grade_date AS "lastRankingDate",
 
-  target_position.detected_targeted_position_id AS "detectedTargetedPositionId",
-  target_position.detected_targeted_function_id AS "detectedTargetedFunctionId",
-  target_position.detected_jurisdiction_id AS "detectedJurisdictionId",
-  target_position.grade AS "targetedGrade",
-  target_position.sortable_targeted_grade AS "sortableTargetedGrade",
-  target_position.name AS "targetedPosition",
+  target_poste.detected_targeted_poste_id AS "detectedTargetedPosteId",
+  target_poste.detected_targeted_fonction_id AS "detectedTargetedFonctionId",
+  target_poste.detected_juridiction_id AS "detectedJuridictionId",
+  target_poste.grade AS "targetedGrade",
+  target_poste.sortable_targeted_grade AS "sortableTargetedGrade",
+  target_poste.name AS "targetedPoste",
 
   (
     m.codepos ~ '^9(7|8)\d{3}'
-    OR "target_position".codepos ~ '^9(7|8)\d{3}'
+    OR "target_poste".codepos ~ '^9(7|8)\d{3}'
     OR m."ville_jur" = ANY('{CAYENNE,MAMOUDZOU,SAINT MARTIN,SAINT LAURENT DU MARONI}'::TEXT[])
-    OR "target_position"."ville_jur" = ANY('{CAYENNE,MAMOUDZOU,SAINT MARTIN,SAINT LAURENT DU MARONI}'::TEXT[])
+    OR "target_poste"."ville_jur" = ANY('{CAYENNE,MAMOUDZOU,SAINT MARTIN,SAINT LAURENT DU MARONI}'::TEXT[])
   ) AS "isOutreMer",
 
-  target_position.profile IS NOT NULL AS "isProfiled"
+  target_poste.profile IS NOT NULL AS "isProfiled"
 
-FROM data_administration_context.nomination AS n
+FROM data_administration_context.transparence AS t
   LEFT JOIN LATERAL (
     SELECT
       mm.id,
@@ -52,21 +52,21 @@ FROM data_administration_context.nomination AS n
       func.formation,
       jj.codepos,
       jj.ville_jur,
-      CONCAT_WS(' ', LOWER(func.label), jj.codejur) AS current_position
+      CONCAT_WS(' ', LOWER(func.label), jj.codejur) AS current_poste
 
     FROM data_administration_context.magistrat mm
-      LEFT JOIN data_administration_context."position" pos ON pos.id = mm.current_position_id::INT
-      LEFT JOIN data_administration_context."function" func ON func.id = pos.function_id
-      LEFT JOIN data_administration_context."jurisdictions" jj ON jj.codejur = pos.jurisdiction_id
+      LEFT JOIN data_administration_context."poste" pos ON pos.id = mm.current_poste_id::INT
+      LEFT JOIN data_administration_context."fonction" func ON func.id = pos.fonction_id
+      LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
     
-    WHERE mm.external_id = n.magistrat_id::TEXT
+    WHERE mm.external_id = t.magistrat_id::TEXT
   ) AS m ON TRUE
 
   LEFT JOIN LATERAL (
     SELECT
-      pos.id AS "detected_targeted_position_id",
-      func.id AS "detected_targeted_function_id",
-      jj.codejur AS "detected_jurisdiction_id",
+      pos.id AS "detected_targeted_poste_id",
+      func.id AS "detected_targeted_fonction_id",
+      jj.codejur AS "detected_juridiction_id",
       grade.sort AS "sortable_targeted_grade",
       func.formation,
       pos.grade_id AS "grade",
@@ -74,21 +74,21 @@ FROM data_administration_context.nomination AS n
       jj.codepos,
       jj.ville_jur,
       CONCAT_WS(' ', LOWER(func.label), jj.codejur) AS "name"
-    FROM data_administration_context."position" pos
+    FROM data_administration_context."poste" pos
       LEFT JOIN data_administration_context.grade ON grade.grade = pos.grade_id
-      LEFT JOIN data_administration_context."function" func ON func.id = pos.function_id
-      LEFT JOIN data_administration_context."jurisdictions" jj ON jj.codejur = pos.jurisdiction_id
-    WHERE pos.id = n.targeted_position_id
-  ) AS target_position ON TRUE
+      LEFT JOIN data_administration_context."fonction" func ON func.id = pos.fonction_id
+      LEFT JOIN data_administration_context."juridictions" jj ON jj.codejur = pos.juridiction_id
+    WHERE pos.id = t.targeted_poste_id
+  ) AS target_poste ON TRUE
 
-WHERE n.session_id = $1::INT
+WHERE t.session_id = $1::INT
 ORDER BY
-  -- multiple nominations on the the same position possible
-  n.position_sort,
+  -- several magistrats may be in the running for the same poste
+  t.poste_sort,
   -- might be missing, but should be the best criteria
   m.grade_date,
   -- might be duplicated (potential bug on LOLFI's side)
-  n.rank,
+  t.rank,
   m.last_name,
   m.first_name,
   m.married_name;

@@ -4,9 +4,9 @@ WITH bronze_magistrat AS (
     (m ->> 'date_grade')::DATE AS grade_date,
     (m ->> 'date_installation')::DATE AS installation_date,
     (m ->> 'date_nomination')::DATE AS nomination_date,
-    (m ->> 'date_posad_prev')::DATE AS admin_position_prev_start,
-    (m ->> 'date_posad_prev_fin')::DATE AS admin_position_prev_end,
-    (m ->> 'date_posad_prev2')::DATE AS admin_position_prev2_date,
+    (m ->> 'date_posad_prev')::DATE AS position_administrative_prev_start,
+    (m ->> 'date_posad_prev_fin')::DATE AS position_administrative_prev_end,
+    (m ->> 'date_posad_prev2')::DATE AS position_administrative_prev2_date,
     (m ->> 'date_modification')::DATE AS lolfi_updated_at,
     (m ->> 'tableau')::INT AS advancement_year,
     m ->> 'id' AS external_id,
@@ -20,11 +20,11 @@ WITH bronze_magistrat AS (
     m ->> 'lieu_naiss' AS birth_place,
     m ->> 'dep_naiss' AS birth_department,
     m ->> 'grade' AS grade,
-    m ->> 'num_emploi_cible' AS current_position_id,
+    m ->> 'num_emploi_cible' AS current_poste_id,
     m ->> 'historique' AS career_history,
-    m ->> 'posad' AS admin_position,
-    m ->> 'posad_prev' AS admin_position_prev,
-    m ->> 'posad_prev2' AS admin_position_prev2
+    m ->> 'posad' AS position_administrative,
+    m ->> 'posad_prev' AS position_administrative_prev,
+    m ->> 'posad_prev2' AS position_administrative_prev2
   FROM UNNEST($1::JSONB[]) AS m
 ),
 
@@ -35,9 +35,9 @@ gold_magistrats AS (
     installation_date,
     nomination_date,
     advancement_year,
-    admin_position_prev_start,
-    admin_position_prev_end,
-    admin_position_prev2_date,
+    position_administrative_prev_start,
+    position_administrative_prev_end,
+    position_administrative_prev2_date,
     lolfi_updated_at,
     external_id,
     civilite,
@@ -50,11 +50,11 @@ gold_magistrats AS (
     birth_place,
     birth_department,
     grade,
-    current_position_id,
+    current_poste_id,
     career_history,
-    admin_position,
-    admin_position_prev,
-    admin_position_prev2,
+    position_administrative,
+    position_administrative_prev,
+    position_administrative_prev2,
     created_at,
     updated_at
   )
@@ -64,9 +64,9 @@ gold_magistrats AS (
     bm.installation_date,
     bm.nomination_date,
     bm.advancement_year,
-    bm.admin_position_prev_start,
-    bm.admin_position_prev_end,
-    bm.admin_position_prev2_date,
+    bm.position_administrative_prev_start,
+    bm.position_administrative_prev_end,
+    bm.position_administrative_prev2_date,
     bm.lolfi_updated_at,
     bm.external_id,
     bm.civilite,
@@ -79,18 +79,18 @@ gold_magistrats AS (
     bm.birth_place,
     bm.birth_department,
     COALESCE(g.mass_grade_id, g.grade) AS grade,
-    bm.current_position_id,
+    bm.current_poste_id,
     bm.career_history,
-    bm.admin_position,
-    bm.admin_position_prev,
-    bm.admin_position_prev2,
+    bm.position_administrative,
+    bm.position_administrative_prev,
+    bm.position_administrative_prev2,
     CURRENT_TIMESTAMP AS created_at,
     CURRENT_TIMESTAMP AS updated_at
 
   FROM bronze_magistrat AS bm
     INNER JOIN data_administration_context.grade AS g ON g.grade = bm.grade
-    INNER JOIN data_administration_context."position" AS p ON p.id = bm.current_position_id::INT
-    INNER JOIN data_administration_context.administrative_position AS ap ON ap.id = bm.admin_position
+    INNER JOIN data_administration_context."poste" AS p ON p.id = bm.current_poste_id::INT
+    INNER JOIN data_administration_context.position_administrative AS ap ON ap.id = bm.position_administrative
 
   ON CONFLICT (external_id) DO UPDATE SET
     -- noqa: disable=CP02
@@ -99,9 +99,9 @@ gold_magistrats AS (
     installation_date = EXCLUDED.installation_date,
     nomination_date = EXCLUDED.nomination_date,
     advancement_year = EXCLUDED.advancement_year,
-    admin_position_prev_start = EXCLUDED.admin_position_prev_start,
-    admin_position_prev_end = EXCLUDED.admin_position_prev_end,
-    admin_position_prev2_date = EXCLUDED.admin_position_prev2_date,
+    position_administrative_prev_start = EXCLUDED.position_administrative_prev_start,
+    position_administrative_prev_end = EXCLUDED.position_administrative_prev_end,
+    position_administrative_prev2_date = EXCLUDED.position_administrative_prev2_date,
     lolfi_updated_at = EXCLUDED.lolfi_updated_at,
     civilite = EXCLUDED.civilite,
     last_name = EXCLUDED.last_name,
@@ -113,11 +113,11 @@ gold_magistrats AS (
     birth_place = EXCLUDED.birth_place,
     birth_department = EXCLUDED.birth_department,
     grade = EXCLUDED.grade,
-    current_position_id = EXCLUDED.current_position_id,
+    current_poste_id = EXCLUDED.current_poste_id,
     career_history = EXCLUDED.career_history,
-    admin_position = EXCLUDED.admin_position,
-    admin_position_prev = EXCLUDED.admin_position_prev,
-    admin_position_prev2 = EXCLUDED.admin_position_prev2,
+    position_administrative = EXCLUDED.position_administrative,
+    position_administrative_prev = EXCLUDED.position_administrative_prev,
+    position_administrative_prev2 = EXCLUDED.position_administrative_prev2,
     updated_at = CURRENT_TIMESTAMP
 )
 
@@ -126,18 +126,18 @@ SELECT
   err.*
 FROM bronze_magistrat AS bm
 LEFT JOIN data_administration_context.grade AS g ON g.grade = bm.grade
-LEFT JOIN data_administration_context."position" AS p ON p.id = bm.current_position_id::INT
-LEFT JOIN data_administration_context.administrative_position AS ap1 ON ap1.id = bm.admin_position
-LEFT JOIN data_administration_context.administrative_position AS ap2 ON ap2.id = bm.admin_position_prev
-LEFT JOIN data_administration_context.administrative_position AS ap3 ON ap3.id = bm.admin_position_prev2
+LEFT JOIN data_administration_context."poste" AS p ON p.id = bm.current_poste_id::INT
+LEFT JOIN data_administration_context.position_administrative AS ap1 ON ap1.id = bm.position_administrative
+LEFT JOIN data_administration_context.position_administrative AS ap2 ON ap2.id = bm.position_administrative_prev
+LEFT JOIN data_administration_context.position_administrative AS ap3 ON ap3.id = bm.position_administrative_prev2
 CROSS JOIN LATERAL (
   SELECT bm.grade, NULL, NULL, NULL, NULL WHERE g.grade IS NULL
   UNION ALL
-  SELECT NULL, bm.current_position_id, NULL, NULL, NULL WHERE p.id IS NULL
+  SELECT NULL, bm.current_poste_id, NULL, NULL, NULL WHERE p.id IS NULL
   UNION ALL
-  SELECT NULL, NULL, bm.admin_position, NULL, NULL WHERE ap1.id IS NULL
+  SELECT NULL, NULL, bm.position_administrative, NULL, NULL WHERE ap1.id IS NULL
   UNION ALL
-  SELECT NULL, NULL, NULL, bm.admin_position_prev, NULL WHERE ap2.id IS NULL
+  SELECT NULL, NULL, NULL, bm.position_administrative_prev, NULL WHERE ap2.id IS NULL
   UNION ALL
-  SELECT NULL, NULL, NULL, NULL, bm.admin_position_prev2 WHERE ap3.id IS NULL
-) AS err("unknownGrade", "unknownPositionId", "unknownAdminPosition", "unknownPrevAdminPosition", "unknownPrevAdminPosition2");
+  SELECT NULL, NULL, NULL, NULL, bm.position_administrative_prev2 WHERE ap3.id IS NULL
+) AS err("unknownGrade", "unknownPosteId", "unknownPositionAdministrative", "unknownPrevPositionAdministrative", "unknownPrevPositionAdministrative2");

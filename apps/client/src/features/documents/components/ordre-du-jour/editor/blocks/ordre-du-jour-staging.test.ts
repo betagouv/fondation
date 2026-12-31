@@ -7,7 +7,7 @@ import * as $api from '@api/sdk';
 
 import { OrdreDuJourBlocksModel, OrdreDuJourEmptied } from './ordre-du-jour-blocks.model';
 import type { OrdreDuJourBlock } from './ordre-du-jour-blocks.type';
-import { OrdreDuJourFileBlock } from './OrdreDuJourFileBlock';
+import { OrdreDuJourPropositionBlock } from './OrdreDuJourPropositionBlock';
 
 const PROPOSED = 'Mme GAMBIN Audrey au poste de substitute';
 
@@ -19,17 +19,17 @@ function ordreDuJourBlock(props: { edited?: boolean; id: number; text: string })
     generatedHtml: PROPOSED,
     html: props.text,
     id: String(props.id),
-    kind: 'file',
-    nominationFileId: `nf-${props.id}`,
+    kind: 'proposition',
     outdated: false,
-    reporters: [],
+    propositionId: `proposition-${props.id}`,
+    rapporteurs: [],
     weight: props.id,
   };
 }
 
 /**
- * the model reads a document and a schema, never a rendered editor: this stands in for one so the
- * real diff and the real html serialisation run, without a browser or a node view.
+ * the model only reads a document and a schema: this stands in for a rendered editor, with the real diff and the real
+ * html serialisation
  */
 function editorHolding(blocks: readonly OrdreDuJourBlock[]): Editor {
   const schema = getSchema(buildOrdreDuJourExtensions({} as OrdreDuJourBlocksModel));
@@ -38,14 +38,14 @@ function editorHolding(blocks: readonly OrdreDuJourBlock[]): Editor {
       attrs: {
         edited: block.edited,
         editedAt: block.editedAt,
-        fileId: block.id,
         generatedHtml: block.generatedHtml,
         isPending: false,
         ordreDuJourId: 'ordreDuJour-1',
+        ordreDuJourPropositionId: block.id,
         outdated: block.outdated,
       },
       content: block.html ? [{ text: block.html, type: 'text' }] : [],
-      type: OrdreDuJourFileBlock.name,
+      type: OrdreDuJourPropositionBlock.name,
     })),
     type: 'doc',
   });
@@ -61,14 +61,14 @@ function modelOn(blocks: readonly OrdreDuJourBlock[]) {
 }
 
 describe('the ordre du jour editor holds its changes back', () => {
-  const editBlock = vi.spyOn($api.docs, 'editOrdreDuJourFileBlock');
-  const resetBlock = vi.spyOn($api.docs, 'resetOrdreDuJourFileBlock');
-  const keepFiles = vi.spyOn($api.docs, 'updateOrdreDuJourFiles');
+  const editBlock = vi.spyOn($api.docs, 'editOrdreDuJourPropositionBlock');
+  const resetBlock = vi.spyOn($api.docs, 'resetOrdreDuJourPropositionBlock');
+  const keepPropositions = vi.spyOn($api.docs, 'updateOrdreDuJourPropositions');
 
   beforeEach(() => {
     editBlock.mockReset().mockResolvedValue({ data: undefined, error: undefined });
     resetBlock.mockReset().mockResolvedValue({ data: undefined, error: undefined });
-    keepFiles.mockReset().mockResolvedValue({ data: undefined, error: undefined });
+    keepPropositions.mockReset().mockResolvedValue({ data: undefined, error: undefined });
   });
 
   it('should send nothing while the reader writes', () => {
@@ -82,7 +82,7 @@ describe('the ordre du jour editor holds its changes back', () => {
     expect(model.isDirty).toBe(true);
     expect(editBlock).not.toHaveBeenCalled();
     expect(resetBlock).not.toHaveBeenCalled();
-    expect(keepFiles).not.toHaveBeenCalled();
+    expect(keepPropositions).not.toHaveBeenCalled();
   });
 
   it('should send nothing while the reader removes a proposition', () => {
@@ -91,8 +91,8 @@ describe('the ordre du jour editor holds its changes back', () => {
 
     model.onEditorUpdate(editorHolding([ordreDuJourBlock({ id: 1, text: PROPOSED })]));
 
-    expect(model.removedNominationFileIds).toEqual(['nf-2']);
-    expect(keepFiles).not.toHaveBeenCalled();
+    expect(model.removedPropositionIds).toEqual(['proposition-2']);
+    expect(keepPropositions).not.toHaveBeenCalled();
   });
 
   it('should say a proposition left, so the session tables are read again', async () => {
@@ -102,8 +102,8 @@ describe('the ordre du jour editor holds its changes back', () => {
     model.onEditorUpdate(editorHolding([ordreDuJourBlock({ id: 1, text: PROPOSED })]));
 
     expect(await model.save()).toEqual({ hasRemovedPropositions: true });
-    expect(keepFiles).toHaveBeenCalledWith({
-      body: { nominationFileIds: ['nf-1'] },
+    expect(keepPropositions).toHaveBeenCalledWith({
+      body: { propositionIds: ['proposition-1'] },
       path: { ordreDuJourId: 'ordreDuJour-1' },
     });
   });
@@ -116,7 +116,7 @@ describe('the ordre du jour editor holds its changes back', () => {
     );
 
     expect(await model.save()).toEqual({ hasRemovedPropositions: false });
-    expect(keepFiles).not.toHaveBeenCalled();
+    expect(keepPropositions).not.toHaveBeenCalled();
   });
 
   it('should send the edition only once the reader saves', async () => {
@@ -155,7 +155,7 @@ describe('the ordre du jour editor holds its changes back', () => {
     expect(model.isDirty).toBe(false);
     expect(editBlock).not.toHaveBeenCalled();
     expect(resetBlock).not.toHaveBeenCalled();
-    expect(keepFiles).not.toHaveBeenCalled();
+    expect(keepPropositions).not.toHaveBeenCalled();
   });
 
   it('should forget the undoing when the reader takes their own text back', async () => {
@@ -189,7 +189,7 @@ describe('the ordre du jour editor holds its changes back', () => {
     model.onEditorUpdate(editorHolding([ordreDuJourBlock({ id: 1, text: '' })]));
 
     await expect(model.save()).rejects.toBeInstanceOf(OrdreDuJourEmptied);
-    expect(keepFiles).not.toHaveBeenCalled();
+    expect(keepPropositions).not.toHaveBeenCalled();
     expect(editBlock).not.toHaveBeenCalled();
   });
 });

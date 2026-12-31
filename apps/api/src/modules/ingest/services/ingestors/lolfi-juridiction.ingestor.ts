@@ -2,7 +2,7 @@ import { Propagation, Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertJurisdictionsRawQuery } from '../../../../generated/prisma/sql';
+import { insertJuridictionsRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { LolfiJob } from '../lolfi-job.type';
 
@@ -30,16 +30,16 @@ export class LolfiJuridictionIngestor {
     const mappingResult = { success: true };
 
     // oxlint-disable-next-line require-yield
-    async function* mapper(source: AsyncIterable<{ data: RawJurisdiction; success: boolean }>) {
-      const accumulator: RawJurisdiction[] = [];
+    async function* mapper(source: AsyncIterable<{ data: RawJuridiction; success: boolean }>) {
+      const accumulator: RawJuridiction[] = [];
 
       for await (const { data, success } of source) {
         if (success) accumulator.push(data);
 
         if (accumulator.length >= 300) {
           await self.flush({
-            items: accumulator,
             fileId: options.file.id,
+            items: accumulator,
             jobId: options.job.id,
             result: mappingResult,
           });
@@ -48,8 +48,8 @@ export class LolfiJuridictionIngestor {
 
       if (accumulator.length) {
         await self.flush({
-          items: accumulator,
           fileId: options.file.id,
+          items: accumulator,
           jobId: options.job.id,
           result: mappingResult,
         });
@@ -57,11 +57,11 @@ export class LolfiJuridictionIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'juridictions',
-      schema: RawJurisdictionSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawJuridictionSchema,
+      tag: 'juridictions',
     });
 
     return { success: success && mappingResult.success };
@@ -69,20 +69,20 @@ export class LolfiJuridictionIngestor {
 
   @Transactional(Propagation.RequiresNew)
   private async flush(props: {
-    items: RawJurisdiction[];
+    items: RawJuridiction[];
     jobId: number;
     fileId: string;
     result: { success: boolean };
   }) {
     try {
-      const unknownJurisdictionTypes = await this.db.tx.$queryRawTyped(
-        insertJurisdictionsRawQuery(props.items),
+      const unknownJuridictionTypes = await this.db.tx.$queryRawTyped(
+        insertJuridictionsRawQuery(props.items),
       );
 
-      if (unknownJurisdictionTypes.length === 0) return;
+      if (unknownJuridictionTypes.length === 0) return;
 
       await this.db.tx.ingestionJobFileMessage.createMany({
-        data: unknownJurisdictionTypes.map(({ codejur, type_jur }) => ({
+        data: unknownJuridictionTypes.map(({ codejur, type_jur }) => ({
           entityId: codejur,
           fileId: props.fileId,
           jobId: props.jobId,
@@ -98,18 +98,18 @@ export class LolfiJuridictionIngestor {
   }
 }
 
-const RawJurisdictionSchema = z.object({
-  codejur: z.string().trim().nonempty(),
-  type_jur: z.string().trim().nonempty(),
+const RawJuridictionSchema = z.object({
   adr1: z.string().trim().nonempty().nullable(),
   adr2: z.string().trim().nonempty().nullable(),
   arrondissement: z.string().trim().nonempty().nullable(),
+  codejur: z.string().trim().nonempty(),
   codepos: z.string().trim().nonempty().nullable(),
   date_suppression: RawLolfiDate,
   libelle: z.string().trim().nonempty().nullable(),
   ressort: z.string().trim().nonempty().nullable(),
-  ville_jur: z.string().trim().nonempty().nullable(),
+  type_jur: z.string().trim().nonempty(),
   ville: z.string().trim().nonempty().nullable(),
+  ville_jur: z.string().trim().nonempty().nullable(),
 });
 
-type RawJurisdiction = z.infer<typeof RawJurisdictionSchema>;
+type RawJuridiction = z.infer<typeof RawJuridictionSchema>;

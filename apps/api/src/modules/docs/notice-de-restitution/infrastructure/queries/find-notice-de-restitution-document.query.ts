@@ -1,0 +1,177 @@
+import { Transactional } from '@nestjs-cls/transactional';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { Prisma } from '../../../../../generated/prisma/client';
+import { DateOnly } from '../../../../../utils/date-only';
+import { assertIsDefined, isDefined } from '../../../../../utils/is-defined';
+import { dateToTimeOnly } from '../../../../../utils/time-only';
+import { Db } from '../../../../framework/database';
+import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
+import { DocIssuePropositionEnum } from '../../../shared/domain/doc-issue-proposition';
+import { ordreDuJourContentOf } from '../../../shared/infrastructure/ordre-du-jour-content';
+import {
+  NoticeDeRestitutionRenderContext,
+  NoticeDeRestitutionRenderer,
+} from '../services/renderers/notice-de-restitution.renderer';
+
+@Injectable()
+export class FindNoticeDeRestitutionDocumentQuery {
+  constructor(
+    private readonly db: Db,
+    private readonly noticeDeRestitutionRenderer: NoticeDeRestitutionRenderer,
+  ) {}
+
+  @Transactional()
+  async handle(query: { id: string; forceNew?: boolean }): Promise<string> {
+    if (!query.forceNew) {
+      const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
+        select: { html: true } satisfies Prisma.NoticeDeRestitutionSelect,
+        where: { id: query.id },
+      });
+
+      if (!noticeDeRestitution) throw new NotFoundException();
+      if (noticeDeRestitution.html) return noticeDeRestitution.html;
+    }
+
+    const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
+      select: {
+        date: true,
+        hasRenunciation: true,
+        id: true,
+        ordresDuJour: {
+          select: {
+            comment: true,
+            ordreDuJour: {
+              select: {
+                formation: true,
+                sessionId: true,
+                sessionName: true,
+                versions: {
+                  orderBy: { version: 'desc' },
+                  select: {
+                    presidentDeSeanceFirstName: true,
+                    presidentDeSeanceId: true,
+                    presidentDeSeanceLastName: true,
+                    status: true,
+                  },
+                  take: 2,
+                },
+              },
+            },
+            ordreDuJourId: true,
+          },
+        },
+
+        propositions: {
+          select: {
+            issue: true,
+            issueComment: true,
+            name: true,
+            number: true,
+            ordreDuJourId: true,
+            sessionId: true,
+            sessionName: true,
+            targetedGrade: true,
+            targetedPoste: true,
+          },
+        },
+
+        representantDsjName: true,
+
+        secretaireDeSeanceFirstName: true,
+
+        secretaireDeSeanceLastName: true,
+        time: true,
+      } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: query.id },
+    });
+
+    if (!noticeDeRestitution) throw new NotFoundException();
+
+    const sessions: NoticeDeRestitutionRenderContext['sessions'] = Map.groupBy(
+      noticeDeRestitution.ordresDuJour,
+      ({ ordreDuJour }) => ordreDuJour.sessionId,
+    )
+      .values()
+      .map((sessionOrdresDuJour) => {
+        const { ordreDuJour } = assertIsDefined(
+          sessionOrdresDuJour.find(({ ordreDuJour }) => isDefined(ordreDuJour)),
+          `unknown ordre du jour`,
+        );
+        const { sessionId, sessionName, formation } = ordreDuJour;
+
+        const ordresDuJour = Map.groupBy(sessionOrdresDuJour, ({ ordreDuJour }) => {
+          const { presidentDeSeanceFirstName, presidentDeSeanceId, presidentDeSeanceLastName } =
+            presidentDeSeanceOf(ordreDuJour);
+          return presidentDeSeanceId || `${presidentDeSeanceFirstName}|${presidentDeSeanceLastName}`;
+        })
+          .values()
+          .map((group) => {
+            const ordreDuJourIds = new Set(group.map((a) => a.ordreDuJourId));
+            const propositions = noticeDeRestitution.propositions.filter(
+              (f): f is typeof f & { targetedPoste: string; issue: DocIssuePropositionEnum } =>
+                ordreDuJourIds.has(f.ordreDuJourId) && isDefined(f.targetedPoste) && isDefined(f.issue),
+            );
+
+            const { ordreDuJour: firstOrdreDuJour } = assertIsDefined(
+              group.find(({ ordreDuJour }) => isDefined(ordreDuJour)),
+              `unknown ordre du jour`,
+            );
+            const { presidentDeSeanceFirstName, presidentDeSeanceLastName } =
+              presidentDeSeanceOf(firstOrdreDuJour);
+
+            return {
+              comments: group.map(({ comment }) => comment),
+              presidentDeSeance: {
+                firstName: presidentDeSeanceFirstName,
+                lastName: presidentDeSeanceLastName,
+              },
+              propositions,
+            };
+          })
+          .toArray();
+
+        return {
+          formation,
+          id: sessionId,
+          name: sessionName,
+          ordresDuJour,
+          // TODO: change when other are available
+          typeDeSaisine: TypeDeSaisineEnum.TRANSPARENCE_GDS,
+        };
+      })
+      .toArray();
+
+    const html = this.noticeDeRestitutionRenderer.html({
+      date: DateOnly.fromUtcDate(noticeDeRestitution.date),
+      formation: sessions[0]!.formation,
+      hasRenunciation: noticeDeRestitution.hasRenunciation,
+      representantDsjName: noticeDeRestitution.representantDsjName,
+      secretaireDeSeance: {
+        firstName: noticeDeRestitution.secretaireDeSeanceFirstName,
+        lastName: noticeDeRestitution.secretaireDeSeanceLastName,
+      },
+      sessions,
+      time: dateToTimeOnly(noticeDeRestitution.time),
+      typeDeSaisine: sessions[0]!.typeDeSaisine,
+    });
+
+    await this.db.tx.noticeDeRestitution.update({
+      data: { html },
+      where: { id: query.id },
+    });
+
+    return html;
+  }
+}
+
+function presidentDeSeanceOf(ordreDuJour: {
+  versions: {
+    presidentDeSeanceFirstName: string;
+    presidentDeSeanceId: string | null;
+    presidentDeSeanceLastName: string;
+    status: 'DRAFT' | 'VALIDATED';
+  }[];
+}) {
+  return assertIsDefined(ordreDuJourContentOf(ordreDuJour.versions), 'unknown ordre du jour version');
+}

@@ -1,0 +1,29 @@
+import { Injectable } from '@nestjs/common';
+
+import { Prisma } from '../../../../generated/prisma/client';
+import { assertPgParams } from '../../../../utils/assert-pg-params';
+import { Db } from '../../../framework/database';
+
+@Injectable()
+export class ExcludedMagistratsFinder {
+  constructor(private readonly db: Db) {}
+
+  async find(query: { magistratIds: ReadonlySet<string> }): Promise<Map<string, Set<string>>> {
+    if (query.magistratIds.size === 0) return new Map();
+    assertPgParams(query.magistratIds);
+
+    const exclusions = await this.db.tx.excludedMagistrat.findMany({
+      select: { magistratId: true, userId: true } satisfies Prisma.ExcludedMagistratSelect,
+      where: { magistratId: { in: [...query.magistratIds] } },
+    });
+
+    const membreIdsByMagistratId = new Map<string, Set<string>>();
+    for (const { magistratId, userId } of exclusions) {
+      membreIdsByMagistratId.set(
+        magistratId,
+        (membreIdsByMagistratId.get(magistratId) ?? new Set()).add(userId),
+      );
+    }
+    return membreIdsByMagistratId;
+  }
+}

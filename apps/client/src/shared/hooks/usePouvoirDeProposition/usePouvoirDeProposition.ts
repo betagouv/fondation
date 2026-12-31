@@ -8,10 +8,10 @@ export type PouvoirDeProposition = (typeof POUVOIRS_DE_PROPOSITION)[number];
 
 export const POUVOIR_DE_PROPOSITION_STORAGE_KEY = 'fondation:pouvoir-de-proposition';
 
-/** null on the home, the login and the members' space, undefined on a page common to both pouvoirs, which follows the one it was opened from */
+/** null on the home, the login and the membres' space, undefined on a page common to both pouvoirs, which follows the one it was opened from */
 function pouvoirDePropositionOfPage(pathname: string): PouvoirDeProposition | null | undefined {
   if (pathname === ROUTE_PATHS.SG.DASHBOARD || pathname === ROUTE_PATHS.LOGIN) return null;
-  // a tab opened to act as a member inherits the storage of the secretariat's tab, then lands in the members' space
+  // a tab opened to act as a membre inherits the storage of the secretariat's tab, then lands in the membres' space
   if (matchPath({ end: false, path: ROUTE_PATHS.TRANSPARENCES.DASHBOARD }, pathname)) return null;
   if (matchPath({ end: false, path: ROUTE_PATHS.SG.CSM.ROOT }, pathname)) return 'CSM';
   if (matchPath({ end: false, path: ROUTE_PATHS.SG.GDS.ROOT }, pathname)) return 'GDS';

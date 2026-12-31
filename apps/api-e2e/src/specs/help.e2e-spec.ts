@@ -5,10 +5,10 @@ import { makeFile } from '../utils/files.ts';
 import { isStored } from '../utils/screenshots.ts';
 
 test.describe('Help E2E', () => {
-  test('should let an admin write the help page that a member reads with its screenshots', async ({
+  test('should let an admin write the help page that a membre reads with its screenshots', async ({
     admin,
     expect,
-    member,
+    membre,
   }) => {
     const path = { page: 'MEMBRE' as const };
 
@@ -27,13 +27,13 @@ test.describe('Help E2E', () => {
       `<aside data-kind="warning"><p><strong>Attention</strong></p></aside>`;
     await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
 
-    const read = await member.help.detailReaderHelpPage({ throwOnError: true });
+    const read = await membre.help.detailReaderHelpPage({ throwOnError: true });
     expect(read.data.content).toBe(content);
     expect(read.data.screenshots.map(({ id }) => id)).toContain(screenshot!.id);
     expect(read.data.updatedBy?.id).toBe(admin['@user']!.id);
   });
 
-  test('should set aside the screenshots a help page no longer embeds', async ({ admin, expect, member, sql }) => {
+  test('should set aside the screenshots a help page no longer embeds', async ({ admin, expect, membre, sql }) => {
     const path = { page: 'MEMBRE' as const };
     const included = await admin.help.includeFilesInHelpPageContent({
       body: { files: [makeFile({ name: 'a.png', type: 'image/png' }), makeFile({ name: 'b.png', type: 'image/png' })] },
@@ -44,17 +44,17 @@ test.describe('Help E2E', () => {
 
     const content = `<p>Étapes</p><img data-file-id="${kept!.id}" src="${kept!.url}">`;
     await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
-    const read = await member.help.detailHelpPage({ path, throwOnError: true });
+    const read = await membre.help.detailHelpPage({ path, throwOnError: true });
     expect(read.data.screenshots.map(({ id }) => id)).toEqual([kept!.id]);
     expect(await isStored(sql, removed!.id)).toBe(true);
 
     const restored = `${content}<img data-file-id="${removed!.id}" src="${removed!.url}">`;
     await admin.help.writeHelpPageContent({ body: { content: restored }, path, throwOnError: true });
-    const reread = await member.help.detailHelpPage({ path, throwOnError: true });
+    const reread = await membre.help.detailHelpPage({ path, throwOnError: true });
     expect(reread.data.screenshots.map(({ id }) => id).sort()).toEqual([kept!.id, removed!.id].sort());
   });
 
-  test('should keep a file out of the help page until its content embeds it', async ({ admin, expect, member }) => {
+  test('should keep a file out of the help page until its content embeds it', async ({ admin, expect, membre }) => {
     const path = { page: 'MEMBRE' as const };
     const included = await admin.help.includeFilesInHelpPageContent({
       body: { files: [makeFile({ name: 'abandoned.png', type: 'image/png' })] },
@@ -63,11 +63,11 @@ test.describe('Help E2E', () => {
     });
     const [abandoned] = included.data.items;
 
-    const read = await member.help.detailHelpPage({ path, throwOnError: true });
+    const read = await membre.help.detailHelpPage({ path, throwOnError: true });
     expect(read.data.screenshots.map(({ id }) => id)).not.toContain(abandoned!.id);
   });
 
-  test('should keep in a help page only the media uploaded to the help center', async ({ admin, expect, member }) => {
+  test('should keep in a help page only the media uploaded to the help center', async ({ admin, expect, membre }) => {
     const path = { page: 'MEMBRE' as const };
     const included = await admin.help.includeFilesInHelpPageContent({
       body: { files: [makeFile({ name: 'capture.png', type: 'image/png' })] },
@@ -83,7 +83,7 @@ test.describe('Help E2E', () => {
     const written = await admin.help.writeHelpPageContent({ body: { content }, path, throwOnError: true });
     expect(written.data).toEqual({ removedMediaCount: 2 });
 
-    const read = await member.help.detailHelpPage({ path, throwOnError: true });
+    const read = await membre.help.detailHelpPage({ path, throwOnError: true });
     expect(read.data.content).toBe(`<p>Étapes</p>${image}<p>Suite</p>`);
     expect(read.data.screenshots.map(({ id }) => id)).toEqual([uploaded!.id]);
   });

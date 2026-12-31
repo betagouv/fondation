@@ -6,10 +6,9 @@ import { Prisma } from '../../../../../generated/prisma/client';
 import { DateOnly } from '../../../../../utils/date-only';
 import { writerOf } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { prismaGenderEnumToGenderEnum } from '../../../../shared/mappers/gender-enum.mapper';
 import { USER_FONCTIONS_AU_CSM } from '../../../../shared/user-fonction-au-csm.enum';
-import { parseNamedMembers } from '../../../shared/infrastructure/named-members';
+import { parseNamedMembres } from '../../../shared/infrastructure/named-membres';
 import type { OrdreDuJourRenderContext } from '../services/renderers/ordre-du-jour.renderer';
 
 import { OrdreDuJourVersionFinder } from './ordre-du-jour-version.finder';
@@ -28,7 +27,12 @@ export class OrdreDuJourRenderContextFinder {
     const ordreDuJour = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
         date: true,
-        nominationFiles: {
+        ordreDuJour: { select: { formation: true } },
+        presidentDeSeanceFirstName: true,
+        presidentDeSeanceFonctionAuCsm: true,
+        presidentDeSeanceGender: true,
+        presidentDeSeanceLastName: true,
+        propositions: {
           orderBy: { number: 'asc' },
           select: {
             editor: { select: { firstName: true, id: true, lastName: true } },
@@ -38,28 +42,23 @@ export class OrdreDuJourRenderContextFinder {
             htmlOutdated: true,
             id: true,
             name: true,
-            nominationFileId: true,
             number: true,
-            position: true,
-            reporters: true,
+            poste: true,
+            propositionId: true,
+            rapporteurs: true,
             targetedGrade: true,
-            targetedPosition: true,
+            targetedPoste: true,
           },
         },
-        ordreDuJour: { select: { formation: true } },
-        presidentDeSeanceFirstName: true,
-        presidentDeSeanceFonctionAuCsm: true,
-        presidentDeSeanceGender: true,
-        presidentDeSeanceLastName: true,
-        sessionMeetingDate: true,
+        seanceDate: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
     });
 
     if (!ordreDuJour) throw new NotFoundException();
 
-    const userDefinedFiles = new Map(
-      ordreDuJour.nominationFiles
+    const userDefinedPropositions = new Map(
+      ordreDuJour.propositions
         .filter((f): f is typeof f & { htmlEdited: string } => Boolean(f.htmlEdited?.trim()))
         .map(
           (f) =>
@@ -77,18 +76,7 @@ export class OrdreDuJourRenderContextFinder {
 
     return {
       date: DateOnly.fromUtcDate(ordreDuJour.date),
-      formation: prismaFormationEnumToFormationEnum(ordreDuJour.ordreDuJour.formation),
-      nominationFiles: ordreDuJour.nominationFiles.map((f) => ({
-        currentGrade: f.grade,
-        currentPosition: f.position,
-        id: f.id,
-        name: f.name,
-        nominationFileId: f.nominationFileId,
-        number: f.number,
-        reporters: parseNamedMembers(f.reporters).map(({ name }) => name),
-        targetedGrade: f.targetedGrade,
-        targetedPosition: f.targetedPosition,
-      })),
+      formation: ordreDuJour.ordreDuJour.formation,
       presidentDeSeance: {
         firstName: ordreDuJour.presidentDeSeanceFirstName,
         fonctionAuCsm: z
@@ -99,8 +87,19 @@ export class OrdreDuJourRenderContextFinder {
         gender: prismaGenderEnumToGenderEnum(ordreDuJour.presidentDeSeanceGender),
         lastName: ordreDuJour.presidentDeSeanceLastName,
       },
-      sessionMeetingDate: DateOnly.fromUtcDate(ordreDuJour.sessionMeetingDate),
-      userDefinedBlocks: { files: userDefinedFiles },
+      propositions: ordreDuJour.propositions.map((f) => ({
+        currentGrade: f.grade,
+        currentPoste: f.poste,
+        id: f.id,
+        name: f.name,
+        number: f.number,
+        propositionId: f.propositionId,
+        rapporteurs: parseNamedMembres(f.rapporteurs).map(({ name }) => name),
+        targetedGrade: f.targetedGrade,
+        targetedPoste: f.targetedPoste,
+      })),
+      seanceDate: DateOnly.fromUtcDate(ordreDuJour.seanceDate),
+      userDefinedBlocks: { propositions: userDefinedPropositions },
     };
   }
 }

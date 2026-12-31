@@ -6,7 +6,7 @@ import { useBreadcrumbRoot } from '@/shared/hooks/useBreadcrumbRoot';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { DetailsCard, DetailsHeader, DetailsPageLayout } from '@/shared/ui/details';
 import { capitalize } from '@/utils/string.utils';
-import { memberFullName } from '@/utils/user.utils';
+import { membreFullName } from '@/utils/user.utils';
 import { type SessionUser, useUser } from '@queries/auth.queries';
 
 const PASSWORD_CHANGE_REFUSALS = defineMessages({
@@ -40,7 +40,7 @@ export function AccountPage() {
             />
           }
           overline={<FormattedMessage defaultMessage="Mon compte" />}
-          title={memberFullName(user)}
+          title={membreFullName(user)}
         />
       }
       identity={

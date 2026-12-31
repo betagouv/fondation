@@ -2,9 +2,8 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertFunctionsRawQuery } from '../../../../generated/prisma/sql';
+import { insertFonctionsRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
-import { formationEnumToPrismaFormationEnum } from '../../../shared/mappers/formation.mapper';
 import { LolfiJob } from '../lolfi-job.type';
 
 import { JobFileIngestor } from './job-file-ingestor';
@@ -30,8 +29,8 @@ export class LolfiFonctionsIngestor {
     const mappingResult = { success: true };
 
     // oxlint-disable-next-line require-yield
-    async function* mapper(source: AsyncIterable<{ data: RawFunction; success: boolean }>) {
-      const accumulator: RawFunction[] = [];
+    async function* mapper(source: AsyncIterable<{ data: RawFonction; success: boolean }>) {
+      const accumulator: RawFonction[] = [];
 
       for await (const { data, success } of source) {
         if (!success) continue;
@@ -39,19 +38,19 @@ export class LolfiFonctionsIngestor {
       }
 
       await self.flush({
-        items: accumulator,
         fileId: options.file.id,
+        items: accumulator,
         jobId: options.job.id,
         result: mappingResult,
       });
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'fonctions',
-      schema: RawFunctionSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawFonctionSchema,
+      tag: 'fonctions',
     });
 
     return { success: success && mappingResult.success };
@@ -59,40 +58,38 @@ export class LolfiFonctionsIngestor {
 
   @Transactional()
   private flush(props: {
-    items: RawFunction[];
+    items: RawFonction[];
     jobId: number;
     fileId: string;
     result: { success: boolean };
   }) {
-    return this.db.tx.$queryRawTyped(insertFunctionsRawQuery(props.items)).catch((error) => {
+    return this.db.tx.$queryRawTyped(insertFonctionsRawQuery(props.items)).catch((error) => {
       this.logger.error(`Failed flushing FONCTIONS.xml chunk`, error);
       props.result.success = false;
     });
   }
 }
 
-const RawFunctionSchema = z.object({
+const RawFonctionSchema = z.object({
   fonction: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty(),
-  tri: z.coerce.number().int().gte(-32_768).lte(32_767),
   lieufc: z
     .union([z.literal('0'), z.literal('1'), z.literal('2')], {
       error: (iss) => `0, 1 ou 2 attendu, ${JSON.stringify(iss.input)} reçu`,
     })
-    .transform((x) =>
-      x === '0' ? null : formationEnumToPrismaFormationEnum(x === '1' ? 'SIEGE' : 'PARQUET'),
-    ),
+    .transform((x) => (x === '0' ? null : x === '1' ? 'SIEGE' : 'PARQUET')),
+  tri: z.coerce.number().int().gte(-32_768).lte(32_767),
 
-  fonction_m: z.string().trim().nonempty().nullable(),
-  fonction_mp: z.string().trim().nonempty().nullable(),
-  fonction_f: z.string().trim().nonempty().nullable(),
-  fonction_fp: z.string().trim().nonempty().nullable(),
   complement: z
     .string()
     .trim()
     .nonempty()
     .nullable()
     .transform((x) => x?.replace(/:codejur/, '{codejur}') ?? null),
+  fonction_f: z.string().trim().nonempty().nullable(),
+  fonction_fp: z.string().trim().nonempty().nullable(),
+  fonction_m: z.string().trim().nonempty().nullable(),
+  fonction_mp: z.string().trim().nonempty().nullable(),
 });
 
-type RawFunction = z.infer<typeof RawFunctionSchema>;
+type RawFonction = z.infer<typeof RawFonctionSchema>;

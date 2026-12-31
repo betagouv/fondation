@@ -65,7 +65,7 @@ class KnownClientForbidden implements CanActivate {
   }
 }
 
-class ReporterRecused extends Error {}
+class RapporteurDeporte extends Error {}
 
 const slowRequest = { answer: Promise.withResolvers<string>(), received: Promise.withResolvers<void>() };
 
@@ -73,7 +73,6 @@ const slowRequest = { answer: Promise.withResolvers<string>(), received: Promise
 class TestController {
   constructor(private readonly wideEvent: WideEvent) {}
 
-  // Two calls to the same service, the first failing
   @Get('pdf')
   async pdf(): Promise<string> {
     await this.wideEvent
@@ -82,7 +81,6 @@ class TestController {
     return this.wideEvent.timeCall('gotenberg', () => Promise.resolve('pdf'));
   }
 
-  // A file the storage no longer has, which it answers rightly
   @Get('missing-file')
   async missingFile(): Promise<string> {
     await this.wideEvent
@@ -95,7 +93,7 @@ class TestController {
     return 'missing';
   }
 
-  @Get('sessions/:sessionId/nomination-files/:nominationFileId')
+  @Get('sessions/:sessionId/propositions/:propositionId')
   @UseGuards(Authenticated)
   read(): string {
     return 'ok';
@@ -118,7 +116,7 @@ class TestController {
   refused(): never {
     throw new BadRequestException(
       { validationErrors: ['Un rapporteur ne peut pas se déporter'] },
-      { cause: new ReporterRecused() },
+      { cause: new RapporteurDeporte() },
     );
   }
 
@@ -264,7 +262,7 @@ describe('WideEvent', () => {
 
   it('should describe a successful request with the identifiers of its route and its user', async () => {
     const event = await eventOf(
-      '/sessions/12/nomination-files/5c1e9f3a-8b2d-4c6e-a7f0-3d9b1e4a2c8f?search=Dupont',
+      '/sessions/12/propositions/5c1e9f3a-8b2d-4c6e-a7f0-3d9b1e4a2c8f?search=Dupont',
       {
         headers: { 'x-request-id': '0b9e6a4c-2f1d-4e8a-9c3b-7d5f1a2e4b6c' },
       },
@@ -272,15 +270,15 @@ describe('WideEvent', () => {
 
     expect(event).toEqual({
       'fondation.impersonator.id': 'impersonator-id',
-      'fondation.nomination_file.id': '5c1e9f3a-8b2d-4c6e-a7f0-3d9b1e4a2c8f',
+      'fondation.proposition.id': '5c1e9f3a-8b2d-4c6e-a7f0-3d9b1e4a2c8f',
       'fondation.session.id': '12',
       'fondation.user.role': 'ADMIN',
       'http.request.method': 'GET',
       'http.response.status_code': 200,
-      'http.route': '/sessions/:sessionId/nomination-files/:nominationFileId',
+      'http.route': '/sessions/:sessionId/propositions/:propositionId',
       'http.server.request.duration': expect.any(Number),
       level: 'info',
-      message: 'GET /sessions/:sessionId/nomination-files/:nominationFileId',
+      message: 'GET /sessions/:sessionId/propositions/:propositionId',
       'request.id': '0b9e6a4c-2f1d-4e8a-9c3b-7d5f1a2e4b6c',
       timestamp: expect.any(String),
       'trace.id': expect.stringMatching(/^[\da-f]{32}$/),
@@ -289,9 +287,9 @@ describe('WideEvent', () => {
   });
 
   it('should drop a route parameter that is not an identifier', async () => {
-    const event = await eventOf('/sessions/jean.dupont@example.fr/nomination-files/12');
+    const event = await eventOf('/sessions/jean.dupont@example.fr/propositions/12');
 
-    expect(event).toMatchObject({ 'fondation.nomination_file.id': '12' });
+    expect(event).toMatchObject({ 'fondation.proposition.id': '12' });
     expect(event).not.toHaveProperty('fondation.session.id');
     expect(JSON.stringify(event)).not.toContain('jean.dupont');
   });
@@ -355,7 +353,7 @@ describe('WideEvent', () => {
     const event = await eventOf('/refused');
 
     expect(event).toMatchObject({
-      'error.cause.type': 'ReporterRecused',
+      'error.cause.type': 'RapporteurDeporte',
       'error.type': 'BadRequestException',
       'http.response.status_code': 400,
     });

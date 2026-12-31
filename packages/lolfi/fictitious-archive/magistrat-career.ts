@@ -1,10 +1,10 @@
 import { addMonths, addYears, format, max, min, subDays, subYears } from 'date-fns';
 
 import {
-  type LolfiAdministrativePosition,
   LolfiFormationEnum,
   type LolfiGradeEnum,
-  type LolfiPosition,
+  type LolfiPositionAdministrative,
+  type LolfiPoste,
 } from '../src';
 import { cityOf } from '../src/generate-lolfi-files';
 
@@ -36,7 +36,7 @@ const YEARS_IN_GRADE: Record<LolfiGradeEnum, Deciles> = {
   G3: [1, 4, 9],
   G3sup: [4, 9, 15],
 };
-const YEARS_ON_POSITION: Record<LolfiGradeEnum, Deciles> = {
+const YEARS_ON_POSTE: Record<LolfiGradeEnum, Deciles> = {
   G1: [1, 2, 4],
   G2: [1, 3, 8],
   G3: [1, 3, 7],
@@ -55,17 +55,17 @@ const GRADE_LABELS = {
   BEFORE_REFORM: { G1: '2ème grade', G2: '1er grade', G3: 'Hors-Hiérarchie', G3sup: 'Hors-Hiérarchie' },
 } satisfies Record<string, Record<LolfiGradeEnum, string>>;
 
-/* A LOLFI biography lists each position by function code and city:
+/* A LOLFI biography lists each poste by fonction code and city:
    "- S BOBIGNY (2ème grade), 16/07/2011 (ins.01/09/2011)." */
-const FIRST_GRADE_FUNCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
+const FIRST_GRADE_FONCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
   PARQUET: ['S', 'S', 'SP'],
   SIEGE: ['J', 'J', 'JAP', 'JE', 'JI'],
 };
-const HIGHER_GRADE_FUNCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
+const HIGHER_GRADE_FONCTIONS: Record<LolfiFormationEnum, readonly string[]> = {
   PARQUET: ['1S', 'S', 'VPR'],
   SIEGE: ['C', 'J', 'JI', 'VP'],
 };
-const COURT_OF_APPEAL_FUNCTIONS = ['C', 'SP'];
+const COUR_D_APPEL_FONCTIONS = ['C', 'SP'];
 const SAME_FORMATION_SHARE = 0.8;
 const DETACHMENTS = [
   "de l'Agence française anticorruption",
@@ -77,16 +77,16 @@ export function drawMagistratCareer(
   random: Random,
   referential: LolfiReferential,
   magistrat: {
-    administrativePosition: LolfiAdministrativePosition;
     age?: number;
     civilite: Civilite;
     dated?: boolean;
     grade: LolfiGradeEnum;
-    position: LolfiPosition;
-    yearsOnPosition?: number;
+    positionAdministrative: LolfiPositionAdministrative;
+    poste: LolfiPoste;
+    yearsOnPoste?: number;
   },
 ): MagistratCareer {
-  const { civilite, grade, position } = magistrat;
+  const { civilite, grade, poste } = magistrat;
   const youngest = 27 + MINIMUM_YEARS_OF_CAREER[grade];
   const age = Math.max(
     youngest,
@@ -95,7 +95,7 @@ export function drawMagistratCareer(
   const birth = subDays(subYears(REFERENCE_DATE, age), random.int(0, 364));
 
   const latestStartAge = age - 1 - MINIMUM_YEARS_OF_CAREER[grade];
-  /* A magistrat enters the first grade with the first position: an older one still there joined late */
+  /* A magistrat enters the first grade with the first poste: an older one still there joined late */
   const firstYear =
     grade === 'G1'
       ? Math.min(
@@ -106,28 +106,25 @@ export function drawMagistratCareer(
           ),
         )
       : birth.getFullYear() + random.int(26, Math.min(32, latestStartAge));
-  const firstPosition = new Date(firstYear, 8, 1);
-  const schoolEntry = addMonths(firstPosition, -31);
+  const firstPoste = new Date(firstYear, 8, 1);
+  const schoolEntry = addMonths(firstPoste, -31);
   const latest = subDays(REFERENCE_DATE, 30);
 
   const gradeDate =
     grade === 'G1'
-      ? firstPosition
+      ? firstPoste
       : clamp(
           subDays(REFERENCE_DATE, random.followingDeciles(YEARS_IN_GRADE[grade]) * 365),
-          addYears(firstPosition, MINIMUM_YEARS_OF_CAREER[grade]),
+          addYears(firstPoste, MINIMUM_YEARS_OF_CAREER[grade]),
           latest,
         );
   const installation = clamp(
-    subDays(
-      REFERENCE_DATE,
-      (magistrat.yearsOnPosition ?? random.followingDeciles(YEARS_ON_POSITION[grade])) * 365,
-    ),
-    firstPosition,
+    subDays(REFERENCE_DATE, (magistrat.yearsOnPoste ?? random.followingDeciles(YEARS_ON_POSTE[grade])) * 365),
+    firstPoste,
     latest,
   );
   const nomination = subDays(installation, random.int(20, 60));
-  const promotionDates = drawPromotionDates(random, { firstPosition, grade, gradeDate });
+  const promotionDates = drawPromotionDates(random, { firstPoste, grade, gradeDate });
 
   function gradeAt(date: Date): LolfiGradeEnum {
     return GRADES.findLast((g) => promotionDates.has(g) && promotionDates.get(g)! <= date) ?? 'G1';
@@ -141,32 +138,32 @@ export function drawMagistratCareer(
     return GRADE_LABELS[date < GRADE_REFORM ? 'BEFORE_REFORM' : 'AFTER_REFORM'][reached];
   }
 
-  const formation = position.function?.formation ?? random.pick(Object.values(LolfiFormationEnum));
-  const auditor = civilite === 'MME' ? 'Auditric Just' : 'Aud Just';
-  const steps = [biographyStep(auditor, undefined, schoolEntry, schoolEntry)];
+  const formation = poste.fonction?.formation ?? random.pick(Object.values(LolfiFormationEnum));
+  const auditeur = civilite === 'MME' ? 'Auditric Just' : 'Aud Just';
+  const steps = [biographyStep(auditeur, undefined, schoolEntry, schoolEntry)];
 
-  for (let date = firstPosition; date < subYears(installation, 2); date = addYears(date, random.int(3, 6))) {
-    const functions = gradeAt(date) === 'G1' ? FIRST_GRADE_FUNCTIONS : HIGHER_GRADE_FUNCTIONS;
+  for (let date = firstPoste; date < subYears(installation, 2); date = addYears(date, random.int(3, 6))) {
+    const fonctions = gradeAt(date) === 'G1' ? FIRST_GRADE_FONCTIONS : HIGHER_GRADE_FONCTIONS;
     const code = random.pick(
-      functions[random.chance(SAME_FORMATION_SHARE) ? formation : otherFormation(formation)],
+      fonctions[random.chance(SAME_FORMATION_SHARE) ? formation : otherFormation(formation)],
     );
-    const jurisdictionType = COURT_OF_APPEAL_FUNCTIONS.includes(code) ? 'CA' : 'TJ';
-    const jurisdiction = random.pick(referential.jurisdictionsOf(jurisdictionType));
-    const title = `${code} ${cityOf(jurisdiction.id) ?? jurisdiction.id}`;
+    const juridictionType = COUR_D_APPEL_FONCTIONS.includes(code) ? 'CA' : 'TJ';
+    const juridiction = random.pick(referential.juridictionsOf(juridictionType));
+    const title = `${code} ${cityOf(juridiction.id) ?? juridiction.id}`;
     steps.push(biographyStep(title, gradeMention(date), subDays(date, random.int(20, 60)), date));
   }
 
-  if (position.jurisdiction.id === referential.detachment.id) {
+  if (poste.juridiction.id === referential.detachment.id) {
     const detached = civilite === 'MME' ? 'Détachée' : 'Détaché';
     const duration = random.int(2, 5);
     steps.push(
       `- ${detached} auprès ${random.pick(DETACHMENTS)} pour une durée de ${duration} ans ${toLolfiDate(installation)}.`,
     );
-  } else if (position.jurisdiction.id === referential.noAssignment.id) {
-    if (magistrat.administrativePosition.id !== FULL_TIME)
-      steps.push(`- ${magistrat.administrativePosition.label} ${toLolfiDate(installation)}.`);
+  } else if (poste.juridiction.id === referential.noAssignment.id) {
+    if (magistrat.positionAdministrative.id !== FULL_TIME)
+      steps.push(`- ${magistrat.positionAdministrative.label} ${toLolfiDate(installation)}.`);
   } else {
-    const title = `${position.function!.id} ${cityOf(position.jurisdiction.id) ?? position.jurisdiction.id}`;
+    const title = `${poste.fonction!.id} ${cityOf(poste.juridiction.id) ?? poste.juridiction.id}`;
     steps.push(biographyStep(title, gradeMention(installation), nomination, installation));
   }
 
@@ -182,11 +179,11 @@ export function drawMagistratCareer(
 
 function drawPromotionDates(
   random: Random,
-  career: { firstPosition: Date; grade: LolfiGradeEnum; gradeDate: Date },
+  career: { firstPoste: Date; grade: LolfiGradeEnum; gradeDate: Date },
 ): ReadonlyMap<LolfiGradeEnum, Date> {
   const promotionDates = new Map<LolfiGradeEnum, Date>();
   for (const g of GRADES.slice(0, GRADES.indexOf(career.grade))) {
-    const earliest = addYears(career.firstPosition, MINIMUM_YEARS_OF_CAREER[g] + random.int(0, 3));
+    const earliest = addYears(career.firstPoste, MINIMUM_YEARS_OF_CAREER[g] + random.int(0, 3));
     promotionDates.set(g, min([earliest, subYears(career.gradeDate, 1)]));
   }
   promotionDates.set(career.grade, career.gradeDate);

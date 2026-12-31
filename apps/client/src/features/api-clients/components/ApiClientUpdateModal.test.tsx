@@ -20,11 +20,11 @@ const SCOPE: ListedApiClientsDto['scopes'][number] = {
   shortLabel: 'Identification',
 };
 
-const CALLS_SCOPE: ListedApiClientsDto['scopes'][number] = {
+const APPELS_SCOPE: ListedApiClientsDto['scopes'][number] = {
   defaultLimitPerMinute: 60,
-  id: 'calls-for-applications:read',
+  id: 'appels-a-candidatures:read',
   label: 'Lire les appels à candidatures publiés',
-  routes: [{ method: 'GET', path: '/api/public/v1/calls-for-applications' }],
+  routes: [{ method: 'GET', path: '/api/public/v1/appels-a-candidatures' }],
   shortLabel: 'Appels à candidatures',
 };
 
@@ -53,7 +53,7 @@ const renderModal = () =>
             onClose={vi.fn()}
             onClosed={vi.fn()}
             open
-            scopes={[SCOPE, CALLS_SCOPE]}
+            scopes={[SCOPE, APPELS_SCOPE]}
           />
         </ConfirmModalProvider>
       </IntlProvider>

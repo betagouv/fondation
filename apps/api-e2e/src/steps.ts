@@ -14,52 +14,51 @@ type Complement<T, U> = RemoveEmpty<
 >;
 
 export type TestSteps = typeof api & { ['@client']: Client; ['@user']: { id: string } | undefined };
-export type TestStepsMember = Pick<TestSteps, 'archivedSessions' | 'reports' | 'files' | '@client' | '@user'> & {
+export type TestStepsMembre = Pick<TestSteps, '@client' | '@user' | 'archivedSessions' | 'files' | 'rapports'> & {
   auth: Pick<(typeof api)['auth'], 'introspectSession' | 'logout'>;
   feedbacks: Pick<TestSteps['feedbacks'], 'sendFeedback'>;
   help: Pick<TestSteps['help'], 'detailHelpPage' | 'detailReaderHelpPage'>;
-  members: Pick<
-    TestSteps['members'],
-    | 'listMemberSessionReports'
-    | 'listMemberSessions'
-    | 'searchNominationFileMembersReport'
-    | 'writeNominationFileMemberMemo'
+  membres: Pick<
+    TestSteps['membres'],
+    | 'listMembreSessionRapports'
+    | 'listMembreSessions'
+    | 'searchPropositionMembresRapport'
+    | 'writePropositionMembreMemo'
   >;
-  // every reader reads the news of its space
   news: TestSteps['news'];
   observations: Pick<
     TestSteps['observations'],
-    | 'attachMemberCommentScreenshots'
+    | 'attachMembreCommentScreenshots'
     | 'getObservationDetails'
-    | 'getObservationFileUrl'
+    | 'getObservationAttachmentUrl'
     | 'listObservations'
-    | 'writeMemberComment'
+    | 'writeMembreComment'
   >;
-  summaries: Pick<TestSteps['summaries'], 'detailSummary' | 'generateAttachmentPublicUrl'>;
   surveys: Pick<TestSteps['surveys'], 'answerSurvey' | 'findSurvey'>;
+  syntheses: Pick<TestSteps['syntheses'], 'detailSynthese' | 'generateAttachmentPublicUrl'>;
   veilleDesPostes: Pick<
     TestSteps['veilleDesPostes'],
-    | 'findCourtComment'
-    | 'findPositionComment'
-    | 'findPositionVacancy'
-    | 'listCourtOfAppealFirstPresidents'
-    | 'listCourtOfCassationHolders'
-    | 'listCourtOfCassationPoolApplications'
-    | 'listCourtPoolApplications'
-    | 'listJudicialCourtPresidents'
+    | 'findJuridictionComment'
+    | 'findPosteComment'
+    | 'findVacancePoste'
+    | 'listPremiersPresidentsCourDAppel'
+    | 'listMagistratsCourDeCassation'
+    | 'listVivierOfCourDeCassation'
+    | 'listVivierOfJuridiction'
+    | 'listPresidentsTribunalJudiciaire'
   >;
 };
 
-export type TestStepsAdmin = Omit<TestSteps, 'members'> & {
-  members: Omit<
-    (typeof api)['members'],
-    'listMemberSessionReports' | 'listMemberSessions' | 'writeNominationFileMemberMemo'
+export type TestStepsAdmin = Omit<TestSteps, 'membres'> & {
+  membres: Omit<
+    (typeof api)['membres'],
+    'listMembreSessionRapports' | 'listMembreSessions' | 'writePropositionMembreMemo'
   >;
 };
 
 // an intersection merges the keys of a namespace: one narrowed below must first leave the complement
 export type TestStepsAgent = Omit<
-  Complement<TestSteps, TestStepsMember>,
+  Complement<TestSteps, TestStepsMembre>,
   'actionLogs' | 'administration' | 'auth' | 'feedbacks' | 'help' | 'ingest' | 'jobs' | 'magistrats' | 'surveys'
 > & {
   archivedSessions: TestSteps['archivedSessions'];
@@ -67,10 +66,9 @@ export type TestStepsAgent = Omit<
     (typeof api)['auth'],
     'callback' | 'impersonate' | 'listOpenIdProviders' | 'login' | 'prepareOpenIdRequest'
   >;
-  feedbacks: TestStepsMember['feedbacks'];
-  // the secretariat also opens the attachments it serves
+  feedbacks: TestStepsMembre['feedbacks'];
   files: TestSteps['files'];
-  help: TestStepsMember['help'];
+  help: TestStepsMembre['help'];
   magistrats: Omit<
     TestSteps['magistrats'],
     | 'attachUnrecognisedMagistratEmail'
@@ -78,13 +76,10 @@ export type TestStepsAgent = Omit<
     | 'dismissUnrecognisedMagistratEmail'
     | 'listUnrecognisedMagistratEmails'
   >;
-  news: TestStepsMember['news'];
-  // the secretariat also reads the observations it receives
+  news: TestStepsMembre['news'];
   observations: TestSteps['observations'];
-  // the secretariat also reads the summaries it writes
-  summaries: Pick<TestSteps['summaries'], 'detailSummary'>;
+  syntheses: Pick<TestSteps['syntheses'], 'detailSynthese'>;
   surveys: Omit<TestSteps['surveys'], 'listSurveysAsExcel'>;
-  // the secretariat also reads the veille it edits
   veilleDesPostes: TestSteps['veilleDesPostes'];
   ['@user']: TestSteps['@user'];
 };
@@ -113,7 +108,7 @@ function createSdk(client: Client, user?: { id: string }): TestSteps {
 export function makeStepsFixtures(
   options: Partial<{ baseUrl: string; cookies: string[]; impersonationId: string; user: { id: string } }> = {},
 ): TestSteps {
-  const headers = { 'X-Impersonation-Id': options.impersonationId, cookie: options.cookies };
+  const headers = { cookie: options.cookies, 'X-Impersonation-Id': options.impersonationId };
   return createSdk(createClient(createConfig({ baseUrl: options.baseUrl, headers })), options.user);
 }
 

@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { ActionLogModule } from './action-log/action-log.module';
 import { AdministrationModule } from './administration/administration.module';
 import { ApiClientsModule } from './api-clients';
-import { CallsForApplicationsModule } from './calls-for-applications/calls-for-applications.module';
+import { AppelsACandidaturesModule } from './appels-a-candidatures/appels-a-candidatures.module';
 import { DocsModule } from './docs/docs.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { FrameworkModule } from './framework/framework.module';
@@ -12,10 +12,10 @@ import { IngestModule } from './ingest/ingest.module';
 import { MagistratHistoryModule } from './magistrat-history/magistrat-history.module';
 import { MagistratModule } from './magistrat/magistrat.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
-import { MembersModule } from './members';
+import { MembresModule } from './membres';
 import { NewsModule } from './news/news.module';
 import { ObservationModule } from './observation/observation.module';
-import { ReportModule } from './report/report.module';
+import { RapportModule } from './rapport/rapport.module';
 import { TransparenceModule } from './session/transparence/transparence.module';
 import { SimpleAuthModule } from './simple-auth';
 import { SurveyModule } from './survey/survey.module';
@@ -25,10 +25,10 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
   imports: [
     SimpleAuthModule,
     ApiClientsModule,
-    ReportModule,
+    RapportModule,
     IngestModule,
     TransparenceModule,
-    MembersModule,
+    MembresModule,
     MagistratModule,
     MagistratHistoryModule,
     MaintenanceModule,
@@ -39,7 +39,7 @@ import { VeilleDesPostesModule } from './veille-des-postes/veille-des-postes.mod
     HelpModule,
     FeedbacksModule,
     VeilleDesPostesModule,
-    CallsForApplicationsModule,
+    AppelsACandidaturesModule,
     ActionLogModule,
     NewsModule,
   ],

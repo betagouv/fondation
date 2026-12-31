@@ -5,7 +5,6 @@ import { CommentEditor } from './CommentEditor';
 const meta = {
   title: 'Shared/CommentEditor',
   component: CommentEditor,
-  render: (args) => <CommentEditor key={String(args.initialValue)} {...args} />,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
@@ -27,6 +26,7 @@ const meta = {
     readOnly: false,
     warning: false,
   },
+  render: (args) => <CommentEditor key={String(args.initialValue)} {...args} />,
 } satisfies Meta<typeof CommentEditor>;
 
 export default meta;

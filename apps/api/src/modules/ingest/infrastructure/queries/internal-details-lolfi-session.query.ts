@@ -7,8 +7,7 @@ import { assertIsDefined } from '../../../../utils/is-defined';
 import { Db } from '../../../framework/database';
 import { FormationEnum } from '../../../shared/formation.enum';
 import { GradeEnum } from '../../../shared/grade.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../shared/mappers/formation.mapper';
-import { PriorityEnum } from '../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../shared/priorite.enum';
 
 @Injectable()
 export class InternalDetailsLolfiSessionQuery {
@@ -18,54 +17,54 @@ export class InternalDetailsLolfiSessionQuery {
 
   @Transactional()
   async handle(sessionId: number): Promise<DetailedLolfiSession> {
-    const nominationFiles = await this.db.tx.$queryRawTyped(detailLolfiSessionRawQuery(sessionId));
-    const perPositionId = Map.groupBy(nominationFiles, (file) => file.detectedTargetedPositionId);
+    const propositions = await this.db.tx.$queryRawTyped(detailLolfiSessionRawQuery(sessionId));
+    const perPosteId = Map.groupBy(propositions, (proposition) => proposition.detectedTargetedPosteId);
 
     const GradeSchema = z.enum(GradeEnum);
     const items: DetailedLolfiSession['items'] = [];
-    for (const [positionId, files] of perPositionId) {
-      const designatedFiles = files.filter(({ isDesignated }) => isDesignated);
-      if (!designatedFiles.length) {
-        this.logger.warn(`no designated nomination in session ${sessionId} on position ${positionId}`);
+    for (const [posteId, files] of perPosteId) {
+      const designatedPropositions = files.filter(({ isDesignated }) => isDesignated);
+      if (!designatedPropositions.length) {
+        this.logger.warn(`no designated magistrat in session ${sessionId} on poste ${posteId}`);
         continue;
       }
 
-      for (const file of designatedFiles) {
-        if (!file.formation) {
-          this.logger.warn(`Magistrat ${file.magistratExternalId} has no formation`);
+      for (const proposition of designatedPropositions) {
+        if (!proposition.formation) {
+          this.logger.warn(`Magistrat ${proposition.magistratExternalId} has no formation`);
           continue;
         }
 
-        if (!file.targetedPosition) {
-          this.logger.warn(`Magistrat ${file.magistratExternalId} has no targeted position`);
+        if (!proposition.targetedPoste) {
+          this.logger.warn(`Magistrat ${proposition.magistratExternalId} has no targeted poste`);
           continue;
         }
 
         items.push({
-          externalId: file.externalId,
-          lastRankingDate: file.lastRankingDate,
-          lastPositionDate: file.lastPositionDate,
-          detectedJurisdictionId: file.detectedJurisdictionId,
-          detectedTargetedFunctionId: file.detectedTargetedFunctionId,
-          detectedTargetedPositionId: file.detectedTargetedPositionId,
-          sortableTargetedGrade: file.sortableTargetedGrade,
-          targetedGrade: GradeSchema.parse(file.targetedGrade),
-          targetedPosition: file.targetedPosition,
-          formation: prismaFormationEnumToFormationEnum(file.formation),
-          rank: `(${file.rank} sur une liste de ${files.length})`,
-          priorities: ([] as PriorityEnum[]).concat(
-            file.isOutreMer ? ['OUTRE_MER'] : [],
-            file.isProfiled ? ['PROFILE'] : [],
-          ),
+          detectedJuridictionId: proposition.detectedJuridictionId,
+          detectedTargetedFonctionId: proposition.detectedTargetedFonctionId,
+          detectedTargetedPosteId: proposition.detectedTargetedPosteId,
+          externalId: proposition.externalId,
+          formation: proposition.formation,
+          lastPosteDate: proposition.lastPosteDate,
+          lastRankingDate: proposition.lastRankingDate,
           magistrat: {
-            id: file.magistratId,
-            externalId: assertIsDefined(file.magistratExternalId),
-            name: assertIsDefined(file.magistratFullName),
-            birthDate: file.magistratBirthDate,
-            biography: file.magistratBiography,
-            grade: await GradeSchema.parseAsync(file.magistratGrade),
-            currentPosition: file.magistratCurrentPosition,
+            biography: proposition.magistratBiography,
+            birthDate: proposition.magistratBirthDate,
+            currentPoste: proposition.magistratCurrentPoste,
+            externalId: assertIsDefined(proposition.magistratExternalId),
+            grade: await GradeSchema.parseAsync(proposition.magistratGrade),
+            id: proposition.magistratId,
+            name: assertIsDefined(proposition.magistratFullName),
           },
+          priorites: ([] as PrioriteEnum[]).concat(
+            proposition.isOutreMer ? ['OUTRE_MER'] : [],
+            proposition.isProfiled ? ['PROFILE'] : [],
+          ),
+          rank: `(${proposition.rank} sur une liste de ${files.length})`,
+          sortableTargetedGrade: proposition.sortableTargetedGrade,
+          targetedGrade: GradeSchema.parse(proposition.targetedGrade),
+          targetedPoste: proposition.targetedPoste,
         });
       }
     }
@@ -79,15 +78,15 @@ export type DetailedLolfiSession = {
     externalId: number;
     rank: string;
     lastRankingDate: Date | null;
-    lastPositionDate: Date | null;
+    lastPosteDate: Date | null;
     formation: FormationEnum;
-    targetedPosition: string | null;
+    targetedPoste: string | null;
     targetedGrade: GradeEnum;
     sortableTargetedGrade: number;
-    detectedTargetedPositionId: number | null;
-    detectedTargetedFunctionId: string | null;
-    detectedJurisdictionId: string | null;
-    priorities: PriorityEnum[];
+    detectedTargetedPosteId: number | null;
+    detectedTargetedFonctionId: string | null;
+    detectedJuridictionId: string | null;
+    priorites: PrioriteEnum[];
     magistrat: {
       id: string;
       externalId: number;
@@ -95,7 +94,7 @@ export type DetailedLolfiSession = {
       birthDate: Date | null;
       biography: string | null;
       grade: GradeEnum;
-      currentPosition: string | null;
+      currentPoste: string | null;
     };
   }[];
 };

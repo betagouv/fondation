@@ -17,17 +17,17 @@ import { Storage } from './storable.types';
  * it will allow different storages (other than S3 - e.g. Transfert Pro)
  */
 @Module({
+  exports: [Objects],
   providers: [
     S3Client,
     S3Storage,
     {
-      provide: Storage,
       inject: [Clock, S3Storage, Db, API_CONFIG_TOKEN],
+      provide: Storage,
       useFactory: (clock: Clock, storage: Storage, db: Db, config: ApiConfig) =>
         new DbStorage(clock, storage, db, config),
     },
     Objects,
   ],
-  exports: [Objects],
 })
 export class StorableModule {}

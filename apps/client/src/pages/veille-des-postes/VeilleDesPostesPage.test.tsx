@@ -11,13 +11,13 @@ import { ToastProvider } from '@/shared/ui/toast';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type {
-  ListedCourtOfAppealFirstPresidentsDto,
-  ListedCourtOfCassationHoldersDto,
-  ListedJudicialCourtPresidentsDto,
+  ListedMagistratsCourDeCassationDto,
+  ListedPremiersPresidentsCourDAppelDto,
+  ListedPresidentsTribunalJudiciaireDto,
 } from '@api/types';
 
-import { CourtsOfAppealTab } from './CourtsOfAppealTab';
-import { JudicialCourtsTab } from './JudicialCourtsTab';
+import { CoursDAppelTab } from './CoursDAppelTab';
+import { TribunauxJudiciairesTab } from './TribunauxJudiciairesTab';
 import { VeilleDesPostesPage } from './VeilleDesPostesPage';
 
 class NoopObserver {
@@ -38,46 +38,46 @@ const PAGE = {
 
 const ROW = {
   alerts: [],
-  applicationCount: 2,
+  candidatureCount: 2,
   commentPreview: null,
   installationDate: null,
-  magistrat: { id: 'magistrat', name: 'CARON Hélène', positionId: 1, title: 'Première présidente' },
+  magistrat: { id: 'magistrat', name: 'CARON Hélène', posteId: 1, title: 'Première présidente' },
   status: { detail: null, hint: null, id: 'OCCUPIED' as const, label: 'Occupé', reason: null },
 };
 
 const PATHS = ROUTE_PATHS.TRANSPARENCES.CSM;
 
-type Row = Omit<ListedCourtOfAppealFirstPresidentsDto['items'][number], 'court'>;
+type Row = Omit<ListedPremiersPresidentsCourDAppelDto['items'][number], 'juridiction'>;
 
 function renderPage(path: string, rows: Row[] = [ROW]) {
-  vi.spyOn($api.veilleDesPostes, 'listCourtOfAppealFirstPresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listPremiersPresidentsCourDAppel').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court:
+        juridiction:
           index === 0
             ? { id: 'CA-LYON', label: "Cour d'appel de Lyon" }
             : { id: `CA-${index}`, label: "Cour d'appel de Dijon" },
       })),
-    } satisfies ListedCourtOfAppealFirstPresidentsDto,
+    } satisfies ListedPremiersPresidentsCourDAppelDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listCourtOfCassationHolders').mockResolvedValue({
-    data: { ...PAGE, items: [], positions: [] } satisfies ListedCourtOfCassationHoldersDto,
+  vi.spyOn($api.veilleDesPostes, 'listMagistratsCourDeCassation').mockResolvedValue({
+    data: { ...PAGE, fonctions: [], items: [] } satisfies ListedMagistratsCourDeCassationDto,
   } as never);
-  vi.spyOn($api.veilleDesPostes, 'listJudicialCourtPresidents').mockResolvedValue({
+  vi.spyOn($api.veilleDesPostes, 'listPresidentsTribunalJudiciaire').mockResolvedValue({
     data: {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        court:
+        juridiction:
           index === 0
             ? { id: 'TJ-LYON', label: 'Tribunal judiciaire de Lyon' }
             : { id: `TJ-${index}`, label: 'Tribunal judiciaire de Dijon' },
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
-    } satisfies ListedJudicialCourtPresidentsDto,
+    } satisfies ListedPresidentsTribunalJudiciaireDto,
   } as never);
 
   // the row left for a magistrat's page is kept in the history of the browser
@@ -91,8 +91,11 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
               <BrowserRouter>
                 <Routes>
                   <Route element={<VeilleDesPostesPage />} path={PATHS.VEILLE_DES_POSTES}>
-                    <Route element={<CourtsOfAppealTab />} path={PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL} />
-                    <Route element={<JudicialCourtsTab />} path={PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS} />
+                    <Route element={<CoursDAppelTab />} path={PATHS.VEILLE_DES_POSTES_COURS_D_APPEL} />
+                    <Route
+                      element={<TribunauxJudiciairesTab />}
+                      path={PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES}
+                    />
                   </Route>
                   <Route element={null} path="*" />
                 </Routes>
@@ -109,31 +112,31 @@ describe('VeilleDesPostesPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, '/cours-d-appel/CA-LYON/vivier'],
-    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, '/tribunaux-judiciaires/TJ-LYON/vivier'],
-  ])('keeps a member in their space from %s', async (path, pool) => {
+    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, '/cours-d-appel/CA-LYON/vivier'],
+    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, '/tribunaux-judiciaires/TJ-LYON/vivier'],
+  ])('keeps a membre in their space from %s', async (path, vivier) => {
     renderPage(path);
 
     expect(await screen.findByRole('link', { name: /^2 candidatures en cours/ })).toHaveAttribute(
       'href',
-      `${PATHS.VEILLE_DES_POSTES}${pool}`,
+      `${PATHS.VEILLE_DES_POSTES}${vivier}`,
     );
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(links).toEqual(
       expect.arrayContaining([
         '/transparences?pouvoir=csm',
-        PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
-        PATHS.VEILLE_DES_POSTES_COURT_OF_CASSATION,
-        PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+        PATHS.VEILLE_DES_POSTES_COURS_D_APPEL,
+        PATHS.VEILLE_DES_POSTES_COUR_DE_CASSATION,
+        PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
       ]),
     );
     expect(links.filter((href) => href?.startsWith('/secretariat-general'))).toEqual([]);
   });
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, "Cour d'appel"],
-    [PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS, 'Tribunal judiciaire'],
-  ])('names the position in the buttons of its row from %s', async (path, court) => {
+    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel"],
+    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire'],
+  ])('names the poste in the buttons of its row from %s', async (path, juridiction) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
       { ...ROW, ...commented },
@@ -142,16 +145,16 @@ describe('VeilleDesPostesPage', () => {
 
     expect(
       await screen.findByRole('button', {
-        name: `Lire le commentaire du poste de CARON Hélène, ${court} de Lyon`,
+        name: `Lire le commentaire du poste de CARON Hélène, ${juridiction} de Lyon`,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${court} de Dijon` }),
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${juridiction} de Dijon` }),
     ).toBeInTheDocument();
   });
 
-  it.each([PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS])(
-    'greys out only the magistrat who left their position from %s',
+  it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
+    'greys out only the magistrat who left their poste from %s',
     async (path) => {
       renderPage(path, [
         { ...ROW, status: { ...ROW.status, id: 'VACANT', label: 'Vacant' } },
@@ -167,18 +170,18 @@ describe('VeilleDesPostesPage', () => {
     },
   );
 
-  describe('with the same magistrat on two courts', () => {
+  describe('with the same magistrat on two juridictions', () => {
     const commented = { ...ROW, commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     const rows = [
       commented,
-      { ...commented, magistrat: { ...ROW.magistrat, positionId: 2, title: 'Présidente' } },
+      { ...commented, magistrat: { ...ROW.magistrat, posteId: 2, title: 'Présidente' } },
     ];
 
-    it.each([PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS])(
-      'opens the position of the row clicked from %s',
+    it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
+      'opens the poste of the row clicked from %s',
       async (path) => {
-        const findPositionVacancy = vi
-          .spyOn($api.veilleDesPostes, 'findPositionVacancy')
+        const findVacancePoste = vi
+          .spyOn($api.veilleDesPostes, 'findVacancePoste')
           .mockReturnValue(new Promise(() => {}) as never);
         renderPage(path, rows);
 
@@ -190,13 +193,13 @@ describe('VeilleDesPostesPage', () => {
 
         expect(await screen.findByText('Présidente')).toBeInTheDocument();
         expect(highlightedRows()).toEqual(['2']);
-        expect(findPositionVacancy).toHaveBeenCalledExactlyOnceWith(
-          expect.objectContaining({ path: { magistratId: 'magistrat', positionId: 2 } }),
+        expect(findVacancePoste).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ path: { magistratId: 'magistrat', posteId: 2 } }),
         );
       },
     );
 
-    it.each([PATHS.VEILLE_DES_POSTES_COURTS_OF_APPEAL, PATHS.VEILLE_DES_POSTES_JUDICIAL_COURTS])(
+    it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
       'highlights on return only the row left from %s',
       async (path) => {
         renderPage(path, rows);

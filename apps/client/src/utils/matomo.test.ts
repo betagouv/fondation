@@ -76,9 +76,9 @@ describe('routePattern', () => {
   it('replaces every param value by its name', () => {
     expect(
       routePattern({
-        params: { nominationFileId: 'f1', observationId: 'o1', sessionId: 's1' },
+        params: { observationId: 'o1', propositionId: 'f1', sessionId: 's1' },
         pathname: '/sessions/s1/dossiers/f1/observations/o1',
       }),
-    ).toBe('/sessions/:sessionId/dossiers/:nominationFileId/observations/:observationId');
+    ).toBe('/sessions/:sessionId/dossiers/:propositionId/observations/:observationId');
   });
 });

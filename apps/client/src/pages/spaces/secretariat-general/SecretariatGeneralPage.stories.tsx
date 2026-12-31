@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { PageStory } from '@/shared/storybook/PageStory';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { sessionKeys } from '@queries/nomination-sessions.queries';
+import { sessionKeys } from '@queries/sessions.queries';
 
 import { SecretariatGeneralPage } from './SecretariatGeneralPage';
 
@@ -23,8 +23,7 @@ function SecretariatGeneralPageStory(props: { newSessionsCount: number }) {
 }
 
 const meta = {
-  args: { newSessionsCount: 2 },
-  argTypes: { newSessionsCount: { control: { min: 0, type: 'number' } } },
+  title: 'Pages/HomePage/SG',
   component: SecretariatGeneralPageStory,
   parameters: {
     docs: {
@@ -35,7 +34,8 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Pages/HomePage/SG',
+  argTypes: { newSessionsCount: { control: { min: 0, type: 'number' } } },
+  args: { newSessionsCount: 2 },
 } satisfies Meta<typeof SecretariatGeneralPageStory>;
 
 export default meta;

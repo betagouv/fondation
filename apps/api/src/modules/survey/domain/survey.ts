@@ -1,4 +1,4 @@
-import { formationToMemberRole } from '../../shared/formation-to-member-role';
+import { formationToMembreRole } from '../../shared/formation-to-membre-role';
 import { isSecretariat, type RoleEnum } from '../../shared/role.enum';
 
 export const MANUAL_WORK_SHARES = [
@@ -24,13 +24,13 @@ export type ReviewThoroughness = (typeof REVIEW_THOROUGHNESSES)[number];
 export const OTHER_TOOL_USAGES = ['NONE', 'OCCASIONALLY', 'SIGNIFICANTLY'] as const;
 export type OtherToolUsage = (typeof OTHER_TOOL_USAGES)[number];
 
-export const QUESTIONNAIRES = ['MEMBER', 'SECRETARIAT'] as const;
+export const QUESTIONNAIRES = ['MEMBRE', 'SECRETARIAT'] as const;
 export type Questionnaire = (typeof QUESTIONNAIRES)[number];
 
 export type SurveyAnswers = {
   comment: string | null;
   easeRating: number;
-  member: {
+  membre: {
     debateContribution: DebateContribution;
     manualWorkShare: ManualWorkShare;
     reviewThoroughness: ReviewThoroughness;
@@ -82,7 +82,7 @@ export class Survey {
 
   static questionnaireOf(role: RoleEnum): Questionnaire | null {
     if (isSecretariat(role)) return 'SECRETARIAT';
-    if (formationToMemberRole().includes(role)) return 'MEMBER';
+    if (formationToMembreRole().includes(role)) return 'MEMBRE';
     return null;
   }
 
@@ -110,7 +110,7 @@ export class Survey {
       throw new CannotAnswerSurvey(command.respondent.isImpersonated ? 'IMPERSONATED' : 'NOT_CONCERNED');
 
     const answered = QUESTIONNAIRES.filter((questionnaire) =>
-      questionnaire === 'MEMBER' ? command.answers.member : command.answers.secretariat,
+      questionnaire === 'MEMBRE' ? command.answers.membre : command.answers.secretariat,
     );
     // testing the export needs both questionnaires: an admin outside production picks one
     const isExpected = access.mode === 'TEST' || answered[0] === access.questionnaire;

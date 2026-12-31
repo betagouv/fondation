@@ -18,20 +18,26 @@ vi.mock('@/features/observations/context/ObservationsModalContext', () => ({
 }));
 
 const makeObservation = (id: string) => ({
+  attachments: [],
   dateReception: '2025-01-10',
   description: null,
-  files: [],
   followUp: null,
   id,
-  magistrat: { currentPosition: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
+  magistrat: { currentPoste: null, id: 'magistrat-1', name: 'RAVEL Maurice' },
   relatedPropositions: [] as Observation['relatedPropositions'],
 });
 
 const withAttachment = () =>
   ({
     ...makeObservation('obs-1'),
-    files: [
-      { addedAt: '2025-01-10T10:00:00.000Z', addedBy: null, id: 'file-1', name: 'courrier.pdf', size: 1024 },
+    attachments: [
+      {
+        addedAt: '2025-01-10T10:00:00.000Z',
+        addedBy: null,
+        id: 'file-1',
+        name: 'courrier.pdf',
+        size: 1024,
+      },
     ],
   }) as never;
 
@@ -45,7 +51,7 @@ vi.mock('@/shared/components/rename-attachment', () => ({
 }));
 const updateObservation = vi.fn();
 vi.mock('@queries/auth.queries', () => ({ useUser: () => ({ user: { id: 'user-1' } }) }));
-const getFileUrl = vi.fn();
+const getAttachmentUrl = vi.fn();
 const toastError = vi.fn();
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: toastError }) }));
 const cancelTab = vi.fn();
@@ -56,20 +62,20 @@ vi.mock('@queries/files.queries', () => ({
   useDownloadFileMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 vi.mock('@queries/observations.queries', () => ({
-  useGetObservationFileUrlMutation: () => ({ isPending: false, mutate: getFileUrl }),
+  useGetObservationAttachmentUrlMutation: () => ({ isPending: false, mutate: getAttachmentUrl }),
   useObservationsQuery: () => ({ data: { canManageAttachments, observations } }),
-  useRenameObservationFileMutation: () => ({ mutateAsync: vi.fn() }),
+  useRenameObservationAttachmentMutation: () => ({ mutateAsync: vi.fn() }),
   useUpdateObservationMutation: () => ({ isPending: false, mutate: updateObservation }),
 }));
 
-function renderObservations(content: { observants?: string[] | null; readOnly?: boolean } = {}) {
+function renderObservations(content: { observantsAnnonces?: string[] | null; readOnly?: boolean } = {}) {
   return render(
     <MemoryRouter>
       <IntlProvider defaultLocale="fr" locale="fr">
         <Observations
           magistratName="RAVEL Maurice"
-          nominationFileId="dossier-1"
-          observers={content.observants ?? null}
+          observantsAnnonces={content.observantsAnnonces ?? null}
+          propositionId="proposition-1"
           readOnly={content.readOnly}
           sessionId="session-1"
         />
@@ -93,15 +99,15 @@ describe('Observations', () => {
         relatedPropositions: [
           {
             magistratName: 'HARENDT Anna',
-            nominationFileId: 'dossier-12',
             number: 12,
             observationId: 'obs-12',
+            propositionId: 'proposition-12',
           },
           {
             magistratName: 'BOURDIEU Pierre',
-            nominationFileId: 'dossier-2',
             number: null,
             observationId: 'obs-2',
+            propositionId: 'proposition-2',
           },
         ],
       },
@@ -119,7 +125,7 @@ describe('Observations', () => {
     );
   });
 
-  it('shows the empty state when there is neither observer nor observation', () => {
+  it('shows the empty state when there is neither announced observant nor observation', () => {
     renderObservations();
 
     expect(screen.getByText('Aucun observant sur cette proposition')).toBeInTheDocument();
@@ -127,7 +133,7 @@ describe('Observations', () => {
 
   it('uses the singular heading without the count for a single observation', () => {
     observations = [makeObservation('obs-1')];
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.getByRole('heading', { name: 'Observant' })).toBeInTheDocument();
     expect(screen.getByText('Tribunal de Lyon')).toBeInTheDocument();
@@ -135,13 +141,13 @@ describe('Observations', () => {
 
   it('uses the plural heading with the count for several observations', () => {
     observations = [makeObservation('obs-1'), makeObservation('obs-2')];
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.getByRole('heading', { name: 'Observants (2)' })).toBeInTheDocument();
   });
 
   it('uses the plural heading without count when no observation is received yet', () => {
-    renderObservations({ observants: ['Tribunal de Lyon', 'Cour de Paris'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon', 'Cour de Paris'] });
 
     expect(screen.getByRole('heading', { name: 'Observants' })).toBeInTheDocument();
   });
@@ -153,20 +159,20 @@ describe('Observations', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter' }));
 
     expect(open).toHaveBeenCalledWith(
-      { id: 'dossier-1', name: 'RAVEL Maurice', sessionId: 'session-1' },
+      { id: 'proposition-1', name: 'RAVEL Maurice', sessionId: 'session-1' },
       'create',
     );
   });
 
   it('hides the add button from an SG when read only', () => {
-    renderObservations({ observants: ['Tribunal de Lyon'], readOnly: true });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'], readOnly: true });
 
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument();
   });
 
-  it('hides the add button from a member', () => {
+  it('hides the add button from a membre', () => {
     isSg.mockReturnValue(false);
-    renderObservations({ observants: ['Tribunal de Lyon'] });
+    renderObservations({ observantsAnnonces: ['Tribunal de Lyon'] });
 
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument();
   });
@@ -183,7 +189,7 @@ describe('Observations', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('renders nothing for a member when there is neither observer nor observation', () => {
+  it('renders nothing for a membre when there is neither announced observant nor observation', () => {
     isSg.mockReturnValue(false);
     renderObservations();
 
@@ -193,7 +199,7 @@ describe('Observations', () => {
 
   it('tells the opening of an attachment failed', async () => {
     observations = [withAttachment()];
-    getFileUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
+    getAttachmentUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
     const user = userEvent.setup();
     renderObservations();
 
@@ -208,7 +214,7 @@ describe('Observations', () => {
 
   it('tells the download of an attachment failed', async () => {
     observations = [withAttachment()];
-    getFileUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
+    getAttachmentUrl.mockImplementation((_vars, options) => options.onError(new Error('network')));
     const user = userEvent.setup();
     renderObservations();
 
@@ -257,7 +263,7 @@ describe('Observations', () => {
     });
   });
 
-  it('keeps the attachments of an observation as they are in a dossier figé', async () => {
+  it('keeps the attachments of an observation as they are in a proposition figée', async () => {
     canManageAttachments = false;
     observations = [withAttachment()];
     const user = userEvent.setup();

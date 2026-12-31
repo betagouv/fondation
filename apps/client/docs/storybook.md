@@ -65,7 +65,7 @@ Points clés :
   les vraies props** du composant. Si une prop change, la story ne compile plus.
 - Le nom de l'export devient le nom affiché (`Default`, `EditableEmpty` => "Editable Empty").
 - `title` : il suit le dossier du composant, `Pages/...`, `Features/...`, `Shared/...` ou `Layout/...`.
-  L'en-tête et les tableaux d'un pouvoir de proposition vont sous `Session/GDS/...` ou `Session/CSM/...`. Côté CSM, chaque écran a son dossier (`Session/CSM/VeilleDesPostes/...` et `Session/CSM/CallsForApplications/...`)
+  L'en-tête et les tableaux d'un pouvoir de proposition vont sous `Session/GDS/...` ou `Session/CSM/...`. Côté CSM, chaque écran a son dossier (`Session/CSM/VeilleDesPostes/...` et `Session/CSM/AppelsACandidatures/...`)
 - `tags: ['autodocs']` : génère une page "Docs". Utile pour un composant partagé, inutile pour
   une page.
 
@@ -76,19 +76,19 @@ panneau **Controls** dans l'UI (un champ texte pour une `string`, une checkbox p
 `boolean`...) grâce aux types TypeScript. **Par défaut, on n'écrit rien** : l'inférence suffit.
 
 On ajoute des `argTypes` uniquement quand l'inférence est inadéquate, comme dans
-[`PriorityBadge.stories.tsx`](../src/shared/components/priority-badge/PriorityBadge.stories.tsx) :
+[`PrioriteBadge.stories.tsx`](../src/shared/components/priorite-badge/PrioriteBadge.stories.tsx) :
 
 ```tsx
 const meta = {
-  title: 'Shared/PriorityBadge',
-  component: PriorityBadge,
+  title: 'Shared/PrioriteBadge',
+  component: PrioriteBadge,
   argTypes: {
-    priority: { control: 'inline-radio', options: priorities }, // radio plutôt que champ libre
+    priorite: { control: 'inline-radio', options: priorites }, // radio plutôt que champ libre
     acronym: { control: 'boolean' },
   },
-  args: { acronym: false, priority: PrioriteEnum.ETOILE, small: true }, // args par défaut du meta
+  args: { acronym: false, priorite: PrioriteEnum.ETOILE, small: true }, // args par défaut du meta
   // ...
-} satisfies Meta<typeof PriorityBadge>;
+} satisfies Meta<typeof PrioriteBadge>;
 ```
 
 ### Quel control choisir ?
@@ -121,7 +121,7 @@ qui couvrent les états réels, puis une seule story :
 
 ```tsx
 const meta = {
-  args: { questionnaire: 'MEMBER', status: 'NOT_ANSWERED' },
+  args: { questionnaire: 'MEMBRE', status: 'NOT_ANSWERED' },
   argTypes: { status: { control: 'inline-radio', options: STATUSES } },
   // ...
 } satisfies Meta<typeof SurveyPageStory>;
@@ -184,7 +184,7 @@ function SurveyPageStory(props: { questionnaire: Survey['questionnaire']; status
       location={ROUTE_PATHS.SURVEY}
       path={ROUTE_PATHS.SURVEY}
       seed={(client) => client.setQueryData(surveyKeys.mine, survey)}
-      view={props.questionnaire === 'SECRETARIAT' ? 'sg' : 'member'}
+      view={props.questionnaire === 'SECRETARIAT' ? 'sg' : 'membre'}
     >
       <SurveyPage />
     </PageStory>

@@ -92,7 +92,7 @@ export class UserTitreDeDeportUpdated {
   ) {}
 }
 
-export class FonctionAuCsmTakenBack {
+export class FonctionAuCsmRetiree {
   constructor(
     readonly userId: string,
     readonly fonctionAuCsm: ExclusiveFonctionAuCsm,
@@ -147,7 +147,7 @@ export type UserEvent =
   | UserNameUpdated
   | UserPasswordUpdated
   | UserRoleUpdated
-  | FonctionAuCsmTakenBack
+  | FonctionAuCsmRetiree
   | UserTitreUpdated
   | UserTitreDeDeportUpdated
   | UserPromotedToAdmin
@@ -156,8 +156,8 @@ export type UserEvent =
   | UserDeactivated
   | UserReactivated;
 
-export class CantPromoteMemberToAdmin extends Error {}
-export class CantGiveAdminAMemberRole extends Error {}
+export class CantPromoteMembreToAdmin extends Error {}
+export class CantGiveAdminAMembreRole extends Error {}
 export class CantGiveTechnicalAccountThisRole extends Error {}
 export class CantManageTechnicalAccounts extends Error {}
 export class CantDeactivateOwnAccount extends Error {}
@@ -212,7 +212,7 @@ export class User {
     role: AdminUserRole;
   }): User {
     const user = new User(makeId(), props.isAdmin, props.isTechnical, props.role, 'ACTIVE');
-    if (props.isAdmin && !user.canHoldAdminRight()) throw new CantPromoteMemberToAdmin();
+    if (props.isAdmin && !user.canHoldAdminRight()) throw new CantPromoteMembreToAdmin();
     if (props.isTechnical && !suitsTechnicalAccount(props.role.toString())) {
       throw new CantGiveTechnicalAccountThisRole();
     }
@@ -222,7 +222,7 @@ export class User {
 
     const target = AdminUserFonctionAuCsm.from(props.role.toString());
     const exclusive = target.exclusiveFonctionAuCsm;
-    if (exclusive) user.#messages.push(new FonctionAuCsmTakenBack(user.id, exclusive, target.takenBack()));
+    if (exclusive) user.#messages.push(new FonctionAuCsmRetiree(user.id, exclusive, target.retiree()));
 
     user.#messages.push(
       new UserRegistered({
@@ -256,16 +256,16 @@ export class User {
     return this.status === 'ACTIVE';
   }
 
-  /** the admin right belongs to the general secretariat, so an admin keeps one of its roles */
+  /** the admin right belongs to the secrétariat général, so an admin keeps one of its roles */
   canHoldAdminRight(): boolean {
     return isSecretariat(this.role.role);
   }
 
-  isMember(): boolean {
+  isMembre(): boolean {
     return !isSecretariat(this.role.role);
   }
 
-  /** only a member of the Fondation team marks the accounts of the team, for no agent of the CSM to drop out of its lists by mistake */
+  /** only a membre of the Fondation team marks the accounts of the team, for no agent of the CSM to drop out of its lists by mistake */
   static canManageTechnicalAccounts(actor: { isTechnical: boolean }): boolean {
     return actor.isTechnical;
   }
@@ -314,7 +314,7 @@ export class User {
 
   updateRole(nextRole: AdminUserRoleEnum): void {
     if (!this.assignableRoles().includes(nextRole)) {
-      throw this.isTechnical ? new CantGiveTechnicalAccountThisRole() : new CantGiveAdminAMemberRole();
+      throw this.isTechnical ? new CantGiveTechnicalAccountThisRole() : new CantGiveAdminAMembreRole();
     }
 
     const target = AdminUserFonctionAuCsm.from(nextRole);
@@ -323,7 +323,7 @@ export class User {
     const takesFonctionAuCsmBack = exclusive !== null && exclusive !== this.role.fonctionAuCsm;
 
     if (takesFonctionAuCsmBack) {
-      this.#messages.push(new FonctionAuCsmTakenBack(this.id, exclusive, target.takenBack()));
+      this.#messages.push(new FonctionAuCsmRetiree(this.id, exclusive, target.retiree()));
     }
 
     const targetRole = this.role.withFonctionAuCsm(target);
@@ -342,7 +342,7 @@ export class User {
 
   promoteAdmin(command: { actorId: string; now: Date }): void {
     if (this.isAdmin) return;
-    if (!this.canHoldAdminRight()) throw new CantPromoteMemberToAdmin();
+    if (!this.canHoldAdminRight()) throw new CantPromoteMembreToAdmin();
 
     this.#messages.push(new UserPromotedToAdmin(this.id, command.now, command.actorId));
   }

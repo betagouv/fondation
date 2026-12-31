@@ -64,17 +64,3 @@ export function resolveMimeType(file: { mimetype: string; originalname: string }
 
   return isMimeType(file.mimetype) ? file.mimetype : FILE_MIME_TYPES.bin;
 }
-
-/**
- * @example
- * ```
- * declare const files: Express.Multer.File[];
- * const mimeTypedFiles: { mimetype: FileMimeType; originalname: string }[] =
- *     files.filter(hasMimeType('mimetype'));
- * ```
- */
-export function hasMimeType<const K extends string>(key: K) {
-  return <T extends Record<K, string>>(value: T): value is T & Record<K, FileMimeType> => {
-    return isMimeType(value[key]);
-  };
-}

@@ -12,15 +12,12 @@ import { Modal } from '@/shared/ui/modal';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { useToasts } from '@/shared/ui/toast';
 import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
-import type { DetailedNominationSessionDto } from '@api/types';
+import type { DetailedSessionDto } from '@api/types';
 import { useUser } from '@queries/auth.queries';
-import {
-  useUpdateNominationSessionMutation,
-  useValidateSessionMutation,
-} from '@queries/nomination-sessions.queries';
+import { useUpdateSessionMutation, useValidateSessionMutation } from '@queries/sessions.queries';
 
 const FORM_ID = 'edit-transparence-form';
-const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'positionStartDate'] as const;
+const CLEARABLE_DATES = ['dueDate', 'dsjPresentationDate', 'posteStartDate'] as const;
 
 /** a date typed halfway has an empty value like a cleared one: only its validity tells them apart */
 function incompleteDatesOf(form: HTMLFormElement): (typeof CLEARABLE_DATES)[number][] {
@@ -34,7 +31,7 @@ export function TableauDeBordEditTransparenceModal(props: {
   onClose: () => void;
   onClosed: () => void;
   open: boolean;
-  session: DetailedNominationSessionDto;
+  session: DetailedSessionDto;
 }) {
   const { formatMessage } = useIntl();
   const toasts = useToasts();
@@ -42,7 +39,7 @@ export function TableauDeBordEditTransparenceModal(props: {
   const { user } = useUser();
 
   const { session } = props;
-  const { mutate: updateNominationSession, isPending: isUpdating } = useUpdateNominationSessionMutation();
+  const { mutate: updateSession, isPending: isUpdating } = useUpdateSessionMutation();
   const { mutate: validateSession, isPending: isValidating } = useValidateSessionMutation();
 
   const isSaving = isUpdating || isValidating;
@@ -61,26 +58,26 @@ export function TableauDeBordEditTransparenceModal(props: {
     handleSubmit,
     setError,
   } = useForm({
-    resolver: zodResolver(
-      z.object({
-        name: z.string().nonempty(),
-        date: typedDate,
-        observationsClosingDate: typedDate,
-        dueDate: clearableDate,
-        dsjPresentationDate: clearableDate,
-        positionStartDate: clearableDate,
-      }),
-    ),
     defaultValues: {
-      name: session.name,
       date: session.date ? dateOnlyToIso(session.date) : '',
+      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
+      dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
+      name: session.name,
       observationsClosingDate: session.observationsClosingDate
         ? dateOnlyToIso(session.observationsClosingDate)
         : '',
-      dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
-      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
-      positionStartDate: session.positionStartDate ? dateOnlyToIso(session.positionStartDate) : null,
+      posteStartDate: session.posteStartDate ? dateOnlyToIso(session.posteStartDate) : null,
     },
+    resolver: zodResolver(
+      z.object({
+        date: typedDate,
+        dsjPresentationDate: clearableDate,
+        dueDate: clearableDate,
+        name: z.string().nonempty(),
+        observationsClosingDate: typedDate,
+        posteStartDate: clearableDate,
+      }),
+    ),
   });
 
   const onSubmit = (
@@ -90,7 +87,7 @@ export function TableauDeBordEditTransparenceModal(props: {
       observationsClosingDate: string;
       dueDate: string | null;
       dsjPresentationDate: string | null;
-      positionStartDate: string | null;
+      posteStartDate: string | null;
     },
     event?: BaseSyntheticEvent,
   ) => {
@@ -98,17 +95,22 @@ export function TableauDeBordEditTransparenceModal(props: {
     for (const name of incompleteDates) setError(name, { message: invalidDate });
     if (incompleteDates.length > 0) return;
 
-    updateNominationSession(
+    updateSession(
       {
         data: {
           ...data,
           dsjPresentationDate: data.dsjPresentationDate || null,
           dueDate: data.dueDate || null,
-          positionStartDate: data.positionStartDate || null,
+          posteStartDate: data.posteStartDate || null,
         },
         sessionId: session.id,
       },
       {
+        onError: () => {
+          setError(`root`, {
+            message: formatMessage({ defaultMessage: 'Erreur lors de la modification de la transparence' }),
+          });
+        },
         onSuccess: () => {
           toasts.success({
             title: formatMessage({ defaultMessage: 'Transparence "{name}" modifiée' }, { name: data.name }),
@@ -117,11 +119,6 @@ export function TableauDeBordEditTransparenceModal(props: {
           if (session.isValidated || !user) return props.onClose();
 
           validateSession({ sessionId: session.id, userId: user.id }, { onSettled: () => props.onClose() });
-        },
-        onError: () => {
-          setError(`root`, {
-            message: formatMessage({ defaultMessage: 'Erreur lors de la modification de la transparence' }),
-          });
         },
       },
     );
@@ -270,7 +267,7 @@ export function TableauDeBordEditTransparenceModal(props: {
         />
         <Controller
           control={control}
-          name="positionStartDate"
+          name="posteStartDate"
           render={({ field: { onChange, value, ...field } }) => (
             <Input
               className="w-full"
@@ -284,8 +281,8 @@ export function TableauDeBordEditTransparenceModal(props: {
                 value: value ?? undefined,
                 ...field,
               }}
-              state={errors.positionStartDate ? 'error' : 'default'}
-              stateRelatedMessage={errors.positionStartDate?.message}
+              state={errors.posteStartDate ? 'error' : 'default'}
+              stateRelatedMessage={errors.posteStartDate?.message}
             />
           )}
         />

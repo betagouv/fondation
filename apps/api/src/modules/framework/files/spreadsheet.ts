@@ -33,7 +33,6 @@ export type SheetOf<T> = {
   count: { one: string; other: string };
   emptyText: string;
   filters?: readonly { label: string; value: string }[];
-  /** the name of the tab */
   name: string;
   rows: readonly T[];
   title: { context?: string; subject: string };
@@ -51,6 +50,10 @@ const BLUE_FRANCE = 'FF000091';
 const GREY_TEXT = 'FF666666';
 const HEADER_FILL = 'FFEEEEEE';
 const STRIPE_FILL = 'FFF6F6F6';
+
+/** how much wider a character of the title is (bold 14) than those the widths of the columns count (11) */
+const TITLE_CHARACTER_WIDTH = 1.4;
+const TITLE_LINE_HEIGHT = 18;
 
 const TITLE_ROW = 1;
 const SUBTITLE_ROW = 2;
@@ -155,7 +158,11 @@ class SheetWriter<T> {
     const cell = this.mergedCell(TITLE_ROW);
     cell.value = context ? `${subject} · ${context}` : subject;
     cell.font = { ...FONT, bold: true, color: { argb: BLUE_FRANCE }, size: 14 };
-    this.worksheet.getRow(TITLE_ROW).height = 24;
+    cell.alignment = { vertical: 'middle', wrapText: true };
+    // Excel does not fit the height of a row to a merged cell
+    const width = this.sheet.columns.reduce((total, column) => total + column.width, 0);
+    const lines = Math.ceil(cell.text.length / (width / TITLE_CHARACTER_WIDTH));
+    this.worksheet.getRow(TITLE_ROW).height = 24 + (lines - 1) * TITLE_LINE_HEIGHT;
   }
 
   private writeSubtitle({ now, today }: ExportedAt): void {

@@ -23,10 +23,10 @@ type WideEventAttributes = OutboundCallAttributes & {
   'error.cause.type'?: string;
   'error.message'?: string;
   'error.type'?: string;
-  // Whether an application the site sent was stored or ignored, which a 204 does not tell
-  'fondation.application.outcome'?: 'IGNORED' | 'STORED';
   // Whether an attachment the site sent was stored or ignored as already received, which a 204 does not tell
   'fondation.attachment.outcome'?: 'IGNORED' | 'STORED';
+  // Whether a candidature the site sent was stored or ignored, which a 204 does not tell
+  'fondation.candidature.outcome'?: 'IGNORED' | 'STORED';
   'fondation.impersonator.id'?: string;
   // The answer of the public API about a magistrat (ACTIVE, INACTIVE or UNKNOWN), which its status code does not tell
   'fondation.magistrat.status'?: string;
@@ -48,7 +48,7 @@ type WideEventAttributes = OutboundCallAttributes & {
   // The Sentry trace of the request, kept even when it is not sampled: its errors carry the same
   'trace.id'?: string;
   'user.id'?: string;
-  // The identifiers of the route, as `fondation.nomination_file.id` for `:nominationFileId`, or of the record found (see set)
+  // The identifiers of the route, as `fondation.proposition.id` for `:propositionId`, or of the record found (see set)
   [routeIdentifier: `fondation.${string}.id`]: string | undefined;
 };
 
@@ -191,7 +191,7 @@ export class WideEvent {
     attributes: Pick<
       WideEventAttributes,
       | 'api_client.id'
-      | 'fondation.application.outcome'
+      | 'fondation.candidature.outcome'
       | 'fondation.attachment.outcome'
       | 'fondation.magistrat.status'
       | 'job.name'
@@ -239,7 +239,7 @@ export class WideEvent {
     if (!event) return;
 
     event['error.type'] = errorType(exception);
-    // The rule of the domain a 4xx wraps, as ReporterRecused in a BadRequestException: no 4xx writes a line of its own
+    // The rule of the domain a 4xx wraps, as RapporteurDeporte in a BadRequestException: no 4xx writes a line of its own
     if (exception instanceof Error && exception.cause instanceof Error)
       event['error.cause.type'] = errorType(exception.cause);
     // Our own messages only: those of Prisma or pg, and the 404 of the router (no route), can quote personal data

@@ -17,7 +17,7 @@ import {
   useCreateObservationsMutation,
   useListObservationsAttachments,
   useObservationsQuery,
-  useObservedNominationFilesQuery,
+  useObservedPropositionsQuery,
   useUpdateObservationMutation,
   type Observant,
   type Observation,
@@ -29,25 +29,25 @@ import {
   ObservationBatchSummary,
   splitObservedPropositions,
 } from './ObservationBatchSummary';
-import { ObservationExistingFiles } from './ObservationExistingFiles';
+import { ObservationExistingAttachments } from './ObservationExistingAttachments';
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
 const observationFormSchema = z.object({
-  magistratId: z.string().min(1, 'Champ obligatoire'),
   dateReception: z.string().min(1, 'Champ obligatoire'),
   description: z.string().optional(),
   files: z.array(z.instanceof(File)).optional(),
-  linkedFiles: z
-    .array(z.object({ observationId: z.string(), fileId: z.string(), name: z.string() }))
-    .optional(),
   keptFileIds: z.array(z.string()).optional(),
+  linkedAttachments: z
+    .array(z.object({ fileId: z.string(), name: z.string(), observationId: z.string() }))
+    .optional(),
+  magistratId: z.string().min(1, 'Champ obligatoire'),
 });
 
 type FormSchema = z.infer<typeof observationFormSchema>;
 
-/** an observation is edited on its own nomination file only */
+/** an observation is edited on its own proposition only */
 type ObservationTarget =
-  | { kind: 'nominationFile'; nominationFileId: string; observation?: Observation }
+  | { kind: 'proposition'; observation?: Observation; propositionId: string }
   | { kind: 'propositions'; propositions: ActivePropositions['items'] };
 
 export function ObservationForm({
@@ -66,8 +66,8 @@ export function ObservationForm({
   const intl = useIntl();
   const { waitForConfirmation } = useConfirmModal();
   const [uploadKey, setUploadKey] = useState(0);
-  const nominationFileId = target.kind === 'nominationFile' ? target.nominationFileId : undefined;
-  const observation = target.kind === 'nominationFile' ? target.observation : undefined;
+  const propositionId = target.kind === 'proposition' ? target.propositionId : undefined;
+  const observation = target.kind === 'proposition' ? target.observation : undefined;
   const isEditing = !!observation;
 
   const {
@@ -78,42 +78,42 @@ export function ObservationForm({
     watch,
     formState: { errors, isDirty, isValid },
   } = useForm<FormSchema>({
-    resolver: zodResolver(observationFormSchema),
     defaultValues: {
-      magistratId: observation?.magistrat.id ?? '',
       dateReception: observation?.dateReception?.split('T')[0] ?? '',
       description: observation?.description,
       files: [],
-      linkedFiles: [],
-      keptFileIds: observation?.files.map(({ id }) => id) ?? [],
+      keptFileIds: observation?.attachments.map(({ id }) => id) ?? [],
+      linkedAttachments: [],
+      magistratId: observation?.magistrat.id ?? '',
     },
     mode: 'onChange',
+    resolver: zodResolver(observationFormSchema),
   });
 
   const [selectedMagistrat, setSelectedMagistrat] = useState<Observant | null>(null);
 
   const keptFileIds = watch('keptFileIds') ?? [];
-  const attachedFiles = observation?.files ?? [];
-  const existingFiles = attachedFiles.filter(({ id }) => keptFileIds.includes(id));
-  const filesToDetach = attachedFiles.filter(({ id }) => !keptFileIds.includes(id));
-  const { data: listed } = useObservationsQuery({ nominationFileId, sessionId });
+  const attachments = observation?.attachments ?? [];
+  const existingAttachments = attachments.filter(({ id }) => keptFileIds.includes(id));
+  const attachmentsToDetach = attachments.filter(({ id }) => !keptFileIds.includes(id));
+  const { data: listed } = useObservationsQuery({ propositionId, sessionId });
 
   const { data: observationsAttachments } = useListObservationsAttachments({
-    sessionId,
     excludeObservationId: observation?.id,
     magistratId: selectedMagistrat?.id,
+    sessionId,
   });
-  const observedNominationFiles = useObservedNominationFilesQuery({
+  const observedPropositions = useObservedPropositionsQuery({
     magistratId: target.kind === 'propositions' ? selectedMagistrat?.id : undefined,
     sessionId,
   });
   const batch = splitObservedPropositions(
     target.kind === 'propositions' ? target.propositions : [],
-    observedNominationFiles.data?.items ?? [],
+    observedPropositions.data?.items ?? [],
   );
   // the API refuses the whole batch when one proposition is already observed: nothing goes before the list is known
   const batchBlocked =
-    target.kind === 'propositions' && (!observedNominationFiles.isSuccess || batch.remaining.length === 0);
+    target.kind === 'propositions' && (!observedPropositions.isSuccess || batch.remaining.length === 0);
 
   const {
     mutate: createObservation,
@@ -149,7 +149,7 @@ export function ObservationForm({
     setValue('magistratId', magistrat?.id ?? '', { shouldDirty: true, shouldValidate: true });
   };
 
-  const handleRemoveExistingFile = (fileId: string) => {
+  const handleRemoveExistingAttachment = (fileId: string) => {
     setValue(
       'keptFileIds',
       keptFileIds.filter((id) => id !== fileId),
@@ -194,7 +194,7 @@ export function ObservationForm({
       dateReception: data.dateReception,
       description: data.description,
       files: data.files ?? [],
-      linkedObservationsAttachments: (data.linkedFiles ?? []).map(({ fileId, observationId }) => ({
+      linkedObservationsAttachments: (data.linkedAttachments ?? []).map(({ fileId, observationId }) => ({
         fileId,
         observationId,
       })),
@@ -213,27 +213,27 @@ export function ObservationForm({
 
     onPending(true);
     if (target.kind === 'propositions') {
-      createObservations({ ...fields, nominationFileIds: batch.remaining.map(({ id }) => id) }, callbacks);
+      createObservations({ ...fields, propositionIds: batch.remaining.map(({ id }) => id) }, callbacks);
     } else if (target.observation) {
       updateObservation(
         {
           ...fields,
-          detachFileIds: filesToDetach.map(({ id }) => id),
-          nominationFileId: target.nominationFileId,
+          detachFileIds: attachmentsToDetach.map(({ id }) => id),
           observationId: target.observation.id,
+          propositionId: target.propositionId,
         },
         callbacks,
       );
     } else {
-      createObservation({ ...fields, nominationFileId: target.nominationFileId }, callbacks);
+      createObservation({ ...fields, propositionId: target.propositionId }, callbacks);
     }
   };
 
-  const linkedFiles = watch('linkedFiles') ?? [];
+  const linkedAttachments = watch('linkedAttachments') ?? [];
   const searchedAttachments = observationsAttachments?.items ?? [];
   const linkableAttachments = [
     ...searchedAttachments,
-    ...linkedFiles.filter(
+    ...linkedAttachments.filter(
       (linked) =>
         !searchedAttachments.some(
           (attachment) =>
@@ -271,11 +271,11 @@ export function ObservationForm({
         />
         {target.kind === 'propositions' && (
           <ObservationAlreadyObservedStatus
-            failure={observedNominationFiles.isError ? describeFailure(observedNominationFiles.error) : null}
-            isRetrying={observedNominationFiles.isFetching}
+            failure={observedPropositions.isError ? describeFailure(observedPropositions.error) : null}
+            isRetrying={observedPropositions.isFetching}
             observant={selectedMagistrat}
             observed={batch.observed}
-            onRetry={() => void observedNominationFiles.refetch()}
+            onRetry={() => void observedPropositions.refetch()}
             remaining={batch.remaining}
           />
         )}
@@ -304,11 +304,11 @@ export function ObservationForm({
         )}
       />
 
-      {isEditing && existingFiles.length > 0 && (
-        <ObservationExistingFiles
-          detachedFiles={filesToDetach}
-          files={existingFiles}
-          onRemove={listed?.canManageAttachments ? handleRemoveExistingFile : undefined}
+      {isEditing && existingAttachments.length > 0 && (
+        <ObservationExistingAttachments
+          attachments={existingAttachments}
+          detachedAttachments={attachmentsToDetach}
+          onRemove={listed?.canManageAttachments ? handleRemoveExistingAttachment : undefined}
         />
       )}
 
@@ -365,7 +365,7 @@ export function ObservationForm({
 
       <Controller
         control={control}
-        name="linkedFiles"
+        name="linkedAttachments"
         render={({ field }) => (
           <ObservationLinkableAttachments
             attachments={linkableAttachments}

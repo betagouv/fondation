@@ -1,0 +1,17 @@
+import { createContext, useContext } from 'react';
+
+import type { Override } from '@/utils/types.util';
+import type { DetailedSyntheseDto } from '@api/types';
+
+type SyntheseContextType = {
+  canWriteSynthese: boolean;
+  propositionId: string;
+  sessionId: string;
+  synthese: DetailedSyntheseDto | null;
+};
+
+export const SyntheseContext = createContext<SyntheseContextType>(null as unknown as SyntheseContextType);
+
+export function useSynthese(): Override<SyntheseContextType, { synthese: DetailedSyntheseDto }> {
+  return useContext(SyntheseContext) as Override<SyntheseContextType, { synthese: DetailedSyntheseDto }>;
+}

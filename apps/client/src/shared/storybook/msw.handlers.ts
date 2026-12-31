@@ -2,16 +2,16 @@ import { http, HttpResponse } from 'msw';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
-  CreatedSummaryDto,
-  DetailedNominationFileAttachmentDto,
+  CreatedSyntheseDto,
+  DetailedPropositionAttachmentDto,
   DetailedSessionOrdreDuJour,
-  DetailedSessionOfficialReportDto,
+  DetailedSessionProcesVerbalDto,
   DetailedUserResponseDto,
-  GeneratedSummaryAttachmentPublicUrlDto,
-  GetObservationFileUrlResponseDto,
+  GeneratedSyntheseAttachmentPublicUrlDto,
+  GetObservationAttachmentUrlResponseDto,
   ListedNewsEditionsDto,
   ListedObservationsAttachmentsDto,
-  ListedObservedNominationFilesDto,
+  ListedObservedPropositionsDto,
   SearchMagistratsResponseDto,
 } from '@api/types';
 import type { SessionUser } from '@queries/auth.queries';
@@ -22,11 +22,11 @@ const noContent = () => new HttpResponse(null, { status: 204 });
 const FILE_URL = 'about:blank';
 
 const STORY_USER: DetailedUserResponseDto = {
-  canListDeactivatedMembers: false,
+  canListDeactivatedMembres: false,
   canManageApiClients: false,
   canManageMagistratEmails: false,
   canManageTechnicalAccounts: false,
-  displayedRole: { group: 'MEMBER', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
+  displayedRole: { group: 'MEMBRE', id: 'MEMBRE_COMMUN', label: 'Membre commun' },
   email: 'nadia.lemoine@justice.fr',
   firstName: 'Nadia',
   fonctionAuCsm: null,
@@ -78,7 +78,7 @@ export function introspectionHandler(user: SessionUser) {
 
 export const sessionDocsHandlers = [
   http.delete('*/api/docs/v1/ordres-du-jour/:ordreDuJourId', noContent),
-  http.delete('*/api/docs/v1/official-reports/:officialReportId', noContent),
+  http.delete('*/api/docs/v1/proces-verbaux/:procesVerbalId', noContent),
 
   http.get('*/api/docs/v1/sessions/:sessionId/ordres-du-jour/:ordreDuJourId', ({ params }) =>
     HttpResponse.json<DetailedSessionOrdreDuJour>({
@@ -86,52 +86,52 @@ export const sessionDocsHandlers = [
       url: FILE_URL,
     }),
   ),
-  http.get('*/api/docs/v1/sessions/:sessionId/official-reports/:officialReportId', ({ params }) =>
-    HttpResponse.json<DetailedSessionOfficialReportDto>({
-      id: String(params.officialReportId),
+  http.get('*/api/docs/v1/sessions/:sessionId/proces-verbaux/:procesVerbalId', ({ params }) =>
+    HttpResponse.json<DetailedSessionProcesVerbalDto>({
+      id: String(params.procesVerbalId),
       url: FILE_URL,
     }),
   ),
 ];
 
 export const sidePanelHandlers = [
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/history', () =>
+  http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/history', () =>
     HttpResponse.json({ scheduled: null }),
   ),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/request', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/audition/schedule', noContent),
-  http.patch('*/api/sessions/v2/:sessionId/files/:nominationFileId/comment', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/missing-evaluation', noContent),
-  http.put('*/api/sessions/v2/:sessionId/files/:nominationFileId/outcome', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/request', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/audition/schedule', noContent),
+  http.patch('*/api/sessions/v2/:sessionId/propositions/:propositionId/comment', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/missing-evaluation', noContent),
+  http.put('*/api/sessions/v2/:sessionId/propositions/:propositionId/issue', noContent),
   http.put(
-    '*/api/members/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/files/:nominationFileId/memo',
+    '*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux/:sessionId/propositions/:propositionId/memo',
     noContent,
   ),
 
-  http.post('*/api/sessions/v2/:sessionId/files/:nominationFileId/summary', () =>
-    HttpResponse.json<CreatedSummaryDto>({ id: 'summary-1' }, { status: 201 }),
+  http.post('*/api/sessions/v2/:sessionId/propositions/:propositionId/synthese', () =>
+    HttpResponse.json<CreatedSyntheseDto>({ id: 'synthese-1' }, { status: 201 }),
   ),
 
-  http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/attachments/:fileId', ({ params }) =>
-    HttpResponse.json<DetailedNominationFileAttachmentDto>({
+  http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/attachments/:fileId', ({ params }) =>
+    HttpResponse.json<DetailedPropositionAttachmentDto>({
       id: String(params.fileId),
       name: 'document.pdf',
       url: FILE_URL,
     }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/observations/:observationId/files/:fileId/url',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId/attachments/:fileId/url',
     ({ params }) =>
-      HttpResponse.json<GetObservationFileUrlResponseDto>({
+      HttpResponse.json<GetObservationAttachmentUrlResponseDto>({
         id: String(params.fileId),
         name: 'document.pdf',
         url: FILE_URL,
       }),
   ),
   http.get(
-    '*/api/sessions/v2/:sessionId/files/:nominationFileId/summary/attachments/:fileId/url',
+    '*/api/sessions/v2/:sessionId/propositions/:propositionId/synthese/attachments/:fileId/url',
     ({ params }) =>
-      HttpResponse.json<GeneratedSummaryAttachmentPublicUrlDto>({
+      HttpResponse.json<GeneratedSyntheseAttachmentPublicUrlDto>({
         id: String(params.fileId),
         name: 'document.pdf',
         type: 'application/pdf',
@@ -141,13 +141,13 @@ export const sidePanelHandlers = [
 ];
 
 const OBSERVANT: SearchMagistratsResponseDto['items'][number] = {
-  currentPosition: {
-    function: { id: 'J', label: 'Juge' },
-    jurisdiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
+  currentPoste: {
+    fonction: { id: 'J', label: 'Juge' },
+    juridiction: { id: 'TJ  NANTES', label: 'Tribunal judiciaire de Nantes' },
   },
   firstName: 'Léa',
   grade: 'G1',
-  gradeAndJurisdiction: 'G1 - TJ NANTES',
+  gradeAndJuridiction: 'G1 - TJ NANTES',
   id: 'magistrat-observant',
   lastName: 'Martin',
   name: 'MARTIN Léa',
@@ -169,8 +169,8 @@ export const observationsBatchHandlers = [
       items: [{ fileId: 'file-courrier', name: 'courrier.pdf', observationId: 'observation-earlier' }],
     }),
   ),
-  http.get('*/api/sessions/v2/:sessionId/observations/observed-nomination-files', () =>
-    HttpResponse.json<ListedObservedNominationFilesDto>({ items: [{ id: 'dossier-3', number: 3 }] }),
+  http.get('*/api/sessions/v2/:sessionId/observations/observed-propositions', () =>
+    HttpResponse.json<ListedObservedPropositionsDto>({ items: [{ id: 'proposition-3', number: 3 }] }),
   ),
   http.post('*/api/sessions/v2/:sessionId/observations', noContent),
 ];
@@ -191,7 +191,7 @@ const NEWS_EDITIONS: ListedNewsEditionsDto = {
             {
               help: true,
               id: 'FON-950',
-              route: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+              route: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
               screenshot: {
                 alt: 'La recherche d’un magistrat, ouverte depuis le header',
                 url: NEWS_SCREENSHOT_URL,

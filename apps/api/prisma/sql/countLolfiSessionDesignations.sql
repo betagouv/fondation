@@ -2,24 +2,24 @@
 
 WITH candidature AS (
   SELECT
-    n.session_id,
-    n.is_designated,
-    COALESCE(target_function.formation, current_function.formation) AS formation
+    t.session_id,
+    t.is_designated,
+    COALESCE(target_fonction.formation, current_fonction.formation) AS formation
 
-  FROM data_administration_context.nomination AS n
-    LEFT JOIN data_administration_context."position" AS target_position
-      ON target_position.id = n.targeted_position_id
-    LEFT JOIN data_administration_context."function" AS target_function
-      ON target_function.id = target_position.function_id
+  FROM data_administration_context.transparence AS t
+    LEFT JOIN data_administration_context."poste" AS target_poste
+      ON target_poste.id = t.targeted_poste_id
+    LEFT JOIN data_administration_context."fonction" AS target_fonction
+      ON target_fonction.id = target_poste.fonction_id
 
     -- the builder falls back on the magistrat's current formation, this must stay aligned with it
-    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = n.magistrat_id
-    LEFT JOIN data_administration_context."position" AS current_position
-      ON current_position.id = m.current_position_id::INT
-    LEFT JOIN data_administration_context."function" AS current_function
-      ON current_function.id = current_position.function_id
+    LEFT JOIN data_administration_context.magistrat AS m ON m.external_id = t.magistrat_id
+    LEFT JOIN data_administration_context."poste" AS current_poste
+      ON current_poste.id = m.current_poste_id::INT
+    LEFT JOIN data_administration_context."fonction" AS current_fonction
+      ON current_fonction.id = current_poste.fonction_id
 
-  WHERE n.session_id = ANY(/* sessionIds */$1::INT[])
+  WHERE t.session_id = ANY(/* sessionIds */$1::INT[])
 )
 
 SELECT

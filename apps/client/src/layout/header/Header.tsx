@@ -13,7 +13,7 @@ import { SurveyHeaderButton } from '@/features/survey/components/SurveyHeaderBut
 import { HelpPageButton } from '@/pages/help/HelpPageButton';
 import { useArchivedSession } from '@/shared/context/archived-session';
 import { usePouvoirDeProposition } from '@/shared/hooks/usePouvoirDeProposition';
-import { areCallsForApplicationsReleased } from '@/utils/release.utils';
+import { areAppelsACandidaturesReleased } from '@/utils/release.utils';
 import { ROUTE_PATHS, type FondationPath } from '@/utils/route-path.utils';
 import { useUser } from '@queries/auth.queries';
 
@@ -70,19 +70,19 @@ export const AppHeader = () => {
     ),
   });
 
-  const isMemberArchives = isArchived || routeMatches([ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS]);
-  const memberNavigation: MainNavigationProps.Item[] = [
+  const isMembreArchives = isArchived || routeMatches([ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS]);
+  const membreNavigation: MainNavigationProps.Item[] = [
     {
-      isActive: routeMatches([ROUTE_PATHS.TRANSPARENCES.DASHBOARD]) && !isMemberArchives,
+      isActive: routeMatches([ROUTE_PATHS.TRANSPARENCES.DASHBOARD]) && !isMembreArchives,
       linkProps: { to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Accueil' }),
     },
     {
-      isActive: isMemberArchives,
+      isActive: isMembreArchives,
       linkProps: { to: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Archives' }),
     },
-    magistratSearchItem(ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH),
+    magistratSearchItem(ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH),
   ];
 
   const sgNavigation: MainNavigationProps.Item[] = [
@@ -94,13 +94,13 @@ export const AppHeader = () => {
     },
     {
       isActive: routeMatches([
-        ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR,
-        ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW,
-        ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST,
-        ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY,
-        ROUTE_PATHS.SG.GDS.PRESENTATIONS_UPDATE,
+        ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR,
+        ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_NEW,
+        ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE,
+        ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER,
+        ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_UPDATE,
       ]),
-      linkProps: { to: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR, viewTransition: true },
+      linkProps: { to: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR, viewTransition: true },
       text: formatMessage({ defaultMessage: `Restitutions` }),
     },
     {
@@ -121,11 +121,11 @@ export const AppHeader = () => {
       linkProps: { to: ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Veille des postes' }),
     },
-    ...(areCallsForApplicationsReleased()
+    ...(areAppelsACandidaturesReleased()
       ? [
           {
-            isActive: routeMatches([ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS]),
-            linkProps: { to: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS, viewTransition: true },
+            isActive: routeMatches([ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES]),
+            linkProps: { to: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES, viewTransition: true },
             text: formatMessage({ defaultMessage: 'Appels à candidatures' }),
           },
         ]
@@ -143,8 +143,8 @@ export const AppHeader = () => {
 
   const sgCommonNavigation: MainNavigationProps.Item[] = [
     {
-      isActive: routeMatches([ROUTE_PATHS.SG.MANAGE_MEMBERS]),
-      linkProps: { to: ROUTE_PATHS.SG.MANAGE_MEMBERS, viewTransition: true },
+      isActive: routeMatches([ROUTE_PATHS.SG.MANAGE_MEMBRES]),
+      linkProps: { to: ROUTE_PATHS.SG.MANAGE_MEMBRES, viewTransition: true },
       text: formatMessage({ defaultMessage: 'Gérer les membres' }),
     },
   ];
@@ -251,7 +251,7 @@ export const AppHeader = () => {
   const navigation = !shouldShowNavBar
     ? []
     : !isUserSg
-      ? memberNavigation
+      ? membreNavigation
       : pouvoir === 'GDS'
         ? [...sgNavigation, ...sgCommonNavigation]
         : pouvoir === 'CSM'

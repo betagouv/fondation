@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FEMALE_FIRST_NAMES, LAST_NAMES, MALE_FIRST_NAMES } from 'lolfi/fictitious-archive/names';
-import FUNCTIONS from 'lolfi/fictitious-archive/referential/functions.json';
-import JURISDICTIONS from 'lolfi/fictitious-archive/referential/jurisdictions.json';
+import FONCTIONS from 'lolfi/fictitious-archive/referential/fonctions.json';
+import JURIDICTIONS from 'lolfi/fictitious-archive/referential/juridictions.json';
 import { http, HttpResponse } from 'msw';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
@@ -15,16 +15,15 @@ import { MagistratSearchPage } from './MagistratSearchPage';
 
 const PAGE_SIZE = 20;
 
-// the cases the card tells apart
 const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   {
-    currentPosition: {
-      function: { id: 'SGCSG', label: "Substitut général chargé d'un secrétariat général" },
-      jurisdiction: { id: 'TJ  ORLEANS', label: "Tribunal judiciaire d'Orléans" },
+    currentPoste: {
+      fonction: { id: 'SGCSG', label: "Substitut général chargé d'un secrétariat général" },
+      juridiction: { id: 'TJ  ORLEANS', label: "Tribunal judiciaire d'Orléans" },
     },
     firstName: 'JEAN',
     grade: 'G1',
-    gradeAndJurisdiction: 'G1 - TJ ORLEANS',
+    gradeAndJuridiction: 'G1 - TJ ORLEANS',
     id: 'magistrat-bernard-jean',
     lastName: 'BERNARD',
     name: 'BERNARD Jean',
@@ -32,13 +31,13 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: null,
   },
   {
-    currentPosition: {
-      function: { id: 'J', label: 'Juge' },
-      jurisdiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
+    currentPoste: {
+      fonction: { id: 'J', label: 'Juge' },
+      juridiction: { id: 'TJ  LYON', label: 'Tribunal judiciaire de Lyon' },
     },
     firstName: 'ISABELLE',
     grade: 'G2',
-    gradeAndJurisdiction: 'G2 - TJ LYON',
+    gradeAndJuridiction: 'G2 - TJ LYON',
     id: 'magistrat-bernard-isabelle',
     lastName: 'BERNARD',
     name: 'BERNARD Isabelle (ép. ROBERT)',
@@ -46,13 +45,13 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: 'BERNARD-ROBERT',
   },
   {
-    currentPosition: {
-      function: null,
-      jurisdiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
+    currentPoste: {
+      fonction: null,
+      juridiction: { id: 'TJ  RODEZ', label: 'Tribunal judiciaire de Rodez' },
     },
     firstName: 'PAUL',
     grade: 'G1',
-    gradeAndJurisdiction: 'G1 - TJ RODEZ',
+    gradeAndJuridiction: 'G1 - TJ RODEZ',
     id: 'magistrat-bernard-paul',
     lastName: 'BERNARD',
     name: 'BERNARD Paul',
@@ -60,10 +59,10 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
     usedName: null,
   },
   {
-    currentPosition: null,
+    currentPoste: null,
     firstName: 'LÉA',
     grade: null,
-    gradeAndJurisdiction: null,
+    gradeAndJuridiction: null,
     id: 'magistrat-bernard-lea',
     lastName: 'BERNARD',
     name: 'BERNARD Léa',
@@ -72,25 +71,27 @@ const SINGULAR_MAGISTRATS: FoundMagistrat[] = [
   },
 ];
 
-// fictitious names on the real functions and courts, from the fictitious LOLFI archive
-const COURTS = JURISDICTIONS.filter(({ jurisdictionType }) => ['CA', 'TJ'].includes(jurisdictionType));
+// fictitious names on the real fonctions and juridictions, from the fictitious LOLFI archive
+const COURS_ET_TRIBUNAUX = JURIDICTIONS.filter(({ juridictionType }) =>
+  ['CA', 'TJ'].includes(juridictionType),
+);
 const GRADES = ['G1', 'G2', 'G3'] as const;
 
 function fictitiousMagistrat(index: number, lastName: string): FoundMagistrat {
   const firstNames = index % 3 === 0 ? MALE_FIRST_NAMES : FEMALE_FIRST_NAMES;
   const firstName = firstNames[(index * 7) % firstNames.length]!;
-  const jurisdiction = COURTS[(index * 13) % COURTS.length]!;
-  const position = FUNCTIONS[(index * 5) % FUNCTIONS.length]!;
+  const juridiction = COURS_ET_TRIBUNAUX[(index * 13) % COURS_ET_TRIBUNAUX.length]!;
+  const poste = FONCTIONS[(index * 5) % FONCTIONS.length]!;
   const grade = GRADES[index % GRADES.length]!;
 
   return {
-    currentPosition: {
-      function: { id: position.id, label: position.label },
-      jurisdiction: { id: jurisdiction.id, label: jurisdiction.label },
+    currentPoste: {
+      fonction: { id: poste.id, label: poste.label },
+      juridiction: { id: juridiction.id, label: juridiction.label },
     },
     firstName: firstName.toUpperCase(),
     grade,
-    gradeAndJurisdiction: `${grade} - ${jurisdiction.id.replace(/\s+/g, ' ')}`,
+    gradeAndJuridiction: `${grade} - ${juridiction.id.replace(/\s+/g, ' ')}`,
     id: `magistrat-${index}`,
     lastName,
     name: `${lastName} ${firstName}`,
@@ -99,7 +100,6 @@ function fictitiousMagistrat(index: number, lastName: string): FoundMagistrat {
   };
 }
 
-// enough BERNARD for two pages of results, among other names
 const MAGISTRATS: FoundMagistrat[] = [
   ...SINGULAR_MAGISTRATS,
   ...Array.from({ length: 21 }, (_, index) => fictitiousMagistrat(index, 'BERNARD')),
@@ -124,7 +124,7 @@ const searchHandler = http.get('*/api/magistrats/v1', ({ request }) => {
 });
 
 const PATHS = {
-  member: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+  membre: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
   sg: ROUTE_PATHS.SG.MAGISTRAT_SEARCH,
 } satisfies Record<StoryView, string>;
 
@@ -139,17 +139,17 @@ function MagistratSearchPageStory(props: { search: string; view: StoryView }) {
 }
 
 const meta = {
-  args: { search: '', view: 'sg' },
+  title: 'Pages/MagistratSearch',
+  component: MagistratSearchPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     search: { control: 'text', description: 'bernard finds two pages, zzz finds nothing' },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { search: '', view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(searchHandler);
   },
-  component: MagistratSearchPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/MagistratSearch',
 } satisfies Meta<typeof MagistratSearchPageStory>;
 
 export default meta;

@@ -37,8 +37,8 @@ export class ApiClientRepository {
     if (!z.uuid().safeParse(id).success) return null;
 
     const client = await this.db.tx.apiClient.findUnique({
-      where: { id },
       select: CLIENT_SELECT satisfies Prisma.ApiClientSelect,
+      where: { id },
     });
 
     return client && ApiClientRepository.toDomain(client);
@@ -46,8 +46,8 @@ export class ApiClientRepository {
 
   async findByToken(token: string): Promise<{ client: ApiClient; tokenExpiresAt: Date } | null> {
     const found = await this.db.tx.apiAccessToken.findUnique({
-      where: { hash: ApiClient.hash(token) },
       select: { client: { select: CLIENT_SELECT }, expiresAt: true } satisfies Prisma.ApiAccessTokenSelect,
+      where: { hash: ApiClient.hash(token) },
     });
 
     return found && { client: ApiClientRepository.toDomain(found.client), tokenExpiresAt: found.expiresAt };
@@ -56,8 +56,8 @@ export class ApiClientRepository {
   /** @returns the IPs allowed by the clients not revoked, as they were registered */
   async findAllowedIps(): Promise<string[]> {
     const allowed = await this.db.tx.apiClientAllowedIp.findMany({
-      where: { client: { revokedAt: null } },
       select: { ip: true } satisfies Prisma.ApiClientAllowedIpSelect,
+      where: { client: { revokedAt: null } },
     });
 
     return allowed.map(({ ip }) => ip);
@@ -80,8 +80,8 @@ export class ApiClientRepository {
   /** @returns the calls of the caller already counted on this route within the minute */
   async findCount(call: { caller: string; minute: Date; route: string }): Promise<number> {
     const counter = await this.db.tx.apiRateCounter.findUnique({
-      where: { primaryKey: call },
       select: { count: true } satisfies Prisma.ApiRateCounterSelect,
+      where: { primaryKey: call },
     });
 
     return counter?.count ?? 0;
@@ -98,15 +98,15 @@ export class ApiClientRepository {
   async saveToken(command: { clientId: string; token: IssuedAccessToken }): Promise<boolean> {
     const { clientId, token } = command;
     const { count } = await this.db.tx.apiClient.updateMany({
+      data: { lastTokenIssuedAt: token.issuedAt },
       where: {
         id: clientId,
-        revokedAt: null,
         OR: [
           { secretHash: token.secretHash },
           { previousSecretExpiresAt: { gt: token.issuedAt }, previousSecretHash: token.secretHash },
         ],
+        revokedAt: null,
       },
-      data: { lastTokenIssuedAt: token.issuedAt },
     });
     if (count === 0) return false;
 
@@ -120,8 +120,8 @@ export class ApiClientRepository {
   /** @returns whether the user may manage the API clients, false when unknown */
   async canBeManagedBy(userId: string): Promise<boolean> {
     const user = await this.db.tx.user.findUnique({
-      where: { id: userId },
       select: { isAdmin: true, isTechnical: true } satisfies Prisma.UserSelect,
+      where: { id: userId },
     });
 
     return !!user && User.canManageApiClients(user);
@@ -131,8 +131,8 @@ export class ApiClientRepository {
   @Transactional(Propagation.Mandatory)
   async revoke(command: Change): Promise<void> {
     const { count } = await this.db.tx.apiClient.updateMany({
-      where: { id: command.clientId, revokedAt: null },
       data: { revokedAt: command.now },
+      where: { id: command.clientId, revokedAt: null },
     });
     if (count === 1) await this.recordChange('REVOKED', command);
   }
@@ -146,8 +146,8 @@ export class ApiClientRepository {
   async saveConfiguration(command: Change & { configuration: ApiClientConfiguration }): Promise<boolean> {
     const { clientId, configuration } = command;
     const { count } = await this.db.tx.apiClient.updateMany({
-      where: { id: clientId, revokedAt: null },
       data: { authLimitPerMinute: configuration.authLimitPerMinute },
+      where: { id: clientId, revokedAt: null },
     });
     if (count === 0) return false;
 
@@ -200,12 +200,12 @@ export class ApiClientRepository {
     command: Change & { previousSecret: { expiresAt: Date; hash: string }; secretHash: string },
   ): Promise<boolean> {
     const { count } = await this.db.tx.apiClient.updateMany({
-      where: { id: command.clientId, secretHash: command.previousSecret.hash },
       data: {
         previousSecretExpiresAt: command.previousSecret.expiresAt,
         previousSecretHash: command.previousSecret.hash,
         secretHash: command.secretHash,
       },
+      where: { id: command.clientId, secretHash: command.previousSecret.hash },
     });
     if (count === 0) return false;
 
@@ -224,8 +224,8 @@ export class ApiClientRepository {
   async endSecretRotation(command: Change): Promise<void> {
     const { clientId } = command;
     const { count } = await this.db.tx.apiClient.updateMany({
-      where: { id: clientId, previousSecretHash: { not: null } },
       data: { previousSecretExpiresAt: null, previousSecretHash: null },
+      where: { id: clientId, previousSecretHash: { not: null } },
     });
     if (count === 0) return;
 

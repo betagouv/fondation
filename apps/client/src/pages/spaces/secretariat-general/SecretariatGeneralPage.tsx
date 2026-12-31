@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import { useIntl } from 'react-intl';
 
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
-import { useCountUsersNewSessionsQuery } from '@queries/nomination-sessions.queries';
+import { useCountUsersNewSessionsQuery } from '@queries/sessions.queries';
 
 function CardPictogram(props: {
   pictogram: ComponentType<{ 'aria-hidden': boolean; className: string; height: string; width: string }>;

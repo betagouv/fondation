@@ -3,11 +3,11 @@ import { http, HttpResponse } from 'msw';
 
 import type { RoleEnum } from '@/shared/enums/role.enum';
 import { StoryQueryClient } from '@/shared/storybook/StoryQueryClient';
-import type { ListedArchivedNominationSessionsDto } from '@api/types';
+import type { ListedArchivedSessionsDto } from '@api/types';
 
 import { ArchivedSessionsTable } from './ArchivedSessionsTable';
 
-type ArchivedSession = ListedArchivedNominationSessionsDto['items'][number];
+type ArchivedSession = ListedArchivedSessionsDto['items'][number];
 
 function archivedSession(props: Pick<ArchivedSession, 'archivedAt' | 'date' | 'formation' | 'id' | 'name'>) {
   return {
@@ -17,7 +17,6 @@ function archivedSession(props: Pick<ArchivedSession, 'archivedAt' | 'date' | 'f
   } satisfies ArchivedSession;
 }
 
-// already in the order of the API: the most recently archived first
 const ARCHIVED_SESSIONS = [
   archivedSession({
     archivedAt: '2026-09-18T14:30:00.000Z',
@@ -64,9 +63,9 @@ const FORMATIONS = {
   SECRETARIAT_GENERAL: undefined,
 } satisfies Record<Role, ArchivedSession['formation'] | undefined>;
 
-// the API keeps a member of a single formation to that formation: the handler reads the role of the
+// the API keeps a membre of a single formation to that formation: the handler reads the role of the
 // story being rendered, as msw handlers are set once while the role changes with the controls
-let memberFormation: ArchivedSession['formation'] | undefined;
+let membreFormation: ArchivedSession['formation'] | undefined;
 
 const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ request }) => {
   const params = new URL(request.url).searchParams;
@@ -75,12 +74,12 @@ const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ reques
 
   const items = ARCHIVED_SESSIONS.filter(
     (session) =>
-      (!memberFormation || session.formation === memberFormation) &&
+      (!membreFormation || session.formation === membreFormation) &&
       (formations.length === 0 || formations.includes(session.formation)) &&
       (!search || session.name.toLowerCase().includes(search)),
   );
 
-  return HttpResponse.json<ListedArchivedNominationSessionsDto>({
+  return HttpResponse.json<ListedArchivedSessionsDto>({
     currentPageIndex: 1,
     items,
     totalCount: items.length,
@@ -88,14 +87,14 @@ const archivedSessionsHandler = http.get('*/api/archived-sessions/v1', ({ reques
 });
 
 function ArchivedSessionsStory(props: { role: Role }) {
-  memberFormation = FORMATIONS[props.role];
+  membreFormation = FORMATIONS[props.role];
 
   return (
     <StoryQueryClient key={props.role}>
       <div className="fr-container fr-pt-8v fr-pb-16v">
         <ArchivedSessionsTable
           space={props.role === 'SECRETARIAT_GENERAL' ? 'SG' : 'TRANSPARENCES'}
-          withFormationFilter={!memberFormation}
+          withFormationFilter={!membreFormation}
         />
       </div>
     </StoryQueryClient>
@@ -103,14 +102,14 @@ function ArchivedSessionsStory(props: { role: Role }) {
 }
 
 const meta = {
-  args: { role: 'SECRETARIAT_GENERAL' },
+  title: 'Session/GDS/ArchivedSessionsTable',
+  component: ArchivedSessionsStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { role: { control: 'inline-radio', options: ROLES } },
+  args: { role: 'SECRETARIAT_GENERAL' },
   beforeEach: ({ msw }) => {
     msw.use(archivedSessionsHandler);
   },
-  component: ArchivedSessionsStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Session/GDS/ArchivedSessionsTable',
 } satisfies Meta<typeof ArchivedSessionsStory>;
 
 export default meta;

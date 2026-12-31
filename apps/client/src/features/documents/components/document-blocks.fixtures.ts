@@ -1,9 +1,9 @@
 import { DOCUMENT_VALIDATION } from '@/shared/storybook/document-lifecycles.fixtures';
 import { STORY_AUTHORS } from '@/shared/storybook/story-users';
-import type { DetailedOrdreDuJourDocumentBlocksDto, DetailedOfficialReportDocumentDto } from '@api/types';
+import type { DetailedOrdreDuJourDocumentBlocksDto, DetailedProcesVerbalDocumentDto } from '@api/types';
 
 type OrdreDuJourBlock = DetailedOrdreDuJourDocumentBlocksDto['blocks'][number];
-type OfficialReportBlock = DetailedOfficialReportDocumentDto['blocks'][number];
+type ProcesVerbalBlock = DetailedProcesVerbalDocumentDto['blocks'][number];
 
 /** what the reader did to the blocks: the API only marks a rewritten block as outdated */
 export type BlocksState = { outdated: boolean; rewritten: boolean };
@@ -27,7 +27,7 @@ function ordreDuJourBlock(
     generatedHtml: string;
     html: string;
     id: string;
-    reporters: string[];
+    rapporteurs: string[];
     weight: number;
   },
 ): OrdreDuJourBlock {
@@ -37,11 +37,10 @@ function ordreDuJourBlock(
     generatedHtml: props.generatedHtml,
     html: props.rewritten ? props.html : props.generatedHtml,
     id: props.id,
-    kind: 'file',
-    nominationFileId: `file-${props.id}`,
-    // the reporters changed since the rewrite
+    kind: 'proposition',
     outdated: props.rewritten && props.outdated,
-    reporters: props.reporters,
+    propositionId: `proposition-${props.id}`,
+    rapporteurs: props.rapporteurs,
     weight: props.weight,
   };
 }
@@ -53,7 +52,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       html: `${CURIE}, au rapport de MME Rosalind FRANKLIN.`,
       id: '1',
       outdated: false,
-      reporters: ['MME Rosalind FRANKLIN'],
+      rapporteurs: ['MME Rosalind FRANKLIN'],
       rewritten: false,
       weight: 0,
     }),
@@ -62,7 +61,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       generatedHtml: `${GERMAIN}, au rapport de MME Ada LOVELACE.`,
       html: `${GERMAIN}, au rapport de MME Barbara McCLINTOCK.`,
       id: '2',
-      reporters: ['MME Ada LOVELACE'],
+      rapporteurs: ['MME Ada LOVELACE'],
       weight: 1,
     }),
     ordreDuJourBlock({
@@ -70,7 +69,7 @@ export function ordreDuJourBlocks(state: BlocksState): OrdreDuJourBlock[] {
       generatedHtml: `${PEREY}.`,
       html: `${PEREY_REWRITTEN}.`,
       id: '3',
-      reporters: [],
+      rapporteurs: [],
       weight: 2,
     }),
   ];
@@ -84,41 +83,39 @@ const ORDRE_DU_JOUR_SOURCE = {
   ordreDuJourId: 'ordreDuJour-1',
 } as const;
 
-type OfficialReportNoteOutdatedBy = NonNullable<
-  Extract<OfficialReportBlock, { kind: 'file' }>['note']['outdatedBy']
+type ProcesVerbalNoteOutdatedBy = NonNullable<
+  Extract<ProcesVerbalBlock, { kind: 'proposition' }>['note']['outdatedBy']
 >;
 
 const NO_NOTE = { ...NO_EDITION, generatedHtml: null, html: null, outdatedBy: null };
-const RECUSAL_OF_ONE =
+const DEPORT_OF_ONE =
   "<p><em>Étant précisé que M.&nbsp;Paul&nbsp;FORGET n'a pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>";
-const RECUSAL_OF_TWO =
+const DEPORT_OF_TWO =
   "<p><em>Étant précisé que M.&nbsp;Paul&nbsp;FORGET et Mme&nbsp;Anne&nbsp;DUPONT n'ont pas délibéré ni procédé aux actes préparatoires relatifs à cette proposition de nomination.</em></p>";
-const RECUSAL_OF_ONE_RENAMED = RECUSAL_OF_ONE.replace('M.&nbsp;Paul', 'M.&nbsp;le&nbsp;Bâtonnier');
+const DEPORT_OF_ONE_RENAMED = DEPORT_OF_ONE.replace('M.&nbsp;Paul', 'M.&nbsp;le&nbsp;Bâtonnier');
 
 /**
- * with `outdated`, the mention was rewritten by hand before a second member recused (`RECUSAL`) or
- * before the recused member was renamed (`DESIGNATION`)
+ * with `outdated`, the mention was rewritten by hand before a second membre déporté (`DEPORT`) or
+ * before the membre déporté was renamed (`DESIGNATION`)
  */
-function recusalNote(
-  state: BlocksState & { noteOutdatedBy?: OfficialReportNoteOutdatedBy; recusal?: boolean },
-) {
-  if (!state.recusal) return NO_NOTE;
+function deportNote(state: BlocksState & { deport?: boolean; noteOutdatedBy?: ProcesVerbalNoteOutdatedBy }) {
+  if (!state.deport) return NO_NOTE;
   if (!state.outdated) {
-    return { ...NO_EDITION, generatedHtml: RECUSAL_OF_TWO, html: RECUSAL_OF_TWO, outdatedBy: null };
+    return { ...NO_EDITION, generatedHtml: DEPORT_OF_TWO, html: DEPORT_OF_TWO, outdatedBy: null };
   }
 
-  const outdatedBy = state.noteOutdatedBy ?? 'RECUSAL';
+  const outdatedBy = state.noteOutdatedBy ?? 'DEPORT';
   return {
     ...EDITION,
-    generatedHtml: outdatedBy === 'RECUSAL' ? RECUSAL_OF_TWO : RECUSAL_OF_ONE_RENAMED,
-    html: RECUSAL_OF_ONE.replace('Paul', 'Paul (bâtonnier)'),
+    generatedHtml: outdatedBy === 'DEPORT' ? DEPORT_OF_TWO : DEPORT_OF_ONE_RENAMED,
+    html: DEPORT_OF_ONE.replace('Paul', 'Paul (bâtonnier)'),
     outdatedBy,
   };
 }
 
-export function officialReportBlocks(
-  state: BlocksState & { note?: boolean; noteOutdatedBy?: OfficialReportNoteOutdatedBy; recusal?: boolean },
-): OfficialReportBlock[] {
+export function procesVerbalBlocks(
+  state: BlocksState & { deport?: boolean; note?: boolean; noteOutdatedBy?: ProcesVerbalNoteOutdatedBy },
+): ProcesVerbalBlock[] {
   return [
     {
       edited: false,
@@ -130,8 +127,8 @@ export function officialReportBlocks(
     },
     {
       edited: false,
+      issue: 'AVIS_CONFORME_OU_FAVORABLE',
       kind: 'section-title',
-      outcome: 'VALIDATED',
       outdated: false,
       text: 'Propositions validées',
       weight: 1,
@@ -139,8 +136,8 @@ export function officialReportBlocks(
     {
       edited: false,
       html: 'Les propositions suivantes ont recueilli un avis favorable.',
+      issue: 'AVIS_CONFORME_OU_FAVORABLE',
       kind: 'section-intro',
-      outcome: 'VALIDATED',
       outdated: false,
       weight: 2,
     },
@@ -150,31 +147,31 @@ export function officialReportBlocks(
       edited: false,
       generatedHtml: `${CURIE}.`,
       html: `${CURIE}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Marie CURIE',
-      nominationFileId: 'file-1',
       note: state.note
         ? { ...NO_NOTE, ...EDITION, html: '<p>MME Marie CURIE a renoncé au délai de convocation.</p>' }
         : NO_NOTE,
       outdated: false,
+      propositionId: 'proposition-1',
       weight: 3,
     },
-    // rewritten in the ordre du jour: the report follows its sentence
+    // rewritten in the ordre du jour: the procès-verbal follows its sentence
     {
       ...(state.rewritten ? EDITION : NO_EDITION),
       edited: state.rewritten,
       fromOrdreDuJour: state.rewritten,
       generatedHtml: `${GERMAIN}.`,
       html: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Sophie GERMAIN',
-      nominationFileId: 'file-2',
-      note: recusalNote(state),
+      note: deportNote(state),
       ordreDuJourEditedAt: state.rewritten ? DOCUMENT_VALIDATION.at : null,
       ordreDuJourEditedBy: state.rewritten ? DOCUMENT_VALIDATION.by : null,
       ordreDuJourHtml: state.rewritten ? `${GERMAIN_REWRITTEN}.` : `${GERMAIN}.`,
       ordreDuJourId: 'ordreDuJour-1',
       outdated: false,
+      propositionId: 'proposition-2',
       weight: 4,
     },
     {
@@ -183,11 +180,11 @@ export function officialReportBlocks(
       edited: state.rewritten,
       generatedHtml: `${PEREY}.`,
       html: state.rewritten ? `${PEREY_REWRITTEN}.` : `${PEREY}.`,
-      kind: 'file',
+      kind: 'proposition',
       name: 'MME Marguerite PEREY',
-      nominationFileId: 'file-3',
       note: NO_NOTE,
       outdated: state.rewritten && state.outdated,
+      propositionId: 'proposition-3',
       weight: 5,
     },
     {

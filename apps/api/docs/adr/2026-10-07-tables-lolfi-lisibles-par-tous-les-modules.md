@@ -15,13 +15,13 @@ directement (en SQL ou avec Prisma) depuis n'importe quel module, sans passer pa
 L'ADR du 20/07/2026 pose qu'un module lit les données d'un autre module par son service, avec
 une seule exception : la table `users`.
 
-Les tables de `data_administration_context` (`candidate`, `position`, `function`,
-`jurisdictions`...) sont écrites par le module ingest, à chaque import LOLFI. Ce module n'expose
+Les tables de `data_administration_context` (`candidate`, `poste`, `fonction`,
+`juridictions`...) sont écrites par le module ingest, à chaque import LOLFI. Ce module n'expose
 qu'une lecture interne (`internalDetailsLolfiSession`, utilisée par session pour importer une
 session). Ces tables n'appartiennent à aucun module métier : elles décrivent les postes, les
 juridictions et les candidatures telles que LOLFI les transmet. La table `magistrat`, elle aussi
 écrite par ingest (`insertMagistratRawQuery`), y vit depuis FON-326 : elle était rangée
-auparavant dans `nominations_context`.
+auparavant dans `sessions_context`.
 
 Plusieurs modules les lisaient déjà directement. FON-550 ajoute une nouvelle lecture : la fiche
 magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candidature.
@@ -33,26 +33,26 @@ magistrat affiche le numéro de téléphone que LOLFI recopie sur chaque candida
 - **Seul le module ingest les écrit.** Une donnée saisie dans Fondation vit dans les tables du
   module qui la possède, jamais dans celles de LOLFI, que chaque réingestion met à jour. Les
   numéros saisis par le Secrétariat général vivent ainsi dans
-  `nominations_context.magistrat_phone_number`.
+  `sessions_context.magistrat_phone_number`.
 
 ## Cas particuliers
 
-- **`excluded_jurisdictions`** n'était pas une table LOLFI, malgré son schéma d'origine. Seul le
-  module members l'écrit (les juridictions qu'un membre exclut de l'auto-affectation) et ingest
+- **`excluded_juridictions`** n'était pas une table LOLFI, malgré son schéma d'origine. Seul le
+  module membres l'écrit (les juridictions qu'un membre exclut de l'auto-affectation) et ingest
   n'y touche jamais. Depuis FON-591, elle vit dans `identity_and_access_context`, à côté de
-  `users`. Elle relève de la règle générale : les autres modules la lisent par `MembersService`
-  (`internalFindExcludedJurisdictions`).
+  `users`. Elle relève de la règle générale : les autres modules la lisent par `MembresService`
+  (`internalFindExcludedJuridictions`).
 
 ## Cas existants
 
 Lectures des tables LOLFI hors du module ingest, au 09/10/2026 :
 
-| Module      | Requêtes SQL                                                                                                                                             | Lectures Prisma                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                                          | `DetailMagistratQuery` (`position`)                                                             |
-| members     | `detailsMemberRawQuery`, `listMembersRawQuery`                                                                                                           | `MemberRepository`, `SearchJurisdictionsQuery` (`jurisdiction`)                                 |
-| observation | `findMagistratsCurrentPositionRawQuery`                                                                                                                  |                                                                                                 |
-| session     | `findOrdreDuJourNominationFilesRawQuery`, `findNominationFileJurisdictionsRawQuery`, `insertLodamNominationFilesRawQuery`, `listNominationFilesRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSummaryQuery` (`detectedJurisdiction`) |
+| Module      | Requêtes SQL                                                                                                                                | Lectures Prisma                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| magistrat   | `findMagistratProfilesRawQuery`, `listMagistratPhoneNumbersRawQuery`, `searchMagistratRawQuery`                                             | `DetailMagistratQuery` (`poste`)                                                                |
+| membres     | `detailsMembreRawQuery`, `listMembresRawQuery`                                                                                              | `MembreRepository`, `SearchJuridictionsQuery` (`juridiction`)                                   |
+| observation | `findMagistratsCurrentPosteRawQuery`                                                                                                        |                                                                                                 |
+| session     | `findOrdreDuJourPropositionsRawQuery`, `findPropositionJuridictionsRawQuery`, `insertLodamPropositionsRawQuery`, `listPropositionsRawQuery` | `AuditionsSeenFinder`, `TransparenceFilesFinder`, `DetailSyntheseQuery` (`detectedJuridiction`) |
 
 ## Conséquences
 

@@ -1,9 +1,7 @@
 import clsx from 'clsx';
-import type React from 'react';
+import type { CSSProperties, PropsWithChildren } from 'react';
 
-export function PermanentBanner(
-  props: React.PropsWithChildren<{ className?: string; style?: React.CSSProperties }>,
-) {
+export function PermanentBanner(props: PropsWithChildren<{ className?: string; style?: CSSProperties }>) {
   return (
     <p
       className={clsx('fr-mb-0 flex h-10 w-full items-center justify-center text-sm', props.className)}

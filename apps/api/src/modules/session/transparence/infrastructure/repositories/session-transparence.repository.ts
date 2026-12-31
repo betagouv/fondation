@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { Prisma } from '../../../../../generated/prisma/client';
-import { insertLodamNominationFilesRawQuery } from '../../../../../generated/prisma/sql';
+import { insertLodamPropositionsRawQuery } from '../../../../../generated/prisma/sql';
 import { assertNever } from '../../../../../utils/assert-never';
 import { DateOnly } from '../../../../../utils/date-only';
 import { makeId } from '../../../../../utils/id';
@@ -20,12 +20,11 @@ import { SessionDocInvalidation } from '../../../../docs/shared/domain/doc-inval
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
-import { ReportService } from '../../../../report/report.service';
+import { RapportService } from '../../../../rapport/rapport.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { PriorityEnum } from '../../../../shared/priority.enum';
+import { PrioriteEnum } from '../../../../shared/priorite.enum';
 import {
-  LodamSessionTransparenceFilesCreated,
+  LodamSessionTransparencePropositionsCreated,
   SessionTransparence,
   SessionTransparenceAffectationVersionCreated,
   SessionTransparenceAffectationVersionPublished,
@@ -40,25 +39,24 @@ import {
   SessionTransparenceCommentWritten,
   SessionTransparenceCreated,
   SessionTransparenceDeleted,
-  SessionTransparenceFileAlertHidden,
-  SessionTransparenceFileAttachmentAdded,
-  SessionTransparenceFileAttachmentRemoved,
-  SessionTransparenceFileAttachmentRenamed,
-  SessionTransparenceFileMemberMemoWritten,
-  SessionTransparenceFileMembersRecused,
-  SessionTransparenceFileMissingEvaluationCommentUpdated,
-  SessionTransparenceFileMissingEvaluationUpdated,
-  SessionTransparenceFilePrioritiesUpdated,
-  SessionTransparenceFileReportersAffected,
-  SessionTransparenceFilesObserversUpdated,
   SessionTransparenceIsArchived,
-  SessionTransparenceLolfiFilesAssociated,
-  SessionTransparenceOutcomeDefined,
+  SessionTransparenceIssueDefined,
+  SessionTransparenceLolfiPropositionsAssociated,
+  SessionTransparencePropositionAlertHidden,
+  SessionTransparencePropositionAttachmentAdded,
+  SessionTransparencePropositionAttachmentRemoved,
+  SessionTransparencePropositionAttachmentRenamed,
+  SessionTransparencePropositionMembreMemoWritten,
+  SessionTransparencePropositionMembresDeportesUpdated,
+  SessionTransparencePropositionMissingEvaluationCommentUpdated,
+  SessionTransparencePropositionMissingEvaluationUpdated,
+  SessionTransparencePropositionPrioritesUpdated,
+  SessionTransparencePropositionRapporteursAffected,
   SessionTransparenceUpdated,
   SessionTransparenceValidated,
 } from '../../domain/session-transparence';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
-import { TransparenceFilesFinder } from '../finders/transparence-files.finder';
+import { TransparencePropositionsFinder } from '../finders/transparence-propositions.finder';
 
 import { gradeEnumToSortableTargetedGrade } from './sortable-targeted-grade';
 
@@ -75,9 +73,9 @@ export class SessionTransparenceRepository {
     private readonly db: Db,
     private readonly affectationVersionFinder: AffectationVersionFinder,
     private readonly files: Files,
-    private readonly transparenceFilesFinder: TransparenceFilesFinder,
-    @Inject(forwardRef(() => ReportService))
-    private readonly reports: ReportService,
+    private readonly transparencePropositionsFinder: TransparencePropositionsFinder,
+    @Inject(forwardRef(() => RapportService))
+    private readonly rapports: RapportService,
   ) {}
 
   @Transactional()
@@ -85,7 +83,7 @@ export class SessionTransparenceRepository {
     id: string,
     options: {
       formation?: FormationEnum;
-      nominationFileIds?: Set<string>;
+      propositionIds?: Set<string>;
     } = {},
   ): Promise<SessionTransparence> {
     const session = await this.db.tx.session.findUnique({
@@ -104,8 +102,8 @@ export class SessionTransparenceRepository {
     // FIXME: remove once we know how to rehydrate a mtt session
     if (session.typeDeSaisine !== 'TRANSPARENCE_GDS') throw new NotFoundException();
 
-    const nominationFiles = await this.transparenceFilesFinder.findSnapshots({
-      nominationFileIds: options.nominationFileIds,
+    const propositions = await this.transparencePropositionsFinder.findSnapshots({
+      propositionIds: options.propositionIds,
       sessionId: session.id,
     });
 
@@ -114,9 +112,9 @@ export class SessionTransparenceRepository {
     });
 
     return SessionTransparence.from({
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       id,
-      nominationFiles,
+      propositions,
       version: optionalVersion.map(({ id, status, version }) => ({
         id,
         isDraft: status === 'BROUILLON',
@@ -160,41 +158,39 @@ export class SessionTransparenceRepository {
   @Transactional(Propagation.Mandatory)
   async persist(session: SessionTransparence): Promise<SessionDocInvalidation[]> {
     const invalidations: SessionDocInvalidation[] = [];
-    const prioritiesByFileId = new Map<string, readonly PriorityEnum[]>();
+    const prioritesByPropositionId = new Map<string, readonly PrioriteEnum[]>();
 
     for (const message of session.messages) {
-      if (message instanceof SessionTransparenceFileReportersAffected) {
-        await this.persistSessionTransparenceFileReportersAffected(message);
-      } else if (message instanceof SessionTransparenceFilePrioritiesUpdated) {
-        prioritiesByFileId.set(message.nominationFileId, message.priorities);
+      if (message instanceof SessionTransparencePropositionRapporteursAffected) {
+        await this.persistSessionTransparencePropositionRapporteursAffected(message);
+      } else if (message instanceof SessionTransparencePropositionPrioritesUpdated) {
+        prioritesByPropositionId.set(message.propositionId, message.priorites);
       } else if (message instanceof SessionTransparenceAffectationVersionPublished) {
         invalidations.push(...(await this.persistSessionTransparenceAffectationVersionPublished(message)));
       } else if (message instanceof SessionTransparenceAffectationVersionCreated) {
         await this.persistSessionTransparenceAffectationVersionCreated(message);
       } else if (message instanceof SessionTransparenceCreated) {
         await this.persistSessionTransparenceCreated(message);
-      } else if (message instanceof LodamSessionTransparenceFilesCreated) {
-        await this.persistLodamSessionTransparenceFilesCreated(message);
-      } else if (message instanceof SessionTransparenceFilesObserversUpdated) {
-        await this.persistSessionTransparenceFilesObserversUpdated(message);
+      } else if (message instanceof LodamSessionTransparencePropositionsCreated) {
+        await this.persistLodamSessionTransparencePropositionsCreated(message);
       } else if (message instanceof SessionTransparenceAttachmentAdded) {
         await this.persistSessionTransparenceAttachmentAdded(message);
       } else if (message instanceof SessionTransparenceAttachmentRemoved) {
         await this.persistSessionTransparenceAttachmentRemoved(message);
       } else if (message instanceof SessionTransparenceAttachmentRenamed) {
         await this.persistSessionTransparenceAttachmentRenamed(message);
-      } else if (message instanceof SessionTransparenceFileAttachmentAdded) {
-        await this.persistSessionTransparenceFileAttachmentAdded(message);
-      } else if (message instanceof SessionTransparenceFileAttachmentRemoved) {
-        await this.persistSessionTransparenceFileAttachmentRemoved(message);
-      } else if (message instanceof SessionTransparenceFileAttachmentRenamed) {
-        await this.persistSessionTransparenceFileAttachmentRenamed(message);
+      } else if (message instanceof SessionTransparencePropositionAttachmentAdded) {
+        await this.persistSessionTransparencePropositionAttachmentAdded(message);
+      } else if (message instanceof SessionTransparencePropositionAttachmentRemoved) {
+        await this.persistSessionTransparencePropositionAttachmentRemoved(message);
+      } else if (message instanceof SessionTransparencePropositionAttachmentRenamed) {
+        await this.persistSessionTransparencePropositionAttachmentRenamed(message);
       } else if (message instanceof SessionTransparenceUpdated) {
         invalidations.push(...(await this.persistSessionTransparenceUpdated(message)));
       } else if (message instanceof SessionTransparenceCommentWritten) {
         await this.persistSessionTransparenceCommentWritten(message);
-      } else if (message instanceof SessionTransparenceOutcomeDefined) {
-        await this.persistSessionTransparenceOutcomeDefined(message);
+      } else if (message instanceof SessionTransparenceIssueDefined) {
+        await this.persistSessionTransparenceIssueDefined(message);
       } else if (message instanceof SessionTransparenceAuditionRequestDefined) {
         await this.persistSessionTransparenceAuditionRequestDefined(message);
       } else if (message instanceof SessionTransparenceAuditionScheduled) {
@@ -203,18 +199,18 @@ export class SessionTransparenceRepository {
         await this.persistSessionTransparenceAuditionsPublished(message);
       } else if (message instanceof SessionTransparenceAuditionUnScheduled) {
         await this.persistSessionTransparenceAuditionUnScheduled(message);
-      } else if (message instanceof SessionTransparenceFileMemberMemoWritten) {
-        await this.persistSessionTransparenceFileMemberMemoWritten(message);
-      } else if (message instanceof SessionTransparenceFileMembersRecused) {
-        invalidations.push(await this.persistSessionTransparenceFileMembersRecused(message));
-      } else if (message instanceof SessionTransparenceFileMissingEvaluationUpdated) {
-        await this.persistSessionTransparenceFileMissingEvaluationUpdated(message);
-      } else if (message instanceof SessionTransparenceFileMissingEvaluationCommentUpdated) {
-        await this.persistSessionTransparenceFileMissingEvaluationCommentUpdated(message);
-      } else if (message instanceof SessionTransparenceFileAlertHidden) {
-        await this.persistSessionTransparenceFileAlertHidden(message);
-      } else if (message instanceof SessionTransparenceLolfiFilesAssociated) {
-        await this.persistSessionTransparenceFilesAssociated(message);
+      } else if (message instanceof SessionTransparencePropositionMembreMemoWritten) {
+        await this.persistSessionTransparencePropositionMembreMemoWritten(message);
+      } else if (message instanceof SessionTransparencePropositionMembresDeportesUpdated) {
+        invalidations.push(await this.persistSessionTransparencePropositionMembresDeportesUpdated(message));
+      } else if (message instanceof SessionTransparencePropositionMissingEvaluationUpdated) {
+        await this.persistSessionTransparencePropositionMissingEvaluationUpdated(message);
+      } else if (message instanceof SessionTransparencePropositionMissingEvaluationCommentUpdated) {
+        await this.persistSessionTransparencePropositionMissingEvaluationCommentUpdated(message);
+      } else if (message instanceof SessionTransparencePropositionAlertHidden) {
+        await this.persistSessionTransparencePropositionAlertHidden(message);
+      } else if (message instanceof SessionTransparenceLolfiPropositionsAssociated) {
+        await this.persistSessionTransparencePropositionsAssociated(message);
       } else if (message instanceof SessionTransparenceValidated) {
         await this.persistSessionTransparenceValidated(message);
       } else if (message instanceof SessionTransparenceDeleted) {
@@ -226,47 +222,47 @@ export class SessionTransparenceRepository {
       }
     }
 
-    await this.persistNominationFilesPriorities(session.id, prioritiesByFileId);
+    await this.persistPropositionsPriorites(session.id, prioritesByPropositionId);
 
-    const outcomesDefined = session.messages.filter(
-      (message) => message instanceof SessionTransparenceOutcomeDefined,
+    const issuesDefined = session.messages.filter(
+      (message) => message instanceof SessionTransparenceIssueDefined,
     );
-    if (outcomesDefined.length > 0) {
+    if (issuesDefined.length > 0) {
       invalidations.push({
         payload: {
-          files: outcomesDefined.map(({ comment, nominationFileId, outcome }) => ({
+          propositions: issuesDefined.map(({ comment, issue, propositionId }) => ({
             comment,
-            nominationFileId,
-            outcome,
+            issue,
+            propositionId,
           })),
         },
-        type: 'NominationFilesOutcomeUpdated',
+        type: 'IssuePropositionsUpdated',
       });
     }
 
     return invalidations;
   }
 
-  private async persistSessionTransparenceFileReportersAffected(
-    message: SessionTransparenceFileReportersAffected,
+  private async persistSessionTransparencePropositionRapporteursAffected(
+    message: SessionTransparencePropositionRapporteursAffected,
   ) {
     const { versionId } = message;
     if (versionId) {
-      const nominationFileIds = Array.from(
-        new Set(message.affectations.map(({ nominationFileId }) => nominationFileId)),
+      const propositionIds = Array.from(
+        new Set(message.affectations.map(({ propositionId }) => propositionId)),
       );
 
-      await this.db.tx.nominationFileToReporter.deleteMany({
+      await this.db.tx.propositionToRapporteur.deleteMany({
         where: {
-          nominationFileId: { in: nominationFileIds },
+          propositionId: { in: propositionIds },
           versionId,
         },
       });
 
-      await this.db.tx.nominationFileToReporter.createMany({
-        data: message.affectations.flatMap(({ reporterIds, nominationFileId }) =>
-          reporterIds.map((userId) => ({
-            nominationFileId,
+      await this.db.tx.propositionToRapporteur.createMany({
+        data: message.affectations.flatMap(({ rapporteurIds, propositionId }) =>
+          rapporteurIds.map((userId) => ({
+            propositionId,
             userId,
             versionId,
           })),
@@ -277,9 +273,9 @@ export class SessionTransparenceRepository {
         data: {
           affectations: {
             createMany: {
-              data: message.affectations.flatMap(({ reporterIds, nominationFileId }) =>
-                reporterIds.map((userId) => ({
-                  nominationFileId,
+              data: message.affectations.flatMap(({ rapporteurIds, propositionId }) =>
+                rapporteurIds.map((userId) => ({
+                  propositionId,
                   userId,
                 })),
               ),
@@ -291,16 +287,18 @@ export class SessionTransparenceRepository {
     }
   }
 
-  // a bulk action gives many files the same priorities: one write per set of priorities, not per file
-  private async persistNominationFilesPriorities(
+  // a bulk action gives many propositions the same priorités: one write per set of priorités, not per proposition
+  private async persistPropositionsPriorites(
     sessionId: string,
-    prioritiesByFileId: ReadonlyMap<string, readonly PriorityEnum[]>,
+    prioritesByPropositionId: ReadonlyMap<string, readonly PrioriteEnum[]>,
   ) {
-    const filesByPriorities = Map.groupBy(prioritiesByFileId, ([, priorities]) => priorities.join(','));
-    for (const files of filesByPriorities.values()) {
-      await this.db.tx.dossierDeNomination.updateMany({
-        data: { priorities: [...files[0]![1]] },
-        where: { id: { in: files.map(([id]) => id) }, sessionId },
+    const propositionsByPriorites = Map.groupBy(prioritesByPropositionId, ([, priorites]) =>
+      priorites.join(','),
+    );
+    for (const propositions of propositionsByPriorites.values()) {
+      await this.db.tx.proposition.updateMany({
+        data: { priorites: [...propositions[0]![1]] },
+        where: { id: { in: propositions.map(([id]) => id) }, sessionId },
       });
     }
   }
@@ -313,12 +311,12 @@ export class SessionTransparenceRepository {
         affectationVersions: {
           select: {
             affectations: {
-              select: { nominationFileId: true, userId: true },
+              select: { propositionId: true, userId: true },
             },
           },
           where: { id: message.versionId },
         },
-        // TODO: remove once report.formation is removed
+        // TODO: remove once rapport.formation is removed
         formation: true,
         id: true,
       } satisfies Prisma.SessionSelect,
@@ -326,7 +324,7 @@ export class SessionTransparenceRepository {
     });
 
     if (!session) {
-      this.logger.error(`tried assigning reports to unknown session "${message.sessionId}"`);
+      this.logger.error(`tried assigning rapports to unknown session "${message.sessionId}"`);
       throw new InternalServerErrorException();
     }
 
@@ -357,11 +355,11 @@ export class SessionTransparenceRepository {
       versionId = affectationVersion.id;
     }
 
-    await this.reports.internalSyncReportsWithAffectations({
+    await this.rapports.internalSyncRapportsWithAffectations({
       affectations: session.affectationVersions.flatMap(({ affectations }) =>
-        affectations.map(({ nominationFileId, userId }) => ({ nominationFileId, reporterId: userId })),
+        affectations.map(({ propositionId, userId }) => ({ propositionId, rapporteurId: userId })),
       ),
-      formation: prismaFormationEnumToFormationEnum(session.formation),
+      formation: session.formation,
       sessionId: session.id,
     });
 
@@ -377,14 +375,14 @@ export class SessionTransparenceRepository {
     message: SessionTransparenceAffectationVersionCreated,
   ) {
     let previousVersion: {
-      affectations: { nominationFileId: string; userId: string }[];
+      affectations: { propositionId: string; userId: string }[];
       id: string;
     } | null = null;
 
     if (message.version.version > 1) {
       previousVersion = await this.db.tx.affectationVersion.findUnique({
         select: {
-          affectations: { select: { nominationFileId: true, userId: true } },
+          affectations: { select: { propositionId: true, userId: true } },
           id: true,
         } satisfies Prisma.AffectationVersionSelect,
         where: {
@@ -411,9 +409,9 @@ export class SessionTransparenceRepository {
     });
 
     if (previousVersion) {
-      await this.db.tx.nominationFileToReporter.createMany({
-        data: previousVersion.affectations.map(({ nominationFileId, userId }) => ({
-          nominationFileId,
+      await this.db.tx.propositionToRapporteur.createMany({
+        data: previousVersion.affectations.map(({ propositionId, userId }) => ({
+          propositionId,
           userId,
           versionId: message.version.id,
         })),
@@ -450,7 +448,7 @@ export class SessionTransparenceRepository {
             dueDate: message.dueDate?.toDate() ?? null,
             lolfiSessionId: message.lolfiSessionId,
             observationsClosingDate: message.observationClosingDate.toDate(),
-            positionStartDate: message.positionStartDate?.toDate() ?? null,
+            posteStartDate: message.posteStartDate?.toDate() ?? null,
           },
         },
         typeDeSaisine: message.typeDeSaisine,
@@ -458,36 +456,27 @@ export class SessionTransparenceRepository {
     });
   }
 
-  private async persistLodamSessionTransparenceFilesCreated(message: LodamSessionTransparenceFilesCreated) {
+  private async persistLodamSessionTransparencePropositionsCreated(
+    message: LodamSessionTransparencePropositionsCreated,
+  ) {
     const session = await this.db.tx.sessionTransparenceGds.findUnique({
       select: { dueDate: true } satisfies Prisma.SessionTransparenceGdsSelect,
       where: { sessionId: message.sessionId },
     });
 
     await this.db.tx.$queryRawTyped(
-      insertLodamNominationFilesRawQuery(
-        message.files.map((file) => ({
-          ...file,
-          birthDate: file.birthDate?.toDate() ?? null,
-          lastPositionDate: file.lastPositionDate?.toDate() ?? null,
-          lastRankingDate: file.lastRankingDate?.toDate() ?? null,
-          sortableTargetedGrade: gradeEnumToSortableTargetedGrade(file.targetedGrade),
+      insertLodamPropositionsRawQuery(
+        message.propositions.map((proposition) => ({
+          ...proposition,
+          birthDate: proposition.birthDate?.toDate() ?? null,
+          lastPosteDate: proposition.lastPosteDate?.toDate() ?? null,
+          lastRankingDate: proposition.lastRankingDate?.toDate() ?? null,
+          sortableTargetedGrade: gradeEnumToSortableTargetedGrade(proposition.targetedGrade),
         })),
         message.sessionId,
         session?.dueDate ?? null,
       ),
     );
-  }
-
-  private async persistSessionTransparenceFilesObserversUpdated(
-    message: SessionTransparenceFilesObserversUpdated,
-  ) {
-    for (const x of message.nominationFileObservers) {
-      await this.db.tx.dossierDeNomination.update({
-        data: { observers: x.observers as string[] },
-        where: { id: x.id },
-      });
-    }
   }
 
   private async persistSessionTransparenceAttachmentAdded(message: SessionTransparenceAttachmentAdded) {
@@ -528,29 +517,29 @@ export class SessionTransparenceRepository {
     await this.files.rename({ id: message.fileId, name: message.name });
   }
 
-  private async persistSessionTransparenceFileAttachmentAdded(
-    message: SessionTransparenceFileAttachmentAdded,
+  private async persistSessionTransparencePropositionAttachmentAdded(
+    message: SessionTransparencePropositionAttachmentAdded,
   ) {
-    await this.db.tx.nominationFileAttachment.create({
-      data: { fileId: message.file.id, nominationFileId: message.nominationFileId, type: message.type },
+    await this.db.tx.propositionAttachment.create({
+      data: { fileId: message.file.id, propositionId: message.propositionId, type: message.type },
     });
   }
 
-  private async persistSessionTransparenceFileAttachmentRemoved(
-    message: SessionTransparenceFileAttachmentRemoved,
+  private async persistSessionTransparencePropositionAttachmentRemoved(
+    message: SessionTransparencePropositionAttachmentRemoved,
   ) {
-    const attachment = await this.db.tx.nominationFileAttachment.findFirst({
-      select: { file: { select: { id: true, path: true } } } satisfies Prisma.NominationFileAttachmentSelect,
-      where: { fileId: message.fileId, nominationFileId: message.nominationFileId },
+    const attachment = await this.db.tx.propositionAttachment.findFirst({
+      select: { file: { select: { id: true, path: true } } } satisfies Prisma.PropositionAttachmentSelect,
+      where: { fileId: message.fileId, propositionId: message.propositionId },
     });
 
     if (!attachment) return;
 
-    await this.db.tx.nominationFileAttachment.delete({
+    await this.db.tx.propositionAttachment.delete({
       where: {
         primaryKey: {
           fileId: message.fileId,
-          nominationFileId: message.nominationFileId,
+          propositionId: message.propositionId,
         },
       },
     });
@@ -558,12 +547,12 @@ export class SessionTransparenceRepository {
     this.files.delete([{ id: attachment.file.id, path: attachment.file.path }]);
   }
 
-  private async persistSessionTransparenceFileAttachmentRenamed(
-    message: SessionTransparenceFileAttachmentRenamed,
+  private async persistSessionTransparencePropositionAttachmentRenamed(
+    message: SessionTransparencePropositionAttachmentRenamed,
   ) {
-    const attachment = await this.db.tx.nominationFileAttachment.findUnique({
-      select: { fileId: true } satisfies Prisma.NominationFileAttachmentSelect,
-      where: { primaryKey: { fileId: message.fileId, nominationFileId: message.nominationFileId } },
+    const attachment = await this.db.tx.propositionAttachment.findUnique({
+      select: { fileId: true } satisfies Prisma.PropositionAttachmentSelect,
+      where: { primaryKey: { fileId: message.fileId, propositionId: message.propositionId } },
     });
     if (!attachment) throw new NotFoundException();
 
@@ -597,7 +586,7 @@ export class SessionTransparenceRepository {
             dsjPresentationDate: message.data.dsjPresentationDate?.toDate() ?? null,
             dueDate: message.data.dueDate?.toDate() ?? null,
             observationsClosingDate: message.data.observationsClosingDate.toDate(),
-            positionStartDate: message.data.positionStartDate?.toDate() ?? null,
+            posteStartDate: message.data.posteStartDate?.toDate() ?? null,
           },
         },
       },
@@ -624,10 +613,10 @@ export class SessionTransparenceRepository {
     });
   }
 
-  private persistSessionTransparenceOutcomeDefined(message: SessionTransparenceOutcomeDefined) {
-    return this.db.tx.dossierDeNomination.update({
-      data: { outcome: message.outcome, outcomeComment: message.comment },
-      where: { id: message.nominationFileId },
+  private persistSessionTransparenceIssueDefined(message: SessionTransparenceIssueDefined) {
+    return this.db.tx.proposition.update({
+      data: { issue: message.issue, issueComment: message.comment },
+      where: { id: message.propositionId },
     });
   }
 
@@ -637,35 +626,35 @@ export class SessionTransparenceRepository {
       time: timeOnlyToDate(message.auditionDateTime.time),
     };
 
-    const { auditionRequested } = await this.db.tx.dossierDeNomination.update({
+    const { auditionRequested } = await this.db.tx.proposition.update({
       data: { auditionDate: audition.date, auditionTime: audition.time },
-      select: { auditionRequested: true } satisfies Prisma.DossierDeNominationSelect,
-      where: { id: message.nominationFileId, sessionId: message.sessionId },
+      select: { auditionRequested: true } satisfies Prisma.PropositionSelect,
+      where: { id: message.propositionId, sessionId: message.sessionId },
     });
-    await this.persistNominationFileAuditionVersion(message, { ...audition, requested: auditionRequested });
+    await this.persistPropositionAuditionVersion(message, { ...audition, requested: auditionRequested });
   }
 
   private async persistSessionTransparenceAuditionRequestDefined(
     message: SessionTransparenceAuditionRequestDefined,
   ) {
     // no audition is left to hold once dismissed: its date goes with it, in a single version
-    const [file] = await this.db.tx.dossierDeNomination.updateManyAndReturn({
+    const [proposition] = await this.db.tx.proposition.updateManyAndReturn({
       data: message.requested
         ? { auditionRequested: true }
         : { auditionDate: null, auditionRequested: false, auditionTime: null },
-      select: { auditionDate: true, auditionTime: true } satisfies Prisma.DossierDeNominationSelect,
+      select: { auditionDate: true, auditionTime: true } satisfies Prisma.PropositionSelect,
       where: {
+        id: message.propositionId,
         OR: [{ auditionRequested: null }, { auditionRequested: !message.requested }],
-        id: message.nominationFileId,
         sessionId: message.sessionId,
       },
     });
-    if (!file) return;
+    if (!proposition) return;
 
-    await this.persistNominationFileAuditionVersion(message, {
-      date: file.auditionDate,
+    await this.persistPropositionAuditionVersion(message, {
+      date: proposition.auditionDate,
       requested: message.requested,
-      time: file.auditionTime,
+      time: proposition.auditionTime,
     });
   }
 
@@ -673,24 +662,22 @@ export class SessionTransparenceRepository {
     await this.db.tx.auditionPublication.create({
       data: {
         impersonatorId: message.impersonatorId,
-        nominationFileAuditions: {
-          createMany: {
-            data: [...message.auditions.nominationFiles].map(
-              ([nominationFileId, { audition, requested }]) => ({
-                date: audition ? DateOnly.fromJson(audition.date).toDate() : null,
-                nominationFileId,
-                requested,
-                time: audition ? timeOnlyToDate(audition.time) : null,
-              }),
-            ),
-          },
-        },
         observantAuditions: {
           createMany: {
             data: [...message.auditions.observants].map(([magistratId, audition]) => ({
               date: DateOnly.fromJson(audition.date).toDate(),
               magistratId,
               time: timeOnlyToDate(audition.time),
+            })),
+          },
+        },
+        propositionAuditions: {
+          createMany: {
+            data: [...message.auditions.propositions].map(([propositionId, { audition, requested }]) => ({
+              date: audition ? DateOnly.fromJson(audition.date).toDate() : null,
+              propositionId,
+              requested,
+              time: audition ? timeOnlyToDate(audition.time) : null,
             })),
           },
         },
@@ -704,84 +691,84 @@ export class SessionTransparenceRepository {
   private async persistSessionTransparenceAuditionUnScheduled(
     message: SessionTransparenceAuditionUnScheduled,
   ) {
-    const [file] = await this.db.tx.dossierDeNomination.updateManyAndReturn({
+    const [proposition] = await this.db.tx.proposition.updateManyAndReturn({
       data: { auditionDate: null, auditionTime: null },
-      select: { auditionRequested: true } satisfies Prisma.DossierDeNominationSelect,
-      where: { auditionDate: { not: null }, id: message.nominationFileId, sessionId: message.sessionId },
+      select: { auditionRequested: true } satisfies Prisma.PropositionSelect,
+      where: { auditionDate: { not: null }, id: message.propositionId, sessionId: message.sessionId },
     });
-    if (!file) return;
+    if (!proposition) return;
 
-    await this.persistNominationFileAuditionVersion(message, {
+    await this.persistPropositionAuditionVersion(message, {
       date: null,
-      requested: file.auditionRequested,
+      requested: proposition.auditionRequested,
       time: null,
     });
   }
 
-  private persistNominationFileAuditionVersion(
-    message: { impersonatorId: string | null; nominationFileId: string; userId: string },
+  private persistPropositionAuditionVersion(
+    message: { impersonatorId: string | null; propositionId: string; userId: string },
     audition: { date: Date | null; requested: boolean | null; time: Date | null },
   ) {
-    return this.db.tx.nominationFileAuditionVersion.create({
+    return this.db.tx.propositionAuditionVersion.create({
       data: {
         ...audition,
         impersonatorId: message.impersonatorId,
-        nominationFileId: message.nominationFileId,
+        propositionId: message.propositionId,
         writtenAt: this.clock.now(),
         writtenBy: message.userId,
       },
     });
   }
 
-  private async persistSessionTransparenceFileMemberMemoWritten(
-    message: SessionTransparenceFileMemberMemoWritten,
+  private async persistSessionTransparencePropositionMembreMemoWritten(
+    message: SessionTransparencePropositionMembreMemoWritten,
   ) {
-    const { memo, nominationFileId, userId } = message;
+    const { memo, propositionId, userId } = message;
     if (memo === null) {
-      await this.db.tx.memberMemo.deleteMany({ where: { nominationFileId, userId } });
+      await this.db.tx.membreMemo.deleteMany({ where: { propositionId, userId } });
       return;
     }
 
-    await this.db.tx.memberMemo.upsert({
-      create: { memo, nominationFileId, userId },
+    await this.db.tx.membreMemo.upsert({
+      create: { memo, propositionId, userId },
       update: { memo },
-      where: { primaryKey: { nominationFileId, userId } },
+      where: { primaryKey: { propositionId, userId } },
     });
   }
 
-  private async persistSessionTransparenceFileMembersRecused(
-    message: SessionTransparenceFileMembersRecused,
+  private async persistSessionTransparencePropositionMembresDeportesUpdated(
+    message: SessionTransparencePropositionMembresDeportesUpdated,
   ): Promise<SessionDocInvalidation> {
-    await this.db.tx.recusedMember.deleteMany({
+    await this.db.tx.membreDeporte.deleteMany({
       where: {
-        OR: message.changes.map(({ nominationFileId, removedMemberIds }) => ({
-          nominationFileId,
-          userId: { in: [...removedMemberIds] },
+        OR: message.changes.map(({ propositionId, removedMembreIds }) => ({
+          propositionId,
+          userId: { in: [...removedMembreIds] },
         })),
       },
     });
-    await this.db.tx.recusedMember.createMany({
-      data: message.changes.flatMap(({ addedMemberIds, nominationFileId }) =>
-        addedMemberIds.map((userId) => ({ nominationFileId, userId })),
+    await this.db.tx.membreDeporte.createMany({
+      data: message.changes.flatMap(({ addedMembreIds, propositionId }) =>
+        addedMembreIds.map((userId) => ({ propositionId, userId })),
       ),
       skipDuplicates: true,
     });
 
     const changedAt = this.clock.now();
-    await this.db.tx.recusedMemberChange.createMany({
-      data: message.changes.flatMap(({ addedMemberIds, nominationFileId, removedMemberIds }) => [
-        ...addedMemberIds.map((userId) => ({
+    await this.db.tx.membreDeporteChange.createMany({
+      data: message.changes.flatMap(({ addedMembreIds, propositionId, removedMembreIds }) => [
+        ...addedMembreIds.map((userId) => ({
           action: 'ADDED' as const,
           changedAt,
           changedBy: message.authorId,
-          nominationFileId,
+          propositionId,
           userId,
         })),
-        ...removedMemberIds.map((userId) => ({
+        ...removedMembreIds.map((userId) => ({
           action: 'REMOVED' as const,
           changedAt,
           changedBy: message.authorId,
-          nominationFileId,
+          propositionId,
           userId,
         })),
       ]),
@@ -789,39 +776,43 @@ export class SessionTransparenceRepository {
 
     return {
       payload: {
-        nominationFileIds: message.changes.map(({ nominationFileId }) => nominationFileId),
+        propositionIds: message.changes.map(({ propositionId }) => propositionId),
         sessionId: message.sessionId,
       },
-      type: 'NominationFilesRecusalsUpdated',
+      type: 'PropositionsDeportsUpdated',
     };
   }
 
-  private async persistSessionTransparenceFileMissingEvaluationUpdated(
-    message: SessionTransparenceFileMissingEvaluationUpdated,
+  private async persistSessionTransparencePropositionMissingEvaluationUpdated(
+    message: SessionTransparencePropositionMissingEvaluationUpdated,
   ) {
-    await this.db.tx.dossierDeNomination.update({
+    await this.db.tx.proposition.update({
       data: { missingEvaluation: message.missingEvaluation },
-      where: { id: message.nominationFileId, sessionId: message.sessionId },
+      where: { id: message.propositionId, sessionId: message.sessionId },
     });
   }
 
-  private async persistSessionTransparenceFileMissingEvaluationCommentUpdated(
-    message: SessionTransparenceFileMissingEvaluationCommentUpdated,
+  private async persistSessionTransparencePropositionMissingEvaluationCommentUpdated(
+    message: SessionTransparencePropositionMissingEvaluationCommentUpdated,
   ) {
-    await this.db.tx.dossierDeNomination.update({
+    await this.db.tx.proposition.update({
       data: { missingEvaluationComment: message.comment },
-      where: { id: message.nominationFileId, sessionId: message.sessionId },
+      where: { id: message.propositionId, sessionId: message.sessionId },
     });
   }
 
-  private async persistSessionTransparenceFileAlertHidden(message: SessionTransparenceFileAlertHidden) {
-    await this.db.tx.dossierDeNomination.update({
+  private async persistSessionTransparencePropositionAlertHidden(
+    message: SessionTransparencePropositionAlertHidden,
+  ) {
+    await this.db.tx.proposition.update({
       data: { alertHidden: true },
-      where: { id: message.nominationFileId, sessionId: message.sessionId },
+      where: { id: message.propositionId, sessionId: message.sessionId },
     });
   }
 
-  private async persistSessionTransparenceFilesAssociated(message: SessionTransparenceLolfiFilesAssociated) {
+  private async persistSessionTransparencePropositionsAssociated(
+    message: SessionTransparenceLolfiPropositionsAssociated,
+  ) {
     const session = await this.db.tx.sessionTransparenceGds.findFirst({
       select: { dueDate: true } satisfies Prisma.SessionTransparenceGdsSelect,
       where: { sessionId: message.sessionId },
@@ -832,70 +823,70 @@ export class SessionTransparenceRepository {
       throw new InternalServerErrorException();
     }
 
-    for (const file of message.files) {
-      if (file.priorities.length) {
-        const statement = file.priorities.reduce(
-          (sql, priority) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priority}::nominations_context.priorite_enum)`,
-          Prisma.sql`"priorities"`,
+    for (const proposition of message.propositions) {
+      if (proposition.priorites.length) {
+        const statement = proposition.priorites.reduce(
+          (sql, priorite) => Prisma.sql`ARRAY_REMOVE(${sql}, ${priorite}::sessions_context.priorite_enum)`,
+          Prisma.sql`"priorites"`,
         );
 
         await this.db.tx.$executeRaw`
-          UPDATE "nominations_context"."dossier_de_nomination"
-          SET "priorities" = ${statement}
+          UPDATE "sessions_context"."proposition"
+          SET "priorites" = ${statement}
           WHERE (
             "session_id" = ${message.sessionId}::UUID
-            AND "number" = ${file.fileNumber}::INT
+            AND "number" = ${proposition.propositionNumber}::INT
           )
         `;
       }
 
-      await this.db.tx.dossierDeNomination.upsert({
+      await this.db.tx.proposition.upsert({
         create: {
-          biography: file.biography,
-          birthDate: file.birthDate?.toDate(),
-          currentPosition: file.currentPosition,
-          detectedJurisdictionId: file.detectedJurisdictionId,
-          detectedMagistratId: file.detectedMagistratId,
-          detectedTargetedFunctionId: file.detectedTargetedFunctionId,
-          detectedTargetedPositionId: file.detectedTargetedPositionId,
+          biography: proposition.biography,
+          birthDate: proposition.birthDate?.toDate(),
+          currentPoste: proposition.currentPoste,
+          detectedJuridictionId: proposition.detectedJuridictionId,
+          detectedMagistratId: proposition.detectedMagistratId,
+          detectedTargetedFonctionId: proposition.detectedTargetedFonctionId,
+          detectedTargetedPosteId: proposition.detectedTargetedPosteId,
           dueDate: session.dueDate,
-          externalId: file.externalId,
-          grade: file.grade,
-          id: makeId('LolfiNominationFileId'),
-          lastPositionDate: file.lastPositionDate?.toDate(),
-          lastRankingDate: file.lastRankingDate?.toDate(),
-          name: file.name,
-          number: file.fileNumber,
-          priorities: file.priorities,
-          rank: file.rank,
+          externalId: proposition.externalId,
+          grade: proposition.grade,
+          id: makeId('LolfiPropositionId'),
+          lastPosteDate: proposition.lastPosteDate?.toDate(),
+          lastRankingDate: proposition.lastRankingDate?.toDate(),
+          name: proposition.name,
+          number: proposition.propositionNumber,
+          priorites: proposition.priorites,
+          rank: proposition.rank,
           sessionId: message.sessionId,
-          sortableTargetedGrade: file.sortableTargetedGrade,
-          targetedGrade: file.targetedGrade,
-          targetedPosition: file.targetedPosition,
+          sortableTargetedGrade: proposition.sortableTargetedGrade,
+          targetedGrade: proposition.targetedGrade,
+          targetedPoste: proposition.targetedPoste,
         },
         update: {
-          biography: file.biography,
-          birthDate: file.birthDate?.toDate(),
-          currentPosition: file.currentPosition,
-          detectedJurisdictionId: file.detectedJurisdictionId,
-          detectedMagistratId: file.detectedMagistratId,
-          detectedTargetedFunctionId: file.detectedTargetedFunctionId,
-          detectedTargetedPositionId: file.detectedTargetedPositionId,
+          biography: proposition.biography,
+          birthDate: proposition.birthDate?.toDate(),
+          currentPoste: proposition.currentPoste,
+          detectedJuridictionId: proposition.detectedJuridictionId,
+          detectedMagistratId: proposition.detectedMagistratId,
+          detectedTargetedFonctionId: proposition.detectedTargetedFonctionId,
+          detectedTargetedPosteId: proposition.detectedTargetedPosteId,
           dueDate: session.dueDate,
-          grade: file.grade,
-          lastPositionDate: file.lastPositionDate?.toDate(),
-          lastRankingDate: file.lastRankingDate?.toDate(),
-          name: file.name,
-          number: file.fileNumber,
-          priorities: { push: file.priorities },
-          rank: file.rank,
-          sortableTargetedGrade: file.sortableTargetedGrade,
-          targetedGrade: file.targetedGrade,
-          targetedPosition: file.targetedPosition,
+          grade: proposition.grade,
+          lastPosteDate: proposition.lastPosteDate?.toDate(),
+          lastRankingDate: proposition.lastRankingDate?.toDate(),
+          name: proposition.name,
+          number: proposition.propositionNumber,
+          priorites: { push: proposition.priorites },
+          rank: proposition.rank,
+          sortableTargetedGrade: proposition.sortableTargetedGrade,
+          targetedGrade: proposition.targetedGrade,
+          targetedPoste: proposition.targetedPoste,
         },
         where: {
           sessionExternalId: {
-            externalId: file.externalId,
+            externalId: proposition.externalId,
             sessionId: message.sessionId,
           },
         },

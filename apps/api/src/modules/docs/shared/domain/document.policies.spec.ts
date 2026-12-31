@@ -24,7 +24,7 @@ describe('canDiscardDraft', () => {
   it.each(['SYSTEM', 'PERSON_AND_SYSTEM'] as const)(
     'should keep a draft the application changed (%s)',
     (changesBy) => {
-      expect(canDiscardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['REPORTERS'] })).toBe(
+      expect(canDiscardDraft({ changesBy, hasValidatedVersion: true, systemCauses: ['RAPPORTEURS'] })).toBe(
         false,
       );
     },
@@ -44,7 +44,7 @@ describe('canDiscardDraft', () => {
       canDiscardDraft({
         changesBy: 'PERSON_AND_SYSTEM',
         hasValidatedVersion: true,
-        systemCauses: ['DESIGNATION', 'OUTCOME'],
+        systemCauses: ['DESIGNATION', 'ISSUE'],
       }),
     ).toBe(false);
   });

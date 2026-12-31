@@ -72,7 +72,7 @@ export const DocumentViewer = forwardRef<
   useImperativeHandle(ref, () => ({
     updateContent: (html: string) =>
       frameRef.current?.contentWindow?.postMessage(
-        { type: 'UPDATE_CONTENT', html: editableContentOf(html) },
+        { html: editableContentOf(html), type: 'UPDATE_CONTENT' },
         window.location.origin,
       ),
   }));

@@ -1,8 +1,6 @@
 import { GradeEnum } from '../../../../shared/grade.enum';
 
-/**
- * @warning this is only used in the database to sort on the grade
- */
+/** only used in the database to sort on the grade */
 export function gradeEnumToSortableTargetedGrade(grade: GradeEnum): number {
   switch (grade) {
     case 'G3sup':

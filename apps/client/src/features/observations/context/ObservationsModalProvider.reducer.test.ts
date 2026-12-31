@@ -2,14 +2,22 @@ import { describe, expect, it } from 'vitest';
 
 import type { Observation } from '@queries/observations.queries';
 
-import type { ActiveFile, ActivePropositions } from './ObservationsModalContext';
+import type { ActiveProposition, ActivePropositions } from './ObservationsModalContext';
 import { modalReducer, type ModalState } from './ObservationsModalProvider';
 
-const FILE: ActiveFile = { sessionId: 'session-1', id: 'file-1', name: 'Camille DURAND' };
-const OTHER_FILE: ActiveFile = { sessionId: 'session-1', id: 'file-2', name: 'Jean PETIT' };
-const OBSERVATION = { id: 'obs-1', dateReception: '2026-01-02' } as Observation;
+const PROPOSITION: ActiveProposition = {
+  id: 'proposition-1',
+  name: 'Camille DURAND',
+  sessionId: 'session-1',
+};
+const OTHER_PROPOSITION: ActiveProposition = {
+  id: 'proposition-2',
+  name: 'Jean PETIT',
+  sessionId: 'session-1',
+};
+const OBSERVATION = { dateReception: '2026-01-02', id: 'obs-1' } as Observation;
 const PROPOSITIONS: ActivePropositions = {
-  items: [FILE, OTHER_FILE].map(({ id, name }) => ({ id, name })),
+  items: [PROPOSITION, OTHER_PROPOSITION].map(({ id, name }) => ({ id, name })),
   sessionId: 'session-1',
 };
 
@@ -17,99 +25,101 @@ const closed: ModalState = { status: 'closed' };
 
 describe('modalReducer', () => {
   it('opens in view mode by default', () => {
-    expect(modalReducer(closed, { type: 'open', file: FILE, mode: 'view' })).toEqual({
+    expect(modalReducer(closed, { mode: 'view', proposition: PROPOSITION, type: 'open' })).toEqual({
+      proposition: PROPOSITION,
       status: 'view',
-      file: FILE,
     });
   });
 
   it('opens directly in create mode as a standalone flow', () => {
-    expect(modalReducer(closed, { type: 'open', file: FILE, mode: 'create' })).toEqual({
-      status: 'create',
-      file: FILE,
+    expect(modalReducer(closed, { mode: 'create', proposition: PROPOSITION, type: 'open' })).toEqual({
+      proposition: PROPOSITION,
       standalone: true,
+      status: 'create',
     });
   });
 
   it('goes to create from the list, keeping it non-standalone', () => {
-    const view: ModalState = { status: 'view', file: FILE };
+    const view: ModalState = { proposition: PROPOSITION, status: 'view' };
     expect(modalReducer(view, { type: 'goCreate' })).toEqual({
-      status: 'create',
-      file: FILE,
+      proposition: PROPOSITION,
       standalone: false,
+      status: 'create',
     });
   });
 
-  it('ignores goCreate when there is no active file', () => {
+  it('ignores goCreate when there is no active proposition', () => {
     expect(modalReducer(closed, { type: 'goCreate' })).toBe(closed);
   });
 
-  it('edits from the list (no file passed) as non-standalone, reusing the current file', () => {
-    const view: ModalState = { status: 'view', file: FILE };
-    expect(modalReducer(view, { type: 'edit', observation: OBSERVATION })).toEqual({
-      status: 'edit',
-      file: FILE,
+  it('edits from the list (no proposition passed) as non-standalone, reusing the current proposition', () => {
+    const view: ModalState = { proposition: PROPOSITION, status: 'view' };
+    expect(modalReducer(view, { observation: OBSERVATION, type: 'edit' })).toEqual({
       observation: OBSERVATION,
+      proposition: PROPOSITION,
       standalone: false,
-    });
-  });
-
-  it('edits directly (file passed) as standalone, using the given file', () => {
-    expect(modalReducer(closed, { type: 'edit', observation: OBSERVATION, file: OTHER_FILE })).toEqual({
       status: 'edit',
-      file: OTHER_FILE,
-      observation: OBSERVATION,
-      standalone: true,
     });
   });
 
-  it('ignores edit without a file and without an active file', () => {
-    expect(modalReducer(closed, { type: 'edit', observation: OBSERVATION })).toBe(closed);
+  it('edits directly (proposition passed) as standalone, using the given proposition', () => {
+    expect(
+      modalReducer(closed, { observation: OBSERVATION, proposition: OTHER_PROPOSITION, type: 'edit' }),
+    ).toEqual({
+      observation: OBSERVATION,
+      proposition: OTHER_PROPOSITION,
+      standalone: true,
+      status: 'edit',
+    });
+  });
+
+  it('ignores edit without a proposition and without an active proposition', () => {
+    expect(modalReducer(closed, { observation: OBSERVATION, type: 'edit' })).toBe(closed);
   });
 
   it('exits a non-standalone flow back to the list view', () => {
     const editing: ModalState = {
-      status: 'edit',
-      file: FILE,
       observation: OBSERVATION,
+      proposition: PROPOSITION,
       standalone: false,
+      status: 'edit',
     };
-    expect(modalReducer(editing, { type: 'exit' })).toEqual({ status: 'view', file: FILE });
+    expect(modalReducer(editing, { type: 'exit' })).toEqual({ proposition: PROPOSITION, status: 'view' });
   });
 
   it('exits a standalone flow straight to closed', () => {
     const editing: ModalState = {
-      status: 'edit',
-      file: FILE,
       observation: OBSERVATION,
+      proposition: PROPOSITION,
       standalone: true,
+      status: 'edit',
     };
     expect(modalReducer(editing, { type: 'exit' })).toEqual({ status: 'closed' });
   });
 
   it('exits the bare view to closed', () => {
-    const view: ModalState = { status: 'view', file: FILE };
+    const view: ModalState = { proposition: PROPOSITION, status: 'view' };
     expect(modalReducer(view, { type: 'exit' })).toEqual({ status: 'closed' });
   });
 
   it('opens the creation on several propositions of a session', () => {
-    expect(modalReducer(closed, { type: 'openBatch', propositions: PROPOSITIONS })).toEqual({
-      status: 'createBatch',
+    expect(modalReducer(closed, { propositions: PROPOSITIONS, type: 'openBatch' })).toEqual({
       propositions: PROPOSITIONS,
+      status: 'createBatch',
     });
   });
 
   it('exits the creation on several propositions straight to closed', () => {
-    const creating: ModalState = { status: 'createBatch', propositions: PROPOSITIONS };
+    const creating: ModalState = { propositions: PROPOSITIONS, status: 'createBatch' };
     expect(modalReducer(creating, { type: 'exit' })).toEqual({ status: 'closed' });
   });
 
   it('close always closes', () => {
     const editing: ModalState = {
-      status: 'edit',
-      file: FILE,
       observation: OBSERVATION,
+      proposition: PROPOSITION,
       standalone: false,
+      status: 'edit',
     };
     expect(modalReducer(editing, { type: 'close' })).toEqual({ status: 'closed' });
   });

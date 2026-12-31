@@ -19,24 +19,23 @@ import { writerOf, writerSchema } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
 import { FormationEnum } from '../../../../shared/formation.enum';
-import { prismaFormationEnumToFormationEnum } from '../../../../shared/mappers/formation.mapper';
 import { TypeDeSaisineEnum } from '../../../../shared/type-de-saisine.enum';
 import { type OrdreDuJourProgress, ordreDuJourProgressOf } from '../../domain/ordre-du-jour-progress';
 import { ORDRE_DU_JOUR_CONTENT_VERSIONS, ordreDuJourContentOf } from '../ordre-du-jour-content';
 
-export const officialReportReadinessSchema = z.discriminatedUnion('status', [
+export const procesVerbalReadinessSchema = z.discriminatedUnion('status', [
   z.object({ status: z.enum(['READY']) }),
   z.object({ status: z.enum(['NEVER_PUBLISHED']) }),
   z.object({
+    /** all at zero when the procès-verbal rule fails on something these counts do not see */
+    propositionsWithoutIssue: z.number().int(),
+    propositionsWithoutRapporteur: z.number().int(),
+    propositionsWithUnpublishedRapporteur: z.number().int(),
     status: z.enum(['INCOMPLETE']),
-    /** all at zero when the report rule fails on something these counts do not see */
-    filesWithoutOutcome: z.number().int(),
-    filesWithoutReporter: z.number().int(),
-    filesWithUnpublishedReporter: z.number().int(),
   }),
 ]);
 
-export type OfficialReportReadiness = z.infer<typeof officialReportReadinessSchema>;
+export type ProcesVerbalReadiness = z.infer<typeof procesVerbalReadinessSchema>;
 
 @Injectable()
 export class OrdreDuJourFinder {
@@ -50,46 +49,44 @@ export class OrdreDuJourFinder {
   ) {}
 
   @Transactional()
-  async hasAnyReportableInOfficialReport(query: {
+  async hasAnyReadyForProcesVerbal(query: {
     affectationVersionId: string;
     sessionId: string;
   }): Promise<boolean> {
     const progress = await this.progressOfFreeOrdresDuJour(query);
-    return [...progress.values()].some(({ isReportable }) => isReportable);
+    return [...progress.values()].some(({ isReadyForProcesVerbal }) => isReadyForProcesVerbal);
   }
 
   @Transactional()
-  async findOfficialReportReadiness(query: {
-    sessionId: string;
-  }): Promise<Map<string, OfficialReportReadiness>> {
+  async findProcesVerbalReadiness(query: { sessionId: string }): Promise<Map<string, ProcesVerbalReadiness>> {
     const publishedVersion = await this.transparences.internalFindLastPublishedAffectationVersion({
       sessionId: query.sessionId,
     });
     if (publishedVersion.isNone()) {
       const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
         select: { id: true } satisfies Prisma.OrdreDuJourSelect,
-        where: { officialReportId: null, sessionId: query.sessionId },
+        where: { procesVerbalId: null, sessionId: query.sessionId },
       });
       return new Map(
-        ordresDuJour.map(({ id }): [string, OfficialReportReadiness] => [id, { status: 'NEVER_PUBLISHED' }]),
+        ordresDuJour.map(({ id }): [string, ProcesVerbalReadiness] => [id, { status: 'NEVER_PUBLISHED' }]),
       );
     }
 
-    // the very rule the report creation checks, so the answer given here never contradicts it
+    // the very rule the procès-verbal creation checks, so the answer given here never contradicts it
     const progress = await this.progressOfFreeOrdresDuJour({
       affectationVersionId: publishedVersion.id,
       sessionId: query.sessionId,
     });
 
     return new Map(
-      [...progress].map(([id, ordreDuJour]): [string, OfficialReportReadiness] => [
+      [...progress].map(([id, ordreDuJour]): [string, ProcesVerbalReadiness] => [
         id,
-        ordreDuJour.isReportable
+        ordreDuJour.isReadyForProcesVerbal
           ? { status: 'READY' }
           : {
-              filesWithoutOutcome: ordreDuJour.filesWithoutOutcome,
-              filesWithoutReporter: ordreDuJour.filesWithoutReporter,
-              filesWithUnpublishedReporter: ordreDuJour.filesWithUnpublishedReporter,
+              propositionsWithoutIssue: ordreDuJour.propositionsWithoutIssue,
+              propositionsWithoutRapporteur: ordreDuJour.propositionsWithoutRapporteur,
+              propositionsWithUnpublishedRapporteur: ordreDuJour.propositionsWithUnpublishedRapporteur,
               status: 'INCOMPLETE',
             },
       ]),
@@ -97,9 +94,9 @@ export class OrdreDuJourFinder {
   }
 
   @Transactional()
-  async findReportableInOfficialReport(query: {
+  async findReadyForProcesVerbal(query: {
     ids?: Set<string>;
-    ignoreOfficialReportId?: string;
+    ignoreProcesVerbalId?: string;
     sessionId: string;
   }): Promise<FoundOrdresDuJourDto> {
     const publishedVersion = await this.transparences.internalFindLastPublishedAffectationVersion({
@@ -111,20 +108,19 @@ export class OrdreDuJourFinder {
       ...query,
       affectationVersionId: publishedVersion.id,
     });
-    const reportableIds = [...progress].flatMap(([id, { isReportable }]) => (isReportable ? [id] : []));
-    if (reportableIds.length === 0) return { items: [] };
+    const readyIds = [...progress].flatMap(([id, { isReadyForProcesVerbal }]) =>
+      isReadyForProcesVerbal ? [id] : [],
+    );
+    if (readyIds.length === 0) return { items: [] };
 
-    return this.find({ id: { in: reportableIds }, sessionId: query.sessionId }, query.ids);
+    return this.find({ id: { in: readyIds }, sessionId: query.sessionId }, query.ids);
   }
 
-  /**
-   * the progress of each ordre du jour no official report holds yet (but the one ignored), read on the version
-   * the other documents speak of
-   */
+  /** the ordres du jour that no procès-verbal but the ignored one holds, read on the version the other documents speak of */
   private async progressOfFreeOrdresDuJour(query: {
     affectationVersionId: string;
     ids?: Set<string>;
-    ignoreOfficialReportId?: string;
+    ignoreProcesVerbalId?: string;
     sessionId: string;
   }): Promise<Map<string, OrdreDuJourProgress>> {
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
@@ -132,48 +128,53 @@ export class OrdreDuJourFinder {
         id: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
-          select: { nominationFiles: { select: { nominationFileId: true } }, status: true },
+          select: { propositions: { select: { propositionId: true } }, status: true },
         },
       } satisfies Prisma.OrdreDuJourSelect,
       where: {
         id: { in: query.ids ? [...query.ids] : undefined },
-        OR: query.ignoreOfficialReportId
-          ? [{ officialReportId: null }, { officialReportId: query.ignoreOfficialReportId }]
-          : [{ officialReportId: null }],
+        OR: query.ignoreProcesVerbalId
+          ? [{ procesVerbalId: null }, { procesVerbalId: query.ignoreProcesVerbalId }]
+          : [{ procesVerbalId: null }],
         sessionId: query.sessionId,
       },
     });
 
-    const fileIdsByOrdreDuJourId = new Map(
+    const propositionIdsByOrdreDuJourId = new Map(
       ordresDuJour.map(({ id, versions }) => [
         id,
-        (ordreDuJourContentOf(versions)?.nominationFiles ?? []).map(
-          ({ nominationFileId }) => nominationFileId,
-        ),
+        (ordreDuJourContentOf(versions)?.propositions ?? []).map(({ propositionId }) => propositionId),
       ]),
     );
-    const progress = await this.transparences.internalFindNominationFilesProgress({
+    const progress = await this.transparences.internalFindPropositionsProgress({
       affectationVersionId: query.affectationVersionId,
-      nominationFileIds: [...new Set([...fileIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
+      propositionIds: [...new Set([...propositionIdsByOrdreDuJourId.values()].flat().filter(isDefined))],
     });
 
     return new Map(
-      [...fileIdsByOrdreDuJourId].map(([id, fileIds]) => [
+      [...propositionIdsByOrdreDuJourId].map(([id, propositionIds]) => [
         id,
-        ordreDuJourProgressOf(fileIds.map((fileId) => (fileId ? (progress.get(fileId) ?? null) : null))),
+        ordreDuJourProgressOf(
+          propositionIds.map((propositionId) =>
+            propositionId ? (progress.get(propositionId) ?? null) : null,
+          ),
+        ),
       ]),
     );
   }
 
-  findAwaitingPresentationPlan(query: {
+  findAwaitingNoticeDeRestitution(query: {
     ids?: Set<string>;
-    ignorePlanId?: string;
+    ignoreNoticeDeRestitutionId?: string;
   }): Promise<FoundOrdresDuJourDto> {
     return this.find(
       {
         id: { in: query.ids ? Array.from(query.ids) : undefined },
-        justicePresentationPlans: {
-          none: { plan: { pdfId: { not: null } }, planId: { not: query.ignorePlanId } },
+        noticesDeRestitution: {
+          none: {
+            noticeDeRestitution: { pdfId: { not: null } },
+            noticeDeRestitutionId: { not: query.ignoreNoticeDeRestitutionId },
+          },
         },
       },
       query.ids,
@@ -192,26 +193,26 @@ export class OrdreDuJourFinder {
       select: {
         formation: true,
         id: true,
-        justicePresentationPlans: {
+        noticesDeRestitution: {
           select: {
-            plan: {
+            noticeDeRestitution: {
               select: {
                 date: true,
                 endTime: true,
                 hasRenunciation: true,
                 id: true,
-                justiceDepartmentContactId: true,
-                members: { select: { isAbsent: true, memberId: true } },
+                membres: { select: { isAbsent: true, membreId: true } },
                 pdfId: true,
                 presidentDeSeanceFirstName: true,
                 presidentDeSeanceLastName: true,
+                representantDsjId: true,
                 secretaireDeSeanceId: true,
                 time: true,
               },
             },
           },
         },
-        officialReportId: true,
+        procesVerbalId: true,
         sessionId: true,
         sessionName: true,
         versions: {
@@ -223,7 +224,7 @@ export class OrdreDuJourFinder {
             presidentDeSeanceFirstName: true,
             presidentDeSeanceId: true,
             presidentDeSeanceLastName: true,
-            sessionMeetingDate: true,
+            seanceDate: true,
             status: true,
             validatedAt: true,
             validator: { select: { firstName: true, id: true, lastName: true } },
@@ -234,15 +235,15 @@ export class OrdreDuJourFinder {
     });
 
     const items = found
-      .flatMap(({ versions, justicePresentationPlans, ...ordreDuJour }) => {
+      .flatMap(({ versions, noticesDeRestitution, ...ordreDuJour }) => {
         const published = ordreDuJourContentOf(versions);
         if (!published) return [];
 
-        const [draftPlans, [validatedPlan]] = partition(
-          justicePresentationPlans.map(({ plan }) => plan),
+        const [draftNoticesDeRestitution, [validatedNoticeDeRestitution]] = partition(
+          noticesDeRestitution.map(({ noticeDeRestitution }) => noticeDeRestitution),
           ({ pdfId }) => pdfId === null,
         );
-        return [{ ...ordreDuJour, draftPlans, published, validatedPlan }];
+        return [{ ...ordreDuJour, draftNoticesDeRestitution, published, validatedNoticeDeRestitution }];
       })
       .sort((a, b) => a.published.date.getTime() - b.published.date.getTime());
 
@@ -265,47 +266,51 @@ export class OrdreDuJourFinder {
         presidentDeSeanceId: item.published.presidentDeSeanceId,
 
         presidentDeSeance: {
+          firstName: item.published.presidentDeSeanceFirstName,
           id: item.published.presidentDeSeanceId,
           lastName: item.published.presidentDeSeanceLastName,
-          firstName: item.published.presidentDeSeanceFirstName,
         },
 
+        createdAt: item.published.createdAt.toISOString(),
+        createdBy: writerOf(item.published.author),
         date: DateOnly.fromUtcDate(item.published.date).toJson(),
+        draftNoticesDeRestitution: item.draftNoticesDeRestitution.map((noticeDeRestitution) => ({
+          date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
+          id: noticeDeRestitution.id,
+          presidentDeSeance: {
+            firstName: noticeDeRestitution.presidentDeSeanceFirstName,
+            lastName: noticeDeRestitution.presidentDeSeanceLastName,
+          },
+          startTime: dateToTimeOnly(noticeDeRestitution.time),
+        })),
+        formation: item.formation,
+        noticeDeRestitution: item.validatedNoticeDeRestitution
+          ? {
+              absentMembres: item.validatedNoticeDeRestitution.membres.flatMap((m) =>
+                m.isAbsent ? [m.membreId] : [],
+              ),
+              date: DateOnly.fromUtcDate(item.validatedNoticeDeRestitution.date).toJson(),
+              endTime: item.validatedNoticeDeRestitution.endTime
+                ? dateToTimeOnly(item.validatedNoticeDeRestitution.endTime)
+                : null,
+              hasRenunciation: item.validatedNoticeDeRestitution.hasRenunciation,
+              id: item.validatedNoticeDeRestitution.id,
+              representantDsjId: item.validatedNoticeDeRestitution.representantDsjId?.toString() ?? null,
+              secretaireDeSeanceId: item.validatedNoticeDeRestitution.secretaireDeSeanceId,
+              startTime: dateToTimeOnly(item.validatedNoticeDeRestitution.time),
+            }
+          : null,
+        procesVerbalId: item.procesVerbalId,
+        seanceDate: DateOnly.fromUtcDate(item.published.seanceDate).toJson(),
         session: {
+          comment: comments.get(item.sessionId) ?? null,
+          date: sessions.get(item.sessionId)!.date.toJson(),
           id: item.sessionId,
           name: item.sessionName,
           typeDeSaisine: sessions.get(item.sessionId)!.typeDeSaisine,
-          date: sessions.get(item.sessionId)!.date.toJson(),
-          comment: comments.get(item.sessionId) ?? null,
         },
-        formation: prismaFormationEnumToFormationEnum(item.formation),
-        sessionMeetingDate: DateOnly.fromUtcDate(item.published.sessionMeetingDate).toJson(),
-        createdAt: item.published.createdAt.toISOString(),
-        createdBy: writerOf(item.published.author),
         validatedAt: item.published.validatedAt?.toISOString() ?? null,
         validatedBy: writerOf(item.published.validator),
-        officialReportId: item.officialReportId,
-        draftPresentationPlans: item.draftPlans.map((plan) => ({
-          id: plan.id,
-          date: DateOnly.fromUtcDate(plan.date).toJson(),
-          startTime: dateToTimeOnly(plan.time),
-          presidentDeSeance: {
-            firstName: plan.presidentDeSeanceFirstName,
-            lastName: plan.presidentDeSeanceLastName,
-          },
-        })),
-        presentationPlan: item.validatedPlan
-          ? {
-              id: item.validatedPlan.id,
-              date: DateOnly.fromUtcDate(item.validatedPlan.date).toJson(),
-              startTime: dateToTimeOnly(item.validatedPlan.time),
-              endTime: item.validatedPlan.endTime ? dateToTimeOnly(item.validatedPlan.endTime) : null,
-              secretaireDeSeanceId: item.validatedPlan.secretaireDeSeanceId,
-              justiceContactId: item.validatedPlan.justiceDepartmentContactId?.toString() ?? null,
-              absentMembers: item.validatedPlan.members.flatMap((m) => (m.isAbsent ? [m.memberId] : [])),
-              hasRenunciation: item.validatedPlan.hasRenunciation,
-            }
-          : null,
       })),
     };
   }
@@ -315,49 +320,49 @@ export class FoundOrdresDuJourDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
-        date: dateOnlyJsonSchema,
-        sessionMeetingDate: dateOnlyJsonSchema,
-        formation: z.enum(FormationEnum),
-        presidentDeSeance: z.object({
-          id: z.string().nullable(),
-          firstName: z.string(),
-          lastName: z.string(),
-        }),
         createdAt: z.iso.datetime(),
         createdBy: writerSchema,
-        validatedAt: z.iso.datetime().nullable(),
-        validatedBy: writerSchema,
-        officialReportId: z.string().nullable(),
+        date: dateOnlyJsonSchema,
+        draftNoticesDeRestitution: z.array(
+          z.object({
+            date: dateOnlyJsonSchema,
+            id: z.string(),
+            presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
+            startTime: timeOnlySchema,
+          }),
+        ),
+        formation: z.enum(FormationEnum),
+        id: z.string(),
+        /** the validated notice, the only one that holds the ordre du jour for good */
+        noticeDeRestitution: z
+          .object({
+            absentMembres: z.array(z.string()),
+            date: dateOnlyJsonSchema,
+            endTime: timeOnlySchema.nullable(),
+            hasRenunciation: z.boolean(),
+            id: z.string(),
+            representantDsjId: z.string().nullable(),
+            secretaireDeSeanceId: z.string().nullable(),
+            startTime: timeOnlySchema,
+          })
+          .nullable(),
+        presidentDeSeance: z.object({
+          firstName: z.string(),
+          id: z.string().nullable(),
+          lastName: z.string(),
+        }),
+        procesVerbalId: z.string().nullable(),
+        seanceDate: dateOnlyJsonSchema,
         session: z.object({
+          /** the default comment of its session in a notice */
+          comment: z.string().nullable(),
+          date: dateOnlyJsonSchema,
           id: z.string(),
           name: z.string(),
           typeDeSaisine: z.enum(TypeDeSaisineEnum),
-          date: dateOnlyJsonSchema,
-          /** the default comment of its session in a notice */
-          comment: z.string().nullable(),
         }),
-        draftPresentationPlans: z.array(
-          z.object({
-            id: z.string(),
-            date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
-            presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
-          }),
-        ),
-        /** the validated notice, the only one that holds the ordre du jour for good */
-        presentationPlan: z
-          .object({
-            id: z.string(),
-            date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
-            endTime: timeOnlySchema.nullable(),
-            hasRenunciation: z.boolean(),
-            secretaireDeSeanceId: z.string().nullable(),
-            justiceContactId: z.string().nullable(),
-            absentMembers: z.array(z.string()),
-          })
-          .nullable(),
+        validatedAt: z.iso.datetime().nullable(),
+        validatedBy: writerSchema,
       }),
     ),
   }),

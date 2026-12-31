@@ -52,17 +52,15 @@ export function magistratTitledFullName(magistrat: MagistratNames & { civility: 
   return withCivility(magistrat.civility, fullName);
 }
 
-/** the name printed in session documents (ordre du jour, official report, presentation plan), first name first */
+/** the name printed in session documents (ordre du jour, procès-verbal, notice de restitution), first name first */
 export function magistratDocumentName(magistrat: MagistratNames & { civility: string }): string {
   const name = writeFullName(magistrat, ({ firstName, lastName }) => `${firstName}\u00A0${lastName}`);
   return withCivility(magistrat.civility, name);
 }
 
-export function proposedMagistratName(nominationFile: {
+export function proposedMagistratName(proposition: {
   detectedMagistrat: MagistratNames | null;
   name: string;
 }): string {
-  return nominationFile.detectedMagistrat
-    ? magistratFullName(nominationFile.detectedMagistrat)
-    : nominationFile.name;
+  return proposition.detectedMagistrat ? magistratFullName(proposition.detectedMagistrat) : proposition.name;
 }

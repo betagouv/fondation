@@ -16,9 +16,8 @@ function removedWord(text: string, writtenHere: boolean): HTMLElement {
 }
 
 /**
- * what a block reads, and where each of its offsets sits in the document. A block made of
- * paragraphs breaks its text and spends a position on each one, so counting the characters alone
- * would both glue words together and drift.
+ * a block made of paragraphs spends a position on each one: counting the characters alone would both glue words
+ * together and drift
  */
 function readable(block: PMNode, blockPos: number): { positionAt: (offset: number) => number; text: string } {
   const runs: { from: number; length: number; start: number }[] = [];
@@ -41,20 +40,19 @@ function readable(block: PMNode, blockPos: number): { positionAt: (offset: numbe
   });
 
   return {
-    text,
     positionAt: (offset) => {
       const run = runs.findLast(({ start }) => start <= offset);
       if (!run) return blockPos + 1;
 
       return run.from + Math.min(offset - run.start, run.length);
     },
+    text,
   };
 }
 
 /**
- * marks what an edited block no longer shares with the text the document proposes: the words the
- * ordre du jour wrote on yellow, the ones written here on orange, the dropped ones struck through beside
- * them. The block holds both texts, so nothing is asked of the server.
+ * the words the ordre du jour wrote are on yellow, the ones written here on orange and the dropped ones struck
+ * through
  */
 export function changedWordsOf(doc: PMNode, blocks: ReadonlySet<string>): Decoration[] {
   const decorations: Decoration[] = [];

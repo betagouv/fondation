@@ -14,7 +14,7 @@ export class ActionLogRepository {
       at: line.at,
       groupKey: groupKeyOf(line),
       impersonatorId: line.impersonatorId,
-      nominationFileId: 'nominationFileId' in line.target ? line.target.nominationFileId : null,
+      propositionId: 'propositionId' in line.target ? line.target.propositionId : null,
       sessionId: 'sessionId' in line.target ? line.target.sessionId : null,
       targetId: targetIdOf(line.target),
       targetType: line.target.type,

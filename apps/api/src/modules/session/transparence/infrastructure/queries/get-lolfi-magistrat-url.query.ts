@@ -8,38 +8,38 @@ import { buildMagistratLolfiUrl } from '../../../../../utils/build-magistrat-lol
 import { unaccent } from '../../../../../utils/unaccent';
 import { Db } from '../../../../framework/database';
 import type { RoleEnum } from '../../../../shared/role.enum';
-import { NominationSessionFinder } from '../finders/transparence-session.finder';
+import { SessionFinder } from '../finders/session.finder';
 
 @Injectable()
 export class GetLolfiMagistratUrlQuery {
   constructor(
     private readonly db: Db,
-    private readonly sessions: NominationSessionFinder,
+    private readonly sessions: SessionFinder,
   ) {}
 
   async handle(query: {
-    nominationFileId: string;
+    propositionId: string;
     role: RoleEnum;
     sessionId: string;
   }): Promise<LolfiMagistratUrlDto> {
     const id = await this.db.withTransaction(async () => {
       await this.sessions.getVisible(query);
-      const nominationFile = await this.db.tx.dossierDeNomination.findUnique({
-        where: { id: query.nominationFileId, sessionId: query.sessionId },
+      const proposition = await this.db.tx.proposition.findUnique({
         select: {
-          name: true,
           detectedMagistrat: { select: { externalId: true } },
-        } satisfies Prisma.DossierDeNominationSelect,
+          name: true,
+        } satisfies Prisma.PropositionSelect,
+        where: { id: query.propositionId, sessionId: query.sessionId },
       });
 
-      if (!nominationFile) return null;
+      if (!proposition) return null;
 
-      if (nominationFile.detectedMagistrat?.externalId) {
-        return nominationFile.detectedMagistrat.externalId;
+      if (proposition.detectedMagistrat?.externalId) {
+        return proposition.detectedMagistrat.externalId;
       }
 
       const search = unaccent(
-        nominationFile.name
+        proposition.name
           .toLowerCase()
           .replace(/\s*\(vivier: .+\)\s*$/, '')
           .trim(),

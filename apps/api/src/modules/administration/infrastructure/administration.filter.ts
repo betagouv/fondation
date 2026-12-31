@@ -10,10 +10,10 @@ import { catchError, Observable, throwError } from 'rxjs';
 
 import {
   CantDeactivateOwnAccount,
-  CantGiveAdminAMemberRole,
+  CantGiveAdminAMembreRole,
   CantGiveTechnicalAccountThisRole,
   CantManageTechnicalAccounts,
-  CantPromoteMemberToAdmin,
+  CantPromoteMembreToAdmin,
   CantResetPasswordOfDeactivatedAccount,
   EmailAlreadyTaken,
 } from '../domain/user';
@@ -24,7 +24,7 @@ export class AdministrationErrorMapper implements NestInterceptor {
     return next.handle().pipe(
       catchError((error: unknown) =>
         throwError(() => {
-          if (error instanceof CantPromoteMemberToAdmin) {
+          if (error instanceof CantPromoteMembreToAdmin) {
             throw new BadRequestException({
               validationError: `Impossible de transformer un membre en administrateur`,
             });
@@ -42,7 +42,7 @@ export class AdministrationErrorMapper implements NestInterceptor {
             });
           }
 
-          if (error instanceof CantGiveAdminAMemberRole) {
+          if (error instanceof CantGiveAdminAMembreRole) {
             return new BadRequestException({
               validationError: `Retirez d'abord les droits administrateur`,
             });

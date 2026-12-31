@@ -17,16 +17,16 @@ import {
 type Observations = ListedFollowedUpObservationsDto['items'];
 
 const DURAND = {
-  currentPosition: 'Vice-présidente du tribunal judiciaire de LILLE',
+  currentPoste: 'Vice-présidente du tribunal judiciaire de LILLE',
   id: 'magistrat-1',
   name: 'DURAND Claire',
 };
 
-const KOFFI_FILE = {
-  id: 'file-3',
-  magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+const KOFFI_PROPOSITION = {
+  id: 'proposition-3',
+  magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
   number: 3,
-  targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
+  targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
 };
 
 const JUNE = {
@@ -48,8 +48,8 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 4, month: 6, year: 2028 },
       followUp: 'ALERT',
       id: 'observation-1',
-      nominationFile: KOFFI_FILE,
       observant: DURAND,
+      proposition: KOFFI_PROPOSITION,
     },
     session: JUNE,
     tracking: JUNE_TRACKING,
@@ -60,19 +60,19 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 2, month: 6, year: 2028 },
       followUp: 'INTERESTING',
       id: 'observation-2',
-      nominationFile: {
-        id: 'file-7',
+      observant: DURAND,
+      proposition: {
+        id: 'proposition-7',
         // not detected in LOLFI: no link to a magistrat page
         magistrat: {
-          currentPosition: 'Substitut du procureur TJ ARRAS',
+          currentPoste: 'Substitut du procureur TJ ARRAS',
           grade: 'II',
           id: null,
           name: 'MARTIN Paul',
         },
         number: 7,
-        targeted: { grade: 'I', position: 'Procureur adjoint TJ LILLE' },
+        targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
       },
-      observant: DURAND,
     },
     session: JUNE,
     tracking: JUNE_TRACKING,
@@ -80,24 +80,24 @@ const OBSERVATIONS: Observations = [
   {
     laterPropositions: [
       {
-        id: 'file-30',
+        id: 'proposition-30',
         number: 30,
         session: { date: JUNE.date, id: JUNE.id, name: JUNE.name },
-        targeted: { grade: 'I', position: 'Présidente de chambre CA DOUAI' },
+        targeted: { grade: 'I', poste: 'Présidente de chambre CA DOUAI' },
       },
     ],
     observation: {
       dateReception: { day: 10, month: 3, year: 2028 },
       followUp: 'REFERENCE',
       id: 'observation-3',
-      nominationFile: { ...KOFFI_FILE, id: 'file-12', number: 12 },
       observant: DURAND,
+      proposition: { ...KOFFI_PROPOSITION, id: 'proposition-12', number: 12 },
     },
     session: {
       date: { day: 2, month: 3, year: 2028 },
       id: 'session-march',
       name: 'Transparence du 2 mars 2028',
-      status: 'REPORTED',
+      status: 'RESTITUE',
     },
     tracking: UNTRACKED,
   },
@@ -107,12 +107,12 @@ const OBSERVATIONS: Observations = [
       dateReception: { day: 3, month: 11, year: 2027 },
       followUp: 'ALERT',
       id: 'observation-4',
-      nominationFile: { ...KOFFI_FILE, id: 'file-21', number: 21 },
       observant: {
-        currentPosition: null,
+        currentPoste: null,
         id: 'magistrat-2',
         name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
       },
+      proposition: { ...KOFFI_PROPOSITION, id: 'proposition-21', number: 21 },
     },
     session: {
       date: { day: 15, month: 10, year: 2027 },
@@ -153,7 +153,12 @@ function FollowedUpObservationsPageStory(props: {
 }
 
 const meta = {
-  args: { dataset: 'blocs', loadFails: false, nextPageFails: false },
+  title: 'Pages/Observations/FollowedUpObservationsPage',
+  component: FollowedUpObservationsPageStory,
+  parameters: {
+    layout: 'fullscreen',
+    router: { initialEntries: [ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE] },
+  },
   argTypes: {
     dataset: { control: 'inline-radio', options: Object.keys(datasets) },
     loadFails: { control: 'boolean', description: 'La liste répond par une erreur.' },
@@ -162,6 +167,7 @@ const meta = {
       description: 'La première page arrive, la suivante répond par une erreur.',
     },
   },
+  args: { dataset: 'blocs', loadFails: false, nextPageFails: false },
   beforeEach: ({ args, msw }) => {
     const items = datasets[args.dataset] ?? [];
     msw.use(
@@ -189,12 +195,6 @@ const meta = {
       ),
     );
   },
-  component: FollowedUpObservationsPageStory,
-  parameters: {
-    layout: 'fullscreen',
-    router: { initialEntries: [ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE] },
-  },
-  title: 'Pages/Observations/FollowedUpObservationsPage',
 } satisfies Meta<typeof FollowedUpObservationsPageStory>;
 
 export default meta;

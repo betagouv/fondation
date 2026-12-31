@@ -93,7 +93,7 @@ test.describe('Administration', () => {
     expect(changes).toEqual([{ changedBy: admin['@user']!.id, status: 'ACTIVE' }]);
   });
 
-  test('should record each change a member of the Fondation team makes to a technical account', async ({
+  test('should record each change a membre of the Fondation team makes to a technical account', async ({
     expect,
     sql,
     teamMember,
@@ -248,7 +248,7 @@ test.describe('Administration', () => {
     expect(changes).toEqual([{ status: 'ACTIVE' }, { status: 'DEACTIVATED' }]);
   });
 
-  test('should refuse the role of a member to an admin until their admin right is taken back', async ({
+  test('should refuse the role of a membre to an admin until their admin right is taken back', async ({
     admin,
     agent,
     expect,
@@ -269,37 +269,37 @@ test.describe('Administration', () => {
     expect,
     registerUser,
   }) => {
-    const holder = await registerUser('MEMBRE_DU_PARQUET');
+    const user = await registerUser('MEMBRE_DU_PARQUET');
     await admin.administration.updateRole({
       body: { role: 'PRESIDENT_SUPPLEANT_PARQUET' },
-      path: { userId: holder.id },
+      path: { userId: user.id },
       throwOnError: true,
     });
 
-    const { data } = await admin.administration.listFonctionAuCsmHolders({ throwOnError: true });
+    const { data } = await admin.administration.listFonctionsAuCsmAttribuees({ throwOnError: true });
 
-    expect(data.items.find(({ role }) => role.id === 'PRESIDENT_SUPPLEANT_PARQUET')?.holder).toMatchObject({
-      id: holder.id,
+    expect(data.items.find(({ role }) => role.id === 'PRESIDENT_SUPPLEANT_PARQUET')?.user).toMatchObject({
+      id: user.id,
       nextRole: { id: 'MEMBRE_PARQUET', label: 'Membre du parquet' },
     });
   });
 
-  test.describe('Given a logged-in member', () => {
-    test('should log the member out when an admin changes the password', async ({ admin, expect, member }) => {
+  test.describe('Given a logged-in membre', () => {
+    test('should log the membre out when an admin changes the password', async ({ admin, expect, membre }) => {
       await admin.administration.updatePassword({
         body: { password: strongPassword() },
-        path: { userId: member['@user']!.id },
+        path: { userId: membre['@user']!.id },
         throwOnError: true,
       });
 
-      const { response } = await member.auth.introspectSession();
+      const { response } = await membre.auth.introspectSession();
       expect(response?.status).toBe(401);
     });
 
-    test('should log the member out when an admin deactivates the account', async ({ admin, expect, member }) => {
-      await admin.administration.deactivate({ path: { userId: member['@user']!.id }, throwOnError: true });
+    test('should log the membre out when an admin deactivates the account', async ({ admin, expect, membre }) => {
+      await admin.administration.deactivate({ path: { userId: membre['@user']!.id }, throwOnError: true });
 
-      const { response } = await member.auth.introspectSession();
+      const { response } = await membre.auth.introspectSession();
       expect(response?.status).toBe(401);
     });
   });
@@ -317,8 +317,8 @@ test.describe('Administration', () => {
     });
   });
 
-  test.describe('Given an impersonated member', () => {
-    test('should end the impersonation once the member is deactivated, while the admin session goes on', async ({
+  test.describe('Given an impersonated membre', () => {
+    test('should end the impersonation once the membre is deactivated, while the admin session goes on', async ({
       admin,
       baseUrl,
       expect,
@@ -349,7 +349,7 @@ test.describe('Administration', () => {
     });
   });
 
-  test.describe('Given a deactivated member', () => {
+  test.describe('Given a deactivated membre', () => {
     test('should detail the account with its status changes and their authors since its creation, the latest first, and no password reset', async ({
       admin,
       expect,
@@ -375,7 +375,7 @@ test.describe('Administration', () => {
       expect(data.canResetPassword).toBe(false);
     });
 
-    test('should refuse the login of the member', async ({ admin, baseUrl, expect, registerUser }) => {
+    test('should refuse the login of the membre', async ({ admin, baseUrl, expect, registerUser }) => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
 
@@ -385,7 +385,7 @@ test.describe('Administration', () => {
       expect(response?.status).toBe(401);
     });
 
-    test('should let the member log in again once reactivated', async ({ admin, baseUrl, expect, registerUser }) => {
+    test('should let the membre log in again once reactivated', async ({ admin, baseUrl, expect, registerUser }) => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
       await admin.administration.reactivate({ path: { userId: user.id }, throwOnError: true });
@@ -396,7 +396,7 @@ test.describe('Administration', () => {
       expect(response?.status).toBe(204);
     });
 
-    test('should refuse to impersonate the member', async ({ admin, expect, registerUser }) => {
+    test('should refuse to impersonate the membre', async ({ admin, expect, registerUser }) => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
 
@@ -404,15 +404,15 @@ test.describe('Administration', () => {
       expect(response?.status).toBe(400);
     });
 
-    test('should leave the member out of the members', async ({ admin, expect, registerUser }) => {
+    test('should leave the membre out of the membres', async ({ admin, expect, registerUser }) => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
 
-      const { data } = await admin.members.listMembers({ query: { search: user.email }, throwOnError: true });
+      const { data } = await admin.membres.listMembres({ query: { search: user.email }, throwOnError: true });
       expect(data.items).toEqual([]);
     });
 
-    test('should list the member with their status when every status is asked for', async ({
+    test('should list the membre with their status when every status is asked for', async ({
       admin,
       expect,
       registerUser,
@@ -420,14 +420,14 @@ test.describe('Administration', () => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
 
-      const { data } = await admin.members.listMembers({
+      const { data } = await admin.membres.listMembres({
         query: { search: user.email, statuses: ['ACTIVE', 'DEACTIVATED'] },
         throwOnError: true,
       });
       expect(data.items).toEqual([expect.objectContaining({ id: user.id, status: 'DEACTIVATED' })]);
     });
 
-    test('should list the member among the deactivated users only', async ({ admin, expect, registerUser }) => {
+    test('should list the membre among the deactivated users only', async ({ admin, expect, registerUser }) => {
       const user = await registerUser('MEMBRE_COMMUN');
       await admin.administration.deactivate({ path: { userId: user.id }, throwOnError: true });
 

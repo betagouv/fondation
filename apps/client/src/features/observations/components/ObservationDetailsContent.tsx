@@ -17,38 +17,38 @@ import { ObservationIdentityCard } from './ObservationIdentityCard';
 type ObservationDetailsContentProps = {
   backTo: string;
   context: 'sg' | 'membre';
-  memberCommentSaveStatus: SaveStatus;
-  nominationFileId: string;
+  membreCommentSaveStatus: SaveStatus;
   observation: GetObservationDetailsResponseDto;
   observationId: string;
-  onDownloadFile: (file: { id: string; name: string }) => void;
-  onOpenFile: (file: { id: string; name: string }) => void;
-  onRetryMemberComment?: () => void;
-  onUpdateMemberComment?: (comment: string) => void;
+  onDownloadAttachment: (attachment: { id: string; name: string }) => void;
+  onOpenAttachment: (attachment: { id: string; name: string }) => void;
+  onRetryMembreComment?: () => void;
+  onUpdateMembreComment?: (comment: string) => void;
+  propositionId: string;
   sessionId: string;
   /** the text a save still carries, which the observation read again may not hold */
-  unsavedMemberComment?: string;
+  unsavedMembreComment?: string;
   uploadFiles?: FilesUploader;
 };
 
 export function ObservationDetailsContent({
   backTo,
   context,
-  memberCommentSaveStatus,
-  nominationFileId,
+  membreCommentSaveStatus,
   observation,
-  onDownloadFile,
-  onOpenFile,
-  onRetryMemberComment,
-  onUpdateMemberComment,
+  onDownloadAttachment,
+  onOpenAttachment,
+  onRetryMembreComment,
+  onUpdateMembreComment,
+  propositionId,
   sessionId,
-  unsavedMemberComment,
+  unsavedMembreComment,
   uploadFiles,
 }: ObservationDetailsContentProps) {
   const relatedPropositions = observation.relatedPropositions ?? [];
-  const { memberComment } = observation;
-  const isCommentPrivate = memberComment?.visibility === 'PRIVATE';
-  const comment = memberComment?.visibility === 'VISIBLE' ? memberComment.comment : '';
+  const { membreComment } = observation;
+  const isCommentPrivate = membreComment?.visibility === 'PRIVATE';
+  const comment = membreComment?.visibility === 'VISIBLE' ? membreComment.comment : '';
 
   return (
     <DetailsPageLayout
@@ -64,66 +64,66 @@ export function ObservationDetailsContent({
         <ObservationDetailsHeader
           backTo={backTo}
           context={context}
-          nominationFileId={nominationFileId}
           observation={observation}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       }
       identity={
         <ObservationIdentityCard
           context={context}
-          nominationFileId={nominationFileId}
           observation={observation}
+          propositionId={propositionId}
           sessionId={sessionId}
         />
       }
       wideIdentity
     >
       <ObservationAttachmentsCard
-        nominationFileId={nominationFileId}
         observation={observation}
-        onDownloadFile={onDownloadFile}
-        onOpenFile={onOpenFile}
+        onDownloadAttachment={onDownloadAttachment}
+        onOpenAttachment={onOpenAttachment}
+        propositionId={propositionId}
         sessionId={sessionId}
       />
 
       <ObservationAuditionCard
-        nominationFileId={nominationFileId}
         observation={observation}
+        propositionId={propositionId}
         sessionId={sessionId}
       />
 
       {observation.description || observation.canEdit ? (
         <DetailsCard>
           <ObservationDescription
-            nominationFileId={nominationFileId}
             observation={observation}
+            propositionId={propositionId}
             sessionId={sessionId}
           />
         </DetailsCard>
       ) : null}
 
-      {/* a comment refused stays on screen as long as its text is not saved: the member copies it rather than loses it */}
+      {/* a comment refused stays on screen as long as its text is not saved: the membre copies it rather than loses it */}
       {context === 'membre' &&
         (isCommentPrivate ||
           comment ||
-          unsavedMemberComment !== undefined ||
-          (observation.canComment && onUpdateMemberComment)) && (
+          unsavedMembreComment !== undefined ||
+          (observation.canComment && onUpdateMembreComment)) && (
           <DetailsCard>
-            <h2 className="fr-h4" id="member-comment-label">
+            <h2 className="fr-h4" id="membre-comment-label">
               <FormattedMessage defaultMessage="Mon commentaire" />
             </h2>
             {isCommentPrivate ? (
               <PrivateContentNotice />
             ) : (
               <TipTapEditor
-                ariaLabelledby="member-comment-label"
-                onChange={onUpdateMemberComment}
-                onRetry={onRetryMemberComment}
+                ariaLabelledby="membre-comment-label"
+                onChange={onUpdateMembreComment}
+                onRetry={onRetryMembreComment}
                 readOnly={!observation.canComment}
-                saveStatus={memberCommentSaveStatus}
+                saveStatus={membreCommentSaveStatus}
                 uploadFiles={uploadFiles}
-                value={unsavedMemberComment ?? comment}
+                value={unsavedMembreComment ?? comment}
               />
             )}
           </DetailsCard>
@@ -151,15 +151,15 @@ export function ObservationDetailsContent({
                           />
                         </span>
                       )}
-                      <span className="block">{proposition.proposedPosition ?? '-'}</span>
+                      <span className="block">{proposition.proposedPoste ?? '-'}</span>
                     </span>
                   }
                   enlargeLink
                   linkProps={{
                     to: getObservationDetailsPath({
                       context,
-                      nominationFileId: proposition.nominationFileId,
                       observationId: proposition.observationId,
+                      propositionId: proposition.propositionId,
                       sessionId,
                     }),
                   }}

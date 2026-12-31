@@ -7,14 +7,14 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 
 import {
-  type SessionOutcome,
-  useNominationFilesTable,
-} from '@/features/nomination-files-table/context/files-table.context';
-import { NominationFilesTableProvider } from '@/features/nomination-files-table/context/NominationFilesTableProvider';
-import { useExportFailure } from '@/features/nomination-files-table/hooks/useExportFailure';
-import { useSessionFilesFilters } from '@/features/nomination-files-table/hooks/useSessionFilesFilters';
+  type SessionIssue,
+  usePropositionsTable,
+} from '@/features/propositions-table/context/propositions-table.context';
+import { PropositionsTableProvider } from '@/features/propositions-table/context/PropositionsTableProvider';
+import { useExportFailure } from '@/features/propositions-table/hooks/useExportFailure';
+import { useSessionPropositionsFilters } from '@/features/propositions-table/hooks/useSessionPropositionsFilters';
 import { AuditionRoleBadge } from '@/shared/components/audition-role-badge';
-import { ReporterTagList } from '@/shared/components/reporter-tag';
+import { RapporteurTagList } from '@/shared/components/rapporteur-tag';
 import type { FormationEnum } from '@/shared/enums/formation.enum';
 import {
   DataTable,
@@ -29,7 +29,7 @@ import {
   getMagistratDetailsPath,
   getObservationDetailsPath,
   getSessionPath,
-  openedDossierSearch,
+  openedPropositionSearch,
 } from '@/utils/route-path.utils';
 import { formatPhoneNumber } from '@/utils/string.utils';
 import { toScheduledDate } from '@/utils/time-only.util';
@@ -50,15 +50,15 @@ export function SessionAuditionsTable(props: {
   context: AuditionsContext;
   filtersSlot: Element | null;
   formation: FormationEnum;
-  outcomes: readonly SessionOutcome[];
+  issues: readonly SessionIssue[];
   sessionId: string;
   toolbarSlot: Element | null;
 }) {
   return (
-    <NominationFilesTableProvider
+    <PropositionsTableProvider
       canManage={props.canManage}
       formation={props.formation}
-      outcomes={props.outcomes}
+      issues={props.issues}
       sessionId={props.sessionId}
     >
       <SessionAuditionsContent
@@ -67,7 +67,7 @@ export function SessionAuditionsTable(props: {
         sessionId={props.sessionId}
         toolbarSlot={props.toolbarSlot}
       />
-    </NominationFilesTableProvider>
+    </PropositionsTableProvider>
   );
 }
 
@@ -78,9 +78,9 @@ function SessionAuditionsContent(props: {
   toolbarSlot: Element | null;
 }) {
   const intl = useIntl();
-  const filters = useSessionFilesFilters();
+  const filters = useSessionPropositionsFilters();
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
-    columnFilters: [] as { id: 'reporters'; value: string[] }[],
+    columnFilters: [] as { id: 'rapporteurs'; value: string[] }[],
     globalFilter: '',
     sorting: [] as [] | [{ desc: boolean; id: 'auditionDate' }],
   });
@@ -88,7 +88,7 @@ function SessionAuditionsContent(props: {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteSessionAuditionsQuery({
       filters: {
-        reporterIds: tableState.columnFilters.find(({ id }) => id === 'reporters')?.value ?? [],
+        rapporteurIds: tableState.columnFilters.find(({ id }) => id === 'rapporteurs')?.value ?? [],
         search: tableState.globalFilter ?? '',
         sortBy: tableState.sorting[0]?.id ?? null,
         sortDesc: tableState.sorting[0]?.desc ?? false,
@@ -96,7 +96,7 @@ function SessionAuditionsContent(props: {
       sessionId: props.sessionId,
     });
   const { data: counts } = useSessionAuditionsCountsQuery({ sessionId: props.sessionId });
-  const { canManage } = useNominationFilesTable();
+  const { canManage } = usePropositionsTable();
   const exportAsExcel = useListSessionAuditionsAsExcelMutation();
   const onExportFailure = useExportFailure();
 
@@ -131,14 +131,14 @@ function SessionAuditionsContent(props: {
         size: 210,
       }),
       h.display({
-        cell: reportersCell,
+        cell: rapporteursCell,
         header: intl.formatMessage({ defaultMessage: 'Rapporteur(s)' }),
-        id: 'reporters',
-        meta: { filters: filters.reporters },
+        id: 'rapporteurs',
+        meta: { filters: filters.rapporteurs },
         size: 170,
       }),
     ];
-    // the members never reach the magistrats: their contact stays with the secretariat
+    // the membres never reach the magistrats: their contact stays with the secretariat
     if (props.context === 'membre') return columns;
 
     return [
@@ -150,7 +150,7 @@ function SessionAuditionsContent(props: {
         size: 260,
       }),
     ];
-  }, [filters.reporters, intl, props.context]);
+  }, [filters.rapporteurs, intl, props.context]);
 
   const auditions = useMemo(() => data?.items ?? [], [data]);
   const table = useReactTable({
@@ -253,7 +253,7 @@ const magistratCell = (context: AuditionsContext) =>
       ) : (
         <span className="font-medium text-(--text-default-grey)">{magistrat.name}</span>
       )}
-      {magistrat.currentPosition && <span className="text-xs leading-6">{magistrat.currentPosition}</span>}
+      {magistrat.currentPoste && <span className="text-xs leading-6">{magistrat.currentPoste}</span>}
     </div>
   ));
 
@@ -266,7 +266,7 @@ function AuditionPropositions(props: { audition: SessionAudition; context: Audit
       {props.audition.propositions.map((proposition) => (
         <li
           className="fr-p-0 flex flex-col items-start gap-1 leading-7"
-          key={proposition.observationId ?? proposition.nominationFileId}
+          key={proposition.observationId ?? proposition.propositionId}
         >
           <AuditionRoleBadge role={props.audition.role} />
           <PropositionLink context={props.context} proposition={proposition} />
@@ -280,13 +280,13 @@ function PropositionLink(props: {
   context: AuditionsContext;
   proposition: SessionAudition['propositions'][number];
 }) {
-  const { nominationFileId, observationId } = props.proposition;
-  const { sessionId } = useNominationFilesTable();
+  const { observationId, propositionId } = props.proposition;
+  const { sessionId } = usePropositionsTable();
   const to = observationId
-    ? getObservationDetailsPath({ context: props.context, nominationFileId, observationId, sessionId })
+    ? getObservationDetailsPath({ context: props.context, observationId, propositionId, sessionId })
     : {
         pathname: getSessionPath({ context: props.context, sessionId }),
-        search: openedDossierSearch(nominationFileId),
+        search: openedPropositionSearch(propositionId),
       };
 
   return (
@@ -327,7 +327,9 @@ function AuditionSchedule(props: { audition: SessionAudition['audition'] }) {
   );
 }
 
-const reportersCell = rowCell<SessionAudition>(({ reporters }) => <ReporterTagList reporters={reporters} />);
+const rapporteursCell = rowCell<SessionAudition>(({ rapporteurs }) => (
+  <RapporteurTagList rapporteurs={rapporteurs} />
+));
 
 function EmailAddress(props: { email: string }) {
   const [local, domain] = props.email.split('@');

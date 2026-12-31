@@ -35,7 +35,7 @@ export class LolfiDesiderataIngestor {
   }): Promise<{ success: boolean }> {
     const self = this; // oxlint-disable-line @typescript-eslint/no-this-alias
     const mappingResult = { success: true };
-    // Read from the file rather than from the inserted rows: a wish rejected for an unknown candidate or position is not absent
+    // Read from the file rather than from the inserted rows: a wish rejected for an unknown candidate or poste is not absent
     let presentIds: number[] = [];
 
     // oxlint-disable-next-line require-yield
@@ -84,11 +84,6 @@ export class LolfiDesiderataIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'desiderata',
-      schema: RawCandidateWishSchema,
-      job: options.job,
-      file: options.file,
       beforeSucceeding: async () => {
         // A file without a single wish is a truncated extraction, not the absence of them all
         if (presentIds.length === 0) this.logger.warn('DESIDERATA.xml holds no wish: no absence is dated');
@@ -96,6 +91,11 @@ export class LolfiDesiderataIngestor {
 
         return undefined;
       },
+      file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawCandidateWishSchema,
+      tag: 'desiderata',
     });
 
     return { success: success && mappingResult.success };
@@ -127,8 +127,8 @@ export class LolfiDesiderataIngestor {
           const error =
             u.unknownCandidateId !== null
               ? `candidat "${u.unknownCandidateId}" inconnu`
-              : u.unknownPositionId !== null
-                ? `poste souhaité "${u.unknownPositionId}" inconnu`
+              : u.unknownPosteId !== null
+                ? `poste souhaité "${u.unknownPosteId}" inconnu`
                 : null;
 
           if (!error) continue;
@@ -159,10 +159,10 @@ export class LolfiDesiderataIngestor {
 }
 
 const RawCandidateWishSchema = z.object({
-  num_desiderata: z.coerce.number().int().gt(0),
-  num_candidat: z.coerce.number().int().gt(0),
-  num_emploi_cible: z.coerce.number().int().gt(0),
   date_enregistrement: RawLolfiDate,
+  num_candidat: z.coerce.number().int().gt(0),
+  num_desiderata: z.coerce.number().int().gt(0),
+  num_emploi_cible: z.coerce.number().int().gt(0),
 });
 
 type RawCandidateWish = z.infer<typeof RawCandidateWishSchema>;

@@ -11,7 +11,7 @@ import { AffectationVersionFinder } from '../finders/affectation-version.finder'
 
 const PERSON_SELECT = { firstName: true, id: true, lastName: true } satisfies Prisma.UserSelect;
 
-/** the version the members read, and the one the secretariat works on until it publishes it */
+/** the version the membres read, and the one the secretariat works on until it publishes it */
 @Injectable()
 export class DetailAffectationHistoryQuery {
   constructor(
@@ -22,7 +22,6 @@ export class DetailAffectationHistoryQuery {
   @Transactional()
   async handle(query: { sessionId: string }): Promise<DetailedAffectationHistoryDto> {
     const published = await this.db.tx.affectationVersion.findFirst({
-      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
       orderBy: { version: 'desc' },
       select: {
         datePublication: true,
@@ -30,10 +29,10 @@ export class DetailAffectationHistoryQuery {
         user: { select: PERSON_SELECT },
         version: true,
       } satisfies Prisma.AffectationVersionSelect,
+      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
     });
 
     const pending = await this.db.tx.affectationVersion.findFirst({
-      where: { sessionId: query.sessionId, statut: 'BROUILLON' },
       orderBy: { version: 'desc' },
       select: {
         author: { select: PERSON_SELECT },
@@ -41,13 +40,14 @@ export class DetailAffectationHistoryQuery {
         id: true,
         version: true,
       } satisfies Prisma.AffectationVersionSelect,
+      where: { sessionId: query.sessionId, statut: 'BROUILLON' },
     });
 
     const status = await this.versions.publicationStatus({
       draftVersionId: pending?.id ?? null,
       publishedVersionId: published?.id ?? null,
     });
-    // a draft back to the published reporters is no change: the members already read it
+    // a draft back to the published rapporteurs is no change: the membres already read it
     const isPending = status === 'NEVER_PUBLISHED' || status === 'UNPUBLISHED_CHANGES';
 
     return {

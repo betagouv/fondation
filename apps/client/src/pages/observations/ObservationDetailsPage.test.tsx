@@ -29,16 +29,16 @@ Range.prototype.getBoundingClientRect = () => new DOMRect();
 document.elementFromPoint = () => null;
 
 const OBSERVATION: GetObservationDetailsResponseDto = {
+  attachments: [],
   canComment: true,
   canEdit: false,
   canManageAttachments: false,
   description: 'Demande que son ancienneté soit prise en compte.',
-  files: [],
   followUp: null,
   followUpComment: null,
   id: 'observation-1',
   isArchived: false,
-  memberComment: null,
+  membreComment: null,
   observant: {
     audition: null,
     auditionScheduling: 'NOT_IN_PROGRESS',
@@ -47,15 +47,15 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
     id: 'magistrat-2',
     name: 'LEROY Paul',
   },
-  observedMagistrat: { detectedMagistratId: null, name: 'DURAND Camille', proposedPosition: null },
+  observedMagistrat: { detectedMagistratId: null, name: 'DURAND Camille', proposedPoste: null },
   receptionDate: { day: 10, month: 3, year: 2026 },
   relatedPropositions: [],
 };
 
 const PATH = getObservationDetailsPath({
   context: 'membre',
-  nominationFileId: 'file-1',
   observationId: 'observation-1',
+  propositionId: 'proposition-1',
   sessionId: 'session-1',
 });
 const SAVE_DELAY_MS = 2_000;
@@ -65,7 +65,7 @@ function mountObservation() {
   const client = new QueryClient({
     defaultOptions: { mutations: { retryDelay: 1 }, queries: { retry: false } },
   });
-  client.setQueryData(authKeys.introspectSession(), { id: 'member-1', role: 'MEMBRE_DU_SIEGE' });
+  client.setQueryData(authKeys.introspectSession(), { id: 'membre-1', role: 'MEMBRE_DU_SIEGE' });
   const router = createMemoryRouter(
     [
       {
@@ -129,7 +129,7 @@ describe('ObservationDetailsPage', () => {
   });
 
   it('tells the comment is saved once the API took it', async () => {
-    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    vi.spyOn($api.observations, 'writeMembreComment').mockResolvedValue({} as never);
     const { write } = await renderObservation();
 
     await write('Argument recevable');
@@ -139,7 +139,7 @@ describe('ObservationDetailsPage', () => {
 
   it('finds the comment written on coming back to the observation', async () => {
     let savedComment = '';
-    vi.spyOn($api.observations, 'writeMemberComment').mockImplementation(async ({ body }) => {
+    vi.spyOn($api.observations, 'writeMembreComment').mockImplementation(async ({ body }) => {
       savedComment = body.comment;
       return {} as never;
     });
@@ -149,7 +149,7 @@ describe('ObservationDetailsPage', () => {
         ({
           data: {
             ...OBSERVATION,
-            memberComment: { comment: savedComment, screenshots: [], visibility: 'VISIBLE' },
+            membreComment: { comment: savedComment, screenshots: [], visibility: 'VISIBLE' },
           },
         }) as never,
     );
@@ -161,8 +161,8 @@ describe('ObservationDetailsPage', () => {
   });
 
   it('tells under the comment and in a message that it is not saved, and sends it again on demand', async () => {
-    const writeMemberComment = vi
-      .spyOn($api.observations, 'writeMemberComment')
+    const writeMembreComment = vi
+      .spyOn($api.observations, 'writeMembreComment')
       .mockRejectedValue(failureWith(500));
     const { notifications, write } = await renderObservation();
 
@@ -171,22 +171,22 @@ describe('ObservationDetailsPage', () => {
     expect(screen.getByText('Non enregistré')).toBeInTheDocument();
     expect(notifications.getByText(NOT_SAVED)).toBeInTheDocument();
 
-    writeMemberComment.mockClear().mockResolvedValue({} as never);
+    writeMembreComment.mockClear().mockResolvedValue({} as never);
     await userEvent.click(notifications.getByRole('button', { name: 'Réessayer' }));
     await act(() => vi.advanceTimersByTimeAsync(100));
 
-    expect(writeMemberComment).toHaveBeenCalledExactlyOnceWith({
+    expect(writeMembreComment).toHaveBeenCalledExactlyOnceWith({
       body: { comment: expect.stringContaining('Argument recevable') },
-      path: { nominationFileId: 'file-1', observationId: 'observation-1', sessionId: 'session-1' },
+      path: { observationId: 'observation-1', propositionId: 'proposition-1', sessionId: 'session-1' },
     });
     expect(screen.getByText('Enregistré')).toBeInTheDocument();
   });
 
   it('explains a first comment refused, and keeps it on screen to be copied without offering to send it again', async () => {
-    vi.spyOn($api.observations, 'writeMemberComment').mockRejectedValue(failureWith(403));
+    vi.spyOn($api.observations, 'writeMembreComment').mockRejectedValue(failureWith(403));
     const { notifications, write } = await renderObservation();
     vi.spyOn($api.observations, 'getObservationDetails').mockResolvedValue({
-      data: { ...OBSERVATION, canComment: false, memberComment: null },
+      data: { ...OBSERVATION, canComment: false, membreComment: null },
     } as never);
 
     await write('Argument recevable');
@@ -204,7 +204,7 @@ describe('ObservationDetailsPage', () => {
   });
 
   it('keeps the observation on screen, with the comment written, when reading it again fails', async () => {
-    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    vi.spyOn($api.observations, 'writeMembreComment').mockResolvedValue({} as never);
     const { editor, write } = await renderObservation();
     vi.spyOn($api.observations, 'getObservationDetails').mockRejectedValue(failureWith(504));
 
@@ -223,7 +223,7 @@ describe('ObservationDetailsPage', () => {
   });
 
   it('leaves an observation removed meanwhile', async () => {
-    vi.spyOn($api.observations, 'writeMemberComment').mockResolvedValue({} as never);
+    vi.spyOn($api.observations, 'writeMembreComment').mockResolvedValue({} as never);
     const { write } = await renderObservation();
     vi.spyOn($api.observations, 'getObservationDetails').mockRejectedValue(failureWith(404));
 

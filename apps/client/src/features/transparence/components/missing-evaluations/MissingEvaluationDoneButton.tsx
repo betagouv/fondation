@@ -5,21 +5,20 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfirmModal } from '@/shared/context/confirm-modal';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { requiresElision } from '@/utils/string.utils';
-import { useUpdateNominationFileMissingEvaluationMutation } from '@queries/members.queries';
+import { useUpdatePropositionMissingEvaluationMutation } from '@queries/membres.queries';
 
 export function MissingEvaluationDoneButton(props: {
   disabled: boolean;
   magistrat: string;
-  nominationFileId: string;
+  propositionId: string;
   sessionId: string;
 }) {
   const { formatMessage } = useIntl();
   const confirmation = useConfirmModal();
-  const { mutate, isPending } = useUpdateNominationFileMissingEvaluationMutation();
+  const { mutate, isPending } = useUpdatePropositionMissingEvaluationMutation();
 
   const onClick = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la présence de l’évaluation' }),
       content: (
         <>
           <p>
@@ -33,16 +32,17 @@ export function MissingEvaluationDoneButton(props: {
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la présence de l’évaluation' }),
     });
 
     if (!isConfirmed) return;
 
     mutate({
       missingEvaluation: false,
-      nominationFileId: props.nominationFileId,
+      propositionId: props.propositionId,
       sessionId: props.sessionId,
     });
-  }, [confirmation, formatMessage, mutate, props.magistrat, props.nominationFileId, props.sessionId]);
+  }, [confirmation, formatMessage, mutate, props.magistrat, props.propositionId, props.sessionId]);
 
   const button = (
     <Button

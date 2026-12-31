@@ -23,11 +23,11 @@ async function ingestMagistrat(lolfi: LolfiFixture, sql: Sql, lolfiEmail = rando
           firstName: 'ETIENNE',
           id: crypto.randomInt(1_000, 900_000),
           lastName: 'TREVOUX',
-          position: { function: seed.functions.PR, grade: 'G3', jurisdiction: seed.jurisdictions['CA  LYON'] },
-          targetPosition: {
-            function: seed.functions.PR,
+          poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+          targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+            juridiction: seed.juridictions['CA  GRENOBLE'],
           },
         },
       ],
@@ -46,11 +46,11 @@ function sharingCandidate(email: string, firstName: string, lastName: string) {
     firstName,
     id: crypto.randomInt(1_000, 900_000),
     lastName,
-    position: { function: seed.functions.PR, grade: 'G3' as const, jurisdiction: seed.jurisdictions['CA  LYON'] },
-    targetPosition: {
-      function: seed.functions.PR,
+    poste: { fonction: seed.fonctions.PR, grade: 'G3' as const, juridiction: seed.juridictions['CA  LYON'] },
+    targetPoste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3' as const,
-      jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+      juridiction: seed.juridictions['CA  GRENOBLE'],
     },
   };
 }
@@ -242,7 +242,7 @@ test.describe('unrecognised magistrat emails', () => {
 
     const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
     const after = await agent.magistrats.listMagistratEmails({ path: { magistratId }, throwOnError: true });
-    expect({ attached: attached.data.items, after: after.data.items, identified: identified.data }).toEqual({
+    expect({ after: after.data.items, attached: attached.data.items, identified: identified.data }).toEqual({
       after: [expect.objectContaining({ source: 'LOLFI' })],
       attached: [
         expect.objectContaining({ source: 'LOLFI' }),

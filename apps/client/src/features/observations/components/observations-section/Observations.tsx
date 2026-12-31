@@ -9,10 +9,10 @@ import { ObservationFollowUpTag } from '../ObservationFollowUpTag';
 import { useIsSgNavigation } from '@/features/auth/hooks/roles.hook';
 import {
   useObservationsModal,
-  type ActiveFile,
+  type ActiveProposition,
 } from '@/features/observations/context/ObservationsModalContext';
-import { useObservationFileActions } from '@/features/observations/hooks/useObservationFileActions';
-import { splitLodamObservers } from '@/features/observations/utils/split-lodam-observers';
+import { useObservationAttachmentActions } from '@/features/observations/hooks/useObservationAttachmentActions';
+import { splitLodamObservantsAnnonces } from '@/features/observations/utils/split-lodam-observants-annonces';
 import { FileList, FileListItem } from '@/shared/components/file-list';
 import { useAttachmentFailureToast } from '@/shared/hooks/useAttachmentFailureToast';
 import { useTab } from '@/shared/hooks/useTab';
@@ -20,7 +20,7 @@ import { dateOnlyFromIso, formatDateOnly } from '@/utils/date-only.util';
 import { getObservationDetailsPath } from '@/utils/route-path.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
-  useGetObservationFileUrlMutation,
+  useGetObservationAttachmentUrlMutation,
   useObservationsQuery,
   type Observation,
 } from '@queries/observations.queries';
@@ -31,51 +31,51 @@ function ObservationCard({
   canManage,
   canManageAttachments,
   context,
-  file,
   observation,
+  proposition,
 }: {
   canManage: boolean;
   canManageAttachments: boolean;
   context: 'sg' | 'membre';
-  file: ActiveFile;
   observation: Observation;
+  proposition: ActiveProposition;
 }) {
   const intl = useIntl();
   const { edit, requestDelete } = useObservationsModal();
   const notifyFailure = useAttachmentFailureToast();
   const tab = useTab();
   const { isPending: isDownloading, mutate: download } = useDownloadFileMutation();
-  const { isPending: isLoadingUrl, mutate: getFileUrl } = useGetObservationFileUrlMutation();
+  const { isPending: isLoadingUrl, mutate: getAttachmentUrl } = useGetObservationAttachmentUrlMutation();
   const {
     detach,
     isPending: isUpdating,
     renaming,
-  } = useObservationFileActions({
+  } = useObservationAttachmentActions({
     description: observation.description,
     id: observation.id,
     magistratId: observation.magistrat.id,
-    nominationFileId: file.id,
+    propositionId: proposition.id,
     receptionDate: dateOnlyFromIso(observation.dateReception),
-    sessionId: file.sessionId,
+    sessionId: proposition.sessionId,
   });
-  const isLoadingFile = isDownloading || isLoadingUrl || isUpdating;
+  const isLoadingAttachment = isDownloading || isLoadingUrl || isUpdating;
   const [expanded, setExpanded] = useState(false);
 
-  const fileCount = observation.files.length;
-  const hasFiles = fileCount > 0;
+  const attachmentCount = observation.attachments.length;
+  const hasAttachments = attachmentCount > 0;
   const hasDescription = !!observation.description?.trim();
-  const isExpandable = hasFiles || hasDescription;
-  const showHeadings = hasFiles && hasDescription;
+  const isExpandable = hasAttachments || hasDescription;
+  const showHeadings = hasAttachments && hasDescription;
   const panelId = `observation-details-${observation.id}`;
 
   const toggleLabel =
-    hasDescription && hasFiles
+    hasDescription && hasAttachments
       ? intl.formatMessage(
           {
             defaultMessage:
               "Voir le texte de l'observation et {count, plural, one {la pièce jointe} other {les # pièces jointes}}",
           },
-          { count: fileCount },
+          { count: attachmentCount },
         )
       : hasDescription
         ? intl.formatMessage({ defaultMessage: "Voir le texte de l'observation" })
@@ -83,21 +83,21 @@ function ObservationCard({
             {
               defaultMessage: '{count, plural, one {Voir la pièce jointe} other {Voir les # pièces jointes}}',
             },
-            { count: fileCount },
+            { count: attachmentCount },
           );
 
-  const handleFileOpen = (attachment: { id: string; name: string }) => {
+  const handleOpenAttachment = (attachment: { id: string; name: string }) => {
     const attachmentTab = tab.openDeferred({
       message: intl.formatMessage({ defaultMessage: 'Ouverture de la pièce jointe...' }),
       title: attachment.name,
     });
 
-    getFileUrl(
+    getAttachmentUrl(
       {
         fileId: attachment.id,
-        nominationFileId: file.id,
         observationId: observation.id,
-        sessionId: file.sessionId,
+        propositionId: proposition.id,
+        sessionId: proposition.sessionId,
       },
       {
         onError: (error) => {
@@ -109,13 +109,13 @@ function ObservationCard({
     );
   };
 
-  const handleFileDownload = (attachment: { id: string; name: string }) =>
-    getFileUrl(
+  const handleDownloadAttachment = (attachment: { id: string; name: string }) =>
+    getAttachmentUrl(
       {
         fileId: attachment.id,
-        nominationFileId: file.id,
         observationId: observation.id,
-        sessionId: file.sessionId,
+        propositionId: proposition.id,
+        sessionId: proposition.sessionId,
       },
       {
         onError: (error) => notifyFailure('download', attachment.name, error),
@@ -129,9 +129,9 @@ function ObservationCard({
 
   const detailPath = getObservationDetailsPath({
     context,
-    nominationFileId: file.id,
     observationId: observation.id,
-    sessionId: file.sessionId,
+    propositionId: proposition.id,
+    sessionId: proposition.sessionId,
   });
   const detailTitle = intl.formatMessage({
     defaultMessage: "Voir le détail de l'observation",
@@ -154,9 +154,9 @@ function ObservationCard({
               <ObservantAuditionIcon audition={observation.audition} />
               {observation.followUp && <ObservationFollowUpTag followUp={observation.followUp} />}
             </div>
-            {observation.magistrat.currentPosition && (
+            {observation.magistrat.currentPoste && (
               <div className="fr-mt-1v text-xs text-(--text-mention-grey)">
-                {observation.magistrat.currentPosition}
+                {observation.magistrat.currentPoste}
               </div>
             )}
             {observation.relatedPropositions.length > 0 && (
@@ -165,22 +165,22 @@ function ObservationCard({
                   defaultMessage="Autres propositions observées : {propositions}"
                   values={{
                     propositions: intl.formatList(
-                      observation.relatedPropositions.map((proposition) => (
+                      observation.relatedPropositions.map((related) => (
                         <Link
-                          key={proposition.observationId}
+                          key={related.observationId}
                           to={getObservationDetailsPath({
                             context,
-                            nominationFileId: proposition.nominationFileId,
-                            observationId: proposition.observationId,
-                            sessionId: file.sessionId,
+                            observationId: related.observationId,
+                            propositionId: related.propositionId,
+                            sessionId: proposition.sessionId,
                           })}
                         >
-                          {proposition.number === null ? (
-                            proposition.magistratName
+                          {related.number === null ? (
+                            related.magistratName
                           ) : (
                             <FormattedMessage
                               defaultMessage="n° {number}"
-                              values={{ number: proposition.number }}
+                              values={{ number: related.number }}
                             />
                           )}
                         </Link>
@@ -196,14 +196,14 @@ function ObservationCard({
             <div className="-mr-2 flex shrink-0 gap-1">
               <Button
                 iconId="ri-edit-line"
-                onClick={() => edit(observation, file)}
+                onClick={() => edit(observation, proposition)}
                 priority="tertiary no outline"
                 size="small"
                 title={intl.formatMessage({ defaultMessage: "Éditer l'observation" })}
               />
               <Button
                 iconId="ri-delete-bin-line"
-                onClick={() => requestDelete(observation, file)}
+                onClick={() => requestDelete(observation, proposition)}
                 priority="tertiary no outline"
                 size="small"
                 title={intl.formatMessage({ defaultMessage: "Supprimer l'observation" })}
@@ -249,27 +249,27 @@ function ObservationCard({
                 </p>
               </div>
             )}
-            {hasFiles && (
+            {hasAttachments && (
               <div>
                 {showHeadings && (
                   <div className="fr-mb-1v fr-text--sm fr-text--bold">
                     <FormattedMessage
                       defaultMessage="{count, plural, one {Pièce jointe :} other {Pièces jointes :}}"
-                      values={{ count: fileCount }}
+                      values={{ count: attachmentCount }}
                     />
                   </div>
                 )}
                 <FileList>
-                  {observation.files.map((attachment) => (
+                  {observation.attachments.map((attachment) => (
                     <FileListItem
                       addedAt={attachment.addedAt}
                       addedBy={attachment.addedBy}
-                      disabled={isLoadingFile}
+                      disabled={isLoadingAttachment}
                       key={attachment.id}
                       name={attachment.name}
                       onDelete={canManageAttachments ? () => detach(attachment) : undefined}
-                      onDownload={() => handleFileDownload(attachment)}
-                      onOpen={() => handleFileOpen(attachment)}
+                      onDownload={() => handleDownloadAttachment(attachment)}
+                      onOpen={() => handleOpenAttachment(attachment)}
                       onRename={canManageAttachments ? () => renaming.open(attachment) : undefined}
                       size={attachment.size}
                     />
@@ -290,12 +290,12 @@ export function Observations(props: {
   context?: 'sg' | 'membre';
   headingLevel?: 2 | 3;
   magistratName: string;
-  nominationFileId: string;
-  observers: string[] | null;
+  observantsAnnonces: string[] | null;
+  propositionId: string;
   readOnly?: boolean;
   sessionId: string;
 }) {
-  const { magistratName, nominationFileId, observers, sessionId } = props;
+  const { magistratName, observantsAnnonces, propositionId, sessionId } = props;
   const intl = useIntl();
   const isSgNavigation = useIsSgNavigation();
   const context = props.context ?? (isSgNavigation ? 'sg' : 'membre');
@@ -306,19 +306,21 @@ export function Observations(props: {
 
   const [showAll, setShowAll] = useState(false);
   const { data } = useObservationsQuery({
-    nominationFileId,
+    propositionId,
     sessionId,
   });
   const observations = data?.observations ?? [];
   const visibleObservations = showAll ? observations : observations.slice(0, VISIBLE_OBSERVATIONS);
   const hiddenCount = observations.length - visibleObservations.length;
 
-  const file: ActiveFile = { id: nominationFileId, name: magistratName, sessionId };
-  const formattedObservers = observers ? splitLodamObservers(observers) : null;
-  const announcedObserversId = useId();
+  const proposition: ActiveProposition = { id: propositionId, name: magistratName, sessionId };
+  const formattedObservantsAnnonces = observantsAnnonces
+    ? splitLodamObservantsAnnonces(observantsAnnonces)
+    : null;
+  const observantsAnnoncesId = useId();
   const observationsCount = observations.length;
 
-  if (!canManage && observationsCount === 0 && !formattedObservers) return null;
+  if (!canManage && observationsCount === 0 && !formattedObservantsAnnonces) return null;
 
   return (
     <div id={OBSERVATIONS_SECTION_ID}>
@@ -332,7 +334,7 @@ export function Observations(props: {
         {canManage && (
           <Button
             className="btn-compact"
-            onClick={() => open(file, 'create')}
+            onClick={() => open(proposition, 'create')}
             priority="secondary"
             size="small"
           >
@@ -341,15 +343,15 @@ export function Observations(props: {
         )}
       </div>
 
-      {formattedObservers && (
+      {formattedObservantsAnnonces && (
         <div className="fr-mt-2v fr-mb-5v flex flex-wrap items-center gap-2">
-          <span className="text-sm text-(--text-mention-grey)" id={announcedObserversId}>
+          <span className="text-sm text-(--text-mention-grey)" id={observantsAnnoncesId}>
             <FormattedMessage defaultMessage={'Annoncés par la DSJ\u00A0:'} />
           </span>
-          <ul aria-labelledby={announcedObserversId} className="fr-raw-list flex flex-wrap gap-2">
-            {formattedObservers.map((observer, index) => (
-              <li key={`${observer}-${index}`}>
-                <Tag small>{observer}</Tag>
+          <ul aria-labelledby={observantsAnnoncesId} className="fr-raw-list flex flex-wrap gap-2">
+            {formattedObservantsAnnonces.map((observant, index) => (
+              <li key={`${observant}-${index}`}>
+                <Tag small>{observant}</Tag>
               </li>
             ))}
           </ul>
@@ -366,9 +368,9 @@ export function Observations(props: {
               canManage={canManage}
               canManageAttachments={canManage && !!data?.canManageAttachments}
               context={context}
-              file={file}
               key={observation.id}
               observation={observation}
+              proposition={proposition}
             />
           ))}
         </ul>
@@ -391,7 +393,7 @@ export function Observations(props: {
         </Button>
       )}
 
-      {!formattedObservers && observations.length === 0 && (
+      {!formattedObservantsAnnonces && observations.length === 0 && (
         <div className="fr-mt-2v w-full leading-7 whitespace-pre-line text-(--text-mention-grey)">
           <FormattedMessage defaultMessage="Aucun observant sur cette proposition" />
         </div>

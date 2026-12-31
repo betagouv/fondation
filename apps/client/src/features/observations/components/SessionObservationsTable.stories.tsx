@@ -13,7 +13,7 @@ import { SessionObservationsTable } from './SessionObservationsTable';
 type Observations = ListedSessionObservationsDto['items'];
 
 const DURAND = {
-  currentPosition: 'Vice-présidente du tribunal judiciaire de LILLE',
+  currentPoste: 'Vice-présidente du tribunal judiciaire de LILLE',
   id: 'magistrat-1',
   name: 'DURAND Claire',
 };
@@ -25,13 +25,13 @@ const OBSERVATIONS: Observations = [
     followUp: 'ALERT',
     followUpComment: 'Propos à vérifier auprès du chef de juridiction',
     id: 'observation-1',
-    nominationFile: {
-      id: 'file-3',
-      magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
-      number: 3,
-      targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
-    },
     observant: DURAND,
+    proposition: {
+      id: 'proposition-3',
+      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+      number: 3,
+      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
+    },
   },
   {
     canFollowUp: true,
@@ -39,19 +39,19 @@ const OBSERVATIONS: Observations = [
     followUp: null,
     followUpComment: null,
     id: 'observation-2',
-    nominationFile: {
-      id: 'file-7',
+    observant: DURAND,
+    proposition: {
+      id: 'proposition-7',
       // not detected in LOLFI: no link to a magistrat page
       magistrat: {
-        currentPosition: 'Substitut du procureur TJ ARRAS',
+        currentPoste: 'Substitut du procureur TJ ARRAS',
         grade: 'II',
         id: null,
         name: 'MARTIN Paul',
       },
       number: 7,
-      targeted: { grade: 'I', position: 'Procureur adjoint TJ LILLE' },
+      targeted: { grade: 'I', poste: 'Procureur adjoint TJ LILLE' },
     },
-    observant: DURAND,
   },
   {
     canFollowUp: true,
@@ -59,22 +59,21 @@ const OBSERVATIONS: Observations = [
     followUp: 'REFERENCE',
     followUpComment: null,
     id: 'observation-3',
-    nominationFile: {
-      id: 'file-3',
-      magistrat: { currentPosition: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
-      number: 3,
-      targeted: { grade: 'I', position: 'Vice-présidente TJ LILLE' },
-    },
     observant: {
-      currentPosition: null,
+      currentPoste: null,
       id: 'magistrat-2',
       name: 'DE LA ROCHEFOUCAULD-MONTMORENCY Marie-Hélène Bérénice',
+    },
+    proposition: {
+      id: 'proposition-3',
+      magistrat: { currentPoste: 'Juge TJ DOUAI', grade: 'II', id: 'magistrat-3', name: 'KOFFI Aminata' },
+      number: 3,
+      targeted: { grade: 'I', poste: 'Vice-présidente TJ LILLE' },
     },
   },
 ];
 
 const sessions: Record<string, Observations> = {
-  // an archived session: no observation is followed up any more
   archived: OBSERVATIONS.map((observation) => ({ ...observation, canFollowUp: false })),
   blocs: OBSERVATIONS,
   empty: [],
@@ -117,14 +116,14 @@ function SessionObservationsTableStory(props: { sessionId: string }) {
 }
 
 const meta = {
-  args: { sessionId: 'blocs' },
+  title: 'Session/GDS/SessionObservationsTable',
+  component: SessionObservationsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: { sessionId: { control: 'inline-radio', options: Object.keys(sessions) } },
+  args: { sessionId: 'blocs' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...observationsHandlers);
   },
-  component: SessionObservationsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionObservationsTable',
 } satisfies Meta<typeof SessionObservationsTableStory>;
 
 export default meta;

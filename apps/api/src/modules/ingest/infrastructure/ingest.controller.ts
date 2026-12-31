@@ -52,26 +52,26 @@ export class IngestController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
-      type: 'object',
-      required: ['file'],
       properties: {
         file: {
-          type: 'string',
-          format: 'binary',
           description: 'a .zip archive, as is or encrypted in PGP or S/MIME',
+          format: 'binary',
+          type: 'string',
         },
       },
+      required: ['file'],
+      type: 'object',
     },
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { files: 1, fileSize: 30 * 1_024 * 1_024 /* Mb */ },
       fileFilter(_req, file, callback) {
         callback(
           null,
           [...ENCRYPTED_LOLFI_TYPES, FILE_MIME_TYPES.zip].some((type) => type === file.mimetype),
         );
       },
+      limits: { files: 1, fileSize: 30 * 1_024 * 1_024 /* Mb */ },
     }),
   )
   @ZodResponse({ status: HttpStatus.OK, type: IngestedLolfiArchiveDto })
@@ -80,7 +80,7 @@ export class IngestController {
     @Headers('x-script-digest') scriptDigest: string | undefined,
     @IsMachine() isMachine: boolean,
   ): Promise<IngestedLolfiArchiveDto> {
-    await this.alertOnDivergentScript({ fromRelay: isMachine, announced: scriptDigest });
+    await this.alertOnDivergentScript({ announced: scriptDigest, fromRelay: isMachine });
 
     const result = await this.ingest.ingestLolfiArchive(file.buffer, {
       type: file.mimetype,

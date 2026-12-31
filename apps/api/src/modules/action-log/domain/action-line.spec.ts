@@ -5,7 +5,7 @@ describe('ActionLine', () => {
     const impersonated = { id: 'sophie', impersonatorId: 'jean' };
 
     it('tells an action made in the place of a person as hers, made by the administrator', () => {
-      expect(actorsOf('REPORT_STATUS_DEFINED', impersonated)).toEqual({
+      expect(actorsOf('RAPPORT_STATUS_DEFINED', impersonated)).toEqual({
         impersonatorId: 'jean',
         userId: 'sophie',
       });

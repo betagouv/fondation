@@ -33,7 +33,7 @@ describe('DetailsLink', () => {
     );
   });
 
-  it('should link to the member magistrat details page', () => {
+  it('should link to the membre magistrat details page', () => {
     renderLink({ context: 'membre', magistratId: 'magistrat-1' });
 
     expect(screen.getByRole('link', { name: 'Vers la fiche magistrat' })).toHaveAttribute(

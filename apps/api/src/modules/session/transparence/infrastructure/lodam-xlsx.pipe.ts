@@ -3,19 +3,19 @@ import { File } from 'node:buffer';
 import { BadRequestException, PipeTransform } from '@nestjs/common';
 
 import { DateOnly } from '../../../../utils/date-only';
-import { lodamXlsxToNominationFiles } from '../domain/lodam-xlsx-to-nomination-session';
-import { LodamTransparenceFile } from '../domain/transparence-file';
+import { lodamXlsxToPropositions } from '../domain/lodam-xlsx-to-propositions';
+import { LodamTransparenceProposition } from '../domain/transparence-proposition';
 
 export class LodamXlsxPipe implements PipeTransform<
   { file: File; form?: { date: DateOnly } },
-  Promise<LodamTransparenceFile[]>
+  Promise<LodamTransparenceProposition[]>
 > {
   async transform(value: { file: File; form?: { date: DateOnly } }) {
     const { file } = value;
 
-    const result = await lodamXlsxToNominationFiles({
-      form: value.form,
+    const result = await lodamXlsxToPropositions({
       file: Buffer.from(await file.arrayBuffer()),
+      form: value.form,
     });
 
     if (!result.success) {
@@ -23,12 +23,12 @@ export class LodamXlsxPipe implements PipeTransform<
         validationErrors: result.errors.flatMap((error) =>
           error.messages.map(
             (message) =>
-              `${'lineNumber' in error ? `l. ${error.lineNumber}` : `n°${error.fileNumber}`} ${message}`,
+              `${'lineNumber' in error ? `l. ${error.lineNumber}` : `n°${error.propositionNumber}`} ${message}`,
           ),
         ),
       });
     }
 
-    return result.files;
+    return result.propositions;
   }
 }

@@ -4,16 +4,16 @@ const SENT = { text: 'Ce libellé est trompeur', url: '/sessions?page=2' };
 
 describe('Feedback', () => {
   it('is sent by its author', () => {
-    const feedback = Feedback.send({ ...SENT, sender: { id: 'member', impersonatorId: null } });
+    const feedback = Feedback.send({ ...SENT, sender: { id: 'membre', impersonatorId: null } });
 
-    expect(feedback.messages).toEqual([new FeedbackSent(feedback.id, 'member', null, SENT.text, SENT.url)]);
+    expect(feedback.messages).toEqual([new FeedbackSent(feedback.id, 'membre', null, SENT.text, SENT.url)]);
   });
 
   it('is sent by the admin when impersonating, the account viewed kept aside', () => {
-    const feedback = Feedback.send({ ...SENT, sender: { id: 'member', impersonatorId: 'admin' } });
+    const feedback = Feedback.send({ ...SENT, sender: { id: 'membre', impersonatorId: 'admin' } });
 
     expect(feedback.messages).toEqual([
-      new FeedbackSent(feedback.id, 'admin', 'member', SENT.text, SENT.url),
+      new FeedbackSent(feedback.id, 'admin', 'membre', SENT.text, SENT.url),
     ]);
   });
 

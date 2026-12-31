@@ -20,9 +20,9 @@ import {
 } from './infrastructure/dto/administration.dto';
 import { DetailedAdminUserDto, DetailsUserQuery } from './infrastructure/queries/details-user.query';
 import {
-  ListFonctionAuCsmHoldersQuery,
-  ListedFonctionAuCsmHoldersDto,
-} from './infrastructure/queries/list-fonction-au-csm-holders.query';
+  ListFonctionsAuCsmAttribueesQuery,
+  ListedFonctionsAuCsmAttribueesDto,
+} from './infrastructure/queries/list-fonctions-au-csm-attribuees.query';
 import { ListUsersQuery, PaginatedAdminUserListItemDto } from './infrastructure/queries/list-users.query';
 import { UserRepository } from './infrastructure/repositories/user.repository';
 
@@ -34,7 +34,7 @@ export class AdministrationService {
     private readonly userRepository: UserRepository,
     private readonly listUsersQuery: ListUsersQuery,
     private readonly detailsUserQuery: DetailsUserQuery,
-    private readonly listFonctionAuCsmHoldersQuery: ListFonctionAuCsmHoldersQuery,
+    private readonly listFonctionsAuCsmAttribueesQuery: ListFonctionsAuCsmAttribueesQuery,
     private readonly docs: DocsService,
   ) {}
 
@@ -57,8 +57,8 @@ export class AdministrationService {
     return listedAdminUserRoles(query.gender);
   }
 
-  listFonctionAuCsmHolders(): Promise<ListedFonctionAuCsmHoldersDto> {
-    return this.listFonctionAuCsmHoldersQuery.handle();
+  listFonctionsAuCsmAttribuees(): Promise<ListedFonctionsAuCsmAttribueesDto> {
+    return this.listFonctionsAuCsmAttribueesQuery.handle();
   }
 
   async createUser(command: {
@@ -125,7 +125,7 @@ export class AdministrationService {
     const user = await this.userRepository.findById(command.userId);
     user.updateName(command);
     await this.userRepository.persist(user);
-    await this.docs.internalFollowRenamedMember({ change: 'NAME', userId: command.userId });
+    await this.docs.internalFollowRenamedMembre({ change: 'NAME', userId: command.userId });
   }
 
   @Transactional()
@@ -176,14 +176,14 @@ export class AdministrationService {
     const user = await this.userRepository.findById(command.userId);
     user.updateTitreDeDeport(command.titreDeDeport);
     await this.userRepository.persist(user);
-    await this.docs.internalFollowRenamedMember({ change: 'TITRE_DE_DEPORT', userId: command.userId });
+    await this.docs.internalFollowRenamedMembre({ change: 'TITRE_DE_DEPORT', userId: command.userId });
   }
 
-  /** the members' page reaches the members only */
+  /** the membres' page reaches the membres only */
   @Transactional()
-  async updateMemberTitreDeDeport(command: { titreDeDeport: string | null; userId: string }): Promise<void> {
+  async updateMembreTitreDeDeport(command: { titreDeDeport: string | null; userId: string }): Promise<void> {
     const user = await this.userRepository.findById(command.userId);
-    if (!user.isMember()) throw new NotFoundException();
+    if (!user.isMembre()) throw new NotFoundException();
 
     await this.updateTitreDeDeport(command);
   }

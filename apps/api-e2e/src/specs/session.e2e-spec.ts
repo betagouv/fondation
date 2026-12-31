@@ -9,16 +9,16 @@ import type { Sql } from 'postgres';
 import { test } from '../fixtures.ts';
 import { strongPassword } from '../fixtures/auth.fixture.ts';
 import * as api from '../generated/api/sdk.ts';
-import type { ImportNominationSessionFromLodamXlsxDto, PaginatedNominationFiles } from '../generated/api/types.ts';
+import type { ImportSessionFromLodamXlsxDto, PaginatedPropositions } from '../generated/api/types.ts';
 import { isoDate } from '../utils/date.ts';
 import { makeFile } from '../utils/files.ts';
-import { attachmentForm } from '../utils/nomination-file-attachment.ts';
+import { attachmentForm } from '../utils/proposition-attachment.ts';
 import * as seed from '../utils/seed.ts';
 import { sheetsOf } from '../utils/spreadsheet.ts';
 
 const LODAM_FILE_PATH = fileURLToPath(new URL('../../assets/lodam/lodam_transparence.xlsx', import.meta.url));
 
-type NominationFile = PaginatedNominationFiles['items'][number];
+type Proposition = PaginatedPropositions['items'][number];
 
 async function lodamFile(): Promise<File> {
   const buffer = await fs.readFile(LODAM_FILE_PATH);
@@ -27,7 +27,7 @@ async function lodamFile(): Promise<File> {
   });
 }
 
-function lodamForm(): ImportNominationSessionFromLodamXlsxDto['form'] {
+function lodamForm(): ImportSessionFromLodamXlsxDto['form'] {
   return new Blob(
     [
       JSON.stringify({
@@ -51,15 +51,15 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
     {
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
-      position: {
-        function: seed.functions.PR,
+      poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  LYON'],
+        juridiction: seed.juridictions['CA  LYON'],
       },
-      targetPosition: {
-        function: seed.functions.PR,
+      targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
-        jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
+        juridiction: seed.juridictions['CA  GRENOBLE'],
       },
     },
   ],
@@ -68,8 +68,8 @@ const TREVOUX_SESSION: LolfiArchiveContent['sessions'][number] = {
 };
 
 test.describe('Session E2E', () => {
-  test.describe('Given existing members', () => {
-    // These members are matched by the LODAM file auto-affectation logic (firstName + lastName)
+  test.describe('Given existing membres', () => {
+    // the LODAM import affects these membres by their first and last names
     test.beforeEach(async ({ registerUser }) => {
       await registerUser({
         email: `charles.andoche+${randomUUID()}@example.com`,
@@ -107,15 +107,15 @@ test.describe('Session E2E', () => {
       const sessionId = response.data!.id;
       expect(sessionId).toBeDefined();
 
-      const nominationFiles = await agent.sessions.listNominationFiles({ path: { sessionId } });
+      const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
 
-      expect(nominationFiles.data!.items).toContainEqual({
+      expect(propositions.data!.items).toContainEqual({
         auditionDate: null,
         auditionRequired: true,
-        auditionRequirement: 'POSITION',
+        auditionRequirement: 'POSTE',
         auditionTime: null,
-        canUpdate: true,
         canScheduleAudition: true,
+        canUpdate: true,
         comment: null,
         commentLastChange: null,
         content: {
@@ -129,53 +129,53 @@ test.describe('Session E2E', () => {
           historique:
             '- S RODEZ (2ème grade),Dt 08/07/2003. VPR NICE (1er grade),  17/12/2010 (Ins.03/01/2011). - PR MONTLUCON 06/08/2013 (Ins.06/09/2013). - SGSG RIOM 28/10/2016 (Ins.28/10/2016). - PR NARBONNE 14/08/2020 (Ins.01/09/2020).',
           informationCarrière: null,
-          jurisdictions: {
+          issue: null,
+          juridictions: {
             current: null,
             targeted: { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse' },
           },
           lockedReason: null,
           nomMagistrat: 'ROSELIN PIORIER',
-          numeroDeDossier: 1,
-          observants: [],
-          outcome: null,
+          numeroDeProposition: 1,
+          observantsAnnonces: [],
           posteActuel: 'Procureur de la République TJ  NARBONNE',
           posteCible: 'Procureur de la République TJ  GRASSE',
           rang: '(10 sur une liste de 12)',
-          status: { dates: [], value: 'TO_REPORT' },
+          status: { dates: [], value: 'A_RESTITUER' },
           version: 2,
         },
-        excludedJurisdictionConflicts: [],
-        expectedReportersCount: null,
+        excludedJuridictionConflicts: [],
+        expectedRapporteursCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
-        jurisdictionSheetRequired: true,
+        juridictionSheetRequired: true,
+        membresDeportes: [],
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
-        nonAffectableMembers: [],
-        nonRecusableMembers: [{ id: expect.any(String), reason: 'REPORTER' }],
+        nonAffectableMembres: [],
+        nonDeportableMembres: [{ id: expect.any(String), reason: 'RAPPORTEUR' }],
         observations: [],
-        priorities: [],
-        recusedMembers: [],
-        reporterWarnings: [],
-        reporters: [
+        priorites: [],
+        rapporteurs: [
           expect.objectContaining({
             firstName: 'côme',
             id: expect.any(String),
             lastName: 'durand',
           }),
         ],
-        summary: null,
-      } satisfies NominationFile);
+        rapporteurWarnings: [],
+        synthese: null,
+      } satisfies Proposition);
 
-      expect(nominationFiles.data!.items).toContainEqual({
+      expect(propositions.data!.items).toContainEqual({
         auditionDate: null,
         auditionRequired: true,
-        auditionRequirement: 'POSITION',
+        auditionRequirement: 'POSTE',
         auditionTime: null,
-        canUpdate: true,
         canScheduleAudition: true,
+        canUpdate: true,
         comment: null,
         commentLastChange: null,
         content: {
@@ -189,40 +189,39 @@ test.describe('Session E2E', () => {
           historique:
             'SM 10 mois. - DESS politiq et gestion de la sécurité. -Chev ONM, 15/11/2018.-  Auditric Just 28 janvier 1999, PF 1er février 1999. - S Chartres, (2ème grade), 31 juillet 2001, (Installat. 31 août 2001). -  MACJ (2ème grade),  à/c 01/09/2004, Dt 13/08/2004. -  VPRP SAINT DENIS DE LA REUNION (1er grade),  27/08/2008 (Ins.01/09/2008).. - PR GAP 21/06/2013 (Ins.02/09/2013). - PR BEZIERS 17/07/2019 (Ins.02/09/2019).',
           informationCarrière: null,
-          jurisdictions: {
+          issue: null,
+          juridictions: {
             current: null,
             targeted: { id: 'TJ  TOULON', label: 'Tribunal judiciaire de Toulon' },
           },
           lockedReason: null,
           nomMagistrat: 'AZELINE NOEL',
-          numeroDeDossier: 2,
-          observants: [],
-          outcome: null,
+          numeroDeProposition: 2,
+          observantsAnnonces: [],
           posteActuel: 'Procureur de la République TJ  BEZIERS',
           posteCible: 'Procureur de la République TJ  TOULON',
           rang: '(7 sur une liste de 14)',
-          status: { dates: [], value: 'TO_REPORT' },
+          status: { dates: [], value: 'A_RESTITUER' },
           version: 2,
         },
-        excludedJurisdictionConflicts: [],
-        expectedReportersCount: null,
+        excludedJuridictionConflicts: [],
+        expectedRapporteursCount: null,
         hasAttachment: false,
         id: expect.any(String),
         isArchived: false,
-        jurisdictionSheetRequired: true,
+        juridictionSheetRequired: true,
+        membresDeportes: [],
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
-        nonAffectableMembers: [],
-        nonRecusableMembers: [
-          { id: expect.any(String), reason: 'REPORTER' },
-          { id: expect.any(String), reason: 'REPORTER' },
+        nonAffectableMembres: [],
+        nonDeportableMembres: [
+          { id: expect.any(String), reason: 'RAPPORTEUR' },
+          { id: expect.any(String), reason: 'RAPPORTEUR' },
         ],
         observations: [],
-        priorities: [],
-        recusedMembers: [],
-        reporterWarnings: [],
-        reporters: expect.arrayContaining([
+        priorites: [],
+        rapporteurs: expect.arrayContaining([
           expect.objectContaining({
             firstName: 'charles',
             id: expect.any(String),
@@ -234,26 +233,16 @@ test.describe('Session E2E', () => {
             lastName: 'durand',
           }),
         ]),
-        summary: null,
-      } satisfies NominationFile);
+        rapporteurWarnings: [],
+        synthese: null,
+      } satisfies Proposition);
     });
 
-    test('should update the observers from a LODAM file, keeping no copy of the imported files', async ({
-      admin,
-      agent,
-      expect,
-      sql,
-    }) => {
-      const importResponse = await admin.sessions.createSessionFromLodam({
+    test('should keep no copy of the imported LODAM file', async ({ admin, expect, sql }) => {
+      await admin.sessions.createSessionFromLodam({
         body: { file: await lodamFile(), form: lodamForm() },
+        throwOnError: true,
       });
-      const sessionId = importResponse.data!.id;
-
-      const response = await agent.sessions.updateSessionObservers({
-        body: { file: await lodamFile() },
-        path: { sessionId },
-      });
-      expect(response.response?.status).toBe(204);
 
       const [copies] = await sql<{ count: number }[]>`
         select count(*)::int as count from files_context.files where path[1] = 'lodam'
@@ -261,24 +250,24 @@ test.describe('Session E2E', () => {
       expect(copies?.count).toBe(0);
     });
 
-    test('should attach a file to a nomination file and list it', async ({ admin, agent, expect }) => {
+    test('should attach a file to a proposition and list it', async ({ admin, agent, expect }) => {
       const importResponse = await admin.sessions.createSessionFromLodam({
         body: { file: await lodamFile(), form: lodamForm() },
       });
       const sessionId = importResponse.data!.id;
 
-      const filesBefore = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      const nominationFileId = filesBefore.data!.items[0]!.id;
+      const propositionsBefore = await agent.sessions.listPropositions({ path: { sessionId } });
+      const propositionId = propositionsBefore.data!.items[0]!.id;
 
       const fileToAttach = makeFile({ name: 'note.pdf', type: 'application/pdf' });
-      const uploadRes = await agent.sessions.uploadNominationFileAttachments({
+      const uploadRes = await agent.sessions.uploadPropositionAttachments({
         body: { files: [fileToAttach], form: attachmentForm({ type: 'FICHE_DE_JURIDICTION' }) },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
       expect(uploadRes.response?.status).toBe(204);
 
-      const attachments = await agent.sessions.listNominationFileAttachments({
-        path: { nominationFileId, sessionId },
+      const attachments = await agent.sessions.listPropositionAttachments({
+        path: { propositionId, sessionId },
       });
       const { data: me } = await agent.auth.introspectSession();
       expect(attachments.response?.status).toBe(200);
@@ -293,10 +282,10 @@ test.describe('Session E2E', () => {
         },
       ]);
 
-      const filesAfter = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      const updatedFile = filesAfter.data!.items.find((file) => file.id === nominationFileId);
-      expect(updatedFile?.hasAttachment).toBe(true);
-      expect(updatedFile?.jurisdictionSheetRequired).toBe(false);
+      const propositionsAfter = await agent.sessions.listPropositions({ path: { sessionId } });
+      const updatedProposition = propositionsAfter.data!.items.find((proposition) => proposition.id === propositionId);
+      expect(updatedProposition?.hasAttachment).toBe(true);
+      expect(updatedProposition?.juridictionSheetRequired).toBe(false);
     });
 
     test('should show a readable page for an attachment the storage lost', async ({ admin, agent, expect, sql }) => {
@@ -305,24 +294,24 @@ test.describe('Session E2E', () => {
       });
       const sessionId = importResponse.data!.id;
 
-      const files = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      const nominationFileId = files.data!.items[0]!.id;
+      const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
+      const propositionId = propositions.data!.items[0]!.id;
 
-      await agent.sessions.uploadNominationFileAttachments({
+      await agent.sessions.uploadPropositionAttachments({
         body: {
           files: [makeFile({ name: 'note.pdf', type: 'application/pdf' })],
           form: attachmentForm({ type: 'FICHE_DE_JURIDICTION' }),
         },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
-      const attachments = await agent.sessions.listNominationFileAttachments({
-        path: { nominationFileId, sessionId },
+      const attachments = await agent.sessions.listPropositionAttachments({
+        path: { propositionId, sessionId },
       });
       const fileId = attachments.data!.items[0]!.id;
       await loseFromStorage(sql, fileId);
 
-      const attachment = await agent.sessions.createNominationFileAttachmentUrl({
-        path: { fileId, nominationFileId, sessionId },
+      const attachment = await agent.sessions.createPropositionAttachmentUrl({
+        path: { fileId, propositionId, sessionId },
       });
       const fileUrlId = new URL(attachment.data!.url).pathname.split('/').at(-1)!;
 
@@ -332,28 +321,28 @@ test.describe('Session E2E', () => {
       expect(error).toContain('Cette pièce jointe est introuvable. Prévenez le support.');
     });
 
-    test('should only flag a jurisdiction sheet for that very type', async ({ admin, agent, expect }) => {
+    test('should only flag a juridiction sheet for that very type', async ({ admin, agent, expect }) => {
       const importResponse = await admin.sessions.createSessionFromLodam({
         body: { file: await lodamFile(), form: lodamForm() },
       });
       const sessionId = importResponse.data!.id;
 
-      const filesBefore = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      const nominationFileId = filesBefore.data!.items[0]!.id;
+      const propositionsBefore = await agent.sessions.listPropositions({ path: { sessionId } });
+      const propositionId = propositionsBefore.data!.items[0]!.id;
 
-      const uploadRes = await agent.sessions.uploadNominationFileAttachments({
+      const uploadRes = await agent.sessions.uploadPropositionAttachments({
         body: {
           files: [makeFile({ name: 'intention.pdf', type: 'application/pdf' })],
           form: attachmentForm({ type: 'NOTE_INTENTION' }),
         },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
       });
       expect(uploadRes.response?.status).toBe(204);
 
-      const filesAfter = await agent.sessions.listNominationFiles({ path: { sessionId } });
-      const updatedFile = filesAfter.data!.items.find((file) => file.id === nominationFileId);
-      expect(updatedFile?.hasAttachment).toBe(true);
-      expect(updatedFile?.jurisdictionSheetRequired).toBe(true);
+      const propositionsAfter = await agent.sessions.listPropositions({ path: { sessionId } });
+      const updatedProposition = propositionsAfter.data!.items.find((proposition) => proposition.id === propositionId);
+      expect(updatedProposition?.hasAttachment).toBe(true);
+      expect(updatedProposition?.juridictionSheetRequired).toBe(true);
     });
 
     test('should rename a session attachment, keeping its extension, behind a new link', async ({
@@ -367,12 +356,12 @@ test.describe('Session E2E', () => {
         path: { sessionId },
         throwOnError: true,
       });
-      const { data: before } = await agent.sessions.listNominationSessionAttachments({
+      const { data: before } = await agent.sessions.listSessionAttachments({
         path: { sessionId },
         throwOnError: true,
       });
       const path = { fileId: before.items[0]!.id, sessionId };
-      const { data: formerLink } = await agent.sessions.createNominationSessionAttachmentUrl({
+      const { data: formerLink } = await agent.sessions.createSessionAttachmentUrl({
         path,
         throwOnError: true,
       });
@@ -380,21 +369,21 @@ test.describe('Session E2E', () => {
       const renamed = await agent.sessions.renameSessionAttachment({ body: { name: 'Circulaire' }, path });
 
       expect(renamed.response?.status).toBe(204);
-      const { data: after } = await agent.sessions.listNominationSessionAttachments({
+      const { data: after } = await agent.sessions.listSessionAttachments({
         path: { sessionId },
         throwOnError: true,
       });
       expect(after.items.map(({ name }) => name)).toEqual(['Circulaire.pdf']);
       // the browser caches the file under the link it opened, with its former name
-      const { data: link } = await agent.sessions.createNominationSessionAttachmentUrl({ path, throwOnError: true });
+      const { data: link } = await agent.sessions.createSessionAttachmentUrl({ path, throwOnError: true });
       expect(link.url).not.toBe(formerLink.url);
     });
 
-    test('should rename an attachment of a nomination file', async ({ agent, expect, sessions }) => {
+    test('should rename an attachment of a proposition', async ({ agent, expect, sessions }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const listed = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      const path = { nominationFileId: listed.data!.items[0]!.id, sessionId: session.id };
-      await agent.sessions.uploadNominationFileAttachments({
+      const listed = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+      const path = { propositionId: listed.data!.items[0]!.id, sessionId: session.id };
+      await agent.sessions.uploadPropositionAttachments({
         body: {
           files: [makeFile({ name: 'scan_0042.pdf', type: 'application/pdf' })],
           form: attachmentForm({ type: 'FICHE_DE_JURIDICTION' }),
@@ -402,15 +391,15 @@ test.describe('Session E2E', () => {
         path,
         throwOnError: true,
       });
-      const { data: before } = await agent.sessions.listNominationFileAttachments({ path, throwOnError: true });
+      const { data: before } = await agent.sessions.listPropositionAttachments({ path, throwOnError: true });
 
-      const renamed = await agent.sessions.renameNominationFileAttachment({
+      const renamed = await agent.sessions.renamePropositionAttachment({
         body: { name: 'Fiche de juridiction' },
         path: { ...path, fileId: before.items[0]!.id },
       });
 
       expect(renamed.response?.status).toBe(204);
-      const { data: after } = await agent.sessions.listNominationFileAttachments({ path, throwOnError: true });
+      const { data: after } = await agent.sessions.listPropositionAttachments({ path, throwOnError: true });
       expect(after.items.map(({ name }) => name)).toEqual(['Fiche de juridiction.pdf']);
     });
 
@@ -434,44 +423,44 @@ test.describe('Session E2E', () => {
       sessions,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const listed = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      const path = { nominationFileId: listed.data!.items[0]!.id, sessionId: session.id };
+      const listed = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+      const path = { propositionId: listed.data!.items[0]!.id, sessionId: session.id };
       const files = Array.from({ length: 20 }, (_, i) => makeFile({ name: `piece-${i}.pdf`, type: 'application/pdf' }));
 
-      const { response } = await agent.sessions.uploadNominationFileAttachments({
+      const { response } = await agent.sessions.uploadPropositionAttachments({
         body: { files, form: attachmentForm({ type: 'AUTRE' }) },
         path,
       });
 
       expect(response?.status).toBe(204);
-      const attachments = await agent.sessions.listNominationFileAttachments({ path });
+      const attachments = await agent.sessions.listPropositionAttachments({ path });
       expect(attachments.data!.items).toHaveLength(20);
     });
 
     test('should take an Outlook message the browser declares no type for', async ({ agent, expect, sessions }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const listed = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      const path = { nominationFileId: listed.data!.items[0]!.id, sessionId: session.id };
+      const listed = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+      const path = { propositionId: listed.data!.items[0]!.id, sessionId: session.id };
       // a browser outside Windows has no type for a .msg
       const message = new File([new Uint8Array(8)], 'courriel.msg');
 
-      const { response } = await agent.sessions.uploadNominationFileAttachments({
+      const { response } = await agent.sessions.uploadPropositionAttachments({
         body: { files: [message], form: attachmentForm({ type: 'AUTRE' }) },
         path,
       });
 
       expect(response?.status).toBe(204);
-      const attachments = await agent.sessions.listNominationFileAttachments({ path });
+      const attachments = await agent.sessions.listPropositionAttachments({ path });
       expect(attachments.data!.items.map(({ name }) => name)).toEqual(['courriel.msg']);
     });
 
     test('should refuse more than twenty attachments in one upload', async ({ agent, expect, sessions }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const listed = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      const path = { nominationFileId: listed.data!.items[0]!.id, sessionId: session.id };
+      const listed = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+      const path = { propositionId: listed.data!.items[0]!.id, sessionId: session.id };
       const files = Array.from({ length: 21 }, (_, i) => makeFile({ name: `piece-${i}.pdf`, type: 'application/pdf' }));
 
-      const { response } = await agent.sessions.uploadNominationFileAttachments({
+      const { response } = await agent.sessions.uploadPropositionAttachments({
         body: { files, form: attachmentForm({ type: 'AUTRE' }) },
         path,
       });
@@ -492,31 +481,31 @@ test.describe('Session E2E', () => {
         throwOnError: true,
       });
 
-      const listed = await agent.sessions.listNominationSessionAttachments({ path: { sessionId } });
+      const listed = await agent.sessions.listSessionAttachments({ path: { sessionId } });
       expect(listed.data!.items.map(({ name }) => name).toSorted()).toEqual(['calendrier.pdf', 'circulaire.pdf']);
       const removedId = listed.data!.items.find(({ name }) => name === 'circulaire.pdf')!.id;
       const path = { fileId: removedId, sessionId };
 
-      const url = await agent.sessions.createNominationSessionAttachmentUrl({ path });
+      const url = await agent.sessions.createSessionAttachmentUrl({ path });
       expect(url.data).toEqual({ id: removedId, name: 'circulaire.pdf', url: expect.any(String) });
 
       const removed = await agent.sessions.removeSessionAttachment({ path });
       expect(removed.response?.status).toBe(204);
 
-      const remaining = await agent.sessions.listNominationSessionAttachments({ path: { sessionId } });
+      const remaining = await agent.sessions.listSessionAttachments({ path: { sessionId } });
       expect(remaining.data!.items.map(({ name }) => name)).toEqual(['calendrier.pdf']);
-      const gone = await agent.sessions.createNominationSessionAttachmentUrl({ path });
+      const gone = await agent.sessions.createSessionAttachmentUrl({ path });
       expect(gone.response?.status).toBe(404);
     });
 
-    test('should give back the attachments of a nomination file until one is removed', async ({
+    test('should give back the attachments of a proposition until one is removed', async ({
       agent,
       expect,
       sessions,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const filePath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      await agent.sessions.uploadNominationFileAttachments({
+      const propositionPath = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      await agent.sessions.uploadPropositionAttachments({
         body: {
           files: [
             makeFile({ name: 'fiche.pdf', type: 'application/pdf' }),
@@ -524,34 +513,34 @@ test.describe('Session E2E', () => {
           ],
           form: attachmentForm({ type: 'AUTRE' }),
         },
-        path: filePath,
+        path: propositionPath,
         throwOnError: true,
       });
 
-      const listed = await agent.sessions.listNominationFileAttachments({ path: filePath });
+      const listed = await agent.sessions.listPropositionAttachments({ path: propositionPath });
       expect(listed.data!.items.map(({ name }) => name).toSorted()).toEqual(['fiche.pdf', 'note.pdf']);
       const removedId = listed.data!.items.find(({ name }) => name === 'fiche.pdf')!.id;
-      const path = { ...filePath, fileId: removedId };
+      const path = { ...propositionPath, fileId: removedId };
 
-      const url = await agent.sessions.createNominationFileAttachmentUrl({ path });
+      const url = await agent.sessions.createPropositionAttachmentUrl({ path });
       expect(url.data).toEqual({ id: removedId, name: 'fiche.pdf', url: expect.any(String) });
 
-      const removed = await agent.sessions.removeNominationFileAttachment({ path });
+      const removed = await agent.sessions.removePropositionAttachment({ path });
       expect(removed.response?.status).toBe(204);
 
-      const remaining = await agent.sessions.listNominationFileAttachments({ path: filePath });
+      const remaining = await agent.sessions.listPropositionAttachments({ path: propositionPath });
       expect(remaining.data!.items.map(({ name }) => name)).toEqual(['note.pdf']);
-      const gone = await agent.sessions.createNominationFileAttachmentUrl({ path });
+      const gone = await agent.sessions.createPropositionAttachmentUrl({ path });
       expect(gone.response?.status).toBe(404);
     });
 
-    test('should detail a nomination file exactly as the list serves it', async ({ agent, sessions, expect }) => {
+    test('should detail a proposition exactly as the list serves it', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      const listed = files.data!.items[0]!;
+      const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+      const listed = propositions.data!.items[0]!;
 
-      const detailed = await agent.sessions.detailNominationFile({
-        path: { nominationFileId: listed.id, sessionId: session.id },
+      const detailed = await agent.sessions.detailProposition({
+        path: { propositionId: listed.id, sessionId: session.id },
       });
 
       expect(detailed.response?.status).toBe(200);
@@ -568,16 +557,16 @@ test.describe('Session E2E', () => {
         [later!, '2027-02-01'],
         [sooner!, '2027-01-01'],
       ] as const) {
-        const details = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
-        const { date, name, observationsClosingDate, positionStartDate } = details.data!;
-        await agent.sessions.updateNominationSession({
+        const details = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
+        const { date, name, observationsClosingDate, posteStartDate } = details.data!;
+        await agent.sessions.updateSession({
           body: {
             date: isoDate(date),
             dsjPresentationDate: null,
             dueDate,
             name,
             observationsClosingDate: isoDate(observationsClosingDate),
-            positionStartDate: positionStartDate && isoDate(positionStartDate),
+            posteStartDate: posteStartDate && isoDate(posteStartDate),
           },
           path: { sessionId: session.id },
           throwOnError: true,
@@ -594,7 +583,7 @@ test.describe('Session E2E', () => {
     test('should keep the DSJ presentation date until it is cleared', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { sessionId: session.id };
-      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: created } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(created.dsjPresentationDate).toBeNull();
 
       const body = {
@@ -602,26 +591,26 @@ test.describe('Session E2E', () => {
         dueDate: null,
         name: created.name,
         observationsClosingDate: isoDate(created.observationsClosingDate),
-        positionStartDate: null,
+        posteStartDate: null,
       };
-      await agent.sessions.updateNominationSession({
+      await agent.sessions.updateSession({
         body: { ...body, dsjPresentationDate: '2027-01-15' },
         path,
         throwOnError: true,
       });
-      const { data: presented } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: presented } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(presented.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
 
-      await agent.sessions.updateNominationSession({
+      await agent.sessions.updateSession({
         body: { ...body, dsjPresentationDate: null },
         path,
         throwOnError: true,
       });
-      const { data: cleared } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: cleared } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(cleared.dsjPresentationDate).toBeNull();
     });
 
-    test('should keep from the members the dates only the Secrétariat général sees', async ({
+    test('should keep from the membres the dates only the Secrétariat général sees', async ({
       agent,
       logIn,
       sessions,
@@ -629,167 +618,167 @@ test.describe('Session E2E', () => {
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const path = { sessionId: session.id };
-      const { data: created } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
-      await agent.sessions.updateNominationSession({
+      const { data: created } = await agent.sessions.detailsSession({ path, throwOnError: true });
+      await agent.sessions.updateSession({
         body: {
           date: isoDate(created.date),
           dsjPresentationDate: '2027-01-15',
           dueDate: '2027-03-01',
           name: created.name,
           observationsClosingDate: isoDate(created.observationsClosingDate),
-          positionStartDate: '2027-09-01',
+          posteStartDate: '2027-09-01',
         },
         path,
         throwOnError: true,
       });
 
-      const { data: managed } = await agent.sessions.detailsNominationSession({ path, throwOnError: true });
+      const { data: managed } = await agent.sessions.detailsSession({ path, throwOnError: true });
       expect(managed.dsjPresentationDate).toEqual({ day: 15, month: 1, year: 2027 });
-      expect(managed.positionStartDate).toEqual({ day: 1, month: 9, year: 2027 });
+      expect(managed.posteStartDate).toEqual({ day: 1, month: 9, year: 2027 });
 
-      const member = await logIn('MEMBRE_COMMUN');
-      const { data: read } = await member.sessions.detailsNominationSession({ path, throwOnError: true });
+      const membre = await logIn('MEMBRE_COMMUN');
+      const { data: read } = await membre.sessions.detailsSession({ path, throwOnError: true });
 
       expect(read.dueDate).toEqual({ day: 1, month: 3, year: 2027 });
       expect(read.dsjPresentationDate).toBeNull();
-      expect(read.positionStartDate).toBeNull();
+      expect(read.posteStartDate).toBeNull();
     });
 
-    test('should list the nomination files it is asked for', async ({ agent, sessions, expect }) => {
+    test('should list the propositions it is asked for', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const wanted = session.files[0]!;
+      const wanted = session.propositions[0]!;
 
-      const restricted = await agent.sessions.listNominationFiles({
+      const restricted = await agent.sessions.listPropositions({
         path: { sessionId: session.id },
-        query: { nominationFileIds: [wanted.id] },
+        query: { propositionIds: [wanted.id] },
       });
 
       expect(restricted.data!.items.map(({ id }) => id)).toEqual([wanted.id]);
       expect(restricted.data!.totalCount).toBe(1);
 
-      const none = await agent.sessions.listNominationFiles({
+      const none = await agent.sessions.listPropositions({
         path: { sessionId: session.id },
-        query: { nominationFileIds: [randomUUID()] },
+        query: { propositionIds: [randomUUID()] },
       });
 
       expect(none.data!.items).toEqual([]);
       expect(none.data!.totalCount).toBe(0);
     });
 
-    test('should not detail a nomination file outside of the session', async ({ agent, sessions, expect }) => {
+    test('should not detail a proposition outside of the session', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
       const otherSession = await sessions.createOne(TREVOUX_SESSION);
 
-      const unknown = await agent.sessions.detailNominationFile({
-        path: { nominationFileId: randomUUID(), sessionId: session.id },
+      const unknown = await agent.sessions.detailProposition({
+        path: { propositionId: randomUUID(), sessionId: session.id },
       });
       expect(unknown.response?.status).toBe(404);
 
-      const foreign = await agent.sessions.detailNominationFile({
-        path: { nominationFileId: otherSession.files[0]!.id, sessionId: session.id },
+      const foreign = await agent.sessions.detailProposition({
+        path: { propositionId: otherSession.propositions[0]!.id, sessionId: session.id },
       });
       expect(foreign.response?.status).toBe(404);
     });
 
-    test('should not detail a session to a member of another formation', async ({ agent, logIn, sessions, expect }) => {
+    test('should not detail a session to a membre of another formation', async ({ agent, logIn, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const { data } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const { data } = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
 
       const outsider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
-      const forbidden = await outsider.sessions.detailsNominationSession({
+      const forbidden = await outsider.sessions.detailsSession({
         path: { sessionId: session.id },
       });
       expect(forbidden.response?.status).toBe(404);
 
       const insider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
-      const allowed = await insider.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const allowed = await insider.sessions.detailsSession({ path: { sessionId: session.id } });
       expect(allowed.response?.status).toBe(200);
     });
 
-    test('should not serve the files of a session to a member of another formation', async ({
+    test('should not serve the propositions of a session to a membre of another formation', async ({
       agent,
       logIn,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const { data } = await agent.sessions.detailsNominationSession({ path: { sessionId: session.id } });
+      const { data } = await agent.sessions.detailsSession({ path: { sessionId: session.id } });
 
       const insider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_PARQUET' : 'MEMBRE_DU_SIEGE');
-      const files = await insider.sessions.listNominationFiles({ path: { sessionId: session.id } });
-      expect(files.data!.items.length).toBeGreaterThan(0);
+      const propositions = await insider.sessions.listPropositions({ path: { sessionId: session.id } });
+      expect(propositions.data!.items.length).toBeGreaterThan(0);
 
       const outsider = await logIn(data!.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
-      const hidden = await outsider.sessions.listNominationFiles({ path: { sessionId: session.id } });
+      const hidden = await outsider.sessions.listPropositions({ path: { sessionId: session.id } });
       expect(hidden.data!.items).toEqual([]);
       expect(hidden.data!.totalCount).toBe(0);
 
-      const forbidden = await outsider.sessions.detailNominationFile({
-        path: { nominationFileId: files.data!.items[0]!.id, sessionId: session.id },
+      const forbidden = await outsider.sessions.detailProposition({
+        path: { propositionId: propositions.data!.items[0]!.id, sessionId: session.id },
       });
       expect(forbidden.response?.status).toBe(404);
     });
 
-    test('should not serve the reads of a session to a member of another formation', async ({
+    test('should not serve the reads of a session to a membre of another formation', async ({
       agent,
       logIn,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const filePath = { nominationFileId: session.files[0]!.id, sessionId: session.id };
+      const propositionPath = { propositionId: session.propositions[0]!.id, sessionId: session.id };
       await agent.sessions.uploadSessionAttachments({
         body: { files: [makeFile({ name: 'circulaire.pdf', type: 'application/pdf' })] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
-      await agent.sessions.uploadNominationFileAttachments({
+      await agent.sessions.uploadPropositionAttachments({
         body: {
           files: [makeFile({ name: 'fiche.pdf', type: 'application/pdf' })],
           form: attachmentForm({ type: 'FICHE_DE_JURIDICTION' }),
         },
-        path: filePath,
+        path: propositionPath,
         throwOnError: true,
       });
-      const [{ data: sessionAttachments }, { data: fileAttachments }, { data: detailed }] = await Promise.all([
-        agent.sessions.listNominationSessionAttachments({ path: { sessionId: session.id }, throwOnError: true }),
-        agent.sessions.listNominationFileAttachments({ path: filePath, throwOnError: true }),
-        agent.sessions.detailsNominationSession({ path: { sessionId: session.id }, throwOnError: true }),
+      const [{ data: sessionAttachments }, { data: propositionAttachments }, { data: detailed }] = await Promise.all([
+        agent.sessions.listSessionAttachments({ path: { sessionId: session.id }, throwOnError: true }),
+        agent.sessions.listPropositionAttachments({ path: propositionPath, throwOnError: true }),
+        agent.sessions.detailsSession({ path: { sessionId: session.id }, throwOnError: true }),
       ]);
 
       const outsider = await logIn(detailed.formation === 'PARQUET' ? 'MEMBRE_DU_SIEGE' : 'MEMBRE_DU_PARQUET');
       const hidden = await Promise.all([
-        outsider.sessions.listNominationSessionAttachments({ path: { sessionId: session.id } }),
-        outsider.sessions.createNominationSessionAttachmentUrl({
+        outsider.sessions.listSessionAttachments({ path: { sessionId: session.id } }),
+        outsider.sessions.createSessionAttachmentUrl({
           path: { fileId: sessionAttachments.items[0]!.id, sessionId: session.id },
         }),
-        outsider.sessions.listNominationFileAttachments({ path: filePath }),
-        outsider.sessions.createNominationFileAttachmentUrl({
-          path: { ...filePath, fileId: fileAttachments.items[0]!.id },
+        outsider.sessions.listPropositionAttachments({ path: propositionPath }),
+        outsider.sessions.createPropositionAttachmentUrl({
+          path: { ...propositionPath, fileId: propositionAttachments.items[0]!.id },
         }),
-        outsider.sessions.listCurrentlyAffectedReporters({ path: { sessionId: session.id } }),
-        outsider.sessions.getLolfiMagistratUrl({ path: filePath }),
+        outsider.sessions.listCurrentlyAffectedRapporteurs({ path: { sessionId: session.id } }),
+        outsider.sessions.getLolfiMagistratUrl({ path: propositionPath }),
       ]);
       expect(hidden.map(({ response }) => response?.status)).toEqual([404, 404, 404, 404, 404, 404]);
     });
 
-    test('should not list to the members an archived session never published to them', async ({
+    test('should not list to the membres an archived session never published to them', async ({
       agent,
       expect,
-      member,
+      membre,
       sessions,
       sql,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      // the API archives only once every file is reported, which a session never published hardly reaches
-      await sql`update nominations_context.session set archived_at = now() where id = ${session.id}`;
+      // the API archives only once every proposition is restituée, which a session never published hardly reaches
+      await sql`update sessions_context.session set archived_at = now() where id = ${session.id}`;
 
       const listedToSecretariat = await agent.archivedSessions.listArchivedSessions({
         query: { search: session.name },
       });
       expect(listedToSecretariat.data!.items.map(({ id }) => id)).toContain(session.id);
-      const listedToMember = await member.archivedSessions.listArchivedSessions({ query: { search: session.name } });
-      expect(listedToMember.data!.items.map(({ id }) => id)).not.toContain(session.id);
+      const listedToMembre = await membre.archivedSessions.listArchivedSessions({ query: { search: session.name } });
+      expect(listedToMembre.data!.items.map(({ id }) => id)).not.toContain(session.id);
     });
 
     test('should write then read back the session comment and who wrote it last', async ({
@@ -824,47 +813,47 @@ test.describe('Session E2E', () => {
       expect(data).toEqual({ comment: null, lastChange: null });
     });
 
-    test('should write then read back the comment of the secretariat on a nomination file', async ({
+    test('should write then read back the comment of the secretariat on a proposition', async ({
       agent,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const nominationFileId = session.files[0]!.id;
+      const propositionId = session.propositions[0]!.id;
       const { data: me } = await agent.auth.introspectSession();
 
-      await agent.sessions.updateNominationFileComment({
+      await agent.sessions.updatePropositionComment({
         body: { comment: 'Voir avec le président' },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
         throwOnError: true,
       });
 
-      const { data } = await agent.sessions.listNominationFiles({
+      const { data } = await agent.sessions.listPropositions({
         path: { sessionId: session.id },
         throwOnError: true,
       });
-      expect(data.items.find(({ id }) => id === nominationFileId)).toMatchObject({
+      expect(data.items.find(({ id }) => id === propositionId)).toMatchObject({
         comment: 'Voir avec le président',
         commentLastChange: { at: expect.any(String), by: { id: me!.userId, name: expect.any(String) } },
       });
     });
 
-    test('should date the comment of the secretariat without its author for a member', async ({
+    test('should date the comment of the secretariat without its author for a membre', async ({
       agent,
       logIn,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      await agent.sessions.updateNominationFileComment({
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      await agent.sessions.updatePropositionComment({
         body: { comment: 'Voir avec le président' },
         path,
         throwOnError: true,
       });
-      const member = await logIn('MEMBRE_COMMUN');
+      const membre = await logIn('MEMBRE_COMMUN');
 
-      const { data } = await member.sessions.detailNominationFile({ path, throwOnError: true });
+      const { data } = await membre.sessions.detailProposition({ path, throwOnError: true });
       expect(data.commentLastChange).toEqual({ at: expect.any(String), by: null });
     });
 
@@ -874,174 +863,171 @@ test.describe('Session E2E', () => {
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const nominationFileId = session.files[0]!.id;
-      const path = { nominationFileId, sessionId: session.id };
-      await agent.sessions.updateNominationFileComment({
+      const propositionId = session.propositions[0]!.id;
+      const path = { propositionId, sessionId: session.id };
+      await agent.sessions.updatePropositionComment({
         body: { comment: 'Voir avec le président' },
         path,
         throwOnError: true,
       });
 
-      await agent.sessions.updateNominationFileComment({ body: { comment: null }, path, throwOnError: true });
+      await agent.sessions.updatePropositionComment({ body: { comment: null }, path, throwOnError: true });
 
-      const { data } = await agent.sessions.listNominationFiles({
+      const { data } = await agent.sessions.listPropositions({
         path: { sessionId: session.id },
         throwOnError: true,
       });
-      expect(data.items.find(({ id }) => id === nominationFileId)).toMatchObject({
+      expect(data.items.find(({ id }) => id === propositionId)).toMatchObject({
         comment: null,
         commentLastChange: null,
       });
     });
 
-    test('should flag then clear a missing evaluation on a nomination file', async ({ agent, sessions, expect }) => {
+    test('should flag then clear a missing evaluation on a proposition', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const missingEvaluationOf = async (nominationFileId: string) => {
-        const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return files.data!.items.find(({ id }) => id === nominationFileId)?.missingEvaluation;
+      const missingEvaluationOf = async (propositionId: string) => {
+        const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+        return propositions.data!.items.find(({ id }) => id === propositionId)?.missingEvaluation;
       };
 
-      const nominationFileId = session.files[0]!.id;
-      expect(await missingEvaluationOf(nominationFileId)).toBe(false);
+      const propositionId = session.propositions[0]!.id;
+      expect(await missingEvaluationOf(propositionId)).toBe(false);
 
-      const flagRes = await agent.sessions.updateNominationFileMissingEvaluation({
+      const flagRes = await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: true },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(flagRes.response?.status).toBe(204);
-      expect(await missingEvaluationOf(nominationFileId)).toBe(true);
+      expect(await missingEvaluationOf(propositionId)).toBe(true);
 
-      const clearRes = await agent.sessions.updateNominationFileMissingEvaluation({
+      const clearRes = await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: false },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(clearRes.response?.status).toBe(204);
-      expect(await missingEvaluationOf(nominationFileId)).toBe(false);
+      expect(await missingEvaluationOf(propositionId)).toBe(false);
     });
 
-    test('should list a recused member to the members until the secretariat withdraws them', async ({
+    test('should list a membre déporté to the membres until the secretariat withdraws them', async ({
       agent,
       logIn,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const member = await logIn('MEMBRE_COMMUN');
-      const memberId = member['@user']!.id;
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membre = await logIn('MEMBRE_COMMUN');
+      const membreId = membre['@user']!.id;
 
-      const recused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
-      expect(recused.data?.recusedMembers.map(({ id }) => id)).toEqual([memberId]);
-      const file = await member.sessions.detailNominationFile({ path });
-      expect(file.data?.recusedMembers).toEqual(recused.data?.recusedMembers);
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([membreId]);
+      const proposition = await membre.sessions.detailProposition({ path });
+      expect(proposition.data?.membresDeportes).toEqual(deporte.data?.membresDeportes);
 
-      const withdrawn = await agent.sessions.recuseMembers({ body: { memberIds: [] }, path });
-      expect(withdrawn.data?.recusedMembers).toEqual([]);
+      const withdrawn = await agent.sessions.updateMembresDeportes({ body: { membreIds: [] }, path });
+      expect(withdrawn.data?.membresDeportes).toEqual([]);
     });
 
-    test('should record the recusals of several nomination files at once', async ({
-      agent,
-      member,
-      sessions,
-      expect,
-    }) => {
+    test('should record the déports of several propositions at once', async ({ agent, membre, sessions, expect }) => {
       const [trevoux] = TREVOUX_SESSION.candidates;
       const session = await sessions.createOne({
         ...TREVOUX_SESSION,
         candidates: [trevoux!, { ...trevoux!, firstName: 'CAMILLE', lastName: 'BERNARD' }],
       });
-      const [keptFileId, withdrawnFileId] = session.files.map(({ id }) => id);
-      const memberId = member['@user']!.id;
-      const recuse = (items: { memberIds: string[]; nominationFileId: string }[]) =>
-        agent.sessions.recuseNominationFilesMembers({ body: { items }, path: { sessionId: session.id } });
-      const recusedIdsByFile = async () => {
-        const { data } = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return new Map(data!.items.map((file) => [file.id, file.recusedMembers!.map(({ id }) => id)]));
+      const [keptPropositionId, withdrawnPropositionId] = session.propositions.map(({ id }) => id);
+      const membreId = membre['@user']!.id;
+      const updateDeports = (items: { membreIds: string[]; propositionId: string }[]) =>
+        agent.sessions.updatePropositionsMembresDeportes({ body: { items }, path: { sessionId: session.id } });
+      const deporteIdsByProposition = async () => {
+        const { data } = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+        return new Map(
+          data!.items.map((proposition) => [proposition.id, proposition.membresDeportes!.map(({ id }) => id)]),
+        );
       };
 
-      const recused = await recuse([
-        { memberIds: [memberId], nominationFileId: keptFileId! },
-        { memberIds: [memberId], nominationFileId: withdrawnFileId! },
+      const deporte = await updateDeports([
+        { membreIds: [membreId], propositionId: keptPropositionId! },
+        { membreIds: [membreId], propositionId: withdrawnPropositionId! },
       ]);
-      expect(recused.response?.status).toBe(204);
-      expect(await recusedIdsByFile()).toEqual(
+      expect(deporte.response?.status).toBe(204);
+      expect(await deporteIdsByProposition()).toEqual(
         new Map([
-          [keptFileId, [memberId]],
-          [withdrawnFileId, [memberId]],
+          [keptPropositionId, [membreId]],
+          [withdrawnPropositionId, [membreId]],
         ]),
       );
 
-      await recuse([
-        { memberIds: [memberId], nominationFileId: keptFileId! },
-        { memberIds: [], nominationFileId: withdrawnFileId! },
+      await updateDeports([
+        { membreIds: [membreId], propositionId: keptPropositionId! },
+        { membreIds: [], propositionId: withdrawnPropositionId! },
       ]);
-      expect(await recusedIdsByFile()).toEqual(
+      expect(await deporteIdsByProposition()).toEqual(
         new Map([
-          [keptFileId, [memberId]],
-          [withdrawnFileId, []],
+          [keptPropositionId, [membreId]],
+          [withdrawnPropositionId, []],
         ]),
       );
     });
 
-    test('should record the recusal once when it is sent twice at the same time', async ({
+    test('should record the déport once when it is sent twice at the same time', async ({
       agent,
-      member,
+      membre,
       sessions,
       sql,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
 
       const responses = await Promise.all([
-        agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path }),
-        agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path }),
+        agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path }),
       ]);
       expect(responses.map(({ response }) => response?.status)).toEqual([200, 200]);
 
       const changes = await sql`
-        select action from nominations_context.recused_member_change
-        where nomination_file_id = ${path.nominationFileId}`;
+        select action from sessions_context.membre_deporte_change
+        where proposition_id = ${path.propositionId}`;
       expect(changes).toEqual([{ action: 'ADDED' }]);
     });
 
-    test('should serve a reporter of the unpublished affectation as a member who cannot recuse themselves', async ({
+    test('should serve a rapporteur of the unpublished affectation as a membre who cannot take a déport', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      await agent.sessions.affectRapporteurs({
+        body: { items: [{ propositionId: path.propositionId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
 
-      const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonRecusableMembers).toEqual([{ id: memberId, reason: 'REPORTER' }]);
+      const proposition = await agent.sessions.detailProposition({ path, throwOnError: true });
+      expect(proposition.data.nonDeportableMembres).toEqual([{ id: membreId, reason: 'RAPPORTEUR' }]);
     });
 
-    test('should refuse to recuse a reporter of the unpublished affectation', async ({
+    test('should refuse the déport of a rapporteur of the unpublished affectation', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      await agent.sessions.affectRapporteurs({
+        body: { items: [{ propositionId: path.propositionId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
         throwOnError: true,
       });
 
-      const refused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
       expect(refused.response?.status).toBe(400);
       expect(refused.error).toMatchObject({
         validationErrors: [
@@ -1050,82 +1036,82 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should refuse to recuse a published reporter removed from a version not published yet', async ({
+    test('should refuse the déport of a published rapporteur removed from a version not published yet', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      const affect = (reporterIds: string[]) =>
-        agent.sessions.affectReporters({
-          body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      const affect = (rapporteurIds: string[]) =>
+        agent.sessions.affectRapporteurs({
+          body: { items: [{ propositionId: path.propositionId, rapporteurIds }] },
           path: { sessionId: session.id },
           throwOnError: true,
         });
-      await affect([memberId]);
-      await agent.sessions.publishNominationSessionAffectationsVersion({
+      await affect([membreId]);
+      await agent.sessions.publishSessionAffectationsVersion({
         path: { sessionId: session.id },
         throwOnError: true,
       });
       await affect([]);
 
-      const refused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
+      const refused = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
       expect(refused.response?.status).toBe(400);
     });
 
-    test('should recuse a published reporter once a version without them is published', async ({
+    test('should record the déport of a published rapporteur once a version without them is published', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      const affectAndPublish = async (reporterIds: string[]) => {
-        await agent.sessions.affectReporters({
-          body: { items: [{ nominationFileId: path.nominationFileId, reporterIds }] },
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      const affectAndPublish = async (rapporteurIds: string[]) => {
+        await agent.sessions.affectRapporteurs({
+          body: { items: [{ propositionId: path.propositionId, rapporteurIds }] },
           path: { sessionId: session.id },
           throwOnError: true,
         });
-        await agent.sessions.publishNominationSessionAffectationsVersion({
+        await agent.sessions.publishSessionAffectationsVersion({
           path: { sessionId: session.id },
           throwOnError: true,
         });
       };
-      await affectAndPublish([memberId]);
+      await affectAndPublish([membreId]);
       await affectAndPublish([]);
 
-      const recused = await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path });
-      expect(recused.data?.recusedMembers.map(({ id }) => id)).toEqual([memberId]);
+      const deporte = await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path });
+      expect(deporte.data?.membresDeportes.map(({ id }) => id)).toEqual([membreId]);
     });
 
-    test('should serve a recused member as a member who cannot be affected', async ({
+    test('should serve a membre déporté as a membre who cannot be affected', async ({
       agent,
-      member,
+      membre,
       sessions,
       expect,
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path, throwOnError: true });
 
-      const file = await agent.sessions.detailNominationFile({ path, throwOnError: true });
-      expect(file.data.nonAffectableMembers).toEqual([{ id: memberId, reason: 'RECUSED' }]);
+      const proposition = await agent.sessions.detailProposition({ path, throwOnError: true });
+      expect(proposition.data.nonAffectableMembres).toEqual([{ id: membreId, reason: 'DEPORTE' }]);
     });
 
-    test('should refuse to affect a recused member', async ({ agent, member, sessions, expect }) => {
+    test('should refuse to affect a membre déporté', async ({ agent, membre, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
-      const path = { nominationFileId: session.files[0]!.id, sessionId: session.id };
-      const memberId = member['@user']!.id;
-      await agent.sessions.recuseMembers({ body: { memberIds: [memberId] }, path, throwOnError: true });
+      const path = { propositionId: session.propositions[0]!.id, sessionId: session.id };
+      const membreId = membre['@user']!.id;
+      await agent.sessions.updateMembresDeportes({ body: { membreIds: [membreId] }, path, throwOnError: true });
 
-      const refused = await agent.sessions.affectReporters({
-        body: { items: [{ nominationFileId: path.nominationFileId, reporterIds: [memberId] }] },
+      const refused = await agent.sessions.affectRapporteurs({
+        body: { items: [{ propositionId: path.propositionId, rapporteurIds: [membreId] }] },
         path: { sessionId: session.id },
       });
       expect(refused.response?.status).toBe(400);
@@ -1134,47 +1120,47 @@ test.describe('Session E2E', () => {
       });
     });
 
-    test('should only list the nomination files with a missing evaluation', async ({ agent, sessions, expect }) => {
+    test('should only list the propositions with a missing evaluation', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
       const listFlaggedAs = async (missingEvaluation: boolean) => {
-        const files = await agent.sessions.listNominationFiles({
+        const propositions = await agent.sessions.listPropositions({
           path: { sessionId: session.id },
           query: { missingEvaluation },
         });
-        return { ids: files.data!.items.map(({ id }) => id), totalCount: files.data!.totalCount };
+        return { ids: propositions.data!.items.map(({ id }) => id), totalCount: propositions.data!.totalCount };
       };
 
-      const nominationFileId = session.files[0]!.id;
+      const propositionId = session.propositions[0]!.id;
 
       expect(await listFlaggedAs(true)).toEqual({ ids: [], totalCount: 0 });
       expect(await listFlaggedAs(false)).toEqual({
-        ids: [nominationFileId],
-        totalCount: session.files.length,
+        ids: [propositionId],
+        totalCount: session.propositions.length,
       });
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: true },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
 
-      expect(await listFlaggedAs(true)).toEqual({ ids: [nominationFileId], totalCount: 1 });
+      expect(await listFlaggedAs(true)).toEqual({ ids: [propositionId], totalCount: 1 });
       expect(await listFlaggedAs(false)).toEqual({ ids: [], totalCount: 0 });
     });
 
     test('should export the missing evaluations as a spreadsheet', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const nominationFileId = session.files[0]!.id;
+      const propositionId = session.propositions[0]!.id;
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: true },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
         throwOnError: true,
       });
-      await agent.sessions.updateNominationFileMissingEvaluationComment({
+      await agent.sessions.updatePropositionMissingEvaluationComment({
         body: { comment: 'Relancée le 12 août' },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
         throwOnError: true,
       });
 
@@ -1201,97 +1187,97 @@ test.describe('Session E2E', () => {
     }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const commentOf = async (nominationFileId: string) => {
-        const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return files.data!.items.find(({ id }) => id === nominationFileId)?.missingEvaluationComment;
+      const commentOf = async (propositionId: string) => {
+        const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+        return propositions.data!.items.find(({ id }) => id === propositionId)?.missingEvaluationComment;
       };
 
-      const nominationFileId = session.files[0]!.id;
-      expect(await commentOf(nominationFileId)).toBeNull();
+      const propositionId = session.propositions[0]!.id;
+      expect(await commentOf(propositionId)).toBeNull();
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: true },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
 
-      const commentRes = await agent.sessions.updateNominationFileMissingEvaluationComment({
+      const commentRes = await agent.sessions.updatePropositionMissingEvaluationComment({
         body: { comment: 'Relancée le 12 août' },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(commentRes.response?.status).toBe(204);
-      expect(await commentOf(nominationFileId)).toBe('Relancée le 12 août');
+      expect(await commentOf(propositionId)).toBe('Relancée le 12 août');
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: false },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
-      expect(await commentOf(nominationFileId)).toBeNull();
+      expect(await commentOf(propositionId)).toBeNull();
     });
 
     test('should count the missing evaluations and the ones already commented', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
       const counts = async () => {
-        const { data } = await agent.sessions.countNominationFilesByStatus({
+        const { data } = await agent.sessions.countPropositionsByStatus({
           path: { sessionId: session.id },
         });
         return data!;
       };
 
-      const nominationFileId = session.files[0]!.id;
-      const total = session.files.length;
+      const propositionId = session.propositions[0]!.id;
+      const total = session.propositions.length;
 
       expect(await counts()).toMatchObject({ missingEvaluation: 0, missingEvaluationWithComment: 0, total });
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: true },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(await counts()).toMatchObject({ missingEvaluation: 1, missingEvaluationWithComment: 0, total });
 
-      await agent.sessions.updateNominationFileMissingEvaluationComment({
+      await agent.sessions.updatePropositionMissingEvaluationComment({
         body: { comment: 'Relancée le 12 août' },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(await counts()).toMatchObject({ missingEvaluation: 1, missingEvaluationWithComment: 1, total });
 
-      await agent.sessions.updateNominationFileMissingEvaluation({
+      await agent.sessions.updatePropositionMissingEvaluation({
         body: { missingEvaluation: false },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(await counts()).toMatchObject({ missingEvaluation: 0, missingEvaluationWithComment: 0, total });
     });
 
-    test('should not report an empty summary', async ({ agent, sessions, expect }) => {
+    test('should not report an empty synthèse', async ({ agent, sessions, expect }) => {
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const summaryOf = async (nominationFileId: string) => {
-        const files = await agent.sessions.listNominationFiles({ path: { sessionId: session.id } });
-        return files.data!.items.find(({ id }) => id === nominationFileId)?.summary;
+      const syntheseOf = async (propositionId: string) => {
+        const propositions = await agent.sessions.listPropositions({ path: { sessionId: session.id } });
+        return propositions.data!.items.find(({ id }) => id === propositionId)?.synthese;
       };
 
-      const nominationFileId = session.files[0]!.id;
+      const propositionId = session.propositions[0]!.id;
 
-      const createRes = await agent.summaries.createSummary({
-        path: { nominationFileId, sessionId: session.id },
+      const createRes = await agent.syntheses.createSynthese({
+        path: { propositionId, sessionId: session.id },
       });
       expect(createRes.response?.status).toBe(201);
-      expect(await summaryOf(nominationFileId)).toBeNull();
+      expect(await syntheseOf(propositionId)).toBeNull();
 
-      const writeRes = await agent.summaries.writeSummary({
+      const writeRes = await agent.syntheses.writeSynthese({
         body: { content: 'Une vraie synthèse' },
-        path: { nominationFileId, sessionId: session.id },
+        path: { propositionId, sessionId: session.id },
       });
       expect(writeRes.response?.status).toBe(204);
-      expect(await summaryOf(nominationFileId)).toEqual({
+      expect(await syntheseOf(propositionId)).toEqual({
         canRead: true,
         canWrite: true,
-        id: nominationFileId,
+        id: propositionId,
         visibility: null,
       });
     });
 
-    test('should leave an empty summary authorless and define ownership to first writer', async ({
+    test('should leave an empty synthèse authorless and define ownership to first writer', async ({
       logIn,
       agent,
       sessions,
@@ -1301,21 +1287,21 @@ test.describe('Session E2E', () => {
 
       const session = await sessions.createOne(TREVOUX_SESSION);
 
-      const nominationFileId = session.files[0]!.id;
-      const summaryPath = { nominationFileId, sessionId: session.id };
+      const propositionId = session.propositions[0]!.id;
+      const synthesePath = { propositionId, sessionId: session.id };
 
-      expect((await agent.summaries.createSummary({ path: summaryPath })).response?.status).toBe(201);
-      expect((await other.summaries.createSummary({ path: summaryPath })).response?.status).toBe(201);
+      expect((await agent.syntheses.createSynthese({ path: synthesePath })).response?.status).toBe(201);
+      expect((await other.syntheses.createSynthese({ path: synthesePath })).response?.status).toBe(201);
 
-      const firstWrite = await other.summaries.writeSummary({
+      const firstWrite = await other.syntheses.writeSynthese({
         body: { content: 'Synthèse rédigée en premier' },
-        path: summaryPath,
+        path: synthesePath,
       });
       expect(firstWrite.response?.status).toBe(204);
 
-      const concurrentWrite = await agent.summaries.writeSummary({
+      const concurrentWrite = await agent.syntheses.writeSynthese({
         body: { content: 'tentative concurrente' },
-        path: summaryPath,
+        path: synthesePath,
       });
       expect(concurrentWrite.response?.status).toBe(403);
     });
@@ -1325,61 +1311,61 @@ test.describe('Session E2E', () => {
       const { data: before } = await agent.sessions.countUsersNewSessions({ throwOnError: true });
 
       // only the sessions validated before September 2026 were archived without a validation date
-      await sql`update nominations_context.session set archived_at = now() where id = ${id}`;
+      await sql`update sessions_context.session set archived_at = now() where id = ${id}`;
 
       const { data: after } = await agent.sessions.countUsersNewSessions({ throwOnError: true });
       expect(after.count).toBe(before.count - 1);
     });
   });
 
-  test.describe('Given a member affected to a nomination file', () => {
-    let nominationFileId: string;
+  test.describe('Given a membre affected to a proposition', () => {
+    let propositionId: string;
     let sessionId: string;
 
-    test.beforeEach(async ({ member, sessions }) => {
-      const session = await sessions.createOne(TREVOUX_SESSION, { reporters: [member['@user']!] });
-      nominationFileId = session.files[0]!.id;
+    test.beforeEach(async ({ membre, sessions }) => {
+      const session = await sessions.createOne(TREVOUX_SESSION, { rapporteurs: [membre['@user']!] });
+      propositionId = session.propositions[0]!.id;
       sessionId = session.id;
     });
 
-    test('should no longer schedule an audition once the outcome is final', async ({ agent, member, expect }) => {
-      const openFile = await api.sessions.detailNominationFile({
-        client: member['@client'],
-        path: { nominationFileId, sessionId },
+    test('should no longer schedule an audition once the issue is final', async ({ agent, membre, expect }) => {
+      const openProposition = await api.sessions.detailProposition({
+        client: membre['@client'],
+        path: { propositionId, sessionId },
       });
-      expect(openFile.response?.status).toBe(200);
-      expect(openFile.data).toMatchObject({ canScheduleAudition: true });
+      expect(openProposition.response?.status).toBe(200);
+      expect(openProposition.data).toMatchObject({ canScheduleAudition: true });
 
-      const outcomeRes = await agent.sessions.defineNominationFileOutcome({
-        body: { comment: null, outcome: 'VALIDATED' },
-        path: { nominationFileId, sessionId },
+      const issueRes = await agent.sessions.defineIssueProposition({
+        body: { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE' },
+        path: { propositionId, sessionId },
       });
-      expect(outcomeRes.response?.status).toBe(204);
+      expect(issueRes.response?.status).toBe(204);
 
-      const closedFile = await api.sessions.detailNominationFile({
-        client: member['@client'],
-        path: { nominationFileId, sessionId },
+      const closedProposition = await api.sessions.detailProposition({
+        client: membre['@client'],
+        path: { propositionId, sessionId },
       });
-      expect(closedFile.response?.status).toBe(200);
-      expect(closedFile.data).toMatchObject({ canScheduleAudition: false });
+      expect(closedProposition.response?.status).toBe(200);
+      expect(closedProposition.data).toMatchObject({ canScheduleAudition: false });
     });
 
-    test('should show the member an audition once the secretariat publishes it', async ({ agent, member, expect }) => {
-      await agent.sessions.updateNominationFileAuditionDate({
+    test('should show the membre an audition once the secretariat publishes it', async ({ agent, membre, expect }) => {
+      await agent.sessions.updatePropositionAuditionDate({
         body: { auditionDate: { day: 12, month: 12, year: 2028 }, auditionTime: { hours: 9, minutes: 30 } },
-        path: { nominationFileId, sessionId },
+        path: { propositionId, sessionId },
         throwOnError: true,
       });
-      const beforePublication = await api.sessions.detailNominationFile({
-        client: member['@client'],
-        path: { nominationFileId, sessionId },
+      const beforePublication = await api.sessions.detailProposition({
+        client: membre['@client'],
+        path: { propositionId, sessionId },
         throwOnError: true,
       });
 
       await agent.sessions.publishSessionAuditions({ path: { sessionId }, throwOnError: true });
-      const afterPublication = await api.sessions.detailNominationFile({
-        client: member['@client'],
-        path: { nominationFileId, sessionId },
+      const afterPublication = await api.sessions.detailProposition({
+        client: membre['@client'],
+        path: { propositionId, sessionId },
         throwOnError: true,
       });
 

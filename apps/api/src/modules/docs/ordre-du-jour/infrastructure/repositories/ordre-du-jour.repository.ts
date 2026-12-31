@@ -15,30 +15,29 @@ import { isDefined } from '../../../../../utils/is-defined';
 import { Clock } from '../../../../framework/clock';
 import { Db } from '../../../../framework/database';
 import { Files } from '../../../../framework/files';
-import { MembersService } from '../../../../members';
+import { MembresService } from '../../../../membres';
 import { TransparenceService } from '../../../../session/transparence/infrastructure/transparence.service';
-import { formationEnumToPrismaFormationEnum } from '../../../../shared/mappers/formation.mapper';
-import { DocsNominationFilesFinder } from '../../../shared/infrastructure/finders/docs-nomination-files.finder';
+import { DocsPropositionsFinder } from '../../../shared/infrastructure/finders/docs-propositions.finder';
 import {
   currentNamesOf,
-  namedMembersOf,
-  parseNamedMembers,
-} from '../../../shared/infrastructure/named-members';
+  namedMembresOf,
+  parseNamedMembres,
+} from '../../../shared/infrastructure/named-membres';
 import {
   OrdreDuJour,
-  OrdreDuJourPresidentDeSeanceRenamed,
   OrdreDuJourCreated,
   OrdreDuJourDeleted,
   OrdreDuJourDraftDiscarded,
   OrdreDuJourDraftEdited,
   OrdreDuJourDraftOpened,
   OrdreDuJourDraftUpdatedBySystem,
-  OrdreDuJourValidated,
-  OrdreDuJourFileBlockEdited,
-  OrdreDuJourFileBlockReset,
-  OrdreDuJourFilesReportersUpdated,
-  OrdreDuJourFilesUpdated,
   OrdreDuJourMetadataUpdated,
+  OrdreDuJourPresidentDeSeanceRenamed,
+  OrdreDuJourPropositionBlockEdited,
+  OrdreDuJourPropositionBlockReset,
+  OrdreDuJourPropositionsRapporteursUpdated,
+  OrdreDuJourPropositionsUpdated,
+  OrdreDuJourValidated,
 } from '../../domain/ordre-du-jour';
 import { OrdreDuJourSnapshot } from '../../domain/ordre-du-jour-snapshot';
 import { OrdreDuJourVersionFinder } from '../finders/ordre-du-jour-version.finder';
@@ -49,10 +48,10 @@ export class OrdreDuJourRepository {
     private readonly db: Db,
     private readonly clock: Clock,
     private readonly files: Files,
-    private readonly docsNominationFilesFinder: DocsNominationFilesFinder,
+    private readonly docsPropositionsFinder: DocsPropositionsFinder,
     private readonly ordreDuJourVersionFinder: OrdreDuJourVersionFinder,
 
-    private readonly members: MembersService,
+    private readonly membres: MembresService,
     @Inject(forwardRef(() => TransparenceService))
     private readonly sessions: TransparenceService,
   ) {}
@@ -64,8 +63,8 @@ export class OrdreDuJourRepository {
         await this.persistOrdreDuJourCreated(message);
       } else if (message instanceof OrdreDuJourMetadataUpdated) {
         await this.persistOrdreDuJourMetadataUpdated(message);
-      } else if (message instanceof OrdreDuJourFilesUpdated) {
-        await this.persistOrdreDuJourFilesUpdated(message);
+      } else if (message instanceof OrdreDuJourPropositionsUpdated) {
+        await this.persistOrdreDuJourPropositionsUpdated(message);
       } else if (message instanceof OrdreDuJourDeleted) {
         await this.persistOrdreDuJourDeleted(message);
       } else if (message instanceof OrdreDuJourDraftOpened) {
@@ -78,12 +77,12 @@ export class OrdreDuJourRepository {
         await this.persistOrdreDuJourDraftEdited(message);
       } else if (message instanceof OrdreDuJourDraftUpdatedBySystem) {
         await this.persistOrdreDuJourDraftUpdatedBySystem(message);
-      } else if (message instanceof OrdreDuJourFileBlockEdited) {
-        await this.persistOrdreDuJourFileBlockEdited(message);
-      } else if (message instanceof OrdreDuJourFileBlockReset) {
-        await this.persistOrdreDuJourFileBlockReset(message);
-      } else if (message instanceof OrdreDuJourFilesReportersUpdated) {
-        await this.persistOrdreDuJourFilesReportersUpdated(message);
+      } else if (message instanceof OrdreDuJourPropositionBlockEdited) {
+        await this.persistOrdreDuJourPropositionBlockEdited(message);
+      } else if (message instanceof OrdreDuJourPropositionBlockReset) {
+        await this.persistOrdreDuJourPropositionBlockReset(message);
+      } else if (message instanceof OrdreDuJourPropositionsRapporteursUpdated) {
+        await this.persistOrdreDuJourPropositionsRapporteursUpdated(message);
       } else if (message instanceof OrdreDuJourPresidentDeSeanceRenamed) {
         await this.persistOrdreDuJourPresidentDeSeanceRenamed(message);
       } else {
@@ -99,17 +98,17 @@ export class OrdreDuJourRepository {
     const foundVersion = await this.db.tx.ordreDuJourVersion.findUnique({
       select: {
         date: true,
-        nominationFiles: {
-          select: { htmlEdited: true, id: true, nominationFileId: true, reporters: true },
-          where: { nominationFileId: { not: null } },
-        },
-        ordreDuJour: { select: { id: true, officialReportId: true, sessionId: true } },
+        ordreDuJour: { select: { id: true, procesVerbalId: true, sessionId: true } },
         pdfFileId: true,
         presidentDeSeance: { select: { firstName: true, id: true, lastName: true } },
         presidentDeSeanceFirstName: true,
         presidentDeSeanceId: true,
         presidentDeSeanceLastName: true,
-        sessionMeetingDate: true,
+        propositions: {
+          select: { htmlEdited: true, id: true, propositionId: true, rapporteurs: true },
+          where: { propositionId: { not: null } },
+        },
+        seanceDate: true,
         status: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { id: versionId },
@@ -120,25 +119,25 @@ export class OrdreDuJourRepository {
 
     const snapshot = OrdreDuJourSnapshot.from({
       date: DateOnly.fromUtcDate(foundVersion.date),
-      nominationFiles: foundVersion.nominationFiles.flatMap((f) =>
-        f.nominationFileId
-          ? [
-              {
-                id: f.id,
-                isManuallyEdited: isDefined(f.htmlEdited),
-                nominationFileId: f.nominationFileId,
-                reporters: parseNamedMembers(f.reporters),
-              },
-            ]
-          : [],
-      ),
       ordreDuJourId: makeId('OrdreDuJourId', foundOrdreDuJour.id),
       presidentDeSeance: {
         firstName: foundVersion.presidentDeSeanceFirstName,
         id: foundVersion.presidentDeSeanceId,
         lastName: foundVersion.presidentDeSeanceLastName,
       },
-      sessionMeetingDate: DateOnly.fromUtcDate(foundVersion.sessionMeetingDate),
+      propositions: foundVersion.propositions.flatMap((f) =>
+        f.propositionId
+          ? [
+              {
+                id: f.id,
+                isManuallyEdited: isDefined(f.htmlEdited),
+                propositionId: f.propositionId,
+                rapporteurs: parseNamedMembres(f.rapporteurs),
+              },
+            ]
+          : [],
+      ),
+      seanceDate: DateOnly.fromUtcDate(foundVersion.seanceDate),
     });
 
     const isValidated = foundVersion.status === 'VALIDATED';
@@ -146,8 +145,8 @@ export class OrdreDuJourRepository {
     const currentNames = isValidated
       ? currentNamesOf(
           (
-            await this.docsNominationFilesFinder.find({
-              ids: foundVersion.nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
+            await this.docsPropositionsFinder.find({
+              ids: foundVersion.propositions.flatMap(({ propositionId }) => propositionId ?? []),
               sessionId: foundOrdreDuJour.sessionId,
             })
           ).items,
@@ -161,8 +160,8 @@ export class OrdreDuJourRepository {
       id: makeId('OrdreDuJourId', foundOrdreDuJour.id),
       isDocumentStored: isDefined(foundVersion.pdfFileId),
       isValidated,
-      officialReportId: foundOrdreDuJour.officialReportId
-        ? makeId('OfficialReportId', foundOrdreDuJour.officialReportId)
+      procesVerbalId: foundOrdreDuJour.procesVerbalId
+        ? makeId('ProcesVerbalId', foundOrdreDuJour.procesVerbalId)
         : null,
       sessionId: makeId('SessionId', foundOrdreDuJour.sessionId),
       snapshot,
@@ -174,7 +173,7 @@ export class OrdreDuJourRepository {
     const session = sessions.get(message.sessionId);
     if (!session) throw new InternalServerErrorException();
 
-    const formation = formationEnumToPrismaFormationEnum(session.formation);
+    const formation = session.formation;
     const name = session.name;
 
     return this.db.tx.ordreDuJour.create({
@@ -189,29 +188,29 @@ export class OrdreDuJourRepository {
             createdBy: message.authorId,
             date: message.date,
             id: makeId('OrdreDuJourVersionId'),
-            nominationFiles: {
-              createMany: {
-                data: message.nominationFiles.map((file) => ({
-                  grade: file.grade,
-                  name: file.name,
-                  nominationFileId: file.id,
-                  number: file.number,
-                  outcome: file.outcome?.value,
-                  outcomeComment: file.outcome?.comment,
-                  position: file.currentPosition,
-                  reporters: file.reporters,
-                  targetedGrade: file.targetedGrade,
-                  targetedPosition: file.targetedPosition,
-                })),
-              },
-            },
             presidentDeSeanceFirstName: message.presidentDeSeance.firstName,
             presidentDeSeanceFonctionAuCsm: message.presidentDeSeance.fonctionAuCsm,
             presidentDeSeanceGender: message.presidentDeSeance.gender,
             presidentDeSeanceId: message.presidentDeSeance.id,
             presidentDeSeanceLastName: message.presidentDeSeance.lastName,
             presidentDeSeanceTitre: message.presidentDeSeance.titre,
-            sessionMeetingDate: message.sessionMeetingDate,
+            propositions: {
+              createMany: {
+                data: message.propositions.map((proposition) => ({
+                  grade: proposition.grade,
+                  issue: proposition.issue?.value,
+                  issueComment: proposition.issue?.comment,
+                  name: proposition.name,
+                  number: proposition.number,
+                  poste: proposition.currentPoste,
+                  propositionId: proposition.id,
+                  rapporteurs: proposition.rapporteurs,
+                  targetedGrade: proposition.targetedGrade,
+                  targetedPoste: proposition.targetedPoste,
+                })),
+              },
+            },
+            seanceDate: message.seanceDate,
             version: 1,
           },
         },
@@ -220,7 +219,7 @@ export class OrdreDuJourRepository {
   }
 
   private async persistOrdreDuJourMetadataUpdated(message: OrdreDuJourMetadataUpdated): Promise<void> {
-    const presidentDeSeance = await this.members.internalGetMember({
+    const presidentDeSeance = await this.membres.internalGetMembre({
       id: message.update.presidentDeSeanceId,
     });
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
@@ -235,7 +234,7 @@ export class OrdreDuJourRepository {
         presidentDeSeanceId: presidentDeSeance.id,
         presidentDeSeanceLastName: presidentDeSeance.lastName,
         presidentDeSeanceTitre: presidentDeSeance.titre,
-        sessionMeetingDate: message.update.sessionMeetingDate.toDate(),
+        seanceDate: message.update.seanceDate.toDate(),
       },
       where: { id: versionId },
     });
@@ -243,36 +242,38 @@ export class OrdreDuJourRepository {
     await this.invalidateOrdreDuJourDocument(versionId);
   }
 
-  private async persistOrdreDuJourFilesUpdated(message: OrdreDuJourFilesUpdated): Promise<void> {
+  private async persistOrdreDuJourPropositionsUpdated(
+    message: OrdreDuJourPropositionsUpdated,
+  ): Promise<void> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
 
     if (message.update.removed.length > 0) {
-      await this.db.tx.ordreDuJourNominationFile.deleteMany({
+      await this.db.tx.ordreDuJourProposition.deleteMany({
         where: {
-          nominationFileId: { in: message.update.removed as string[] },
+          propositionId: { in: message.update.removed as string[] },
           versionId,
         },
       });
     }
 
     if (message.update.added.length > 0) {
-      const { items: files } = await this.docsNominationFilesFinder.find({
+      const { items: propositions } = await this.docsPropositionsFinder.find({
         ids: message.update.added,
         sessionId: message.sessionId,
       });
 
-      await this.db.tx.ordreDuJourNominationFile.createMany({
-        data: files.map((file) => ({
-          grade: file.magistrat.position.grade,
-          name: file.magistrat.name,
-          nominationFileId: file.id,
-          number: file.number,
-          outcome: file.outcome?.value,
-          outcomeComment: file.outcome?.comment,
-          position: file.magistrat.position.label,
-          reporters: namedMembersOf(file.reporters),
-          targetedGrade: file.targetPosition.grade,
-          targetedPosition: file.targetPosition.label,
+      await this.db.tx.ordreDuJourProposition.createMany({
+        data: propositions.map((proposition) => ({
+          grade: proposition.magistrat.poste.grade,
+          issue: proposition.issue?.value,
+          issueComment: proposition.issue?.comment,
+          name: proposition.magistrat.name,
+          number: proposition.number,
+          poste: proposition.magistrat.poste.label,
+          propositionId: proposition.id,
+          rapporteurs: namedMembresOf(proposition.rapporteurs),
+          targetedGrade: proposition.targetPoste.grade,
+          targetedPoste: proposition.targetPoste.label,
           versionId,
         })),
       });
@@ -298,10 +299,13 @@ export class OrdreDuJourRepository {
   private async persistOrdreDuJourDeleted(message: OrdreDuJourDeleted) {
     const found = await this.db.tx.ordreDuJour.findUnique({
       select: {
-        justicePresentationPlans: {
-          select: { plan: { select: { pdf: { select: { id: true, path: true } } } }, planId: true },
+        noticesDeRestitution: {
+          select: {
+            noticeDeRestitution: { select: { pdf: { select: { id: true, path: true } } } },
+            noticeDeRestitutionId: true,
+          },
         },
-        officialReport: {
+        procesVerbal: {
           select: {
             versions: {
               select: { pdf: { select: { id: true, path: true } } },
@@ -309,7 +313,7 @@ export class OrdreDuJourRepository {
             },
           },
         },
-        officialReportId: true,
+        procesVerbalId: true,
         versions: {
           select: { pdf: { select: { id: true, path: true } } },
           where: { pdfFileId: { not: null } },
@@ -319,19 +323,22 @@ export class OrdreDuJourRepository {
     });
     if (!found) return;
 
-    if (found.officialReportId)
-      await this.db.tx.officialReport.delete({ where: { id: found.officialReportId } });
+    if (found.procesVerbalId) await this.db.tx.procesVerbal.delete({ where: { id: found.procesVerbalId } });
     // every notice the ordre du jour belongs to goes with it, the other ordres du jour it held included
-    const planIds = found.justicePresentationPlans.map(({ planId }) => planId);
-    await this.db.tx.justicePresentationPlanToOrdreDuJour.deleteMany({ where: { planId: { in: planIds } } });
-    await this.db.tx.justicePresentationPlan.deleteMany({ where: { id: { in: planIds } } });
+    const noticeDeRestitutionIds = found.noticesDeRestitution.map(
+      ({ noticeDeRestitutionId }) => noticeDeRestitutionId,
+    );
+    await this.db.tx.noticeDeRestitutionToOrdreDuJour.deleteMany({
+      where: { noticeDeRestitutionId: { in: noticeDeRestitutionIds } },
+    });
+    await this.db.tx.noticeDeRestitution.deleteMany({ where: { id: { in: noticeDeRestitutionIds } } });
 
     await this.db.tx.ordreDuJour.delete({ where: { id: message.ordreDuJourId } });
 
     const pdfs = [
       ...found.versions,
-      ...(found.officialReport?.versions ?? []),
-      ...found.justicePresentationPlans.map(({ plan }) => plan),
+      ...(found.procesVerbal?.versions ?? []),
+      ...found.noticesDeRestitution.map(({ noticeDeRestitution }) => noticeDeRestitution),
     ].flatMap(({ pdf }) => (pdf ? [pdf] : []));
 
     if (pdfs.length > 0) this.files.delete(pdfs);
@@ -362,24 +369,6 @@ export class OrdreDuJourRepository {
       select: {
         date: true,
         isManuallyEdited: true,
-        nominationFiles: {
-          select: {
-            grade: true,
-            htmlEdited: true,
-            htmlEditedAt: true,
-            htmlEditedBy: true,
-            htmlOutdated: true,
-            name: true,
-            nominationFileId: true,
-            number: true,
-            outcome: true,
-            outcomeComment: true,
-            position: true,
-            reporters: true,
-            targetedGrade: true,
-            targetedPosition: true,
-          },
-        },
         ordreDuJour: { select: { sessionId: true } },
         outdated: true,
         presidentDeSeanceFirstName: true,
@@ -388,18 +377,36 @@ export class OrdreDuJourRepository {
         presidentDeSeanceId: true,
         presidentDeSeanceLastName: true,
         presidentDeSeanceTitre: true,
-        sessionMeetingDate: true,
+        propositions: {
+          select: {
+            grade: true,
+            htmlEdited: true,
+            htmlEditedAt: true,
+            htmlEditedBy: true,
+            htmlOutdated: true,
+            issue: true,
+            issueComment: true,
+            name: true,
+            number: true,
+            poste: true,
+            propositionId: true,
+            rapporteurs: true,
+            targetedGrade: true,
+            targetedPoste: true,
+          },
+        },
+        seanceDate: true,
         version: true,
       } satisfies Prisma.OrdreDuJourVersionSelect,
       where: { ordreDuJourId: message.ordreDuJourId, status: 'VALIDATED' },
     });
 
     if (!validated) throw new NotFoundException();
-    const { ordreDuJour, nominationFiles, version, ...content } = validated;
+    const { ordreDuJour, propositions, version, ...content } = validated;
 
-    // like its members, the draft names the magistrats as they are today; a hand-written block keeps its text
-    const names = await this.docsNominationFilesFinder.magistratNames({
-      ids: nominationFiles.flatMap(({ nominationFileId }) => nominationFileId ?? []),
+    // like its membres, the draft names the magistrats as they are today; a hand-written block keeps its text
+    const names = await this.docsPropositionsFinder.magistratNames({
+      ids: propositions.flatMap(({ propositionId }) => propositionId ?? []),
       sessionId: ordreDuJour.sessionId,
     });
 
@@ -409,16 +416,16 @@ export class OrdreDuJourRepository {
         ...content,
         createdBy: message.authorId,
         id: makeId('OrdreDuJourVersionId'),
-        nominationFiles: {
+        ordreDuJourId: message.ordreDuJourId,
+        propositions: {
           createMany: {
-            data: nominationFiles.map((file) => ({
-              ...file,
-              name: (file.nominationFileId && names.get(file.nominationFileId)) ?? file.name,
-              reporters: parseNamedMembers(file.reporters),
+            data: propositions.map((proposition) => ({
+              ...proposition,
+              name: (proposition.propositionId && names.get(proposition.propositionId)) ?? proposition.name,
+              rapporteurs: parseNamedMembres(proposition.rapporteurs),
             })),
           },
         },
-        ordreDuJourId: message.ordreDuJourId,
         status: 'DRAFT',
         version: version + 1,
       },
@@ -480,43 +487,46 @@ export class OrdreDuJourRepository {
     }
   }
 
-  private async persistOrdreDuJourFileBlockEdited(message: OrdreDuJourFileBlockEdited) {
+  private async persistOrdreDuJourPropositionBlockEdited(message: OrdreDuJourPropositionBlockEdited) {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
 
-    await this.db.tx.ordreDuJourNominationFile.updateMany({
+    await this.db.tx.ordreDuJourProposition.updateMany({
       data: {
         htmlEdited: message.html,
         htmlEditedAt: this.clock.now(),
         htmlEditedBy: message.authorId,
         htmlOutdated: message.outdated,
       },
-      where: { nominationFileId: message.nominationFileId, versionId },
+      where: { propositionId: message.propositionId, versionId },
     });
 
     await this.recomputeOrdreDuJourState(versionId);
   }
 
-  private async persistOrdreDuJourFileBlockReset(message: OrdreDuJourFileBlockReset) {
+  private async persistOrdreDuJourPropositionBlockReset(message: OrdreDuJourPropositionBlockReset) {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
 
-    await this.db.tx.ordreDuJourNominationFile.updateMany({
+    await this.db.tx.ordreDuJourProposition.updateMany({
       data: { htmlEdited: null, htmlEditedAt: null, htmlEditedBy: null, htmlOutdated: false },
-      where: { nominationFileId: message.nominationFileId, versionId },
+      where: { propositionId: message.propositionId, versionId },
     });
 
     await this.recomputeOrdreDuJourState(versionId);
   }
 
-  private async persistOrdreDuJourFilesReportersUpdated(
-    message: OrdreDuJourFilesReportersUpdated,
+  private async persistOrdreDuJourPropositionsRapporteursUpdated(
+    message: OrdreDuJourPropositionsRapporteursUpdated,
   ): Promise<void> {
     const versionId = await this.ordreDuJourVersionFinder.latest({ ordreDuJourId: message.ordreDuJourId });
 
-    for (const nf of message.files) {
-      await this.db.tx.ordreDuJourNominationFile.updateMany({
+    for (const proposition of message.propositions) {
+      await this.db.tx.ordreDuJourProposition.updateMany({
         // a renaming leaves a block already outdated as it is
-        data: { reporters: [...nf.reporters], ...(nf.isOutdated && { htmlOutdated: true }) },
-        where: { nominationFileId: nf.nominationFileId, versionId },
+        data: {
+          rapporteurs: [...proposition.rapporteurs],
+          ...(proposition.isOutdated && { htmlOutdated: true }),
+        },
+        where: { propositionId: proposition.propositionId, versionId },
       });
     }
 
@@ -539,12 +549,12 @@ export class OrdreDuJourRepository {
   private async recomputeOrdreDuJourState(versionId: string): Promise<void> {
     const manuallyEdited = await this.db.tx.ordreDuJourVersion.findFirst({
       select: { id: true } satisfies Prisma.OrdreDuJourVersionSelect,
-      where: { id: versionId, nominationFiles: { some: { htmlEdited: { not: null } } } },
+      where: { id: versionId, propositions: { some: { htmlEdited: { not: null } } } },
     });
 
     const outdated = await this.db.tx.ordreDuJourVersion.findFirst({
       select: { id: true } satisfies Prisma.OrdreDuJourVersionSelect,
-      where: { id: versionId, nominationFiles: { some: { htmlOutdated: true } } },
+      where: { id: versionId, propositions: { some: { htmlOutdated: true } } },
     });
 
     await this.db.tx.ordreDuJourVersion.update({

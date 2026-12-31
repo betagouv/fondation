@@ -9,27 +9,27 @@ describe('ordreDuJourTemplate', () => {
   const baseContext = {
     date: new DateOnly(2026, 7, 1),
     formation: 'SIEGE',
-    nominationFiles: [
-      {
-        currentGrade: 'G3',
-        currentPosition: "présidente à la cour d'appel de Lyon",
-        id: 1n,
-        name: `MME Émilie du CHÂTELET`,
-        nominationFileId: 'nf-1',
-        number: 1,
-        reporters: ['MME Rosalind FRANKLIN'],
-        targetedGrade: 'G3',
-        targetedPosition: "présidente à la cour d'appel de Grenoble",
-      },
-    ],
     presidentDeSeance: {
       firstName: `barbara`,
       fonctionAuCsm: 'PRESIDENT_SIEGE',
       gender: GenderEnum.FEMALE,
       lastName: 'mcclintock',
     },
-    sessionMeetingDate: new DateOnly(2026, 7, 1),
-    userDefinedBlocks: { files: new Map() },
+    propositions: [
+      {
+        currentGrade: 'G3',
+        currentPoste: "présidente à la cour d'appel de Lyon",
+        id: 1n,
+        name: `MME Émilie du CHÂTELET`,
+        number: 1,
+        propositionId: 'proposition-1',
+        rapporteurs: ['MME Rosalind FRANKLIN'],
+        targetedGrade: 'G3',
+        targetedPoste: "présidente à la cour d'appel de Grenoble",
+      },
+    ],
+    seanceDate: new DateOnly(2026, 7, 1),
+    userDefinedBlocks: { propositions: new Map() },
   } satisfies OrdreDuJourRenderContext;
 
   it('should render', () => {
@@ -44,12 +44,12 @@ describe('ordreDuJourTemplate', () => {
     const $ = load(
       ordreDuJourTemplate.render({
         ...baseContext,
-        nominationFiles: [{ ...baseContext.nominationFiles[0]!, name }],
+        propositions: [{ ...baseContext.propositions[0]!, name }],
       }),
     );
 
     expect($('main img')).toHaveLength(0);
-    expect($('[data-file="1"] strong').text()).toBe(name);
+    expect($('[data-proposition="1"] strong').text()).toBe(name);
   });
 
   // Zone independence is proven where the formatter lives, in helpers.spec: here we only check
@@ -72,10 +72,10 @@ describe('ordreDuJourTemplate', () => {
           "generatedHtml": "<strong>MME Émilie du CHÂTELET</strong>, actuellement présidente à la cour d&#39;appel de Lyon (G3), au poste de présidente à la cour d&#39;appel de Grenoble (G3), au rapport de MME Rosalind FRANKLIN.",
           "html": "<strong>MME Émilie du CHÂTELET</strong>, actuellement présidente à la cour d&#39;appel de Lyon (G3), au poste de présidente à la cour d&#39;appel de Grenoble (G3), au rapport de MME Rosalind FRANKLIN.",
           "id": 1n,
-          "kind": "file",
-          "nominationFileId": "nf-1",
+          "kind": "proposition",
           "outdated": false,
-          "reporters": [
+          "propositionId": "proposition-1",
+          "rapporteurs": [
             "MME Rosalind FRANKLIN",
           ],
           "weight": 1,
@@ -90,7 +90,7 @@ describe('ordreDuJourTemplate', () => {
         ...baseContext,
 
         userDefinedBlocks: {
-          files: new Map([
+          propositions: new Map([
             [
               1n,
               {
@@ -114,10 +114,10 @@ describe('ordreDuJourTemplate', () => {
           "generatedHtml": "<strong>MME Émilie du CHÂTELET</strong>, actuellement présidente à la cour d&#39;appel de Lyon (G3), au poste de présidente à la cour d&#39;appel de Grenoble (G3), au rapport de MME Rosalind FRANKLIN.",
           "html": "<span>custom html</span>",
           "id": 1n,
-          "kind": "file",
-          "nominationFileId": "nf-1",
+          "kind": "proposition",
           "outdated": true,
-          "reporters": [
+          "propositionId": "proposition-1",
+          "rapporteurs": [
             "MME Rosalind FRANKLIN",
           ],
           "weight": 1,
@@ -133,7 +133,7 @@ describe('ordreDuJourTemplate', () => {
       ordreDuJourBlocks({
         ...baseContext,
         userDefinedBlocks: {
-          files: new Map([
+          propositions: new Map([
             [
               1n,
               {

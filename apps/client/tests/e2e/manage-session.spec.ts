@@ -2,13 +2,12 @@ import { addDays } from 'date-fns';
 
 import { expect, test } from '../fixtures';
 import { lodam } from '../utils/lodam.util';
-import { functions, jurisdictions, publicationDates } from '../utils/seed';
+import { fonctions, juridictions, publicationDates } from '../utils/seed';
 
 test.describe('Gérer les sessions', () => {
   test('la session importée doit être visible', async ({ adminApp: app }) => {
-    // Soit un fichier d'export LODAM
     const lodamExcel = await lodam`
-      number | name                 | targetedPosition             | birthDate                 | currentPosition         | lastPositionDate          | lastRankingDate           | movementType | observers | reporters | career | history
+      number | name                 | targetedPoste                | birthDate                 | currentPoste            | lastPosteDate             | lastRankingDate           | movementType | observantsAnnonces | rapporteurs | career | history
       ${1}   | ${'Pierre BOURDIEU'} | ${'Procureur CA  LYON - G3'} | ${new Date('1978-06-01')} | ${'Président CA  LYON'} | ${new Date('2020-07-15')} | ${new Date('2020-07-20')} | ${'A'}       | ${''}     | ${''}     | ${''}  | ${''}
     `;
 
@@ -19,17 +18,15 @@ test.describe('Gérer les sessions', () => {
     const date = publicationDates.nextYear;
     const sessionName = `transparence ${crypto.randomUUID()}`;
 
-    // Quand j'importe le fichier
     await app.pages.createSession.goto();
     await app.pages.createSession.with({
-      name: sessionName,
       date,
-      formation: 'PARQUET',
-      observationClosingDate: addDays(date, 7),
       file,
+      formation: 'PARQUET',
+      name: sessionName,
+      observationClosingDate: addDays(date, 7),
     });
 
-    // Alors la session importée est visible sur la page dédiée
     await app.pages.manageSessions.sessionRow(sessionName).click();
     await app.pages.session.waitFor(sessionName);
 
@@ -42,14 +39,14 @@ test.describe('Gérer les sessions', () => {
         {
           firstName: 'pierre',
           lastName: 'bourdieu',
-          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
-          targetPosition: { function: functions.PG, grade: 'G3', jurisdiction: jurisdictions['CA  LYON'] },
+          poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
+          targetPoste: { fonction: fonctions.PG, grade: 'G3', juridiction: juridictions['CA  LYON'] },
         },
         {
           firstName: 'anna',
           lastName: 'harendt',
-          position: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  CAEN'] },
-          targetPosition: { function: functions.PR, grade: 'G2', jurisdiction: jurisdictions['TJ  LYON'] },
+          poste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  CAEN'] },
+          targetPoste: { fonction: fonctions.PR, grade: 'G2', juridiction: juridictions['TJ  LYON'] },
         },
       ],
     } as const;
@@ -58,17 +55,16 @@ test.describe('Gérer les sessions', () => {
       const page = app.pages.session;
       const session = await sessions.createOne(transparence);
 
-      // Et un membre "Antonio Gramsci"
       const firstName = `antonio${crypto.randomUUID().replaceAll('-', '')}`;
       await registerUser({ firstName, gender: 'MALE', lastName: 'gramsci', role: 'MEMBRE_COMMUN' });
 
       await page.goto(session.id);
       await page.waitFor(session.name);
 
-      // Quand j'affecte "Antonio GRAMSCI" à "Pierre BOURDIEU" depuis son panneau
-      await page.editAffectation('BOURDIEU PIERRE', { reporters: [new RegExp(`${firstName} gramsci`, 'i')] });
+      await page.editAffectation('BOURDIEU PIERRE', {
+        rapporteurs: [new RegExp(`${firstName} gramsci`, 'i')],
+      });
 
-      // Alors "Antonio GRAMSCI" est désigné rapporteur de "Pierre BOURDIEU"
       const row = page.sessionRow({ name: 'BOURDIEU PIERRE' });
       await row.getByRole('cell', { exact: true, name: 'AG' }).waitFor();
     });
@@ -80,13 +76,11 @@ test.describe('Gérer les sessions', () => {
       await page.goto(session.id);
       await page.waitFor(session.name);
 
-      // Quand je sélectionne les priorités "Étoilé, Outre-mer" pour la proposition de "Pierre BOURDIEU"
-      await page.editAffectation('BOURDIEU PIERRE', { priorities: ['Outre-mer', 'Étoilé'] });
+      await page.editAffectation('BOURDIEU PIERRE', { priorites: ['Outre-mer', 'Étoilé'] });
 
-      // Alors la cellule "Priorité(s)" de la ligne affectée contient "Étoilé, Outre-mer"
-      const priorities = await page.cellUnder(page.sessionRow({ name: 'BOURDIEU PIERRE' }), 'Priorité');
-      await expect(priorities).toContainText('Outre-mer');
-      await expect(priorities).toContainText('Étoilé');
+      const priorites = await page.cellUnder(page.sessionRow({ name: 'BOURDIEU PIERRE' }), 'Priorité');
+      await expect(priorites).toContainText('Outre-mer');
+      await expect(priorites).toContainText('Étoilé');
     });
 
     test(`j'exporte les dossiers au format xlsx`, async ({ app, sessions }) => {
@@ -96,13 +90,11 @@ test.describe('Gérer les sessions', () => {
       await page.goto(session.id);
       await page.waitFor(session.name);
 
-      // Quand je demande l'export du tableau
       const [download] = await Promise.all([
         app.page.waitForEvent('download'),
         page.exportAsExcelButton.click(),
       ]);
 
-      // Alors le fichier reçu porte le nom daté envoyé par le serveur
       expect(download.suggestedFilename()).toMatch(
         /^TEST-dossiers-nomination-[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.xlsx$/,
       );

@@ -6,10 +6,7 @@ import { lastNameFirst } from '../../../../../utils/user.util';
 import { Db } from '../../../../framework/database';
 import { Spreadsheet } from '../../../../framework/files';
 import { proposedMagistratName } from '../../../../magistrat/domain/magistrat-name';
-import {
-  formationLabel,
-  prismaFormationEnumToFormationEnum,
-} from '../../../../shared/mappers/formation.mapper';
+import { formationLabel } from '../../../../shared/mappers/formation.mapper';
 import { sessionExportContext } from '../../domain/session-label';
 import { AffectationVersionFinder } from '../finders/affectation-version.finder';
 
@@ -26,31 +23,31 @@ export class ListMissingEvaluationsAsExcelQuery {
       const version = await this.versions.last({ sessionId: query.sessionId });
 
       return this.db.tx.session.findUnique({
-        where: { id: query.sessionId, deletedAt: null },
         select: {
           date: true,
           formation: true,
           name: true,
-          dossierDeNominations: {
-            where: { missingEvaluation: true },
+          propositions: {
             orderBy: { number: 'asc' },
             select: {
+              currentPoste: true,
               detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+              grade: true,
+              missingEvaluationComment: true,
               name: true,
               number: true,
-              grade: true,
-              currentPosition: true,
               targetedGrade: true,
-              targetedPosition: true,
-              missingEvaluationComment: true,
+              targetedPoste: true,
 
-              reporterIds: {
-                where: { versionId: version.optionalId },
+              rapporteurIds: {
                 select: { user: { select: { firstName: true, lastName: true } } },
+                where: { versionId: version.optionalId },
               },
             },
+            where: { missingEvaluation: true },
           },
         } satisfies Prisma.SessionSelect,
+        where: { deletedAt: null, id: query.sessionId },
       });
     });
 
@@ -63,39 +60,54 @@ export class ListMissingEvaluationsAsExcelQuery {
       sheets: [
         Spreadsheet.sheet({
           columns: [
-            { label: 'N°', type: 'number', valueOf: (nf) => nf.number, width: 6 },
+            { label: 'N°', type: 'number', valueOf: (proposition) => proposition.number, width: 6 },
             {
               label: 'Magistrat',
               required: true,
               type: 'longText',
-              valueOf: (nf) => proposedMagistratName(nf),
+              valueOf: (proposition) => proposedMagistratName(proposition),
               width: 25,
             },
-            { label: 'Grade actuel', type: 'text', valueOf: (nf) => nf.grade, width: 8 },
-            { label: 'Poste actuel', type: 'longText', valueOf: (nf) => nf.currentPosition, width: 35 },
-            { label: 'Grade cible', type: 'text', valueOf: (nf) => nf.targetedGrade, width: 8 },
-            { label: 'Poste cible', type: 'longText', valueOf: (nf) => nf.targetedPosition, width: 35 },
+            { label: 'Grade actuel', type: 'text', valueOf: (proposition) => proposition.grade, width: 8 },
+            {
+              label: 'Poste actuel',
+              type: 'longText',
+              valueOf: (proposition) => proposition.currentPoste,
+              width: 35,
+            },
+            {
+              label: 'Grade cible',
+              type: 'text',
+              valueOf: (proposition) => proposition.targetedGrade,
+              width: 8,
+            },
+            {
+              label: 'Poste cible',
+              type: 'longText',
+              valueOf: (proposition) => proposition.targetedPoste,
+              width: 35,
+            },
             {
               label: 'Rapporteurs',
               type: 'longText',
-              valueOf: (nf) => nf.reporterIds.map(({ user }) => lastNameFirst(user)),
+              valueOf: (proposition) => proposition.rapporteurIds.map(({ user }) => lastNameFirst(user)),
               width: 30,
             },
             {
               label: 'Commentaire',
               type: 'longText',
-              valueOf: (nf) => nf.missingEvaluationComment,
+              valueOf: (proposition) => proposition.missingEvaluationComment,
               width: 35,
             },
           ],
           count: { one: 'dossier', other: 'dossiers' },
           emptyText: 'Aucune évaluation manquante dans cette session',
           name: 'Évaluations manquantes',
-          rows: session.dossierDeNominations,
+          rows: session.propositions,
           title: {
             context: sessionExportContext({
               date: DateOnly.fromUtcDate(session.date),
-              formation: prismaFormationEnumToFormationEnum(session.formation),
+              formation: session.formation,
               name: session.name,
             }),
             subject: 'Évaluations manquantes',

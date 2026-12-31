@@ -13,7 +13,7 @@ export class GenerateOrdreDuJourPage {
     return this;
   }
 
-  get selectAllFilesCheckbox(): Locator {
+  get selectAllPropositionsCheckbox(): Locator {
     return this.app.page.getByRole('checkbox', { name: /toutes les propositions( éligibles)?$/ });
   }
 
@@ -25,18 +25,14 @@ export class GenerateOrdreDuJourPage {
     return this.app.page.getByLabel('Président de séance');
   }
 
-  selectFile(selector: { name: string }): Promise<void> {
+  selectProposition(selector: { name: string }): Promise<void> {
     return this.app.page.getByRole('row', { name: selector.name }).getByRole('checkbox').click();
   }
 
-  async fillMetadata(options: {
-    date?: Date;
-    presidentDeSeance: string;
-    sessionMeetingDate: Date;
-  }): Promise<void> {
+  async fillMetadata(options: { date?: Date; presidentDeSeance: string; seanceDate: Date }): Promise<void> {
     await this.app.page
       .getByLabel('Date de la séance de restitution')
-      .fill(options.sessionMeetingDate.toISOString().split('T')[0]!);
+      .fill(options.seanceDate.toISOString().split('T')[0]!);
 
     if (options.date) {
       await this.app.page

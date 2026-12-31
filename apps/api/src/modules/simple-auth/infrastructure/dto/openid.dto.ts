@@ -9,7 +9,7 @@ export class PreparedOpenIdRequestDto extends createZodDto(
 
 export class OpenIdCallbackQueryDto extends createZodDto(
   z.object({
-    state: z.base64url(),
     code: z.string().trim().nonempty(),
+    state: z.base64url(),
   }),
 ) {}

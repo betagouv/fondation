@@ -65,8 +65,8 @@ export const ConfigSchema = z.object({
   scalingo: z.preprocess(
     () => ({}),
     z.object({
-      appName: z.prefault(z.string().optional(), process.env.SCALINGO_APP_NAME),
       apiKey: z.prefault(z.string().optional(), process.env.SCALINGO_API_KEY),
+      appName: z.prefault(z.string().optional(), process.env.SCALINGO_APP_NAME),
     }),
   ),
 
@@ -96,13 +96,6 @@ export const ConfigSchema = z.object({
     () => ({}),
     z
       .object({
-        domain: z.prefault(
-          z
-            .url({ protocol: /https/ })
-            .refine((x) => new URL(x).origin === x)
-            .optional(),
-          process.env.PRO_CONNECT_DOMAIN,
-        ),
         clientId: z.prefault(
           z
             .string()
@@ -119,6 +112,13 @@ export const ConfigSchema = z.object({
             .transform((x) => (x === '' ? undefined : x)),
           process.env.PRO_CONNECT_CLIENT_SECRET,
         ),
+        domain: z.prefault(
+          z
+            .url({ protocol: /https/ })
+            .refine((x) => new URL(x).origin === x)
+            .optional(),
+          process.env.PRO_CONNECT_DOMAIN,
+        ),
       })
       .transform(({ clientId, clientSecret, domain }) =>
         clientId && clientSecret && domain ? { clientId, clientSecret, domain } : undefined,
@@ -128,10 +128,7 @@ export const ConfigSchema = z.object({
   s3: z.preprocess(
     () => ({}),
     z.object({
-      bucket: z.prefault(
-        z.string(),
-        process.env.S3_BUCKET || /** @deprecated */ process.env.S3_REPORTS_ATTACHED_FILES_BUCKET!,
-      ),
+      bucket: z.prefault(z.string(), process.env.S3_BUCKET!),
 
       region: z.prefault(z.string(), process.env.S3_REGION || 'fr-par'),
 
@@ -140,14 +137,8 @@ export const ConfigSchema = z.object({
       credentials: z.preprocess(
         () => ({}),
         z.object({
-          accessKeyId: z.prefault(
-            z.string(),
-            process.env.S3_ACCESS_KEY || /** @deprecated */ process.env.SCW_ACCESS_KEY!,
-          ),
-          secretAccessKey: z.prefault(
-            z.string(),
-            process.env.S3_SECRET_KEY || /** @deprecated */ process.env.SCW_SECRET_KEY!,
-          ),
+          accessKeyId: z.prefault(z.string(), process.env.S3_ACCESS_KEY!),
+          secretAccessKey: z.prefault(z.string(), process.env.S3_SECRET_KEY!),
         }),
       ),
 
@@ -162,10 +153,7 @@ export const ConfigSchema = z.object({
 
       encryptionKeyBase64:
         process.env.NODE_ENV === 'production'
-          ? z.prefault(
-              z.string(),
-              process.env.S3_ENCRYPTION_KEY || /** @deprecated */ process.env.SCW_ENCRYPTION_KEY!,
-            )
+          ? z.prefault(z.string(), process.env.S3_ENCRYPTION_KEY!)
           : z.undefined().optional(),
     }),
   ),

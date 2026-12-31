@@ -22,13 +22,13 @@ export class SurveyRepository {
   }
 
   private persistSurveyAnswered(message: SurveyAnswered) {
-    const { member, secretariat, ...common } = message.answers;
+    const { membre, secretariat, ...common } = message.answers;
 
     return this.db.tx.survey.create({
       data: {
         ...common,
         answeredAt: this.clock.now(),
-        member: member ? { create: member } : undefined,
+        membre: membre ? { create: membre } : undefined,
         secretariat: secretariat ? { create: secretariat } : undefined,
         userId: message.userId,
       },

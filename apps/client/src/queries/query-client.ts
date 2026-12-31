@@ -3,24 +3,24 @@ import { hashKey, MutationCache, type Query, QueryCache, QueryClient } from '@ta
 import { HttpException } from '@/utils/http-exception';
 
 import { authKeys, type SessionUser } from './auth.queries';
-import { sessionKeys } from './nomination-sessions.queries';
+import { sessionKeys } from './sessions.queries';
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),
-  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenNominationFile }),
   defaultOptions: {
     mutations: { retry: false },
     queries: { retry: false },
   },
+  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenProposition }),
+  queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),
 });
 
 /** the user whose session expired: the texts they did not save wait for them to log in again */
 let expiredUserId: string | null = null;
 
 /** the list patches never reach this query and it is only active while an out-of-list panel is open */
-function refreshOpenNominationFile(): Promise<void> {
+function refreshOpenProposition(): Promise<void> {
   return queryClient.invalidateQueries({
-    queryKey: sessionKeys.detailSessionNominationFile({ nominationFileId: undefined, sessionId: undefined }),
+    queryKey: sessionKeys.detailSessionProposition({ propositionId: undefined, sessionId: undefined }),
   });
 }
 

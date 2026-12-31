@@ -54,7 +54,7 @@ class DiscoveredOpenIdConfig implements OnApplicationBootstrap {
   }
 
   get(key: string): unknown {
-    if (key === 'urls') return { redirect: this.redirectUrl, postLogout: this.postLogoutRedirectUrl };
+    if (key === 'urls') return { postLogout: this.postLogoutRedirectUrl, redirect: this.redirectUrl };
     if (key === 'claims') return this.claims;
     if (key in this.options) return (this.options as any)[key];
     if (this.discovered && key in this.discovered) return (this.discovered as any)[key];
@@ -100,15 +100,14 @@ export class UnsupportedOpenIdCodeChallenge extends Error {}
 
 /** @internal user provided options for each provider */
 const InternalOpenIdProviderOptionsSchema = z.object({
-  /** the unique id of the provider */
-  id: z.string().trim().nonempty(),
-  /** usually in the form <base_url>/.well-known/openid-configuration */
-  wellKnown: z.url(),
+  acr: z.string().optional(),
+  claims: OpenIdClaims.schema.optional(),
   clientId: z.string().trim().nonempty(),
   clientSecret: z.string().trim().nonempty(),
+  id: z.string().trim().nonempty(),
   scopes: z.array(z.string()).default([]),
-  claims: OpenIdClaims.schema.optional(),
-  acr: z.string().optional(),
+  /** usually in the form <base_url>/.well-known/openid-configuration */
+  wellKnown: z.url(),
 });
 
 /** @public */
@@ -117,27 +116,27 @@ export type OpenIdOptions = z.infer<typeof InternalOpenIdProviderOptionsSchema>;
 /** @internal */
 const InternalOpenIdDiscoveredSchema = z
   .object({
-    issuer: z.string(),
     authorization_endpoint: z.url(),
+    claims_supported: z.array(z.string()).default([]),
+    code_challenge_methods_supported: z.array(z.string()).default([]),
+    grant_types_supported: z.array(z.string()).default([]),
+    issuer: z.string(),
+    jwks_uri: z.url(),
+    scopes_supported: z.array(z.string()).default([]),
     token_endpoint: z.url(),
     userinfo_endpoint: z.url(),
-    jwks_uri: z.url(),
-    claims_supported: z.array(z.string()).default([]),
-    scopes_supported: z.array(z.string()).default([]),
-    grant_types_supported: z.array(z.string()).default([]),
-    code_challenge_methods_supported: z.array(z.string()).default([]),
   })
   .transform((x) => ({
-    supportedClaims: new Set(x.claims_supported),
-    supportedScopes: new Set(x.scopes_supported),
-    supportedCodeChallengeMethods: new Set(x.code_challenge_methods_supported),
-    jwksUri: new URL(x.jwks_uri),
-    issuer: x.issuer,
     endpoints: {
-      token: new URL(x.token_endpoint),
       authorization: new URL(x.authorization_endpoint),
+      token: new URL(x.token_endpoint),
       userInfo: new URL(x.userinfo_endpoint),
     },
+    issuer: x.issuer,
+    jwksUri: new URL(x.jwks_uri),
+    supportedClaims: new Set(x.claims_supported),
+    supportedCodeChallengeMethods: new Set(x.code_challenge_methods_supported),
+    supportedScopes: new Set(x.scopes_supported),
   }));
 
 /** @internal */

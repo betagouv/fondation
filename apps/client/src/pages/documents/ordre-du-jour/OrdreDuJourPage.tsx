@@ -5,7 +5,7 @@ import { FormattedMessage } from 'react-intl';
 import { generatePath, Link, useLocation, useNavigate } from 'react-router';
 
 import { OrdreDuJourMetadataStep } from '@/features/documents/components/ordre-du-jour/OrdreDuJourMetadataStep';
-import { OrdreDuJourNominationFilesStep } from '@/features/documents/components/ordre-du-jour/OrdreDuJourNominationFilesStep';
+import { OrdreDuJourPropositionsStep } from '@/features/documents/components/ordre-du-jour/OrdreDuJourPropositionsStep';
 import { OrdreDuJourWorkScreen } from '@/features/documents/components/ordre-du-jour/OrdreDuJourWorkScreen';
 import { useOrdreDuJour } from '@/features/documents/context/OrdreDuJourContext';
 import { OrdreDuJourProvider } from '@/features/documents/context/OrdreDuJourProvider';
@@ -20,7 +20,7 @@ function OrdreDuJourContent() {
 
   useScrollToTop(String(step.index));
 
-  const isSelectingFiles = step.index === 2;
+  const isSelectingPropositions = step.index === 2;
 
   const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (locationKey === 'default') return;
@@ -49,12 +49,12 @@ function OrdreDuJourContent() {
       }
     >
       <OrdreDuJourMetadataStep
-        actionsSlot={isSelectingFiles ? null : actionsSlot}
-        className={clsx({ hidden: isSelectingFiles })}
+        actionsSlot={isSelectingPropositions ? null : actionsSlot}
+        className={clsx({ hidden: isSelectingPropositions })}
       />
-      <OrdreDuJourNominationFilesStep
-        actionsSlot={isSelectingFiles ? actionsSlot : null}
-        className={clsx({ hidden: !isSelectingFiles })}
+      <OrdreDuJourPropositionsStep
+        actionsSlot={isSelectingPropositions ? actionsSlot : null}
+        className={clsx({ hidden: !isSelectingPropositions })}
         scrollsWithPage
       />
     </OrdreDuJourWorkScreen>

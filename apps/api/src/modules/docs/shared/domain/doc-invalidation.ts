@@ -1,5 +1,5 @@
 import { DateOnlyJson } from '../../../../utils/date-only';
-import { NominationFileOutcomeEnum } from '../../../shared/nomination-file-outcome.enum';
+import { IssuePropositionEnum } from '../../../shared/issue-proposition.enum';
 
 export type DocInvalidation =
   | {
@@ -11,7 +11,7 @@ export type DocInvalidation =
       payload: { currentDate: DateOnlyJson; ordreDuJourId: string; previousDate: DateOnlyJson };
     }
   | {
-      type: 'OrdreDuJourNominationFilesUpdated';
+      type: 'OrdreDuJourPropositionsUpdated';
       payload: { ordreDuJourId: string };
     }
   | {
@@ -19,28 +19,28 @@ export type DocInvalidation =
       payload: { ordreDuJourId: string };
     }
   | {
-      /** the ordre du jour's own sentence for a file was rewritten, or given back to the template */
-      type: 'OrdreDuJourFileBlockEdited';
-      payload: { nominationFileId: string; ordreDuJourId: string };
+      /** the ordre du jour's own sentence for a proposition was rewritten, or given back to the template */
+      type: 'OrdreDuJourPropositionBlockEdited';
+      payload: { ordreDuJourId: string; propositionId: string };
     }
   | {
-      /** how a member is printed changed: their name, or their titre de déport */
-      type: 'MemberRenamed';
+      /** how a membre is printed changed: their name, or their titre de déport */
+      type: 'MembreRenamed';
       payload: { change: 'NAME' | 'TITRE_DE_DEPORT'; userId: string };
     }
   | {
-      type: 'NominationFilesOutcomeUpdated';
+      type: 'IssuePropositionsUpdated';
       payload: {
-        files: readonly {
+        propositions: readonly {
           comment: string | null;
-          nominationFileId: string;
-          outcome: NominationFileOutcomeEnum | null;
+          issue: IssuePropositionEnum | null;
+          propositionId: string;
         }[];
       };
     }
   | {
-      type: 'NominationFilesRecusalsUpdated';
-      payload: { nominationFileIds: readonly string[]; sessionId: string };
+      type: 'PropositionsDeportsUpdated';
+      payload: { propositionIds: readonly string[]; sessionId: string };
     }
   | {
       type: 'SessionAffectationVersionPublished';
@@ -51,8 +51,8 @@ export type SessionDocInvalidation = Extract<
   DocInvalidation,
   {
     type:
-      | 'NominationFilesOutcomeUpdated'
-      | 'NominationFilesRecusalsUpdated'
+      | 'PropositionsDeportsUpdated'
+      | 'IssuePropositionsUpdated'
       | 'SessionAffectationVersionPublished'
       | 'SessionDateUpdated';
   }

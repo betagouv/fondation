@@ -10,25 +10,25 @@ import type { GetObservationDetailsResponseDto } from '@api/types';
 import { ObservationDetailsPage } from './ObservationDetailsPage';
 
 const OBSERVATION: GetObservationDetailsResponseDto = {
+  attachments: [
+    {
+      addedAt: '2026-03-11T08:30:00.000Z',
+      addedBy: STORY_AUTHORS.sg,
+      id: 'observation-attachment-1',
+      name: 'courrier-observation.pdf',
+      size: 120_000,
+    },
+  ],
   canComment: false,
   canEdit: true,
   canManageAttachments: true,
   description:
     'Le magistrat observant souligne avoir exercé les mêmes fonctions pendant six ans et demande que son ancienneté soit prise en compte.',
-  files: [
-    {
-      addedAt: '2026-03-11T08:30:00.000Z',
-      addedBy: STORY_AUTHORS.sg,
-      id: 'observation-file-1',
-      name: 'courrier-observation.pdf',
-      size: 120_000,
-    },
-  ],
   followUp: 'INTERESTING',
   followUpComment: 'À rapprocher du dossier n°14.',
   id: 'observation-1',
   isArchived: false,
-  memberComment: {
+  membreComment: {
     comment: '<p>Argument recevable, à vérifier avec la DSJ.</p>',
     screenshots: [],
     visibility: 'VISIBLE',
@@ -45,25 +45,25 @@ const OBSERVATION: GetObservationDetailsResponseDto = {
   observedMagistrat: {
     detectedMagistratId: 'magistrat-1',
     name: 'DURAND Camille',
-    proposedPosition: 'Présidente de chambre à la cour d’appel de Paris',
+    proposedPoste: 'Présidente de chambre à la cour d’appel de Paris',
   },
   receptionDate: { day: 10, month: 3, year: 2026 },
   relatedPropositions: [
     {
       magistratName: 'MARTIN Léa',
-      nominationFileId: 'nomination-file-14',
       number: 14,
       observationDate: { day: 10, month: 3, year: 2026 },
       observationId: 'observation-2',
-      proposedPosition: 'Conseillère à la cour d’appel de Paris',
+      proposedPoste: 'Conseillère à la cour d’appel de Paris',
+      propositionId: 'proposition-14',
     },
   ],
 };
 
-const IMPERSONATED = { canComment: false, memberComment: { visibility: 'PRIVATE' } } as const;
+const IMPERSONATED = { canComment: false, membreComment: { visibility: 'PRIVATE' } } as const;
 
 const PATHS = {
-  member: ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS,
+  membre: ROUTE_PATHS.TRANSPARENCES.OBSERVATION_DETAILS,
   sg: ROUTE_PATHS.SG.GDS.OBSERVATION_DETAILS,
 } satisfies Record<StoryView, string>;
 
@@ -72,14 +72,14 @@ function ObservationDetailsPageStory(props: {
   isImpersonated: boolean;
   view: StoryView;
 }) {
-  const view = props.isImpersonated ? 'member' : props.view;
+  const view = props.isImpersonated ? 'membre' : props.view;
 
   return (
     <PageStory
       location={getObservationDetailsPath({
         context: view === 'sg' ? 'sg' : 'membre',
-        nominationFileId: 'nomination-file-1',
         observationId: OBSERVATION.id,
+        propositionId: 'proposition-1',
         sessionId: 'session-1',
       })}
       path={PATHS[view]}
@@ -91,7 +91,9 @@ function ObservationDetailsPageStory(props: {
 }
 
 const meta = {
-  args: { followUp: OBSERVATION.followUp, isImpersonated: false, view: 'sg' },
+  title: 'Pages/Details/Observation',
+  component: ObservationDetailsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     followUp: {
       control: 'inline-radio',
@@ -101,14 +103,15 @@ const meta = {
     isImpersonated: {
       control: 'boolean',
       description:
-        'an admin acting as the member, in the member view: the comment of the member stays private',
+        'an admin acting as the membre, in the membre view: the comment of the membre stays private',
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { followUp: OBSERVATION.followUp, isImpersonated: false, view: 'sg' },
   beforeEach: ({ args, msw }) => {
-    const view = args.isImpersonated ? 'member' : args.view;
+    const view = args.isImpersonated ? 'membre' : args.view;
     msw.use(
-      http.get('*/api/sessions/v2/:sessionId/files/:nominationFileId/observations/:observationId', () =>
+      http.get('*/api/sessions/v2/:sessionId/propositions/:propositionId/observations/:observationId', () =>
         HttpResponse.json<GetObservationDetailsResponseDto>({
           ...OBSERVATION,
           canComment: view !== 'sg',
@@ -121,9 +124,6 @@ const meta = {
       ),
     );
   },
-  component: ObservationDetailsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Observation',
 } satisfies Meta<typeof ObservationDetailsPageStory>;
 
 export default meta;

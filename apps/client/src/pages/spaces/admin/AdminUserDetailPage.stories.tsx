@@ -7,19 +7,19 @@ import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import type {
   DetailedAdminUserDto,
   ListedAdminUserRolesDto,
-  ListedFonctionAuCsmHoldersDto,
+  ListedFonctionsAuCsmAttribueesDto,
 } from '@api/types';
 
 import { AdminUserDetailPage } from './AdminUserDetailPage';
 
-const ACCOUNTS = ['secretariat', 'member'] as const;
+const ACCOUNTS = ['secretariat', 'membre'] as const;
 type Account = (typeof ACCOUNTS)[number];
 const STATUSES = ['ACTIVE', 'DEACTIVATED'] as const satisfies readonly DetailedAdminUserDto['status'][];
 type Status = (typeof STATUSES)[number];
 const AUTHOR = { id: 'admin-1', name: 'Claire MARTIN' };
 
 const USERS = {
-  member: {
+  membre: {
     email: 'helene.garnier@csm.justice.fr',
     firstName: 'Hélène',
     gender: 'FEMALE',
@@ -27,7 +27,7 @@ const USERS = {
     isAdmin: false,
     isTechnical: false,
     lastName: 'Garnier',
-    role: { group: 'MEMBER', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
+    role: { group: 'MEMBRE', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
     titre: 'Mme la conseillère',
     titreDeDeport: 'la Première présidente',
   },
@@ -72,7 +72,7 @@ const ROLE_GROUPS: ListedAdminUserRolesDto['items'] = [
     ],
   },
   {
-    id: 'MEMBER',
+    id: 'MEMBRE',
     label: 'Membre',
     roles: [
       { id: 'MEMBRE_COMMUN', label: 'Membre commun' },
@@ -104,23 +104,26 @@ function AdminUserDetailPageStory(props: { account: Account; status: Status }) {
 }
 
 const meta = {
-  args: { account: 'secretariat', status: 'ACTIVE' },
+  title: 'Pages/Details/AdminUser',
+  component: AdminUserDetailPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     account: { control: 'inline-radio', options: ACCOUNTS },
     status: { control: 'inline-radio', options: STATUSES },
   },
+  args: { account: 'secretariat', status: 'ACTIVE' },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      http.get('*/api/administration/v1/fonction-au-csm-holders', () =>
-        HttpResponse.json<ListedFonctionAuCsmHoldersDto>({
+      http.get('*/api/administration/v1/fonctions-au-csm-attribuees', () =>
+        HttpResponse.json<ListedFonctionsAuCsmAttribueesDto>({
           items: [
             {
-              holder: {
+              role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
+              user: {
                 id: 'user-1',
                 name: 'Isabelle\u00A0GAUTHIER',
                 nextRole: { id: 'MEMBRE_SIEGE', label: 'Membre du siège' },
               },
-              role: { id: 'PRESIDENT_SIEGE', label: 'Présidente de la formation du siège' },
             },
           ],
         }),
@@ -144,6 +147,7 @@ const meta = {
           canReactivate: args.status === 'DEACTIVATED',
           canResetPassword: args.status === 'ACTIVE',
           deactivatedAt: args.status === 'DEACTIVATED' ? '2026-10-21T12:32:00.000Z' : null,
+          status: args.status,
           statusChanges:
             args.status === 'DEACTIVATED'
               ? [
@@ -157,14 +161,10 @@ const meta = {
                   { changedAt: '2026-10-14T16:05:00.000Z', changedBy: AUTHOR, status: 'DEACTIVATED' },
                   { changedAt: '2026-09-01T08:00:00.000Z', changedBy: null, status: 'ACTIVE' },
                 ],
-          status: args.status,
         });
       }),
     );
   },
-  component: AdminUserDetailPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/AdminUser',
 } satisfies Meta<typeof AdminUserDetailPageStory>;
 
 export default meta;

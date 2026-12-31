@@ -13,17 +13,17 @@ import {
 import { makeDocsFixture } from './fixtures/docs.fixture.ts';
 import { makeLolfiFixture } from './fixtures/lolfi.fixture.ts';
 import { makeCreateSessionFixture } from './fixtures/session.fixture.ts';
-import { applications } from './generated/api/sdk.ts';
-import { CreateCallForApplicationsDto, RegisterUserDto, SendApplicationDto } from './generated/api/types.ts';
-import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMember } from './steps.ts';
+import { candidatures } from './generated/api/sdk.ts';
+import { CreateAppelACandidaturesDto, RegisterUserDto, SendCandidatureDto } from './generated/api/types.ts';
+import { makeHttpClient, TestStepsAdmin, TestStepsAgent, TestStepsMembre } from './steps.ts';
 import { makeFile } from './utils/files.ts';
-import { attachmentForm } from './utils/nomination-file-attachment.ts';
+import { attachmentForm } from './utils/proposition-attachment.ts';
 import * as seed from './utils/seed.ts';
 
-/** a magistrat of the CA de Lyon unless the test names another court */
+/** a magistrat of the CA de Lyon unless the test names another juridiction */
 type KnownMagistrat = {
-  court?: keyof typeof seed.jurisdictions;
   firstName: string;
+  juridiction?: keyof typeof seed.juridictions;
   lastName: string;
   /** as LOLFI writes it: dd/MM/yyyy */
   nominationDate?: string;
@@ -46,16 +46,15 @@ export function sendAttachment(options: {
   });
 }
 
-type TargetPost = NonNullable<CreateCallForApplicationsDto['targetPositions']>[number];
+type TargetPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number];
 
-/** the profiled posts outlive their test and a precision typed again names an existing post: each test types its own */
+/** the profiled postes outlive their test and a precision typed again names an existing poste: each test types its own */
 export function uniquePrecision(precision: string): string {
   return `${precision} ${crypto.randomUUID()}`;
 }
 
-/** a post of the Cour de cassation as a line of the form sends it: not profiled and adapting nothing unless told */
-export function targetPost(position: TargetPost['position'], props: Partial<TargetPost> = {}): TargetPost {
-  return { adaptsGuidelines: false, position, profiled: false, ...props };
+export function targetPoste(fonction: TargetPoste['fonction'], props: Partial<TargetPoste> = {}): TargetPoste {
+  return { adaptsLignesDirectricesDeGestion: false, fonction, profiled: false, ...props };
 }
 
 export const test = base
@@ -72,7 +71,7 @@ export const test = base
   .extend('impersonate', ({ baseUrl }) => makeImpersonationFixture(baseUrl))
   .extend('admin', ({ logIn }): Promise<TestStepsAdmin> => logIn('ADMIN'))
   .extend('teamMember', ({ logIn }): Promise<TestStepsAdmin> => logIn('TEAM_MEMBER'))
-  .extend('member', async ({ logIn }): Promise<TestStepsMember> => logIn('MEMBRE_COMMUN'))
+  .extend('membre', async ({ logIn }): Promise<TestStepsMembre> => logIn('MEMBRE_COMMUN'))
   .extend('agent', async ({ logIn }): Promise<TestStepsAgent> => logIn('SECRETARIAT_GENERAL'))
 
   .extend('registerUser', ({ baseUrl }) => {
@@ -93,8 +92,8 @@ export const test = base
   .extend('apiClients', ({ baseUrl, sql }) => makeApiClientFixture({ baseUrl, sql }))
   .extend('lolfi', ({ admin, baseUrl }) => makeLolfiFixture({ admin, baseUrl }))
   /**
-   * magistrats LOLFI knows, who can apply to a call, in the order of their names. One archive for all: each import
-   * resyncs every session the run created, a few in a row slow the test down
+   * one archive for all the magistrats: each import resyncs every session the run created, a few in a row slow the
+   * test down
    */
   .extend(
     'knownMagistrats',
@@ -103,18 +102,18 @@ export const test = base
         ...names: Names
       ): Promise<{ [Index in keyof Names]: { externalId: string; id: string } }> => {
         const firstId = crypto.randomInt(1_000, 900_000 - names.length);
-        const candidates = names.map(({ court = 'CA  LYON', ...name }, index) => ({
+        const candidates = names.map(({ juridiction = 'CA  LYON', ...name }, index) => ({
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          position: { grade: 'G3' as const, jurisdiction: seed.jurisdictions[court], function: seed.functions.PR },
-          targetPosition: {
+          poste: { fonction: seed.fonctions.PR, grade: 'G3' as const, juridiction: seed.juridictions[juridiction] },
+          targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3' as const,
-            jurisdiction: seed.jurisdictions['CA  GRENOBLE'],
-            function: seed.functions.PR,
+            juridiction: seed.juridictions['CA  GRENOBLE'],
           },
         }));
-        await lolfi.ingest([{ createdAt: '22/04/2026', candidates }]);
+        await lolfi.ingest([{ candidates, createdAt: '22/04/2026' }]);
         const magistrats = await sql<{ email: string; externalId: string; id: string }[]>`
           select professional_email as email, external_id as "externalId", id
           from data_administration_context.magistrat
@@ -131,39 +130,38 @@ export const test = base
     'magistratId',
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
-  /** the position LOLFI gives a magistrat today for those a table may not list, such as one of several presidents */
-  .extend('heldPositionOf', ({ sql }) => async (magistratId: string) => {
-    const [magistrat] = await sql<{ positionId: number }[]>`
-      select current_position_id::int as "positionId"
+  /** the poste LOLFI gives a magistrat today for those a table may not list, such as one of several presidents */
+  .extend('heldPosteOf', ({ sql }) => async (magistratId: string) => {
+    const [magistrat] = await sql<{ posteId: number }[]>`
+      select current_poste_id::int as "posteId"
       from data_administration_context.magistrat
       where id = ${magistratId}
     `;
-    return { magistratId, positionId: magistrat!.positionId };
+    return { magistratId, posteId: magistrat!.posteId };
   })
-  /** the CSM website sends an application: what the test leaves out is that of a plain deposit */
-  .extend('sendApplication', async ({ apiClients }) => {
-    const site = await apiClients.authenticated({ scopes: ['applications:write'] });
+  .extend('sendCandidature', async ({ apiClients }) => {
+    const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
 
     return async ({
-      applicationId,
+      candidatureId,
       ...sent
-    }: Partial<SendApplicationDto> &
-      Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { applicationId: string }) => {
-      await applications.sendApplication({
+    }: Partial<SendCandidatureDto> &
+      Pick<SendCandidatureDto, 'appelACandidatures' | 'magistrat' | 'target'> & { candidatureId: string }) => {
+      await candidatures.sendCandidature({
         body: {
+          attachment: null,
+          changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
+          contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+          magistratStatus: 'VERIFIED',
+          priorProfession: null,
+          relatedMagistrats: [],
+          spouse: null,
           status: 'SUBMITTED',
           submittedAt: '2026-12-03T10:15:00+01:00',
-          changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
-          magistratStatus: 'VERIFIED',
-          contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-          spouse: null,
-          relatedMagistrats: [],
-          priorProfession: null,
-          attachment: null,
           ...sent,
         },
         client: site.http,
-        path: { applicationId },
+        path: { candidatureId },
         throwOnError: true,
       });
     };
@@ -172,59 +170,56 @@ export const test = base
   .extend('docs', ({ admin, agent, registerUser, sessions }) =>
     makeDocsFixture({ admin, agent, registerUser, sessions }),
   )
-  .extend('createCall', ({ agent }) => async (body: CreateCallForApplicationsDto) => {
-    const { data } = await agent.callsForApplications.createCallForApplications({ body, throwOnError: true });
+  .extend('createAppel', ({ agent }) => async (body: CreateAppelACandidaturesDto) => {
+    const { data } = await agent.appelsACandidatures.createAppelACandidatures({ body, throwOnError: true });
     return data.id;
   })
-  /**
-   * the posts of a call of the Cour de cassation by their label as its form sends them back: an update keeps a post by
-   * the id its applications name
-   */
-  .extend('postsOf', ({ agent }) => async (callId: string) => {
-    const { data } = await agent.callsForApplications.findCallForApplications({
-      path: { callId },
+  /** by label, as the form sends them back: an update keeps a poste by the id its candidatures name */
+  .extend('postesOf', ({ agent }) => async (appelId: string) => {
+    const { data } = await agent.appelsACandidatures.findAppelACandidatures({
+      path: { appelId },
       throwOnError: true,
     });
     return new Map(
-      data.call.targetPositions.map(({ chamber, label, position, ...line }) => [
+      data.appel.targetPostes.map(({ chambre, fonction, label, ...line }) => [
         label,
         {
-          adaptsGuidelines: line.adaptsGuidelines,
-          chamber: chamber?.id ?? null,
+          adaptsLignesDirectricesDeGestion: line.adaptsLignesDirectricesDeGestion,
+          chambre: chambre?.id ?? null,
+          fonction: fonction.id,
           id: line.id,
-          position: position.id,
+          posteProfileId: line.posteProfileId,
           precision: line.precision,
           profiled: line.profiled,
-          profiledPostId: line.profiledPostId,
-        } satisfies TargetPost & { id: string },
+        } satisfies TargetPoste & { id: string },
       ]),
     );
   })
   /** published straight in the base without the signed version that the action "Publier" requires */
-  .extend('publishedCall', ({ createCall, sql }) => async (body: CreateCallForApplicationsDto) => {
-    const id = await createCall(body);
-    await sql`UPDATE nominations_context.call_for_applications SET status = 'PUBLISHED' WHERE id = ${id}`;
+  .extend('publishedAppel', ({ createAppel, sql }) => async (body: CreateAppelACandidaturesDto) => {
+    const id = await createAppel(body);
+    await sql`UPDATE appels_a_candidatures_context.appel_a_candidatures SET status = 'PUBLISHED' WHERE id = ${id}`;
     return id;
   })
-  /** published with the version its signatory signed: only an administrator replaces it after */
+  /** published with the version its signataire signed: only an administrator replaces it after */
   .extend(
-    'signedCall',
-    ({ agent, createCall }) =>
-      async (body: CreateCallForApplicationsDto & { deadline: string; publishedOn: string }) => {
-        const id = await createCall(body);
-        const path = { callId: id };
-        await agent.callsForApplications.generateCallForApplicationsDocument({
+    'signedAppel',
+    ({ agent, createAppel }) =>
+      async (body: CreateAppelACandidaturesDto & { deadline: string; publishedOn: string }) => {
+        const id = await createAppel(body);
+        const path = { appelId: id };
+        await agent.appelsACandidatures.generateAppelACandidaturesDocument({
           body: { date: body.publishedOn, deadline: body.deadline, publishedOn: body.publishedOn },
           path,
           throwOnError: true,
         });
         const signed = makeFile({ name: 'Appel signé.pdf', type: 'application/pdf' });
-        await agent.callsForApplications.addCallForApplicationsAttachments({
+        await agent.appelsACandidatures.addAppelACandidaturesAttachments({
           body: { files: [signed], form: attachmentForm({ type: 'SIGNED_DOCUMENT' }) },
           path,
           throwOnError: true,
         });
-        await agent.callsForApplications.publishCallForApplications({
+        await agent.appelsACandidatures.publishAppelACandidatures({
           body: { deadline: body.deadline, publishedOn: body.publishedOn },
           path,
           throwOnError: true,

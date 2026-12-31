@@ -16,9 +16,9 @@ import { formatFileSize } from '@/utils/file.utils';
 import { matchesSearch } from '@/utils/string.utils';
 import { useDownloadFileMutation } from '@queries/files.queries';
 import {
-  useCreateNominationSessionAttachmentUrlMutation,
-  useListNominationSessionAttachmentsQuery,
-} from '@queries/nomination-sessions.queries';
+  useCreateSessionAttachmentUrlMutation,
+  useListSessionAttachmentsQuery,
+} from '@queries/sessions.queries';
 
 import { SessionAttachmentsTable, type SessionAttachment } from './SessionAttachmentsTable';
 
@@ -45,8 +45,8 @@ export function SessionAttachmentsTab(props: {
     setSort(next ? `${next.id}:${next.desc ? 'desc' : 'asc'}` : null);
   };
 
-  const { data: attachments } = useListNominationSessionAttachmentsQuery({ sessionId: props.sessionId });
-  const { mutate: createUrl, isPending: isUrlPending } = useCreateNominationSessionAttachmentUrlMutation();
+  const { data: attachments } = useListSessionAttachmentsQuery({ sessionId: props.sessionId });
+  const { mutate: createUrl, isPending: isUrlPending } = useCreateSessionAttachmentUrlMutation();
   const { mutate: download, isPending: isDownloadPending } = useDownloadFileMutation();
 
   const onOpen = useCallback(

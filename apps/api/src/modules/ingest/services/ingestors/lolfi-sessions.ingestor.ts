@@ -44,19 +44,19 @@ export class LolfiSessionsIngestor {
       }
 
       await self.flush({
-        items: accumulator,
         fileId: options.file.id,
+        items: accumulator,
         jobId: options.job.id,
         result: mappingResult,
       });
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'sessions',
-      schema: RawSessionSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawSessionSchema,
+      tag: 'sessions',
     });
 
     return { success: success && mappingResult.success };
@@ -72,9 +72,9 @@ export class LolfiSessionsIngestor {
 }
 
 const RawSessionSchema = z.object({
-  num_session: z.coerce.number().int().gte(0).lte(2_147_483_647),
-  libelle: z.string().trim().nonempty().nullable(),
   date_publication: RawLolfiDate,
+  libelle: z.string().trim().nonempty().nullable(),
+  num_session: z.coerce.number().int().gte(0).lte(2_147_483_647),
 });
 
 export type RawSession = z.infer<typeof RawSessionSchema>;

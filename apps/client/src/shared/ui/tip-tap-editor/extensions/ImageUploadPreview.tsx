@@ -38,37 +38,37 @@ function ImageUploadNodeView(props: ReactNodeViewProps<HTMLImageElement>) {
     <NodeViewWrapper>
       <div
         style={{
-          width: '100%',
-          margin: '8px 0',
           display: 'flex',
           justifyContent: 'center',
+          margin: '8px 0',
           position: 'relative',
+          width: '100%',
         }}
       >
         <div
           style={{
+            backgroundImage: `url(${src})`,
+            backgroundRepeat: 'no-repeat',
+            backgroundSize: 'contain',
+            filter: 'blur(1px)',
             flexGrow: 0,
             flexShrink: 0,
-            backgroundImage: `url(${src})`,
-            maxWidth: '400px',
-            maxHeight: (height / width) * 400 + 'px',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            zIndex: 0,
-            filter: 'blur(1px)',
-            width,
             height,
+            maxHeight: (height / width) * 400 + 'px',
+            maxWidth: '400px',
+            width,
+            zIndex: 0,
           }}
         />
         <div
           style={{
-            inset: '0',
-            position: 'absolute',
-            background: 'rgb(0, 0, 0, 0.3)',
-            zIndex: 5,
-            display: 'flex',
             alignItems: 'center',
+            background: 'rgb(0, 0, 0, 0.3)',
+            display: 'flex',
+            inset: '0',
             justifyContent: 'center',
+            position: 'absolute',
+            zIndex: 5,
           }}
         >
           <Pulse />
@@ -82,13 +82,13 @@ export const ImageUploadPreview = (filesUploader: FilesUploader) =>
   Node.create({
     name: 'imagePreview',
 
-    group: 'block',
     atom: true,
     draggable: false,
+    group: 'block',
     selectable: false,
 
     addAttributes() {
-      return { src: null, width: null, height: null, dataFileName: null };
+      return { dataFileName: null, height: null, src: null, width: null };
     },
 
     renderHTML() {
@@ -96,7 +96,7 @@ export const ImageUploadPreview = (filesUploader: FilesUploader) =>
     },
 
     parseHTML() {
-      return [{ tag: 'img-preview', getAttrs: (node) => node.attributes }];
+      return [{ getAttrs: (node) => node.attributes, tag: 'img-preview' }];
     },
 
     addNodeView() {

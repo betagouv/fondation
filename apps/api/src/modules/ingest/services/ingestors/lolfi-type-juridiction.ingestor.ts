@@ -2,7 +2,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { Injectable, Logger } from '@nestjs/common';
 import z from 'zod';
 
-import { insertJurisdictionTypesRawQuery } from '../../../../generated/prisma/sql';
+import { insertJuridictionTypesRawQuery } from '../../../../generated/prisma/sql';
 import { Db } from '../../../framework/database';
 import { LolfiJob } from '../lolfi-job.type';
 
@@ -45,8 +45,8 @@ export class LolfiTypeJuridictionIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      job: options.job,
       file: options.file,
+      job: options.job,
       mapper,
       schema: TypeJuridictionSchema,
       tag: 'type_juridiction',
@@ -58,7 +58,7 @@ export class LolfiTypeJuridictionIngestor {
   @Transactional()
   private flush(props: { items: TypeJuridiction[]; result: { success: boolean } }) {
     return this.db.tx
-      .$queryRawTyped(insertJurisdictionTypesRawQuery(props.items))
+      .$queryRawTyped(insertJuridictionTypesRawQuery(props.items))
       .then(
         () => ({ success: true }),
         (error) => {
@@ -73,9 +73,9 @@ export class LolfiTypeJuridictionIngestor {
 }
 
 const TypeJuridictionSchema = z.object({
-  type_jur: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty(),
   tri: z.coerce.number().int().gte(0),
+  type_jur: z.string().trim().nonempty(),
 });
 
 type TypeJuridiction = z.infer<typeof TypeJuridictionSchema>;

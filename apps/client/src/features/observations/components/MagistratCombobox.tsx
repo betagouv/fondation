@@ -4,9 +4,9 @@ import { useEffect, useId, useState, type FocusEvent, type KeyboardEvent, type R
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDebounce } from 'use-debounce';
 
-import { MagistratGradeAndPosition } from '@/features/magistrats/components/MagistratGradeAndPosition';
+import { MagistratGradeAndPoste } from '@/features/magistrats/components/MagistratGradeAndPoste';
 import { MagistratStatusBadge } from '@/features/magistrats/components/MagistratStatusBadge';
-import { currentPositionLabel } from '@/features/magistrats/utils/magistrat-position.utils';
+import { currentPosteLabel } from '@/features/magistrats/utils/magistrat-poste.utils';
 import { RequiredLabel } from '@/shared/ui/required-label';
 import { SearchInput } from '@/shared/ui/search-input';
 import { MAGISTRAT_SEARCH_MIN_LENGTH, type FoundMagistrat } from '@queries/magistrats.queries';
@@ -15,7 +15,7 @@ import { useSearchMagistratsQuery, type Observant } from '@queries/observations.
 const searchTermFor = (magistrat: Observant) => `${magistrat.lastName} ${magistrat.firstName}`;
 
 const toObservant = (magistrat: FoundMagistrat): Observant => ({
-  currentPosition: currentPositionLabel(magistrat.currentPosition),
+  currentPoste: currentPosteLabel(magistrat.currentPoste),
   firstName: magistrat.firstName,
   id: magistrat.id,
   lastName: magistrat.lastName,
@@ -45,7 +45,7 @@ export function MagistratCombobox(props: {
   const [debouncedSearch] = useDebounce(searchTerm, 400);
   const [showResults, setShowResults] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  // the field only shows the name so grade and position tell two namesakes apart
+  // the field only shows the name so grade and poste tell two namesakes apart
   const [chosen, setChosen] = useState<FoundMagistrat | null>(null);
 
   useEffect(() => {
@@ -108,6 +108,7 @@ export function MagistratCombobox(props: {
             onKeyDown,
             role: 'combobox',
           }}
+          landmark={false}
           onChange={(value) => {
             setSearchTerm(value);
             setShowResults(true);
@@ -173,7 +174,7 @@ export function MagistratCombobox(props: {
                   {result.name} <MagistratStatusBadge className="ml-1" status={result.status} />
                 </div>
                 <div className="text-xs text-(--text-mention-grey)">
-                  <MagistratGradeAndPosition {...result} />
+                  <MagistratGradeAndPoste {...result} />
                 </div>
               </div>
             ))}
@@ -183,7 +184,7 @@ export function MagistratCombobox(props: {
 
       {props.inShortModal && magistrat && chosen?.id === magistrat.id && (
         <p className="fr-hint-text fr-mt-1v fr-mb-0">
-          <MagistratGradeAndPosition {...chosen} />
+          <MagistratGradeAndPoste {...chosen} />
         </p>
       )}
 
@@ -200,7 +201,7 @@ export function MagistratCombobox(props: {
             }}
           >
             {magistrat.name}
-            {magistrat.currentPosition && ` - ${magistrat.currentPosition}`}
+            {magistrat.currentPoste && ` - ${magistrat.currentPoste}`}
           </Tag>
         </div>
       )}

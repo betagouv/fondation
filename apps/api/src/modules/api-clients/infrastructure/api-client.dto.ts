@@ -5,13 +5,13 @@ import { API_SCOPES, ROTATION_DAYS } from '../domain/api-client';
 
 export class CreateApiClientDto extends createZodDto(
   z.object({
-    name: z.string().trim().min(1).max(100),
     // without any IP or any route, the client would be refused everything and its secret shown for nothing. Each IP is
     // checked by the domain, which names the wrong one
     allowedIps: z
       .array(z.object({ ip: z.string().trim().max(64) }))
       .min(1)
       .max(20),
+    name: z.string().trim().min(1).max(100),
     scopes: z
       .array(z.object({ id: z.enum(API_SCOPES) }))
       .min(1)
@@ -57,8 +57,8 @@ export class RotateApiClientSecretDto extends createZodDto(
 
 export class RotatedApiClientSecretDto extends createZodDto(
   z.object({
-    secret: z.string().meta({ description: 'Shown this once, like the first one' }),
     previousSecretValidUntil: z.iso.datetime(),
+    secret: z.string().meta({ description: 'Shown this once, like the first one' }),
   }),
 ) {}
 
@@ -74,8 +74,8 @@ export class AuthenticateApiClientDto extends createZodDto(
 export class AuthenticatedApiClientDto extends createZodDto(
   z.object({
     access_token: z.string().meta({ description: 'Sent as `Authorization: Bearer <access_token>`' }),
-    token_type: z.literal('Bearer'),
     expires_in: z.number().meta({ description: 'Seconds before the token stops working' }),
+    token_type: z.literal('Bearer'),
   }),
 ) {}
 

@@ -34,12 +34,12 @@ const UNRECOGNISED_EMAILS_PAGE_SIZE = 20;
 const magistratKeys = {
   // an address attached to a magistrat also changes the page of the one sharing it in LOLFI
   allMagistratEmails: () => ['magistratEmails'] as const,
+  magistratDetails: (props: { magistratId: string }) => ['magistratDetails', props] as const,
   magistratEmails: ({ magistratId }: { magistratId: string }) =>
     ['magistratEmails', { magistratId }] as const,
-  magistratDetails: (props: { magistratId: string }) => ['magistratDetails', props] as const,
-  magistratNominationFiles: (props: { magistratId: string }) => ['magistratNominationFiles', props] as const,
   magistratObservations: (props: { magistratId: string }) => ['magistratObservations', props] as const,
   magistratPhoneNumbers: (props: { magistratId: string }) => ['magistratPhoneNumbers', props] as const,
+  magistratPropositions: (props: { magistratId: string }) => ['magistratPropositions', props] as const,
   magistratSearch: (props: { ignore?: readonly string[]; search: string }) =>
     ['magistratSearch', props] as const,
   unrecognisedEmails: () => ['unrecognisedMagistratEmails'] as const,
@@ -72,26 +72,28 @@ export function useMagistratSearchQuery(props: { ignore?: readonly string[]; sea
       });
       return data;
     },
+    queryKey: magistratKeys.magistratSearch(props),
+
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage.nextPageIndex ?? null,
-    queryKey: magistratKeys.magistratSearch(props),
   });
 }
 
-export function useMagistratNominationFilesQuery(props: { magistratId: string | undefined }) {
+export function useMagistratPropositionsQuery(props: { magistratId: string | undefined }) {
   return useInfiniteQuery({
     enabled: !!props.magistratId,
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.magistrats.listMagistratNominationFiles({
+      const { data } = await $api.magistrats.listMagistratPropositions({
         path: { magistratId: props.magistratId ?? '' },
         query: { page: pageParam },
       });
       return data ?? null;
     },
+    queryKey: magistratKeys.magistratPropositions({ magistratId: props.magistratId ?? '' }),
+
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage?.nextPageIndex ?? null,
-    queryKey: magistratKeys.magistratNominationFiles({ magistratId: props.magistratId ?? '' }),
   });
 }
 
@@ -106,9 +108,10 @@ export function useMagistratObservationsQuery(props: { magistratId: string | und
       });
       return data ?? null;
     },
+    queryKey: magistratKeys.magistratObservations({ magistratId: props.magistratId ?? '' }),
+
     // after queryFn, which TypeScript reads first to infer the type of lastPage
     getNextPageParam: (lastPage) => lastPage?.nextPageIndex ?? null,
-    queryKey: magistratKeys.magistratObservations({ magistratId: props.magistratId ?? '' }),
   });
 }
 
@@ -206,10 +209,11 @@ export function useUnrecognisedMagistratEmailsQuery(
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: magistratKeys.unrecognisedEmailsSortedBy(sorting),
     select: selectUnrecognisedMagistratEmails,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 

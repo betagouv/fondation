@@ -17,8 +17,8 @@ import type {
 } from '@api/types';
 
 import { sessionQueryOptions } from './auth.queries';
-import { memberKeys } from './members.queries';
-import { docsKeys, officialReportKeys } from './ordre-du-jour.queries';
+import { membreKeys } from './membres.queries';
+import { docsKeys, procesVerbalKeys } from './ordre-du-jour.queries';
 
 export type AdminUserRoleEnum = CreateUserDto['role'];
 
@@ -34,7 +34,7 @@ export type AdminUsersSorting =
 const adminKeys = {
   all: () => ['admin'] as const,
   allUsers: () => ['admin', 'users'] as const,
-  fonctionAuCsmHolders: () => ['admin', 'fonction-au-csm-holders'] as const,
+  fonctionsAuCsmAttribuees: () => ['admin', 'fonctions-au-csm-attribuees'] as const,
   roles: (gender: CreateUserDto['gender'] | undefined) => ['admin', 'roles', gender] as const,
   user: (userId: string | undefined) => ['admin', 'user', userId] as const,
   users: (params: { filters: AdminUsersFilters; sorting: AdminUsersSorting }) =>
@@ -56,7 +56,6 @@ export function useInfiniteAdminUsersQuery(options: {
   sorting: AdminUsersSorting;
 }) {
   return useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedAdminUserListItemDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -76,6 +75,8 @@ export function useInfiniteAdminUsersQuery(options: {
     queryKey: adminKeys.users(options),
     select: selectAdminUsers,
     staleTime: 1_000,
+
+    getNextPageParam: (lastPage: PaginatedAdminUserListItemDto | null) => lastPage?.nextPageIndex,
   });
 }
 
@@ -103,12 +104,12 @@ export function useAdminUserRolesQuery(
   });
 }
 
-export function useFonctionAuCsmHoldersQuery(options: { enabled: boolean }) {
+export function useFonctionsAuCsmAttribueesQuery(options: { enabled: boolean }) {
   return useQuery({
     enabled: options.enabled,
     queryFn: () =>
-      $api.administration.listFonctionAuCsmHolders({ throwOnError: true }).then(({ data }) => data.items),
-    queryKey: adminKeys.fonctionAuCsmHolders(),
+      $api.administration.listFonctionsAuCsmAttribuees({ throwOnError: true }).then(({ data }) => data.items),
+    queryKey: adminKeys.fonctionsAuCsmAttribuees(),
   });
 }
 
@@ -126,9 +127,9 @@ export function useCreateUserMutation() {
 /** every account, as a role given may take an exclusive fonction au CSM back from another one */
 function invalidateUserAccess(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: adminKeys.all() });
-  queryClient.invalidateQueries({ queryKey: docsKeys.members() });
-  queryClient.invalidateQueries({ queryKey: memberKeys.allListedMembers() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
+  queryClient.invalidateQueries({ queryKey: docsKeys.membres() });
+  queryClient.invalidateQueries({ queryKey: membreKeys.allListedMembres() });
+  queryClient.invalidateQueries({ queryKey: procesVerbalKeys.listSecretairesDeSeance() });
 }
 
 function updateUser(queryClient: QueryClient, userId: string, patch: Partial<DetailedAdminUserDto>) {
@@ -142,11 +143,11 @@ export function useUpdateUserNameMutation(userId: string) {
   return useMutation({
     mutationFn: (body: { firstName?: string; lastName?: string }) =>
       $api.administration.updateName({ body, path: { userId } }),
-    onSuccess: (_, body) => updateUser(queryClient, userId, body),
     onSettled: () => {
       invalidateUserAccess(queryClient);
       invalidateOwnSession(queryClient, userId);
     },
+    onSuccess: (_, body) => updateUser(queryClient, userId, body),
   });
 }
 
@@ -204,8 +205,8 @@ export function usePromoteUserToAdmin(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.promoteToAdmin({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isAdmin: true }),
     onSettled: () => invalidateAdminRight(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isAdmin: true }),
   });
 }
 
@@ -214,8 +215,8 @@ export function useDemoteUserFromAdmin(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.demoteFromAdmin({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isAdmin: false }),
     onSettled: () => invalidateAdminRight(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isAdmin: false }),
   });
 }
 
@@ -223,7 +224,7 @@ export function useDemoteUserFromAdmin(userId: string) {
 function invalidateAdminRight(queryClient: QueryClient, userId: string) {
   queryClient.invalidateQueries({ queryKey: adminKeys.user(userId) });
   queryClient.invalidateQueries({ queryKey: adminKeys.allUsers() });
-  queryClient.invalidateQueries({ queryKey: docsKeys.members() });
+  queryClient.invalidateQueries({ queryKey: docsKeys.membres() });
   invalidateOwnSession(queryClient, userId);
 }
 
@@ -232,8 +233,8 @@ export function useMarkTechnicalAccount(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.markTechnicalAccount({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isTechnical: true }),
     onSettled: () => invalidateTechnicalAccount(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isTechnical: true }),
   });
 }
 
@@ -242,15 +243,15 @@ export function useUnmarkTechnicalAccount(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.unmarkTechnicalAccount({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isTechnical: false }),
     onSettled: () => invalidateTechnicalAccount(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isTechnical: false }),
   });
 }
 
 function invalidateTechnicalAccount(queryClient: QueryClient, userId: string) {
   queryClient.invalidateQueries({ queryKey: adminKeys.user(userId) });
   queryClient.invalidateQueries({ queryKey: adminKeys.allUsers() });
-  queryClient.invalidateQueries({ queryKey: officialReportKeys.listSecretairesDeSeance() });
+  queryClient.invalidateQueries({ queryKey: procesVerbalKeys.listSecretairesDeSeance() });
 }
 
 export function useDeactivateUserMutation(userId: string) {

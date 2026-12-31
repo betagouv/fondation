@@ -7,11 +7,11 @@ import { gradeToNumber } from './grade-to-number';
 import {
   LOLFI_LEGACY_GRADES,
   type LolfiArchiveContent,
+  type LolfiFonction,
   LolfiFormationEnum,
-  type LolfiFunction,
   LolfiGradeEnum,
-  type LolfiJurisdiction,
-  type LolfiPosition,
+  type LolfiJuridiction,
+  type LolfiPoste,
 } from './types';
 
 function recordToXml(record: Record<string, string | number | null | undefined>): string {
@@ -24,11 +24,11 @@ function recordToXml(record: Record<string, string | number | null | undefined>)
     .join('\n');
 }
 
-/* LOLFI pads the jurisdiction type to 4 characters: "TJ  LYON" but "TPR ABBEVILLE" */
-export function cityOf(jurisdictionId: string): string | undefined {
-  const typeEnd = jurisdictionId.indexOf(' ');
+/* LOLFI pads the juridiction type to 4 characters: "TJ  LYON" but "TPR ABBEVILLE" */
+export function cityOf(juridictionId: string): string | undefined {
+  const typeEnd = juridictionId.indexOf(' ');
   if (typeEnd === -1) return undefined;
-  return jurisdictionId.slice(typeEnd).trim() || undefined;
+  return juridictionId.slice(typeEnd).trim() || undefined;
 }
 
 function escapeXml(text: string): string {
@@ -55,17 +55,17 @@ function toXml<T extends Record<string, string | number | null | undefined>>(
   return output + '</lolfi>';
 }
 
-type JurisdictionType = { id: string; label: string };
-type Jurisdiction = {
+type JuridictionType = { id: string; label: string };
+type Juridiction = {
   arrondissement: string | undefined;
   city: string | undefined;
   id: string;
-  jurisdictionType: string;
+  juridictionType: string;
   label: string;
   postalCode: string | undefined;
   ressort: string;
 };
-type MagistratFunction = {
+type MagistratFonction = {
   addition: string | undefined;
   formation: LolfiFormationEnum;
   id: string;
@@ -73,11 +73,11 @@ type MagistratFunction = {
   labelOneFemale: string | undefined;
   labelOneMale: string | undefined;
 };
-type MagistratPosition = {
-  functionId: string | null;
+type MagistratPoste = {
+  fonctionId: string | null;
   grade: LolfiGradeEnum;
   id: number;
-  jurisdictionId: string;
+  juridictionId: string;
   profile: string | null;
   profileId: string | null;
 };
@@ -86,109 +86,108 @@ export async function* generateLolfiFiles(
   data: LolfiArchiveContent,
   faker: Faker = defaultFaker,
 ): AsyncIterable<{ filename: string; buffer: string }> {
-  const jurisdictionTypes = new Map<string, JurisdictionType>();
-  const jurisdictions = new Map<string, Jurisdiction>();
-  const declaredJurisdictions = new Map((data.jurisdictions ?? []).map((j) => [j.id, j]));
-  const functions = new Map<string, MagistratFunction>();
-  const positions = new Map<string, MagistratPosition>();
-  const positionIds = new Set<number>();
+  const juridictionTypes = new Map<string, JuridictionType>();
+  const juridictions = new Map<string, Juridiction>();
+  const declaredJuridictions = new Map((data.juridictions ?? []).map((j) => [j.id, j]));
+  const fonctions = new Map<string, MagistratFonction>();
+  const postes = new Map<string, MagistratPoste>();
+  const posteIds = new Set<number>();
 
-  function newPositionId(): number {
+  function newPosteId(): number {
     const id = faker.number.int({ max: 1e6, min: 100 });
-    if (positionIds.has(id)) return newPositionId();
-    positionIds.add(id);
+    if (posteIds.has(id)) return newPosteId();
+    posteIds.add(id);
     return id;
   }
 
-  function getOrCreateJurisdictionType(jurisdiction: LolfiJurisdiction) {
-    const jt = jurisdiction.jurisdictionType ?? jurisdiction.id.match(/^\S+/)?.[0];
-    assert(jt, 'unknown jurisdiction type');
+  function getOrCreateJuridictionType(juridiction: LolfiJuridiction) {
+    const jt = juridiction.juridictionType ?? juridiction.id.match(/^\S+/)?.[0];
+    assert(jt, 'unknown juridiction type');
 
-    const existing = jurisdictionTypes.get(jt);
+    const existing = juridictionTypes.get(jt);
     if (existing) return existing;
 
-    jurisdictionTypes.set(jt, { id: jt, label: jt });
+    juridictionTypes.set(jt, { id: jt, label: jt });
     return { id: jt, label: jt };
   }
 
-  function getOrCreateJurisdiction(jurisdiction: LolfiJurisdiction): Jurisdiction {
-    const existing = jurisdictions.get(jurisdiction.id);
-    // a court created first as the ressort of another one took its code as label
-    if (existing && jurisdiction.label && existing.label === existing.id) existing.label = jurisdiction.label;
+  function getOrCreateJuridiction(juridiction: LolfiJuridiction): Juridiction {
+    const existing = juridictions.get(juridiction.id);
+    // a juridiction created first as the ressort of another one took its code as label
+    if (existing && juridiction.label && existing.label === existing.id) existing.label = juridiction.label;
     if (existing) return existing;
 
-    if (jurisdiction.id.startsWith('CA')) {
-      const fullJurisdiction = {
-        ...jurisdiction,
+    if (juridiction.id.startsWith('CA')) {
+      const fullJuridiction = {
+        ...juridiction,
         arrondissement: undefined,
-        city: jurisdiction.city,
-        jurisdictionType: getOrCreateJurisdictionType(jurisdiction).id,
-        label: jurisdiction.label || jurisdiction.id,
-        postalCode: jurisdiction.postalCode,
-        ressort: jurisdiction.id,
+        city: juridiction.city,
+        juridictionType: getOrCreateJuridictionType(juridiction).id,
+        label: juridiction.label || juridiction.id,
+        postalCode: juridiction.postalCode,
+        ressort: juridiction.id,
       };
 
-      jurisdictions.set(jurisdiction.id, fullJurisdiction);
-      return fullJurisdiction;
+      juridictions.set(juridiction.id, fullJuridiction);
+      return fullJuridiction;
     }
 
-    const ressortId = jurisdiction.ressort ?? `CA  ${cityOf(jurisdiction.id) ?? jurisdiction.id}`;
-    if (ressortId !== jurisdiction.id) {
-      getOrCreateJurisdiction(declaredJurisdictions.get(ressortId) ?? { id: ressortId });
+    const ressortId = juridiction.ressort ?? `CA  ${cityOf(juridiction.id) ?? juridiction.id}`;
+    if (ressortId !== juridiction.id) {
+      getOrCreateJuridiction(declaredJuridictions.get(ressortId) ?? { id: ressortId });
     }
 
-    const fullJurisdiction = {
-      ...jurisdiction,
-      arrondissement: jurisdiction.arrondissement,
-      city: jurisdiction.city,
-      jurisdictionType: getOrCreateJurisdictionType(jurisdiction).id,
-      label: jurisdiction.label || jurisdiction.id,
-      postalCode: jurisdiction.postalCode,
+    const fullJuridiction = {
+      ...juridiction,
+      arrondissement: juridiction.arrondissement,
+      city: juridiction.city,
+      juridictionType: getOrCreateJuridictionType(juridiction).id,
+      label: juridiction.label || juridiction.id,
+      postalCode: juridiction.postalCode,
       ressort: ressortId,
     };
-    jurisdictions.set(jurisdiction.id, fullJurisdiction);
-    return fullJurisdiction;
+    juridictions.set(juridiction.id, fullJuridiction);
+    return fullJuridiction;
   }
 
-  function getOrCreateFunction(f: LolfiFunction) {
-    const existing = functions.get(f.id);
+  function getOrCreateFonction(f: LolfiFonction) {
+    const existing = fonctions.get(f.id);
     if (existing) return existing;
 
-    const fullFunction = {
+    const fullFonction = {
       ...f,
       addition: f.addition,
       labelOneFemale: f.labelOneFemale,
       labelOneMale: f.labelOneMale,
     };
-    functions.set(f.id, fullFunction);
-    return fullFunction;
+    fonctions.set(f.id, fullFonction);
+    return fullFonction;
   }
 
-  function getOrCreatePosition(position: LolfiPosition) {
-    const f = position.function && getOrCreateFunction(position.function);
-    const j = getOrCreateJurisdiction(position.jurisdiction);
+  function getOrCreatePoste(poste: LolfiPoste) {
+    const f = poste.fonction && getOrCreateFonction(poste.fonction);
+    const j = getOrCreateJuridiction(poste.juridiction);
 
-    const grade = position.grade ?? 'G3';
-    const positionId = [f?.id, j.id, grade, position.profile, position.seat].join('+');
-    const existing = positions.get(positionId);
+    const grade = poste.grade ?? 'G3';
+    const posteId = [f?.id, j.id, grade, poste.profile, poste.seat].join('+');
+    const existing = postes.get(posteId);
     if (existing) return existing;
 
-    const fullPosition = {
-      functionId: f?.id ?? null,
+    const fullPoste = {
+      fonctionId: f?.id ?? null,
       grade,
-      id: newPositionId(),
-      jurisdictionId: j.id,
-      profile: position.profile ?? null,
-      profileId:
-        position.profileId !== undefined ? position.profileId : position.profile ? crypto.randomUUID() : null,
-    } satisfies MagistratPosition;
-    positions.set(positionId, fullPosition);
-    return fullPosition;
+      id: newPosteId(),
+      juridictionId: j.id,
+      profile: poste.profile ?? null,
+      profileId: poste.profileId !== undefined ? poste.profileId : poste.profile ? crypto.randomUUID() : null,
+    } satisfies MagistratPoste;
+    postes.set(posteId, fullPoste);
+    return fullPoste;
   }
 
-  for (const t of data.jurisdictionTypes ?? []) jurisdictionTypes.set(t.id, t);
-  for (const f of data.functions ?? []) getOrCreateFunction(f);
-  for (const j of data.jurisdictions ?? []) getOrCreateJurisdiction(j);
+  for (const t of data.juridictionTypes ?? []) juridictionTypes.set(t.id, t);
+  for (const f of data.fonctions ?? []) getOrCreateFonction(f);
+  for (const j of data.juridictions ?? []) getOrCreateJuridiction(j);
 
   const fullSessions = data.sessions.map((session) => ({
     ...session,
@@ -196,8 +195,8 @@ export async function* generateLolfiFiles(
       return {
         ...candidate,
         id: candidate.id ?? faker.number.int({ max: 1e6, min: 100 }),
-        position: getOrCreatePosition(candidate.position),
-        targetPosition: getOrCreatePosition(candidate.targetPosition),
+        poste: getOrCreatePoste(candidate.poste),
+        targetPoste: getOrCreatePoste(candidate.targetPoste),
       };
     }),
     id: session.id ?? faker.number.int({ max: 1e6, min: 100 }),
@@ -206,7 +205,7 @@ export async function* generateLolfiFiles(
   const absentMagistratIds = new Set(data.absentMagistratIds);
   const otherMagistrats = (data.magistrats ?? []).map((magistrat) => ({
     ...magistrat,
-    position: getOrCreatePosition(magistrat.position),
+    poste: getOrCreatePoste(magistrat.poste),
   }));
   const legacyGrades = LOLFI_LEGACY_GRADES.filter(
     (grade) =>
@@ -241,7 +240,7 @@ export async function* generateLolfiFiles(
   yield {
     buffer: toXml(
       'fonctions',
-      [...functions.values()].map((fn, tri) => ({
+      [...fonctions.values()].map((fn, tri) => ({
         complement: fn.addition ?? null,
         fonction: fn.id,
         fonction_f: fn.labelOneFemale ?? null,
@@ -260,7 +259,7 @@ export async function* generateLolfiFiles(
     buffer: toXml(
       'posads',
       (
-        data.administrativePositions ?? [
+        data.positionsAdministratives ?? [
           { id: 'CPR', label: 'Congé parental', rate: 1 },
           { id: 'D47-2', label: 'Dispo. conjoint ou PACS', rate: 0 },
           { id: 'DET', label: 'Détachement', rate: 1 },
@@ -278,7 +277,7 @@ export async function* generateLolfiFiles(
   yield {
     buffer: toXml(
       'type_juridiction',
-      jurisdictionTypes.values().map((jt, tri) => ({ libelle: jt.label, tri, type_jur: jt.id })),
+      juridictionTypes.values().map((jt, tri) => ({ libelle: jt.label, tri, type_jur: jt.id })),
     ),
     filename: 'TYPE_JURIDICTION.xml',
   };
@@ -286,7 +285,7 @@ export async function* generateLolfiFiles(
   yield {
     buffer: toXml(
       'juridictions',
-      jurisdictions.values().map((j) => ({
+      juridictions.values().map((j) => ({
         adr1: null,
         adr2: null,
         arrondissement: j.arrondissement ?? null,
@@ -295,7 +294,7 @@ export async function* generateLolfiFiles(
         date_suppression: '01/01/2999',
         libelle: j.label ?? j.id,
         ressort: j.ressort,
-        type_jur: j.jurisdictionType,
+        type_jur: j.juridictionType,
         ville: j.city ?? null,
         ville_jur: cityOf(j.id) ?? null,
       })),
@@ -308,15 +307,15 @@ export async function* generateLolfiFiles(
   yield {
     buffer: toXml(
       'postes_2',
-      positions.values().map((pos) => ({
+      postes.values().map((pos) => ({
         abrev_profil: pos.profileId,
         bbis: '0',
-        codejur: pos.jurisdictionId,
-        fonction: pos.functionId,
+        codejur: pos.juridictionId,
+        fonction: pos.fonctionId,
         masse_grade: pos.grade,
         num_emploi_cible: pos.id,
         profil: pos.profile,
-        type_jur: jurisdictions.get(pos.jurisdictionId)!.jurisdictionType,
+        type_jur: juridictions.get(pos.juridictionId)!.juridictionType,
       })),
     ),
     filename: 'POSTES_2.xml',
@@ -342,6 +341,7 @@ export async function* generateLolfiFiles(
         ...otherMagistrats.map((candidate) => ({ candidate, session: { createdAt: '01/01/2026' } })),
       ]
         .filter(({ candidate }) => !absentMagistratIds.has(candidate.id))
+        // oxlint-disable-next-line sort-keys -- the order of the columns of the extraction
         .map(({ candidate, session }) => ({
           civilite: candidate.civilite ?? 'M.',
           date_grade: candidate.gradeDate ?? null,
@@ -369,15 +369,15 @@ export async function* generateLolfiFiles(
                   lastName: candidate.lastName.toLowerCase(),
                   provider: 'justice.fr',
                 }),
-          grade: candidate.legacyGrade ?? candidate.position.grade,
+          grade: candidate.legacyGrade ?? candidate.poste.grade,
           historique: candidate.careerHistory ?? null,
           id: candidate.id,
           lieu_naiss: null,
           nom: candidate.lastName,
           nom_marital: candidate.marriedName ?? null,
           nom_usage: candidate.usedName ?? null,
-          num_emploi_cible: candidate.position.id,
-          posad: candidate.administrativePosition ?? 'PT',
+          num_emploi_cible: candidate.poste.id,
+          posad: candidate.positionAdministrative ?? 'PT',
           posad_prev: null,
           posad_prev2: null,
           prenom: candidate.firstName,
@@ -396,18 +396,18 @@ export async function* generateLolfiFiles(
       'transparences',
       fullSessions.flatMap((session) =>
         session.candidates.map((candidate) => ({
-          affectation: candidate.position.id,
+          affectation: candidate.poste.id,
           date_grade: null,
           id: candidate.id,
-          num_emploi_cible: candidate.targetPosition.id,
+          num_emploi_cible: candidate.targetPoste.id,
           num_session: session.id,
-          num_transparence: candidate.nominationId ?? candidate.id,
+          num_transparence: candidate.transparenceId ?? candidate.id,
           rang_cand: candidate.rank ?? 1,
           resultat: candidate.designated === false ? 0 : 1,
           ta: 2024,
-          tri_poste: candidate.positionSort ?? candidate.position.id,
+          tri_poste: candidate.posteSort ?? candidate.poste.id,
           type_mouvement:
-            candidate.targetPosition.grade == (candidate.legacyGrade ?? candidate.position.grade) ? 'E' : 'A',
+            candidate.targetPoste.grade == (candidate.legacyGrade ?? candidate.poste.grade) ? 'E' : 'A',
         })),
       ),
     ),
@@ -450,7 +450,7 @@ export async function* generateLolfiFiles(
             date_enregistrement: session.createdAt,
             num_candidat: candidate.id,
             num_desiderata: candidate.desiderataId ?? desiderataIdCounter++,
-            num_emploi_cible: candidate.targetPosition.id,
+            num_emploi_cible: candidate.targetPoste.id,
           })),
       ),
     ),

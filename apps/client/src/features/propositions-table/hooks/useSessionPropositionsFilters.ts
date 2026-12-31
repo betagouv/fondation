@@ -1,0 +1,62 @@
+import { useMemo } from 'react';
+import { useIntl } from 'react-intl';
+
+import { usePropositionsTable } from '../context/propositions-table.context';
+import { PrioriteEnum, PrioriteEnumMessages } from '@/shared/enums/priorite.enum';
+import type { TableMetaFilterAsyncList, TableMetaFilterEnum } from '@/shared/ui/data-table';
+import { membreFullName } from '@/utils/user.utils';
+import type { ListedCurrentlyAffectedRapporteursDto } from '@api/types';
+import { getListCurrentlyAffectedRapporteursQueryOptions } from '@queries/sessions.queries';
+
+export function useSessionPropositionsFilters(): {
+  issues: TableMetaFilterEnum;
+  priorites: TableMetaFilterEnum;
+  rapporteurs: TableMetaFilterAsyncList;
+} {
+  const { formatMessage } = useIntl();
+  const { issues, sessionId } = usePropositionsTable();
+
+  return useMemo(
+    () => ({
+      issues: {
+        filterId: 'issues',
+        label: formatMessage({ defaultMessage: 'Issue(s)' }),
+        type: 'enum',
+        values: [{ id: 'null', label: formatMessage({ defaultMessage: 'Aucune' }) }].concat(
+          issues.map(({ value, label }) => ({
+            id: value,
+            label: label.charAt(0).toUpperCase() + label.slice(1),
+          })),
+        ),
+      },
+      priorites: {
+        emptyValue: { id: 'null', label: formatMessage({ defaultMessage: 'Aucune' }) },
+        filterId: 'priorites',
+        label: formatMessage({ defaultMessage: 'Priorité(s)' }),
+        type: 'enum',
+        values: Object.values(PrioriteEnum).map((priorite) => ({
+          id: priorite,
+          label: formatMessage(PrioriteEnumMessages[priorite]),
+        })),
+      },
+      rapporteurs: {
+        emptyValue: { id: 'null', label: formatMessage({ defaultMessage: 'Aucun' }) },
+        filterId: 'rapporteurs',
+        label: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
+        query: {
+          ...getListCurrentlyAffectedRapporteursQueryOptions({ sessionId }),
+          select: toListItems,
+        },
+        type: 'asyncList',
+      },
+    }),
+    [formatMessage, issues, sessionId],
+  );
+}
+
+function toListItems(data: ListedCurrentlyAffectedRapporteursDto) {
+  return data.items.map(({ id, firstName, lastName }) => ({
+    id,
+    label: membreFullName({ firstName, lastName }),
+  }));
+}

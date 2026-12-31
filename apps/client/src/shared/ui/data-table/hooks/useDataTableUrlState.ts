@@ -1,6 +1,6 @@
 import type { ColumnFiltersState, SortingState, TableState } from '@tanstack/react-table';
 import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs';
-import React from 'react';
+import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 
 import { parseAsFilters } from './data-table-parsers';
 import type { DataTableState } from './data-table-state';
@@ -15,24 +15,21 @@ function omitEmptyFilters(filters: readonly { id: string; value: unknown }[]) {
 }
 
 /**
- * keeps the filters, the sorting and the search of a table in the address, so a link reopens the same
- * list, with [nuqs](https://nuqs.dev):
- * ```
- * ?sortBy=firstName&desc=true&filters=formations:["COMMUN"]&q=Pierre+Bourdieu
- * ```
- * Any other part of the state stays in memory.
+ * keeps the filters, the sorting and the search in the address with [nuqs](https://nuqs.dev):
+ * `?sortBy=firstName&desc=true&filters=formations:["COMMUN"]&q=Pierre+Bourdieu`. The rest of the state stays in
+ * memory
  */
 export function useDataTableUrlState<State extends Partial<DataTableState<string>>>(
   initialState: State = {} as State,
 ): {
-  onColumnFiltersChange: React.Dispatch<React.SetStateAction<ColumnFiltersState>>;
-  onSortingChange: React.Dispatch<React.SetStateAction<SortingState>>;
-  setTableState: React.Dispatch<React.SetStateAction<TableState>>;
+  onColumnFiltersChange: Dispatch<SetStateAction<ColumnFiltersState>>;
+  onSortingChange: Dispatch<SetStateAction<SortingState>>;
+  setTableState: Dispatch<SetStateAction<TableState>>;
   tableState: State;
 } {
   const { columnFilters, globalFilter, sorting, ...initialMemoryState } = initialState;
 
-  const [memoryState, setMemoryState] = React.useState(initialMemoryState);
+  const [memoryState, setMemoryState] = useState(initialMemoryState);
   const [queryState, setQueryState] = useQueryStates({
     desc: parseAsBoolean.withDefault(sorting?.[0]?.desc ?? false),
     filters: parseAsFilters.withDefault(columnFilters ?? []),
@@ -40,7 +37,7 @@ export function useDataTableUrlState<State extends Partial<DataTableState<string
     sortBy: parseAsString.withDefault(sorting?.[0]?.id ?? ''),
   });
 
-  const tableState = React.useMemo(
+  const tableState = useMemo(
     () =>
       ({
         columnFilters: queryState.filters ?? [],
@@ -54,7 +51,7 @@ export function useDataTableUrlState<State extends Partial<DataTableState<string
     [memoryState, queryState],
   );
 
-  const setState = React.useCallback(
+  const setState = useCallback(
     (updater: ((s: State) => State) | State) => {
       const {
         columnFilters: newColumnFilters,
@@ -74,8 +71,8 @@ export function useDataTableUrlState<State extends Partial<DataTableState<string
     [setMemoryState, setQueryState, tableState],
   );
 
-  const onSortingChange = React.useCallback(
-    (updater: React.SetStateAction<SortingState>) =>
+  const onSortingChange = useCallback(
+    (updater: SetStateAction<SortingState>) =>
       setState((state) => ({
         ...state,
         sorting: typeof updater === 'function' ? updater(state.sorting ?? []) : updater,
@@ -83,8 +80,8 @@ export function useDataTableUrlState<State extends Partial<DataTableState<string
     [setState],
   );
 
-  const onColumnFiltersChange = React.useCallback(
-    (updater: React.SetStateAction<ColumnFiltersState>) =>
+  const onColumnFiltersChange = useCallback(
+    (updater: SetStateAction<ColumnFiltersState>) =>
       setState((state) => ({
         ...state,
         columnFilters: typeof updater === 'function' ? updater(state.columnFilters ?? []) : updater,

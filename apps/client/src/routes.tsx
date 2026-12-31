@@ -7,15 +7,15 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { ErrorPage } from '@/pages/error/ErrorPage';
 import { feedbackStatusPath } from '@/pages/spaces/admin/feedback-status-paths';
 import {
-  courtOfCassationPositionPath,
-  FIRST_COURT_OF_CASSATION_POSITION,
-} from '@/pages/veille-des-postes/court-of-cassation-position-paths';
+  courDeCassationFonctionPath,
+  FIRST_COUR_DE_CASSATION_FONCTION,
+} from '@/pages/veille-des-postes/cour-de-cassation-fonction-paths';
 import {
-  LEGACY_GDS_MEMBERS_PATH,
+  LEGACY_GDS_MEMBRES_PATH,
   LEGACY_GDS_PATHS,
   redirectFromGdsPath,
   redirectToGdsPath,
-  redirectToMemberMagistratDetails,
+  redirectToMembreMagistratDetails,
   ROUTE_PATHS,
   type VeilleDesPostesPaths,
 } from '@/utils/route-path.utils';
@@ -26,32 +26,34 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
       children: [
         {
           index: true,
-          loader: () => redirect(paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL),
+          loader: () => redirect(paths.VEILLE_DES_POSTES_COURS_D_APPEL),
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/CourtsOfAppealTab').then(({ CourtsOfAppealTab }) => ({
-              Component: CourtsOfAppealTab,
+            import('@/pages/veille-des-postes/CoursDAppelTab').then(({ CoursDAppelTab }) => ({
+              Component: CoursDAppelTab,
             })),
-          path: paths.VEILLE_DES_POSTES_COURTS_OF_APPEAL,
+          path: paths.VEILLE_DES_POSTES_COURS_D_APPEL,
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/JudicialCourtsTab').then(({ JudicialCourtsTab }) => ({
-              Component: JudicialCourtsTab,
-            })),
-          path: paths.VEILLE_DES_POSTES_JUDICIAL_COURTS,
+            import('@/pages/veille-des-postes/TribunauxJudiciairesTab').then(
+              ({ TribunauxJudiciairesTab }) => ({
+                Component: TribunauxJudiciairesTab,
+              }),
+            ),
+          path: paths.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES,
         },
         {
-          loader: () => redirect(courtOfCassationPositionPath(FIRST_COURT_OF_CASSATION_POSITION, paths)),
-          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION,
+          loader: () => redirect(courDeCassationFonctionPath(FIRST_COUR_DE_CASSATION_FONCTION, paths)),
+          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION,
         },
         {
           lazy: () =>
-            import('@/pages/veille-des-postes/CourtOfCassationTab').then(({ CourtOfCassationTab }) => ({
-              Component: CourtOfCassationTab,
+            import('@/pages/veille-des-postes/CourDeCassationTab').then(({ CourDeCassationTab }) => ({
+              Component: CourDeCassationTab,
             })),
-          path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POSITION,
+          path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_FONCTION,
         },
       ],
       lazy: () =>
@@ -62,40 +64,38 @@ function veilleDesPostesRoutes(paths: VeilleDesPostesPaths): RouteObject[] {
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfAppealPoolPage }) => ({
-          Component: CourtOfAppealPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDAppelVivierPage }) => ({
+          Component: CourDAppelVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_APPEAL_POOL,
+      path: paths.VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ JudicialCourtPoolPage }) => ({
-          Component: JudicialCourtPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ TribunalJudiciaireVivierPage }) => ({
+          Component: TribunalJudiciaireVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_JUDICIAL_COURT_POOL,
+      path: paths.VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationPoolPage }) => ({
-          Component: CourtOfCassationPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationVivierPage }) => ({
+          Component: CourDeCassationVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_POOL,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(({ CourtOfCassationChamberPoolPage }) => ({
-          Component: CourtOfCassationChamberPoolPage,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationChambreVivierPage }) => ({
+          Component: CourDeCassationChambreVivierPage,
         })),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_CHAMBER_POOL,
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_CHAMBRE_VIVIER,
     },
     {
       lazy: () =>
-        import('@/pages/veille-des-postes/CourtPoolPage').then(
-          ({ CourtOfCassationProfiledPostPoolPage }) => ({
-            Component: CourtOfCassationProfiledPostPoolPage,
-          }),
-        ),
-      path: paths.VEILLE_DES_POSTES_COURT_OF_CASSATION_PROFILED_POST_POOL,
+        import('@/pages/veille-des-postes/VivierPage').then(({ CourDeCassationPosteProfileVivierPage }) => ({
+          Component: CourDeCassationPosteProfileVivierPage,
+        })),
+      path: paths.VEILLE_DES_POSTES_COUR_DE_CASSATION_POSTE_PROFILE_VIVIER,
     },
   ];
 }
@@ -146,8 +146,10 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
-              import('@/pages/summary/SummaryPage').then(({ SummaryPage }) => ({ Component: SummaryPage })),
-            path: ROUTE_PATHS.SUMMARY,
+              import('@/pages/synthese/SynthesePage').then(({ SynthesePage }) => ({
+                Component: SynthesePage,
+              })),
+            path: ROUTE_PATHS.SYNTHESE,
           },
           {
             lazy: () =>
@@ -163,8 +165,8 @@ export const routes: RouteObject[] = [
         children: [
           {
             lazy: () =>
-              import('@/pages/spaces/member/MemberHomePage').then(({ MemberHomePage }) => ({
-                Component: MemberHomePage,
+              import('@/pages/spaces/membre/MembreHomePage').then(({ MembreHomePage }) => ({
+                Component: MembreHomePage,
               })),
             path: ROUTE_PATHS.TRANSPARENCES.DASHBOARD,
           },
@@ -172,8 +174,8 @@ export const routes: RouteObject[] = [
             children: [
               {
                 lazy: () =>
-                  import('@/pages/sessions/MemberArchivedSessionsPage').then(
-                    ({ MemberArchivedSessionsPage }) => ({ Component: MemberArchivedSessionsPage }),
+                  import('@/pages/sessions/MembreArchivedSessionsPage').then(
+                    ({ MembreArchivedSessionsPage }) => ({ Component: MembreArchivedSessionsPage }),
                   ),
                 path: ROUTE_PATHS.TRANSPARENCES.ARCHIVED_SESSIONS,
               },
@@ -182,43 +184,43 @@ export const routes: RouteObject[] = [
                   {
                     index: true,
                     lazy: () =>
-                      import('@/pages/reports/ReportListPage').then(({ default: ReportListPage }) => ({
-                        Component: ReportListPage,
+                      import('@/pages/rapports/RapportListPage').then(({ default: RapportListPage }) => ({
+                        Component: RapportListPage,
                       })),
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MemberAuditionsTab').then(({ MemberAuditionsTab }) => ({
-                        Component: MemberAuditionsTab,
+                      import('@/pages/rapports/MembreAuditionsTab').then(({ MembreAuditionsTab }) => ({
+                        Component: MembreAuditionsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_AUDITIONS,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/reports/MemberAttachmentsTab').then(({ MemberAttachmentsTab }) => ({
-                        Component: MemberAttachmentsTab,
+                      import('@/pages/rapports/MembreAttachmentsTab').then(({ MembreAttachmentsTab }) => ({
+                        Component: MembreAttachmentsTab,
                       })),
                     path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS_ATTACHMENTS,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/reports/MemberSessionLayout').then(({ MemberSessionLayout }) => ({
-                    Component: MemberSessionLayout,
+                  import('@/pages/rapports/MembreSessionLayout').then(({ MembreSessionLayout }) => ({
+                    Component: MembreSessionLayout,
                   })),
                 path: ROUTE_PATHS.TRANSPARENCES.DETAIL_SESSION_GDS,
               },
             ],
             lazy: () =>
-              import('@/pages/spaces/member/MemberContentLayout').then(({ MemberContentLayout }) => ({
-                Component: MemberContentLayout,
+              import('@/pages/spaces/membre/MembreContentLayout').then(({ MembreContentLayout }) => ({
+                Component: MembreContentLayout,
               })),
           },
           {
             lazy: () =>
-              import('@/pages/reports/ReportOverviewPage').then(({ default: ReportOverviewPage }) => ({
-                Component: ReportOverviewPage,
+              import('@/pages/rapports/RapportOverviewPage').then(({ default: RapportOverviewPage }) => ({
+                Component: RapportOverviewPage,
               })),
-            path: ROUTE_PATHS.TRANSPARENCES.DETAILS_REPORTS,
+            path: ROUTE_PATHS.TRANSPARENCES.DETAILS_RAPPORTS,
           },
           {
             lazy: () =>
@@ -232,25 +234,25 @@ export const routes: RouteObject[] = [
               import('@/pages/magistrats/MagistratSearchPage').then(({ MagistratSearchPage }) => ({
                 Component: MagistratSearchPage,
               })),
-            path: ROUTE_PATHS.MEMBER.MAGISTRAT_SEARCH,
+            path: ROUTE_PATHS.MEMBRE.MAGISTRAT_SEARCH,
           },
           {
             lazy: () =>
               import('@/pages/magistrats/MagistratDetailsPage').then(({ MagistratDetailsPage }) => ({
                 Component: MagistratDetailsPage,
               })),
-            path: ROUTE_PATHS.MEMBER.MAGISTRAT_DETAILS,
+            path: ROUTE_PATHS.MEMBRE.MAGISTRAT_DETAILS,
           },
           {
-            loader: redirectToMemberMagistratDetails,
+            loader: redirectToMembreMagistratDetails,
             path: ROUTE_PATHS.TRANSPARENCES.MAGISTRAT_DETAILS,
           },
           {
             children: veilleDesPostesRoutes(ROUTE_PATHS.TRANSPARENCES.CSM),
-            loader: roleGuard(AUTHORIZED_ROLES.CSM_MEMBER),
+            loader: roleGuard(AUTHORIZED_ROLES.CSM_MEMBRE),
           },
         ],
-        loader: roleGuard(AUTHORIZED_ROLES.MEMBER),
+        loader: roleGuard(AUTHORIZED_ROLES.MEMBRE),
       },
       {
         children: [
@@ -270,7 +272,7 @@ export const routes: RouteObject[] = [
             path: ROUTE_PATHS.SG.GDS.ROOT,
           },
           ...LEGACY_GDS_PATHS.map((path) => ({ loader: redirectToGdsPath, path })),
-          { loader: redirectFromGdsPath, path: LEGACY_GDS_MEMBERS_PATH },
+          { loader: redirectFromGdsPath, path: LEGACY_GDS_MEMBRES_PATH },
           ...veilleDesPostesRoutes(ROUTE_PATHS.SG.CSM),
           {
             loader: () => redirect(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES),
@@ -283,62 +285,62 @@ export const routes: RouteObject[] = [
                 // keeps the filters of a saved link
                 loader: ({ request }) =>
                   redirect(
-                    `${ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING}${new URL(request.url).search}`,
+                    `${ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_ONGOING}${new URL(request.url).search}`,
                   ),
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ OngoingCallsForApplicationsTab }) => ({ Component: OngoingCallsForApplicationsTab }),
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ OngoingAppelsACandidaturesTab }) => ({ Component: OngoingAppelsACandidaturesTab }),
                   ),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_ONGOING,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_ONGOING,
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ PastCallsForApplicationsTab }) => ({ Component: PastCallsForApplicationsTab }),
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ PastAppelsACandidaturesTab }) => ({ Component: PastAppelsACandidaturesTab }),
                   ),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_PAST,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_PAST,
               },
               {
                 lazy: () =>
-                  import('@/pages/calls-for-applications/CallsForApplicationsTab').then(
-                    ({ UnrecognisedEmailsCallsForApplicationsTab }) => ({
-                      Component: UnrecognisedEmailsCallsForApplicationsTab,
+                  import('@/pages/appels-a-candidatures/AppelsACandidaturesTab').then(
+                    ({ UnrecognisedEmailsAppelsACandidaturesTab }) => ({
+                      Component: UnrecognisedEmailsAppelsACandidaturesTab,
                     }),
                   ),
                 loader: roleGuard(AUTHORIZED_ROLES.NONE),
-                path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_UNRECOGNISED_EMAILS,
+                path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_UNRECOGNISED_EMAILS,
               },
             ],
             lazy: () =>
-              import('@/pages/calls-for-applications/CallsForApplicationsPage').then(
-                ({ CallsForApplicationsPage }) => ({ Component: CallsForApplicationsPage }),
+              import('@/pages/appels-a-candidatures/AppelsACandidaturesPage').then(
+                ({ AppelsACandidaturesPage }) => ({ Component: AppelsACandidaturesPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDetailsPage').then(
-                ({ CallForApplicationsDetailsPage }) => ({ Component: CallForApplicationsDetailsPage }),
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDetailsPage').then(
+                ({ AppelACandidaturesDetailsPage }) => ({ Component: AppelACandidaturesDetailsPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DETAILS,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DETAILS,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDocumentPage').then(
-                ({ CallForApplicationsDocumentPage }) => ({ Component: CallForApplicationsDocumentPage }),
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDocumentPage').then(
+                ({ AppelACandidaturesDocumentPage }) => ({ Component: AppelACandidaturesDocumentPage }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DOCUMENT,
           },
           {
             lazy: () =>
-              import('@/pages/calls-for-applications/CallForApplicationsDocumentTextPage').then(
-                ({ CallForApplicationsDocumentTextPage }) => ({
-                  Component: CallForApplicationsDocumentTextPage,
+              import('@/pages/appels-a-candidatures/AppelACandidaturesDocumentTextPage').then(
+                ({ AppelACandidaturesDocumentTextPage }) => ({
+                  Component: AppelACandidaturesDocumentTextPage,
                 }),
               ),
-            path: ROUTE_PATHS.SG.CSM.CALLS_FOR_APPLICATIONS_DOCUMENT_TEXT,
+            path: ROUTE_PATHS.SG.CSM.APPELS_A_CANDIDATURES_DOCUMENT_TEXT,
           },
           {
             lazy: () =>
@@ -479,17 +481,17 @@ export const routes: RouteObject[] = [
           },
           {
             lazy: () =>
-              import('@/pages/members/MemberListPage').then(({ MemberListPage }) => ({
-                Component: MemberListPage,
+              import('@/pages/membres/MembreListPage').then(({ MembreListPage }) => ({
+                Component: MembreListPage,
               })),
-            path: ROUTE_PATHS.SG.MANAGE_MEMBERS,
+            path: ROUTE_PATHS.SG.MANAGE_MEMBRES,
           },
           {
             lazy: () =>
-              import('@/pages/members/DetailsMemberPage').then(({ DetailsMemberPage }) => ({
-                Component: DetailsMemberPage,
+              import('@/pages/membres/DetailsMembrePage').then(({ DetailsMembrePage }) => ({
+                Component: DetailsMembrePage,
               })),
-            path: ROUTE_PATHS.SG.MANAGE_SINGLE_MEMBER,
+            path: ROUTE_PATHS.SG.MANAGE_SINGLE_MEMBRE,
           },
           {
             children: [
@@ -511,10 +513,12 @@ export const routes: RouteObject[] = [
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdateFilesPage').then(
-                    ({ OrdreDuJourUpdateFilesPage }) => ({ Component: OrdreDuJourUpdateFilesPage }),
+                  import('@/pages/documents/ordre-du-jour/OrdreDuJourUpdatePropositionsPage').then(
+                    ({ OrdreDuJourUpdatePropositionsPage }) => ({
+                      Component: OrdreDuJourUpdatePropositionsPage,
+                    }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_FILES,
+                path: ROUTE_PATHS.SG.GDS.ORDRE_DU_JOUR_UPDATE_PROPOSITIONS,
               },
               {
                 lazy: () =>
@@ -544,41 +548,41 @@ export const routes: RouteObject[] = [
             children: [
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPage').then(
-                    ({ CreateOrUpdateOfficialReportPage }) => ({
-                      Component: CreateOrUpdateOfficialReportPage,
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPage').then(
+                    ({ CreateOrUpdateProcesVerbalPage }) => ({
+                      Component: CreateOrUpdateProcesVerbalPage,
                     }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_NEW,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_NEW,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPage').then(
-                    ({ CreateOrUpdateOfficialReportPage }) => ({
-                      Component: CreateOrUpdateOfficialReportPage,
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPage').then(
+                    ({ CreateOrUpdateProcesVerbalPage }) => ({
+                      Component: CreateOrUpdateProcesVerbalPage,
                     }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_UPDATE,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_UPDATE,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportPreviewPage').then(
-                    ({ OfficialReportPreviewPage }) => ({ Component: OfficialReportPreviewPage }),
+                  import('@/pages/documents/proces-verbal/ProcesVerbalPreviewPage').then(
+                    ({ ProcesVerbalPreviewPage }) => ({ Component: ProcesVerbalPreviewPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_PREVIEW,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW,
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/official-report/OfficialReportEditPage').then(
-                    ({ OfficialReportEditPage }) => ({ Component: OfficialReportEditPage }),
+                  import('@/pages/documents/proces-verbal/ProcesVerbalEditPage').then(
+                    ({ ProcesVerbalEditPage }) => ({ Component: ProcesVerbalEditPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.OFFICIAL_REPORT_EDIT,
+                path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_EDIT,
               },
             ],
             lazy: () =>
-              import('@/pages/documents/official-report/OfficialReportLayout').then(
-                ({ OfficialReportLayout }) => ({ Component: OfficialReportLayout }),
-              ),
+              import('@/pages/documents/proces-verbal/ProcesVerbalLayout').then(({ ProcesVerbalLayout }) => ({
+                Component: ProcesVerbalLayout,
+              })),
           },
           {
             children: [
@@ -586,78 +590,86 @@ export const routes: RouteObject[] = [
                 children: [
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabOrdresDuJour').then(
-                        ({ PresentationsTabOrdresDuJour }) => ({ Component: PresentationsTabOrdresDuJour }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabOrdresDuJour').then(
+                        ({ NoticesDeRestitutionTabOrdresDuJour }) => ({
+                          Component: NoticesDeRestitutionTabOrdresDuJour,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_ORDRES_DU_JOUR,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_ORDRES_DU_JOUR,
                   },
                   {
-                    loader: () => redirect(ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST),
+                    loader: () => redirect(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE),
                     path: '/secretariat-general/restitutions/passees',
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabPast').then(
-                        ({ PresentationsTabPast }) => ({ Component: PresentationsTabPast }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabRestitue').then(
+                        ({ NoticesDeRestitutionTabRestitue }) => ({
+                          Component: NoticesDeRestitutionTabRestitue,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_PAST,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_RESTITUE,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsTabReady').then(
-                        ({ PresentationsTabReady }) => ({ Component: PresentationsTabReady }),
+                      import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabARestituer').then(
+                        ({ NoticesDeRestitutionTabARestituer }) => ({
+                          Component: NoticesDeRestitutionTabARestituer,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_READY,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationsTabsPage').then(
-                    ({ PresentationsTabsPage }) => ({
-                      Component: PresentationsTabsPage,
+                  import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionTabsPage').then(
+                    ({ NoticesDeRestitutionTabsPage }) => ({
+                      Component: NoticesDeRestitutionTabsPage,
                     }),
                   ),
               },
               {
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationUpsertPage').then(
-                    ({ PresentationUpsertPage }) => ({ Component: PresentationUpsertPage }),
+                  import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionUpsertPage').then(
+                    ({ NoticeDeRestitutionUpsertPage }) => ({ Component: NoticeDeRestitutionUpsertPage }),
                   ),
-                path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_NEW,
+                path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_NEW,
               },
               {
                 children: [
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationUpsertPage').then(
-                        ({ PresentationUpsertPage }) => ({ Component: PresentationUpsertPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionUpsertPage').then(
+                        ({ NoticeDeRestitutionUpsertPage }) => ({ Component: NoticeDeRestitutionUpsertPage }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_UPDATE,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_UPDATE,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationsPreviewPage').then(
-                        ({ PresentationPreviewPage }) => ({ Component: PresentationPreviewPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionPreviewPage').then(
+                        ({ NoticeDeRestitutionPreviewPage }) => ({
+                          Component: NoticeDeRestitutionPreviewPage,
+                        }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_PREVIEW,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_PREVIEW,
                   },
                   {
                     lazy: () =>
-                      import('@/pages/documents/presentations/PresentationEditPage').then(
-                        ({ PresentationEditPage }) => ({ Component: PresentationEditPage }),
+                      import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionEditPage').then(
+                        ({ NoticeDeRestitutionEditPage }) => ({ Component: NoticeDeRestitutionEditPage }),
                       ),
-                    path: ROUTE_PATHS.SG.GDS.PRESENTATIONS_EDIT,
+                    path: ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_EDIT,
                   },
                 ],
                 lazy: () =>
-                  import('@/pages/documents/presentations/PresentationPlanLayout').then(
-                    ({ PresentationPlanLayout }) => ({ Component: PresentationPlanLayout }),
+                  import('@/pages/documents/notices-de-restitution/NoticeDeRestitutionLayout').then(
+                    ({ NoticeDeRestitutionLayout }) => ({ Component: NoticeDeRestitutionLayout }),
                   ),
               },
             ],
             lazy: () =>
-              import('@/pages/documents/presentations/PresentationsLayout').then(
-                ({ PresentationsLayout }) => ({
-                  Component: PresentationsLayout,
+              import('@/pages/documents/notices-de-restitution/NoticesDeRestitutionLayout').then(
+                ({ NoticesDeRestitutionLayout }) => ({
+                  Component: NoticesDeRestitutionLayout,
                 }),
               ),
           },

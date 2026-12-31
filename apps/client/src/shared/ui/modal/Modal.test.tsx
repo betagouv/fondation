@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,7 @@ import { Modal } from './Modal';
 
 function renderModal(
   props: {
-    actions?: React.ReactNode;
+    actions?: ReactNode;
     closeOnBackdrop?: boolean;
     onClose?: () => void;
     open?: boolean;
@@ -61,11 +62,11 @@ describe('Modal', () => {
 
       const view = render(ui(true));
       view.rerender(ui(false));
-      expect(screen.getByRole('button', { name: 'Action', hidden: true })).toBeInTheDocument();
+      expect(screen.getByRole('button', { hidden: true, name: 'Action' })).toBeInTheDocument();
       expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute('inert');
 
       act(() => vi.advanceTimersByTime(300));
-      expect(screen.queryByRole('button', { name: 'Action', hidden: true })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { hidden: true, name: 'Action' })).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

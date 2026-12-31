@@ -25,9 +25,9 @@ matomo?.start();
 appVersion.watch(router);
 
 createRoot(document.getElementById('root')!, {
-  onUncaughtError: Sentry.reactErrorHandler(),
   onCaughtError: Sentry.reactErrorHandler(),
   onRecoverableError: Sentry.reactErrorHandler(),
+  onUncaughtError: Sentry.reactErrorHandler(),
 }).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
