@@ -1,10 +1,11 @@
 import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useVeilleDesPostesSpace } from '../hooks/useVeilleDesPostesSpace';
 import { useDateAndTime } from '@/shared/hooks/useDateAndTime';
+import { useUnsavedPanelGuard } from '@/shared/hooks/useLeaveGuard';
 import { SidePanel } from '@/shared/ui/side-panel';
 import { Tooltip } from '@/shared/ui/tooltip';
 import { formatDateOnly, type PlainDateOnly } from '@/utils/date-only.util';
@@ -53,7 +54,9 @@ export function VacancePosteSidePanel(props: {
   /** undefined on the first row */
   onPrevious: (() => void) | undefined;
 }) {
+  const { isLeaveBlocked } = props;
   const { canEdit } = useVeilleDesPostesSpace();
+  useUnsavedPanelGuard(useCallback(() => isLeaveBlocked, [isLeaveBlocked]));
 
   return (
     <SidePanel

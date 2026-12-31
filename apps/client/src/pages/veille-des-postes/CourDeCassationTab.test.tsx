@@ -2,12 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
+import { Outlet, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { ListedMagistratsCourDeCassationDto } from '@api/types';
@@ -44,7 +45,7 @@ function renderTab(path: string) {
         <NuqsTestingAdapter>
           <ToastProvider>
             <ConfirmModalProvider>
-              <MemoryRouter initialEntries={[path]}>
+              <DataMemoryRouter initialEntries={[path]}>
                 <Routes>
                   {[ROUTE_PATHS.SG.CSM, ROUTE_PATHS.TRANSPARENCES.CSM].map((paths) => (
                     <Route
@@ -59,7 +60,7 @@ function renderTab(path: string) {
                     </Route>
                   ))}
                 </Routes>
-              </MemoryRouter>
+              </DataMemoryRouter>
             </ConfirmModalProvider>
           </ToastProvider>
         </NuqsTestingAdapter>

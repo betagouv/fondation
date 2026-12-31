@@ -2,12 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type {
@@ -80,7 +81,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
         <NuqsTestingAdapter>
           <ToastProvider>
             <ConfirmModalProvider>
-              <MemoryRouter initialEntries={[path]}>
+              <DataMemoryRouter initialEntries={[path]}>
                 <Routes>
                   <Route element={<VeilleDesPostesPage />} path={PATHS.VEILLE_DES_POSTES}>
                     <Route element={<CoursDAppelTab />} path={PATHS.VEILLE_DES_POSTES_COURS_D_APPEL} />
@@ -90,7 +91,7 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
                     />
                   </Route>
                 </Routes>
-              </MemoryRouter>
+              </DataMemoryRouter>
             </ConfirmModalProvider>
           </ToastProvider>
         </NuqsTestingAdapter>

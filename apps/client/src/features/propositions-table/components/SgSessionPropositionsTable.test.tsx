@@ -3,12 +3,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory';
 import { makeSessionProposition } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
@@ -37,7 +37,7 @@ function renderTable() {
 
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
-      <MemoryRouter>
+      <DataMemoryRouter>
         <NuqsTestingAdapter>
           <QueryClientProvider client={client}>
             <ToastProvider>
@@ -53,7 +53,7 @@ function renderTable() {
             </ToastProvider>
           </QueryClientProvider>
         </NuqsTestingAdapter>
-      </MemoryRouter>
+      </DataMemoryRouter>
     </IntlProvider>,
   );
 

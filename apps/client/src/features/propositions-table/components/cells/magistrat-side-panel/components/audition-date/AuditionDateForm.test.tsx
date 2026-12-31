@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSidePanel, type SidePanelContextValue } from '../../context/side-panel.context';
 import { SidePanelProvider } from '../../context/SidePanelProvider';
 import { frFormat } from '@/i18n/formats';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { makeSessionPropositionList } from '@/test-utils/factories/session-proposition.factory';
 import * as $api from '@api/sdk';
 import type { DetailedSyntheseDto } from '@api/types';
@@ -295,21 +296,23 @@ describe('AuditionDateForm close guard', () => {
       <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
         <QueryClientProvider client={client}>
           <NuqsTestingAdapter hasMemory>
-            <SidePanelProvider
-              isFetching={false}
-              onEndReached={vi.fn()}
-              propositions={makeSessionPropositionList(['a', 'b'])}
-              totalCount={2}
-            >
-              <Consumer />
-              <AuditionDateForm
-                editable
-                initialAuditionDate={null}
-                initialAuditionTime={null}
-                sessionId="session-1"
-                target={{ propositionId: 'proposition', type: 'PROPOSITION' }}
-              />
-            </SidePanelProvider>
+            <DataMemoryRouter>
+              <SidePanelProvider
+                isFetching={false}
+                onEndReached={vi.fn()}
+                propositions={makeSessionPropositionList(['a', 'b'])}
+                totalCount={2}
+              >
+                <Consumer />
+                <AuditionDateForm
+                  editable
+                  initialAuditionDate={null}
+                  initialAuditionTime={null}
+                  sessionId="session-1"
+                  target={{ propositionId: 'proposition', type: 'PROPOSITION' }}
+                />
+              </SidePanelProvider>
+            </DataMemoryRouter>
           </NuqsTestingAdapter>
         </QueryClientProvider>
       </IntlProvider>,

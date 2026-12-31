@@ -1,12 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router';
+import { Link } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
 import { ConfirmModalProvider } from '@/shared/context/confirm-modal';
 import { ToastProvider } from '@/shared/ui/toast';
+import { DataMemoryRouter } from '@/test-utils/DataMemoryRouter';
 import { ROUTE_PATHS } from '@/utils/route-path.utils';
 import * as $api from '@api/sdk';
 import type { FoundPosteCommentDto, FoundVacancePosteDto } from '@api/types';
@@ -33,7 +35,7 @@ const EDITED: EditedPoste = {
 
 const WRITER = { id: 'agent', name: 'Sophie BERNARD' };
 
-function renderPanel(page: string) {
+function renderPanel(page: string, isLeaveBlocked = false) {
   // as the API serves a membre. The row carries no date so only the answer of the API can show it
   const isSg = page === ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES;
   const status = isSg ? VACANT : { ...VACANT, hint: null };
@@ -73,16 +75,17 @@ function renderPanel(page: string) {
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <ToastProvider>
           <ConfirmModalProvider>
-            <MemoryRouter initialEntries={[page]}>
+            <DataMemoryRouter initialEntries={[page]}>
               <VacancePosteSidePanel
                 edited={{ ...EDITED, status: { ...status, detail: null } }}
-                isLeaveBlocked={false}
+                isLeaveBlocked={isLeaveBlocked}
                 onClose={vi.fn()}
                 onLeaveBlockedChange={vi.fn()}
                 onNext={undefined}
                 onPrevious={undefined}
               />
-            </MemoryRouter>
+              <Link to="/ailleurs">Ailleurs</Link>
+            </DataMemoryRouter>
           </ConfirmModalProvider>
         </ToastProvider>
       </QueryClientProvider>
@@ -112,6 +115,14 @@ describe('VacancePosteSidePanel', () => {
     expect(screen.getByText('Détachement')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /^Ce statut a été défini le/ })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Commentaire' })).toBeInTheDocument();
+  });
+
+  it('asks before a link leaves the page while something is not saved', async () => {
+    renderPanel(ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES, true);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Ailleurs' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Modifications non enregistrées' })).toBeInTheDocument();
   });
 
   it('shows a membre the reason and the date of a vacance without any way to change them', async () => {
