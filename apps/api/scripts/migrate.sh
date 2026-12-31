@@ -64,7 +64,9 @@ run_prisma() {
 #   --addon "$SCALINGO_DB_ID" \
 #   database-users-create "$ROLE_NAME"
 
-run_prisma migrate diff --from-config-datasource --to-schema=./prisma | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+# only a preview: Prisma cannot read a database whose schemas the pending migrations rename or drop
+run_prisma migrate diff --from-config-datasource --to-schema=./prisma | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" ||
+  echo "The preview of the changes failed: the migrations run anyway" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 # TODO:(restricted_user)
 # run_prisma generate --generator rotateRoles
