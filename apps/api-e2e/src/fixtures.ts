@@ -54,7 +54,7 @@ export function uniquePrecision(precision: string): string {
 }
 
 export function targetPoste(fonction: TargetPoste['fonction'], props: Partial<TargetPoste> = {}): TargetPoste {
-  return { adaptsGuidelines: false, fonction, profiled: false, ...props };
+  return { adaptsLignesDirectricesDeGestion: false, fonction, profiled: false, ...props };
 }
 
 export const test = base
@@ -175,7 +175,7 @@ export const test = base
       data.appel.targetPostes.map(({ chambre, label, fonction, ...line }) => [
         label,
         {
-          adaptsGuidelines: line.adaptsGuidelines,
+          adaptsLignesDirectricesDeGestion: line.adaptsLignesDirectricesDeGestion,
           chambre: chambre?.id ?? null,
           fonction: fonction.id,
           id: line.id,

@@ -2,7 +2,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
 
-export function GuidelinesAdaptationBadge() {
+export function LignesDirectricesDeGestionBadge() {
   return (
     <Tooltip
       focusable

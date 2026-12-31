@@ -10,13 +10,13 @@ import { AppelACandidaturesDocumentModal } from './AppelACandidaturesDocumentMod
 
 const APPEL = {
   deadline: { day: 15, month: 1, year: 2027 },
-  guidelinesAdaptationCheckRequired: false,
   id: 'appel-1',
+  lignesDirectricesDeGestionCheckRequired: false,
   publishedOn: { day: 7, month: 12, year: 2026 },
 };
 
 const PROFILED_CONSEILLER = {
-  adaptsGuidelines: false,
+  adaptsLignesDirectricesDeGestion: false,
   chambre: null,
   fonction: { id: 'CONSEILLER', label: 'Conseiller' },
   id: 'poste-1',
@@ -39,10 +39,10 @@ const SIGNATAIRES = [
 function renderModal(
   document: { date: { day: number; month: number; year: number }; isEdited: boolean } | null,
   options: {
+    lignesDirectricesDeGestionCheckRequired?: boolean;
     printedFields?: readonly ('deadline' | 'precisions' | 'signataire')[];
-    targetPostes?: readonly (typeof PROFILED_CONSEILLER)[];
-    guidelinesAdaptationCheckRequired?: boolean;
     signataires?: readonly (typeof SIGNATAIRES)[number][];
+    targetPostes?: readonly (typeof PROFILED_CONSEILLER)[];
   } = {},
 ) {
   const printed = document && {
@@ -56,7 +56,7 @@ function renderModal(
         <AppelACandidaturesDocumentModal
           appel={{
             ...APPEL,
-            guidelinesAdaptationCheckRequired: options.guidelinesAdaptationCheckRequired ?? false,
+            lignesDirectricesDeGestionCheckRequired: options.lignesDirectricesDeGestionCheckRequired ?? false,
             targetPostes: [...(options.targetPostes ?? [])],
           }}
           document={printed}
@@ -184,17 +184,17 @@ describe('AppelACandidaturesDocumentModal', () => {
   });
 
   it.each([
-    { document: null, guidelinesAdaptationCheckRequired: true, shown: true },
-    { document: null, guidelinesAdaptationCheckRequired: false, shown: false },
+    { document: null, lignesDirectricesDeGestionCheckRequired: true, shown: true },
+    { document: null, lignesDirectricesDeGestionCheckRequired: false, shown: false },
     {
       document: { date: { day: 2, month: 12, year: 2026 }, isEdited: false },
-      guidelinesAdaptationCheckRequired: true,
+      lignesDirectricesDeGestionCheckRequired: true,
       shown: false,
     },
   ])(
-    'reminds to check an appel without an adaptation of the guidelines only before generating its document: $shown',
-    ({ document, guidelinesAdaptationCheckRequired, shown }) => {
-      renderModal(document, { guidelinesAdaptationCheckRequired });
+    'reminds to check an appel without an adaptation of the lignes directrices de gestion only before generating its document: $shown',
+    ({ document, lignesDirectricesDeGestionCheckRequired, shown }) => {
+      renderModal(document, { lignesDirectricesDeGestionCheckRequired });
 
       expect(!!screen.queryByText(/n'indique aucune adaptation des lignes directrices de gestion/)).toBe(
         shown,

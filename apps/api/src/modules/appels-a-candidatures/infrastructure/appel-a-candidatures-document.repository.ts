@@ -79,7 +79,7 @@ export class AppelACandidaturesDocumentRepository {
         targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
-            adaptsGuidelines: true,
+            adaptsLignesDirectricesDeGestion: true,
             chambre: true,
             fonction: true,
             id: true,

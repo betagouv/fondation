@@ -104,16 +104,20 @@ export class ListPublishedAppelsACandidaturesQuery {
           period: appelACandidaturesPeriodOf(periodOf(appel, today)),
           publishedOn: dayOf(appel.publishedOn!.toDate()),
           target: {
-            courts: postes.juridictions.map(({ fonction, ...court }) => ({
+            courts: postes.juridictions.map(({ adaptsLignesDirectricesDeGestion, fonction, ...court }) => ({
               ...court,
+              adaptsGuidelines: adaptsLignesDirectricesDeGestion,
               function: publicFunctionOf(fonction),
             })),
             label: targetLabelOf(appel),
-            positions: postes.postes.map(({ chambre, fonction, ...poste }) => ({
-              ...poste,
-              chamber: chambre && publicChamberOf(chambre),
-              position: publicPositionOf(fonction),
-            })),
+            positions: postes.postes.map(
+              ({ adaptsLignesDirectricesDeGestion, chambre, fonction, ...poste }) => ({
+                ...poste,
+                adaptsGuidelines: adaptsLignesDirectricesDeGestion,
+                chamber: chambre && publicChamberOf(chambre),
+                position: publicPositionOf(fonction),
+              }),
+            ),
           },
           type: appelACandidaturesTypeOf(appel.type),
           // every appel is journaled from its creation

@@ -29,13 +29,13 @@ export class AppelForCandidatesFinder {
         publishedOn: true,
         status: true,
         targetJuridictions: {
-          select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+          select: { adaptsLignesDirectricesDeGestion: true, juridiction: { select: JURIDICTION_SELECT } },
         },
         targetJuridictionTypes: { select: { type: true } },
         targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
-            adaptsGuidelines: true,
+            adaptsLignesDirectricesDeGestion: true,
             chambre: true,
             fonction: true,
             id: true,
@@ -69,10 +69,12 @@ export class AppelForCandidatesFinder {
         deadline: DateOnly.fromOptionalUtcDate(row.deadline),
         openJuridictions,
         publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
-        targetJuridictions: row.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
-          ...juridiction,
-          adaptsGuidelines,
-        })),
+        targetJuridictions: row.targetJuridictions.map(
+          ({ adaptsLignesDirectricesDeGestion, juridiction }) => ({
+            ...juridiction,
+            adaptsLignesDirectricesDeGestion,
+          }),
+        ),
         targetJuridictionTypes: row.targetJuridictionTypes.map(({ type }) => type),
       },
       magistratKnown: magistrat !== null,

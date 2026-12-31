@@ -97,8 +97,8 @@ function appel(
     | 'canChangeType'
     | 'changeNeedsConfirmation'
     | 'comment'
-    | 'guidelinesAdaptations'
     | 'lastUpdate'
+    | 'lignesDirectricesDeGestionAdaptations'
     | 'targetJuridictions'
     | 'targetJuridictionTypes'
     | 'targetLabel'
@@ -113,8 +113,8 @@ function appel(
         | 'canChangeType'
         | 'changeNeedsConfirmation'
         | 'comment'
-        | 'guidelinesAdaptations'
         | 'lastUpdate'
+        | 'lignesDirectricesDeGestionAdaptations'
         | 'targetJuridictions'
         | 'targetJuridictionTypes'
         | 'targetLabel'
@@ -129,8 +129,8 @@ function appel(
     canChangeType: true,
     changeNeedsConfirmation: false,
     comment: null,
-    guidelinesAdaptations: [],
     lastUpdate: null,
+    lignesDirectricesDeGestionAdaptations: [],
     targetJuridictions: [],
     targetJuridictionTypes: [
       { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
@@ -149,7 +149,7 @@ const SRI_POSTE_PROFILE_ID = '7c1d2e4f-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
 function poste(target: Pick<TargetPoste, 'fonction' | 'id'> & Partial<TargetPoste>): TargetPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
@@ -187,7 +187,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-11-25T10:00:00.000Z', ME, [
           changed(ADDED, 'le président de chambre aux postes cibles'),
@@ -196,6 +195,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       ],
       id: 'appel-ccass',
       lastUpdate: { at: '2026-11-25T10:00:00.000Z', by: ME },
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 5, month: 1, year: 2027 },
@@ -245,8 +245,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
-      guidelinesAdaptationCheckRequired: false,
-      guidelinesAdaptations: [JURIDICTIONS['TJ  AUCH']],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
           changed(ADDED, "le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion"),
@@ -272,6 +270,8 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       ],
       id: 'appel-specific',
       lastUpdate: { at: '2026-11-26T09:00:00.000Z', by: ME },
+      lignesDirectricesDeGestionAdaptations: [JURIDICTIONS['TJ  AUCH']],
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 2, month: 1, year: 2027 },
@@ -301,9 +301,9 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [created('2026-11-20T09:30:00.000Z', ME)],
       id: 'appel-draft',
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: null,
@@ -328,7 +328,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
-      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-11-10T14:00:00.000Z', PAUL, [
           changed(CHANGED, "le type d'appel de Spécifique en Général"),
@@ -342,6 +341,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       ],
       id: 'appel-retyped',
       lastUpdate: { at: '2026-11-10T14:00:00.000Z', by: PAUL },
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2026 },
@@ -359,9 +359,9 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
       id: 'appel-published',
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: { at: '2026-11-12T09:30:00.000Z', by: ME },
       publishedOn: { day: 15, month: 11, year: 2026 },
@@ -381,13 +381,13 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-10-10T09:00:00.000Z', null, [changed(REMOVED, 'le commentaire')]),
         created('2026-10-02T14:00:00.000Z', null),
       ],
       id: 'appel-past-general',
       lastUpdate: { at: '2026-10-10T09:00:00.000Z', by: null },
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: { at: '2026-10-08T09:30:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 10, year: 2026 },
@@ -405,7 +405,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-09-03T10:00:00.000Z', PAUL, [
           changed(REMOVED, 'le tribunal judiciaire de Créteil des juridictions cibles'),
@@ -414,6 +413,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       ],
       id: 'appel-past-specific',
       lastUpdate: { at: '2026-09-03T10:00:00.000Z', by: PAUL },
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: { at: '2026-09-01T09:30:00.000Z', by: PAUL },
       publishedOn: { day: 10, month: 9, year: 2026 },
@@ -435,7 +435,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
       history: [
         // a change journaled before the values were: no date and no detail
         updated('2026-06-10T10:00:00.000Z', HELENE, [changed(CHANGED, 'la date limite')]),
@@ -443,6 +442,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       ],
       id: 'appel-past-ccass',
       lastUpdate: { at: '2026-06-10T10:00:00.000Z', by: HELENE },
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: { at: '2026-06-05T09:30:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 6, year: 2026 },

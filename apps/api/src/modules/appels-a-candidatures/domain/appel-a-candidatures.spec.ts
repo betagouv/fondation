@@ -5,65 +5,65 @@ import {
   APPEL_WITH_CANDIDATURES_KEPT,
   AppelACandidatures,
   AppelACandidaturesCreated,
-  AppelAlreadyPublished,
   AppelACandidaturesDeleted,
   appelACandidaturesHeadingOf,
   appelACandidaturesLogLabelOf,
   AppelACandidaturesPublished,
+  type AppelACandidaturesStatus,
   appelACandidaturesTitleOf,
   AppelACandidaturesUpdated,
+  AppelAlreadyPublished,
   AppelHasCandidatures,
   canChangeType,
   canDelete,
   canListCandidatures,
   canPublish,
+  ChambreRequired,
   changeNeedsConfirmation,
   DeadlineBeforePublication,
   deletedAppelACandidaturesLogLabelOf,
-  ensureStaysOnline,
   deletionRefusalOf,
   DocumentDatesRequired,
+  ensureStaysOnline,
+  type KnownJuridiction,
+  lignesDirectricesDeGestionCheckRequired,
   MissingTargetJuridiction,
   MissingTargetJuridictionType,
   MissingTargetPoste,
   OnlineAppelPostponed,
   postePrecisionLabelOf,
+  PosteProfileRepeated,
   PrecisionRepeated,
   PrecisionRequired,
-  PosteProfileRepeated,
-  PublicationDatesChanged,
   PUBLICATION_DEADLINE_PASSED,
-  PublicationRefused,
+  PublicationDatesChanged,
   publicationRefusalOf,
+  PublicationRefused,
   PUBLISHED_APPEL_KEPT,
   PublishedAppelLocked,
   SignedDocumentLocked,
   SignedDocumentRequired,
-  guidelinesAdaptationCheckRequired,
   sortedJuridictions,
-  targetJuridictionTypeInSentenceOf,
   targetJuridictionOf,
+  targetJuridictionTypeInSentenceOf,
   targetJuridictionTypeOf,
   targetLabelOf,
+  TargetPosteRepeated,
+  TYPE_KEPT,
   typeChangeDiscardsText,
   typeChangeRefusalOf,
-  TYPE_KEPT,
   TypeLocked,
   UnprofilableFonction,
   UntargetableJuridiction,
   VALIDATED_DOCUMENT_KEEPS_APPEL,
   ValidatedDocumentLocked,
-  type AppelACandidaturesStatus,
-  type KnownJuridiction,
-  ChambreRequired,
-  TargetPosteRepeated,
 } from './appel-a-candidatures';
 import type { RequestedTargetPoste, TargetPoste } from './target-poste';
 
 const metadata = {
   comment: null,
   deadline: null,
-  guidelinesAdaptations: [],
+  lignesDirectricesDeGestionAdaptations: [],
   publishedOn: null,
   targetJuridictions: [],
   targetJuridictionTypes: ['COUR_D_APPEL', 'TRIBUNAL_JUDICIAIRE'],
@@ -74,7 +74,7 @@ const TODAY = new DateOnly(2026, 11, 23);
 
 function poste(fonction: CourDeCassationFonction, props: Partial<TargetPoste> = {}): TargetPoste {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     fonction,
     id: fonction,
@@ -612,7 +612,7 @@ describe('AppelACandidatures', () => {
     });
   });
 
-  describe('guidelinesAdaptationCheckRequired', () => {
+  describe('lignesDirectricesDeGestionCheckRequired', () => {
     it.each([
       { adaptations: [], adapts: false, reminds: false, type: 'GENERAL' },
       { adaptations: [], adapts: false, reminds: true, type: 'SPECIFIC' },
@@ -623,9 +623,9 @@ describe('AppelACandidatures', () => {
       'reminds a $type appel adapting $adaptations and a poste adapting: $adapts => $reminds',
       ({ adaptations, adapts, reminds, type }) => {
         expect(
-          guidelinesAdaptationCheckRequired({
-            guidelinesAdaptations: adaptations,
-            targetPostes: [poste('CONSEILLER', { adaptsGuidelines: adapts })],
+          lignesDirectricesDeGestionCheckRequired({
+            lignesDirectricesDeGestionAdaptations: adaptations,
+            targetPostes: [poste('CONSEILLER', { adaptsLignesDirectricesDeGestion: adapts })],
             type,
           }),
         ).toBe(reminds);
@@ -1037,7 +1037,9 @@ describe('AppelACandidatures', () => {
         const appel = savedWith([poste('CONSEILLER', { precision: 'SRI', profiled: true })]);
 
         appel.update(
-          updating([poste('CONSEILLER', { adaptsGuidelines: true, precision: 'SCD', profiled: true })]),
+          updating([
+            poste('CONSEILLER', { adaptsLignesDirectricesDeGestion: true, precision: 'SCD', profiled: true }),
+          ]),
         );
 
         expect(appel.messages).toMatchObject([
@@ -1064,7 +1066,13 @@ describe('AppelACandidatures', () => {
 
         appel.update(
           updating([
-            { ...poste('PRESIDENT_DE_CHAMBRE', { adaptsGuidelines: true, chambre: 'SOCIALE' }), id: null },
+            {
+              ...poste('PRESIDENT_DE_CHAMBRE', {
+                adaptsLignesDirectricesDeGestion: true,
+                chambre: 'SOCIALE',
+              }),
+              id: null,
+            },
           ]),
         );
 
@@ -1107,12 +1115,15 @@ describe('AppelACandidatures', () => {
 
     it('carries the postes added to the adaptation and removed from it for the journal', () => {
       const appel = savedWith([
-        poste('CONSEILLER', { adaptsGuidelines: true }),
+        poste('CONSEILLER', { adaptsLignesDirectricesDeGestion: true }),
         poste('AUDITEUR_PREMIER_GRADE'),
       ]);
 
       appel.update(
-        updating([poste('CONSEILLER'), poste('AUDITEUR_PREMIER_GRADE', { adaptsGuidelines: true })]),
+        updating([
+          poste('CONSEILLER'),
+          poste('AUDITEUR_PREMIER_GRADE', { adaptsLignesDirectricesDeGestion: true }),
+        ]),
       );
 
       expect(appel.messages).toMatchObject([
@@ -1121,7 +1132,7 @@ describe('AppelACandidatures', () => {
             added: [{ fonction: 'AUDITEUR_PREMIER_GRADE' }],
             removed: [{ fonction: 'CONSEILLER' }],
           },
-          fields: [{ change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' }],
+          fields: [{ change: 'CHANGED', field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' }],
         },
       ]);
     });
@@ -1190,7 +1201,7 @@ describe('AppelACandidatures', () => {
           ['a poste', [...SAVED, poste('AUDITEUR_PREMIER_GRADE')]],
           ['a profiled poste', [poste('CONSEILLER'), SAVED[1]!]],
           ['a precision', [{ ...SAVED[0]!, precision: 'Autre précision' }, SAVED[1]!]],
-          ['an adapted poste', [{ ...SAVED[0]!, adaptsGuidelines: true }, SAVED[1]!]],
+          ['an adapted poste', [{ ...SAVED[0]!, adaptsLignesDirectricesDeGestion: true }, SAVED[1]!]],
         ] as const)('outdates a text edited by hand once %s changes', (_, targetPostes) => {
           const appel = printed(true);
 
@@ -1344,7 +1355,7 @@ describe('AppelACandidatures', () => {
           poste('CONSEILLER', { posteProfileId: 'sri', precision: SRI, profiled: true }),
         ]);
 
-        appel.update(updating([{ ...sent, adaptsGuidelines: true }]));
+        appel.update(updating([{ ...sent, adaptsLignesDirectricesDeGestion: true }]));
 
         expect(appel.messages).toMatchObject([
           { metadata: { targetPostes: [{ posteProfileId: 'sri' }] }, postesProfiles: [] },
@@ -1364,23 +1375,25 @@ describe('AppelACandidatures', () => {
       type: 'SPECIFIC',
     } as const;
 
-    it('keeps an adaptation of the guidelines only for a juridiction the appel targets', () => {
+    it('keeps an adaptation of the lignes directrices de gestion only for a juridiction the appel targets', () => {
       const appel = AppelACandidatures.create({
         ...specific,
-        guidelinesAdaptations: ['TJ  AUCH', 'CA  AGEN', 'TJ  AUCH'],
+        lignesDirectricesDeGestionAdaptations: ['TJ  AUCH', 'CA  AGEN', 'TJ  AUCH'],
         targetJuridictions: ['TJ  AUCH'],
       });
 
-      expect(appel.messages).toMatchObject([{ metadata: { guidelinesAdaptations: ['TJ  AUCH'] } }]);
+      expect(appel.messages).toMatchObject([
+        { metadata: { lignesDirectricesDeGestionAdaptations: ['TJ  AUCH'] } },
+      ]);
     });
 
     it('carries the juridictions added to the adaptation and removed from it for the journal', () => {
       const appel = AppelACandidatures.from({
         document: null,
         ...specific,
-        guidelinesAdaptations: ['CA  AGEN'],
         hasCandidatures: false,
         id: 'appel',
+        lignesDirectricesDeGestionAdaptations: ['CA  AGEN'],
         status: 'UNPUBLISHED',
         targetJuridictions: ['CA  AGEN', 'TJ  AUCH'],
       });
@@ -1388,7 +1401,7 @@ describe('AppelACandidatures', () => {
       appel.update({
         ...specific,
         actor: AGENT,
-        guidelinesAdaptations: ['TJ  AUCH'],
+        lignesDirectricesDeGestionAdaptations: ['TJ  AUCH'],
         targetJuridictions: ['CA  AGEN', 'TJ  AUCH'],
         today: TODAY,
       });
@@ -1396,23 +1409,29 @@ describe('AppelACandidatures', () => {
       expect(appel.messages).toMatchObject([
         {
           adaptations: { added: ['TJ  AUCH'], removed: ['CA  AGEN'] },
-          fields: [{ change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' }],
+          fields: [{ change: 'CHANGED', field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' }],
         },
       ]);
     });
 
     it.each([
-      ['the juridictions', { guidelinesAdaptations: [], targetJuridictions: ['TJ  AUCH', 'TJ  CAHORS'] }],
-      ['the adaptation', { guidelinesAdaptations: ['TJ  AUCH'], targetJuridictions: ['TJ  AUCH'] }],
+      [
+        'the juridictions',
+        { lignesDirectricesDeGestionAdaptations: [], targetJuridictions: ['TJ  AUCH', 'TJ  CAHORS'] },
+      ],
+      [
+        'the adaptation',
+        { lignesDirectricesDeGestionAdaptations: ['TJ  AUCH'], targetJuridictions: ['TJ  AUCH'] },
+      ],
     ] as const)('marks a text edited by hand outdated once %s it prints change', (_, changed) => {
       const dates = { deadline: new DateOnly(2027, 1, 15), publishedOn: new DateOnly(2026, 12, 7) };
       const appel = AppelACandidatures.from({
         ...specific,
         ...dates,
         document: { isEdited: true, isGenerated: true, status: 'DRAFT' },
-        guidelinesAdaptations: [],
         hasCandidatures: false,
         id: 'appel',
+        lignesDirectricesDeGestionAdaptations: [],
         status: 'UNPUBLISHED',
         targetJuridictions: ['TJ  AUCH'],
       });
@@ -1426,9 +1445,9 @@ describe('AppelACandidatures', () => {
       const appel = AppelACandidatures.from({
         document: null,
         ...specific,
-        guidelinesAdaptations: ['CA  AGEN'],
         hasCandidatures: false,
         id: 'appel',
+        lignesDirectricesDeGestionAdaptations: ['CA  AGEN'],
         status: 'UNPUBLISHED',
         targetJuridictions: ['CA  AGEN', 'TJ  AUCH'],
       });
@@ -1436,7 +1455,7 @@ describe('AppelACandidatures', () => {
       appel.update({
         ...specific,
         actor: AGENT,
-        guidelinesAdaptations: ['CA  AGEN'],
+        lignesDirectricesDeGestionAdaptations: ['CA  AGEN'],
         targetJuridictions: ['TJ  AUCH'],
         today: TODAY,
       });
@@ -1446,9 +1465,9 @@ describe('AppelACandidatures', () => {
           adaptations: { added: [], removed: ['CA  AGEN'] },
           fields: [
             { change: 'REMOVED', field: 'TARGET_JURIDICTIONS' },
-            { change: 'REMOVED', field: 'GUIDELINES_ADAPTATION' },
+            { change: 'REMOVED', field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' },
           ],
-          metadata: { guidelinesAdaptations: [] },
+          metadata: { lignesDirectricesDeGestionAdaptations: [] },
         },
       ]);
     });
@@ -1524,15 +1543,15 @@ describe('AppelACandidatures', () => {
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
-        guidelinesAdaptations: ['CA  AGEN'],
         knownJuridictions: KNOWN_JURIDICTIONS,
         knownPostesProfiles: [],
+        lignesDirectricesDeGestionAdaptations: ['CA  AGEN'],
         targetJuridictions: ['CA  AGEN'],
         targetPostes: [poste('CONSEILLER')],
       });
 
       expect(appel.messages).toMatchObject([
-        { metadata: { guidelinesAdaptations: [], targetJuridictions: [], targetPostes: [] } },
+        { metadata: { lignesDirectricesDeGestionAdaptations: [], targetJuridictions: [], targetPostes: [] } },
       ]);
     });
 

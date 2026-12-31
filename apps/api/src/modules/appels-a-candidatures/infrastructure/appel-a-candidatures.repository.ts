@@ -51,12 +51,12 @@ export class AppelACandidaturesRepository {
         publishedOn: true,
         signedVersionOutdated: true,
         status: true,
-        targetJuridictions: { select: { adaptsGuidelines: true, juridictionId: true } },
+        targetJuridictions: { select: { adaptsLignesDirectricesDeGestion: true, juridictionId: true } },
         targetJuridictionTypes: { select: { type: true } },
         targetPostes: {
           orderBy: { rank: 'asc' },
           select: {
-            adaptsGuidelines: true,
+            adaptsLignesDirectricesDeGestion: true,
             chambre: true,
             fonction: true,
             id: true,
@@ -81,11 +81,11 @@ export class AppelACandidaturesRepository {
         isGenerated: appel.document !== null,
         status: documentStatus,
       },
-      guidelinesAdaptations: appel.targetJuridictions
-        .filter(({ adaptsGuidelines }) => adaptsGuidelines)
-        .map(({ juridictionId }) => juridictionId),
       // a withdrawn one included
       hasCandidatures: _count.candidatures > 0,
+      lignesDirectricesDeGestionAdaptations: appel.targetJuridictions
+        .filter(({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion)
+        .map(({ juridictionId }) => juridictionId),
       publishedOn: DateOnly.fromOptionalUtcDate(appel.publishedOn),
       targetJuridictions: appel.targetJuridictions.map(({ juridictionId }) => juridictionId),
       targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
@@ -230,7 +230,7 @@ export class AppelACandidaturesRepository {
             juridictionId: item,
           })),
           ...itemChangesOf(message.adaptations).map(({ fieldChange, item }) => ({
-            field: 'GUIDELINES_ADAPTATION' as const,
+            field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' as const,
             fieldChange,
             juridictionId: item,
           })),
@@ -242,7 +242,7 @@ export class AppelACandidaturesRepository {
             changedPosteOf('TARGET_POSTES', fieldChange, item),
           ),
           ...itemChangesOf(message.adaptedPostes).map(({ fieldChange, item }) =>
-            changedPosteOf('GUIDELINES_ADAPTATION', fieldChange, item),
+            changedPosteOf('LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION', fieldChange, item),
           ),
           ...message.precisions.map(({ change, line }) => changedPosteOf('POSTE_PRECISION', change, line)),
           ...message.postesProfiles.map((line) => changedPosteOf('POSTE_PROFILE', 'CHANGED', line)),
@@ -306,7 +306,7 @@ function itemChangesOf<T>(items: AddedAndRemoved<T>) {
 
 function targetJuridictionsOf(metadata: AppelACandidaturesCreated['metadata']) {
   return metadata.targetJuridictions.map((juridictionId) => ({
-    adaptsGuidelines: metadata.guidelinesAdaptations.includes(juridictionId),
+    adaptsLignesDirectricesDeGestion: metadata.lignesDirectricesDeGestionAdaptations.includes(juridictionId),
     juridictionId,
   }));
 }

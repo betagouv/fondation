@@ -16,16 +16,16 @@ function renderPicker(checked: string[]) {
   return render(
     <IntlProvider defaultLocale="fr" locale="fr">
       <TargetJuridictionsPicker
-        guidelinesAdaptations={[]}
         checked={checked}
+        isEmpty={checked.length === 0}
         juridictionGroup={{
           juridictions: JURIDICTIONS,
           type: { id: 'TRIBUNAL_JUDICIAIRE', label: 'Tribunaux judiciaires' },
           typeInSentence: 'tribunaux judiciaires',
         }}
-        isEmpty={checked.length === 0}
-        onGuidelinesAdaptationsChange={() => {}}
+        lignesDirectricesDeGestionAdaptations={[]}
         onChange={() => {}}
+        onLignesDirectricesDeGestionAdaptationsChange={() => {}}
       />
     </IntlProvider>,
   );

@@ -3,7 +3,11 @@ import { FormattedMessage } from 'react-intl';
 
 import { Tooltip } from '@/shared/ui/tooltip';
 
-export function GuidelinesAdaptationTag(props: { onToggle: () => void; pressed: boolean; target: string }) {
+export function LignesDirectricesDeGestionTag(props: {
+  onToggle: () => void;
+  pressed: boolean;
+  target: string;
+}) {
   return (
     <Tooltip label={<FormattedMessage defaultMessage="Sur la durée d'affectation du poste actuel" />}>
       <Tag

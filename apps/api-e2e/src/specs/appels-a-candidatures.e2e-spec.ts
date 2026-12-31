@@ -52,8 +52,6 @@ test.describe('Appels à candidatures E2E', () => {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
-      guidelinesAdaptationCheckRequired: false,
-      guidelinesAdaptations: [],
       history: [
         {
           action: 'CREATED',
@@ -64,6 +62,8 @@ test.describe('Appels à candidatures E2E', () => {
       ],
       id: created.id,
       lastUpdate: null,
+      lignesDirectricesDeGestionAdaptations: [],
+      lignesDirectricesDeGestionCheckRequired: false,
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
@@ -197,13 +197,13 @@ test.describe('Appels à candidatures E2E', () => {
     });
   });
 
-  test('should keep the juridictions for which a specific appel adapts the guidelines in the protocol order', async ({
+  test('should keep the juridictions for which a specific appel adapts the lignes directrices de gestion in the protocol order', async ({
     agent,
     expect,
   }) => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
-        guidelinesAdaptations: ['TJ  GRASSE'],
+        lignesDirectricesDeGestionAdaptations: ['TJ  GRASSE'],
         publishedOn: '2091-06-01',
         targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',
@@ -216,14 +216,14 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
     expect(data.items.find(({ id }) => id === created.id)).toMatchObject({
-      guidelinesAdaptations: [
+      lignesDirectricesDeGestionAdaptations: [
         { id: 'TJ  GRASSE', label: 'Tribunal judiciaire de Grasse', type: 'TRIBUNAL_JUDICIAIRE' },
       ],
       targetJuridictions: [expect.objectContaining({ id: 'CA  LYON' }), expect.objectContaining({ id: 'TJ  GRASSE' })],
     });
   });
 
-  test('should note in the history of a specific appel the juridiction added to the adaptation of the guidelines', async ({
+  test('should note in the history of a specific appel the juridiction added to the adaptation of the lignes directrices de gestion', async ({
     agent,
     expect,
   }) => {
@@ -234,7 +234,7 @@ test.describe('Appels à candidatures E2E', () => {
     });
 
     await agent.appelsACandidatures.updateAppelACandidatures({
-      body: { ...form, guidelinesAdaptations: ['CA  LYON'] },
+      body: { ...form, lignesDirectricesDeGestionAdaptations: ['CA  LYON'] },
       path: { appelId: created.id },
       throwOnError: true,
     });
@@ -252,7 +252,7 @@ test.describe('Appels à candidatures E2E', () => {
     ]);
   });
 
-  test('should note in the history of an appel of the Cour de cassation the postes moved in the adaptation of the guidelines', async ({
+  test('should note in the history of an appel of the Cour de cassation the postes moved in the adaptation of the lignes directrices de gestion', async ({
     agent,
     expect,
     postesOf,
@@ -263,7 +263,7 @@ test.describe('Appels à candidatures E2E', () => {
         ...form,
         targetPostes: [
           targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
-          targetPoste('CONSEILLER', { adaptsGuidelines: true }),
+          targetPoste('CONSEILLER', { adaptsLignesDirectricesDeGestion: true }),
           targetPoste('CONSEILLER_REFERENDAIRE'),
           targetPoste('AUDITEUR_SECOND_GRADE'),
           targetPoste('AUDITEUR_PREMIER_GRADE'),
@@ -276,7 +276,10 @@ test.describe('Appels à candidatures E2E', () => {
     await agent.appelsACandidatures.updateAppelACandidatures({
       body: {
         ...form,
-        targetPostes: saved.map((line) => ({ ...line, adaptsGuidelines: line.fonction !== 'CONSEILLER' })),
+        targetPostes: saved.map((line) => ({
+          ...line,
+          adaptsLignesDirectricesDeGestion: line.fonction !== 'CONSEILLER',
+        })),
       },
       path: { appelId: created.id },
       throwOnError: true,
@@ -293,7 +296,9 @@ test.describe('Appels à candidatures E2E', () => {
       'Auditeur 1er grade',
     ];
     expect(
-      data.appel.targetPostes.filter(({ adaptsGuidelines }) => adaptsGuidelines).map(({ label }) => label),
+      data.appel.targetPostes
+        .filter(({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion)
+        .map(({ label }) => label),
     ).toEqual(adapted);
     expect(data.appel.history[0]?.changes).toEqual([
       {
@@ -890,7 +895,7 @@ test.describe('Appels à candidatures E2E', () => {
         publishedOn: '2099-12-01',
         targetPostes: [
           targetPoste('AUDITEUR_PREMIER_GRADE', { precision, profiled: true }),
-          targetPoste('CONSEILLER', { adaptsGuidelines: true }),
+          targetPoste('CONSEILLER', { adaptsLignesDirectricesDeGestion: true }),
           targetPoste('PRESIDENT_DE_CHAMBRE', { chambre: 'SOCIALE' }),
         ],
         type: 'CCASS',
@@ -1615,7 +1620,7 @@ test.describe('Appels à candidatures E2E', () => {
     });
   });
 
-  test('should remind to check an appel of the Cour de cassation that adapts no guidelines before its document', async ({
+  test('should remind to check an appel of the Cour de cassation that adapts no lignes directrices de gestion before its document', async ({
     agent,
     expect,
   }) => {
@@ -1629,7 +1634,7 @@ test.describe('Appels à candidatures E2E', () => {
       throwOnError: true,
     });
 
-    expect(data.appel.guidelinesAdaptationCheckRequired).toBe(true);
+    expect(data.appel.lignesDirectricesDeGestionCheckRequired).toBe(true);
   });
 
   test('should sign the document of an appel of the Cour de cassation by the président suppléant', async ({
@@ -1822,7 +1827,7 @@ test.describe('Appels à candidatures E2E', () => {
   }) => {
     const { data: created } = await agent.appelsACandidatures.createAppelACandidatures({
       body: {
-        guidelinesAdaptations: ['TJ  GRASSE'],
+        lignesDirectricesDeGestionAdaptations: ['TJ  GRASSE'],
         publishedOn: '2099-12-01',
         targetJuridictions: ['TJ  GRASSE', 'CA  LYON'],
         type: 'SPECIFIC',

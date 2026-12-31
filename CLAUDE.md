@@ -60,6 +60,8 @@ La forme du code et les points de revue vivent dans @CODING_STANDARDS.md, import
 
 ## Vocabulaire métier
 
+Ces termes restent en français partout : le code, la base de données, le contrat d'API et la documentation.
+
 - Appel à candidatures
 - Avis conforme
 - Avis défavorable
@@ -74,9 +76,11 @@ La forme du code et les points de revue vivent dans @CODING_STANDARDS.md, import
 - Garde des Sceaux
 - Issue
 - Juridiction
+- Lignes directrices de gestion
 - Magistrat
 - Membre
 - Membre déporté
+- Mouvement
 - Notice de restitution
 - Observant
 - Observant annoncé

@@ -82,13 +82,13 @@ export class ListCandidaturesAsExcelQuery {
           },
           publishedOn: true,
           targetJuridictions: {
-            select: { adaptsGuidelines: true, juridiction: { select: JURIDICTION_SELECT } },
+            select: { adaptsLignesDirectricesDeGestion: true, juridiction: { select: JURIDICTION_SELECT } },
           },
           targetJuridictionTypes: { select: { type: true } },
           targetPostes: {
             orderBy: { rank: 'asc' },
             select: {
-              adaptsGuidelines: true,
+              adaptsLignesDirectricesDeGestion: true,
               chambre: true,
               fonction: true,
               id: true,
@@ -124,10 +124,12 @@ export class ListCandidaturesAsExcelQuery {
     const today = DateOnly.fromInstantInParis(now);
     const groups = appelSheetGroupsOf(
       {
-        targetJuridictions: appel.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({
-          ...juridiction,
-          adaptsGuidelines,
-        })),
+        targetJuridictions: appel.targetJuridictions.map(
+          ({ adaptsLignesDirectricesDeGestion, juridiction }) => ({
+            ...juridiction,
+            adaptsLignesDirectricesDeGestion,
+          }),
+        ),
         targetJuridictionTypes: appel.targetJuridictionTypes.map(({ type }) => type),
         targetPostes: appel.targetPostes,
         type: appel.type,

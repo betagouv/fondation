@@ -8,7 +8,7 @@ import { Tooltip } from '@/shared/ui/tooltip';
 import { requiresElision } from '@/utils/string.utils';
 import type { CreateAppelACandidaturesDto, FoundAppelACandidaturesFormDto } from '@api/types';
 
-import { GuidelinesAdaptationTag } from './GuidelinesAdaptationTag';
+import { LignesDirectricesDeGestionTag } from './LignesDirectricesDeGestionTag';
 import { PosteProfileCombobox } from './PosteProfileCombobox';
 
 type TargetPoste = NonNullable<CreateAppelACandidaturesDto['targetPostes']>[number];
@@ -42,7 +42,9 @@ function TargetPosteFields(props: {
   name: string;
   namedPosteProfileIds: readonly string[];
   onChange: (
-    change: Pick<DraftPoste, 'adaptsGuidelines'> | Pick<DraftPoste, 'posteProfileId' | 'precision'>,
+    change:
+      | Pick<DraftPoste, 'adaptsLignesDirectricesDeGestion'>
+      | Pick<DraftPoste, 'posteProfileId' | 'precision'>,
   ) => void;
   onPick: (option: PosteOption) => void;
   onRemove: () => void;
@@ -114,9 +116,11 @@ function TargetPosteFields(props: {
         />
       )}
       {poste && (
-        <GuidelinesAdaptationTag
-          onToggle={() => onChange({ adaptsGuidelines: !poste.adaptsGuidelines })}
-          pressed={poste.adaptsGuidelines}
+        <LignesDirectricesDeGestionTag
+          onToggle={() =>
+            onChange({ adaptsLignesDirectricesDeGestion: !poste.adaptsLignesDirectricesDeGestion })
+          }
+          pressed={poste.adaptsLignesDirectricesDeGestion}
           target={props.name}
         />
       )}
@@ -198,7 +202,10 @@ export function TargetPostesPicker(props: {
                   ),
                 );
               setBlanks(blanks.filter((blank) => blank !== key));
-              onChange([...postes, { ...picked, adaptsGuidelines: false, key, precision: null }]);
+              onChange([
+                ...postes,
+                { ...picked, adaptsLignesDirectricesDeGestion: false, key, precision: null },
+              ]);
             }}
             onRemove={() => {
               if (poste) onChange(postes.filter((line) => line.key !== key));

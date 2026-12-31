@@ -89,7 +89,7 @@ function metadataOf(body: CreateAppelACandidaturesDto | UpdateAppelACandidatures
   return {
     comment: body.comment ?? null,
     deadline: dateOf(body.deadline),
-    guidelinesAdaptations: body.guidelinesAdaptations ?? [],
+    lignesDirectricesDeGestionAdaptations: body.lignesDirectricesDeGestionAdaptations ?? [],
     publishedOn: dateOf(body.publishedOn),
     targetJuridictions: body.targetJuridictions ?? [],
     targetJuridictionTypes: body.targetJuridictionTypes ?? [],

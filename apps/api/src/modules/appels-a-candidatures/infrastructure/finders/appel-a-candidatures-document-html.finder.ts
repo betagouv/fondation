@@ -67,7 +67,9 @@ export class AppelACandidaturesDocumentHtmlFinder {
         deadline: DateOnly.fromUtcDate(row.deadline),
         destinataires: printedDestinatairesOf(row.document.destinataires, proposedDestinatairesOf(proposed)),
         edited: row.document.html,
-        guidelinesAdaptations: appel.juridictions.filter(({ adaptsGuidelines }) => adaptsGuidelines),
+        lignesDirectricesDeGestionAdaptations: appel.juridictions.filter(
+          ({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion,
+        ),
         presidentGender: users.find((user) => user.fonctionAuCsm === 'PRESIDENT_SIEGE')?.gender ?? null,
         signataire: { fonctionAuCsm, user: signataire ?? null },
         targetJuridictions: appel.juridictions,

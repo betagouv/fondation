@@ -65,11 +65,11 @@ const FOUND: FoundAppelACandidaturesDto = {
     deletionRefusal: null,
     document: null,
     documentMetadataRequired: false,
-    guidelinesAdaptationCheckRequired: false,
-    guidelinesAdaptations: [AUCH],
     history: [CREATION],
     id: 'appel-1',
     lastUpdate: null,
+    lignesDirectricesDeGestionAdaptations: [AUCH],
+    lignesDirectricesDeGestionCheckRequired: false,
     publicationRefusal: null,
     published: null,
     publishedOn: null,
@@ -529,7 +529,7 @@ describe('AppelACandidaturesDetailsPage', () => {
     expect(await screen.findByRole('textbox', { name: /Nom de la pièce jointe/ })).toBeInTheDocument();
   });
 
-  it('marks only the juridictions for which the appel adapts the guidelines', async () => {
+  it('marks only the juridictions for which the appel adapts the lignes directrices de gestion', async () => {
     found();
     renderPage();
 
@@ -550,7 +550,7 @@ describe('AppelACandidaturesDetailsPage', () => {
       ...FOUND,
       appel: {
         ...FOUND.appel,
-        guidelinesAdaptations: [],
+        lignesDirectricesDeGestionAdaptations: [],
         targetJuridictions: [],
         targetJuridictionTypes: [
           { id: 'COUR_D_APPEL', label: "Premiers présidents de cour d'appel" },
@@ -693,7 +693,11 @@ describe('AppelACandidaturesDetailsPage', () => {
   it('shows ten juridictions of a specific appel by their short name and the others on demand', async () => {
     found({
       ...FOUND,
-      appel: { ...FOUND.appel, guidelinesAdaptations: [], targetJuridictions: juridictions(12) },
+      appel: {
+        ...FOUND.appel,
+        lignesDirectricesDeGestionAdaptations: [],
+        targetJuridictions: juridictions(12),
+      },
     });
     renderPage();
     const user = userEvent.setup();
@@ -712,7 +716,11 @@ describe('AppelACandidaturesDetailsPage', () => {
   ])('words the button for the juridictions past ten with $count juridictions', async ({ count, more }) => {
     found({
       ...FOUND,
-      appel: { ...FOUND.appel, guidelinesAdaptations: [], targetJuridictions: juridictions(count) },
+      appel: {
+        ...FOUND.appel,
+        lignesDirectricesDeGestionAdaptations: [],
+        targetJuridictions: juridictions(count),
+      },
     });
     renderPage();
 
@@ -722,7 +730,7 @@ describe('AppelACandidaturesDetailsPage', () => {
 
   it('marks the postes the appel profiles and writes under the targets only the precisions filled', async () => {
     const poste = {
-      adaptsGuidelines: false,
+      adaptsLignesDirectricesDeGestion: false,
       chambre: null,
       posteProfileId: null,
       precision: null,
@@ -733,7 +741,7 @@ describe('AppelACandidaturesDetailsPage', () => {
       ...FOUND,
       appel: {
         ...FOUND.appel,
-        guidelinesAdaptations: [],
+        lignesDirectricesDeGestionAdaptations: [],
         targetJuridictions: [],
         targetPostes: [
           {

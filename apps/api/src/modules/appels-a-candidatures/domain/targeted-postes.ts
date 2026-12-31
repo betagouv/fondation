@@ -21,7 +21,7 @@ import {
   targetPosteLabelOf,
 } from './target-poste';
 
-export type TargetedJuridiction = LolfiJuridiction & { adaptsGuidelines: boolean };
+export type TargetedJuridiction = LolfiJuridiction & { adaptsLignesDirectricesDeGestion: boolean };
 
 type TargetingAppel = {
   targetJuridictions: readonly TargetedJuridiction[];
@@ -46,20 +46,20 @@ export function targetedPostesOf(appel: TargetingAppel, openJuridictions: readon
           .filter((juridiction) =>
             appel.targetJuridictionTypes.includes(targetJuridictionTypeOf(juridiction.typeJur)),
           )
-          .map((juridiction) => ({ ...juridiction, adaptsGuidelines: false }))
+          .map((juridiction) => ({ ...juridiction, adaptsLignesDirectricesDeGestion: false }))
       : pick === 'JURIDICTIONS'
         ? appel.targetJuridictions
         : [];
 
   return {
     juridictions: sortedJuridictions(juridictions).map((juridiction) => ({
-      adaptsGuidelines: juridiction.adaptsGuidelines,
+      adaptsLignesDirectricesDeGestion: juridiction.adaptsLignesDirectricesDeGestion,
       ...headOf(juridiction),
     })),
     postes:
       pick === 'POSTES'
         ? sortedTargetPostes(appel.targetPostes).map((line) => ({
-            adaptsGuidelines: line.adaptsGuidelines,
+            adaptsLignesDirectricesDeGestion: line.adaptsLignesDirectricesDeGestion,
             chambre: line.chambre && courDeCassationChambreOf(line.chambre),
             fonction: targetFonctionOf(line.fonction),
             id: line.id,

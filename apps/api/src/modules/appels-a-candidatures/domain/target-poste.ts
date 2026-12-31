@@ -13,8 +13,8 @@ import {
 } from './cour-de-cassation-chambre';
 
 export type TargetPoste = {
-  /** the appel may waive for it the time on the current poste the management guidelines ask */
-  adaptsGuidelines: boolean;
+  /** the appel may waive for it the time on the current poste the lignes directrices de gestion ask */
+  adaptsLignesDirectricesDeGestion: boolean;
   chambre: CourDeCassationChambre | null;
   fonction: CourDeCassationFonction;
   id: string;

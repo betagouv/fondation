@@ -7,7 +7,6 @@ import {
   APPEL_A_CANDIDATURES_FIELDS,
   type AppelACandidaturesField,
   type AppelACandidaturesFieldChange,
-  type LolfiJuridiction,
   appelACandidaturesStatusOf,
   appelACandidaturesTypeInSentenceOf,
   appelACandidaturesTypeOf,
@@ -18,16 +17,17 @@ import {
   canPublish,
   changeNeedsConfirmation,
   deletionRefusalOf,
-  publicationRefusalOf,
   documentMetadataRequired,
+  lignesDirectricesDeGestionCheckRequired,
+  type LolfiJuridiction,
   postePrecisionLabelOf,
   publicationOf,
-  guidelinesAdaptationCheckRequired,
+  publicationRefusalOf,
   sortedJuridictions,
   TARGET_JURIDICTION_TYPES,
+  targetFonctionOf,
   targetJuridictionOf,
   targetLabelOf,
-  targetFonctionOf,
   typeChangeDiscardsText,
   typeChangeRefusalOf,
 } from '../../domain/appel-a-candidatures';
@@ -69,7 +69,7 @@ export const APPEL_SELECT = {
   status: true,
   targetJuridictions: {
     select: {
-      adaptsGuidelines: true,
+      adaptsLignesDirectricesDeGestion: true,
       juridiction: { select: { codejur: true, libelle: true, typeJur: true, ville_jur: true } },
     },
   },
@@ -77,7 +77,7 @@ export const APPEL_SELECT = {
   targetPostes: {
     orderBy: { rank: 'asc' },
     select: {
-      adaptsGuidelines: true,
+      adaptsLignesDirectricesDeGestion: true,
       chambre: true,
       fonction: true,
       id: true,
@@ -154,7 +154,7 @@ function changedItemsOf(
     })[];
   },
 ): ChangedItems {
-  // an adaptation of the guidelines journals juridictions or fonctions after the type of its appel
+  // an adaptation of the lignes directrices de gestion journals juridictions or fonctions after the type of its appel
   return changedItemsByGestureOf([
     ...sortedJuridictions(
       change.changedJuridictions
@@ -177,7 +177,10 @@ function changedItemsOf(
 export function appelOf({ _count, attachments, ...row }: AppelRow) {
   const documentStatus = documentStatusOf(row, row.document, attachments);
   const juridictions = sortedJuridictions(
-    row.targetJuridictions.map(({ adaptsGuidelines, juridiction }) => ({ ...juridiction, adaptsGuidelines })),
+    row.targetJuridictions.map(({ adaptsLignesDirectricesDeGestion, juridiction }) => ({
+      ...juridiction,
+      adaptsLignesDirectricesDeGestion,
+    })),
   );
   return {
     ...row,
@@ -188,12 +191,12 @@ export function appelOf({ _count, attachments, ...row }: AppelRow) {
       signedVersionOutdated: row.signedVersionOutdated,
       status: documentStatus,
     },
-    guidelinesAdaptations: juridictions
-      .filter(({ adaptsGuidelines }) => adaptsGuidelines)
-      .map(targetJuridictionOf),
     hasCandidatures: _count.candidatures > 0,
     /** with their LOLFI type for the postes they head: never served as is */
     juridictions,
+    lignesDirectricesDeGestionAdaptations: juridictions
+      .filter(({ adaptsLignesDirectricesDeGestion }) => adaptsLignesDirectricesDeGestion)
+      .map(targetJuridictionOf),
     publishedOn: DateOnly.fromOptionalUtcDate(row.publishedOn),
     targetJuridictions: juridictions.map(targetJuridictionOf),
     targetJuridictionTypes: TARGET_JURIDICTION_TYPES.filter((type) =>
@@ -244,8 +247,6 @@ export function appelDtoOf(command: {
       typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isDocumentEdited }),
     },
     documentMetadataRequired: documentMetadataRequired(appel),
-    guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(appel),
-    guidelinesAdaptations: appel.guidelinesAdaptations,
     history: command.changes.map((change) => ({
       action: change.action,
       at: change.at.toISOString(),
@@ -267,6 +268,8 @@ export function appelDtoOf(command: {
     })),
     id: appel.id,
     lastUpdate: lastUpdate && { at: lastUpdate.at.toISOString(), by: writerOf(lastUpdate.author) },
+    lignesDirectricesDeGestionAdaptations: appel.lignesDirectricesDeGestionAdaptations,
+    lignesDirectricesDeGestionCheckRequired: lignesDirectricesDeGestionCheckRequired(appel),
     publicationRefusal: publicationRefusalOf(withDocumentStatus, command.today),
     published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: appel.publishedOn?.toJson() ?? null,
@@ -275,7 +278,7 @@ export function appelDtoOf(command: {
     targetJuridictionTypes: appel.targetJuridictionTypes.map(generalAppelHeadOf),
     targetLabel: targetLabelOf(appel),
     targetPostes: appel.targetPostes.map((line) => ({
-      adaptsGuidelines: line.adaptsGuidelines,
+      adaptsLignesDirectricesDeGestion: line.adaptsLignesDirectricesDeGestion,
       chambre: line.chambre && courDeCassationChambreOf(line.chambre),
       fonction: targetFonctionOf(line.fonction),
       id: line.id,

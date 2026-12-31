@@ -27,7 +27,7 @@ const LYON = {
 };
 const TODAY = new DateOnly(2026, 12, 5);
 const NOT_PROFILED = {
-  adaptsGuidelines: false,
+  adaptsLignesDirectricesDeGestion: false,
   chambre: null,
   posteProfileId: null,
   precision: null,
@@ -52,7 +52,7 @@ const SPECIFIC_APPEL: AppelForCandidates = {
   openJuridictions: [],
   publishedOn: new DateOnly(2026, 12, 1),
   status: 'PUBLISHED',
-  targetJuridictions: [{ ...LYON, adaptsGuidelines: false }],
+  targetJuridictions: [{ ...LYON, adaptsLignesDirectricesDeGestion: false }],
   targetJuridictionTypes: [],
   targetPostes: [],
   type: 'SPECIFIC',

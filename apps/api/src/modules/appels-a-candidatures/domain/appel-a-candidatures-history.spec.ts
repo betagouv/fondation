@@ -57,7 +57,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
       'modifié la civilité des destinataires du document',
     ],
     [
-      { change: 'CHANGED', field: 'GUIDELINES_ADAPTATION' },
+      { change: 'CHANGED', field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION' },
       "modifié l'adaptation aux lignes directrices de gestion sur la durée d'affectation du poste actuel",
     ],
     [{ change: 'ADDED', field: 'ATTACHMENT' }, 'ajouté une pièce jointe'],
@@ -148,9 +148,13 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     ).toBe('modifié la précision du conseiller et le poste profilé du conseiller');
   });
 
-  it('names the juridictions added to the adaptation of the guidelines', () => {
+  it('names the juridictions added to the adaptation of the lignes directrices de gestion', () => {
     expect(
-      sentenceOf({ added: ["Tribunal judiciaire d'Auch"], change: 'ADDED', field: 'GUIDELINES_ADAPTATION' }),
+      sentenceOf({
+        added: ["Tribunal judiciaire d'Auch"],
+        change: 'ADDED',
+        field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
+      }),
     ).toBe("ajouté le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion");
   });
 
@@ -159,7 +163,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
       sentenceOf({
         added: ["Tribunal judiciaire d'Auch"],
         change: 'CHANGED',
-        field: 'GUIDELINES_ADAPTATION',
+        field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
         removed: ["Cour d'appel d'Agen"],
       }),
     ).toBe(
@@ -176,7 +180,11 @@ describe('appelACandidaturesHistoryChangesOf', () => {
           field: 'TARGET_JURIDICTIONS',
           removed: ["Cour d'appel d'Agen"],
         },
-        { added: ["Tribunal judiciaire d'Auch"], change: 'ADDED', field: 'GUIDELINES_ADAPTATION' },
+        {
+          added: ["Tribunal judiciaire d'Auch"],
+          change: 'ADDED',
+          field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
+        },
       ),
     ).toBe(
       "ajouté le tribunal judiciaire d'Auch aux juridictions cibles | retiré la cour d'appel d'Agen des juridictions cibles | ajouté le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion",
@@ -194,7 +202,12 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     ['POSTE', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
   ] as const)('counts the adapted items of a gesture beyond three as %s', (kind, sentence) => {
     expect(
-      sentenceOf({ added: ['A', 'B', 'C', 'D'], change: 'ADDED', field: 'GUIDELINES_ADAPTATION', kind }),
+      sentenceOf({
+        added: ['A', 'B', 'C', 'D'],
+        change: 'ADDED',
+        field: 'LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION',
+        kind,
+      }),
     ).toBe(sentence);
   });
 

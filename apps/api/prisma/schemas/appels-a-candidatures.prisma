@@ -103,7 +103,7 @@ enum PrismaAppelACandidaturesFieldEnum {
   DOCUMENT_SIGNATAIRE
   DOCUMENT_SIGNED
   DOCUMENT_TEXT
-  GUIDELINES_ADAPTATION
+  LIGNES_DIRECTRICES_DE_GESTION_ADAPTATION
   POSTE_PRECISION
   POSTES_PROFILES
   POSTE_PROFILE
@@ -224,9 +224,9 @@ enum PrismaFonctionDuDestinataireEnum {
 }
 
 model AppelACandidaturesTargetJuridiction {
-  adaptsGuidelines Boolean @default(false) @map("adapts_guidelines")
-  appelId          String  @map("appel_id") @db.Uuid
-  juridictionId    String  @map("juridiction_id")
+  adaptsLignesDirectricesDeGestion Boolean @default(false) @map("adapts_lignes_directrices_de_gestion")
+  appelId                          String  @map("appel_id") @db.Uuid
+  juridictionId                    String  @map("juridiction_id")
 
   appel       AppelACandidatures @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   juridiction Juridiction        @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction)
@@ -278,18 +278,18 @@ model CourDeCassationPosteProfile {
 
 model AppelACandidaturesTargetPoste {
   // kept while the line stays the same poste: the candidatures name it
-  id               String                            @id @db.Uuid
-  adaptsGuidelines Boolean                           @default(false) @map("adapts_guidelines")
-  appelId          String                            @map("appel_id") @db.Uuid
-  chambre          PrismaCourDeCassationChambreEnum?
-  fonction         PrismaCourDeCassationFonctionEnum
-  posteProfileId   String?                           @map("poste_profile_id") @db.Uuid
-  precision        String?
+  id                               String                            @id @db.Uuid
+  adaptsLignesDirectricesDeGestion Boolean                           @default(false) @map("adapts_lignes_directrices_de_gestion")
+  appelId                          String                            @map("appel_id") @db.Uuid
+  chambre                          PrismaCourDeCassationChambreEnum?
+  fonction                         PrismaCourDeCassationFonctionEnum
+  posteProfileId                   String?                           @map("poste_profile_id") @db.Uuid
+  precision                        String?
   // the suggestions show the precision typed last
-  precisionTypedAt DateTime?                         @map("precision_typed_at") @db.Timestamp(3)
-  profiled         Boolean                           @default(false)
+  precisionTypedAt                 DateTime?                         @map("precision_typed_at") @db.Timestamp(3)
+  profiled                         Boolean                           @default(false)
   // the order of the form: two postes of the same name keep their number
-  rank             Int                               @db.SmallInt
+  rank                             Int                               @db.SmallInt
 
   appel        AppelACandidatures           @relation(fields: [appelId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   posteProfile CourDeCassationPosteProfile? @relation(fields: [posteProfileId], references: [id], onDelete: Restrict, onUpdate: NoAction)

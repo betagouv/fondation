@@ -319,7 +319,7 @@ function poste(
   target: Pick<Appel['targetPostes'][number], 'fonction' | 'id'> & Partial<Appel['targetPostes'][number]>,
 ): Appel['targetPostes'][number] {
   return {
-    adaptsGuidelines: false,
+    adaptsLignesDirectricesDeGestion: false,
     chambre: null,
     label: target.fonction.label,
     posteProfileId: null,
@@ -338,7 +338,7 @@ const TARGETS = {
       targetPostes: [
         poste({ fonction: { id: 'PREMIER_PRESIDENT', label: 'Premier président' }, id: 'poste-1' }),
         poste({
-          adaptsGuidelines: true,
+          adaptsLignesDirectricesDeGestion: true,
           chambre: { id: 'SOCIALE', label: 'Chambre sociale' },
           fonction: { id: 'PRESIDENT_DE_CHAMBRE', label: 'Président de chambre' },
           id: 'poste-2',
@@ -378,7 +378,7 @@ const TARGETS = {
   },
   SPECIFIC: {
     appel: {
-      guidelinesAdaptations: [AUCH],
+      lignesDirectricesDeGestionAdaptations: [AUCH],
       targetJuridictions: [AGEN, AUCH, CAHORS],
       targetLabel: `${AGEN.label}, ${AUCH.label} et ${CAHORS.label}`,
       type: { id: 'SPECIFIC', label: 'Spécifique' },
@@ -1035,8 +1035,6 @@ const meta = {
                       }
                     : null,
                 documentMetadataRequired: args.document === 'DRAFT' || validated,
-                guidelinesAdaptationCheckRequired: false,
-                guidelinesAdaptations: [],
                 history: [
                   ...(args.updated
                     ? [
@@ -1065,6 +1063,8 @@ const meta = {
                 lastUpdate: args.updated
                   ? { at: '2026-11-25T10:00:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }
                   : null,
+                lignesDirectricesDeGestionAdaptations: [],
+                lignesDirectricesDeGestionCheckRequired: false,
                 publicationRefusal:
                   args.document === 'SIGNED' && args.period === 'PAST'
                     ? "La date limite est dépassée. Retirez la version signée puis changez la date limite pour publier l'appel"

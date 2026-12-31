@@ -53,7 +53,7 @@ export const courDeCassationChambreSchema = z.object({
   label: z.string(),
 });
 export const targetPosteSchema = z.object({
-  adaptsGuidelines: z.boolean(),
+  adaptsLignesDirectricesDeGestion: z.boolean(),
   chambre: courDeCassationChambreSchema.nullable(),
   fonction: targetFonctionSchema,
   id: z.uuid(),
@@ -105,8 +105,6 @@ export const appelACandidaturesSchema = z.object({
     })
     .nullable(),
   documentMetadataRequired: z.boolean(),
-  guidelinesAdaptationCheckRequired: z.boolean(),
-  guidelinesAdaptations: z.array(targetJuridictionSchema),
   history: z.array(
     z.object({
       action: z.enum(APPEL_A_CANDIDATURES_ACTIONS),
@@ -125,6 +123,8 @@ export const appelACandidaturesSchema = z.object({
   id: z.uuid(),
   /** the latest update (null for an appel only created) */
   lastUpdate: lastChangeSchema.nullable(),
+  lignesDirectricesDeGestionAdaptations: z.array(targetJuridictionSchema),
+  lignesDirectricesDeGestionCheckRequired: z.boolean(),
   publicationRefusal: z.string().nullable(),
   published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
@@ -142,7 +142,7 @@ export const appelACandidaturesSchema = z.object({
 const appelACandidaturesForm = z.object({
   comment: z.string().max(COMMENT_MAX_LENGTH).nullish(),
   deadline: typedDateSchema.nullish(),
-  guidelinesAdaptations: z.array(z.string().max(100)).max(500).nullish(),
+  lignesDirectricesDeGestionAdaptations: z.array(z.string().max(100)).max(500).nullish(),
   publishedOn: typedDateSchema.nullish(),
   targetJuridictions: z.array(z.string().max(100)).max(500).nullish(),
   /** all of them when absent */
@@ -153,7 +153,7 @@ const appelACandidaturesForm = z.object({
   targetPostes: z
     .array(
       z.object({
-        adaptsGuidelines: z.boolean(),
+        adaptsLignesDirectricesDeGestion: z.boolean(),
         /** required for a président de chambre and ignored for another fonction */
         chambre: z.enum(COUR_DE_CASSATION_CHAMBRES).nullish(),
         fonction: z.enum(COUR_DE_CASSATION_FONCTIONS),
