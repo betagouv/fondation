@@ -23,17 +23,17 @@ export class DetailSessionAttachmentQuery {
   }): Promise<DetailedSessionAttachmentDto> {
     await this.sessions.getVisible(query);
     const session = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId, deletedAt: null },
       select: {
         attachments: {
-          where: { fileId: query.fileId },
           select: {
             file: {
               select: { id: true, name: true, path: true },
             },
           },
+          where: { fileId: query.fileId },
         },
       } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: query.sessionId },
     });
 
     const attachment = session?.attachments[0]?.file;

@@ -26,9 +26,9 @@ import { LolfiArchiveIngestor } from './services/lolfi-archive-ingest';
 import { LolfiCryptoService } from './services/lolfi-crypto.service';
 
 @Module({
-  imports: [JobsModule, forwardRef(() => TransparenceModule), forwardRef(() => VeilleDesPostesModule)],
   controllers: [IngestController],
   exports: [IngestService],
+  imports: [JobsModule, forwardRef(() => TransparenceModule), forwardRef(() => VeilleDesPostesModule)],
   providers: [
     IngestService,
     LolfiArchiveIngestor,

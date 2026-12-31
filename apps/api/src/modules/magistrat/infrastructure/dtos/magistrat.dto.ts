@@ -5,12 +5,12 @@ import { createSortableDto } from '../../../framework/sorting';
 
 export class SearchMagistratsQueryDto extends createZodDto(
   z.object({
-    search: z.string().min(2).optional(),
     ignore: z
       .string()
       .optional()
       .transform((x) => (x ?? '').split(',').filter((x) => !!x))
       .pipe(z.array(z.uuid())),
+    search: z.string().min(2).optional(),
   }),
 ) {}
 
@@ -38,10 +38,6 @@ export class UpdateMagistratPhoneNumberDto extends createZodDto(
 
 export class InvalidMagistratEmailDto extends createZodDto(
   z.object({
-    message: z.string(),
-    path: z.string(),
-    statusCode: z.literal(400),
-    timestamp: z.iso.datetime({ local: false }),
     errors: z.array(
       z.discriminatedUnion('code', [
         z.object({
@@ -62,6 +58,10 @@ export class InvalidMagistratEmailDto extends createZodDto(
         }),
       ]),
     ),
+    message: z.string(),
+    path: z.string(),
+    statusCode: z.literal(400),
+    timestamp: z.iso.datetime({ local: false }),
   }),
 ) {}
 

@@ -97,18 +97,6 @@ const SqlPropositionsSchema = z
       }),
       usedName: z.string().trim().nullable(),
     }),
-    number: z.number().int(),
-    rapporteurs: z.preprocess(
-      (x) => x ?? [],
-      z.array(
-        z.object({
-          firstName: z.string().trim().nonempty(),
-          gender: z.enum(GenderEnum),
-          id: z.uuid(),
-          lastName: z.string().trim().nonempty(),
-        }),
-      ),
-    ),
     membresDeportes: z.preprocess(
       (x) => x ?? [],
       z.array(
@@ -119,6 +107,18 @@ const SqlPropositionsSchema = z
           lastName: z.string().trim().nonempty(),
           sort: z.number().int(),
           titreDeDeport: z.string().nullable(),
+        }),
+      ),
+    ),
+    number: z.number().int(),
+    rapporteurs: z.preprocess(
+      (x) => x ?? [],
+      z.array(
+        z.object({
+          firstName: z.string().trim().nonempty(),
+          gender: z.enum(GenderEnum),
+          id: z.uuid(),
+          lastName: z.string().trim().nonempty(),
         }),
       ),
     ),
@@ -204,43 +204,43 @@ export class InternalFoundOrdreDuJourPropositions extends createZodDto(
         number: z.number(),
 
         magistrat: z.object({
-          id: z.string(),
           externalId: z.number().int().gt(0),
           /** the full name, shown on screen */
           fullName: z.string(),
+          id: z.string(),
           /** the name printed in the session documents */
           name: z.string(),
           poste: z.object({
-            label: z.string().nullable(),
-            grade: z.enum(GradeEnum),
             fonctionId: z.string().nullable(),
+            grade: z.enum(GradeEnum),
             juridictionId: z.string().nullable(),
+            label: z.string().nullable(),
           }),
         }),
 
         targetPoste: z.object({
-          label: z.string().nullable(),
-          grade: z.enum(GradeEnum),
           fonctionId: z.string().nullable(),
+          grade: z.enum(GradeEnum),
           juridictionId: z.string().nullable(),
+          label: z.string().nullable(),
         }),
 
-        rapporteurs: z.array(
-          z.object({
-            id: z.string(),
-            gender: z.enum(GenderEnum),
-            firstName: z.string().trim().nonempty(),
-            lastName: z.string().trim().nonempty(),
-            fullTitledName: z.string().trim().nonempty(),
-          }),
-        ),
-        membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string().trim().nonempty() })),
         issue: z
           .object({
-            value: z.enum(IssueProposition.enum),
             comment: z.string().nullable(),
+            value: z.enum(IssueProposition.enum),
           })
           .nullable(),
+        membresDeportes: z.array(z.object({ fullTitledName: z.string().trim().nonempty(), id: z.string() })),
+        rapporteurs: z.array(
+          z.object({
+            firstName: z.string().trim().nonempty(),
+            fullTitledName: z.string().trim().nonempty(),
+            gender: z.enum(GenderEnum),
+            id: z.string(),
+            lastName: z.string().trim().nonempty(),
+          }),
+        ),
       }),
     ),
 

@@ -100,13 +100,13 @@ export class ListUsersQuery {
 
 export class PaginatedAdminUserListItemDto extends createPaginatedZodDto(
   z.object({
-    id: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
     email: z.string(),
-    role: ServedAdminUserRoleSchema,
+    firstName: z.string(),
+    id: z.string(),
     isAdmin: z.boolean(),
     isTechnical: z.boolean(),
+    lastName: z.string(),
+    role: ServedAdminUserRoleSchema,
     status: z.enum(USER_STATUSES),
   }),
 ) {}

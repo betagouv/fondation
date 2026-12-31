@@ -116,14 +116,14 @@ function SessionObservationsTableStory(props: { sessionId: string }) {
 }
 
 const meta = {
-  args: { sessionId: 'blocs' },
+  title: 'Session/GDS/SessionObservationsTable',
+  component: SessionObservationsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: { sessionId: { control: 'inline-radio', options: Object.keys(sessions) } },
+  args: { sessionId: 'blocs' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...observationsHandlers);
   },
-  component: SessionObservationsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionObservationsTable',
 } satisfies Meta<typeof SessionObservationsTableStory>;
 
 export default meta;

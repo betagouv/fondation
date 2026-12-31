@@ -9,7 +9,7 @@ const mutate = vi.fn();
 const waitForConfirmation = vi.fn();
 
 vi.mock('@queries/membres.queries', () => ({
-  useUpdatePropositionMissingEvaluationMutation: () => ({ mutate, isPending: false }),
+  useUpdatePropositionMissingEvaluationMutation: () => ({ isPending: false, mutate }),
 }));
 
 vi.mock('@/shared/context/confirm-modal', () => ({

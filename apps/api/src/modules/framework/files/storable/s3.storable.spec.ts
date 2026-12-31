@@ -30,21 +30,21 @@ describe('S3Storage', () => {
   const expiresAt = new Date(now.getTime() + fileDuration);
 
   const object: Storable = {
-    id: 'file-id',
-    name: 'doc.pdf',
-    mime: 'application/pdf',
-    path: makeStorablePath(['sessions', 'doc.pdf']),
     content: Buffer.from('hello'),
+    id: 'file-id',
+    mime: 'application/pdf',
+    name: 'doc.pdf',
+    path: makeStorablePath(['sessions', 'doc.pdf']),
   };
 
   beforeEach(() => {
     const config = {
       bucket: 'fondation',
-      region: 'eu-west-2',
-      forcePathStyle: false,
+      credentials: { accessKeyId: 'ak', secretAccessKey: 'sk' },
       encryptionKeyBase64: undefined,
       endpoint: 'http://s3.example.com',
-      credentials: { accessKeyId: 'ak', secretAccessKey: 'sk' },
+      forcePathStyle: false,
+      region: 'eu-west-2',
       signedUrlDurationSeconds: fileDuration / SECONDS,
     } satisfies ApiConfig['s3'];
 
@@ -55,7 +55,7 @@ describe('S3Storage', () => {
     clock.now.mockReturnValue(now);
 
     storage = new S3Storage(s3, clock, { s3: config } as ApiConfig);
-    (storage as any).logger = { warn: noop, error: noop } as unknown as Logger;
+    (storage as any).logger = { error: noop, warn: noop } as unknown as Logger;
   });
 
   describe('put', () => {
@@ -217,8 +217,8 @@ describe('S3Storage', () => {
 
     it('marks the object as deleted using its version marker', async () => {
       vi.spyOn(s3, 'send').mockResolvedValue({
-        Errors: [],
         Deleted: [{ DeleteMarker: true, DeleteMarkerVersionId: 'v1', Key: 'sessions/doc.pdf' }],
+        Errors: [],
       } as never);
 
       const result = await storage.delete([{ id: object.id, path: object.path }]);

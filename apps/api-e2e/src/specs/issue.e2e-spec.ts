@@ -9,14 +9,14 @@ function candidate(firstName: string, lastName: string): LolfiArchiveContent['se
     firstName,
     lastName,
     poste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      fonction: seed.fonctions.PR,
     },
     targetPoste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      fonction: seed.fonctions.PR,
     },
   };
 }
@@ -27,9 +27,9 @@ test.describe('Session Issues E2E', () => {
 
   test.beforeEach(async ({ sessions }) => {
     const session = await sessions.createOne({
-      name: 'Transparence issues',
-      createdAt: '22/04/2026',
       candidates: [candidate('ETIENNE', 'TREVOUX'), candidate('CAMILLE', 'BERNARD'), candidate('SOPHIE', 'MARTIN')],
+      createdAt: '22/04/2026',
+      name: 'Transparence issues',
     });
     sessionId = session.id;
     propositionIds = session.propositions.map(({ id }) => id);
@@ -43,7 +43,6 @@ test.describe('Session Issues E2E', () => {
 
   test('applies one issue to several propositions at once', async ({ agent, expect }) => {
     const response = await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: {
         issue: 'AVIS_CONFORME_OU_FAVORABLE',
         items: [
@@ -51,6 +50,7 @@ test.describe('Session Issues E2E', () => {
           { comment: null, propositionId: propositionIds[1]! },
         ],
       },
+      path: { sessionId },
     });
     expect(response.response?.status).toBe(204);
 
@@ -62,7 +62,6 @@ test.describe('Session Issues E2E', () => {
 
   test('keeps one comment per proposition for the same issue', async ({ agent, expect }) => {
     await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: {
         issue: 'SURSIS_A_STATUER',
         items: [
@@ -70,26 +69,27 @@ test.describe('Session Issues E2E', () => {
           { comment: 'Sursis pour BERNARD', propositionId: propositionIds[1]! },
         ],
       },
+      path: { sessionId },
       throwOnError: true,
     });
 
     const issues = await issuesByPropositionId(agent);
-    expect(issues.get(propositionIds[0]!)).toEqual({ value: 'SURSIS_A_STATUER', comment: 'Sursis pour TREVOUX' });
-    expect(issues.get(propositionIds[1]!)).toEqual({ value: 'SURSIS_A_STATUER', comment: 'Sursis pour BERNARD' });
+    expect(issues.get(propositionIds[0]!)).toEqual({ comment: 'Sursis pour TREVOUX', value: 'SURSIS_A_STATUER' });
+    expect(issues.get(propositionIds[1]!)).toEqual({ comment: 'Sursis pour BERNARD', value: 'SURSIS_A_STATUER' });
   });
 
   test('clears the issue of every listed proposition', async ({ agent, expect }) => {
     const items = propositionIds.map((propositionId) => ({ comment: null, propositionId }));
 
     await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: { issue: 'AVIS_CONFORME_OU_FAVORABLE', items },
+      path: { sessionId },
       throwOnError: true,
     });
 
     await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: { issue: null, items },
+      path: { sessionId },
       throwOnError: true,
     });
 
@@ -99,8 +99,8 @@ test.describe('Session Issues E2E', () => {
 
   test('refuses a batch without any proposition', async ({ agent, expect }) => {
     const response = await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: { issue: 'AVIS_CONFORME_OU_FAVORABLE', items: [] },
+      path: { sessionId },
     });
 
     expect(response.response?.status).toBe(400);
@@ -108,7 +108,6 @@ test.describe('Session Issues E2E', () => {
 
   test('refuses an issue that requires a comment when one proposition has none', async ({ agent, expect }) => {
     const response = await agent.sessions.defineIssuePropositions({
-      path: { sessionId },
       body: {
         issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
         items: [
@@ -116,6 +115,7 @@ test.describe('Session Issues E2E', () => {
           { comment: null, propositionId: propositionIds[1]! },
         ],
       },
+      path: { sessionId },
     });
 
     expect(response.response?.status).toBe(400);

@@ -13,24 +13,24 @@ test.describe('Membres E2E', () => {
     // the import of a session brings the juridictions
     test.beforeEach(async ({ agent, sessions, registerUser, expect }) => {
       const session = await sessions.createOne({
-        name: `Setup (${randomUUID()})`,
-        createdAt: '22/04/2026',
         candidates: [
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
             poste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              fonction: seed.fonctions.PR,
             },
             targetPoste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              fonction: seed.fonctions.PR,
             },
           },
         ],
+        createdAt: '22/04/2026',
+        name: `Setup (${randomUUID()})`,
       });
       magistratId = session.propositions[0]!.magistratId;
 
@@ -50,8 +50,8 @@ test.describe('Membres E2E', () => {
       expect(detailedMembreBefore.data?.excludedJuridictions).toEqual([]);
 
       const updateRes = await agent.membres.excludeJuridictions({
-        path: { userId: membreId },
         body: { juridictionIds },
+        path: { userId: membreId },
       });
       expect(updateRes.response?.status).toBe(204);
 
@@ -114,7 +114,7 @@ test.describe('Membres E2E', () => {
     });
 
     test('lists membres with their formation and excluded juridictions', async ({ agent, expect }) => {
-      await agent.membres.excludeJuridictions({ path: { userId: membreId }, body: { juridictionIds } });
+      await agent.membres.excludeJuridictions({ body: { juridictionIds }, path: { userId: membreId } });
 
       const membres = await agent.membres.listMembres({
         query: { formations: [], search: membreLastName },
@@ -141,24 +141,24 @@ test.describe('Membres E2E', () => {
   test.describe('Given a user with role MEMBRE_COMMUN', () => {
     test('writes, reads back then erases their notes on a proposition', async ({ logIn, sessions, expect }) => {
       const session = await sessions.createOne({
-        name: `Notes (${randomUUID()})`,
-        createdAt: '22/04/2026',
         candidates: [
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
             poste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              fonction: seed.fonctions.PR,
             },
             targetPoste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              fonction: seed.fonctions.PR,
             },
           },
         ],
+        createdAt: '22/04/2026',
+        name: `Notes (${randomUUID()})`,
       });
       const membre = await logIn('MEMBRE_COMMUN');
       const proposition = { propositionId: session.propositions[0]!.id, sessionId: session.id };
@@ -222,24 +222,24 @@ test.describe('Membres E2E', () => {
       expect,
     }) => {
       const session = await sessions.createOne({
-        name: `Notes (${randomUUID()})`,
-        createdAt: '22/04/2026',
         candidates: [
           {
             firstName: 'ETIENNE',
             lastName: 'TREVOUX',
             poste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  LYON'],
-              fonction: seed.fonctions.PR,
             },
             targetPoste: {
+              fonction: seed.fonctions.PR,
               grade: 'G3',
               juridiction: seed.juridictions['CA  GRENOBLE'],
-              fonction: seed.fonctions.PR,
             },
           },
         ],
+        createdAt: '22/04/2026',
+        name: `Notes (${randomUUID()})`,
       });
       const membre = await logIn('MEMBRE_DU_SIEGE');
       const path = { propositionId: session.propositions[0]!.id, sessionId: session.id, userId: membre['@user']!.id };

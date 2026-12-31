@@ -32,10 +32,10 @@ export function SyntheseButton(props: {
 
   const createSynthese = useCallback(() => {
     mutate(
-      { sessionId: props.sessionId, propositionId: props.propositionId },
+      { propositionId: props.propositionId, sessionId: props.sessionId },
       {
-        onSuccess: () => navigate(link),
         onSettled: () => reset(),
+        onSuccess: () => navigate(link),
       },
     );
   }, [link, props.propositionId, props.sessionId, mutate, reset, navigate]);

@@ -37,6 +37,6 @@ export class ApiClientAuthController {
       ip: request.ip ?? 'unknown',
     });
 
-    return { access_token: accessToken, token_type: 'Bearer', expires_in: expiresIn };
+    return { access_token: accessToken, expires_in: expiresIn, token_type: 'Bearer' };
   }
 }

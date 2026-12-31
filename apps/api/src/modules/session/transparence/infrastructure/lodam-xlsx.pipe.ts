@@ -14,8 +14,8 @@ export class LodamXlsxPipe implements PipeTransform<
     const { file } = value;
 
     const result = await lodamXlsxToPropositions({
-      form: value.form,
       file: Buffer.from(await file.arrayBuffer()),
+      form: value.form,
     });
 
     if (!result.success) {

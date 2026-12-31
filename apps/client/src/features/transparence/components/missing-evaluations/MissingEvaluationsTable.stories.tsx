@@ -57,14 +57,14 @@ function MissingEvaluationsTableStory(props: { canManage: boolean; sessionId: st
 }
 
 const meta = {
-  args: { canManage: true, sessionId: 'few' },
+  title: 'Session/GDS/MissingEvaluationsTable',
+  component: MissingEvaluationsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: { sessionId: { control: 'inline-radio', options: Object.keys(sessions) } },
+  args: { canManage: true, sessionId: 'few' },
   beforeEach: ({ msw }) => {
     msw.use(...missingEvaluationHandlers, ...sgAuthHandlers, ...makeSessionHandlers(sessions));
   },
-  component: MissingEvaluationsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/MissingEvaluationsTable',
 } satisfies Meta<typeof MissingEvaluationsTableStory>;
 
 export default meta;

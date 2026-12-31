@@ -58,26 +58,26 @@ export function TableauDeBordEditTransparenceModal(props: {
     handleSubmit,
     setError,
   } = useForm({
-    resolver: zodResolver(
-      z.object({
-        name: z.string().nonempty(),
-        date: typedDate,
-        observationsClosingDate: typedDate,
-        dueDate: clearableDate,
-        dsjPresentationDate: clearableDate,
-        posteStartDate: clearableDate,
-      }),
-    ),
     defaultValues: {
-      name: session.name,
       date: session.date ? dateOnlyToIso(session.date) : '',
+      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
+      dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
+      name: session.name,
       observationsClosingDate: session.observationsClosingDate
         ? dateOnlyToIso(session.observationsClosingDate)
         : '',
-      dueDate: session.dueDate ? dateOnlyToIso(session.dueDate) : null,
-      dsjPresentationDate: session.dsjPresentationDate ? dateOnlyToIso(session.dsjPresentationDate) : null,
       posteStartDate: session.posteStartDate ? dateOnlyToIso(session.posteStartDate) : null,
     },
+    resolver: zodResolver(
+      z.object({
+        date: typedDate,
+        dsjPresentationDate: clearableDate,
+        dueDate: clearableDate,
+        name: z.string().nonempty(),
+        observationsClosingDate: typedDate,
+        posteStartDate: clearableDate,
+      }),
+    ),
   });
 
   const onSubmit = (
@@ -106,6 +106,11 @@ export function TableauDeBordEditTransparenceModal(props: {
         sessionId: session.id,
       },
       {
+        onError: () => {
+          setError(`root`, {
+            message: formatMessage({ defaultMessage: 'Erreur lors de la modification de la transparence' }),
+          });
+        },
         onSuccess: () => {
           toasts.success({
             title: formatMessage({ defaultMessage: 'Transparence "{name}" modifiée' }, { name: data.name }),
@@ -114,11 +119,6 @@ export function TableauDeBordEditTransparenceModal(props: {
           if (session.isValidated || !user) return props.onClose();
 
           validateSession({ sessionId: session.id, userId: user.id }, { onSettled: () => props.onClose() });
-        },
-        onError: () => {
-          setError(`root`, {
-            message: formatMessage({ defaultMessage: 'Erreur lors de la modification de la transparence' }),
-          });
         },
       },
     );

@@ -28,12 +28,12 @@ export class OpenIdAuthService {
     const { expiresAt, createdAt, nonce, challenge } = request.state;
     await this.db.tx.openIdRequest.create({
       data: {
-        expiresAt,
-        createdAt,
-        id: request.id,
-        provider: request.provider,
         challenge: Uint8Array.from(challenge.toBuffer()),
+        createdAt,
+        expiresAt,
+        id: request.id,
         nonce: Uint8Array.from(nonce),
+        provider: request.provider,
       },
     });
 
@@ -42,13 +42,13 @@ export class OpenIdAuthService {
 
   async login(command: { code: string; state: string; provider: OpenIdProvider }): Promise<AuthSession> {
     const request = await this.openIdRequestFinder.find({
-      state: command.state,
       provider: command.provider,
+      state: command.state,
     });
 
     const { email } = await this.openId.for(command.provider).authenticate({
-      request,
       code: command.code,
+      request,
     });
 
     const user = await this.userRepository.findByEmail(email);
@@ -56,8 +56,8 @@ export class OpenIdAuthService {
 
     const session = await user.authenticate({
       now: this.clock.now(),
-      type: 'openid',
       request: { id: request.id, provider: command.provider },
+      type: 'openid',
     });
     await this.userRepository.persist(user);
     await this.actionLog.internalRecordLogin({ userId: user.id });

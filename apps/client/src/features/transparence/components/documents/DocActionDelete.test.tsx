@@ -18,10 +18,10 @@ vi.mock('@/shared/context/confirm-modal', () => ({
 }));
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
-  useDeleteOrdreDuJour: () => ({ mutate: deleteOrdreDuJour, isPending: false }),
+  useDeleteOrdreDuJour: () => ({ isPending: false, mutate: deleteOrdreDuJour }),
   useDeleteProcesVerbalMutation: () => ({
-    mutate: deleteProcesVerbal,
     isPending: false,
+    mutate: deleteProcesVerbal,
   }),
 }));
 

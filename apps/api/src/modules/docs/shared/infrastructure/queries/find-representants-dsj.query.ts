@@ -11,18 +11,18 @@ export class FindRepresentantsDsjQuery {
 
   async handle(query: { search: string }): Promise<FoundRepresentantsDsjDto> {
     const representants = await this.db.tx.representantDsj.findMany({
-      where: {
-        name: query.search.trim() ? { contains: query.search, mode: 'insensitive' } : undefined,
-      },
       select: {
         id: true,
         name: true,
         procesVerbalVersions: {
-          select: { createdAt: true, id: true },
           orderBy: [{ createdAt: 'desc' }],
+          select: { createdAt: true, id: true },
           take: 1,
         },
       } satisfies Prisma.RepresentantDsjSelect,
+      where: {
+        name: query.search.trim() ? { contains: query.search, mode: 'insensitive' } : undefined,
+      },
     });
 
     return {

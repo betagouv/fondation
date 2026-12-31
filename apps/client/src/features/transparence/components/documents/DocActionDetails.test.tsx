@@ -11,12 +11,12 @@ const error = vi.fn();
 
 vi.mock('@queries/ordre-du-jour.queries', () => ({
   useDetailsSessionOrdreDuJourMutation: () => ({
-    mutateAsync: openOrdreDuJour,
     isPending: false,
+    mutateAsync: openOrdreDuJour,
   }),
   useDetailsSessionProcesVerbauxMutation: () => ({
-    mutateAsync: openProcesVerbal,
     isPending: false,
+    mutateAsync: openProcesVerbal,
   }),
 }));
 

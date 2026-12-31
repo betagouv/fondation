@@ -44,7 +44,7 @@ export class NoticesDeRestitutionController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/notices-de-restitution/ordres-du-jour')
-  @ApiQuery({ name: 'ignore', required: false, type: 'string', format: 'uuid' })
+  @ApiQuery({ format: 'uuid', name: 'ignore', required: false, type: 'string' })
   @ZodResponse({ status: HttpStatus.OK, type: FoundOrdresDuJourDto })
   listNoticeDeRestitutionOrdresDuJour(
     @Query('ignore', new ParseUUIDPipe({ optional: true }))
@@ -80,7 +80,7 @@ export class NoticesDeRestitutionController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/notices-de-restitution/restituees')
   @ApiPaginated()
-  @ZodResponse({ type: ListedNoticesDeRestitutionRestitueDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedNoticesDeRestitutionRestitueDto })
   listNoticesDeRestitutionRestitue(
     @QueryPagination() pagination: Pagination,
   ): Promise<ListedNoticesDeRestitutionRestitueDto> {
@@ -126,8 +126,8 @@ export class NoticesDeRestitutionController {
   ): Promise<void> {
     return this.noticesDeRestitution.updateNoticeDeRestitution({
       ...body,
-      id: noticeDeRestitutionId,
       authorId: user.id,
+      id: noticeDeRestitutionId,
     });
   }
 
@@ -152,15 +152,15 @@ export class NoticesDeRestitutionController {
       content: {
         'multipart/form-data': {
           encoding: { html: { contentType: 'text/html' } },
-          schema: { type: 'object', properties: { html: { type: 'string', format: 'binary' } } },
+          schema: { properties: { html: { format: 'binary', type: 'string' } }, type: 'object' },
         },
       },
     },
   })
   @UseInterceptors(
     FileInterceptor('html', {
-      limits: { fileSize: 5_242_880 /* 5Mo */ },
       fileFilter: (_req, file, cb) => cb(null, file.mimetype === 'text/html'),
+      limits: { fileSize: 5_242_880 /* 5Mo */ },
     }),
   )
   @LogAction('DOCUMENT_CONTENT_UPDATED', noticeDeRestitutionOfRoute)
@@ -201,7 +201,7 @@ export class NoticesDeRestitutionController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/notices-de-restitution')
-  @ZodResponse({ type: ListedNoticesDeRestitutionARestituerDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedNoticesDeRestitutionARestituerDto })
   listNoticesDeRestitutionARestituer(): Promise<ListedNoticesDeRestitutionARestituerDto> {
     return this.noticesDeRestitution.listNoticesDeRestitutionARestituer();
   }
@@ -217,8 +217,8 @@ export class NoticesDeRestitutionController {
     @AuthedUser() user: { id: string },
   ): Promise<void> {
     return this.noticesDeRestitution.restituerNoticeDeRestitution({
-      id: noticeDeRestitutionId,
       endTime: body.endTime,
+      id: noticeDeRestitutionId,
       restitutionAuthorId: user.id,
     });
   }

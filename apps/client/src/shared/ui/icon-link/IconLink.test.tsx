@@ -10,12 +10,12 @@ import { IconLink } from './IconLink';
 function renderLink(props: { className?: string; disabled?: boolean; newTab?: boolean }) {
   const router = createMemoryRouter([
     {
-      path: '/',
       element: (
         <IconLink {...props} iconId={ACTION_ICONS.edit} label="Modifier le document" to="/documents/1" />
       ),
+      path: '/',
     },
-    { path: '/documents/1', element: <p>Document</p> },
+    { element: <p>Document</p>, path: '/documents/1' },
   ]);
 
   return render(<RouterProvider router={router} />);

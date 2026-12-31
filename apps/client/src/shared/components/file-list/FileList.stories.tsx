@@ -52,12 +52,12 @@ function FileListStory(props: { count: number; deletable: boolean; disabled: boo
 }
 
 const meta = {
-  args: { count: FILES.length, deletable: true, disabled: false, withHeader: false },
-  argTypes: { count: { control: { max: FILES.length, min: 1, step: 1, type: 'range' } } },
+  title: 'Shared/FileList',
   component: FileListStory,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
-  title: 'Shared/FileList',
+  argTypes: { count: { control: { max: FILES.length, min: 1, step: 1, type: 'range' } } },
+  args: { count: FILES.length, deletable: true, disabled: false, withHeader: false },
 } satisfies Meta<typeof FileListStory>;
 
 export default meta;

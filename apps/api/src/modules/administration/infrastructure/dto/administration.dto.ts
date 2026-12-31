@@ -21,12 +21,12 @@ import {
 
 export class ListUsersQueryDto extends createSortableDto(
   z.object({
-    sortBy: z.enum(['lastName']).optional(),
-    search: z.string().trim().optional(),
     roles: z
       .union([z.enum(ADMIN_USER_ROLES_ENUM), z.array(z.enum(ADMIN_USER_ROLES_ENUM))])
       .optional()
       .transform((x) => (x ? ([] as AdminUserRoleEnum[]).concat(x) : x)),
+    search: z.string().trim().optional(),
+    sortBy: z.enum(['lastName']).optional(),
     statuses: z
       .union([z.enum(USER_STATUSES), z.array(z.enum(USER_STATUSES))])
       .optional()

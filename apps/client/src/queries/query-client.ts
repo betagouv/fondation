@@ -6,12 +6,12 @@ import { authKeys, type SessionUser } from './auth.queries';
 import { sessionKeys } from './sessions.queries';
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),
-  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenProposition }),
   defaultOptions: {
     mutations: { retry: false },
     queries: { retry: false },
   },
+  mutationCache: new MutationCache({ onError: clearQueryClient, onSettled: refreshOpenProposition }),
+  queryCache: new QueryCache({ onError: clearQueryClient, onSuccess: forgetTextsOfAnotherUser }),
 });
 
 /** the user whose session expired: the texts they did not save wait for them to log in again */

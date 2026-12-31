@@ -56,7 +56,6 @@ export function useInfiniteAdminUsersQuery(options: {
   sorting: AdminUsersSorting;
 }) {
   return useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedAdminUserListItemDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -76,6 +75,8 @@ export function useInfiniteAdminUsersQuery(options: {
     queryKey: adminKeys.users(options),
     select: selectAdminUsers,
     staleTime: 1_000,
+
+    getNextPageParam: (lastPage: PaginatedAdminUserListItemDto | null) => lastPage?.nextPageIndex,
   });
 }
 
@@ -142,11 +143,11 @@ export function useUpdateUserNameMutation(userId: string) {
   return useMutation({
     mutationFn: (body: { firstName?: string; lastName?: string }) =>
       $api.administration.updateName({ body, path: { userId } }),
-    onSuccess: (_, body) => updateUser(queryClient, userId, body),
     onSettled: () => {
       invalidateUserAccess(queryClient);
       invalidateOwnSession(queryClient, userId);
     },
+    onSuccess: (_, body) => updateUser(queryClient, userId, body),
   });
 }
 
@@ -204,8 +205,8 @@ export function usePromoteUserToAdmin(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.promoteToAdmin({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isAdmin: true }),
     onSettled: () => invalidateAdminRight(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isAdmin: true }),
   });
 }
 
@@ -214,8 +215,8 @@ export function useDemoteUserFromAdmin(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.demoteFromAdmin({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isAdmin: false }),
     onSettled: () => invalidateAdminRight(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isAdmin: false }),
   });
 }
 
@@ -232,8 +233,8 @@ export function useMarkTechnicalAccount(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.markTechnicalAccount({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isTechnical: true }),
     onSettled: () => invalidateTechnicalAccount(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isTechnical: true }),
   });
 }
 
@@ -242,8 +243,8 @@ export function useUnmarkTechnicalAccount(userId: string) {
 
   return useMutation({
     mutationFn: () => $api.administration.unmarkTechnicalAccount({ path: { userId } }),
-    onSuccess: () => updateUser(queryClient, userId, { isTechnical: false }),
     onSettled: () => invalidateTechnicalAccount(queryClient, userId),
+    onSuccess: () => updateUser(queryClient, userId, { isTechnical: false }),
   });
 }
 

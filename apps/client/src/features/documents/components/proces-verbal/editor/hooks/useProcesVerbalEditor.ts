@@ -31,10 +31,10 @@ export function useProcesVerbalEditor(model: ProcesVerbalBlocksModel) {
   );
 
   const editor = useEditor({
-    extensions,
     content,
-    onUpdate,
+    extensions,
     onCreate: ({ editor }) => model.withEditor(editor),
+    onUpdate,
   });
 
   return { editor, flushUpdates: () => onUpdate.flush() };
@@ -52,7 +52,7 @@ function modelToDoc(
   for (const block of sorted) {
     if (ProcesVerbalPropositionBlock.handles(block)) {
       if (!currentPropositionList) {
-        currentPropositionList = { type: 'propositionListBlock', content: [] };
+        currentPropositionList = { content: [], type: 'propositionListBlock' };
       }
 
       currentPropositionList.content.push(

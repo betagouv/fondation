@@ -50,20 +50,23 @@ export function publicOpenApiDocument(document: OpenAPIObject): OpenAPIObject {
     );
   };
 
+  // before the schemas: copying the paths collects the ones they reference
+  const publicPaths = copy(paths) as OpenAPIObject['paths'];
+
   return {
-    openapi: document.openapi,
-    info: {
-      title: 'Fondation public API',
-      version: document.info.version,
-      description:
-        'Ask `POST /api/public/v1/auth` for a token, then send it as `Authorization: Bearer <token>`',
-    },
-    paths: copy(paths) as OpenAPIObject['paths'],
     components: {
       schemas: Object.fromEntries(Object.entries(publicSchemas).toSorted(([a], [b]) => a.localeCompare(b))),
       securitySchemes: {
         bearer: { description: 'The `access_token` given by `/auth`', scheme: 'bearer', type: 'http' },
       },
     },
+    info: {
+      description:
+        'Ask `POST /api/public/v1/auth` for a token, then send it as `Authorization: Bearer <token>`',
+      title: 'Fondation public API',
+      version: document.info.version,
+    },
+    openapi: document.openapi,
+    paths: publicPaths,
   };
 }

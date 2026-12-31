@@ -6,8 +6,8 @@ import { useLocallyStoredState } from '@/shared/hooks/useLocallyStoredState';
 
 export function AutoSaveNotice() {
   const [isVisible, setIsVisible] = useLocallyStoredState<boolean>({
-    state: false,
     key: 'report.auto_save_alert_visible',
+    state: false,
   });
 
   return (

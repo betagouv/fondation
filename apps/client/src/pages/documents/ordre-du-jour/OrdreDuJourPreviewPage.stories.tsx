@@ -68,6 +68,9 @@ function OrdreDuJourPreviewPageStory(props: {
 }
 
 const meta = {
+  title: 'Pages/Documents/OrdreDuJour',
+  component: OrdreDuJourPreviewPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     lifecycle: { control: 'inline-radio', options: Object.keys(DOCUMENT_LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },
@@ -92,9 +95,6 @@ const meta = {
       ),
     );
   },
-  component: OrdreDuJourPreviewPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Documents/OrdreDuJour',
 } satisfies Meta<typeof OrdreDuJourPreviewPageStory>;
 
 export default meta;

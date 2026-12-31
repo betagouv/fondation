@@ -85,8 +85,8 @@ describe('MissingEvaluation edition', () => {
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: { sessionId: SESSION_ID, propositionId: 'proposition' },
         body: { missingEvaluation: true },
+        path: { propositionId: 'proposition', sessionId: SESSION_ID },
       }),
     );
   });
@@ -103,8 +103,8 @@ describe('MissingEvaluation edition', () => {
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: { sessionId: SESSION_ID, propositionId: 'proposition' },
         body: { missingEvaluation: false },
+        path: { propositionId: 'proposition', sessionId: SESSION_ID },
       }),
     );
   });

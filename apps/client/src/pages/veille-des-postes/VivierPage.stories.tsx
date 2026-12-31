@@ -155,7 +155,17 @@ function VivierPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: { candidatureCount: 3, found: true, poste: 'COUR_D_APPEL' },
+  title: 'Session/CSM/VeilleDesPostes/VivierPage',
+  component: VivierPageStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. \"Voir la candidature\" ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. La colonne \"Poste actuel\" donne le grade et le poste du magistrat dans LOLFI comme sa fiche. Un tiret les remplace quand LOLFI ne les donne pas. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste ou d'une chambre de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet. \"Exporter le fichier Excel\" télécharge les candidatures dans l'ordre du tri. Avec un filtre ou une recherche, une modale demande d'abord s'il faut en tenir compte. La story répond à l'export par une erreur.",
+      },
+    },
+    layout: 'fullscreen',
+  },
   argTypes: {
     candidatureCount: {
       control: 'inline-radio',
@@ -174,6 +184,7 @@ const meta = {
       options: ['COUR_D_APPEL', 'CONSEILLER', 'CHAMBRE_SOCIALE', 'PROFILED_CONSEILLER'],
     },
   },
+  args: { candidatureCount: 3, found: true, poste: 'COUR_D_APPEL' },
   beforeEach: ({ args, msw }) => {
     const vivier = vivierOf(args.candidatureCount);
     msw.use(
@@ -256,17 +267,6 @@ const meta = {
       }),
     );
   },
-  component: VivierPageStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Les candidatures en cours au poste de premier président d'une cour d'appel, ouvertes depuis le nombre de candidatures de sa ligne dans la veille des postes, quel que soit l'appel, de la plus récente à la plus ancienne. Une candidature retirée ou close par la nomination du magistrat n'y figure pas. Le nombre à côté du titre compte les candidatures qui répondent aux filtres. \"Voir la candidature\" ouvre dans un panneau ce que le magistrat a saisi sur le site du CSM et l'appel auquel il répond. Le filtre par statut du magistrat donne le nombre de candidatures de chaque valeur, et la recherche porte sur le magistrat. La colonne \"Poste actuel\" donne le grade et le poste du magistrat dans LOLFI comme sa fiche. Un tiret les remplace quand LOLFI ne les donne pas. Les colonnes \"Magistrat\" et \"Date de candidature\" se trient. La story ne filtre ni ne trie, c'est l'API qui le fait. Le badge \"Statut non vérifié\" explique dans son infobulle ce qu'il signale. Les candidatures en cours au poste de président d'un tribunal judiciaire ont le même écran, comme celles d'un poste ou d'une chambre de la Cour de cassation, ouvertes depuis le bandeau de son sous-onglet. \"Exporter le fichier Excel\" télécharge les candidatures dans l'ordre du tri. Avec un filtre ou une recherche, une modale demande d'abord s'il faut en tenir compte. La story répond à l'export par une erreur.",
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Session/CSM/VeilleDesPostes/VivierPage',
 } satisfies Meta<StoryArgs>;
 
 export default meta;

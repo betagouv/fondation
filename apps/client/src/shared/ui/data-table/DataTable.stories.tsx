@@ -24,6 +24,9 @@ function DataTableStory({
 const WITHOUT_INFINITE_SCROLL = { arg: 'infiniteScroll', truthy: false } as const;
 
 const meta = {
+  title: 'Shared/DataTable',
+  component: DataTableStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     enableSorting: {
       control: 'boolean',
@@ -78,9 +81,6 @@ const meta = {
     rowTint: undefined,
     withSelection: false,
   },
-  component: DataTableStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Shared/DataTable',
 } satisfies Meta<typeof DataTableStory>;
 
 export default meta;

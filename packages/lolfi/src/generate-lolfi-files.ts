@@ -341,6 +341,7 @@ export async function* generateLolfiFiles(
         ...otherMagistrats.map((candidate) => ({ candidate, session: { createdAt: '01/01/2026' } })),
       ]
         .filter(({ candidate }) => !absentMagistratIds.has(candidate.id))
+        // oxlint-disable-next-line sort-keys -- the order of the columns of the extraction
         .map(({ candidate, session }) => ({
           civilite: candidate.civilite ?? 'M.',
           date_grade: candidate.gradeDate ?? null,

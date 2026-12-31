@@ -43,25 +43,25 @@ export class LolfiGradesIngestor {
         }
 
         if (!massGrades.has(grade)) {
-          grades.set(grade, { grade, libelle, tri, masse_grade });
+          grades.set(grade, { grade, libelle, masse_grade, tri });
         }
       }
 
       await self.flush({
-        grades,
-        massGrades,
         fileId: options.file.id,
+        grades,
         jobId: options.job.id,
+        massGrades,
         result: mappingResult,
       });
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'grades',
-      schema: RawGradeSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawGradeSchema,
+      tag: 'grades',
     });
 
     return { success: success && mappingResult.success };
@@ -80,9 +80,9 @@ export class LolfiGradesIngestor {
         insertGradesRawQuery([
           ...props.massGrades.values().map((x) => ({
             grade: x.masse_grade,
-            tri: x.mg_tri,
             libelle: x.mg_libelle,
             masse_grade: null,
+            tri: x.mg_tri,
           })),
 
           ...props.grades.values(),

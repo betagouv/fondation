@@ -209,8 +209,8 @@ export function appelACandidaturesTitleOf(appel: {
   type: AppelACandidaturesType;
 }): string {
   const titles = {
-    JURIDICTIONS: headOfJuridictionTitlesOf(appel.juridictions),
     JURIDICTION_TYPES: generalAppelHeadOfJuridictionTitlesOf(appel.targetJuridictionTypes),
+    JURIDICTIONS: headOfJuridictionTitlesOf(appel.juridictions),
     POSTES: sortedByHierarchy(appel.targetPostes.map(({ fonction }) => fonction)).map(
       (fonction) => COUR_DE_CASSATION_FONCTION_TITLES[fonction].man,
     ),

@@ -527,13 +527,6 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
         : undefined;
 
       yield {
-        ordreDuJourEditedAt: ordreDuJourPropositionText?.at?.toISOString() ?? null,
-        ordreDuJourEditedBy: ordreDuJourPropositionText?.by ?? null,
-        ordreDuJourHtml: ordreDuJourPropositionText?.html ?? null,
-        ordreDuJourId: proposition.propositionId
-          ? (ctx.propositionOrdresDuJour.get(proposition.propositionId) ?? null)
-          : null,
-        propositionId: proposition.propositionId,
         edited: editedProposition,
         editedAt: editedProposition ? (userDefinedProposition?.editedAt?.toISOString() ?? null) : null,
         editedBy: editedProposition ? (userDefinedProposition?.editedBy ?? null) : null,
@@ -543,7 +536,14 @@ export function* procesVerbalBlocks(ctx: ProcesVerbalRenderContext): Iterable<Do
         kind: 'proposition',
         name: proposition.name,
         note: proposition.note,
+        ordreDuJourEditedAt: ordreDuJourPropositionText?.at?.toISOString() ?? null,
+        ordreDuJourEditedBy: ordreDuJourPropositionText?.by ?? null,
+        ordreDuJourHtml: ordreDuJourPropositionText?.html ?? null,
+        ordreDuJourId: proposition.propositionId
+          ? (ctx.propositionOrdresDuJour.get(proposition.propositionId) ?? null)
+          : null,
         outdated: Boolean(userDefinedProposition?.isOutdated),
+        propositionId: proposition.propositionId,
         weight: issueWeight++,
       };
     }

@@ -99,8 +99,8 @@ const appelsACandidaturesKeys = {
 function selectAppelsACandidatures(data: InfiniteData<ListedAppelsACandidaturesDto>) {
   return {
     items: data.pages.flatMap((page) => page.items),
-    totalCount: data.pages.at(-1)?.totalCount ?? 0,
     statuses: data.pages.at(-1)?.statuses ?? [],
+    totalCount: data.pages.at(-1)?.totalCount ?? 0,
     types: data.pages.at(-1)?.types ?? [],
     years: data.pages.at(-1)?.years ?? [],
   };
@@ -126,10 +126,11 @@ export function useAppelsACandidaturesQuery(props: AppelsACandidaturesList) {
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: appelsACandidaturesKeys.listOf(props),
     select: selectAppelsACandidatures,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 
@@ -207,10 +208,11 @@ export function usePosteCandidaturesQuery(props: {
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: [...posteKey, status] as const,
     select: selectPosteCandidatures,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 

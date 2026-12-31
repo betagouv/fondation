@@ -7,39 +7,39 @@ import { AutoAffectations } from './auto-affectations';
 
 describe('automated affectation', () => {
   const session: { formation: FormationEnum; date: DateOnly } = {
-    formation: 'PARQUET',
     date: new DateOnly(2025, 12, 10),
+    formation: 'PARQUET',
   };
 
   it('should use the rapport contributions count to auto affect membres to propositions', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        excludedJuridictions: new Set(['CA  RENNES']),
         affectationCountPerGrade: new Map([['G1', 10]]),
+        excludedJuridictions: new Set(['CA  RENNES']),
         id: 'membreId',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        excludedJuridictions: new Set(['CA  STRASBOURG']),
         affectationCountPerGrade: new Map([['G1', 5]]),
+        excludedJuridictions: new Set(['CA  STRASBOURG']),
         id: 'membreId2',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        excludedJuridictions: new Set(['CA  LYON']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  LYON']),
         id: 'membreId3',
+        session,
       }),
     ];
 
     const proposition = AutoAffectationProposition.from({
-      session,
-      id: 'proposition-id',
-      targetedJuridiction: 'TGI  NANTES',
-      targetedGrade: 'G2',
       currentJuridiction: 'TGI NANTES',
+      id: 'proposition-id',
       number: 1,
+      session,
+      targetedGrade: 'G2',
+      targetedJuridiction: 'TGI  NANTES',
     });
 
     const result = AutoAffectations.from({
@@ -58,29 +58,29 @@ describe('automated affectation', () => {
   it('should distribute propositions by grade between membres', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: null,
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: null,
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', number: 2, session, targetedGrade: 'G3sup', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES' }),
 
-      AutoAffectationProposition.from({ id: 'proposition-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
-      AutoAffectationProposition.from({ id: 'proposition-6', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 6, session }),
-      AutoAffectationProposition.from({ id: 'proposition-7', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-5', number: 5, session, targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-6', number: 6, session, targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-7', number: 7, session, targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -103,30 +103,30 @@ describe('automated affectation', () => {
   it('should affect the same number of propositions to membres, despite their workload', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: null,
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: null,
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: null,
         affectationCountPerGrade: new Map([['G3sup', 3]]),
+        excludedJuridictions: null,
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 3, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', number: 2, session, targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  RENNES' }),
 
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 4, session }),
-      AutoAffectationProposition.from({ id: 'proposition-5', targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 5, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-5', number: 5, session, targetedGrade: 'G2', targetedJuridiction: 'CA  RENNES' }),
 
-      AutoAffectationProposition.from({ id: 'proposition-7', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 7, session }),
-      AutoAffectationProposition.from({ id: 'proposition-8', targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES', currentJuridiction: 'CA  RENNES', number: 8, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-7', number: 7, session, targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-8', number: 8, session, targetedGrade: 'G1', targetedJuridiction: 'CA  RENNES' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -149,22 +149,22 @@ describe('automated affectation', () => {
   it('should not affect anyone if no juridiction is compatible', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  NANTES']),
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  NANTES']),
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 1, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -176,25 +176,25 @@ describe('automated affectation', () => {
   it('should ignore non affectable propositions', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  NANTES']),
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  NANTES']),
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', number: 2, session, targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -210,25 +210,25 @@ describe('automated affectation', () => {
   it('should exchanges propositions between membres in case of juridiction exclusion', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set([]),
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: new Set(['CA  STRASBOURG']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  STRASBOURG']),
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', number: 2, session, targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -245,25 +245,25 @@ describe('automated affectation', () => {
   it('should exchanges propositions between membres in case of juridiction exclusion for the first membre', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: new Set(['CA  NANTES']),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(['CA  NANTES']),
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set([]),
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', number: 2, session, targetedGrade: 'G3', targetedJuridiction: 'CA  NANTES' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  STRASBOURG' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -280,25 +280,25 @@ describe('automated affectation', () => {
   it('should exchange propositions between membres when the first membre is déporté on a proposition', () => {
     const membres = [
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId1',
-        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set([]),
+        id: 'membreId1',
+        session,
       }),
       AutoAffectationMembre.from({
-        session,
-        id: 'membreId2',
-        excludedJuridictions: new Set([]),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set([]),
+        id: 'membreId2',
+        session,
       }),
     ];
 
     // oxfmt-ignore
     const propositions: AutoAffectationProposition[] = [
-      AutoAffectationProposition.from({ id: 'proposition-1', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 1, session }),
-      AutoAffectationProposition.from({ id: 'proposition-2', membreDeporteIds: new Set(['membreId1']), targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 2, session }),
-      AutoAffectationProposition.from({ id: 'proposition-3', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 3, session }),
-      AutoAffectationProposition.from({ id: 'proposition-4', targetedGrade: 'G3', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  RENNES', number: 4, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-1', number: 1, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-2', membreDeporteIds: new Set(['membreId1']), number: 2, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-3', number: 3, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  RENNES', id: 'proposition-4', number: 4, session, targetedGrade: 'G3', targetedJuridiction: 'CA  LYON' }),
     ];
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });
@@ -315,16 +315,16 @@ describe('automated affectation', () => {
   it('should handle large affectations', () => {
     const membres = Array.from({ length: 18 }).map((_, i) =>
       AutoAffectationMembre.from({
-        session,
-        id: `membreId${i + 1}`,
-        excludedJuridictions: new Set(),
         affectationCountPerGrade: new Map(),
+        excludedJuridictions: new Set(),
+        id: `membreId${i + 1}`,
+        session,
       }),
     );
 
     const propositions = Array.from({ length: 65 }).map((_, i) =>
       // oxfmt-ignore
-      AutoAffectationProposition.from({ id: `proposition-${i + 1}`, targetedGrade: 'G2', targetedJuridiction: 'CA  LYON', currentJuridiction: 'CA  LYON', number: i + 1, session }),
+      AutoAffectationProposition.from({ currentJuridiction: 'CA  LYON', id: `proposition-${i + 1}`, number: i + 1, session, targetedGrade: 'G2', targetedJuridiction: 'CA  LYON' }),
     );
 
     const autoAffectations = AutoAffectations.from({ membres, propositions });

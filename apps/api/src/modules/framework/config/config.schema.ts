@@ -65,8 +65,8 @@ export const ConfigSchema = z.object({
   scalingo: z.preprocess(
     () => ({}),
     z.object({
-      appName: z.prefault(z.string().optional(), process.env.SCALINGO_APP_NAME),
       apiKey: z.prefault(z.string().optional(), process.env.SCALINGO_API_KEY),
+      appName: z.prefault(z.string().optional(), process.env.SCALINGO_APP_NAME),
     }),
   ),
 
@@ -96,13 +96,6 @@ export const ConfigSchema = z.object({
     () => ({}),
     z
       .object({
-        domain: z.prefault(
-          z
-            .url({ protocol: /https/ })
-            .refine((x) => new URL(x).origin === x)
-            .optional(),
-          process.env.PRO_CONNECT_DOMAIN,
-        ),
         clientId: z.prefault(
           z
             .string()
@@ -118,6 +111,13 @@ export const ConfigSchema = z.object({
             .optional()
             .transform((x) => (x === '' ? undefined : x)),
           process.env.PRO_CONNECT_CLIENT_SECRET,
+        ),
+        domain: z.prefault(
+          z
+            .url({ protocol: /https/ })
+            .refine((x) => new URL(x).origin === x)
+            .optional(),
+          process.env.PRO_CONNECT_DOMAIN,
         ),
       })
       .transform(({ clientId, clientSecret, domain }) =>

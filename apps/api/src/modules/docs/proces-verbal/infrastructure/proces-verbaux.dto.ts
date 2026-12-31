@@ -10,14 +10,14 @@ import { DocBlockSchema, ProcesVerbalPropositionNoteSchema } from '../domain/pro
 export class CreatedProcesVerbalDto extends createZodDto(z.object({ id: z.uuid() })) {}
 
 const updateProcesVerbalDtoSchema = z.object({
-  seanceDate: dateOnlyJsonSchema,
-  seanceTime: timeOnlySchema,
-  seanceEndingTime: timeOnlySchema,
-  hasRenunciation: z.boolean(),
-  representantDsjId: z.string(),
-  presidentDeSeanceId: z.uuid(),
-  secretaireDeSeanceId: z.uuid(),
   absentMembreIds: z.array(z.uuid()),
+  hasRenunciation: z.boolean(),
+  presidentDeSeanceId: z.uuid(),
+  representantDsjId: z.string(),
+  seanceDate: dateOnlyJsonSchema,
+  seanceEndingTime: timeOnlySchema,
+  seanceTime: timeOnlySchema,
+  secretaireDeSeanceId: z.uuid(),
 });
 
 const createProcesVerbalDtoSchema = updateProcesVerbalDtoSchema.extend({ ordreDuJourId: z.uuid() });

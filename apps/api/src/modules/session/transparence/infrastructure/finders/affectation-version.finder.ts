@@ -20,13 +20,13 @@ export class AffectationVersionFinder {
   @Transactional(Propagation.Mandatory)
   async last(query: { sessionId: string }): Promise<OptionalAffectationVersion> {
     const { _max } = await this.db.tx.affectationVersion.aggregate({
-      where: { sessionId: query.sessionId },
       _max: { version: true },
+      where: { sessionId: query.sessionId },
     });
 
     return this.version({
-      version: _max.version,
       sessionId: query.sessionId,
+      version: _max.version,
     });
   }
 
@@ -34,13 +34,13 @@ export class AffectationVersionFinder {
   @Transactional(Propagation.Mandatory)
   async lastPublished(query: { sessionId: string }) {
     const { _max } = await this.db.tx.affectationVersion.aggregate({
-      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
       _max: { version: true },
+      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
     });
 
     return this.version({
-      version: _max.version,
       sessionId: query.sessionId,
+      version: _max.version,
     });
   }
 
@@ -79,24 +79,24 @@ export class AffectationVersionFinder {
 
     const version = await this.db.tx.affectationVersion.findFirst({
       select: {
-        id: true,
-        version: true,
-        statut: true,
         datePublication: true,
-        user: { select: { id: true, firstName: true, lastName: true } },
+        id: true,
+        statut: true,
+        user: { select: { firstName: true, id: true, lastName: true } },
+        version: true,
       } satisfies Prisma.AffectationVersionSelect,
-      where: { version: props.version, sessionId: props.sessionId },
+      where: { sessionId: props.sessionId, version: props.version },
     });
 
     if (!version) return OptionalAffectationVersion.none();
 
     return OptionalAffectationVersion.some({
       '@type': 'fr.csm.fondation.affectations.version.some',
-      id: version.id,
-      version: version.version,
       author: version.user ?? null,
+      id: version.id,
       publicationDate: version.datePublication?.toISOString() ?? null,
       status: version.statut,
+      version: version.version,
     });
   }
 
@@ -199,7 +199,7 @@ export class OptionalAffectationVersion<V extends FoundAffectationVersion = Foun
   }
 
   get optionalId(): SomeAffectationVersion['id'] | undefined {
-    return this.map({ some: ({ id }) => id, none: () => undefined });
+    return this.map({ none: () => undefined, some: ({ id }) => id });
   }
 
   /** @throws */

@@ -78,73 +78,73 @@ function useSgSessionPropositionsColumns() {
   return useMemo(
     () => [
       h.accessor('content.numeroDeProposition', {
-        id: 'propositionNumber',
         cell: propositionNumberCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
+        id: 'propositionNumber',
         size: 42,
         sortDescFirst: true,
       }),
 
       h.accessor('content.nomMagistrat', {
-        id: 'name',
         cell: magistratCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Magistrat' }),
+        id: 'name',
         size: 250,
       }),
 
       h.accessor('content.posteCible', {
-        id: 'targetedGrade',
         cell: posteCibleCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Poste cible' }),
+        id: 'targetedGrade',
         size: 240,
         sortDescFirst: true,
       }),
 
       h.accessor('content.observantsAnnonces', {
-        id: 'observants',
         cell: observantsCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Observant(s)' }),
+        id: 'observants',
         size: 170,
       }),
 
       h.accessor('priorites', {
-        id: 'priorites',
         cell: prioritesCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Priorité(s)' }),
+        id: 'priorites',
         meta: { filters: filters.priorites },
         size: 110,
       }),
 
       h.accessor('rapporteurs', {
-        id: 'rapporteurs',
         cell: rapporteursCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Rapporteur(s)' }),
+        id: 'rapporteurs',
         meta: { filters: filters.rapporteurs },
         size: 130,
       }),
 
       h.accessor('content.issue', {
-        id: 'issue',
         cell: issueCell,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Issue' }),
+        id: 'issue',
         meta: { filters: filters.issues },
         size: 80,
       }),
 
       h.accessor('content.status', {
-        id: 'status',
         cell: statusCell,
         enableSorting: false,
         header: () => (
           <span className="block text-center">{formatMessage({ defaultMessage: 'Statut' })}</span>
         ),
+        id: 'status',
         size: 120,
       }),
     ],

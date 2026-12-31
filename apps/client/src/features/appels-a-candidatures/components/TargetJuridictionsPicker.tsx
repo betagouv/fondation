@@ -95,13 +95,13 @@ export function TargetJuridictionsPicker(props: {
                   >
                     <Tag
                       nativeButtonProps={{
-                        type: 'button',
                         onClick: () =>
                           props.onGuidelinesAdaptationsChange(
                             props.guidelinesAdaptations.includes(juridiction.id)
                               ? props.guidelinesAdaptations.filter((id) => id !== juridiction.id)
                               : [...props.guidelinesAdaptations, juridiction.id],
                           ),
+                        type: 'button',
                       }}
                       pressed={props.guidelinesAdaptations.includes(juridiction.id)}
                       small

@@ -7,13 +7,13 @@ import { MEMBRE_FORMATIONS } from '../membre.utils';
 
 export class ListMembresQueryDto extends createZodDto(
   z.object({
-    sortBy: z.enum(['firstName', 'lastName']).optional(),
-    sortDirection: z.enum(['asc', 'desc']).default('asc').optional(),
-    search: z.string().trim().optional(),
     formations: z.preprocess(
       (x) => (isDefined(x) ? ([] as unknown[]).concat(x) : x),
       z.array(z.enum(MEMBRE_FORMATIONS)).optional(),
     ),
+    search: z.string().trim().optional(),
+    sortBy: z.enum(['firstName', 'lastName']).optional(),
+    sortDirection: z.enum(['asc', 'desc']).default('asc').optional(),
     statuses: z.preprocess(
       (x) => (isDefined(x) ? ([] as unknown[]).concat(x) : x),
       z.array(z.enum(USER_STATUSES)).nonempty().default(['ACTIVE']),

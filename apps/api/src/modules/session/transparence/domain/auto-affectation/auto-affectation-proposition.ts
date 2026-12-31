@@ -35,8 +35,8 @@ export class AutoAffectationProposition {
       props.session.formation,
       props.targetedGrade,
       AutoAffectationWorkload.from({
-        sessionDate: props.session.date,
         grade: props.targetedGrade,
+        sessionDate: props.session.date,
       }),
       props.membreDeporteIds ?? new Set(),
       props.magistratExcludedMembreIds ?? new Set(),

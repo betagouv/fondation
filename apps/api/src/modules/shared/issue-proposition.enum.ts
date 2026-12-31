@@ -35,6 +35,7 @@ const FINAL_ISSUES = Object.freeze(
 );
 
 const ISSUES_IN_SELECTION_ORDER = Object.freeze(
+  // oxlint-disable-next-line sort-keys -- the order of the choice lists
   Object.values({
     AVIS_CONFORME_OU_FAVORABLE: 'AVIS_CONFORME_OU_FAVORABLE',
     AVIS_NON_CONFORME_OU_DEFAVORABLE: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',

@@ -17,6 +17,6 @@ export class HealthModule {
       return { module: HealthModule };
     }
 
-    return { module: HealthModule, controllers: [HealthController] };
+    return { controllers: [HealthController], module: HealthModule };
   }
 }

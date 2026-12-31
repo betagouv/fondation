@@ -33,8 +33,7 @@ function ProcesVerbalDocumentEditorStory(
 }
 
 const meta = {
-  args: { deport: true, note: true, noteOutdatedBy: 'DEPORT', outdated: false, rewritten: true },
-  argTypes: { noteOutdatedBy: { control: 'inline-radio', options: ['DEPORT', 'DESIGNATION'] } },
+  title: 'Features/DocumentEditor/ProcesVerbal',
   component: ProcesVerbalDocumentEditorStory,
   parameters: {
     layout: 'fullscreen',
@@ -45,7 +44,8 @@ const meta = {
       path: ROUTE_PATHS.SG.GDS.PROCES_VERBAL_EDIT,
     },
   },
-  title: 'Features/DocumentEditor/ProcesVerbal',
+  argTypes: { noteOutdatedBy: { control: 'inline-radio', options: ['DEPORT', 'DESIGNATION'] } },
+  args: { deport: true, note: true, noteOutdatedBy: 'DEPORT', outdated: false, rewritten: true },
 } satisfies Meta<typeof ProcesVerbalDocumentEditorStory>;
 
 export default meta;

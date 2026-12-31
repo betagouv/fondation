@@ -14,28 +14,28 @@ export type LoginDto = {
 };
 
 export type DetailedUserResponseDto = {
-    userId: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: 'MEMBRE_DU_SIEGE' | 'MEMBRE_DU_PARQUET' | 'MEMBRE_COMMUN' | 'SECRETARIAT_GENERAL';
+    canListDeactivatedMembres: boolean;
+    canManageApiClients: boolean;
+    canManageMagistratEmails: boolean;
+    canManageTechnicalAccounts: boolean;
     displayedRole: {
         id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
         label: string;
         group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
     };
-    formation: 'SIEGE' | 'PARQUET' | null;
-    gender: 'MALE' | 'FEMALE';
-    isImpersonated: boolean;
-    hasUnreadNews: boolean;
-    passwordChange: 'ALLOWED' | 'IMPERSONATED';
-    isAdmin: boolean;
-    titre: string | null;
-    canManageTechnicalAccounts: boolean;
-    canManageApiClients: boolean;
-    canListDeactivatedMembres: boolean;
-    canManageMagistratEmails: boolean;
+    email: string;
+    firstName: string;
     fonctionAuCsm: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | null;
+    formation: 'SIEGE' | 'PARQUET' | null;
+    gender: 'FEMALE' | 'MALE';
+    hasUnreadNews: boolean;
+    isAdmin: boolean;
+    isImpersonated: boolean;
+    lastName: string;
+    passwordChange: 'ALLOWED' | 'IMPERSONATED';
+    role: 'MEMBRE_DU_SIEGE' | 'MEMBRE_DU_PARQUET' | 'MEMBRE_COMMUN' | 'SECRETARIAT_GENERAL';
+    titre: string | null;
+    userId: string;
 };
 
 export type ChangePasswordDto = {
@@ -56,18 +56,19 @@ export type PreparedOpenIdRequestDto = {
 };
 
 export type ListedNewsEditionsDto = {
+    currentPageIndex: number;
     items: Array<{
         previousEdition: {
             publishedOn: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
         } | null;
         publishedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         sections: Array<{
             category: {
@@ -86,14 +87,13 @@ export type ListedNewsEditionsDto = {
             }>;
         }>;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type AuthenticateApiClientDto = {
@@ -107,11 +107,11 @@ export type AuthenticatedApiClientDto = {
      * Sent as `Authorization: Bearer <access_token>`
      */
     access_token: string;
-    token_type: 'Bearer';
     /**
      * Seconds before the token stops working
      */
     expires_in: number;
+    token_type: 'Bearer';
 };
 
 export type AuthenticateApiClientRefusedDto = {
@@ -127,12 +127,17 @@ export type AuthenticateApiClientRefusedDto = {
 
 export type ListedApiClientsDto = {
     items: Array<{
-        id: string;
-        name: string;
         allowedIps: Array<{
             ip: string;
         }>;
         authLimitPerMinute: number;
+        canEndSecretRotation: boolean;
+        canRevoke: boolean;
+        canRotateSecret: boolean;
+        canUpdate: boolean;
+        id: string;
+        lastTokenIssuedAt: string | null;
+        name: string;
         scopes: Array<{
             limitPerMinute: number;
             scope: {
@@ -155,26 +160,24 @@ export type ListedApiClientsDto = {
             since: string;
             value: 'REVOKED';
         };
-        lastTokenIssuedAt: string | null;
-        canEndSecretRotation: boolean;
-        canRevoke: boolean;
-        canRotateSecret: boolean;
-        canUpdate: boolean;
     }>;
+    /**
+     * The bounds of a limit, for the authentication as for a scope
+     */
+    limitPerMinute: {
+        max: number;
+        min: number;
+    };
     /**
      * The scopes a client may be given, each opening one or more routes
      */
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
-        label: string;
-        /**
-         * Names the scope where room is short, as in a table
-         */
-        shortLabel: string;
         /**
          * The limit a client gets when the scope is opened to it
          */
         defaultLimitPerMinute: number;
+        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
+        label: string;
         /**
          * The routes the scope opens, sorted by path then method
          */
@@ -182,14 +185,11 @@ export type ListedApiClientsDto = {
             method: string;
             path: string;
         }>;
+        /**
+         * Names the scope where room is short, as in a table
+         */
+        shortLabel: string;
     }>;
-    /**
-     * The bounds of a limit, for the authentication as for a scope
-     */
-    limitPerMinute: {
-        min: number;
-        max: number;
-    };
     /**
      * How many days the replaced secret may stay valid after a rotation
      */
@@ -200,10 +200,10 @@ export type ListedApiClientsDto = {
 };
 
 export type CreateApiClientDto = {
-    name: string;
     allowedIps: Array<{
         ip: string;
     }>;
+    name: string;
     scopes: Array<{
         id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
     }>;
@@ -260,11 +260,11 @@ export type RotateApiClientSecretDto = {
 };
 
 export type RotatedApiClientSecretDto = {
+    previousSecretValidUntil: string;
     /**
      * Shown this once, like the first one
      */
     secret: string;
-    previousSecretValidUntil: string;
 };
 
 export type ListedMembreSessionRapportsDto = {
@@ -274,7 +274,7 @@ export type ListedMembreSessionRapportsDto = {
         propositionId: string;
         rapport: {
             id: string;
-            state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
+            state: 'EN_COURS' | 'NOUVEAU' | 'PRET_A_SOUTENIR' | 'SOUTENU';
         };
     }>;
 };
@@ -282,7 +282,7 @@ export type ListedMembreSessionRapportsDto = {
 export type FoundPropositionMembresRapportDto = {
     rapport: {
         id: string;
-        state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
+        state: 'EN_COURS' | 'NOUVEAU' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     } | null;
 };
 
@@ -309,51 +309,52 @@ export type GeneratedRapportAttachmentUrlDto = {
 };
 
 export type DetailedRapportDto = {
-    id: string;
-    sessionId: string;
-    propositionId: string;
     comment: string | null;
-    state: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
+    id: string;
     lockedReason: 'CLOSED_SESSION' | 'IMPERSONATION' | null;
+    propositionId: string;
+    sessionId: string;
+    state: 'EN_COURS' | 'NOUVEAU' | 'PRET_A_SOUTENIR' | 'SOUTENU';
     screenshots: Array<{
-        usage: 'EMBEDDED_SCREENSHOT';
-        name: string;
         id: string;
+        name: string;
         url: string;
+        usage: 'EMBEDDED_SCREENSHOT';
     }>;
-    /**
-     * null when the user reads the rapport without opening its attachments
-     */
-    attachmentsVisibility: 'PRIVATE' | 'VISIBLE' | null;
     attachments: Array<{
-        usage: 'ATTACHMENT';
-        name: string;
-        id: string;
-        size: number | null;
         addedAt: string;
         addedBy: {
             id: string;
             name: string;
         } | null;
+        id: string;
+        name: string;
+        size: number | null;
+        usage: 'ATTACHMENT';
     }>;
+    /**
+     * null when the user reads the rapport without opening its attachments
+     */
+    attachmentsVisibility: 'PRIVATE' | 'VISIBLE' | null;
 };
 
 export type UpdateRapportDto = {
     comment?: string;
-    status?: 'NOUVEAU' | 'EN_COURS' | 'PRET_A_SOUTENIR' | 'SOUTENU';
+    status?: 'EN_COURS' | 'NOUVEAU' | 'PRET_A_SOUTENIR' | 'SOUTENU';
 };
 
 export type ListedArchivedSessionsDto = {
+    currentPageIndex: number;
     items: Array<{
+        archivedAt: string;
+        date: {
+            day: number;
+            month: number;
+            year: number;
+        };
+        formation: 'SIEGE' | 'PARQUET';
         id: string;
         name: string;
-        formation: 'SIEGE' | 'PARQUET';
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        archivedAt: string;
         proposingAuthority: {
             id: 'GARDE_DES_SCEAUX';
             label: string;
@@ -363,23 +364,22 @@ export type ListedArchivedSessionsDto = {
             label: string;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type ListedMembreSessionsDto = {
     items: Array<{
         assignedPropositionCount: number;
         date: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         formation: 'SIEGE' | 'PARQUET';
         id: string;
@@ -400,31 +400,31 @@ export type WritePropositionMembreMemoDto = {
 };
 
 export type ListedSessionsDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        name: string;
-        formation: 'SIEGE' | 'PARQUET';
         date: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         dueDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
-        typeDeSaisine: 'TRANSPARENCE_GDS';
+        formation: 'SIEGE' | 'PARQUET';
+        id: string;
+        name: string;
         status: 'TO_VALIDATE' | 'READY' | 'RESTITUE';
+        typeDeSaisine: 'TRANSPARENCE_GDS';
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type CountUsersNewSessionsDto = {
@@ -449,11 +449,11 @@ export type WriteSessionCommentDto = {
 export type ImportSessionFromLodamXlsxDto = {
     file: Blob | File;
     form: {
-        name: string;
-        formation: 'SIEGE' | 'PARQUET';
         date: string;
-        observationClosingDate: string;
         dueDate?: string | null;
+        formation: 'SIEGE' | 'PARQUET';
+        name: string;
+        observationClosingDate: string;
         posteStartDate?: string | null;
     };
 };
@@ -493,12 +493,13 @@ export type CountedSessionAuditionsDto = {
 };
 
 export type ListedSessionAuditionsDto = {
+    currentPageIndex: number;
     items: Array<{
         audition: {
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             time: {
                 hours: number;
@@ -531,56 +532,73 @@ export type ListedSessionAuditionsDto = {
         }>;
         role: 'OBSERVANT' | 'PROPOSED';
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type PaginatedPropositions = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        isArchived: boolean;
-        priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+        auditionDate: {
+            day: number;
+            month: number;
+            year: number;
+        } | null;
+        auditionRequired: boolean;
+        auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
+        auditionTime: {
+            hours: number;
+            minutes: number;
+            seconds: number;
+        } | null;
+        canScheduleAudition: boolean;
+        /**
+         * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+         */
+        canUpdate: boolean;
+        comment: string | null;
+        commentLastChange: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+        } | null;
         content: {
-            /**
-             * always 2
-             */
-            version: number;
-            nomMagistrat: string;
-            numeroDeProposition: number | null;
-            dateEchéance: {
-                year: number;
-                month: number;
-                day: number;
-            } | null;
-            grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-            posteActuel: string | null;
-            posteCible: string | null;
-            gradeCible: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH';
-            rang: string | null;
             dateDeNaissance: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             } | null;
-            historique: string | null;
-            observantsAnnonces: Array<string> | null;
-            datePassageAuGrade: {
-                year: number;
-                month: number;
+            dateEchéance: {
                 day: number;
+                month: number;
+                year: number;
+            } | null;
+            datePassageAuGrade: {
+                day: number;
+                month: number;
+                year: number;
             } | null;
             datePriseDeFonctionPosteActuel: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             } | null;
+            detectedMagistratId: string | null;
+            grade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH' | null;
+            gradeCible: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH';
+            historique: string | null;
             informationCarrière: string | null;
+            issue: {
+                comment: string | null;
+                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
+            } | null;
             juridictions: {
                 current: {
                     id: string;
@@ -591,46 +609,26 @@ export type PaginatedPropositions = {
                     label: string | null;
                 } | null;
             };
-            detectedMagistratId: string | null;
-            issue: {
-                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-                comment: string | null;
-            } | null;
+            nomMagistrat: string;
+            numeroDeProposition: number | null;
+            observantsAnnonces: Array<string> | null;
+            posteActuel: string | null;
+            posteCible: string | null;
+            rang: string | null;
+            /**
+             * always 2
+             */
+            version: number;
             lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
             status: {
-                value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
                 dates: Array<{
-                    year: number;
-                    month: number;
                     day: number;
+                    month: number;
+                    year: number;
                 }>;
+                value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
             };
         };
-        comment: string | null;
-        commentLastChange: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-        } | null;
-        canScheduleAudition: boolean;
-        /**
-         * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
-         */
-        canUpdate: boolean;
-        auditionDate: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        auditionRequired: boolean;
-        auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
-        auditionTime: {
-            hours: number;
-            minutes: number;
-            seconds: number;
-        } | null;
         /**
          * the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
          */
@@ -640,12 +638,36 @@ export type PaginatedPropositions = {
                 label: string | null;
             };
             membre: {
-                id: string;
                 firstName: string;
+                id: string;
                 lastName: string;
             };
         }>;
         expectedRapporteursCount: number | null;
+        hasAttachment: boolean;
+        id: string;
+        isArchived: boolean;
+        /**
+         * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
+         */
+        juridictionSheetRequired: boolean;
+        /**
+         * in protocol order
+         */
+        membresDeportes: Array<{
+            firstName: string;
+            id: string;
+            lastName: string;
+        }>;
+        /**
+         * null when the user keeps no personal notes on this file
+         */
+        memo: {
+            visibility: 'PRIVATE';
+        } | {
+            value: string | null;
+            visibility: 'VISIBLE';
+        } | null;
         missingEvaluation: boolean;
         missingEvaluationComment: string | null;
         nonAffectableMembres: Array<{
@@ -659,33 +681,12 @@ export type PaginatedPropositions = {
             id: string;
             reason: 'RAPPORTEUR';
         }>;
-        /**
-         * the rapporteurs in place who keep the file despite a warning, for the secretariat only
-         */
-        rapporteurWarnings: Array<{
-            id: string;
-            reason: 'EXCLUDED_MAGISTRAT';
-        }>;
-        rapporteurs: Array<{
-            id: string;
-            firstName: string;
-            lastName: string;
-        }>;
-        /**
-         * in protocol order
-         */
-        membresDeportes: Array<{
-            firstName: string;
-            id: string;
-            lastName: string;
-        }>;
         observations: Array<{
-            id: string;
             audition: {
                 date: {
-                    year: number;
-                    month: number;
                     day: number;
+                    month: number;
+                    year: number;
                 };
                 time: {
                     hours: number;
@@ -694,50 +695,49 @@ export type PaginatedPropositions = {
                 };
             } | null;
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
             hasDescription: boolean;
             hasUserComment: boolean;
+            id: string;
             magistrat: {
                 id: string;
                 name: string;
             };
         }>;
-        /**
-         * null when the user keeps no personal notes on this file
-         */
-        memo: {
-            visibility: 'PRIVATE';
-        } | {
-            visibility: 'VISIBLE';
-            value: string | null;
-        } | null;
-        synthese: {
+        priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+        rapporteurs: Array<{
+            firstName: string;
             id: string;
+            lastName: string;
+        }>;
+        /**
+         * the rapporteurs in place who keep the file despite a warning, for the secretariat only
+         */
+        rapporteurWarnings: Array<{
+            id: string;
+            reason: 'EXCLUDED_MAGISTRAT';
+        }>;
+        synthese: {
             canRead: boolean;
             canWrite: boolean;
+            id: string;
             /**
              * null when the synthèse is not shared with the user
              */
             visibility: 'PRIVATE' | 'VISIBLE' | null;
         } | null;
-        hasAttachment: boolean;
-        /**
-         * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
-         */
-        juridictionSheetRequired: boolean;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type DetailedAffectationHistoryDto = {
@@ -765,25 +765,25 @@ export type CountedUnaffectedPropositionsDto = {
 };
 
 export type PropositionsStatusCountDto = {
-    unaffected: number;
     inProgress: number;
-    withIssue: number;
-    total: number;
     missingEvaluation: number;
     missingEvaluationWithComment: number;
+    total: number;
+    unaffected: number;
+    withIssue: number;
 };
 
 export type ListedCurrentlyAffectedRapporteursDto = {
     items: Array<{
-        id: string;
         firstName: string;
+        id: string;
         lastName: string;
     }>;
 };
 
 export type AutoAffectationDto = {
-    propositionIds?: Array<string>;
     excludedMembreIds?: Array<string>;
+    propositionIds?: Array<string>;
 };
 
 export type UpdateCommentDto = {
@@ -836,9 +836,9 @@ export type UpdateAuditionRequestDto = {
 
 export type UpdateAuditionDateDto = {
     auditionDate: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     } | null;
     auditionTime: {
         hours: number;
@@ -848,16 +848,16 @@ export type UpdateAuditionDateDto = {
 };
 
 export type DefineIssuePropositionsDto = {
+    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
     items: Array<{
         comment: string | null;
         propositionId: string;
     }>;
-    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
 };
 
 export type DefineIssuePropositionDto = {
-    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
     comment: string | null;
+    issue: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ' | null;
 };
 
 export type UploadSessionAttachmentsDto = {
@@ -873,13 +873,13 @@ export type RenameAttachmentDto = {
 
 export type ListedSessionAttachmentDto = {
     items: Array<{
-        name: string;
-        id: string;
         addedAt: string;
         addedBy: {
             id: string;
             name: string;
         } | null;
+        id: string;
+        name: string;
         size: number | null;
     }>;
 };
@@ -903,15 +903,15 @@ export type ListedPropositionAttachmentDto = {
      */
     canManageAttachments: boolean;
     items: Array<{
-        id: string;
-        name: string;
-        size: number | null;
-        type: 'AUTRE' | 'FICHE_DE_JURIDICTION' | 'NOTE_INTENTION';
         addedAt: string;
         addedBy: {
             id: string;
             name: string;
         } | null;
+        id: string;
+        name: string;
+        size: number | null;
+        type: 'AUTRE' | 'FICHE_DE_JURIDICTION' | 'NOTE_INTENTION';
     }>;
 };
 
@@ -922,44 +922,61 @@ export type DetailedPropositionAttachmentDto = {
 };
 
 export type DetailedPropositionDto = {
-    id: string;
-    isArchived: boolean;
-    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+    auditionDate: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    auditionRequired: boolean;
+    auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
+    auditionTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+    } | null;
+    canScheduleAudition: boolean;
+    /**
+     * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
+     */
+    canUpdate: boolean;
+    comment: string | null;
+    commentLastChange: {
+        at: string;
+        by: {
+            id: string;
+            name: string;
+        } | null;
+    } | null;
     content: {
-        /**
-         * always 2
-         */
-        version: number;
-        nomMagistrat: string;
-        numeroDeProposition: number | null;
-        dateEchéance: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-        posteActuel: string | null;
-        posteCible: string | null;
-        gradeCible: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH';
-        rang: string | null;
         dateDeNaissance: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
-        historique: string | null;
-        observantsAnnonces: Array<string> | null;
-        datePassageAuGrade: {
-            year: number;
-            month: number;
+        dateEchéance: {
             day: number;
+            month: number;
+            year: number;
+        } | null;
+        datePassageAuGrade: {
+            day: number;
+            month: number;
+            year: number;
         } | null;
         datePriseDeFonctionPosteActuel: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
+        detectedMagistratId: string | null;
+        grade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH' | null;
+        gradeCible: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH';
+        historique: string | null;
         informationCarrière: string | null;
+        issue: {
+            comment: string | null;
+            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
+        } | null;
         juridictions: {
             current: {
                 id: string;
@@ -970,46 +987,26 @@ export type DetailedPropositionDto = {
                 label: string | null;
             } | null;
         };
-        detectedMagistratId: string | null;
-        issue: {
-            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-            comment: string | null;
-        } | null;
+        nomMagistrat: string;
+        numeroDeProposition: number | null;
+        observantsAnnonces: Array<string> | null;
+        posteActuel: string | null;
+        posteCible: string | null;
+        rang: string | null;
+        /**
+         * always 2
+         */
+        version: number;
         lockedReason: 'ARCHIVED_SESSION' | 'RESTITUE' | null;
         status: {
-            value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
             dates: Array<{
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             }>;
+            value: 'A_RESTITUER' | 'DSJ_PLANNED' | 'DSJ_RESTITUE';
         };
     };
-    comment: string | null;
-    commentLastChange: {
-        at: string;
-        by: {
-            id: string;
-            name: string;
-        } | null;
-    } | null;
-    canScheduleAudition: boolean;
-    /**
-     * updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert
-     */
-    canUpdate: boolean;
-    auditionDate: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
-    auditionRequired: boolean;
-    auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
-    auditionTime: {
-        hours: number;
-        minutes: number;
-        seconds: number;
-    } | null;
     /**
      * the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat
      */
@@ -1019,12 +1016,36 @@ export type DetailedPropositionDto = {
             label: string | null;
         };
         membre: {
-            id: string;
             firstName: string;
+            id: string;
             lastName: string;
         };
     }>;
     expectedRapporteursCount: number | null;
+    hasAttachment: boolean;
+    id: string;
+    isArchived: boolean;
+    /**
+     * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
+     */
+    juridictionSheetRequired: boolean;
+    /**
+     * in protocol order
+     */
+    membresDeportes: Array<{
+        firstName: string;
+        id: string;
+        lastName: string;
+    }>;
+    /**
+     * null when the user keeps no personal notes on this file
+     */
+    memo: {
+        visibility: 'PRIVATE';
+    } | {
+        value: string | null;
+        visibility: 'VISIBLE';
+    } | null;
     missingEvaluation: boolean;
     missingEvaluationComment: string | null;
     nonAffectableMembres: Array<{
@@ -1038,33 +1059,12 @@ export type DetailedPropositionDto = {
         id: string;
         reason: 'RAPPORTEUR';
     }>;
-    /**
-     * the rapporteurs in place who keep the file despite a warning, for the secretariat only
-     */
-    rapporteurWarnings: Array<{
-        id: string;
-        reason: 'EXCLUDED_MAGISTRAT';
-    }>;
-    rapporteurs: Array<{
-        id: string;
-        firstName: string;
-        lastName: string;
-    }>;
-    /**
-     * in protocol order
-     */
-    membresDeportes: Array<{
-        firstName: string;
-        id: string;
-        lastName: string;
-    }>;
     observations: Array<{
-        id: string;
         audition: {
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             time: {
                 hours: number;
@@ -1073,95 +1073,95 @@ export type DetailedPropositionDto = {
             };
         } | null;
         date: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
         hasDescription: boolean;
         hasUserComment: boolean;
+        id: string;
         magistrat: {
             id: string;
             name: string;
         };
     }>;
-    /**
-     * null when the user keeps no personal notes on this file
-     */
-    memo: {
-        visibility: 'PRIVATE';
-    } | {
-        visibility: 'VISIBLE';
-        value: string | null;
-    } | null;
-    synthese: {
+    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+    rapporteurs: Array<{
+        firstName: string;
         id: string;
+        lastName: string;
+    }>;
+    /**
+     * the rapporteurs in place who keep the file despite a warning, for the secretariat only
+     */
+    rapporteurWarnings: Array<{
+        id: string;
+        reason: 'EXCLUDED_MAGISTRAT';
+    }>;
+    synthese: {
         canRead: boolean;
         canWrite: boolean;
+        id: string;
         /**
          * null when the synthèse is not shared with the user
          */
         visibility: 'PRIVATE' | 'VISIBLE' | null;
     } | null;
-    hasAttachment: boolean;
-    /**
-     * the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden
-     */
-    juridictionSheetRequired: boolean;
 };
 
 export type DetailedSessionDto = {
-    id: string;
-    name: string;
-    label: string;
-    formation: 'SIEGE' | 'PARQUET';
-    issues: Array<{
-        commentRequired: boolean;
-        label: string;
-        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-    }>;
     date: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     };
     dateRange: {
         max: string;
         min: string;
     };
-    observationsClosingDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    dueDate: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
     dsjPresentationDate: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     } | null;
-    posteStartDate: {
-        year: number;
-        month: number;
+    dueDate: {
         day: number;
+        month: number;
+        year: number;
+    } | null;
+    formation: 'SIEGE' | 'PARQUET';
+    id: string;
+    isArchivable: boolean;
+    isArchived: boolean;
+    isDeletable: boolean;
+    issues: Array<{
+        commentRequired: boolean;
+        label: string;
+        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
+    }>;
+    isValidated: boolean;
+    label: string;
+    name: string;
+    observationsClosingDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
+    posteStartDate: {
+        day: number;
+        month: number;
+        year: number;
     } | null;
     typeDeSaisine: 'TRANSPARENCE_GDS';
-    isValidated: boolean;
-    isDeletable: boolean;
-    isArchived: boolean;
-    isArchivable: boolean;
 };
 
 export type UpdateSessionDto = {
-    name: string;
     date: string;
-    observationsClosingDate: string;
-    dueDate: string | null;
     dsjPresentationDate: string | null;
+    dueDate: string | null;
+    name: string;
+    observationsClosingDate: string;
     posteStartDate: string | null;
 };
 
@@ -1185,8 +1185,8 @@ export type IncludedFilesInSyntheseContentDto = {
     items: Array<{
         id: string;
         name: string;
-        url: string;
         type: string;
+        url: string;
     }>;
 };
 
@@ -1206,19 +1206,10 @@ export type GeneratedSyntheseAttachmentPublicUrlDto = {
 };
 
 export type DetailedSyntheseDto = {
-    isArchived: boolean;
-    name: string | null;
-    detectedMagistratId: string | null;
-    rank: string | null;
-    birthDate: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
     auditionDate: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     } | null;
     auditionRequired: boolean;
     auditionRequirement: 'POSTE' | 'SECRETARIAT' | null;
@@ -1227,39 +1218,37 @@ export type DetailedSyntheseDto = {
         minutes: number;
         seconds: number;
     } | null;
-    canScheduleAudition: boolean;
-    rapporteursMissing: boolean;
-    missingEvaluation: boolean;
-    grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-    poste: string | null;
-    targetedGrade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
-    targetedPoste: string | null;
-    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
     biography: string;
-    lastPosteDate: {
-        year: number;
-        month: number;
+    birthDate: {
         day: number;
+        month: number;
+        year: number;
     } | null;
+    canScheduleAudition: boolean;
+    detectedMagistratId: string | null;
+    grade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH' | null;
+    isArchived: boolean;
+    lastPosteDate: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    missingEvaluation: boolean;
+    name: string | null;
+    poste: string | null;
+    priorites: Array<'ETOILE' | 'OUTRE_MER' | 'PROFILE'>;
+    rank: string | null;
+    rapporteursMissing: boolean;
+    targetedGrade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH' | null;
+    targetedPoste: string | null;
     observantsAnnonces: Array<string>;
     issue: {
-        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-        label: string;
         comment: string | null;
+        label: string;
         status: 'FINAL' | 'PENDING';
+        value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
     } | null;
     synthese: {
-        /**
-         * renaming or detaching the files, not adding some
-         */
-        canManageAttachments: boolean;
-        canWrite: boolean;
-        content: string;
-        author: {
-            id: string;
-            firstName: string;
-            lastName: string;
-        } | null;
         attachments: Array<{
             addedAt: string;
             addedBy: {
@@ -1271,16 +1260,27 @@ export type DetailedSyntheseDto = {
             size: number | null;
             type: string;
         }>;
+        author: {
+            firstName: string;
+            id: string;
+            lastName: string;
+        } | null;
+        /**
+         * renaming or detaching the files, not adding some
+         */
+        canManageAttachments: boolean;
+        canWrite: boolean;
+        content: string;
+        readers: Array<{
+            firstName: string;
+            id: string;
+            lastName: string;
+        }>;
         screenshots: Array<{
             id: string;
             name: string;
             type: string;
             url: string;
-        }>;
-        readers: Array<{
-            id: string;
-            firstName: string;
-            lastName: string;
         }>;
     };
 };
@@ -1298,40 +1298,40 @@ export type ListedSyntheseReadersDto = {
 };
 
 export type PaginatedMembreListItemDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        firstName: string;
-        lastName: string;
-        formation: {
-            id: 'COMMUN' | 'PARQUET' | 'SIEGE';
-            label: string;
-        };
         excludedJuridictions: Array<{
             id: string;
             label: string | null;
         }>;
+        firstName: string;
+        formation: {
+            id: 'COMMUN' | 'PARQUET' | 'SIEGE';
+            label: string;
+        };
+        id: string;
+        lastName: string;
         status: 'ACTIVE' | 'DEACTIVATED';
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type DetailedMembreDto = {
-    id: string;
     email: string;
     firstName: string;
-    lastName: string;
     formation: {
         id: 'COMMUN' | 'PARQUET' | 'SIEGE';
         label: string;
     };
     gender: string;
+    id: string;
+    lastName: string;
     titre: string | null;
     titreDeDeport: string | null;
     excludedJuridictions: Array<{
@@ -1339,10 +1339,6 @@ export type DetailedMembreDto = {
         label: string | null;
     }>;
     excludedMagistrats: Array<{
-        id: string;
-        name: string;
-        status: 'ACTIVE' | 'INACTIVE';
-        grade: string | null;
         currentPoste: {
             fonction: {
                 id: string;
@@ -1353,11 +1349,15 @@ export type DetailedMembreDto = {
                 label: string | null;
             };
         } | null;
+        grade: string | null;
+        id: string;
+        name: string;
+        status: 'ACTIVE' | 'INACTIVE';
     }>;
     stats: Array<{
         count: number;
+        targetedGrade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH';
         year: number;
-        targetedGrade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH';
     }>;
 };
 
@@ -1383,81 +1383,81 @@ export type ListedJuridictions = {
 };
 
 export type IngestedLolfiArchiveDto = {
-    id: number;
-    status: 'STARTED' | 'FAILED';
     errors?: Array<{
-        type: 'LolfiHashError';
-        message: string;
-        expected?: string;
         computed: string;
+        expected?: string;
         file: string;
+        message: string;
+        type: 'LolfiHashError';
     } | {
-        type: 'LolfiMissingFileError';
         message: string;
         missingFile: string;
+        type: 'LolfiMissingFileError';
     } | {
-        type: 'Unknown';
         message: string;
+        type: 'Unknown';
     }>;
+    id: number;
+    status: 'STARTED' | 'FAILED';
 };
 
 export type JobStatusEnum = 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
 
 export type PaginatedJobsDto = {
-    items: Array<{
-        id: number;
-        status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
-        createdAt: string;
-        startedAt: string | null;
-        endedAt: string | null;
-    }>;
-    totalCount: number;
     currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
+    items: Array<{
+        createdAt: string;
+        endedAt: string | null;
+        id: number;
+        startedAt: string | null;
+        status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
+    }>;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type DetailedJobDto = {
-    id: number;
     createdAt: string;
-    startedAt: string | null;
     endedAt: string | null;
-    status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
-    messages: Array<{
-        severity: 'ERROR' | 'WARNING';
-        text: string;
-    }>;
     files: Array<{
-        id: string;
-        name: string;
-        fileSha256: string;
-        status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
-        startedAt: string | null;
         endedAt: string | null;
-        requirements: Array<{
-            requiredFileId: string;
-        }>;
+        fileSha256: string;
+        id: string;
         messages: Array<{
             entityId: string | null;
             entityNumber: number | null;
             severity: 'ERROR' | 'WARNING';
             text: string;
         }>;
+        name: string;
+        requirements: Array<{
+            requiredFileId: string;
+        }>;
+        startedAt: string | null;
+        status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
     }>;
+    id: number;
+    messages: Array<{
+        severity: 'ERROR' | 'WARNING';
+        text: string;
+    }>;
+    startedAt: string | null;
+    status: 'IDLE' | 'RUNNING' | 'FAILED' | 'SUCCEEDED' | 'CANCELED';
 };
 
 export type ListedSecretairesDeSeanceDto = {
     items: Array<{
-        id: string;
         firstName: string;
+        fonctionAuCsm: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT';
+        gender: 'FEMALE' | 'MALE';
+        id: string;
         lastName: string;
         titre: string | null;
-        fonctionAuCsm: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT';
-        gender: 'MALE' | 'FEMALE';
     }>;
 };
 
@@ -1479,56 +1479,66 @@ export type CreatedRepresentantDsjDto = {
 
 export type FoundDocsMembresDto = {
     items: Array<{
-        id: string;
         firstName: string;
-        lastName: string;
-        gender: 'MALE' | 'FEMALE';
         fonctionAuCsm: 'PRESIDENT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_SUPPLEANT_PARQUET' | null;
+        gender: 'FEMALE' | 'MALE';
+        id: string;
+        lastName: string;
         titre: string | null;
     }>;
 };
 
 export type FoundSessionDocsDto = {
     items: Array<{
-        type: 'ordreDuJour';
+        createdAt: string;
+        createdBy: {
+            id: string;
+            name: string;
+        } | null;
+        draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
+        draftUpdate: {
+            at: string;
+            by: {
+                id: string;
+                name: string;
+            } | null;
+            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+            origin: 'PERSON' | 'SYSTEM';
+        } | null;
         id: string;
         name: string;
-        seanceDate: {
-            year: number;
-            month: number;
-            day: number;
-        };
+        noticesDeRestitution: Array<{
+            date: {
+                day: number;
+                month: number;
+                year: number;
+            };
+            hasRestitution: boolean;
+            id: string;
+            otherOrdresDuJourCount: number;
+            presidentDeSeance: {
+                firstName: string;
+                lastName: string;
+            };
+            status: 'DRAFT' | 'VALIDATED';
+            time: {
+                hours: number;
+                minutes: number;
+                seconds: number;
+            };
+        }>;
+        outdated: boolean;
         procesVerbalId: string | null;
         procesVerbalReadiness: {
             status: 'READY';
         } | {
             status: 'NEVER_PUBLISHED';
         } | {
-            status: 'INCOMPLETE';
             propositionsWithoutIssue: number;
             propositionsWithoutRapporteur: number;
             propositionsWithUnpublishedRapporteur: number;
+            status: 'INCOMPLETE';
         } | null;
-        noticesDeRestitution: Array<{
-            id: string;
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            time: {
-                hours: number;
-                minutes: number;
-                seconds: number;
-            };
-            presidentDeSeance: {
-                firstName: string;
-                lastName: string;
-            };
-            status: 'DRAFT' | 'VALIDATED';
-            hasRestitution: boolean;
-            otherOrdresDuJourCount: number;
-        }>;
         restitution: {
             status: 'A_RESTITUER';
         } | {
@@ -1537,9 +1547,9 @@ export type FoundSessionDocsDto = {
                 name: string;
             } | null;
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             endTime: {
                 hours: number;
@@ -1549,39 +1559,24 @@ export type FoundSessionDocsDto = {
             noticeDeRestitutionId: string;
             status: 'RESTITUE';
         } | null;
-        outdated: boolean;
+        seanceDate: {
+            day: number;
+            month: number;
+            year: number;
+        };
         status: 'DRAFT' | 'VALIDATED';
-        draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
-        draftUpdate: {
-            at: string;
-            by: {
-                id: string;
-                name: string;
-            } | null;
-            causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
-            origin: 'PERSON' | 'SYSTEM';
-        } | null;
-        createdAt: string;
-        createdBy: {
-            id: string;
-            name: string;
-        } | null;
+        type: 'ordreDuJour';
         validatedAt: string | null;
         validatedBy: {
             id: string;
             name: string;
         } | null;
     } | {
-        type: 'procesVerbal';
-        id: string;
-        name: string;
-        seanceDate: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        outdated: boolean;
-        status: 'DRAFT' | 'VALIDATED';
+        createdAt: string;
+        createdBy: {
+            id: string;
+            name: string;
+        } | null;
         draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
         draftUpdate: {
             at: string;
@@ -1592,11 +1587,16 @@ export type FoundSessionDocsDto = {
             causes: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
             origin: 'PERSON' | 'SYSTEM';
         } | null;
-        createdAt: string;
-        createdBy: {
-            id: string;
-            name: string;
-        } | null;
+        id: string;
+        name: string;
+        outdated: boolean;
+        seanceDate: {
+            day: number;
+            month: number;
+            year: number;
+        };
+        status: 'DRAFT' | 'VALIDATED';
+        type: 'procesVerbal';
         validatedAt: string | null;
         validatedBy: {
             id: string;
@@ -1606,59 +1606,59 @@ export type FoundSessionDocsDto = {
 };
 
 export type DocGenerationSessionReadinessDto = {
-    isReady: boolean;
     canCreateOrdreDuJour: boolean;
     canCreateProcesVerbal: boolean;
+    isReady: boolean;
     ordreDuJourBlocker: 'ARCHIVED' | 'NO_AFFECTATION' | 'ALL_PROPOSITIONS_IN_NOTICE' | null;
     ordreDuJourWarning: 'NEVER_PUBLISHED' | 'UNPUBLISHED_CHANGES' | null;
     procesVerbalBlocker: {
-        reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
         ordresDuJour: Array<{
             ordreDuJourId: string;
             presidentDeSeanceInitials: string;
             propositionsCount: number;
-            seanceDate: {
-                year: number;
-                month: number;
-                day: number;
-            };
             propositionsWithoutIssue: number;
             propositionsWithoutRapporteur: number;
             propositionsWithUnpublishedRapporteur: number;
+            seanceDate: {
+                day: number;
+                month: number;
+                year: number;
+            };
         }>;
+        reason: 'NO_ORDRE_DU_JOUR' | 'ALL_ORDRES_DU_JOUR_HAVE_PROCES_VERBAL' | 'NEVER_PUBLISHED' | 'INCOMPLETE_ORDRE_DU_JOUR';
     } | null;
 };
 
 export type FoundOrdreDuJourPropositions = {
-    items: Array<{
-        id: string;
-        number: number;
-        magistrat: {
-            name: string;
-        };
-        rapporteurs: Array<{
-            id: string;
-        }>;
-    }>;
     ineligible: Array<{
         id: string;
         reason: 'RESTITUE' | 'UNIDENTIFIED';
     }>;
+    items: Array<{
+        id: string;
+        magistrat: {
+            name: string;
+        };
+        number: number;
+        rapporteurs: Array<{
+            id: string;
+        }>;
+    }>;
 };
 
 export type CreateOrUpdateOrdreDuJourDto = {
-    seanceDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
     date: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     };
     presidentDeSeanceId: string;
     propositionIds: Array<string>;
+    seanceDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
 };
 
 export type CreatedOrdreDuJourDto = {
@@ -1666,17 +1666,17 @@ export type CreatedOrdreDuJourDto = {
 };
 
 export type UpdateOrdreDuJourMetadataDto = {
-    seanceDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
     date: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     };
     presidentDeSeanceId: string;
+    seanceDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
 };
 
 export type UpdateOrdreDuJourPropositionsDto = {
@@ -1689,17 +1689,13 @@ export type DetailedSessionOrdreDuJour = {
 };
 
 export type DetailedOrdreDuJourMetadata = {
-    id: string;
-    session: {
-        id: string;
-    };
-    status: 'DRAFT' | 'VALIDATED';
-    outdated: boolean;
-    outdatedPropositions: number;
-    hasValidatedVersion: boolean;
     canDiscardDraft: boolean;
     canValidate: boolean;
-    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
+    date: {
+        day: number;
+        month: number;
+        year: number;
+    };
     draft: {
         openedAt: string;
         openedBy: {
@@ -1714,6 +1710,22 @@ export type DetailedOrdreDuJourMetadata = {
             name: string;
         } | null;
     } | null;
+    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
+    hasValidatedVersion: boolean;
+    id: string;
+    isManuallyEdited: boolean;
+    outdated: boolean;
+    outdatedPropositions: number;
+    presidentDeSeanceId: string | null;
+    seanceDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
+    session: {
+        id: string;
+    };
+    status: 'DRAFT' | 'VALIDATED';
     validation: {
         at: string;
         by: {
@@ -1721,18 +1733,6 @@ export type DetailedOrdreDuJourMetadata = {
             name: string;
         } | null;
     } | null;
-    presidentDeSeanceId: string | null;
-    isManuallyEdited: boolean;
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    seanceDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
 };
 
 export type DetailedOrdreDuJourPropositionsDto = {
@@ -1741,20 +1741,20 @@ export type DetailedOrdreDuJourPropositionsDto = {
 
 export type DetailedOrdreDuJourDocumentBlocksDto = {
     blocks: Array<{
-        kind: 'proposition';
-        weight: number;
-        propositionId: string | null;
         edited: boolean;
         editedAt: string | null;
         editedBy: {
             id: string;
             name: string;
         } | null;
-        outdated: boolean;
         generatedHtml?: string;
         html: string;
         id: string;
+        kind: 'proposition';
+        outdated: boolean;
+        propositionId: string | null;
         rapporteurs: Array<string>;
+        weight: number;
     }>;
 };
 
@@ -1769,26 +1769,26 @@ export type DetailedSessionProcesVerbalDto = {
 };
 
 export type CreateProcesVerbalDto = {
+    absentMembreIds: Array<string>;
+    hasRenunciation: boolean;
+    presidentDeSeanceId: string;
+    representantDsjId: string;
     seanceDate: {
-        year: number;
-        month: number;
         day: number;
-    };
-    seanceTime: {
-        hours: number;
-        minutes?: number;
-        seconds?: number;
+        month: number;
+        year: number;
     };
     seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    hasRenunciation: boolean;
-    representantDsjId: string;
-    presidentDeSeanceId: string;
+    seanceTime: {
+        hours: number;
+        minutes?: number;
+        seconds?: number;
+    };
     secretaireDeSeanceId: string;
-    absentMembreIds: Array<string>;
     ordreDuJourId: string;
 };
 
@@ -1798,73 +1798,41 @@ export type CreatedProcesVerbalDto = {
 
 export type FoundOrdresDuJourDto = {
     items: Array<{
-        id: string;
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        seanceDate: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        formation: 'SIEGE' | 'PARQUET';
-        presidentDeSeance: {
-            id: string | null;
-            firstName: string;
-            lastName: string;
-        };
         createdAt: string;
         createdBy: {
             id: string;
             name: string;
         } | null;
-        validatedAt: string | null;
-        validatedBy: {
-            id: string;
-            name: string;
-        } | null;
-        procesVerbalId: string | null;
-        session: {
-            id: string;
-            name: string;
-            typeDeSaisine: 'TRANSPARENCE_GDS';
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            comment: string | null;
+        date: {
+            day: number;
+            month: number;
+            year: number;
         };
         draftNoticesDeRestitution: Array<{
-            id: string;
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
-            startTime: {
-                hours: number;
-                minutes: number;
-                seconds: number;
-            };
+            id: string;
             presidentDeSeance: {
                 firstName: string;
                 lastName: string;
             };
-        }>;
-        noticeDeRestitution: {
-            id: string;
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
             startTime: {
                 hours: number;
                 minutes: number;
                 seconds: number;
+            };
+        }>;
+        formation: 'SIEGE' | 'PARQUET';
+        id: string;
+        noticeDeRestitution: {
+            absentMembres: Array<string>;
+            date: {
+                day: number;
+                month: number;
+                year: number;
             };
             endTime: {
                 hours: number;
@@ -1872,45 +1840,50 @@ export type FoundOrdresDuJourDto = {
                 seconds: number;
             } | null;
             hasRenunciation: boolean;
-            secretaireDeSeanceId: string | null;
+            id: string;
             representantDsjId: string | null;
-            absentMembres: Array<string>;
+            secretaireDeSeanceId: string | null;
+            startTime: {
+                hours: number;
+                minutes: number;
+                seconds: number;
+            };
+        } | null;
+        presidentDeSeance: {
+            firstName: string;
+            id: string | null;
+            lastName: string;
+        };
+        procesVerbalId: string | null;
+        seanceDate: {
+            day: number;
+            month: number;
+            year: number;
+        };
+        session: {
+            comment: string | null;
+            date: {
+                day: number;
+                month: number;
+                year: number;
+            };
+            id: string;
+            name: string;
+            typeDeSaisine: 'TRANSPARENCE_GDS';
+        };
+        validatedAt: string | null;
+        validatedBy: {
+            id: string;
+            name: string;
         } | null;
     }>;
 };
 
 export type DetailedProcesVerbalMetadataDto = {
-    id: string;
-    hasRenunciation: boolean;
     absentMembres: Array<string>;
-    recordedMembres: Array<string>;
-    ordreDuJourId: string;
-    session: {
-        id: string;
-    };
-    seanceDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    seanceStartingTime: {
-        hours: number;
-        minutes: number;
-        seconds: number;
-    };
-    seanceEndingTime: {
-        hours: number;
-        minutes: number;
-        seconds: number;
-    };
-    isManuallyEdited: boolean;
-    status: 'DRAFT' | 'VALIDATED';
-    outdated: boolean;
-    outdatedPropositions: number;
-    hasValidatedVersion: boolean;
     canDiscardDraft: boolean;
     canValidate: boolean;
-    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
+    changedSinceValidation: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
     draft: {
         openedAt: string;
         openedBy: {
@@ -1925,7 +1898,37 @@ export type DetailedProcesVerbalMetadataDto = {
             name: string;
         } | null;
     } | null;
-    changedSinceValidation: Array<'DEPORT' | 'DESIGNATION' | 'ORDRE_DU_JOUR_DATE' | 'ORDRE_DU_JOUR_PROPOSITIONS' | 'ORDRE_DU_JOUR_TEXT' | 'ISSUE' | 'RAPPORTEURS' | 'SESSION_DATE'>;
+    draftChangesBy: 'PERSON' | 'PERSON_AND_SYSTEM' | 'SYSTEM' | null;
+    hasRenunciation: boolean;
+    hasValidatedVersion: boolean;
+    id: string;
+    isManuallyEdited: boolean;
+    ordreDuJourId: string;
+    outdated: boolean;
+    outdatedPropositions: number;
+    presidentDeSeanceId: string | null;
+    recordedMembres: Array<string>;
+    representantDsjId: string | null;
+    seanceDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
+    seanceEndingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+    };
+    seanceStartingTime: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+    };
+    secretaireDeSeanceId: string | null;
+    session: {
+        id: string;
+    };
+    status: 'DRAFT' | 'VALIDATED';
     validation: {
         at: string;
         by: {
@@ -1933,79 +1936,68 @@ export type DetailedProcesVerbalMetadataDto = {
             name: string;
         } | null;
     } | null;
-    presidentDeSeanceId: string | null;
-    secretaireDeSeanceId: string | null;
-    representantDsjId: string | null;
 };
 
 export type UpdateProcesVerbalDto = {
+    absentMembreIds: Array<string>;
+    hasRenunciation: boolean;
+    presidentDeSeanceId: string;
+    representantDsjId: string;
     seanceDate: {
-        year: number;
-        month: number;
         day: number;
-    };
-    seanceTime: {
-        hours: number;
-        minutes?: number;
-        seconds?: number;
+        month: number;
+        year: number;
     };
     seanceEndingTime: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    hasRenunciation: boolean;
-    representantDsjId: string;
-    presidentDeSeanceId: string;
+    seanceTime: {
+        hours: number;
+        minutes?: number;
+        seconds?: number;
+    };
     secretaireDeSeanceId: string;
-    absentMembreIds: Array<string>;
 };
 
 export type DetailedProcesVerbalDocumentDto = {
     blocks: Array<{
-        weight: number;
         edited: boolean;
-        outdated: boolean;
         generatedHtml?: string;
+        outdated: boolean;
+        weight: number;
         html: string;
         kind: 'intro';
     } | {
-        weight: number;
         edited: boolean;
-        outdated: boolean;
         generatedHtml?: string;
-        kind: 'section-title';
+        outdated: boolean;
+        weight: number;
         issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
+        kind: 'section-title';
         text: string;
     } | {
-        weight: number;
         edited: boolean;
-        outdated: boolean;
         generatedHtml?: string;
+        outdated: boolean;
+        weight: number;
         html: string;
         issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'AVIS_CONFORME_OU_FAVORABLE' | 'RETRAIT' | 'SURSIS_A_STATUER';
         kind: 'section-intro';
     } | {
-        weight: number;
         edited: boolean;
-        outdated: boolean;
         generatedHtml?: string;
+        outdated: boolean;
+        weight: number;
         html: string;
-        kind: 'proposition';
-        propositionId: string | null;
-        ordreDuJourHtml: string | null;
-        ordreDuJourId: string | null;
-        ordreDuJourEditedAt: string | null;
-        ordreDuJourEditedBy: {
-            id: string;
-            name: string;
-        } | null;
         editedAt: string | null;
         editedBy: {
             id: string;
             name: string;
         } | null;
         fromOrdreDuJour: boolean;
+        kind: 'proposition';
         name: string;
         note: {
             editedAt: string | null;
@@ -2017,11 +2009,19 @@ export type DetailedProcesVerbalDocumentDto = {
             html: string | null;
             outdatedBy: 'DEPORT' | 'DESIGNATION' | null;
         };
+        ordreDuJourEditedAt: string | null;
+        ordreDuJourEditedBy: {
+            id: string;
+            name: string;
+        } | null;
+        ordreDuJourHtml: string | null;
+        ordreDuJourId: string | null;
+        propositionId: string | null;
     } | {
-        weight: number;
         edited: boolean;
-        outdated: boolean;
         generatedHtml?: string;
+        outdated: boolean;
+        weight: number;
         html: string;
         kind: 'conclusion';
     }>;
@@ -2056,72 +2056,64 @@ export type EditedProcesVerbalPropositionNoteDto = {
 };
 
 export type ListedNoticesDeRestitutionRestitueDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        time: {
-            hours: number;
-            minutes: number;
-            seconds: number;
+        createdAt: string;
+        createdBy: {
+            id: string;
+            name: string;
+        } | null;
+        date: {
+            day: number;
+            month: number;
+            year: number;
         };
         endTime: {
             hours: number;
             minutes: number;
             seconds: number;
         } | null;
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
+        formation: 'SIEGE' | 'PARQUET';
+        id: string;
         outdated: boolean;
-        status: 'DRAFT' | 'VALIDATED';
-        createdAt: string;
-        createdBy: {
+        presidentDeSeance: {
+            firstName: string;
+            lastName: string;
+        };
+        restitutionBy: {
             id: string;
             name: string;
         } | null;
+        status: 'DRAFT' | 'VALIDATED';
+        time: {
+            hours: number;
+            minutes: number;
+            seconds: number;
+        };
         updatedAt: string | null;
         updatedBy: {
             id: string;
             name: string;
         } | null;
-        restitutionBy: {
-            id: string;
-            name: string;
-        } | null;
-        formation: 'SIEGE' | 'PARQUET';
-        presidentDeSeance: {
-            firstName: string;
-            lastName: string;
-        };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type DetailedNoticeDeRestitutionMetadataDto = {
-    id: string;
-    time: {
-        hours: number;
-        minutes: number;
-        seconds: number;
-    };
-    date: {
-        year: number;
-        month: number;
-        day: number;
-    };
-    outdated: boolean;
-    status: 'DRAFT' | 'VALIDATED';
-    hasRestitution: boolean;
+    absentMembreIds: Array<string>;
     canEdit: boolean;
     canValidate: boolean;
+    date: {
+        day: number;
+        month: number;
+        year: number;
+    };
     draft: {
         openedAt: string;
         openedBy: {
@@ -2136,69 +2128,29 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
             name: string;
         } | null;
     } | null;
-    validation: {
-        at: string;
-        by: {
-            id: string;
-            name: string;
-        } | null;
-    } | null;
-    restitution: {
-        by: {
-            id: string;
-            name: string;
-        } | null;
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        endTime: {
-            hours: number;
-            minutes: number;
-            seconds: number;
-        } | null;
-    } | null;
-    isManuallyEdited: boolean;
     formation: 'SIEGE' | 'PARQUET';
-    ordresDuJour: Array<{
-        id: string;
-        comment: string;
-    }>;
-    presidentDeSeanceId: string | null;
-    secretaireDeSeanceId: string | null;
-    representantDsjId: string | null;
     hasRenunciation: boolean;
-    absentMembreIds: Array<string>;
+    hasRestitution: boolean;
+    id: string;
+    isManuallyEdited: boolean;
+    ordresDuJour: Array<{
+        comment: string;
+        id: string;
+    }>;
+    outdated: boolean;
+    presidentDeSeanceId: string | null;
     recordedMembreIds: Array<string>;
     removedOrdresDuJour: Array<{
         ordreDuJour: {
             id: string;
+            presidentDeSeance: {
+                firstName: string;
+                lastName: string;
+            };
             seanceDate: {
-                year: number;
-                month: number;
                 day: number;
-            };
-            presidentDeSeance: {
-                firstName: string;
-                lastName: string;
-            };
-        };
-        takenBy: {
-            id: string;
-            date: {
-                year: number;
                 month: number;
-                day: number;
-            };
-            time: {
-                hours: number;
-                minutes: number;
-                seconds: number;
-            };
-            presidentDeSeance: {
-                firstName: string;
-                lastName: string;
+                year: number;
             };
         };
         removedAt: string;
@@ -2206,29 +2158,77 @@ export type DetailedNoticeDeRestitutionMetadataDto = {
             id: string;
             name: string;
         } | null;
+        takenBy: {
+            date: {
+                day: number;
+                month: number;
+                year: number;
+            };
+            id: string;
+            presidentDeSeance: {
+                firstName: string;
+                lastName: string;
+            };
+            time: {
+                hours: number;
+                minutes: number;
+                seconds: number;
+            };
+        };
     }>;
+    representantDsjId: string | null;
+    restitution: {
+        by: {
+            id: string;
+            name: string;
+        } | null;
+        date: {
+            day: number;
+            month: number;
+            year: number;
+        };
+        endTime: {
+            hours: number;
+            minutes: number;
+            seconds: number;
+        } | null;
+    } | null;
+    secretaireDeSeanceId: string | null;
+    status: 'DRAFT' | 'VALIDATED';
+    time: {
+        hours: number;
+        minutes: number;
+        seconds: number;
+    };
+    validation: {
+        at: string;
+        by: {
+            id: string;
+            name: string;
+        } | null;
+    } | null;
 };
 
 export type CreateOrUpdateNoticeDeRestitutionDto = {
+    absentMembres: Array<string>;
     date: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     };
+    hasRenunciation: boolean;
+    ordresDuJour: Array<{
+        comment: string | null;
+        id: string;
+    }>;
+    presidentDeSeanceId: string;
+    representantDsjId: string;
+    secretaireDeSeanceId: string;
     time: {
         hours: number;
         minutes?: number;
         seconds?: number;
     };
-    presidentDeSeanceId: string;
-    secretaireDeSeanceId: string;
-    representantDsjId: string;
-    absentMembres: Array<string>;
-    hasRenunciation: boolean;
-    ordresDuJour: Array<{
-        id: string;
-        comment: string | null;
-    }>;
 };
 
 export type CreatedNoticeDeRestitutionDto = {
@@ -2242,36 +2242,36 @@ export type DetailedNoticeDeRestitutionPdfDocumentDto = {
 
 export type ListedNoticesDeRestitutionARestituerDto = {
     items: Array<{
-        id: string;
-        time: {
-            hours: number;
-            minutes: number;
-            seconds: number;
-        };
-        date: {
-            year: number;
-            month: number;
-            day: number;
-        };
-        outdated: boolean;
-        hasRemovedOrdresDuJour: boolean;
-        status: 'DRAFT' | 'VALIDATED';
         canRestituer: boolean;
         createdAt: string;
         createdBy: {
             id: string;
             name: string;
         } | null;
+        date: {
+            day: number;
+            month: number;
+            year: number;
+        };
+        formation: 'SIEGE' | 'PARQUET';
+        hasRemovedOrdresDuJour: boolean;
+        id: string;
+        outdated: boolean;
+        presidentDeSeance: {
+            firstName: string;
+            lastName: string;
+        };
+        status: 'DRAFT' | 'VALIDATED';
+        time: {
+            hours: number;
+            minutes: number;
+            seconds: number;
+        };
         updatedAt: string | null;
         updatedBy: {
             id: string;
             name: string;
         } | null;
-        formation: 'SIEGE' | 'PARQUET';
-        presidentDeSeance: {
-            firstName: string;
-            lastName: string;
-        };
     }>;
 };
 
@@ -2284,15 +2284,8 @@ export type RestituerNoticeDeRestitutionDto = {
 };
 
 export type SearchMagistratsResponseDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        firstName: string;
-        lastName: string;
-        name: string;
-        usedName: string | null;
-        status: 'ACTIVE' | 'INACTIVE';
-        grade: string | null;
-        gradeAndJuridiction: string | null;
         currentPoste: {
             fonction: {
                 id: string;
@@ -2303,31 +2296,38 @@ export type SearchMagistratsResponseDto = {
                 label: string | null;
             };
         } | null;
+        firstName: string;
+        grade: string | null;
+        gradeAndJuridiction: string | null;
+        id: string;
+        lastName: string;
+        name: string;
+        status: 'ACTIVE' | 'INACTIVE';
+        usedName: string | null;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type ListedUnrecognisedMagistratEmailsDto = {
+    currentPageIndex: number;
     items: Array<{
         email: string;
         id: string;
         lastAttemptAt: string;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type AttachUnrecognisedMagistratEmailDto = {
@@ -2335,49 +2335,49 @@ export type AttachUnrecognisedMagistratEmailDto = {
 };
 
 export type DetailedMagistratDto = {
-    id: string;
-    name: string;
-    firstName: string;
-    lastName: string;
-    usedName: string | null;
-    marriedName: string | null;
     birthDate: {
-        year: number;
-        month: number;
         day: number;
-    } | null;
-    grade: string | null;
-    gradeDate: {
-        year: number;
         month: number;
-        day: number;
-    } | null;
-    nominationDate: {
         year: number;
-        month: number;
-        day: number;
     } | null;
-    installationDate: {
-        year: number;
-        month: number;
-        day: number;
-    } | null;
-    professionalEmail: string | null;
+    careerHistory: string | null;
     currentPoste: {
-        id: number;
-        grade: 'I' | 'II' | 'HH' | 'G1' | 'G2' | 'G3' | 'G3sup' | 'MH' | null;
         fonction: {
             id: string;
             label: string;
         } | null;
+        grade: 'G1' | 'G2' | 'G3' | 'G3sup' | 'HH' | 'I' | 'II' | 'MH' | null;
+        id: number;
         juridiction: {
             id: string;
             label: string | null;
         };
     } | null;
-    careerHistory: string | null;
     externalUrl: string;
+    firstName: string;
+    grade: string | null;
+    gradeDate: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    id: string;
+    installationDate: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    lastName: string;
+    marriedName: string | null;
+    name: string;
+    nominationDate: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    professionalEmail: string | null;
     status: 'ACTIVE' | 'INACTIVE';
+    usedName: string | null;
 };
 
 export type ListedMagistratEmailsDto = {
@@ -2403,9 +2403,9 @@ export type ListedMagistratEmailsDto = {
 export type ListedMagistratPhoneNumbersDto = {
     items: Array<{
         date: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         id: string;
         label: string | null;
@@ -2417,9 +2417,9 @@ export type ListedMagistratPhoneNumbersDto = {
         source: 'FONDATION';
     } | {
         date: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         number: string;
         source: 'LOLFI';
@@ -2441,16 +2441,16 @@ export type IdentifyMagistratDto = {
 };
 
 export type IdentifiedMagistratDto = {
-    /**
-     * The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_
-     */
-    status: 'ACTIVE';
     magistrat: {
         /**
          * The Fondation identifier, to read the status again later
          */
         id: string;
     };
+    /**
+     * The professional address of a single active _Magistrat_ or an address an administrator attached to an active _Magistrat_
+     */
+    status: 'ACTIVE';
 } | {
     /**
      * Unknown address, inactive _Magistrat_ or address held by several of them, never told apart
@@ -2459,10 +2459,6 @@ export type IdentifiedMagistratDto = {
 };
 
 export type InvalidMagistratEmailDto = {
-    message: string;
-    path: string;
-    statusCode: 400;
-    timestamp: string;
     errors: Array<{
         code: 'invalid_format';
         format: 'email';
@@ -2478,6 +2474,10 @@ export type InvalidMagistratEmailDto = {
         origin: string;
         path: Array<string>;
     }>;
+    message: string;
+    path: string;
+    statusCode: 400;
+    timestamp: string;
 };
 
 export type FoundMagistratStatusDto = {
@@ -2489,29 +2489,47 @@ export type FoundMagistratStatusDto = {
 };
 
 export type ListedFollowedUpObservationsDto = {
+    currentPageIndex: number;
     items: Array<{
-        observation: {
+        laterPropositions: Array<{
             id: string;
-            dateReception: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
-            observant: {
+            number: number | null;
+            session: {
+                date: {
+                    day: number;
+                    month: number;
+                    year: number;
+                };
                 id: string;
                 name: string;
+            };
+            targeted: {
+                grade: string | null;
+                poste: string | null;
+            };
+        }>;
+        observation: {
+            dateReception: {
+                day: number;
+                month: number;
+                year: number;
+            };
+            followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
+            id: string;
+            observant: {
                 currentPoste: string | null;
+                id: string;
+                name: string;
             };
             proposition: {
                 id: string;
-                number: number | null;
                 magistrat: {
+                    currentPoste: string | null;
+                    grade: string | null;
                     id: string | null;
                     name: string;
-                    grade: string | null;
-                    currentPoste: string | null;
                 };
+                number: number | null;
                 targeted: {
                     grade: string | null;
                     poste: string | null;
@@ -2519,45 +2537,27 @@ export type ListedFollowedUpObservationsDto = {
             };
         };
         session: {
+            date: {
+                day: number;
+                month: number;
+                year: number;
+            };
             id: string;
             name: string;
             status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
         };
         tracking: {
-            status: 'IN_PROGRESS' | 'DONE';
             comment: string | null;
+            status: 'IN_PROGRESS' | 'DONE';
         };
-        laterPropositions: Array<{
-            id: string;
-            number: number | null;
-            session: {
-                id: string;
-                name: string;
-                date: {
-                    year: number;
-                    month: number;
-                    day: number;
-                };
-            };
-            targeted: {
-                grade: string | null;
-                poste: string | null;
-            };
-        }>;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type ListedFollowedUpObservationSessionYearsDto = {
@@ -2567,20 +2567,20 @@ export type ListedFollowedUpObservationSessionYearsDto = {
 };
 
 export type UpdateObservationBlockTrackingDto = {
-    status: 'IN_PROGRESS' | 'DONE';
     comment: string | null;
+    status: 'IN_PROGRESS' | 'DONE';
 };
 
 export type CreateObservationDto = {
     files?: Array<Blob | File>;
     form: {
-        magistratId: string;
         dateReception: string;
         description?: string | null;
         linkedObservationsAttachments?: Array<{
-            observationId: string;
             fileId: string;
+            observationId: string;
         }>;
+        magistratId: string;
     };
 };
 
@@ -2594,12 +2594,21 @@ export type ListObservationsResponseDto = {
      */
     canManageAttachments: boolean;
     observations: Array<{
-        id: string;
+        attachments: Array<{
+            addedAt: string;
+            addedBy: {
+                id: string;
+                name: string;
+            } | null;
+            id: string;
+            name: string;
+            size: number | null;
+        }>;
         audition: {
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             time: {
                 hours: number;
@@ -2607,68 +2616,75 @@ export type ListObservationsResponseDto = {
                 seconds: number;
             };
         } | null;
+        createdAt: string;
+        createdBy: {
+            firstName: string;
+            id: string;
+            lastName: string;
+        } | null;
         dateReception: string;
         description: string;
         followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
-        observantObservationsCount: number;
+        id: string;
         magistrat: {
-            id: string;
-            firstName: string;
-            lastName: string;
-            name: string;
             currentPoste: string | null;
-        };
-        createdBy: {
-            id: string;
             firstName: string;
-            lastName: string;
-        } | null;
-        attachments: Array<{
             id: string;
+            lastName: string;
             name: string;
-            size: number | null;
-            addedAt: string;
-            addedBy: {
-                id: string;
-                name: string;
-            } | null;
-        }>;
-        createdAt: string;
+        };
+        observantObservationsCount: number;
         /**
          * the other propositions of the session the observant observed, most recent reception first, then by proposition number
          */
         relatedPropositions: Array<{
+            magistratName: string;
+            number: number | null;
             observationId: string;
             propositionId: string;
-            number: number | null;
-            magistratName: string;
         }>;
     }>;
 };
 
 export type GetObservationDetailsResponseDto = {
-    id: string;
+    attachments: Array<{
+        addedAt: string;
+        addedBy: {
+            id: string;
+            name: string;
+        } | null;
+        id: string;
+        name: string;
+        size: number | null;
+    }>;
+    canComment: boolean;
     canEdit: boolean;
     /**
      * renaming or detaching the attachments, not adding some
      */
     canManageAttachments: boolean;
-    canComment: boolean;
+    description: string;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
+    followUpComment: string | null;
+    id: string;
     isArchived: boolean;
-    receptionDate: {
-        year: number;
-        month: number;
-        day: number;
-    };
+    membreComment: {
+        visibility: 'PRIVATE';
+    } | {
+        comment: string;
+        screenshots: Array<{
+            id: string;
+            name: string;
+            url: string;
+        }>;
+        visibility: 'VISIBLE';
+    } | null;
     observant: {
-        id: string;
-        name: string;
-        biography: string | null;
         audition: {
             date: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
             time: {
                 hours: number;
@@ -2677,49 +2693,33 @@ export type GetObservationDetailsResponseDto = {
             };
         } | null;
         auditionScheduling: 'SCHEDULABLE' | 'FINAL_ISSUE' | 'LOCKED' | 'NOT_IN_PROGRESS';
+        biography: string | null;
         externalUrl: string;
-    };
-    observedMagistrat: {
-        name: string;
-        proposedPoste: string | null;
-        detectedMagistratId: string | null;
-    };
-    description: string;
-    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
-    followUpComment: string | null;
-    attachments: Array<{
         id: string;
         name: string;
-        size: number | null;
-        addedAt: string;
-        addedBy: {
-            id: string;
-            name: string;
-        } | null;
-    }>;
-    relatedPropositions: Array<{
-        observationId: string;
-        propositionId: string;
-        number: number | null;
-        magistratName: string;
+    };
+    observedMagistrat: {
+        detectedMagistratId: string | null;
+        name: string;
         proposedPoste: string | null;
+    };
+    receptionDate: {
+        day: number;
+        month: number;
+        year: number;
+    };
+    relatedPropositions: Array<{
+        magistratName: string;
+        number: number | null;
         observationDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
+        observationId: string;
+        proposedPoste: string | null;
+        propositionId: string;
     }>;
-    membreComment: {
-        visibility: 'PRIVATE';
-    } | {
-        visibility: 'VISIBLE';
-        comment: string;
-        screenshots: Array<{
-            id: string;
-            name: string;
-            url: string;
-        }>;
-    } | null;
 };
 
 export type GetObservationAttachmentUrlResponseDto = {
@@ -2731,14 +2731,14 @@ export type GetObservationAttachmentUrlResponseDto = {
 export type UpdateObservationDto = {
     files?: Array<Blob | File>;
     form: {
-        magistratId: string;
         dateReception: string;
         description?: string | null;
         detachFileIds?: string | Array<string>;
         linkedObservationsAttachments?: Array<{
-            observationId: string;
             fileId: string;
+            observationId: string;
         }>;
+        magistratId: string;
     };
 };
 
@@ -2760,9 +2760,9 @@ export type WriteMembreCommentDto = {
 
 export type ScheduleObservantAuditionDto = {
     auditionDate: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     } | null;
     auditionTime: {
         hours: number;
@@ -2772,8 +2772,8 @@ export type ScheduleObservantAuditionDto = {
 };
 
 export type FollowUpOnObservationDto = {
-    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     comment: string | null;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
 };
 
 export type FoundPriorFollowUpsDto = {
@@ -2790,28 +2790,29 @@ export type FoundPriorFollowUpsDto = {
 };
 
 export type ListedSessionObservationsDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
         dateReception: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
+        id: string;
         observant: {
+            currentPoste: string | null;
             id: string;
             name: string;
-            currentPoste: string | null;
         };
         proposition: {
             id: string;
-            number: number | null;
             magistrat: {
+                currentPoste: string | null;
+                grade: string | null;
                 id: string | null;
                 name: string;
-                grade: string | null;
-                currentPoste: string | null;
             };
+            number: number | null;
             targeted: {
                 grade: string | null;
                 poste: string | null;
@@ -2820,14 +2821,13 @@ export type ListedSessionObservationsDto = {
         canFollowUp: boolean;
         followUpComment: string | null;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type CountedSessionObservationsDto = {
@@ -2836,9 +2836,9 @@ export type CountedSessionObservationsDto = {
 
 export type ListedObservationsAttachmentsDto = {
     items: Array<{
-        observationId: string;
         fileId: string;
         name: string;
+        observationId: string;
     }>;
 };
 
@@ -2852,24 +2852,25 @@ export type ListedObservedPropositionsDto = {
 export type CreateObservationsDto = {
     files?: Array<Blob | File>;
     form: {
-        magistratId: string;
         dateReception: string;
         description?: string | null;
         linkedObservationsAttachments?: Array<{
-            observationId: string;
             fileId: string;
+            observationId: string;
         }>;
+        magistratId: string;
         propositionIds: Array<string>;
     };
 };
 
 export type FollowUpOnObservationsDto = {
-    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     comment: string | null;
+    followUp: 'REFERENCE' | 'ALERT' | 'INTERESTING' | null;
     observationIds: Array<string>;
 };
 
 export type ListedPremiersPresidentsCourDAppelDto = {
+    currentPageIndex: number;
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -2882,9 +2883,9 @@ export type ListedPremiersPresidentsCourDAppelDto = {
             text: string;
         } | null;
         installationDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         juridiction: {
             id: string;
@@ -2906,14 +2907,13 @@ export type ListedPremiersPresidentsCourDAppelDto = {
             } | null;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     alerts: Array<{
         count: number;
         id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -2932,6 +2932,7 @@ export type ListedPremiersPresidentsCourDAppelDto = {
 };
 
 export type ListedMagistratsCourDeCassationDto = {
+    currentPageIndex: number;
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -2939,9 +2940,9 @@ export type ListedMagistratsCourDeCassationDto = {
             shortLabel: string;
         }>;
         installationDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         magistrat: {
             commentPreview: {
@@ -2967,14 +2968,13 @@ export type ListedMagistratsCourDeCassationDto = {
             } | null;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     alerts: Array<{
         count: number;
         id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -3009,6 +3009,7 @@ export type ListedMagistratsCourDeCassationDto = {
 };
 
 export type ListedPresidentsTribunalJudiciaireDto = {
+    currentPageIndex: number;
     items: Array<{
         alerts: Array<{
             id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -3021,9 +3022,9 @@ export type ListedPresidentsTribunalJudiciaireDto = {
             text: string;
         } | null;
         installationDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         juridiction: {
             id: string;
@@ -3049,14 +3050,13 @@ export type ListedPresidentsTribunalJudiciaireDto = {
             } | null;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     alerts: Array<{
         count: number;
         id: 'RETIREMENT' | 'SEVEN_YEARS_ON_POSTE' | 'PROPOSED_IN_SESSION';
@@ -3089,19 +3089,20 @@ export type DeclareVacancePosteDto = {
 };
 
 export type ListedVivierDto = {
+    currentPageIndex: number;
     items: Array<{
         appel: {
             deadline: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             } | null;
             id: string;
             label: string;
             publishedOn: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             } | null;
         };
         id: string;
@@ -3126,24 +3127,23 @@ export type ListedVivierDto = {
             label: string;
         };
         modifiedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         submittedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     candidatureCount: number;
     magistratStatuses: Array<{
         count: number;
@@ -3213,9 +3213,9 @@ export type FoundVacancePosteDto = {
         };
         reasonDetail: string | null;
         startDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         updatedAt: string;
         updatedBy: {
@@ -3296,9 +3296,9 @@ export type FoundAppelACandidaturesFormDto = {
             id: string;
             lastAppel: {
                 publishedOn: {
-                    year: number;
-                    month: number;
                     day: number;
+                    month: number;
+                    year: number;
                 };
             } | null;
             precision: string;
@@ -3318,6 +3318,7 @@ export type FoundAppelACandidaturesFormDto = {
 };
 
 export type ListedAppelsACandidaturesDto = {
+    currentPageIndex: number;
     items: Array<{
         activeCandidatureCount: number;
         canChange: boolean;
@@ -3329,14 +3330,14 @@ export type ListedAppelsACandidaturesDto = {
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         deadline: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         deletionRefusal: string | null;
         document: {
@@ -3351,6 +3352,7 @@ export type ListedAppelsACandidaturesDto = {
             typeChangeDiscardsText: boolean;
         } | null;
         documentMetadataRequired: boolean;
+        guidelinesAdaptationCheckRequired: boolean;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
@@ -3392,11 +3394,10 @@ export type ListedAppelsACandidaturesDto = {
             } | null;
         } | null;
         publishedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
-        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3437,14 +3438,13 @@ export type ListedAppelsACandidaturesDto = {
         typeChangeRefusal: string | null;
         typeInSentence: string;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     statuses: Array<{
         id: 'UNPUBLISHED' | 'PUBLISHED';
         label: string;
@@ -3468,14 +3468,14 @@ export type FoundAppelACandidaturesDto = {
         changeNeedsConfirmation: boolean;
         comment: string | null;
         createdOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         deadline: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         deletionRefusal: string | null;
         document: {
@@ -3490,6 +3490,7 @@ export type FoundAppelACandidaturesDto = {
             typeChangeDiscardsText: boolean;
         } | null;
         documentMetadataRequired: boolean;
+        guidelinesAdaptationCheckRequired: boolean;
         guidelinesAdaptations: Array<{
             id: string;
             label: string;
@@ -3531,11 +3532,10 @@ export type FoundAppelACandidaturesDto = {
             } | null;
         } | null;
         publishedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
-        guidelinesAdaptationCheckRequired: boolean;
         status: {
             id: 'UNPUBLISHED' | 'PUBLISHED';
             label: string;
@@ -3590,11 +3590,12 @@ export type FoundAppelACandidaturesDto = {
 };
 
 export type ListedCandidaturesDto = {
+    currentPageIndex: number;
     items: Array<{
         closedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         id: string;
         magistrat: {
@@ -3607,33 +3608,32 @@ export type ListedCandidaturesDto = {
             label: string;
         };
         modifiedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         status: {
             id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
             label: string;
         };
         submittedOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
         withdrawnOn: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     statuses: Array<{
         count: number;
         id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
@@ -3641,6 +3641,33 @@ export type ListedCandidaturesDto = {
 };
 
 export type FoundCandidatureDto = {
+    appel: {
+        deadline: {
+            day: number;
+            month: number;
+            year: number;
+        } | null;
+        id: string;
+        label: string;
+        publishedOn: {
+            day: number;
+            month: number;
+            year: number;
+        } | null;
+    };
+    attachment: {
+        name: string;
+    } | null;
+    closedOn: {
+        day: number;
+        month: number;
+        year: number;
+    } | null;
+    comment: string | null;
+    contact: {
+        email: string;
+        phone: string;
+    };
     magistrat: {
         currentPoste: {
             fonction: {
@@ -3659,35 +3686,17 @@ export type FoundCandidatureDto = {
         id: 'VERIFIED' | 'UNVERIFIED';
         label: string;
     };
-    status: {
-        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-        label: string;
-    };
-    submittedOn: {
-        year: number;
-        month: number;
-        day: number;
-    };
     modifiedOn: {
-        year: number;
-        month: number;
         day: number;
-    } | null;
-    withdrawnOn: {
-        year: number;
         month: number;
-        day: number;
-    } | null;
-    closedOn: {
         year: number;
-        month: number;
-        day: number;
     } | null;
-    contact: {
-        email: string;
-        phone: string;
-    };
-    spouse: {
+    priorProfession: {
+        endedOn: {
+            day: number;
+            month: number;
+            year: number;
+        };
         profession: string;
         workplace: string;
     } | null;
@@ -3696,35 +3705,26 @@ export type FoundCandidatureDto = {
         lastName: string;
         relationship: string;
     }>;
-    priorProfession: {
+    spouse: {
         profession: string;
         workplace: string;
-        endedOn: {
-            year: number;
-            month: number;
-            day: number;
-        };
     } | null;
-    attachment: {
-        name: string;
-    } | null;
-    comment: string | null;
-    appel: {
-        deadline: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
-        id: string;
+    status: {
+        id: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
         label: string;
-        publishedOn: {
-            year: number;
-            month: number;
-            day: number;
-        } | null;
+    };
+    submittedOn: {
+        day: number;
+        month: number;
+        year: number;
     };
     targetPoste: {
         label: string;
+    } | null;
+    withdrawnOn: {
+        day: number;
+        month: number;
+        year: number;
     } | null;
 };
 
@@ -3848,17 +3848,17 @@ export type FoundAppelACandidaturesDocumentDto = {
     canEdit: boolean;
     canValidate: boolean;
     date: {
-        year: number;
-        month: number;
         day: number;
+        month: number;
+        year: number;
     };
     destinataires: Array<{
-        civility: 'MALE' | 'FEMALE';
         civilities: Array<{
-            id: 'MALE' | 'FEMALE';
+            id: 'FEMALE' | 'MALE';
             label: string;
             line: string;
         }>;
+        civility: 'FEMALE' | 'MALE';
         id: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
         name: string;
     }>;
@@ -3914,7 +3914,7 @@ export type UpdateAppelACandidaturesDocumentDto = {
 
 export type ChangeAppelACandidaturesDocumentDestinatairesDto = {
     destinataires: Array<{
-        civility: 'MALE' | 'FEMALE';
+        civility: 'FEMALE' | 'MALE';
         fonction: 'PROCUREUR_GENERAL' | 'CHEF_INSPECTION_GENERALE' | 'PRESIDENT_TSA' | 'DIRECTEUR_SERVICES_JUDICIAIRES' | 'DIRECTEUR_ENM' | 'DIRECTEUR_ENG';
     }>;
 };
@@ -3942,13 +3942,13 @@ export type ListedPublishedCallsForApplicationsDto = {
                 label: string;
             };
             /**
-             * the route that downloads it
-             */
-            url: string;
-            /**
              * changes when the file changes: the site downloads it again only then
              */
             updatedAt: string;
+            /**
+             * the route that downloads it
+             */
+            url: string;
         }>;
         id: string;
         /**
@@ -4034,6 +4034,10 @@ export type ListedPublishedCallsForApplicationsDto = {
 
 export type InvalidApplicationDto = {
     /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
      * The HTTP status of the answer
      */
     statusCode: number;
@@ -4041,14 +4045,6 @@ export type InvalidApplicationDto = {
      * When Fondation answered
      */
     timestamp: string;
-    /**
-     * The path of the request, with its query string
-     */
-    path: string;
-    /**
-     * `Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier
-     */
-    message: string;
     /**
      * For the body only: each field that does not follow its schema
      */
@@ -4058,78 +4054,13 @@ export type InvalidApplicationDto = {
         path: Array<string | number>;
         [key: string]: unknown;
     }>;
+    /**
+     * `Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier
+     */
+    message: string;
 };
 
 export type SendApplicationDto = {
-    /**
-     * The call the application came in through: the same at each sending
-     */
-    callForApplications: {
-        id: string;
-    };
-    /**
-     * Its identifier in Fondation: its name does not travel, Fondation knows it already
-     */
-    magistrat: {
-        id: string;
-    };
-    /**
-     * The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`
-     */
-    target: {
-        id: string;
-    };
-    /**
-     * - `SUBMITTED`: a deposit or a change
-     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
-     */
-    status: 'SUBMITTED' | 'WITHDRAWN';
-    /**
-     * When the magistrat first deposited it on the site, the same at each sending
-     */
-    submittedAt: string;
-    /**
-     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
-     */
-    changedAt: string;
-    /**
-     * - `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old
-     * - `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route
-     */
-    magistratStatus: 'VERIFIED' | 'UNVERIFIED';
-    /**
-     * Typed at the deposit: they can differ from those Fondation knows
-     */
-    contact: {
-        email: string;
-        phone: string;
-    };
-    /**
-     * `null` without a spouse
-     */
-    spouse: {
-        profession: string;
-        workplace: string;
-    } | null;
-    /**
-     * The magistrats related to the applicant, 20 at most: empty without any
-     */
-    relatedMagistrats: Array<{
-        lastName: string;
-        firstName: string;
-        /**
-         * Free text
-         */
-        relationship: string;
-    }>;
-    /**
-     * `null` without a prior profession
-     */
-    priorProfession: {
-        profession: string;
-        workplace: string;
-        endedOn: string;
-    } | null;
     /**
      * The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it
      */
@@ -4144,12 +4075,85 @@ export type SendApplicationDto = {
         name: string;
     } | null;
     /**
+     * The call the application came in through: the same at each sending
+     */
+    callForApplications: {
+        id: string;
+    };
+    /**
+     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
+     */
+    changedAt: string;
+    /**
      * What the magistrat typed in the "Commentaire" field of the form. 2000 characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the previous one
      */
     comment?: string | null;
+    /**
+     * Typed at the deposit: they can differ from those Fondation knows
+     */
+    contact: {
+        email: string;
+        phone: string;
+    };
+    /**
+     * Its identifier in Fondation: its name does not travel, Fondation knows it already
+     */
+    magistrat: {
+        id: string;
+    };
+    /**
+     * - `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old
+     * - `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the status route
+     */
+    magistratStatus: 'VERIFIED' | 'UNVERIFIED';
+    /**
+     * `null` without a prior profession
+     */
+    priorProfession: {
+        endedOn: string;
+        profession: string;
+        workplace: string;
+    } | null;
+    /**
+     * The magistrats related to the applicant, 20 at most: empty without any
+     */
+    relatedMagistrats: Array<{
+        firstName: string;
+        lastName: string;
+        /**
+         * Free text
+         */
+        relationship: string;
+    }>;
+    /**
+     * `null` without a spouse
+     */
+    spouse: {
+        profession: string;
+        workplace: string;
+    } | null;
+    /**
+     * - `SUBMITTED`: a deposit or a change
+     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
+     */
+    status: 'SUBMITTED' | 'WITHDRAWN';
+    /**
+     * When the magistrat first deposited it on the site, the same at each sending
+     */
+    submittedAt: string;
+    /**
+     * The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`
+     */
+    target: {
+        id: string;
+    };
 };
 
 export type SendApplicationRefusedDto = {
+    /**
+     * The path of the request, with its query string
+     */
+    path: string;
     /**
      * The HTTP status of the answer
      */
@@ -4158,10 +4162,6 @@ export type SendApplicationRefusedDto = {
      * When Fondation answered
      */
     timestamp: string;
-    /**
-     * The path of the request, with its query string
-     */
-    path: string;
     /**
      * - `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change
      * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
@@ -4177,6 +4177,10 @@ export type SendApplicationRefusedDto = {
 
 export type SendAttachmentRefusedDto = {
     /**
+     * The path of the request, with its query string
+     */
+    path: string;
+    /**
      * The HTTP status of the answer
      */
     statusCode: number;
@@ -4185,10 +4189,6 @@ export type SendAttachmentRefusedDto = {
      */
     timestamp: string;
     /**
-     * The path of the request, with its query string
-     */
-    path: string;
-    /**
      * - `FILE_TOO_LARGE` (413): the file is over 104857600 bytes (100 MiB), told by its `Content-Length` before Fondation reads it, or while it reads a body sent in chunks
      * - `UNSUPPORTED_FORMAT` (415): its `Content-Type` is none of the four the route takes, its first bytes are not those of the format it names, or it is empty. A PDF has its `%PDF-` header within its first 1024 bytes; a text has no NUL byte among them, unless it starts with a UTF-16 byte order mark
      */
@@ -4196,31 +4196,12 @@ export type SendAttachmentRefusedDto = {
 };
 
 export type ListedMagistratPropositionsDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        name: string;
-        number: number | null;
-        rapporteurs: Array<{
-            id: string;
-            firstName: string;
-            lastName: string;
-        }>;
-        session: {
-            id: string;
-            name: string;
-            formation: 'SIEGE' | 'PARQUET';
-            date: {
-                year: number;
-                month: number;
-                day: number;
-            };
-            status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
-            canOpen: boolean;
-        };
         auditionDate: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         } | null;
         auditionRequired: boolean;
         auditionTime: {
@@ -4229,56 +4210,56 @@ export type ListedMagistratPropositionsDto = {
             seconds: number;
         } | null;
         canScheduleAudition: boolean;
+        id: string;
+        issue: {
+            comment: string | null;
+            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
+        } | null;
+        name: string;
+        number: number | null;
+        rapporteurs: Array<{
+            firstName: string;
+            id: string;
+            lastName: string;
+        }>;
+        session: {
+            canOpen: boolean;
+            date: {
+                day: number;
+                month: number;
+                year: number;
+            };
+            formation: 'SIEGE' | 'PARQUET';
+            id: string;
+            name: string;
+            status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
+        };
         targetedGrade: string | null;
         targetedPoste: string | null;
-        issue: {
-            value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-            comment: string | null;
-        } | null;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type ListedMagistratObservationsDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
         dateReception: {
-            year: number;
-            month: number;
             day: number;
+            month: number;
+            year: number;
         };
+        id: string;
         proposition: {
-            id: string;
-            name: string;
-            number: number | null;
-            rapporteurs: Array<{
-                id: string;
-                firstName: string;
-                lastName: string;
-            }>;
-            session: {
-                id: string;
-                name: string;
-                formation: 'SIEGE' | 'PARQUET';
-                date: {
-                    year: number;
-                    month: number;
-                    day: number;
-                };
-                status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
-                canOpen: boolean;
-            };
             auditionDate: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             } | null;
             auditionRequired: boolean;
             auditionTime: {
@@ -4287,53 +4268,72 @@ export type ListedMagistratObservationsDto = {
                 seconds: number;
             } | null;
             canScheduleAudition: boolean;
+            id: string;
+            issue: {
+                comment: string | null;
+                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
+            } | null;
+            name: string;
+            number: number | null;
+            rapporteurs: Array<{
+                firstName: string;
+                id: string;
+                lastName: string;
+            }>;
+            session: {
+                canOpen: boolean;
+                date: {
+                    day: number;
+                    month: number;
+                    year: number;
+                };
+                formation: 'SIEGE' | 'PARQUET';
+                id: string;
+                name: string;
+                status: 'TO_VALIDATE' | 'ONGOING' | 'RESTITUE' | 'ARCHIVED';
+            };
             targetedGrade: string | null;
             targetedPoste: string | null;
-            issue: {
-                value: 'AVIS_CONFORME_OU_FAVORABLE' | 'AVIS_NON_CONFORME_OU_DEFAVORABLE' | 'SURSIS_A_STATUER' | 'RETRAIT' | 'DESISTEMENT' | 'ATTENTE_COMPLEMENT_DSJ';
-                comment: string | null;
-            } | null;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type PaginatedAdminUserListItemDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        firstName: string;
-        lastName: string;
         email: string;
+        firstName: string;
+        id: string;
+        isAdmin: boolean;
+        isTechnical: boolean;
+        lastName: string;
         role: {
             id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
             label: string;
             group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
         };
-        isAdmin: boolean;
-        isTechnical: boolean;
         status: 'ACTIVE' | 'DEACTIVATED';
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type CreateUserDto = {
     email: string;
     firstName: string;
-    gender: 'MALE' | 'FEMALE';
+    gender: 'FEMALE' | 'MALE';
     isTechnical?: boolean;
     lastName: string;
     password: string;
@@ -4345,29 +4345,27 @@ export type CreatedUserDto = {
 };
 
 export type DetailedAdminUserDto = {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: {
-        id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
-        label: string;
-        group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
-    };
-    gender: 'MALE' | 'FEMALE';
-    titre: string | null;
-    titreDeDeport: string | null;
-    isAdmin: boolean;
-    isTechnical: boolean;
-    status: 'ACTIVE' | 'DEACTIVATED';
+    assignableRoles: Array<'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
     canDeactivate: boolean;
     canHoldAdminRight: boolean;
     canImpersonate: boolean;
     canManageTechnicalAccount: boolean;
     canReactivate: boolean;
     canResetPassword: boolean;
-    assignableRoles: Array<'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
     deactivatedAt: string | null;
+    email: string;
+    firstName: string;
+    gender: 'FEMALE' | 'MALE';
+    id: string;
+    isAdmin: boolean;
+    isTechnical: boolean;
+    lastName: string;
+    role: {
+        id: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN';
+        label: string;
+        group: 'PRESIDENCY' | 'MEMBRE' | 'SECRETARIAT';
+    };
+    status: 'ACTIVE' | 'DEACTIVATED';
     statusChanges: Array<{
         changedAt: string;
         changedBy: {
@@ -4376,6 +4374,8 @@ export type DetailedAdminUserDto = {
         } | null;
         status: 'ACTIVE' | 'DEACTIVATED';
     }>;
+    titre: string | null;
+    titreDeDeport: string | null;
 };
 
 export type ListedAdminUserRolesDto = {
@@ -4437,7 +4437,7 @@ export type UpdateUserTitreDeDeportDto = {
 export type RegisterUserDto = {
     email: string;
     firstName: string;
-    gender: 'MALE' | 'FEMALE';
+    gender: 'FEMALE' | 'MALE';
     isAdmin?: boolean;
     isTechnical?: boolean;
     lastName: string;
@@ -4453,9 +4453,9 @@ export type FoundSurveyDto = {
     survey: {
         last: {
             answeredOn: {
-                year: number;
-                month: number;
                 day: number;
+                month: number;
+                year: number;
             };
         } | null;
         questionnaire: 'MEMBRE' | 'SECRETARIAT';
@@ -4516,6 +4516,7 @@ export type WrittenHelpPageContentDto = {
 };
 
 export type ListedFeedbacksDto = {
+    currentPageIndex: number;
     items: Array<{
         author: {
             id: string;
@@ -4543,14 +4544,13 @@ export type ListedFeedbacksDto = {
         text: string;
         url: string;
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
     statuses: Array<{
         count: number;
         id: 'NEW' | 'ACKNOWLEDGED' | 'PROCESSED' | 'DISMISSED';
@@ -4568,58 +4568,58 @@ export type ChangeFeedbackStatusDto = {
 };
 
 export type ListedActionLogsDto = {
+    currentPageIndex: number;
     items: Array<{
-        id: string;
-        at: string;
-        person: {
-            id: string;
+        action: {
+            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'ISSUE_PROPOSITION_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
             label: string;
         };
+        at: string;
+        id: string;
         impersonator: {
             id: string;
             label: string;
         } | null;
-        action: {
-            id: 'SESSION_VALIDATED' | 'SESSION_UPDATED' | 'SESSION_DELETED' | 'SESSION_COMMENT_UPDATED' | 'RAPPORTEURS_AUTO_AFFECTED' | 'RAPPORTEURS_AFFECTED' | 'AFFECTATIONS_PUBLISHED' | 'AUDITION_ADDED' | 'AUDITION_DATE_DEFINED' | 'AUDITIONS_PUBLISHED' | 'PROPOSITION_COMMENT_DEFINED' | 'OBSERVATION_ADDED' | 'OBSERVATION_UPDATED' | 'OBSERVATION_DELETED' | 'ISSUE_PROPOSITION_DEFINED' | 'DOCUMENT_CREATED' | 'DOCUMENT_METADATA_UPDATED' | 'ORDRE_DU_JOUR_PROPOSITIONS_UPDATED' | 'DOCUMENT_CONTENT_UPDATED' | 'DOCUMENT_VALIDATED' | 'DOCUMENT_DELETED' | 'NOTICE_DE_RESTITUTION_RESTITUEE' | 'SESSION_ARCHIVED' | 'LOGGED_IN' | 'LOGGED_OUT' | 'PASSWORD_CHANGED' | 'EMAIL_CHANGED' | 'ACCOUNT_REACTIVATED' | 'ACCOUNT_DEACTIVATED' | 'ACCOUNT_CREATED' | 'ROLE_CHANGED' | 'ADMIN_RIGHT_GRANTED' | 'ADMIN_RIGHT_REVOKED' | 'IMPERSONATION_STARTED' | 'IMPERSONATION_ENDED' | 'RAPPORT_UPDATED' | 'RAPPORT_STATUS_DEFINED' | 'APPEL_A_CANDIDATURES_CREATED' | 'APPEL_A_CANDIDATURES_UPDATED' | 'APPEL_A_CANDIDATURES_DELETED' | 'APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED' | 'APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CREATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_METADATA_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_CONTENT_UPDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_VALIDATED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNED' | 'APPEL_A_CANDIDATURES_DOCUMENT_SIGNATURE_REMOVED' | 'APPEL_A_CANDIDATURES_DOCUMENT_DELETED' | 'APPEL_A_CANDIDATURES_PUBLISHED';
+        person: {
+            id: string;
             label: string;
         };
         target: {
             label: string;
             page: {
+                sessionId: string;
                 type: 'SESSION';
-                sessionId: string;
             } | {
-                type: 'PROPOSITION';
-                sessionId: string;
                 propositionId: string;
+                sessionId: string;
+                type: 'PROPOSITION';
             } | {
+                documentId: string;
+                sessionId: string;
                 type: 'ORDRE_DU_JOUR';
-                sessionId: string;
-                documentId: string;
             } | {
+                documentId: string;
+                sessionId: string;
                 type: 'PROCES_VERBAL';
-                sessionId: string;
-                documentId: string;
             } | {
-                type: 'NOTICE_DE_RESTITUTION';
                 documentId: string;
+                type: 'NOTICE_DE_RESTITUTION';
             } | {
                 type: 'USER';
                 userId: string;
             } | {
-                type: 'APPEL_A_CANDIDATURES';
                 appelId: string;
+                type: 'APPEL_A_CANDIDATURES';
             } | null;
         };
     }>;
-    totalCount: number;
-    currentPageIndex: number;
-    nextPageIndex?: number;
-    previousPageIndex?: number;
     links?: {
         next?: string;
         previous?: string;
     };
+    nextPageIndex?: number;
+    previousPageIndex?: number;
+    totalCount: number;
 };
 
 export type ListedActionLogFiltersDto = {
@@ -4770,8 +4770,8 @@ export type CallbackData = {
         provider: string;
     };
     query: {
-        state: string;
         code: string;
+        state: string;
     };
     url: '/api/auth/v2/openid/{provider}/callback';
 };
@@ -4784,8 +4784,8 @@ export type ListNewsEditionsData = {
     body?: never;
     path?: never;
     query?: {
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/news/v1';
 };
@@ -5079,15 +5079,15 @@ export type ListArchivedSessionsData = {
     body?: never;
     path?: never;
     query?: {
-        search?: string;
         formations?: Array<'SIEGE' | 'PARQUET'>;
+        search?: string;
         sortBy?: 'archivedAt' | 'date';
         /**
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/archived-sessions/v1';
 };
@@ -5134,15 +5134,15 @@ export type ListSessionsOfTypeGardeDesSceauxData = {
     body?: never;
     path?: never;
     query?: {
-        search?: string;
         formations?: Array<'SIEGE' | 'PARQUET'>;
+        search?: string;
         sortBy?: 'date' | 'dueDate';
         /**
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/sessions/v2/garde-des-sceaux';
 };
@@ -5353,8 +5353,8 @@ export type ListSessionAuditionsData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/sessions/v2/{sessionId}/auditions';
 };
@@ -5395,8 +5395,8 @@ export type ListPropositionsData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/sessions/v2/{sessionId}/propositions';
 };
@@ -6079,13 +6079,13 @@ export type ListMembresData = {
     body?: never;
     path?: never;
     query?: {
+        formations?: Array<'COMMUN' | 'PARQUET' | 'SIEGE'>;
+        search?: string;
         sortBy?: 'firstName' | 'lastName';
         sortDirection?: 'asc' | 'desc';
-        search?: string;
-        formations?: Array<'COMMUN' | 'PARQUET' | 'SIEGE'>;
         statuses?: Array<'ACTIVE' | 'DEACTIVATED'>;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/membres/v1';
 };
@@ -6195,8 +6195,8 @@ export type ListJobsData = {
     path?: never;
     query?: {
         statuses?: Array<JobStatusEnum>;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/jobs/v1';
 };
@@ -6874,8 +6874,8 @@ export type ListNoticesDeRestitutionRestitueData = {
     body?: never;
     path?: never;
     query?: {
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/docs/v1/notices-de-restitution/restituees';
 };
@@ -7038,10 +7038,10 @@ export type SearchMagistratsData = {
     body?: never;
     path?: never;
     query?: {
-        search?: string;
         ignore?: string;
-        page?: number;
+        search?: string;
         limit?: number;
+        page?: number;
     };
     url: '/api/magistrats/v1';
 };
@@ -7061,8 +7061,8 @@ export type ListUnrecognisedMagistratEmailsData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/magistrats/v1/unrecognised-emails';
 };
@@ -7295,8 +7295,8 @@ export type ListFollowedUpObservationsData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/observations/v1';
 };
@@ -7577,8 +7577,8 @@ export type ListSessionObservationsData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/sessions/v2/{sessionId}/observations';
 };
@@ -7625,8 +7625,8 @@ export type ListObservationsAttachmentsData = {
         sessionId: string;
     };
     query?: {
-        magistratId?: string;
         excludeObservationId?: string;
+        magistratId?: string;
     };
     url: '/api/sessions/v2/{sessionId}/observations/attachments';
 };
@@ -7682,8 +7682,8 @@ export type ListPremiersPresidentsCourDAppelData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/veille-des-postes/v1/cours-d-appel';
 };
@@ -7708,8 +7708,8 @@ export type ListMagistratsCourDeCassationData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/veille-des-postes/v1/cour-de-cassation';
 };
@@ -7734,8 +7734,8 @@ export type ListPresidentsTribunalJudiciaireData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/veille-des-postes/v1/tribunaux-judiciaires';
 };
@@ -7804,8 +7804,8 @@ export type ListVivierOfJuridictionData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/veille-des-postes/v1/juridictions/{juridictionId}/candidatures';
 };
@@ -7852,8 +7852,8 @@ export type ListVivierOfCourDeCassationData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/veille-des-postes/v1/cour-de-cassation/{fonction}/candidatures';
 };
@@ -8008,8 +8008,8 @@ export type ListAppelsACandidaturesData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/appels-a-candidatures/v1';
 };
@@ -8129,8 +8129,8 @@ export type ListCandidaturesData = {
     query: {
         posteId: string;
         status?: 'ACTIVE' | 'INACTIVE' | 'CLOSED';
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/appels-a-candidatures/v1/{appelId}/candidatures';
 };
@@ -8627,8 +8627,8 @@ export type ListMagistratPropositionsData = {
         magistratId: string;
     };
     query?: {
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/magistrats/v1/{magistratId}/propositions';
 };
@@ -8645,8 +8645,8 @@ export type ListMagistratObservationsData = {
         magistratId: string;
     };
     query?: {
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/magistrats/v1/{magistratId}/observations';
 };
@@ -8661,16 +8661,16 @@ export type ListUsersData = {
     body?: never;
     path?: never;
     query?: {
-        sortBy?: 'lastName';
-        search?: string;
         roles?: 'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN' | Array<'SECRETAIRE_GENERAL' | 'SECRETAIRE_GENERAL_ADJOINT' | 'AGENT_DU_POLE_NOMINATION' | 'PRESIDENT_SIEGE' | 'PRESIDENT_SUPPLEANT_SIEGE' | 'PRESIDENT_PARQUET' | 'PRESIDENT_SUPPLEANT_PARQUET' | 'MEMBRE_PARQUET' | 'MEMBRE_SIEGE' | 'MEMBRE_COMMUN'>;
+        search?: string;
+        sortBy?: 'lastName';
         statuses?: 'ACTIVE' | 'DEACTIVATED' | Array<'ACTIVE' | 'DEACTIVATED'>;
         /**
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/administration/v1/users';
 };
@@ -8713,7 +8713,7 @@ export type ListRolesData = {
     body?: never;
     path?: never;
     query?: {
-        gender?: 'MALE' | 'FEMALE';
+        gender?: 'FEMALE' | 'MALE';
     };
     url: '/api/administration/v1/roles';
 };
@@ -9039,8 +9039,8 @@ export type ListFeedbacksData = {
          * 'true' sorts from the highest value
          */
         sortDesc?: string | boolean;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/feedbacks/v1';
 };
@@ -9088,8 +9088,8 @@ export type ListActionLogsData = {
         period?: 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'LAST_3_MONTHS' | 'LAST_YEAR';
         personIds?: Array<string>;
         sessionIds?: Array<string>;
-        page?: number;
         limit?: number;
+        page?: number;
     };
     url: '/api/action-logs/v1';
 };

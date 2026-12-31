@@ -31,9 +31,9 @@ export class ProcesVerbalSnapshotMeta {
     const intro = this.introChanged(next) ? 'OUTDATED' : 'NOOP';
     const conclusion = this.conclusionChanged(next) ? 'OUTDATED' : 'NOOP';
     return {
-      intro,
       conclusion,
       hasAny: intro === 'OUTDATED' || conclusion === 'OUTDATED',
+      intro,
 
       propositions: [],
     };

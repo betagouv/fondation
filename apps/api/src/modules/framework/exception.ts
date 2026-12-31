@@ -16,13 +16,13 @@ import { WideEvent } from './wide-event';
 
 /** what errorAnswerOf puts in every error answer: an error DTO spreads it for its contract to say so */
 export const errorAnswerShape = {
+  path: z.string().meta({ description: 'The path of the request, with its query string' }),
   statusCode: z.number().int().meta({ description: 'The HTTP status of the answer' }),
   timestamp: z.iso.datetime().meta({ description: 'When Fondation answered' }),
-  path: z.string().meta({ description: 'The path of the request, with its query string' }),
 };
 
 export function errorAnswerOf(status: number, request: ExpressRequest) {
-  return { statusCode: status, timestamp: new Date().toISOString(), path: request.url };
+  return { path: request.url, statusCode: status, timestamp: new Date().toISOString() };
 }
 
 @Catch()

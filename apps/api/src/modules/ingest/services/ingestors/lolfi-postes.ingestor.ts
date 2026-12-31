@@ -46,8 +46,8 @@ export class LolfiPostesIngestor {
 
         if (accumulator.length >= 500) {
           await self.flush({
-            items: accumulator,
             fileId: options.file.id,
+            items: accumulator,
             jobId: options.job.id,
             result: mappingResult,
           });
@@ -56,8 +56,8 @@ export class LolfiPostesIngestor {
 
       if (accumulator.length > 0) {
         await self.flush({
-          items: accumulator,
           fileId: options.file.id,
+          items: accumulator,
           jobId: options.job.id,
           result: mappingResult,
         });
@@ -65,11 +65,11 @@ export class LolfiPostesIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'postes_2',
-      schema: RawPosteSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawPosteSchema,
+      tag: 'postes_2',
     });
 
     return { success: success && mappingResult.success };
@@ -125,19 +125,19 @@ export class LolfiPostesIngestor {
 }
 
 const RawPosteSchema = z.object({
-  num_emploi_cible: z.coerce.number().int().gte(0).lte(2_147_483_647),
-  profil: z.string().trim().nonempty().nullable(),
   abrev_profil: z.string().trim().nonempty().nullable(),
   bbis: z
     .union([z.literal('0'), z.literal('1')])
     .nullable()
     .transform((x) => (x === '1' ? true : false))
     .catch(false),
+  num_emploi_cible: z.coerce.number().int().gte(0).lte(2_147_483_647),
+  profil: z.string().trim().nonempty().nullable(),
 
   codejur: z.string().trim().nonempty(),
-  type_jur: z.string().trim().nonempty(),
-  masse_grade: z.string().trim().nonempty(),
   fonction: z.string().trim().nonempty().nullable(),
+  masse_grade: z.string().trim().nonempty(),
+  type_jur: z.string().trim().nonempty(),
 });
 
 type RawPoste = z.infer<typeof RawPosteSchema>;

@@ -40,13 +40,13 @@ function readable(block: PMNode, blockPos: number): { positionAt: (offset: numbe
   });
 
   return {
-    text,
     positionAt: (offset) => {
       const run = runs.findLast(({ start }) => start <= offset);
       if (!run) return blockPos + 1;
 
       return run.from + Math.min(offset - run.start, run.length);
     },
+    text,
   };
 }
 

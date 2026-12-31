@@ -13,15 +13,6 @@ const answers = (name: string, roles?: string[]): OperationObject =>
   );
 
 const document: OpenAPIObject = {
-  openapi: '3.1.0',
-  info: { title: '', version: '1.0.0' },
-  paths: {
-    '/api/public/v1/auth': { post: answers('Token_Output') },
-    '/api/public/v1/magistrats/identification': { post: answers('Identified', ['API_CLIENT']) },
-    // no public route is reserved to the machines today: this one only stands for the case
-    '/api/public/v1/machine-only': { post: answers('Role', ['MACHINE']) },
-    '/sessions/v2': { get: answers('Session') },
-  },
   components: {
     schemas: {
       Identified: { properties: { magistrat: ref('Magistrat') }, type: 'object' },
@@ -30,6 +21,15 @@ const document: OpenAPIObject = {
       Session: { type: 'object' },
       Token_Output: { type: 'object' },
     },
+  },
+  info: { title: '', version: '1.0.0' },
+  openapi: '3.1.0',
+  paths: {
+    '/api/public/v1/auth': { post: answers('Token_Output') },
+    // no public route is reserved to the machines today: this one only stands for the case
+    '/api/public/v1/machine-only': { post: answers('Role', ['MACHINE']) },
+    '/api/public/v1/magistrats/identification': { post: answers('Identified', ['API_CLIENT']) },
+    '/sessions/v2': { get: answers('Session') },
   },
 };
 

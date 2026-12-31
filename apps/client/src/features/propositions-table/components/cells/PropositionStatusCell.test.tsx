@@ -17,13 +17,13 @@ function renderCell(status: SessionPropositionStatus) {
 
 describe('PropositionStatusCell', () => {
   it('waits when the proposition belongs to no document', () => {
-    renderCell({ value: 'A_RESTITUER', dates: [] });
+    renderCell({ dates: [], value: 'A_RESTITUER' });
 
     expect(screen.getByText('En attente')).toBeInTheDocument();
   });
 
   it('shows the ordre du jour acronym, spells it out for assistive tech, and dates it', () => {
-    renderCell({ value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] });
+    renderCell({ dates: [{ day: 1, month: 6, year: 2026 }], value: 'DSJ_PLANNED' });
 
     expect(screen.getByText('ODJ')).toHaveAttribute('aria-hidden');
     expect(screen.getByText('Ordre du jour')).toHaveClass('fr-sr-only');
@@ -32,11 +32,11 @@ describe('PropositionStatusCell', () => {
 
   it('only dates the latest ordre du jour when the proposition was listed in several', () => {
     renderCell({
-      value: 'DSJ_PLANNED',
       dates: [
-        { year: 2026, month: 7, day: 1 },
-        { year: 2026, month: 6, day: 1 },
+        { day: 1, month: 7, year: 2026 },
+        { day: 1, month: 6, year: 2026 },
       ],
+      value: 'DSJ_PLANNED',
     });
 
     expect(screen.getAllByText(/^\d{2}\/\d{2}\/\d{4}$/).map((date) => date.textContent)).toEqual([
@@ -45,7 +45,7 @@ describe('PropositionStatusCell', () => {
   });
 
   it('shows the procès-verbal acronym, spells it out for assistive tech, and dates it', () => {
-    renderCell({ value: 'DSJ_RESTITUE', dates: [{ year: 2026, month: 6, day: 8 }] });
+    renderCell({ dates: [{ day: 8, month: 6, year: 2026 }], value: 'DSJ_RESTITUE' });
 
     expect(screen.getByText('PV')).toHaveAttribute('aria-hidden');
     expect(screen.getByText('Procès-verbal')).toHaveClass('fr-sr-only');

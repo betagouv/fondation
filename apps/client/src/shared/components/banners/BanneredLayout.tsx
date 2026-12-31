@@ -29,7 +29,7 @@ function Banners(props: PropsWithChildren<{ hidden: boolean; ref: RefObject<HTML
 
 export function BanneredLayout(props: PropsWithChildren) {
   const ref = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState({ hidden: false, height: -1 });
+  const [state, setState] = useState({ height: -1, hidden: false });
 
   useEffect(() => {
     if (!ref.current) return;
@@ -54,8 +54,8 @@ export function BanneredLayout(props: PropsWithChildren) {
       <div
         style={
           {
-            marginTop: state.height,
             '--fondation-banner-height': `${Math.max(state.height, 0)}px`,
+            marginTop: state.height,
           } as CSSProperties
         }
       >

@@ -114,8 +114,8 @@ test.describe('Session E2E', () => {
         auditionRequired: true,
         auditionRequirement: 'POSTE',
         auditionTime: null,
-        canUpdate: true,
         canScheduleAudition: true,
+        canUpdate: true,
         comment: null,
         commentLastChange: null,
         content: {
@@ -150,6 +150,7 @@ test.describe('Session E2E', () => {
         id: expect.any(String),
         isArchived: false,
         juridictionSheetRequired: true,
+        membresDeportes: [],
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
@@ -157,8 +158,6 @@ test.describe('Session E2E', () => {
         nonDeportableMembres: [{ id: expect.any(String), reason: 'RAPPORTEUR' }],
         observations: [],
         priorites: [],
-        membresDeportes: [],
-        rapporteurWarnings: [],
         rapporteurs: [
           expect.objectContaining({
             firstName: 'côme',
@@ -166,6 +165,7 @@ test.describe('Session E2E', () => {
             lastName: 'durand',
           }),
         ],
+        rapporteurWarnings: [],
         synthese: null,
       } satisfies Proposition);
 
@@ -174,8 +174,8 @@ test.describe('Session E2E', () => {
         auditionRequired: true,
         auditionRequirement: 'POSTE',
         auditionTime: null,
-        canUpdate: true,
         canScheduleAudition: true,
+        canUpdate: true,
         comment: null,
         commentLastChange: null,
         content: {
@@ -210,6 +210,7 @@ test.describe('Session E2E', () => {
         id: expect.any(String),
         isArchived: false,
         juridictionSheetRequired: true,
+        membresDeportes: [],
         memo: null,
         missingEvaluation: false,
         missingEvaluationComment: null,
@@ -220,8 +221,6 @@ test.describe('Session E2E', () => {
         ],
         observations: [],
         priorites: [],
-        membresDeportes: [],
-        rapporteurWarnings: [],
         rapporteurs: expect.arrayContaining([
           expect.objectContaining({
             firstName: 'charles',
@@ -234,6 +233,7 @@ test.describe('Session E2E', () => {
             lastName: 'durand',
           }),
         ]),
+        rapporteurWarnings: [],
         synthese: null,
       } satisfies Proposition);
     });

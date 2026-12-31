@@ -9,9 +9,9 @@ import { StorableModule } from './storable/storable.module';
 
 @Global()
 @Module({
-  imports: [StorableModule],
-  exports: [Files, Sanitizer, Spreadsheet, StorableModule],
   controllers: [FilesController],
+  exports: [Files, Sanitizer, Spreadsheet, StorableModule],
+  imports: [StorableModule],
   providers: [Sanitizer, Spreadsheet, StoreFileInterceptor, Files],
 })
 export class FilesModule {}

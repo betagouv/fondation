@@ -8,11 +8,11 @@ import { MembresPage } from './membres.page';
 
 export class TestApp {
   readonly pages = {
+    admin: new AdminPage(this),
     createSession: new CreateSessionPage(this),
     manageSessions: new ManageSessionsPage(this),
-    session: new ManageSingleSessionPage(this),
     membres: new MembresPage(this),
-    admin: new AdminPage(this),
+    session: new ManageSingleSessionPage(this),
   };
 
   constructor(readonly page: Page) {}

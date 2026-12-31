@@ -48,6 +48,6 @@ export class ListCurrentlyAffectedRapporteursQuery {
 
 export class ListedCurrentlyAffectedRapporteursDto extends createZodDto(
   z.object({
-    items: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })),
+    items: z.array(z.object({ firstName: z.string(), id: z.string(), lastName: z.string() })),
   }),
 ) {}

@@ -9,8 +9,8 @@ export class TransparenceAnomaliesRepository {
 
   async findAlerted(lolfiSessionIds: readonly number[]): Promise<Map<number, string>> {
     const anomalies = await this.db.tx.lolfiTransparenceAnomaly.findMany({
-      where: { lolfiSessionId: { in: [...lolfiSessionIds] } },
       select: { lolfiSessionId: true, reason: true } satisfies Prisma.LolfiTransparenceAnomalySelect,
+      where: { lolfiSessionId: { in: [...lolfiSessionIds] } },
     });
 
     return new Map(anomalies.map(({ lolfiSessionId, reason }) => [lolfiSessionId, reason]));
@@ -20,9 +20,9 @@ export class TransparenceAnomaliesRepository {
     const { lolfiSessionId, ...alert } = anomaly;
 
     await this.db.tx.lolfiTransparenceAnomaly.upsert({
-      where: { lolfiSessionId },
       create: anomaly,
       update: alert,
+      where: { lolfiSessionId },
     });
   }
 

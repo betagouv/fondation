@@ -76,11 +76,11 @@ export class ListMembresQuery {
 }
 
 const MembreListItemDtoSchema = z.object({
-  id: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-  formation: MembreFormationSchema,
   excludedJuridictions: ExcludedJuridictionsSchema,
+  firstName: z.string(),
+  formation: MembreFormationSchema,
+  id: z.string(),
+  lastName: z.string(),
   status: z.enum(USER_STATUSES),
 });
 

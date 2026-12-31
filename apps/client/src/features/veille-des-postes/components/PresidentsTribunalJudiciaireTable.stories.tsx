@@ -191,9 +191,7 @@ function PresidentsTribunalJudiciaireStory() {
 }
 
 const meta = {
-  beforeEach: ({ msw }) => {
-    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(TRIBUNAUX_JUDICIAIRES));
-  },
+  title: 'Session/CSM/VeilleDesPostes/PresidentsTribunalJudiciaireTable',
   component: PresidentsTribunalJudiciaireStory,
   parameters: {
     docs: {
@@ -205,7 +203,9 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/PresidentsTribunalJudiciaireTable',
+  beforeEach: ({ msw }) => {
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(TRIBUNAUX_JUDICIAIRES));
+  },
 } satisfies Meta<typeof PresidentsTribunalJudiciaireStory>;
 
 export default meta;

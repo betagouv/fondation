@@ -48,12 +48,12 @@ export function LoginPasswordForm() {
             label="Email"
             id="email"
             nativeInputProps={{
-              name: 'email',
-              type: 'email',
-              autoCorrect: 'off',
               autoCapitalize: 'off',
               autoComplete: 'email',
+              autoCorrect: 'off',
+              name: 'email',
               spellCheck: false,
+              type: 'email',
             }}
           />
         </div>
@@ -61,18 +61,18 @@ export function LoginPasswordForm() {
           <PasswordInput
             label="Mot de passe"
             nativeInputProps={{
-              id: 'password',
-              name: 'password',
-              autoCorrect: 'off',
               autoCapitalize: 'off',
               autoComplete: 'current-password',
+              autoCorrect: 'off',
+              id: 'password',
+              name: 'password',
               spellCheck: false,
             }}
           />
         </div>
         <div className="fr-fieldset__element">
           <ButtonsGroup
-            buttons={[{ type: 'submit', children: <FormattedMessage defaultMessage="Se connecter" /> }]}
+            buttons={[{ children: <FormattedMessage defaultMessage="Se connecter" />, type: 'submit' }]}
           />
         </div>
       </fieldset>

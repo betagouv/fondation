@@ -38,16 +38,16 @@ export class LolfiSessionTransparenceFinder {
       const session =
         existingSession?.session ??
         SessionTransparence.create({
+          date: props.creationDate,
           formation,
           lolfiSessionId: props.id,
-          date: props.creationDate,
-          typeDeSaisine: 'TRANSPARENCE_GDS',
           name:
             props.name ?? `Transparence du ${format(props.creationDate.toLocalStartOfDay(), 'dd/MM/yyyy')}`,
+          typeDeSaisine: 'TRANSPARENCE_GDS',
 
           dueDate: null,
-          posteStartDate: null,
           observationClosingDate: null,
+          posteStartDate: null,
         });
 
       if (propositions[formation].items.length === 0) continue;

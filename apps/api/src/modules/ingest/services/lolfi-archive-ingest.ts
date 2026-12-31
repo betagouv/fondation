@@ -72,11 +72,11 @@ export class LolfiArchiveIngestor {
           const expected = hashes.get(file.path);
           if (hash !== expected) {
             result.fail({
-              type: 'LolfiHashError',
-              message: `Le hash de "${filePath}" (${hash.slice(0, 8)}) ne correspond pas à l'attendu (${expected?.slice(0, 8) || 'N/A'})`,
               computed: hash,
-              file: filePath,
               expected,
+              file: filePath,
+              message: `Le hash de "${filePath}" (${hash.slice(0, 8)}) ne correspond pas à l'attendu (${expected?.slice(0, 8) || 'N/A'})`,
+              type: 'LolfiHashError',
             });
           }
 
@@ -84,10 +84,10 @@ export class LolfiArchiveIngestor {
         });
 
         const toFileStorage = h.streamTo({
-          name: filePath,
-          mimeType: FILE_MIME_TYPES.xml,
-          path: `lolfi/${now}/${filePath}`,
           meta: { id: fileId },
+          mimeType: FILE_MIME_TYPES.xml,
+          name: filePath,
+          path: `lolfi/${now}/${filePath}`,
         });
 
         const pipelinePromise = pipeline(file.stream(), computeHash, toFileStorage);
@@ -99,9 +99,9 @@ export class LolfiArchiveIngestor {
     const missingFiles = LolfiArchiveIngestor.EXPECTED_FILES.difference(seenFiles);
     for (const missingFile of missingFiles) {
       result.fail({
-        type: 'LolfiMissingFileError',
         message: `Le fichier "${missingFile}" est absent`,
         missingFile,
+        type: 'LolfiMissingFileError',
       });
     }
 

@@ -20,10 +20,9 @@ const baseCtx = {
   },
   sessions: [
     {
-      id: 'session-1',
       formation: 'SIEGE',
+      id: 'session-1',
       name: `Transparence annuelle`,
-      typeDeSaisine: 'TRANSPARENCE_GDS',
       ordresDuJour: [
         {
           comments: [
@@ -36,22 +35,22 @@ const baseCtx = {
           },
           propositions: [
             {
+              issue: 'AVIS_CONFORME_OU_FAVORABLE',
+              issueComment: null,
               name: 'MME Françoise BARRÉ-SINOUSSI',
               number: 1,
               ordreDuJourId: `a-1`,
               targetedGrade: 'G3',
               targetedPoste: `présidente à la cour d'appel de Grenoble`,
-              issue: 'AVIS_CONFORME_OU_FAVORABLE',
-              issueComment: null,
             },
             {
-              name: 'MME Jacqueline FERRAND',
-              targetedGrade: 'G3',
-              targetedPoste: `présidente à la cour d'appel de Reims`,
               issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
               issueComment: `Sa dernière évaluation ne permet pas de confirmer sa proposition`,
-              ordreDuJourId: `a-1`,
+              name: 'MME Jacqueline FERRAND',
               number: 2,
+              ordreDuJourId: `a-1`,
+              targetedGrade: 'G3',
+              targetedPoste: `présidente à la cour d'appel de Reims`,
             },
             {
               issue: 'AVIS_NON_CONFORME_OU_DEFAVORABLE',
@@ -63,13 +62,13 @@ const baseCtx = {
               targetedPoste: `président à la cour d'appel de Riom`,
             },
             {
-              name: 'MME Marthe GAUTIER',
-              targetedGrade: 'G3',
-              targetedPoste: `présidente à la cour d'appel de Marseille`,
               issue: 'SURSIS_A_STATUER',
+              issueComment: null,
+              name: 'MME Marthe GAUTIER',
               number: 4,
               ordreDuJourId: 'a-1',
-              issueComment: null,
+              targetedGrade: 'G3',
+              targetedPoste: `présidente à la cour d'appel de Marseille`,
             },
             {
               issue: 'RETRAIT',
@@ -83,6 +82,7 @@ const baseCtx = {
           ],
         },
       ],
+      typeDeSaisine: 'TRANSPARENCE_GDS',
     },
   ],
   time: { hours: 18, minutes: 0, seconds: 0 },

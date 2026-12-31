@@ -43,7 +43,7 @@ export function RepresentantDsjSelector(
     () =>
       items
         .map((item) => ({ ...item, id: String(item.id), isCreatable: false }))
-        .concat(trimmed && !hasExact ? [{ id: `create:${trimmed}`, name: trimmed, isCreatable: true }] : []),
+        .concat(trimmed && !hasExact ? [{ id: `create:${trimmed}`, isCreatable: true, name: trimmed }] : []),
     [items, hasExact, trimmed],
   );
 
@@ -56,9 +56,9 @@ export function RepresentantDsjSelector(
   );
 
   const { selection, select } = useMonoSelection({
-    onSelect,
-    items: viewItems,
     defaultValueId: props.defaultValueId,
+    items: viewItems,
+    onSelect,
   });
 
   useEffect(() => {
@@ -70,7 +70,6 @@ export function RepresentantDsjSelector(
   const { mutate: createRepresentantDsjMutation, isPending: isCreating } = useCreateRepresentantDsjMutation();
   const createRepresentantDsj = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: `Créer le représentant DSJ\u00A0?` }),
       content: (
         <p>
           <FormattedMessage
@@ -79,6 +78,7 @@ export function RepresentantDsjSelector(
           />
         </p>
       ),
+      title: formatMessage({ defaultMessage: `Créer le représentant DSJ\u00A0?` }),
     });
 
     if (!isConfirmed) return;

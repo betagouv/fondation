@@ -127,19 +127,19 @@ const FORM: FoundAppelACandidaturesFormDto = {
   ],
   types: [
     {
-      type: { id: 'GENERAL', label: 'Général' },
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
       targetPick: 'JURIDICTION_TYPES',
+      type: { id: 'GENERAL', label: 'Général' },
     },
     {
-      type: { id: 'SPECIFIC', label: 'Spécifique' },
       scope: 'Vise la présidence des juridictions choisies',
       targetPick: 'JURIDICTIONS',
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
     },
     {
-      type: { id: 'CCASS', label: 'Cour de cassation' },
       scope: 'Vise les postes de la Cour de cassation choisis',
       targetPick: 'POSTES',
+      type: { id: 'CCASS', label: 'Cour de cassation' },
     },
   ],
 };
@@ -159,6 +159,7 @@ const SAVED = {
   deletionRefusal: null,
   document: null,
   documentMetadataRequired: false,
+  guidelinesAdaptationCheckRequired: false,
   guidelinesAdaptations: [],
   history: [],
   id: 'appel-1',
@@ -166,7 +167,6 @@ const SAVED = {
   publicationRefusal: null,
   published: null,
   publishedOn: null,
-  guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetJuridictions: [],
   targetJuridictionTypes: [

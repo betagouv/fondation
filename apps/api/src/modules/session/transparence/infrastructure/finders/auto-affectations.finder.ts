@@ -41,27 +41,27 @@ export class AutoAffectationsFinder {
     excludedMembreIds: readonly string[] | undefined;
   }): Promise<AutoAffectations> {
     const session = await this.db.tx.session.findUnique({
-      where: { id: predicate.sessionId, deletedAt: null },
       select: {
         date: true,
         formation: true,
       } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: predicate.sessionId },
     });
 
     if (!session) throw new NotFoundException();
 
     const unaffected = await this.unaffectedPropositionsFinder.find({
-      sessionId: predicate.sessionId,
       propositionIds: predicate.propositionIds,
+      sessionId: predicate.sessionId,
     });
 
     const date = DateOnly.fromUtcDate(session.date);
     const formation = session.formation;
     const membres = await this.findMembres({
       date,
+      excludedMembreIds: predicate.excludedMembreIds,
       formation,
       sessionId: predicate.sessionId,
-      excludedMembreIds: predicate.excludedMembreIds,
     });
 
     const propositionIds = unaffected.items.map(({ id }) => id);
@@ -146,8 +146,8 @@ export class AutoAffectationsFinder {
     excludedMembreIds: readonly string[] | undefined;
   }): Promise<AutoAffectationMembre[]> {
     let membreIds = await this.membresService.findMembres({
-      ids: undefined,
       formation: session.formation,
+      ids: undefined,
     });
 
     if (session.excludedMembreIds?.length) {
@@ -182,10 +182,10 @@ export class AutoAffectationsFinder {
         affectationCountByMembreIdAndGrade.get(id) ?? new Map<GradeEnum, number>();
 
       return AutoAffectationMembre.from({
+        affectationCountPerGrade,
+        excludedJuridictions,
         id,
         session,
-        excludedJuridictions,
-        affectationCountPerGrade,
       });
     });
   }

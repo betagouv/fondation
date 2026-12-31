@@ -106,14 +106,14 @@ export const test = base
           id: firstId + index,
           ...name,
           email: `${crypto.randomUUID()}@justice.fr`,
-          poste: { grade: 'G3' as const, juridiction: seed.juridictions[juridiction], fonction: seed.fonctions.PR },
+          poste: { fonction: seed.fonctions.PR, grade: 'G3' as const, juridiction: seed.juridictions[juridiction] },
           targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3' as const,
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            fonction: seed.fonctions.PR,
           },
         }));
-        await lolfi.ingest([{ createdAt: '22/04/2026', candidates }]);
+        await lolfi.ingest([{ candidates, createdAt: '22/04/2026' }]);
         const magistrats = await sql<{ email: string; externalId: string; id: string }[]>`
           select professional_email as email, external_id as "externalId", id
           from data_administration_context.magistrat
@@ -140,15 +140,15 @@ export const test = base
       Pick<SendApplicationDto, 'callForApplications' | 'magistrat' | 'target'> & { candidatureId: string }) => {
       await applications.sendApplication({
         body: {
+          attachment: null,
+          changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
+          contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
+          magistratStatus: 'VERIFIED',
+          priorProfession: null,
+          relatedMagistrats: [],
+          spouse: null,
           status: 'SUBMITTED',
           submittedAt: '2026-12-03T10:15:00+01:00',
-          changedAt: sent.submittedAt ?? '2026-12-03T10:15:00+01:00',
-          magistratStatus: 'VERIFIED',
-          contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-          spouse: null,
-          relatedMagistrats: [],
-          priorProfession: null,
-          attachment: null,
           ...sent,
         },
         client: site.http,

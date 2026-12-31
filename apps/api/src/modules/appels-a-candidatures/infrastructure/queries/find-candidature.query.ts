@@ -75,62 +75,62 @@ export class FindCandidatureQuery {
       candidature;
 
     return {
+      appel: candidatureAppelOf(candidature.appel),
+      attachment: candidature.attachmentName === null ? null : { name: candidature.attachmentName },
+      closedOn: closedOn?.toJson() ?? null,
+      comment: candidature.comment,
+      contact: { email: candidature.contactEmail, phone: candidature.contactPhone },
       magistrat: {
         currentPoste: currentPostes.get(currentPosteId ?? '') ?? null,
         grade,
         name: magistratFullName(candidature.magistrat),
       },
       magistratStatus: magistratStatusOf(candidature.magistratStatus),
-      status,
-      submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt).toJson(),
       modifiedOn: modifiedOn?.toJson() ?? null,
-      withdrawnOn: withdrawnOn?.toJson() ?? null,
-      closedOn: closedOn?.toJson() ?? null,
-      contact: { email: candidature.contactEmail, phone: candidature.contactPhone },
+      priorProfession:
+        priorProfession !== null && priorWorkplace !== null && priorProfessionEndedOn !== null
+          ? {
+              endedOn: DateOnly.fromUtcDate(priorProfessionEndedOn).toJson(),
+              profession: priorProfession,
+              workplace: priorWorkplace,
+            }
+          : null,
+      relatedMagistrats: candidature.relatedMagistrats,
       spouse:
         spouseProfession !== null && spouseWorkplace !== null
           ? { profession: spouseProfession, workplace: spouseWorkplace }
           : null,
-      relatedMagistrats: candidature.relatedMagistrats,
-      priorProfession:
-        priorProfession !== null && priorWorkplace !== null && priorProfessionEndedOn !== null
-          ? {
-              profession: priorProfession,
-              workplace: priorWorkplace,
-              endedOn: DateOnly.fromUtcDate(priorProfessionEndedOn).toJson(),
-            }
-          : null,
-      attachment: candidature.attachmentName === null ? null : { name: candidature.attachmentName },
-      comment: candidature.comment,
-      appel: candidatureAppelOf(candidature.appel),
+      status,
+      submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt).toJson(),
       targetPoste: candidatureTargetPosteOf(candidature),
+      withdrawnOn: withdrawnOn?.toJson() ?? null,
     };
   }
 }
 
 export class FoundCandidatureDto extends createZodDto(
   z.object({
-    magistrat: z.object({ ...candidatureMagistratGradeAndPosteSchema.shape, name: z.string() }),
-    magistratStatus: candidatureMagistratStatusSchema,
-    status: candidatureStateSchema,
-    submittedOn: dateOnlyJsonSchema,
-    /** null while the candidature is as Fondation first received it */
-    modifiedOn: dateOnlyJsonSchema.nullable(),
-    withdrawnOn: dateOnlyJsonSchema.nullable(),
+    appel: candidatureAppelSchema,
+    attachment: z.object({ name: z.string() }).nullable(),
     /** null for a nomination still to come, today included */
     closedOn: dateOnlyJsonSchema.nullable(),
+    comment: z.string().nullable(),
     /** typed at the deposit: they can differ from those Fondation knows */
     contact: z.object({ email: z.string(), phone: z.string() }),
-    spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),
+    magistrat: z.object({ ...candidatureMagistratGradeAndPosteSchema.shape, name: z.string() }),
+    magistratStatus: candidatureMagistratStatusSchema,
+    /** null while the candidature is as Fondation first received it */
+    modifiedOn: dateOnlyJsonSchema.nullable(),
+    priorProfession: z
+      .object({ endedOn: dateOnlyJsonSchema, profession: z.string(), workplace: z.string() })
+      .nullable(),
     relatedMagistrats: z.array(
       z.object({ firstName: z.string(), lastName: z.string(), relationship: z.string() }),
     ),
-    priorProfession: z
-      .object({ profession: z.string(), workplace: z.string(), endedOn: dateOnlyJsonSchema })
-      .nullable(),
-    attachment: z.object({ name: z.string() }).nullable(),
-    comment: z.string().nullable(),
-    appel: candidatureAppelSchema,
+    spouse: z.object({ profession: z.string(), workplace: z.string() }).nullable(),
+    status: candidatureStateSchema,
+    submittedOn: dateOnlyJsonSchema,
     targetPoste: candidatureTargetPosteSchema,
+    withdrawnOn: dateOnlyJsonSchema.nullable(),
   }),
 ) {}

@@ -210,9 +210,7 @@ function MagistratsCourDeCassationStory() {
 }
 
 const meta = {
-  beforeEach: ({ msw }) => {
-    msw.use(magistratsHandler, ...vacancePosteHandlers(MAGISTRATS));
-  },
+  title: 'Session/CSM/VeilleDesPostes/CourDeCassationTab',
   component: MagistratsCourDeCassationStory,
   parameters: {
     docs: {
@@ -224,7 +222,9 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cour-de-cassation/conseillers'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/CourDeCassationTab',
+  beforeEach: ({ msw }) => {
+    msw.use(magistratsHandler, ...vacancePosteHandlers(MAGISTRATS));
+  },
 } satisfies Meta<typeof MagistratsCourDeCassationStory>;
 
 export default meta;

@@ -38,9 +38,9 @@ test(
     await sendUntilEnded(lolfi, await archiveOf([etienne!, michel!, france!]));
     expect(await statusesOf(admin, lastName)).toEqual({
       ETIENNE: 'ACTIVE',
-      MICHEL: 'ACTIVE',
       FRANCE: 'ACTIVE',
       JEAN: 'INACTIVE',
+      MICHEL: 'ACTIVE',
     });
 
     const truncated = await archiveOf([jean!]);
@@ -48,9 +48,9 @@ test(
 
     expect(await statusesOf(admin, lastName)).toEqual({
       ETIENNE: 'ACTIVE',
-      MICHEL: 'ACTIVE',
       FRANCE: 'ACTIVE',
       JEAN: 'ACTIVE',
+      MICHEL: 'ACTIVE',
     });
     const held = await magistratsFile(admin, heldJobId);
     expect(held.status).toBe('FAILED');
@@ -73,16 +73,16 @@ function randomLastName(): string {
 
 function magistrat(firstName: string, lastName: string): LolfiArchiveContent['sessions'][number]['candidates'][number] {
   return {
-    id: crypto.randomInt(20_000, 900_000),
     firstName,
+    id: crypto.randomInt(20_000, 900_000),
     lastName,
-    poste: { grade: 'G3', juridiction: seed.juridictions['CA  LYON'], fonction: seed.fonctions.PR },
-    targetPoste: { grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'], fonction: seed.fonctions.PR },
+    poste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  LYON'] },
+    targetPoste: { fonction: seed.fonctions.PR, grade: 'G3', juridiction: seed.juridictions['CA  GRENOBLE'] },
   };
 }
 
 function archiveOf(candidates: LolfiArchiveContent['sessions'][number]['candidates']): Promise<ArrayBuffer> {
-  return generateLolfiArchive({ sessions: [{ createdAt: '22/04/2026', candidates }] });
+  return generateLolfiArchive({ sessions: [{ candidates, createdAt: '22/04/2026' }] });
 }
 
 async function sendUntilEnded(lolfi: LolfiFixture, archive: ArrayBuffer): Promise<number> {

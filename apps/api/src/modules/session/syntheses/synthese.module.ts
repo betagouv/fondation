@@ -11,8 +11,9 @@ import { SyntheseService } from './infrastructure/synthese.service';
 import { SyntheseController } from './synthese.controller';
 
 @Module({
-  imports: [forwardRef(() => SimpleAuthModule), forwardRef(() => TransparenceModule)],
   controllers: [SyntheseController],
+  exports: [SyntheseService],
+  imports: [forwardRef(() => SimpleAuthModule), forwardRef(() => TransparenceModule)],
   providers: [
     SyntheseRepository,
     SyntheseService,
@@ -20,6 +21,5 @@ import { SyntheseController } from './synthese.controller';
     GetSyntheseAttachmentUrlQuery,
     ListSyntheseReadersQuery,
   ],
-  exports: [SyntheseService],
 })
 export class SyntheseModule {}

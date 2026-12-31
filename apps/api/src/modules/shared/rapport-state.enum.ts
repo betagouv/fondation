@@ -1,6 +1,6 @@
 export const RapportStateEnum = {
-  NOUVEAU: 'NOUVEAU',
   EN_COURS: 'EN_COURS',
+  NOUVEAU: 'NOUVEAU',
   PRET_A_SOUTENIR: 'PRET_A_SOUTENIR',
   SOUTENU: 'SOUTENU',
 } as const;

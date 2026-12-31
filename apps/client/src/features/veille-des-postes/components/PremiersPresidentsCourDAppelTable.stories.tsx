@@ -158,9 +158,7 @@ function PremiersPresidentsCourDAppelStory() {
 }
 
 const meta = {
-  beforeEach: ({ msw }) => {
-    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(COURS_D_APPEL));
-  },
+  title: 'Session/CSM/VeilleDesPostes/PremiersPresidentsCourDAppelTable',
   component: PremiersPresidentsCourDAppelStory,
   parameters: {
     docs: {
@@ -172,7 +170,9 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes/cours-d-appel'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/PremiersPresidentsCourDAppelTable',
+  beforeEach: ({ msw }) => {
+    msw.use(juridictionsHandlerFor({ asSecretariat: true }), ...vacancePosteHandlers(COURS_D_APPEL));
+  },
 } satisfies Meta<typeof PremiersPresidentsCourDAppelStory>;
 
 export default meta;

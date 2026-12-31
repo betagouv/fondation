@@ -3,9 +3,9 @@ import { fr } from 'date-fns/locale';
 import z from 'zod';
 
 export const dateOnlyJsonSchema = z.object({
-  year: z.number(),
-  month: z.number().min(1).max(12),
   day: z.number().min(1).max(31),
+  month: z.number().min(1).max(12),
+  year: z.number(),
 });
 
 export type DateOnlyJson = z.infer<typeof dateOnlyJsonSchema>;
@@ -61,9 +61,9 @@ export class DateOnly {
 
   toJson(): DateOnlyJson {
     return {
-      year: this.value.getUTCFullYear(),
-      month: this.value.getUTCMonth() + 1,
       day: this.value.getUTCDate(),
+      month: this.value.getUTCMonth() + 1,
+      year: this.value.getUTCFullYear(),
     };
   }
 

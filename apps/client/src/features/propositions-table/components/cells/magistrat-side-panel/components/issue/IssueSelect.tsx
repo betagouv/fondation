@@ -44,8 +44,8 @@ export function IssueSelect(props: { proposition: SessionProposition }) {
   };
 
   const options = issues.map(({ value }) => ({
-    value,
     label: <IssuePropositionBadge formation={formation} issue={value} small={false} />,
+    value,
   }));
 
   return (

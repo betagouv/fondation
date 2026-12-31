@@ -29,9 +29,9 @@ const APPELS = [
 const MODES = ['preview', 'edit'] as const;
 const STATUSES = {
   DRAFT: { id: 'DRAFT', label: 'Brouillon' },
-  VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
-  SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
   PUBLISHED: { id: 'PUBLISHED', label: 'Publié' },
+  SIGNED: { id: 'SIGNED', label: 'Validé Pdt' },
+  VALIDATED: { id: 'VALIDATED', label: 'Validé SG' },
 } as const;
 
 const GENERAL: FoundAppelACandidaturesDto = {
@@ -57,6 +57,7 @@ const GENERAL: FoundAppelACandidaturesDto = {
       typeChangeDiscardsText: false,
     },
     documentMetadataRequired: true,
+    guidelinesAdaptationCheckRequired: false,
     guidelinesAdaptations: [],
     history: [],
     id: APPEL_ID,
@@ -64,7 +65,6 @@ const GENERAL: FoundAppelACandidaturesDto = {
     publicationRefusal: null,
     published: null,
     publishedOn: { day: 7, month: 12, year: 2026 },
-    guidelinesAdaptationCheckRequired: false,
     status: { id: 'UNPUBLISHED', label: 'Non publié' },
     targetJuridictions: [],
     targetJuridictionTypes: [
@@ -284,13 +284,16 @@ function AppelACandidaturesDocumentPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: {
-    appel: 'GENERAL',
-    canValidate: true,
-    isEdited: false,
-    isOutdated: false,
-    mode: 'preview',
-    status: 'DRAFT',
+  title: 'Session/CSM/AppelsACandidatures/AppelACandidaturesDocumentPage',
+  component: AppelACandidaturesDocumentPageStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime ou la civilité d'un destinataire génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes. Une fois la version signée jointe à l'appel, le document n'est plus modifiable et le bandeau l'ouvre.",
+      },
+    },
+    layout: 'fullscreen',
   },
   argTypes: {
     appel: {
@@ -319,6 +322,14 @@ const meta = {
         "Le document en brouillon, validé par le SG, signé par le président ou publié avec son appel. Signé, il n'est plus modifiable et le bandeau ouvre sa version signée. Publié, un administrateur le modifie après confirmation pour le faire signer de nouveau.",
       options: Object.keys(STATUSES),
     },
+  },
+  args: {
+    appel: 'GENERAL',
+    canValidate: true,
+    isEdited: false,
+    isOutdated: false,
+    mode: 'preview',
+    status: 'DRAFT',
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
@@ -377,17 +388,6 @@ const meta = {
       ),
     );
   },
-  component: AppelACandidaturesDocumentPageStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Le document d'un appel à candidatures, en aperçu ou dans l'éditeur du texte. Les boutons suivent les droits servis par l'API. Seuls le secrétaire général et son adjoint valident un brouillon. Changer une date que le document imprime ou la civilité d'un destinataire génère à nouveau le texte. Quand l'appel change, un texte réécrit reste tel quel et un bandeau propose de mettre à jour le document. Seul un changement de type fait repartir le texte du modèle du nouveau type. Dans l'éditeur, « Date limite » et « Signature » remettent une ligne en forme. Un appel spécifique ou de la Cour de cassation accorde son texte au nombre de postes. Une fois la version signée jointe à l'appel, le document n'est plus modifiable et le bandeau l'ouvre.",
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Session/CSM/AppelsACandidatures/AppelACandidaturesDocumentPage',
 } satisfies Meta<typeof AppelACandidaturesDocumentPageStory>;
 
 export default meta;

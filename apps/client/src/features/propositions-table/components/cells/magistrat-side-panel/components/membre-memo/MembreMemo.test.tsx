@@ -12,7 +12,7 @@ import type { SessionProposition } from '@queries/sessions.queries';
 
 import { MembreMemo } from './MembreMemo';
 
-const MEMBRE = { id: 'membre-1', firstName: 'Jean', lastName: 'Petit', role: 'MEMBRE_DU_SIEGE' };
+const MEMBRE = { firstName: 'Jean', id: 'membre-1', lastName: 'Petit', role: 'MEMBRE_DU_SIEGE' };
 
 function renderMemo(options: { isArchived?: boolean; memo?: SessionProposition['memo'] } = {}) {
   const client = new QueryClient({
@@ -65,8 +65,8 @@ describe('MembreMemo', () => {
     await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
     expect(write).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: { userId: MEMBRE.id, sessionId: 'session-1', propositionId: 'proposition-1' },
         body: { memo: 'Idée à garder' },
+        path: { propositionId: 'proposition-1', sessionId: 'session-1', userId: MEMBRE.id },
       }),
     );
   });

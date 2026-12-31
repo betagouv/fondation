@@ -34,7 +34,6 @@ function selectActionLogs(data: InfiniteData<ListedActionLogsDto | null>) {
 
 export const useInfiniteActionLogsQuery = (options: { filters: ActionLogsFilters }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedActionLogsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -43,6 +42,8 @@ export const useInfiniteActionLogsQuery = (options: { filters: ActionLogsFilters
         .then(({ data }) => data ?? null),
     queryKey: actionLogKeys.listActionLogs(options),
     select: selectActionLogs,
+
+    getNextPageParam: (lastPage: ListedActionLogsDto | null) => lastPage?.nextPageIndex,
   });
 
 export const actionLogFiltersQuery = {

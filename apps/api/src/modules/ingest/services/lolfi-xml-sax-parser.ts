@@ -52,10 +52,10 @@ class LolfiNodeBuilder {
 
   close(): LolfiNode {
     const snapshot: LolfiNode = {
-      name: this.name,
-      content: this.content,
-      children: this.children,
       attributes: this.attributes,
+      children: this.children,
+      content: this.content,
+      name: this.name,
     };
 
     this.parent?.replaceChild(this, snapshot);
@@ -96,12 +96,12 @@ export class LolfiXmlSaxParser extends Transform {
     this.tag = props.tag;
 
     this.parser = sax.parser(true, {
-      normalize: false,
       lowercase: true,
+      normalize: false,
+      noscript: true,
       position: true,
       trim: true,
       xmlns: false,
-      noscript: true,
     });
 
     this.parser.onopentag = this.onOpenTag.bind(this);
@@ -113,8 +113,8 @@ export class LolfiXmlSaxParser extends Transform {
     if (this.currentNode === null && node.name !== this.tag) return;
 
     this.currentNode = new LolfiNodeBuilder({
-      name: node.name,
       attributes: node.attributes,
+      name: node.name,
       parent: this.currentNode ?? undefined,
     });
   }

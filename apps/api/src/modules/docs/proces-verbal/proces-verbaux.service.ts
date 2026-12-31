@@ -269,8 +269,8 @@ export class ProcesVerbauxService {
   async deleteProcesVerbal(command: { id: string }): Promise<void> {
     // the deletion unlinks the ordre du jour before the procès-verbal goes: the ordre du jour is locked first, as everywhere else
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { procesVerbalId: command.id },
       select: { id: true } satisfies Prisma.OrdreDuJourSelect,
+      where: { procesVerbalId: command.id },
     });
     await this.db.tx.$queryRawTyped(lockOrdresDuJourRawQuery(ordresDuJour.map(({ id }) => id)));
 

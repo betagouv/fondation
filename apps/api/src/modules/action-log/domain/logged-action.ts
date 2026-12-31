@@ -77,22 +77,6 @@ const DEFINITIONS = {
   ADMIN_RIGHT_GRANTED: { kind: 'UPDATE', label: "Octroi du droit d'administrateur" },
   ADMIN_RIGHT_REVOKED: { kind: 'UPDATE', label: "Retrait du droit d'administrateur" },
   AFFECTATIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication aux membres' },
-  AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
-  ISSUE_PROPOSITION_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification d'une issue" },
-  ORDRE_DU_JOUR_PROPOSITIONS_UPDATED: {
-    kind: 'UPDATE',
-    label: "Modification des propositions d'un ordre du jour",
-  },
-  PROPOSITION_COMMENT_DEFINED: {
-    kind: 'UPDATE',
-    label: 'Renseignement ou modification du complément SG',
-  },
-  AUDITION_ADDED: { kind: 'ADDITION', label: "Ajout d'une audition" },
-  AUDITION_DATE_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification de la date d'une audition" },
-  APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED: {
-    kind: 'ADDITION',
-    label: 'Ajout de pièces jointes à un appel à candidatures',
-  },
   APPEL_A_CANDIDATURES_ATTACHMENT_REMOVED: {
     kind: 'DELETION',
     label: "Retrait d'une pièce jointe d'un appel à candidatures",
@@ -100,6 +84,10 @@ const DEFINITIONS = {
   APPEL_A_CANDIDATURES_ATTACHMENT_RENAMED: {
     kind: 'UPDATE',
     label: "Renommage d'une pièce jointe d'un appel à candidatures",
+  },
+  APPEL_A_CANDIDATURES_ATTACHMENTS_ADDED: {
+    kind: 'ADDITION',
+    label: 'Ajout de pièces jointes à un appel à candidatures',
   },
   APPEL_A_CANDIDATURES_CREATED: { kind: 'ADDITION', label: "Création d'un appel à candidatures" },
   APPEL_A_CANDIDATURES_DELETED: { kind: 'DELETION', label: "Suppression d'un appel à candidatures" },
@@ -134,6 +122,9 @@ const DEFINITIONS = {
   },
   APPEL_A_CANDIDATURES_PUBLISHED: { kind: 'VALIDATION', label: "Publication d'un appel à candidatures" },
   APPEL_A_CANDIDATURES_UPDATED: { kind: 'UPDATE', label: "Modification d'un appel à candidatures" },
+  AUDITION_ADDED: { kind: 'ADDITION', label: "Ajout d'une audition" },
+  AUDITION_DATE_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification de la date d'une audition" },
+  AUDITIONS_PUBLISHED: { kind: 'VALIDATION', label: 'Publication du tableau des auditions' },
   DOCUMENT_CONTENT_UPDATED: {
     continuous: true,
     kind: 'UPDATE',
@@ -153,13 +144,22 @@ const DEFINITIONS = {
     kind: 'CONNECTION',
     label: "Début d'une connexion en tant qu'un autre utilisateur",
   },
+  ISSUE_PROPOSITION_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification d'une issue" },
   LOGGED_IN: { kind: 'CONNECTION', label: 'Connexion' },
   LOGGED_OUT: { kind: 'CONNECTION', label: 'Déconnexion' },
   NOTICE_DE_RESTITUTION_RESTITUEE: { kind: 'VALIDATION', label: "Restitution d'une notice" },
   OBSERVATION_ADDED: { kind: 'ADDITION', label: "Ajout d'une observation" },
   OBSERVATION_DELETED: { kind: 'DELETION', label: "Suppression d'une observation" },
   OBSERVATION_UPDATED: { kind: 'UPDATE', label: "Modification d'une observation" },
+  ORDRE_DU_JOUR_PROPOSITIONS_UPDATED: {
+    kind: 'UPDATE',
+    label: "Modification des propositions d'un ordre du jour",
+  },
   PASSWORD_CHANGED: { kind: 'UPDATE', label: 'Modification du mot de passe' },
+  PROPOSITION_COMMENT_DEFINED: {
+    kind: 'UPDATE',
+    label: 'Renseignement ou modification du complément SG',
+  },
   RAPPORT_STATUS_DEFINED: { kind: 'UPDATE', label: "Renseignement ou modification du statut d'un rapport" },
   RAPPORT_UPDATED: { continuous: true, kind: 'UPDATE', label: "Dernière modification d'un rapport" },
   RAPPORTEURS_AFFECTED: { kind: 'UPDATE', label: "Affectation ou changement d'affectation d'un rapporteur" },

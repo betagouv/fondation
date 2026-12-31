@@ -40,10 +40,10 @@ export class ListSessionAttachmentsQuery {
     if (!session) throw new NotFoundException();
     return {
       items: session.attachments.map(({ file }) => ({
-        id: file.id,
-        name: file.name,
         addedAt: file.createdAt.toISOString(),
         addedBy: writerOf(file.createdBy),
+        id: file.id,
+        name: file.name,
         size: file.sizeInBytes,
       })),
     };
@@ -54,10 +54,10 @@ export class ListedSessionAttachmentDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        name: z.string(),
-        id: z.string(),
         addedAt: z.iso.datetime(),
         addedBy: writerSchema,
+        id: z.string(),
+        name: z.string(),
         size: z.number().int().nullable(),
       }),
     ),

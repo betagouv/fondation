@@ -100,8 +100,8 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
         if (id) {
           navigate(
             generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_PREVIEW, {
-              sessionId,
               procesVerbalId: id,
+              sessionId,
             }),
           );
         }
@@ -125,7 +125,7 @@ export function ProcesVerbalProvider(props: PropsWithChildren) {
         procesVerbal: state,
         procesVerbalId,
         recordedMembreIds,
-        session: { id: sessionId, formation: session?.formation ?? 'SIEGE' },
+        session: { formation: session?.formation ?? 'SIEGE', id: sessionId },
         submit,
       }}
     >

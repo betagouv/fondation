@@ -30,11 +30,11 @@ export function useSessionPropositionsTable(options: {
   sessionId: string;
 }) {
   const { onColumnFiltersChange, onSortingChange, setTableState, tableState } = useDataTableUrlState({
+    columnFilters: [] as { id: 'priorites' | 'rapporteurs' | 'issues'; value: string[] }[],
     globalFilter: '',
     sorting: [] as
       | []
       | [{ desc: boolean; id: 'name' | 'propositionNumber' | 'targetedGrade' | 'targetedPoste' }],
-    columnFilters: [] as { id: 'priorites' | 'rapporteurs' | 'issues'; value: string[] }[],
   });
 
   const { data, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isLoading } =

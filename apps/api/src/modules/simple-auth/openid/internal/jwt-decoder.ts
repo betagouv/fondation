@@ -45,8 +45,8 @@ export class JwtUnexpectedIssuer extends JwtError {
 
 export class JwtDecoder {
   private static readonly DIGESTS: Record<string, string> = {
-    RS256: 'sha256',
     ES256: 'sha256',
+    RS256: 'sha256',
   };
 
   private readonly clientId: string;
@@ -104,7 +104,7 @@ export class JwtDecoder {
     const isValid = verifySignature(
       algorithm,
       Buffer.from(`${rawHeader}.${rawPayload}`),
-      { key: publicKey, dsaEncoding: 'ieee-p1363' },
+      { dsaEncoding: 'ieee-p1363', key: publicKey },
       Buffer.from(rawSignature, 'base64url'),
     );
 
@@ -120,7 +120,7 @@ export class JwtDecoder {
     const key = header.kid ? this.keys.find(({ kid }) => kid === header.kid) : this.keys[0];
     if (!key) throw new JwtUnknownKey(header.kid);
 
-    return { publicKey: createPublicKey({ key, format: 'jwk' }), algorithm: algorithm };
+    return { algorithm: algorithm, publicKey: createPublicKey({ format: 'jwk', key }) };
   }
 
   private assertWithClaims<T extends Record<string, unknown> = {}>(

@@ -23,7 +23,6 @@ function selectJobs(data: InfiniteData<PaginatedJobsDto | null>) {
 
 export const useInfiniteJobsQuery = (options: { filters: JobsFilters }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedJobsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -38,6 +37,8 @@ export const useInfiniteJobsQuery = (options: { filters: JobsFilters }) =>
         .then(({ data }) => data ?? null),
     queryKey: jobKeys.listJobs(options),
     select: selectJobs,
+
+    getNextPageParam: (lastPage: PaginatedJobsDto | null) => lastPage?.nextPageIndex,
   });
 
 export const useDetailsJobQuery = (props: { jobId: number }) =>

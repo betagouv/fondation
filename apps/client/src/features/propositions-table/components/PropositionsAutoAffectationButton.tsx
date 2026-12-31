@@ -32,8 +32,6 @@ export function PropositionsAutoAffectationButton() {
     excludedMembreIdsRef.current = [];
 
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Affectation automatique' }),
-      i18n: { confirm: formatMessage({ defaultMessage: 'Affecter automatiquement' }) },
       content: (
         <>
           <p>
@@ -74,6 +72,8 @@ export function PropositionsAutoAffectationButton() {
           <MembreExclusionSelector excludedMembreIdsRef={excludedMembreIdsRef} formation={formation} />
         </>
       ),
+      i18n: { confirm: formatMessage({ defaultMessage: 'Affecter automatiquement' }) },
+      title: formatMessage({ defaultMessage: 'Affectation automatique' }),
     });
 
     if (!isConfirmed) return;

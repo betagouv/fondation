@@ -39,7 +39,6 @@ export function useReadNewsMutation() {
 export const useInfiniteNewsEditionsQuery = (options: { enabled: boolean }) =>
   useInfiniteQuery({
     enabled: options.enabled,
-    getNextPageParam: (lastPage: ListedNewsEditionsDto) => lastPage.nextPageIndex,
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       $api.news
@@ -47,4 +46,6 @@ export const useInfiniteNewsEditionsQuery = (options: { enabled: boolean }) =>
         .then(({ data }) => data),
     queryKey: newsKeys.listNewsEditions(),
     select: selectNewsEditions,
+
+    getNextPageParam: (lastPage: ListedNewsEditionsDto) => lastPage.nextPageIndex,
   });

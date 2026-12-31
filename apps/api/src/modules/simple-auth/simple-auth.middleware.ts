@@ -28,8 +28,8 @@ export class SimpleAuthMiddleware implements NestMiddleware {
     const user: { id: string; isAdmin: boolean; role: string; impersonatorId?: string } | null =
       impersonationId
         ? await this.auth.findImpersonatedUser({
-            id: impersonationId,
             authSessionId: sessionId,
+            id: impersonationId,
           })
         : await this.auth.findUserFromValidSession(sessionId);
 
@@ -41,9 +41,9 @@ export class SimpleAuthMiddleware implements NestMiddleware {
         : undefined;
 
     req.user = {
-      type: 'human',
-      sessionId,
       impersonation,
+      sessionId,
+      type: 'human',
 
       id: user.id,
       isAdmin: user.isAdmin,

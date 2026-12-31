@@ -11,8 +11,8 @@ import { PdfRenderer } from './pdf-renderer.service';
   exports: [PdfRenderer],
   providers: [
     {
-      provide: GotenbergHttpClient,
       inject: [HttpService, API_CONFIG_TOKEN, WideEvent],
+      provide: GotenbergHttpClient,
       useFactory: (http: HttpService, config: ApiConfig, wideEvent: WideEvent) =>
         new GotenbergHttpClient(http, new URL(config.gotenberg.apiUrl), wideEvent),
     },

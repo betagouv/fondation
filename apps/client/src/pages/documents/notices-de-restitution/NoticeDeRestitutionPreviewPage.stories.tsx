@@ -39,15 +39,6 @@ const LIFECYCLES = {
     status: 'DRAFT',
     validation: null,
   },
-  validated: {
-    canEdit: true,
-    canValidate: false,
-    draft: null,
-    hasRestitution: false,
-    restitution: null,
-    status: 'VALIDATED',
-    validation: DOCUMENT_VALIDATION,
-  },
   restitue: {
     canEdit: false,
     canValidate: false,
@@ -58,6 +49,15 @@ const LIFECYCLES = {
       date: { day: 23, month: 9, year: 2026 },
       endTime: { hours: 12, minutes: 0, seconds: 0 },
     },
+    status: 'VALIDATED',
+    validation: DOCUMENT_VALIDATION,
+  },
+  validated: {
+    canEdit: true,
+    canValidate: false,
+    draft: null,
+    hasRestitution: false,
+    restitution: null,
     status: 'VALIDATED',
     validation: DOCUMENT_VALIDATION,
   },
@@ -137,16 +137,19 @@ function NoticeDeRestitutionPreviewPageStory(props: {
 }
 
 const meta = {
+  title: 'Pages/Documents/NoticeDeRestitution',
+  component: NoticeDeRestitutionPreviewPageStory,
+  parameters: { layout: 'fullscreen' },
+  argTypes: {
+    lifecycle: { control: 'inline-radio', options: Object.keys(LIFECYCLES) },
+    mode: { control: 'inline-radio', options: MODES },
+  },
   args: {
     lifecycle: 'draft',
     manuallyEdited: false,
     mode: 'preview',
     ordreDuJourRemoved: false,
     outdated: false,
-  },
-  argTypes: {
-    lifecycle: { control: 'inline-radio', options: Object.keys(LIFECYCLES) },
-    mode: { control: 'inline-radio', options: MODES },
   },
   beforeEach: ({ msw }) => {
     msw.use(
@@ -166,9 +169,6 @@ const meta = {
       ),
     );
   },
-  component: NoticeDeRestitutionPreviewPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Documents/NoticeDeRestitution',
 } satisfies Meta<typeof NoticeDeRestitutionPreviewPageStory>;
 
 export default meta;

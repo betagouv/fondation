@@ -46,6 +46,17 @@ function NewsSidePanelStory(props: { editions: (typeof EDITIONS)[number] }) {
 }
 
 const meta = {
+  title: 'Features/News/NewsSidePanel',
+  component: NewsSidePanelStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Le panneau ouvert par le bouton "Nouveautés" du header. Il liste les éditions de la plus récente à la plus ancienne, chacune avec ses nouveautés rangées par catégorie. Une nouveauté peut mener à son écran ("Voir") et au centre d\'aide : ces liens ouvrent l\'écran dans le même onglet et ferment le panneau. Sans édition publiée, le panneau le dit. Un échec de chargement propose de réessayer.',
+      },
+    },
+    layout: 'fullscreen',
+  },
   argTypes: {
     editions: { control: 'inline-radio', options: EDITIONS },
   },
@@ -57,17 +68,6 @@ const meta = {
       ...newsHandlers,
     );
   },
-  component: NewsSidePanelStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Le panneau ouvert par le bouton "Nouveautés" du header. Il liste les éditions de la plus récente à la plus ancienne, chacune avec ses nouveautés rangées par catégorie. Une nouveauté peut mener à son écran ("Voir") et au centre d\'aide : ces liens ouvrent l\'écran dans le même onglet et ferment le panneau. Sans édition publiée, le panneau le dit. Un échec de chargement propose de réessayer.',
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Features/News/NewsSidePanel',
 } satisfies Meta<typeof NewsSidePanelStory>;
 
 export default meta;

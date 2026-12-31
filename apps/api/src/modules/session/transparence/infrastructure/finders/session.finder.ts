@@ -74,8 +74,8 @@ export class SessionFinder {
 
   async formation(query: { sessionId: string }): Promise<FormationEnum> {
     const session = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId },
       select: { formation: true } satisfies Prisma.SessionSelect,
+      where: { id: query.sessionId },
     });
     if (!session) throw new NotFoundException();
 
@@ -93,8 +93,8 @@ export class SessionFinder {
 
   async attachmentsCount(query: { sessionId: string }): Promise<number> {
     const count = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId, deletedAt: null },
       select: { _count: { select: { attachments: true } } } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: query.sessionId },
     });
 
     return count?._count.attachments ?? 0;
@@ -107,15 +107,15 @@ export class SessionFinder {
     if (!query.versionId) return 0;
 
     const count = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId, deletedAt: null },
       select: {
         affectationVersions: {
-          where: { id: query.versionId },
           select: {
             _count: { select: { affectations: true } },
           },
+          where: { id: query.versionId },
         },
       } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: query.sessionId },
     });
 
     return count?.affectationVersions[0]?._count.affectations ?? 0;

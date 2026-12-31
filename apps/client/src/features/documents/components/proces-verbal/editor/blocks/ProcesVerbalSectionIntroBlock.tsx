@@ -24,9 +24,9 @@ export const ProcesVerbalSectionIntroBlock = {
   map(block: JsonProcesVerbalSectionIntroBlock, extensions: AnyExtension[]): JSONContent[] {
     return [
       {
-        type: this.name,
-        attrs: { issue: block.issue, edited: block.edited },
+        attrs: { edited: block.edited, issue: block.issue },
         content: generateJSON(block.html, extensions).content ?? [],
+        type: this.name,
       },
     ];
   },
@@ -48,16 +48,16 @@ function SectionIntroBlockView(props: ReactNodeViewProps) {
 }
 
 export const ProcesVerbalSectionIntroBlockNode = Node.create({
-  name: ProcesVerbalSectionIntroBlock.name,
-  group: 'block',
   content: 'block*',
-  marks: 'bold italic',
+  group: 'block',
   isolating: true,
+  marks: 'bold italic',
+  name: ProcesVerbalSectionIntroBlock.name,
   selectable: true,
 
   addAttributes: () => ({
-    issue: { default: null },
     edited: { default: false, rendered: false },
+    issue: { default: null },
   }),
   parseHTML: () => [{ tag: 'div[data-block-type="section-intro"]' }],
   renderHTML: ({ HTMLAttributes }) =>

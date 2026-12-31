@@ -75,9 +75,9 @@ describe('appelACandidaturesHistoryChangesOf', () => {
   it('names the juridictions added in the sentence with their article', () => {
     expect(
       sentenceOf({
+        added: ["Tribunal judiciaire d'Auch", "Cour d'appel d'Agen"],
         change: 'ADDED',
         field: 'TARGET_JURIDICTIONS',
-        added: ["Tribunal judiciaire d'Auch", "Cour d'appel d'Agen"],
       }),
     ).toBe("ajouté le tribunal judiciaire d'Auch et la cour d'appel d'Agen aux juridictions cibles");
   });
@@ -150,16 +150,16 @@ describe('appelACandidaturesHistoryChangesOf', () => {
 
   it('names the juridictions added to the adaptation of the guidelines', () => {
     expect(
-      sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ["Tribunal judiciaire d'Auch"] }),
+      sentenceOf({ added: ["Tribunal judiciaire d'Auch"], change: 'ADDED', field: 'GUIDELINES_ADAPTATION' }),
     ).toBe("ajouté le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion");
   });
 
   it('names the adaptation when it moves from a juridiction to another', () => {
     expect(
       sentenceOf({
+        added: ["Tribunal judiciaire d'Auch"],
         change: 'CHANGED',
         field: 'GUIDELINES_ADAPTATION',
-        added: ["Tribunal judiciaire d'Auch"],
         removed: ["Cour d'appel d'Agen"],
       }),
     ).toBe(
@@ -171,12 +171,12 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     expect(
       sentenceOf(
         {
+          added: ["Tribunal judiciaire d'Auch"],
           change: 'CHANGED',
           field: 'TARGET_JURIDICTIONS',
-          added: ["Tribunal judiciaire d'Auch"],
           removed: ["Cour d'appel d'Agen"],
         },
-        { change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ["Tribunal judiciaire d'Auch"] },
+        { added: ["Tribunal judiciaire d'Auch"], change: 'ADDED', field: 'GUIDELINES_ADAPTATION' },
       ),
     ).toBe(
       "ajouté le tribunal judiciaire d'Auch aux juridictions cibles | retiré la cour d'appel d'Agen des juridictions cibles | ajouté le tribunal judiciaire d'Auch à l'adaptation aux lignes directrices de gestion",
@@ -185,7 +185,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
 
   it('names the list of a counted gesture once', () => {
     expect(
-      sentenceOf({ change: 'ADDED', field: 'TARGET_JURIDICTIONS', added: ['A', 'B', 'C', 'D', 'E'] }),
+      sentenceOf({ added: ['A', 'B', 'C', 'D', 'E'], change: 'ADDED', field: 'TARGET_JURIDICTIONS' }),
     ).toBe('ajouté 5 juridictions cibles');
   });
 
@@ -194,7 +194,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     ['POSTE', "ajouté 4 postes pour l'adaptation aux lignes directrices de gestion"],
   ] as const)('counts the adapted items of a gesture beyond three as %s', (kind, sentence) => {
     expect(
-      sentenceOf({ change: 'ADDED', field: 'GUIDELINES_ADAPTATION', added: ['A', 'B', 'C', 'D'], kind }),
+      sentenceOf({ added: ['A', 'B', 'C', 'D'], change: 'ADDED', field: 'GUIDELINES_ADAPTATION', kind }),
     ).toBe(sentence);
   });
 
@@ -205,7 +205,7 @@ describe('appelACandidaturesHistoryChangesOf', () => {
   });
 
   it('keeps the code of a juridiction without a label as it is', () => {
-    expect(sentenceOf({ change: 'ADDED', field: 'TARGET_JURIDICTIONS', added: ['TJ  GRASSE'] })).toBe(
+    expect(sentenceOf({ added: ['TJ  GRASSE'], change: 'ADDED', field: 'TARGET_JURIDICTIONS' })).toBe(
       'ajouté TJ  GRASSE aux juridictions cibles',
     );
   });
@@ -214,9 +214,9 @@ describe('appelACandidaturesHistoryChangesOf', () => {
     expect(
       sentenceOf(
         {
+          added: ["Tribunal judiciaire d'Auch"],
           change: 'CHANGED',
           field: 'TARGET_JURIDICTIONS',
-          added: ["Tribunal judiciaire d'Auch"],
           removed: ["Cour d'appel d'Agen"],
         },
         { change: 'ADDED', field: 'COMMENT' },
@@ -227,9 +227,9 @@ describe('appelACandidaturesHistoryChangesOf', () => {
   it('counts the juridictions of a gesture beyond three and leaves their names to the tooltip', () => {
     expect(
       changesOf({
+        added: ['A', 'B', 'C', 'D', 'E'],
         change: 'CHANGED',
         field: 'TARGET_JURIDICTIONS',
-        added: ['A', 'B', 'C', 'D', 'E'],
         removed: ["Cour d'appel d'Agen"],
       }),
     ).toEqual([

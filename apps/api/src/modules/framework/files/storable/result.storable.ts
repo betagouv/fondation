@@ -21,7 +21,7 @@ export class StorageResult<T> {
     if (this.wasRollbacked || !this.storageRollback) return;
 
     this.wasRollbacked = true;
-    await this.storageRollback({ successes: this.successes, failures: this.failures }).catch((error) => {
+    await this.storageRollback({ failures: this.failures, successes: this.successes }).catch((error) => {
       this.logger.error(`rollback threw`, error);
     });
   }

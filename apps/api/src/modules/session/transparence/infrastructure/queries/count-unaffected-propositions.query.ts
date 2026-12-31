@@ -13,8 +13,8 @@ export class CountUnaffectedPropositionsQuery {
     propositionIds: readonly string[] | undefined;
   }): Promise<CountedUnaffectedPropositionsDto> {
     const { items } = await this.unaffectedPropositionsFinder.find({
-      sessionId: query.sessionId,
       propositionIds: query.propositionIds,
+      sessionId: query.sessionId,
     });
 
     return { count: items.length };

@@ -46,19 +46,19 @@ export class LolfiPosadsIngestor {
       }
 
       await self.flush({
-        items: accumulator,
         fileId: options.file.id,
+        items: accumulator,
         jobId: options.job.id,
         result: mappingResult,
       });
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'posads',
-      schema: RawPauseSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawPauseSchema,
+      tag: 'posads',
     });
 
     return { success: success && mappingResult.success };
@@ -74,8 +74,8 @@ export class LolfiPosadsIngestor {
 }
 
 const RawPauseSchema = z.object({
-  posad: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty().nullable(),
+  posad: z.string().trim().nonempty(),
   reel: z
     .string()
     .regex(/^\d(?:,\d+)?$/, {

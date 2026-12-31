@@ -22,13 +22,13 @@ export function ordreDuJourProgressOf(
   const unaffected = listed.filter(({ isAffected }) => !isAffected);
 
   return {
+    isReadyForProcesVerbal:
+      listed.length === propositions.length &&
+      listed.every(({ hasIssue, isAffected }) => hasIssue && isAffected),
     propositionsCount: listed.length,
     propositionsWithoutIssue: listed.filter(({ hasIssue }) => !hasIssue).length,
     propositionsWithoutRapporteur: unaffected.filter(({ hasAnyRapporteur }) => !hasAnyRapporteur).length,
     propositionsWithUnpublishedRapporteur: unaffected.filter(({ hasAnyRapporteur }) => hasAnyRapporteur)
       .length,
-    isReadyForProcesVerbal:
-      listed.length === propositions.length &&
-      listed.every(({ hasIssue, isAffected }) => hasIssue && isAffected),
   };
 }

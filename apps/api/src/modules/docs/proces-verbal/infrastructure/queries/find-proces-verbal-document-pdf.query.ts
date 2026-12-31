@@ -26,7 +26,6 @@ export class FindProcesVerbalDocumentPdfQuery {
   async ensure(query: { id: string }): Promise<void> {
     const versionId = await this.procesVerbalVersionFinder.latest({ procesVerbalId: query.id });
     const version = await this.db.tx.procesVerbalVersion.findUnique({
-      where: { id: versionId },
       select: {
         pdfId: true,
         presidentDeSeance: { select: { firstName: true, lastName: true } },
@@ -38,6 +37,7 @@ export class FindProcesVerbalDocumentPdfQuery {
         seanceDate: true,
         status: true,
       } satisfies Prisma.ProcesVerbalVersionSelect,
+      where: { id: versionId },
     });
 
     if (!version) throw new NotFoundException();
@@ -61,7 +61,7 @@ export class FindProcesVerbalDocumentPdfQuery {
     // `official-reports` is the former name of the procès-verbal: the PDFs already stored are in that folder
     const path = `sessions/${ordreDuJour.sessionId}/official-reports/${query.id}/${versionId}.pdf`;
 
-    const [pdfFileId] = await this.files.create([{ buffer, name, path, mimeType: FILE_MIME_TYPES.pdf }]);
+    const [pdfFileId] = await this.files.create([{ buffer, mimeType: FILE_MIME_TYPES.pdf, name, path }]);
 
     if (pdfFileId) {
       // a validation sent twice renders twice: the PDF the other one attached meanwhile stays

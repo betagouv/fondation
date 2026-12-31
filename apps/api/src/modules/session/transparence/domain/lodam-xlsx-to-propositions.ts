@@ -18,10 +18,10 @@ export function lodamXlsxToPropositions(input: {
   | { success: true; propositions: LodamTransparenceProposition[] }
 > {
   const [result] = parse<RawLodamLine>(input.file, {
-    raw: false,
-    range: 3,
     dateNF: 'dd/mm/yyyy',
     header: RAW_LODAM_HEADERS as unknown as string[],
+    range: 3,
+    raw: false,
   });
 
   const lines = result?.data ?? [];
@@ -50,8 +50,8 @@ export async function lodamToPropositions(
       } catch (e) {
         logger.warn(`failed parsing LODAM line ${lineNumber}: ${inspect(e)}`);
         return {
-          success: false,
           error: { lineNumber, messages: [`Ligne mal formée`] },
+          success: false,
         } satisfies LineResultFailure;
       }
     });
@@ -63,16 +63,16 @@ export async function lodamToPropositions(
   const parseFailed = lineResults.some(({ success }) => !success);
   if (parseFailed) {
     return {
-      success: false,
       errors: lineResults
         .filter((result): result is LineResultFailure => !result.success)
         .map((result) => result.error),
+      success: false,
     };
   }
 
   return {
-    success: true,
     propositions: lineResults.filter((result) => result.success).map((result) => result.value),
+    success: true,
   };
 }
 
@@ -86,11 +86,11 @@ export function parseLodamXlsxLine(
   const propositionNumber = Number(line.propositionNumber);
   if (!Number.isFinite(propositionNumber) || propositionNumber <= 0) {
     return {
-      success: false,
       error: {
         lineNumber,
         messages: [`Le numéro de proposition est inexploitable: "${line.propositionNumber}"`],
       },
+      success: false,
     } satisfies LineResultFailure;
   }
 
@@ -205,8 +205,8 @@ export function parseLodamXlsxLine(
 
   if (errors.length > 0) {
     return {
-      success: false,
       error: { messages: errors, propositionNumber },
+      success: false,
     } satisfies LineResultFailure;
   }
 

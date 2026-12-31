@@ -33,29 +33,29 @@ type ModalAction =
 // A standalone action was opened directly bypassing the list: leaving it closes the modal
 const leave = (state: ModalState): ModalState =>
   'standalone' in state && !state.standalone
-    ? { status: 'view', proposition: state.proposition }
+    ? { proposition: state.proposition, status: 'view' }
     : { status: 'closed' };
 
 export function modalReducer(state: ModalState, action: ModalAction): ModalState {
   switch (action.type) {
     case 'open':
       return action.mode === 'create'
-        ? { status: 'create', proposition: action.proposition, standalone: true }
-        : { status: 'view', proposition: action.proposition };
+        ? { proposition: action.proposition, standalone: true, status: 'create' }
+        : { proposition: action.proposition, status: 'view' };
     case 'openBatch':
-      return { status: 'createBatch', propositions: action.propositions };
+      return { propositions: action.propositions, status: 'createBatch' };
     case 'goCreate':
       return 'proposition' in state
-        ? { status: 'create', proposition: state.proposition, standalone: false }
+        ? { proposition: state.proposition, standalone: false, status: 'create' }
         : state;
     case 'edit': {
       const proposition = action.proposition ?? ('proposition' in state ? state.proposition : null);
       if (!proposition) return state;
       return {
-        proposition,
-        status: 'edit',
         observation: action.observation,
+        proposition,
         standalone: Boolean(action.proposition),
+        status: 'edit',
       };
     }
     case 'exit':
@@ -134,9 +134,9 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
       if (!isConfirmed) return;
 
       deleteObservation({
+        observationId: observation.id,
         propositionId: proposition.id,
         sessionId: proposition.sessionId,
-        observationId: observation.id,
       });
     },
     [deleteObservation, intl, waitForConfirmation],
@@ -145,11 +145,11 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
   const value = useMemo(
     () => ({
       createOnPropositions: (propositions: ActivePropositions) =>
-        transition({ type: 'openBatch', propositions }),
+        transition({ propositions, type: 'openBatch' }),
       edit: (observation: Observation, proposition: ActiveProposition) =>
-        transition({ type: 'edit', observation, proposition }),
+        transition({ observation, proposition, type: 'edit' }),
       open: (proposition: ActiveProposition, mode: 'view' | 'create' = 'view') =>
-        transition({ proposition, type: 'open', mode }),
+        transition({ mode, proposition, type: 'open' }),
       requestDelete,
     }),
     [requestDelete, transition],
@@ -231,7 +231,7 @@ export function ObservationsModalProvider({ children }: PropsWithChildren) {
         {state.status === 'view' ? (
           <ObservationsList
             onAdd={() => transition({ type: 'goCreate' })}
-            onEdit={(observation) => transition({ type: 'edit', observation })}
+            onEdit={(observation) => transition({ observation, type: 'edit' })}
             onRequestDelete={(observation) => requestDelete(observation, state.proposition)}
             propositionId={state.proposition.id}
             sessionId={state.proposition.sessionId}

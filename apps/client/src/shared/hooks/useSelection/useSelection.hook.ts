@@ -68,10 +68,10 @@ export function useSelection<T, Key extends string>(props: {
 
   const apiProps = useMemo(
     () => ({
-      size: selection?.size ?? 0,
       hasAll: (selection?.size ?? 0) > 0 && (props.items?.length ?? 0) === selection?.size,
-      hasSome: (selection?.size ?? 0) > 0,
       hasNone: (selection?.size ?? 0) === 0,
+      hasSome: (selection?.size ?? 0) > 0,
+      size: selection?.size ?? 0,
     }),
     [props.items, selection],
   );
@@ -92,5 +92,5 @@ export function useSelection<T, Key extends string>(props: {
     setDirty(true);
   }, [props.items, selectItem, setSelection, apiProps]);
 
-  return { ...apiProps, toggle, has, list, toggleAll };
+  return { ...apiProps, has, list, toggle, toggleAll };
 }

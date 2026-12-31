@@ -102,14 +102,14 @@ function ArchivedSessionsStory(props: { role: Role }) {
 }
 
 const meta = {
-  args: { role: 'SECRETARIAT_GENERAL' },
+  title: 'Session/GDS/ArchivedSessionsTable',
+  component: ArchivedSessionsStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { role: { control: 'inline-radio', options: ROLES } },
+  args: { role: 'SECRETARIAT_GENERAL' },
   beforeEach: ({ msw }) => {
     msw.use(archivedSessionsHandler);
   },
-  component: ArchivedSessionsStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Session/GDS/ArchivedSessionsTable',
 } satisfies Meta<typeof ArchivedSessionsStory>;
 
 export default meta;

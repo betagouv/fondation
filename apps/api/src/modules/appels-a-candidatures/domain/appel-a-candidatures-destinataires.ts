@@ -1,5 +1,6 @@
 import type { GenderEnum } from '../../shared/gender.enum';
 
+// oxlint-disable-next-line sort-keys -- the order of the header of the document
 const FONCTIONS = {
   PROCUREUR_GENERAL: {
     FEMALE: 'Madame la procureure générale',

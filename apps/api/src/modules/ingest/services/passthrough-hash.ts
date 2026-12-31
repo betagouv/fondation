@@ -21,5 +21,5 @@ export function passthroughHash(algorithm: string): {
 
   stream.on('data', (chunk) => hash.update(chunk));
 
-  return { stream, promise };
+  return { promise, stream };
 }

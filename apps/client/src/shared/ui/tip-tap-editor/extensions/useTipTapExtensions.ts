@@ -66,18 +66,19 @@ export function useTipTapExtensions(opts?: {
       Dropcursor,
       Image.extend({
         addAttributes: () => ({
-          src: null,
-          alt: null,
-          title: null,
-          width: null,
-          height: null,
           [dataFileIdKey]: null,
           [dataFileNameKey]: null,
+
+          alt: null,
+          height: null,
+          src: null,
+          title: null,
+          width: null,
         }),
       }).configure({
         resize: {
-          enabled: true,
           alwaysPreserveAspectRatio: true,
+          enabled: true,
         },
       }),
       ...(opts?.uploadFiles

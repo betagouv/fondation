@@ -230,8 +230,8 @@ test.describe('Session Affectations E2E', () => {
     const propositions = await agent.sessions.listPropositions({ path: { sessionId } });
     expect(propositions.data!.items[0]).toMatchObject({
       nonAffectableMembres: [],
-      rapporteurWarnings: [{ id: membreId, reason: 'EXCLUDED_MAGISTRAT' }],
       rapporteurs: [{ id: membreId }],
+      rapporteurWarnings: [{ id: membreId, reason: 'EXCLUDED_MAGISTRAT' }],
     });
   });
 

@@ -80,8 +80,8 @@ export class ScalingoJobRunner implements OnApplicationShutdown {
 
 class ScalingoJobMetadata {
   private static readonly SCHEMA = z.object({
-    type: z.literal('fr.csm.fondation.jobs.scalingo.metadata'),
     containerId: z.string().nonempty(),
+    type: z.literal('fr.csm.fondation.jobs.scalingo.metadata'),
   });
 
   constructor(readonly containerId: string) {}
@@ -91,8 +91,8 @@ class ScalingoJobMetadata {
     containerId: string;
   } {
     return {
-      type: 'fr.csm.fondation.jobs.scalingo.metadata',
       containerId: this.containerId,
+      type: 'fr.csm.fondation.jobs.scalingo.metadata',
     };
   }
 

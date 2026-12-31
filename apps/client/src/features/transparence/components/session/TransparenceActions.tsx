@@ -21,7 +21,6 @@ export function TransparenceActions(props: { onArchived: () => void; transparenc
 
   const onArchive = async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: `Confirmer l'archivage` }),
       content: (
         <>
           <p>
@@ -35,6 +34,7 @@ export function TransparenceActions(props: { onArchived: () => void; transparenc
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: `Confirmer l'archivage` }),
     });
 
     if (!isConfirmed) return;
@@ -65,7 +65,6 @@ export function TransparenceActions(props: { onArchived: () => void; transparenc
 
   const onDelete = async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la suppression' }),
       content: (
         <>
           <p>
@@ -85,6 +84,7 @@ export function TransparenceActions(props: { onArchived: () => void; transparenc
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la suppression' }),
     });
 
     if (!isConfirmed) return;

@@ -726,59 +726,12 @@ const APPEL: FoundCandidatureDto['appel'] = {
 };
 
 const FOUND_CANDIDATURES = {
-  COMPLETE: {
-    magistrat: {
-      currentPoste: {
-        fonction: { id: 'PP', label: 'Premier président' },
-        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
-      },
-      grade: 'HH',
-      name: 'GAUTHIER Isabelle (ép. ROBERT)',
-    },
-    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-    status: { id: 'ACTIVE', label: 'Candidature active' },
-    submittedOn: { day: 2, month: 12, year: 2026 },
-    modifiedOn: { day: 4, month: 12, year: 2026 },
-    withdrawnOn: null,
-    closedOn: null,
-    contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-    spouse: { profession: 'Avocate', workplace: 'Barreau de Toulouse' },
-    relatedMagistrats: [
-      { firstName: 'Paul', lastName: 'Martin', relationship: 'Beau-frère' },
-      {
-        firstName: 'Claire',
-        lastName: 'Gauthier',
-        relationship: 'Sœur, juge au tribunal judiciaire de Cahors',
-      },
-    ],
-    priorProfession: {
-      profession: 'Greffière',
-      workplace: "Tribunal judiciaire d'Auch",
-      endedOn: { day: 31, month: 8, year: 2010 },
-    },
-    attachment: { name: 'Curriculum vitae.pdf' },
-    comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
-    appel: APPEL,
-    targetPoste: null,
-  },
-  NOTHING_DECLARED: {
-    magistrat: { currentPoste: null, grade: null, name: 'MARTIN Paul' },
-    magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
-    status: { id: 'INACTIVE', label: 'Candidature retirée' },
-    submittedOn: { day: 1, month: 12, year: 2026 },
-    modifiedOn: null,
-    withdrawnOn: { day: 3, month: 12, year: 2026 },
-    closedOn: null,
-    contact: { email: 'paul.martin@example.fr', phone: '+33 5 61 00 00 00' },
-    spouse: null,
-    relatedMagistrats: [],
-    priorProfession: null,
-    attachment: null,
-    comment: null,
-    appel: APPEL,
-    targetPoste: null,
-  },
   CLOSED: {
+    appel: APPEL,
+    attachment: null,
+    closedOn: { day: 5, month: 12, year: 2026 },
+    comment: null,
+    contact: { email: 'antoine.lefebvre@example.fr', phone: '06 98 76 54 32' },
     magistrat: {
       currentPoste: {
         fonction: { id: 'P', label: 'Président' },
@@ -788,19 +741,66 @@ const FOUND_CANDIDATURES = {
       name: 'LEFEBVRE Antoine',
     },
     magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    modifiedOn: null,
+    priorProfession: null,
+    relatedMagistrats: [],
+    spouse: null,
     status: { id: 'CLOSED', label: 'Candidature close' },
     submittedOn: { day: 1, month: 12, year: 2026 },
-    modifiedOn: null,
-    withdrawnOn: null,
-    closedOn: { day: 5, month: 12, year: 2026 },
-    contact: { email: 'antoine.lefebvre@example.fr', phone: '06 98 76 54 32' },
-    spouse: null,
-    relatedMagistrats: [],
-    priorProfession: null,
-    attachment: null,
-    comment: null,
-    appel: APPEL,
     targetPoste: null,
+    withdrawnOn: null,
+  },
+  COMPLETE: {
+    appel: APPEL,
+    attachment: { name: 'Curriculum vitae.pdf' },
+    closedOn: null,
+    comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
+    contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
+    magistrat: {
+      currentPoste: {
+        fonction: { id: 'PP', label: 'Premier président' },
+        juridiction: { id: 'CA  LYON', label: "Cour d'appel de Lyon" },
+      },
+      grade: 'HH',
+      name: 'GAUTHIER Isabelle (ép. ROBERT)',
+    },
+    magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
+    modifiedOn: { day: 4, month: 12, year: 2026 },
+    priorProfession: {
+      endedOn: { day: 31, month: 8, year: 2010 },
+      profession: 'Greffière',
+      workplace: "Tribunal judiciaire d'Auch",
+    },
+    relatedMagistrats: [
+      { firstName: 'Paul', lastName: 'Martin', relationship: 'Beau-frère' },
+      {
+        firstName: 'Claire',
+        lastName: 'Gauthier',
+        relationship: 'Sœur, juge au tribunal judiciaire de Cahors',
+      },
+    ],
+    spouse: { profession: 'Avocate', workplace: 'Barreau de Toulouse' },
+    status: { id: 'ACTIVE', label: 'Candidature active' },
+    submittedOn: { day: 2, month: 12, year: 2026 },
+    targetPoste: null,
+    withdrawnOn: null,
+  },
+  NOTHING_DECLARED: {
+    appel: APPEL,
+    attachment: null,
+    closedOn: null,
+    comment: null,
+    contact: { email: 'paul.martin@example.fr', phone: '+33 5 61 00 00 00' },
+    magistrat: { currentPoste: null, grade: null, name: 'MARTIN Paul' },
+    magistratStatus: { id: 'UNVERIFIED', label: 'Statut non vérifié' },
+    modifiedOn: null,
+    priorProfession: null,
+    relatedMagistrats: [],
+    spouse: null,
+    status: { id: 'INACTIVE', label: 'Candidature retirée' },
+    submittedOn: { day: 1, month: 12, year: 2026 },
+    targetPoste: null,
+    withdrawnOn: { day: 3, month: 12, year: 2026 },
   },
 } satisfies Record<string, FoundCandidatureDto>;
 
@@ -844,29 +844,16 @@ function AppelACandidaturesDetailsPageStory(props: StoryArgs) {
 }
 
 const meta = {
-  args: {
-    attachments: true,
-    canChange: true,
-    canChangeType: true,
-    canDelete: true,
-    candidature: 'COMPLETE',
-    candidatures: 'SEVERAL',
-    canListCandidatures: true,
-    canRemoveSignedDocument: true,
-    changeNeedsConfirmation: false,
-    comment: true,
-    deadline: true,
-    document: 'TO_GENERATE',
-    documentGenerated: true,
-    found: true,
-    juridictionsCount: 3,
-    period: 'ONGOING',
-    signatureRefused: false,
-    signedVersionOutdated: false,
-    singlePoste: false,
-    status: 'UNPUBLISHED',
-    type: 'CCASS',
-    updated: true,
+  title: 'Session/CSM/AppelsACandidatures/AppelACandidaturesDetailsPage',
+  component: AppelACandidaturesDetailsPageStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'La fiche d\'un appel à candidatures : son titre et ses dates dans un bandeau puis sa cible, son document et les candidatures reçues. Le bandeau se replie au défilement. Les candidatures se lisent poste par poste. Le poste se choisit dans le champ ou dans la liste de gauche et les onglets trient par statut. Un appel à un seul poste n\'a ni champ ni liste. "Voir la candidature" ouvre son détail dans un panneau.',
+      },
+    },
+    layout: 'fullscreen',
   },
   argTypes: {
     attachments: {
@@ -956,6 +943,30 @@ const meta = {
     type: { control: 'inline-radio', options: ['GENERAL', 'SPECIFIC', 'CCASS'] },
     updated: { control: 'boolean', description: "L'appel a été modifié après sa création." },
   },
+  args: {
+    attachments: true,
+    canChange: true,
+    canChangeType: true,
+    canDelete: true,
+    candidature: 'COMPLETE',
+    candidatures: 'SEVERAL',
+    canListCandidatures: true,
+    canRemoveSignedDocument: true,
+    changeNeedsConfirmation: false,
+    comment: true,
+    deadline: true,
+    document: 'TO_GENERATE',
+    documentGenerated: true,
+    found: true,
+    juridictionsCount: 3,
+    period: 'ONGOING',
+    signatureRefused: false,
+    signedVersionOutdated: false,
+    singlePoste: false,
+    status: 'UNPUBLISHED',
+    type: 'CCASS',
+    updated: true,
+  },
   beforeEach: ({ args, msw }) => {
     const appelGroups =
       POSTE_GROUPS[args.singlePoste ? 'SINGLE_POSTE' : args.type === 'CCASS' ? 'CCASS' : 'JURIDICTIONS'];
@@ -1024,6 +1035,7 @@ const meta = {
                       }
                     : null,
                 documentMetadataRequired: args.document === 'DRAFT' || validated,
+                guidelinesAdaptationCheckRequired: false,
                 guidelinesAdaptations: [],
                 history: [
                   ...(args.updated
@@ -1062,7 +1074,6 @@ const meta = {
                     ? { at: '2026-12-05T09:30:00.000Z', by: { id: 'user-2', name: 'Hélène GARNIER' } }
                     : null,
                 publishedOn: { day: 1, month: 12, year: 2026 },
-                guidelinesAdaptationCheckRequired: false,
                 status: { id: args.status, label: args.status === 'PUBLISHED' ? 'Publié' : 'Non publié' },
                 targetJuridictions: [],
                 targetJuridictionTypes: [],
@@ -1189,17 +1200,6 @@ const meta = {
       ),
     );
   },
-  component: AppelACandidaturesDetailsPageStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'La fiche d\'un appel à candidatures : son titre et ses dates dans un bandeau puis sa cible, son document et les candidatures reçues. Le bandeau se replie au défilement. Les candidatures se lisent poste par poste. Le poste se choisit dans le champ ou dans la liste de gauche et les onglets trient par statut. Un appel à un seul poste n\'a ni champ ni liste. "Voir la candidature" ouvre son détail dans un panneau.',
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Session/CSM/AppelsACandidatures/AppelACandidaturesDetailsPage',
 } satisfies Meta<StoryArgs>;
 
 export default meta;

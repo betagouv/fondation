@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 const JsonWebKeySchema = z.looseObject({
-  kty: z.string(),
-  kid: z.string().optional(),
   alg: z.string().optional(),
+  kid: z.string().optional(),
+  kty: z.string(),
 });
 
 export const JwksSchema = z.object({ keys: z.array(JsonWebKeySchema) });

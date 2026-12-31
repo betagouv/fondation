@@ -25,16 +25,16 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   {
     ages: [55, 62, 66],
     fonctionId: 'C',
-    magistratsBeyondRetirement: 7,
     juridictionType: 'CC',
     label: 'Conseiller à la Cour de cassation',
+    magistratsBeyondRetirement: 7,
     yearsOnPoste: [1.2, 4.2, 8.2],
   },
   {
     fonctionId: 'C SE',
-    magistratsBeyondRetirement: 1,
     juridictionType: 'CC',
     label: 'Conseiller en service extraordinaire à la Cour de cassation',
+    magistratsBeyondRetirement: 1,
   },
   {
     ages: [43, 47, 50],
@@ -46,10 +46,10 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   {
     ages: [46, 52, 61],
     fonctionId: 'P',
-    magistratsBeyondRetirement: 1,
-    magistratsCloseToSevenYears: 2,
     juridictionType: 'TJ',
     label: 'Président de tribunal judiciaire',
+    magistratsBeyondRetirement: 1,
+    magistratsCloseToSevenYears: 2,
     sharedSeats: 1,
     yearsOnPoste: [1.5, 2.9, 4.8],
   },
@@ -63,9 +63,9 @@ export const WATCHED_POSTES: readonly WatchedPoste[] = [
   },
   {
     fonctionId: 'PP',
-    magistratsBeyondRetirement: 1,
     juridictionType: 'CC',
     label: 'Premier président de la Cour de cassation',
+    magistratsBeyondRetirement: 1,
   },
 ];
 

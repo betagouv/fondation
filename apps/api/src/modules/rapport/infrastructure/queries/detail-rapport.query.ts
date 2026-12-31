@@ -128,35 +128,35 @@ export class DetailRapportQuery {
 
 export class DetailedRapportDto extends createZodDto(
   z.object({
-    id: z.string(),
-    sessionId: z.string(),
-    propositionId: z.string(),
     comment: z.string().nullable(),
-    state: z.enum(RapportStateEnum),
+    id: z.string(),
     lockedReason: z.enum(RapportLockEnum).nullable(),
+    propositionId: z.string(),
+    sessionId: z.string(),
+    state: z.enum(RapportStateEnum),
 
     screenshots: z.array(
       z.object({
-        usage: z.enum(['EMBEDDED_SCREENSHOT']),
-        name: z.string(),
         id: z.string(),
+        name: z.string(),
         url: z.url(),
+        usage: z.enum(['EMBEDDED_SCREENSHOT']),
       }),
     ),
 
+    attachments: z.array(
+      z.object({
+        addedAt: z.iso.datetime(),
+        addedBy: writerSchema,
+        id: z.string(),
+        name: z.string(),
+        size: z.number().int().nullable(),
+        usage: z.enum(['ATTACHMENT']),
+      }),
+    ),
     attachmentsVisibility: z
       .enum(PERSONAL_CONTENT_VISIBILITIES)
       .nullable()
       .meta({ description: 'null when the user reads the rapport without opening its attachments' }),
-    attachments: z.array(
-      z.object({
-        usage: z.enum(['ATTACHMENT']),
-        name: z.string(),
-        id: z.string(),
-        size: z.number().int().nullable(),
-        addedAt: z.iso.datetime(),
-        addedBy: writerSchema,
-      }),
-    ),
   }),
 ) {}

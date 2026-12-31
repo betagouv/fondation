@@ -326,10 +326,10 @@ function footer(): SafeHtml {
 }
 
 export const noticeDeRestitutionTemplate = documentLayout({
-  css,
-  header,
   content,
+  css,
   footer,
+  header,
 });
 
 /** only the content of a notice is edited by hand: the rest of the document stays the template's */

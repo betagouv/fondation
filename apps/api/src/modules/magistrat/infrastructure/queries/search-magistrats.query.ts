@@ -41,20 +41,20 @@ export class SearchMagistratsQuery {
 
     const items = resultItems.map(
       ({ id, grade, firstName, lastName, marriedName, status, usedName, ...item }) => ({
-        id,
-        grade,
-        firstName,
-        lastName,
-        name: magistratFullName({ firstName, lastName, marriedName }),
-        usedName: magistratUsedName({ lastName, marriedName, usedName }),
-        status,
-        gradeAndJuridiction: magistratGradeAndJuridiction({ grade, juridictionCode: item.juridictionId }),
         currentPoste: item.juridictionId
           ? {
               fonction: item.fonctionId ? { id: item.fonctionId, label: item.fonctionLabel } : null,
               juridiction: { id: item.juridictionId, label: item.juridictionLabel },
             }
           : null,
+        firstName,
+        grade,
+        gradeAndJuridiction: magistratGradeAndJuridiction({ grade, juridictionCode: item.juridictionId }),
+        id,
+        lastName,
+        name: magistratFullName({ firstName, lastName, marriedName }),
+        status,
+        usedName: magistratUsedName({ lastName, marriedName, usedName }),
       }),
     );
 
@@ -68,14 +68,14 @@ export class SearchMagistratsQuery {
 
 export class SearchMagistratsResponseDto extends createPaginatedZodDto(
   z.object({
-    id: z.string(),
+    currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
     firstName: z.string(),
-    lastName: z.string(),
-    name: z.string(),
-    usedName: z.string().nullable(),
-    status: z.enum(PrismaMagistratStatusEnum),
     grade: z.string().nullable(),
     gradeAndJuridiction: z.string().nullable(),
-    currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
+    id: z.string(),
+    lastName: z.string(),
+    name: z.string(),
+    status: z.enum(PrismaMagistratStatusEnum),
+    usedName: z.string().nullable(),
   }),
 ) {}

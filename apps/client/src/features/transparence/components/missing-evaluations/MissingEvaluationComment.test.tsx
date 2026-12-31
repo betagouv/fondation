@@ -5,13 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MissingEvaluationCommentCell, MissingEvaluationCommentProvider } from './MissingEvaluationComment';
 
-const mocks = vi.hoisted(() => ({ mutate: vi.fn(), isError: false }));
+const mocks = vi.hoisted(() => ({ isError: false, mutate: vi.fn() }));
 
 vi.mock('@queries/membres.queries', () => ({
   useUpdatePropositionMissingEvaluationCommentMutation: () => ({
-    mutate: mocks.mutate,
-    isPending: false,
     isError: mocks.isError,
+    isPending: false,
+    mutate: mocks.mutate,
   }),
 }));
 

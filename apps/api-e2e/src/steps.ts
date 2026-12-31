@@ -108,7 +108,7 @@ function createSdk(client: Client, user?: { id: string }): TestSteps {
 export function makeStepsFixtures(
   options: Partial<{ baseUrl: string; cookies: string[]; impersonationId: string; user: { id: string } }> = {},
 ): TestSteps {
-  const headers = { 'X-Impersonation-Id': options.impersonationId, cookie: options.cookies };
+  const headers = { cookie: options.cookies, 'X-Impersonation-Id': options.impersonationId };
   return createSdk(createClient(createConfig({ baseUrl: options.baseUrl, headers })), options.user);
 }
 

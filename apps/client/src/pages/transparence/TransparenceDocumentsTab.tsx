@@ -52,9 +52,9 @@ export function TransparenceDocumentsTab() {
   const isFiltered = states.length > 0 || !!search.trim();
   const stateLabels: Record<SessionDocumentGroupState, string> = {
     awaitingProcesVerbal: formatMessage({ defaultMessage: 'PV attendu' }),
+    outdatedOrdreDuJour: formatMessage({ defaultMessage: 'ODJ à vérifier' }),
     outdatedProcesVerbal: formatMessage({ defaultMessage: 'PV à vérifier' }),
     upToDate: formatMessage({ defaultMessage: 'PV à jour' }),
-    outdatedOrdreDuJour: formatMessage({ defaultMessage: 'ODJ à vérifier' }),
   };
 
   const filters = (

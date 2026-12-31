@@ -14,7 +14,7 @@ export function ArchiveBanner() {
   return (
     <PermanentBanner
       className="flex items-center justify-center"
-      style={{ color: text, backgroundColor: bgColor }}
+      style={{ backgroundColor: bgColor, color: text }}
     >
       <span className="font-bold">Session archivée</span>
     </PermanentBanner>

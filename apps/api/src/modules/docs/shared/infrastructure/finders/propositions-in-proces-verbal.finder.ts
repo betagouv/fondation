@@ -20,9 +20,9 @@ export class PropositionsInProcesVerbalFinder {
       distinct: ['propositionId'],
       select: { propositionId: true } satisfies Prisma.ProcesVerbalPropositionSelect,
       where: {
+        issue: { in: [...FINAL_DOC_ISSUES_PROPOSITION] },
         propositionId: { in: [...query.propositionIds] },
         version: { validatedAt: { not: null } },
-        issue: { in: [...FINAL_DOC_ISSUES_PROPOSITION] },
       },
     });
 

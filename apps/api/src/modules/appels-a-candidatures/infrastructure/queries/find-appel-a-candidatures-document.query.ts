@@ -132,8 +132,8 @@ export class FoundAppelACandidaturesDocumentDto extends createZodDto(
     date: dateOnlyJsonSchema,
     destinataires: z.array(
       z.object({
-        civility: z.enum(GenderEnum),
         civilities: z.array(z.object({ id: z.enum(GenderEnum), label: z.string(), line: z.string() })),
+        civility: z.enum(GenderEnum),
         id: z.enum(FONCTIONS_DES_DESTINATAIRES),
         name: z.string(),
       }),

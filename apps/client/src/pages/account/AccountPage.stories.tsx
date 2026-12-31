@@ -35,6 +35,17 @@ function AccountPageStory(props: {
 }
 
 const meta = {
+  title: 'Pages/Account',
+  component: AccountPageStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Page ouverte depuis le menu des initiales, dans l'en-tête. Les informations du compte se lisent sans se modifier : seul un administrateur les change. Changer son mot de passe ferme les autres sessions et garde celle-ci. Un administrateur connecté à la place d'un utilisateur ne peut pas changer son mot de passe.",
+      },
+    },
+    layout: 'fullscreen',
+  },
   argTypes: {
     answer: { control: 'inline-radio', options: ANSWERS },
     view: { control: 'inline-radio', options: STORY_VIEWS },
@@ -49,17 +60,6 @@ const meta = {
       ),
     );
   },
-  component: AccountPageStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Page ouverte depuis le menu des initiales, dans l'en-tête. Les informations du compte se lisent sans se modifier : seul un administrateur les change. Changer son mot de passe ferme les autres sessions et garde celle-ci. Un administrateur connecté à la place d'un utilisateur ne peut pas changer son mot de passe.",
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Pages/Account',
 } satisfies Meta<typeof AccountPageStory>;
 
 export default meta;

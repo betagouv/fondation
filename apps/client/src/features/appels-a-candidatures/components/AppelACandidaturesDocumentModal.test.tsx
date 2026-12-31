@@ -10,9 +10,9 @@ import { AppelACandidaturesDocumentModal } from './AppelACandidaturesDocumentMod
 
 const APPEL = {
   deadline: { day: 15, month: 1, year: 2027 },
+  guidelinesAdaptationCheckRequired: false,
   id: 'appel-1',
   publishedOn: { day: 7, month: 12, year: 2026 },
-  guidelinesAdaptationCheckRequired: false,
 };
 
 const PROFILED_CONSEILLER = {
@@ -56,8 +56,8 @@ function renderModal(
         <AppelACandidaturesDocumentModal
           appel={{
             ...APPEL,
-            targetPostes: [...(options.targetPostes ?? [])],
             guidelinesAdaptationCheckRequired: options.guidelinesAdaptationCheckRequired ?? false,
+            targetPostes: [...(options.targetPostes ?? [])],
           }}
           document={printed}
           onClose={vi.fn()}
@@ -81,7 +81,7 @@ describe('AppelACandidaturesDocumentModal', () => {
 
   it('keeps the metadata of a document unsaved until one of them changes', async () => {
     renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: false });
-    const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
+    const save = screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' });
     const user = userEvent.setup();
 
     expect(save).toBeDisabled();
@@ -133,7 +133,7 @@ describe('AppelACandidaturesDocumentModal', () => {
       .spyOn($api.appelsACandidatures, 'updateAppelACandidaturesDocument')
       .mockResolvedValue({} as never);
     renderModal({ date: { day: 2, month: 12, year: 2026 }, isEdited: false }, { signataires: SIGNATAIRES });
-    const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
+    const save = screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' });
     const user = userEvent.setup();
 
     expect(save).toBeDisabled();
@@ -165,7 +165,7 @@ describe('AppelACandidaturesDocumentModal', () => {
     const precision = screen.getByLabelText(/Précision du poste profilé de conseiller/, {
       selector: 'textarea',
     });
-    const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
+    const save = screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' });
     const user = userEvent.setup();
 
     expect(precision).toHaveValue('chargé de mission');

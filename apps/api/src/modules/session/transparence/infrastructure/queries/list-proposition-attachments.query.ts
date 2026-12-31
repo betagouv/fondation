@@ -60,12 +60,12 @@ export class ListPropositionAttachmentsQuery {
     return {
       canManageAttachments: canUpdateProposition({ lockedReason }, query),
       items: proposition.attachments.map(({ createdAt, file, type }) => ({
+        addedAt: createdAt.toISOString(),
+        addedBy: writerOf(file.createdBy),
         id: file.id,
         name: file.name,
         size: file.sizeInBytes,
         type,
-        addedAt: createdAt.toISOString(),
-        addedBy: writerOf(file.createdBy),
       })),
     };
   }
@@ -80,12 +80,12 @@ export class ListedPropositionAttachmentDto extends createZodDto(
       ),
     items: z.array(
       z.object({
+        addedAt: z.iso.datetime(),
+        addedBy: writerSchema,
         id: z.string(),
         name: z.string(),
         size: z.number().int().nullable(),
         type: z.enum(PropositionAttachmentTypeEnum),
-        addedAt: z.iso.datetime(),
-        addedBy: writerSchema,
       }),
     ),
   }),

@@ -15,7 +15,7 @@ describe('DateOnly', () => {
   it.each(FRENCH_TIME_ZONES)('serializes the day it was built with, from %s', (timeZone) => {
     const json = inTimeZone(timeZone, () => new DateOnly(2026, 6, 1).toJson());
 
-    expect(json).toEqual({ year: 2026, month: 6, day: 1 });
+    expect(json).toEqual({ day: 1, month: 6, year: 2026 });
   });
 
   it('round-trips through json', () => {
@@ -25,11 +25,11 @@ describe('DateOnly', () => {
   });
 
   it('reads the day a formatted string carries', () => {
-    expect(DateOnly.fromString('01/06/2026').toJson()).toEqual({ year: 2026, month: 6, day: 1 });
+    expect(DateOnly.fromString('01/06/2026').toJson()).toEqual({ day: 1, month: 6, year: 2026 });
     expect(DateOnly.fromString('2026-06-01', 'yyyy-MM-dd').toJson()).toEqual({
-      year: 2026,
-      month: 6,
       day: 1,
+      month: 6,
+      year: 2026,
     });
   });
 
@@ -38,9 +38,9 @@ describe('DateOnly', () => {
       const stored = new Date(Date.UTC(2026, 5, 1));
 
       expect(inTimeZone(timeZone, () => DateOnly.fromUtcDate(stored).toJson())).toEqual({
-        year: 2026,
-        month: 6,
         day: 1,
+        month: 6,
+        year: 2026,
       });
     });
   });
@@ -57,9 +57,9 @@ describe('DateOnly', () => {
       const instant = new Date('2026-06-01T22:30:00.000Z');
 
       expect(reloaded.fromInstantInParis(instant).toJson()).toEqual({
-        year: 2026,
-        month: 6,
         day: 2,
+        month: 6,
+        year: 2026,
       });
     });
 
@@ -72,9 +72,9 @@ describe('DateOnly', () => {
       const instant = new Date('2026-01-01T23:30:00.000Z');
 
       expect(reloaded.fromInstantInParis(instant).toJson()).toEqual({
-        year: 2026,
-        month: 1,
         day: 2,
+        month: 1,
+        year: 2026,
       });
     });
   });
@@ -84,12 +84,12 @@ describe('DateOnly', () => {
       // A week from March 25th 2026 crosses the European DST switch
       const closing = inTimeZone(timeZone, () => new DateOnly(2026, 3, 25).plusDays(7));
 
-      expect(closing.toJson()).toEqual({ year: 2026, month: 4, day: 1 });
+      expect(closing.toJson()).toEqual({ day: 1, month: 4, year: 2026 });
     });
 
     it('rolls over month and year ends', () => {
-      expect(new DateOnly(2026, 12, 28).plusDays(7).toJson()).toEqual({ year: 2027, month: 1, day: 4 });
-      expect(new DateOnly(2024, 2, 26).plusDays(7).toJson()).toEqual({ year: 2024, month: 3, day: 4 });
+      expect(new DateOnly(2026, 12, 28).plusDays(7).toJson()).toEqual({ day: 4, month: 1, year: 2027 });
+      expect(new DateOnly(2024, 2, 26).plusDays(7).toJson()).toEqual({ day: 4, month: 3, year: 2024 });
     });
   });
 

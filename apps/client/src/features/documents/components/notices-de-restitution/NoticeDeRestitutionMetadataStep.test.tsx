@@ -37,14 +37,14 @@ vi.mock('@queries/ordre-du-jour.queries', () => ({
     data: {
       items: [
         {
-          fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT',
           firstName: 'Louis',
+          fonctionAuCsm: 'SECRETAIRE_GENERAL_ADJOINT',
           id: 'adjoint-1',
           lastName: 'Pasteur',
         },
         {
-          fonctionAuCsm: 'SECRETAIRE_GENERAL',
           firstName: 'Ada',
+          fonctionAuCsm: 'SECRETAIRE_GENERAL',
           id: 'secretaire-general-1',
           lastName: 'Lovelace',
         },

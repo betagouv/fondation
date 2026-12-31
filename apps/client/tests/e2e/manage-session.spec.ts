@@ -20,11 +20,11 @@ test.describe('Gérer les sessions', () => {
 
     await app.pages.createSession.goto();
     await app.pages.createSession.with({
-      name: sessionName,
       date,
-      formation: 'PARQUET',
-      observationClosingDate: addDays(date, 7),
       file,
+      formation: 'PARQUET',
+      name: sessionName,
+      observationClosingDate: addDays(date, 7),
     });
 
     await app.pages.manageSessions.sessionRow(sessionName).click();

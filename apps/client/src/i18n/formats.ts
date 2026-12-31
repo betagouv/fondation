@@ -13,8 +13,8 @@ export const frFormat = {
   time: {
     zonedTimeShort: {
       hour: '2-digit',
-      minute: '2-digit',
       hour12: false,
+      minute: '2-digit',
     } satisfies Intl.DateTimeFormatOptions,
   },
 } as const;

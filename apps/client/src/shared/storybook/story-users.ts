@@ -6,8 +6,8 @@ export type StoryView = (typeof STORY_VIEWS)[number];
 export const STORY_USERS = {
   membre: {
     canListDeactivatedMembres: false,
-    canManageMagistratEmails: false,
     canManageApiClients: false,
+    canManageMagistratEmails: false,
     canManageTechnicalAccounts: false,
     civility: 'Madame PETIT',
     displayedRole: { group: 'MEMBRE', id: 'MEMBRE_SIEGE', label: 'Membre du siège' },

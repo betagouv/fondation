@@ -25,11 +25,11 @@ export class GetLolfiMagistratUrlQuery {
     const id = await this.db.withTransaction(async () => {
       await this.sessions.getVisible(query);
       const proposition = await this.db.tx.proposition.findUnique({
-        where: { id: query.propositionId, sessionId: query.sessionId },
         select: {
-          name: true,
           detectedMagistrat: { select: { externalId: true } },
+          name: true,
         } satisfies Prisma.PropositionSelect,
+        where: { id: query.propositionId, sessionId: query.sessionId },
       });
 
       if (!proposition) return null;

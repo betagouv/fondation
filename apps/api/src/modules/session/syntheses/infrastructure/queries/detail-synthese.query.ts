@@ -244,42 +244,38 @@ export class DetailSyntheseQuery {
 
 export class DetailedSyntheseDto extends createZodDto(
   z.object({
-    isArchived: z.boolean(),
-    name: z.string().nullable(),
-    detectedMagistratId: z.string().nullable(),
-    rank: z.string().nullable(),
-    birthDate: dateOnlyJsonSchema.nullable(),
     auditionDate: dateOnlyJsonSchema.nullable(),
     auditionRequired: z.boolean(),
     auditionRequirement: z.enum(AUDITION_REQUIREMENTS).nullable(),
     auditionTime: timeOnlySchema.nullable(),
+    biography: z.string(),
+    birthDate: dateOnlyJsonSchema.nullable(),
     canScheduleAudition: z.boolean(),
-    rapporteursMissing: z.boolean(),
-    missingEvaluation: z.boolean(),
+    detectedMagistratId: z.string().nullable(),
     grade: z.enum(GradeEnum).nullable(),
+    isArchived: z.boolean(),
+    lastPosteDate: dateOnlyJsonSchema.nullable(),
+    missingEvaluation: z.boolean(),
+    name: z.string().nullable(),
     poste: z.string().nullable(),
+    priorites: z.array(z.enum(PrioriteEnum)),
+    rank: z.string().nullable(),
+    rapporteursMissing: z.boolean(),
     targetedGrade: z.enum(GradeEnum).nullable(),
     targetedPoste: z.string().nullable(),
-    priorites: z.array(z.enum(PrioriteEnum)),
-    biography: z.string(),
-    lastPosteDate: dateOnlyJsonSchema.nullable(),
 
     observantsAnnonces: z.array(z.string()),
 
     issue: z
       .object({
-        value: z.enum(IssueProposition.enum),
-        label: z.string(),
         comment: z.string().nullable(),
+        label: z.string(),
         status: z.enum(IssueProposition.statuses),
+        value: z.enum(IssueProposition.enum),
       })
       .nullable(),
 
     synthese: z.object({
-      canManageAttachments: z.boolean().describe('renaming or detaching the files, not adding some'),
-      canWrite: z.boolean(),
-      content: z.string(),
-      author: z.object({ id: z.string(), firstName: z.string(), lastName: z.string() }).nullable(),
       attachments: z.array(
         z.object({
           addedAt: z.iso.datetime(),
@@ -290,19 +286,23 @@ export class DetailedSyntheseDto extends createZodDto(
           type: z.string(),
         }),
       ),
+      author: z.object({ firstName: z.string(), id: z.string(), lastName: z.string() }).nullable(),
+      canManageAttachments: z.boolean().describe('renaming or detaching the files, not adding some'),
+      canWrite: z.boolean(),
+      content: z.string(),
+      readers: z.array(
+        z.object({
+          firstName: z.string(),
+          id: z.string(),
+          lastName: z.string(),
+        }),
+      ),
       screenshots: z.array(
         z.object({
           id: z.string(),
           name: z.string(),
           type: z.string(),
           url: z.url(),
-        }),
-      ),
-      readers: z.array(
-        z.object({
-          id: z.string(),
-          firstName: z.string(),
-          lastName: z.string(),
         }),
       ),
     }),

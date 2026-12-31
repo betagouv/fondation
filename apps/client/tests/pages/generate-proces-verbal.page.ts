@@ -66,7 +66,7 @@ export class GenerateProcesVerbalPage {
 
   async goto(): Promise<this> {
     await this.app.page.getByRole('button', { name: 'Générer la documentation' }).click();
-    await this.app.page.getByRole('menuitem', { name: 'Procès-verbal', exact: true }).click();
+    await this.app.page.getByRole('menuitem', { exact: true, name: 'Procès-verbal' }).click();
     await this.app.page.waitForURL(/secretariat-general\/gds\/session\/.+\/docs\/pv/);
 
     return this;

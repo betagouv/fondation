@@ -21,7 +21,6 @@ function SidePanelDemo(args: ComponentProps<typeof SidePanel>) {
 const meta = {
   title: 'Shared/SidePanel',
   component: SidePanel,
-  render: (args) => <SidePanelDemo key={String(args.open)} {...args} />,
   parameters: { layout: 'fullscreen' },
   tags: ['autodocs'],
   argTypes: {
@@ -43,6 +42,7 @@ const meta = {
     onClose: () => {},
     open: true,
   },
+  render: (args) => <SidePanelDemo key={String(args.open)} {...args} />,
 } satisfies Meta<typeof SidePanel>;
 
 export default meta;

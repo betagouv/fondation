@@ -29,8 +29,8 @@ export function useIntlBirthDate() {
       return formatMessage(
         { defaultMessage: `{birthDate} (<bold>{age}</bold>)` },
         {
-          birthDate: formatDateOnly(birthDate),
           age,
+          birthDate: formatDateOnly(birthDate),
           bold: (chunks: ReactNode[]): ReactNode =>
             createElement('strong', { className: 'fr-text--bold' }, chunks),
         },
@@ -54,7 +54,7 @@ export function useIntlPosteDuration() {
       const years = Math.floor(difference / 12);
       const months = difference - years * 12;
 
-      return formatDuration({ months, years }, { locale: dateLocaleFr, delimiter });
+      return formatDuration({ months, years }, { delimiter, locale: dateLocaleFr });
     },
     [delimiter],
   );

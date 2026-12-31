@@ -42,35 +42,35 @@ const ProcesVerbalMetadataSchema = z
     const start = timeOnlyToDate(seanceStartingTime);
     if (!start) {
       ctx.issues.push({
-        path: ['seanceStartingTime'],
         code: 'invalid_type',
         expected: 'string',
         input: seanceStartingTime,
+        path: ['seanceStartingTime'],
       });
     }
 
     const end = timeOnlyToDate(seanceEndingTime);
     if (!end) {
       ctx.issues.push({
-        path: ['seanceEndingTime'],
         code: 'invalid_type',
         expected: 'string',
         input: seanceEndingTime,
+        path: ['seanceEndingTime'],
       });
     }
 
     if (start && end && start.getTime() > end.getTime()) {
       ctx.issues.push({
-        path: ['seanceStartingTime'],
         code: 'custom',
         input: seanceStartingTime,
         message: `L'heure de début doit être avant l'heure de fin`,
+        path: ['seanceStartingTime'],
       });
       ctx.issues.push({
-        path: ['seanceEndingTime'],
         code: 'custom',
         input: seanceEndingTime,
         message: `L'heure de fin doit être après l'heure de début`,
+        path: ['seanceEndingTime'],
       });
     }
   });
@@ -95,8 +95,8 @@ export function ProcesVerbalForm() {
 
   const { data: ordresDuJour, isFetchedAfterMount: areOrdresDuJourFresh } =
     useListOrdresDuJourForNewProcesVerbalQuery({
-      sessionId: session.id,
       ignoreProcesVerbalId: procesVerbalId ?? undefined,
+      sessionId: session.id,
     });
 
   const secretairesDeSeance = useMemo(() => secretairesDeSeanceData?.items ?? [], [secretairesDeSeanceData]);
@@ -136,8 +136,8 @@ export function ProcesVerbalForm() {
     subscribe,
     formState: { errors, isDirty, isValid, dirtyFields },
   } = useForm({
-    mode: 'all',
     defaultValues,
+    mode: 'all',
     resolver: zodResolver(ProcesVerbalMetadataSchema),
   });
 
@@ -157,8 +157,6 @@ export function ProcesVerbalForm() {
 
   useEffect(() => {
     const unsubscribe = subscribe({
-      name: 'ordreDuJourId',
-      formState: { values: true, dirtyFields: true },
       callback: (state) => {
         // setValues below notifies without a name, which reaches this subscription too
         if (state.name !== 'ordreDuJourId') return;
@@ -201,6 +199,8 @@ export function ProcesVerbalForm() {
           { shouldDirty: true, shouldTouch: true, shouldValidate: true },
         );
       },
+      formState: { dirtyFields: true, values: true },
+      name: 'ordreDuJourId',
     });
 
     return unsubscribe;
@@ -367,8 +367,8 @@ export function ProcesVerbalForm() {
               </RequiredLabel>
             }
             nativeSelectProps={{
-              value: field.value,
               onChange: (e) => field.onChange(e.target.value),
+              value: field.value,
             }}
             state={errors.secretaireDeSeanceId ? 'error' : undefined}
             stateRelatedMessage={errors.secretaireDeSeanceId?.message}
@@ -420,7 +420,7 @@ export function ProcesVerbalForm() {
         alignment="right"
         inlineLayoutWhen="md and up"
         buttons={[
-          { children: 'Annuler', priority: 'secondary', onClick: cancel, type: 'button' },
+          { children: 'Annuler', onClick: cancel, priority: 'secondary', type: 'button' },
           {
             children: procesVerbalId ? (
               <FormattedMessage defaultMessage="Mettre à jour" />

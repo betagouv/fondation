@@ -198,13 +198,13 @@ export function AppelACandidaturesDocumentModal(props: {
             key={id}
             label={<RequiredLabel>{precisionLabel}</RequiredLabel>}
             nativeTextAreaProps={{
+              maxLength: form.data?.postePrecisionMaxLength,
               onChange: (event) =>
                 setPrecisions(
                   precisions.map((item, at) =>
                     at === index ? { ...item, precision: event.target.value } : item,
                   ),
                 ),
-              maxLength: form.data?.postePrecisionMaxLength,
               required: true,
               rows: 3,
               value: precisions[index]?.precision ?? '',

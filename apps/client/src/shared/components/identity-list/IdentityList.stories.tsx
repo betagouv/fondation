@@ -15,11 +15,11 @@ function IdentityListStory(props: {
 }) {
   return (
     <IdentityList
-      birthDate={props.hasBirthDate ? { year: 1962, month: 6, day: 22 } : null}
+      birthDate={props.hasBirthDate ? { day: 22, month: 6, year: 1962 } : null}
       currentPoste={props.currentPoste || null}
       grade={props.grade || null}
       posteDuration={
-        props.hasPosteDuration && <FormattedPosteDuration value={{ year: 2022, month: 9, day: 1 }} />
+        props.hasPosteDuration && <FormattedPosteDuration value={{ day: 1, month: 9, year: 2022 }} />
       }
       rank={props.rank || null}
       targetedGrade={props.targetedGrade || null}

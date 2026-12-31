@@ -28,13 +28,6 @@ export class GetObservationAttachmentUrlQuery {
     await this.transparences.internalGetVisibleSession(query);
 
     const observationAttachment = await this.db.tx.observationAttachment.findUnique({
-      where: {
-        observation: { propositionId: query.propositionId, sessionId: query.sessionId },
-        observationId_fileId: {
-          observationId: query.observationId,
-          fileId: query.fileId,
-        },
-      },
       select: {
         file: {
           select: {
@@ -43,6 +36,13 @@ export class GetObservationAttachmentUrlQuery {
           },
         },
       } satisfies Prisma.ObservationAttachmentSelect,
+      where: {
+        observation: { propositionId: query.propositionId, sessionId: query.sessionId },
+        observationId_fileId: {
+          fileId: query.fileId,
+          observationId: query.observationId,
+        },
+      },
     });
 
     if (!observationAttachment) throw new NotFoundException();

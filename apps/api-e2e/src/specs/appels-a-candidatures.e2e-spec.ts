@@ -52,6 +52,7 @@ test.describe('Appels à candidatures E2E', () => {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       guidelinesAdaptations: [],
       history: [
         {
@@ -66,7 +67,6 @@ test.describe('Appels à candidatures E2E', () => {
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2099 },
-      guidelinesAdaptationCheckRequired: false,
       status: { id: 'UNPUBLISHED', label: 'Non publié' },
       targetJuridictions: [],
       targetJuridictionTypes: [
@@ -526,18 +526,18 @@ test.describe('Appels à candidatures E2E', () => {
     const site = await apiClients.authenticated({ scopes: ['applications:write'] });
     await applications.sendApplication({
       body: {
+        attachment: null,
         callForApplications: { id: appelId },
+        changedAt: '2026-12-03T10:15:00+01:00',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: 'TJ  GRASSE' },
+        magistratStatus: 'VERIFIED',
+        priorProfession: null,
+        relatedMagistrats: [],
+        spouse: null,
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-03T10:15:00+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-        spouse: null,
-        relatedMagistrats: [],
-        priorProfession: null,
-        attachment: null,
+        target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
       path: { applicationId: crypto.randomUUID() },
@@ -858,19 +858,19 @@ test.describe('Appels à candidatures E2E', () => {
     });
     expect(document).toMatchObject({
       date: { day: 20, month: 11, year: 2099 },
+      headings: [
+        { label: 'Date limite', level: 2 },
+        { label: 'Signature', level: 3 },
+      ],
+      isEdited: false,
+      pdfUrl: null,
+      printedFields: ['date', 'deadline', 'destinataires', 'signataire'],
+      status: { id: 'DRAFT', label: 'Brouillon' },
       trace: {
         generated: { at: expect.any(String), by: { id: agent['@user']!.id } },
         updated: null,
         validated: null,
       },
-      isEdited: false,
-      pdfUrl: null,
-      headings: [
-        { label: 'Date limite', level: 2 },
-        { label: 'Signature', level: 3 },
-      ],
-      printedFields: ['date', 'deadline', 'destinataires', 'signataire'],
-      status: { id: 'DRAFT', label: 'Brouillon' },
     });
     const { data: documentHtml } = await agent.appelsACandidatures.findAppelACandidaturesDocumentHtml({
       path: { appelId: created.id },

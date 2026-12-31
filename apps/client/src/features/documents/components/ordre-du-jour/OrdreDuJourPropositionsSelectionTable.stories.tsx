@@ -66,6 +66,12 @@ function OrdreDuJourPropositionsSelectionTableStory(props: { formation: Formatio
 }
 
 const meta = {
+  title: 'Session/GDS/OrdreDuJourPropositionsSelectionTable',
+  component: OrdreDuJourPropositionsSelectionTableStory,
+  parameters: {
+    layout: 'fullscreen',
+    router: { initialEntries: ['/secretariat-general/gds/session/draft/ordre-du-jour'] },
+  },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
@@ -74,12 +80,6 @@ const meta = {
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...makeSessionHandlers(sessions));
   },
-  component: OrdreDuJourPropositionsSelectionTableStory,
-  parameters: {
-    layout: 'fullscreen',
-    router: { initialEntries: ['/secretariat-general/gds/session/draft/ordre-du-jour'] },
-  },
-  title: 'Session/GDS/OrdreDuJourPropositionsSelectionTable',
 } satisfies Meta<typeof OrdreDuJourPropositionsSelectionTableStory>;
 
 export default meta;

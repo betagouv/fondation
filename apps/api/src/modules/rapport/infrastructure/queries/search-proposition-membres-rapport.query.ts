@@ -16,14 +16,14 @@ export class SearchPropositionMembresRapportQuery {
     userId: string;
   }): Promise<FoundPropositionMembresRapportDto> {
     const rapport = await this.db.tx.rapport.findFirst({
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, state: true } satisfies Prisma.RapportSelect,
       where: {
         isDeleted: false,
         propositionId: query.propositionId,
         rapporteurId: query.userId,
         sessionId: query.sessionId,
       },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, state: true } satisfies Prisma.RapportSelect,
     });
     if (!rapport) return { rapport: null };
 

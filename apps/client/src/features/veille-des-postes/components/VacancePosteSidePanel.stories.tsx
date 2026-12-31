@@ -90,18 +90,7 @@ const ROWS = [
 ];
 
 const meta = {
-  args: { answer: 'FOUND', poste: 'HELD' },
-  argTypes: {
-    answer: { control: 'inline-radio', options: ANSWERS },
-    poste: { control: 'inline-radio', options: Object.keys(POSTES) },
-  },
-  beforeEach: ({ args, msw }) => {
-    msw.use(
-      http.get(VACANCE_PATH, () => answerOf(args.answer)),
-      http.get(JURIDICTION_COMMENT_PATH, () => answerOf(args.answer)),
-      ...vacancePosteHandlers(ROWS),
-    );
-  },
+  title: 'Session/CSM/VeilleDesPostes/VacancePosteSidePanel',
   component: VacancePosteSidePanelStory,
   parameters: {
     docs: {
@@ -113,7 +102,18 @@ const meta = {
     layout: 'fullscreen',
     router: { initialEntries: ['/secretariat-general/csm/veille-des-postes'] },
   },
-  title: 'Session/CSM/VeilleDesPostes/VacancePosteSidePanel',
+  argTypes: {
+    answer: { control: 'inline-radio', options: ANSWERS },
+    poste: { control: 'inline-radio', options: Object.keys(POSTES) },
+  },
+  args: { answer: 'FOUND', poste: 'HELD' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(
+      http.get(VACANCE_PATH, () => answerOf(args.answer)),
+      http.get(JURIDICTION_COMMENT_PATH, () => answerOf(args.answer)),
+      ...vacancePosteHandlers(ROWS),
+    );
+  },
 } satisfies Meta<typeof VacancePosteSidePanelStory>;
 
 export default meta;

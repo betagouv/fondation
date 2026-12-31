@@ -22,23 +22,23 @@ const option = <T extends z.ZodType<string>>(id: T) => z.object({ id, label: z.s
 
 export class ListedActionLogsDto extends createPaginatedZodDto(
   z.object({
-    id: z.uuid(),
-    at: z.iso.datetime(),
-    person: option(z.uuid()),
-    impersonator: option(z.uuid()).nullable(),
     action: option(z.enum(LOGGED_ACTIONS)),
+    at: z.iso.datetime(),
+    id: z.uuid(),
+    impersonator: option(z.uuid()).nullable(),
+    person: option(z.uuid()),
     target: z.object({
       label: z.string(),
       /** null when the target has no page anymore */
       page: z
         .discriminatedUnion('type', [
-          z.object({ type: z.literal('SESSION'), sessionId: z.uuid() }),
-          z.object({ type: z.literal('PROPOSITION'), sessionId: z.uuid(), propositionId: z.uuid() }),
-          z.object({ type: z.literal('ORDRE_DU_JOUR'), sessionId: z.uuid(), documentId: z.uuid() }),
-          z.object({ type: z.literal('PROCES_VERBAL'), sessionId: z.uuid(), documentId: z.uuid() }),
-          z.object({ type: z.literal('NOTICE_DE_RESTITUTION'), documentId: z.uuid() }),
+          z.object({ sessionId: z.uuid(), type: z.literal('SESSION') }),
+          z.object({ propositionId: z.uuid(), sessionId: z.uuid(), type: z.literal('PROPOSITION') }),
+          z.object({ documentId: z.uuid(), sessionId: z.uuid(), type: z.literal('ORDRE_DU_JOUR') }),
+          z.object({ documentId: z.uuid(), sessionId: z.uuid(), type: z.literal('PROCES_VERBAL') }),
+          z.object({ documentId: z.uuid(), type: z.literal('NOTICE_DE_RESTITUTION') }),
           z.object({ type: z.literal('USER'), userId: z.uuid() }),
-          z.object({ type: z.literal('APPEL_A_CANDIDATURES'), appelId: z.uuid() }),
+          z.object({ appelId: z.uuid(), type: z.literal('APPEL_A_CANDIDATURES') }),
         ])
         .nullable(),
     }),

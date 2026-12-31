@@ -314,10 +314,10 @@ describe('AppelACandidatures', () => {
       const appel = AppelACandidatures.from({
         ...metadata,
         deadline: new DateOnly(2027, 1, 15),
-        publishedOn: new DateOnly(2026, 12, 7),
         document: { isEdited: false, isGenerated: false, status: 'SIGNED' },
         hasCandidatures: false,
         id: 'appel',
+        publishedOn: new DateOnly(2026, 12, 7),
         status: 'UNPUBLISHED',
       });
 
@@ -818,8 +818,8 @@ describe('AppelACandidatures', () => {
     it('refuses even an administrator once the appel received a candidature', () => {
       const appel = AppelACandidatures.from({
         ...metadata,
-        hasCandidatures: true,
         document: null,
+        hasCandidatures: true,
         id: 'appel',
         status: 'PUBLISHED',
       });
@@ -1524,10 +1524,10 @@ describe('AppelACandidatures', () => {
         ...metadata,
         authorId: 'author',
         createdOn: new DateOnly(2026, 11, 25),
+        guidelinesAdaptations: ['CA  AGEN'],
         knownJuridictions: KNOWN_JURIDICTIONS,
         knownPostesProfiles: [],
         targetJuridictions: ['CA  AGEN'],
-        guidelinesAdaptations: ['CA  AGEN'],
         targetPostes: [poste('CONSEILLER')],
       });
 

@@ -8,14 +8,14 @@ const ISSUER = 'https://issuer.test';
 const WELL_KNOWN = `${ISSUER}/.well-known/openid-configuration`;
 
 const DISCOVERY = {
-  issuer: ISSUER,
   authorization_endpoint: `${ISSUER}/authorize`,
+  code_challenge_methods_supported: ['S256'],
+  end_session_endpoint: `${ISSUER}/session/end`,
+  issuer: ISSUER,
+  jwks_uri: `${ISSUER}/jwks`,
+  scopes_supported: ['openid', 'email'],
   token_endpoint: `${ISSUER}/token`,
   userinfo_endpoint: `${ISSUER}/userinfo`,
-  jwks_uri: `${ISSUER}/jwks`,
-  end_session_endpoint: `${ISSUER}/session/end`,
-  scopes_supported: ['openid', 'email'],
-  code_challenge_methods_supported: ['S256'],
 };
 
 describe('OpenIdConfig', () => {
@@ -23,15 +23,15 @@ describe('OpenIdConfig', () => {
     return internalOpenIdConfigFactory(
       http as unknown as HttpService,
       {
-        originUrl: 'https://api.fondation.test',
         frontendOriginUrl: 'https://front.fondation.test',
+        originUrl: 'https://api.fondation.test',
       },
       {
-        id: 'proConnect',
         clientId: 'client-id',
         clientSecret: 'client-secret',
-        wellKnown: WELL_KNOWN,
+        id: 'proConnect',
         scopes: ['openid', 'email'],
+        wellKnown: WELL_KNOWN,
       },
     );
   }
@@ -40,7 +40,7 @@ describe('OpenIdConfig', () => {
     const get = vi
       .fn()
       .mockImplementation((url: string) =>
-        of({ data: url.endsWith('/jwks') ? { keys: [{ kty: 'RSA', kid: 'key-1' }] } : DISCOVERY }),
+        of({ data: url.endsWith('/jwks') ? { keys: [{ kid: 'key-1', kty: 'RSA' }] } : DISCOVERY }),
       );
 
     const config = await makeConfig({ get });
@@ -57,7 +57,7 @@ describe('OpenIdConfig', () => {
     expect(config.id).toBe('proConnect');
     expect(config.issuer).toBe(ISSUER);
 
-    expect(config.keys).toEqual([{ kty: 'RSA', kid: 'key-1' }]);
+    expect(config.keys).toEqual([{ kid: 'key-1', kty: 'RSA' }]);
     expect(config.endpoints.authorization.toString()).toBe(`${ISSUER}/authorize`);
     expect(config.endpoints.token.toString()).toBe(`${ISSUER}/token`);
     expect(config.endpoints.userInfo.toString()).toBe(`${ISSUER}/userinfo`);

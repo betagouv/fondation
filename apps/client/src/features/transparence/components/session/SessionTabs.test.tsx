@@ -24,9 +24,9 @@ vi.mock('@queries/sessions.queries', async (importOriginal) => ({
 
 const TRANSPARENCE = {
   id: 'session-1',
-  name: 'Transparence ABC',
   isArchivable: false,
   isArchived: false,
+  name: 'Transparence ABC',
 } as DetailedSessionDto;
 
 function renderTabs(children: ReactNode, initialPath: string, openedProposition?: string) {

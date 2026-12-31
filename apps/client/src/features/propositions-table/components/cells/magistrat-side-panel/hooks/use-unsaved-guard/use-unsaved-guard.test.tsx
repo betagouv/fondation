@@ -46,8 +46,8 @@ function setup() {
   const view = render(ui(false));
   return {
     panel: () => panelRef.current!,
-    showWarning: () => warnRef.current,
     setDirty: (isDirty: boolean) => flushQueryState(() => view.rerender(ui(isDirty))),
+    showWarning: () => warnRef.current,
   };
 }
 

@@ -61,9 +61,9 @@ test.describe('Générer un ordre du jour', () => {
     await app.pages.session.goto(session.id);
     const procesVerbalPage = await app.pages.session.startProcesVerbalGeneration();
     const representantDsj = await procesVerbalPage.fill({
+      endTime: '10:10',
       ordreDuJourId,
       startTime: '10:00',
-      endTime: '10:10',
     });
 
     const name = `Geoffroy de Lagasnerie (${crypto.randomUUID()}), représentant de la direction`;

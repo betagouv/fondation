@@ -41,30 +41,30 @@ export class InternalDetailsLolfiSessionQuery {
         }
 
         items.push({
-          externalId: proposition.externalId,
-          lastRankingDate: proposition.lastRankingDate,
-          lastPosteDate: proposition.lastPosteDate,
           detectedJuridictionId: proposition.detectedJuridictionId,
           detectedTargetedFonctionId: proposition.detectedTargetedFonctionId,
           detectedTargetedPosteId: proposition.detectedTargetedPosteId,
-          sortableTargetedGrade: proposition.sortableTargetedGrade,
-          targetedGrade: GradeSchema.parse(proposition.targetedGrade),
-          targetedPoste: proposition.targetedPoste,
+          externalId: proposition.externalId,
           formation: proposition.formation,
-          rank: `(${proposition.rank} sur une liste de ${files.length})`,
+          lastPosteDate: proposition.lastPosteDate,
+          lastRankingDate: proposition.lastRankingDate,
+          magistrat: {
+            biography: proposition.magistratBiography,
+            birthDate: proposition.magistratBirthDate,
+            currentPoste: proposition.magistratCurrentPoste,
+            externalId: assertIsDefined(proposition.magistratExternalId),
+            grade: await GradeSchema.parseAsync(proposition.magistratGrade),
+            id: proposition.magistratId,
+            name: assertIsDefined(proposition.magistratFullName),
+          },
           priorites: ([] as PrioriteEnum[]).concat(
             proposition.isOutreMer ? ['OUTRE_MER'] : [],
             proposition.isProfiled ? ['PROFILE'] : [],
           ),
-          magistrat: {
-            id: proposition.magistratId,
-            externalId: assertIsDefined(proposition.magistratExternalId),
-            name: assertIsDefined(proposition.magistratFullName),
-            birthDate: proposition.magistratBirthDate,
-            biography: proposition.magistratBiography,
-            grade: await GradeSchema.parseAsync(proposition.magistratGrade),
-            currentPoste: proposition.magistratCurrentPoste,
-          },
+          rank: `(${proposition.rank} sur une liste de ${files.length})`,
+          sortableTargetedGrade: proposition.sortableTargetedGrade,
+          targetedGrade: GradeSchema.parse(proposition.targetedGrade),
+          targetedPoste: proposition.targetedPoste,
         });
       }
     }

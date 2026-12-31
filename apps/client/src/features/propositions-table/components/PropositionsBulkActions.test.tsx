@@ -43,6 +43,9 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
     reset: vi.fn(),
   }),
   useDeleteObservationMutation: () => ({ mutate: vi.fn() }),
+  useListObservationsAttachments: () => ({
+    data: { items: [{ fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' }] },
+  }),
   useObservationsQuery: () => ({ data: undefined }),
   useObservedPropositionsQuery: (props: { magistratId?: string; sessionId: string }) => {
     const status = props.magistratId ? observedPropositionsStatus : 'pending';
@@ -55,10 +58,6 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
       refetch: refetchObservedPropositions,
     };
   },
-  useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
-  useListObservationsAttachments: () => ({
-    data: { items: [{ fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' }] },
-  }),
   useSearchMagistratsQuery: () => ({
     data: [
       {
@@ -76,6 +75,7 @@ vi.mock('@queries/observations.queries', async (importOriginal) => ({
     isError: false,
     isLoading: false,
   }),
+  useUpdateObservationMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
 }));
 
 vi.mock('@queries/sessions.queries', async (importOriginal) => ({
@@ -119,15 +119,15 @@ function proposition(props: {
       numeroDeProposition: props.numeroDeProposition === undefined ? 1 : props.numeroDeProposition,
       posteCible: 'Substitut du procureur près le TJ de Lyon',
     },
+    excludedJuridictionConflicts: [],
     id: props.id,
+    membresDeportes: props.membresDeportes ?? [],
     nonAffectableMembres: [
       ...(props.nonAffectableMembreIds ?? []).map((id) => ({ id, reason: 'DEPORTE' })),
       ...(props.magistratExcludingIds ?? []).map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     ],
     nonDeportableMembres: (props.nonDeportableMembreIds ?? []).map((id) => ({ id, reason: 'RAPPORTEUR' })),
     priorites: props.priorites ?? [],
-    excludedJuridictionConflicts: [],
-    membresDeportes: props.membresDeportes ?? [],
     rapporteurs: props.rapporteurs ?? [],
   } as unknown as SessionProposition;
 }

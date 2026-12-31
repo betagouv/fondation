@@ -3,9 +3,9 @@ import type { ListedMembreSessionRapportsDto, PaginatedMembreListItemDto } from 
 
 /** `user-1` is the membre logged in by `authHandlers` so the membre view shows their own rapports */
 const sessionRapporteurs = {
-  bernard: { id: 'user-2', firstName: 'Rachel', lastName: 'Bernard' },
-  lemoine: { id: 'user-1', firstName: 'Nadia', lastName: 'Lemoine' },
-  roche: { id: 'user-3', firstName: 'Antoine', lastName: 'Roche' },
+  bernard: { firstName: 'Rachel', id: 'user-2', lastName: 'Bernard' },
+  lemoine: { firstName: 'Nadia', id: 'user-1', lastName: 'Lemoine' },
+  roche: { firstName: 'Antoine', id: 'user-3', lastName: 'Roche' },
 };
 
 export const sessionPropositions = [
@@ -18,7 +18,7 @@ export const sessionPropositions = [
       numeroDeProposition: 1,
       posteActuel: 'Présidente du tribunal judiciaire de VALENCIENNES',
       posteCible: 'Première présidente CA DOUAI',
-      status: { value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] },
+      status: { dates: [{ day: 1, month: 6, year: 2026 }], value: 'DSJ_PLANNED' },
     },
     hasAttachment: true,
     id: 'proposition-1',
@@ -35,7 +35,7 @@ export const sessionPropositions = [
       numeroDeProposition: 2,
       posteActuel: 'Conseillère à la cour d’appel de Lyon',
       posteCible: 'Président de chambre CA AIX EN PROVENCE',
-      status: { value: 'DSJ_RESTITUE', dates: [{ year: 2026, month: 6, day: 8 }] },
+      status: { dates: [{ day: 8, month: 6, year: 2026 }], value: 'DSJ_RESTITUE' },
     },
     id: 'proposition-2',
     priorites: ['ETOILE'],
@@ -51,7 +51,7 @@ export const sessionPropositions = [
       observantsAnnonces: ['CSM'],
       posteActuel: 'Juge au tribunal judiciaire de Poitiers',
       posteCible: 'Juge au tribunal judiciaire de BORDEAUX',
-      status: { value: 'DSJ_PLANNED', dates: [{ year: 2026, month: 6, day: 1 }] },
+      status: { dates: [{ day: 1, month: 6, year: 2026 }], value: 'DSJ_PLANNED' },
     },
     id: 'proposition-3',
     priorites: ['OUTRE_MER'],
@@ -67,7 +67,7 @@ export const sessionPropositions = [
       numeroDeProposition: 4,
       posteActuel: 'Substitut du procureur TJ AMIENS',
       posteCible: 'Substitut du procureur TJ LILLE',
-      status: { value: 'A_RESTITUER', dates: [] },
+      status: { dates: [], value: 'A_RESTITUER' },
     },
     id: 'proposition-4',
     rapporteurs: [sessionRapporteurs.roche, sessionRapporteurs.lemoine],
@@ -81,7 +81,7 @@ export const sessionPropositions = [
       numeroDeProposition: 5,
       posteActuel: 'Vice-président TJ TOULON',
       posteCible: 'Premier vice-président TJ MARSEILLE',
-      status: { value: 'A_RESTITUER', dates: [] },
+      status: { dates: [], value: 'A_RESTITUER' },
     },
     id: 'proposition-5',
     rapporteurs: [],
@@ -95,7 +95,7 @@ export const sessionPropositions = [
       numeroDeProposition: 6,
       posteActuel: 'Juge des enfants TJ RENNES',
       posteCible: 'Vice-président TJ NANTES',
-      status: { value: 'A_RESTITUER', dates: [] },
+      status: { dates: [], value: 'A_RESTITUER' },
     },
     id: 'proposition-6',
     missingEvaluation: true,

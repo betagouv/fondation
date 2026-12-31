@@ -37,30 +37,30 @@ export class ListMagistratPropositionsQuery {
 }
 
 export const MagistratPropositionSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  number: z.number().int().nullable(),
-  rapporteurs: z.array(z.object({ id: z.string(), firstName: z.string(), lastName: z.string() })),
-  session: z.object({
-    id: z.string(),
-    name: z.string(),
-    formation: z.enum(FormationEnum),
-    date: dateOnlyJsonSchema,
-    status: z.enum(SESSION_STATUSES),
-    canOpen: z.boolean(),
-  }),
   auditionDate: dateOnlyJsonSchema.nullable(),
   auditionRequired: z.boolean(),
   auditionTime: timeOnlySchema.nullable(),
   canScheduleAudition: z.boolean(),
-  targetedGrade: z.string().nullable(),
-  targetedPoste: z.string().nullable(),
+  id: z.string(),
   issue: z
     .object({
-      value: z.enum(IssueProposition.enum),
       comment: z.string().nullable(),
+      value: z.enum(IssueProposition.enum),
     })
     .nullable(),
+  name: z.string(),
+  number: z.number().int().nullable(),
+  rapporteurs: z.array(z.object({ firstName: z.string(), id: z.string(), lastName: z.string() })),
+  session: z.object({
+    canOpen: z.boolean(),
+    date: dateOnlyJsonSchema,
+    formation: z.enum(FormationEnum),
+    id: z.string(),
+    name: z.string(),
+    status: z.enum(SESSION_STATUSES),
+  }),
+  targetedGrade: z.string().nullable(),
+  targetedPoste: z.string().nullable(),
 });
 
 export class ListedMagistratPropositionsDto extends createPaginatedZodDto(MagistratPropositionSchema) {}

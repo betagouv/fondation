@@ -17,8 +17,7 @@ function AppFooterStory(props: { page: Page }) {
 }
 
 const meta = {
-  args: { page: 'app' },
-  argTypes: { page: { control: 'inline-radio', options: Object.keys(LOCATIONS) } },
+  title: 'Layout/Footer',
   component: AppFooterStory,
   parameters: {
     docs: {
@@ -30,7 +29,8 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-  title: 'Layout/Footer',
+  argTypes: { page: { control: 'inline-radio', options: Object.keys(LOCATIONS) } },
+  args: { page: 'app' },
 } satisfies Meta<typeof AppFooterStory>;
 
 export default meta;

@@ -114,7 +114,7 @@ describe('SidePanelProvider', () => {
     expect(onEndReached).toHaveBeenCalledOnce();
     expect(view.panel.isOpen).toBe(true);
 
-    view.rerender(baseProps({ onEndReached, isFetching: true }));
+    view.rerender(baseProps({ isFetching: true, onEndReached }));
     view.rerender(baseProps({ onEndReached, propositions: allPropositions }));
 
     expect(view.panel.activeProposition?.id).toBe('c');

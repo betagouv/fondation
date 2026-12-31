@@ -76,10 +76,10 @@ async function seed(apiUrl: string) {
 
   await sessions.createMany([
     {
-      name: `${id('seed')}|PARQUET`,
-      createdAt: '01/07/2026',
       candidates: [
         {
+          firstName: 'user #1 first name',
+          lastName: 'user #1 last name',
           poste: {
             fonction: fonctions.PR,
             juridiction: juridictions['CA  LYON'],
@@ -88,10 +88,10 @@ async function seed(apiUrl: string) {
             fonction: fonctions.PR,
             juridiction: juridictions['CA  AIX EN PROVENCE'],
           },
-          firstName: 'user #1 first name',
-          lastName: 'user #1 last name',
         },
         {
+          firstName: `user #2 first name`,
+          lastName: 'user #2 last name',
           poste: {
             fonction: fonctions.PR,
             juridiction: juridictions['CA  REIMS'],
@@ -100,10 +100,10 @@ async function seed(apiUrl: string) {
             fonction: fonctions.PR,
             juridiction: juridictions['CA  AMIENS'],
           },
-          firstName: `user #2 first name`,
-          lastName: 'user #2 last name',
         },
         {
+          firstName: `user #3 first name`,
+          lastName: 'user #3 last name',
           poste: {
             fonction: fonctions.PR,
             juridiction: juridictions['TJ  NARBONNE'],
@@ -112,10 +112,10 @@ async function seed(apiUrl: string) {
             fonction: fonctions.PR,
             juridiction: juridictions['TJ  GRASSE'],
           },
-          firstName: `user #3 first name`,
-          lastName: 'user #3 last name',
         },
         {
+          firstName: `user #4 first name`,
+          lastName: 'user #4 last name',
           poste: {
             fonction: fonctions.PR,
             juridiction: juridictions['TJ  BEZIERS'],
@@ -124,16 +124,16 @@ async function seed(apiUrl: string) {
             fonction: fonctions.PR,
             juridiction: juridictions['TJ  TOULON'],
           },
-          firstName: `user #4 first name`,
-          lastName: 'user #4 last name',
         },
       ],
+      createdAt: '01/07/2026',
+      name: `${id('seed')}|PARQUET`,
     },
     {
-      name: `${id('seed')}|SIEGE`,
-      createdAt: '01/07/2026',
       candidates: [
         {
+          firstName: `user #4 first name`,
+          lastName: 'user #4 last name',
           poste: {
             fonction: fonctions.P,
             juridiction: juridictions['CA  GRENOBLE'],
@@ -142,10 +142,10 @@ async function seed(apiUrl: string) {
             fonction: fonctions.P,
             juridiction: juridictions['CA  AMIENS'],
           },
-          firstName: `user #4 first name`,
-          lastName: 'user #4 last name',
         },
       ],
+      createdAt: '01/07/2026',
+      name: `${id('seed')}|SIEGE`,
     },
   ]);
 }

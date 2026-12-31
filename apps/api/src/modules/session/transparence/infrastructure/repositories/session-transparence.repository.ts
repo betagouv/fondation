@@ -644,8 +644,8 @@ export class SessionTransparenceRepository {
         : { auditionDate: null, auditionRequested: false, auditionTime: null },
       select: { auditionDate: true, auditionTime: true } satisfies Prisma.PropositionSelect,
       where: {
-        OR: [{ auditionRequested: null }, { auditionRequested: !message.requested }],
         id: message.propositionId,
+        OR: [{ auditionRequested: null }, { auditionRequested: !message.requested }],
         sessionId: message.sessionId,
       },
     });

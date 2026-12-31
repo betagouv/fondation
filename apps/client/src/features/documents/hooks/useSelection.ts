@@ -35,5 +35,5 @@ export function useMonoSelection<T extends { id: string }>(options: {
     }
   }, [selection, options.items, options.defaultValueId, select]);
 
-  return { selection, select };
+  return { select, selection };
 }

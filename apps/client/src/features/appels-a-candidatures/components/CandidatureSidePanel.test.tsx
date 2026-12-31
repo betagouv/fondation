@@ -20,6 +20,16 @@ vi.mock('@/utils/file.utils', async (importOriginal) => ({
 }));
 
 const COMPLETE: FoundCandidatureDto = {
+  appel: {
+    deadline: { day: 15, month: 1, year: 2027 },
+    id: 'appel-1',
+    label: 'Appel à candidatures général',
+    publishedOn: { day: 1, month: 12, year: 2026 },
+  },
+  attachment: { name: 'Curriculum vitae.pdf' },
+  closedOn: null,
+  comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
+  contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
   magistrat: {
     currentPoste: {
       fonction: { id: 'PP', label: 'Premier président' },
@@ -29,31 +39,21 @@ const COMPLETE: FoundCandidatureDto = {
     name: 'GAUTHIER Isabelle (ép. ROBERT)',
   },
   magistratStatus: { id: 'VERIFIED', label: 'Statut vérifié' },
-  status: { id: 'ACTIVE', label: 'Candidature active' },
-  submittedOn: { day: 2, month: 12, year: 2026 },
   modifiedOn: null,
-  targetPoste: null,
-  withdrawnOn: null,
-  closedOn: null,
-  contact: { email: 'isabelle.gauthier@example.fr', phone: '06 12 34 56 78' },
-  spouse: { profession: 'Avocate', workplace: 'Barreau de Nice' },
+  priorProfession: {
+    endedOn: { day: 31, month: 8, year: 2010 },
+    profession: 'Greffière',
+    workplace: 'Tribunal judiciaire de Grasse',
+  },
   relatedMagistrats: [
     { firstName: 'Paul', lastName: 'Martin', relationship: 'Beau-frère' },
     { firstName: 'Claire', lastName: 'Gauthier', relationship: 'Sœur' },
   ],
-  priorProfession: {
-    profession: 'Greffière',
-    workplace: 'Tribunal judiciaire de Grasse',
-    endedOn: { day: 31, month: 8, year: 2010 },
-  },
-  attachment: { name: 'Curriculum vitae.pdf' },
-  comment: 'Disponible dès le 1er septembre.\nMobilité géographique possible.',
-  appel: {
-    deadline: { day: 15, month: 1, year: 2027 },
-    id: 'appel-1',
-    label: 'Appel à candidatures général',
-    publishedOn: { day: 1, month: 12, year: 2026 },
-  },
+  spouse: { profession: 'Avocate', workplace: 'Barreau de Nice' },
+  status: { id: 'ACTIVE', label: 'Candidature active' },
+  submittedOn: { day: 2, month: 12, year: 2026 },
+  targetPoste: null,
+  withdrawnOn: null,
 };
 
 function candidature(found: FoundCandidatureDto) {

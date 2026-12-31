@@ -234,14 +234,14 @@ function SessionDocumentsTableStory(props: { documents: Documents; isArchived: b
 }
 
 const meta = {
-  args: { documents: 'everyState', isArchived: false },
+  title: 'Session/GDS/SessionDocumentsTable',
+  component: SessionDocumentsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: { documents: { control: 'inline-radio', options: Object.keys(DOCUMENTS) } },
+  args: { documents: 'everyState', isArchived: false },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...sessionDocsHandlers);
   },
-  component: SessionDocumentsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionDocumentsTable',
 } satisfies Meta<typeof SessionDocumentsTableStory>;
 
 export default meta;

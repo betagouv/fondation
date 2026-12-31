@@ -55,8 +55,8 @@ export class RapportController {
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined },
   ): Promise<void> {
     return this.rapports.attachFiles({
-      fileUsage: query.usage,
       files,
+      fileUsage: query.usage,
       impersonation: user.impersonation,
       rapportId,
       userId: user.id,
@@ -83,9 +83,9 @@ export class RapportController {
   @Post('/:rapportId/screenshots')
   @HasRole(...MEMBRE_ROLES)
   @UseMultipartBody({
-    schema: AttachScreenshotsDto,
     destination: ({ id, mimetype, request }) =>
       `reports/${request.params.rapportId}/${id}.${FILE_EXTENSIONS[mimetype]}`,
+    schema: AttachScreenshotsDto,
   })
   @ZodResponse({ status: HttpStatus.OK, type: AttachedScreenshotsDto })
   @LogAction('RAPPORT_UPDATED', rapportOfRoute)
@@ -104,7 +104,7 @@ export class RapportController {
 
   @Get('/:rapportId/files/:fileId/url')
   @HasRole(...MEMBRE_ROLES)
-  @ZodResponse({ type: GeneratedRapportAttachmentUrlDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: GeneratedRapportAttachmentUrlDto })
   getAttachmentUrl(
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
     @Param('rapportId', ParseUUIDPipe) rapportId: string,
@@ -115,12 +115,12 @@ export class RapportController {
 
   @Get('/:rapportId')
   @HasRole()
-  @ZodResponse({ type: DetailedRapportDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedRapportDto })
   async detailRapport(
     @Param('rapportId', ParseUUIDPipe) rapportId: string,
     @AuthedUser() user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum },
   ): Promise<DetailedRapportDto> {
-    return this.rapports.detailRapport({ user, rapportId });
+    return this.rapports.detailRapport({ rapportId, user });
   }
 
   @Patch('/:rapportId')
@@ -144,8 +144,8 @@ export class RapportController {
     await this.rapports.updateRapport({
       data: { comment, status },
       impersonation: user.impersonation,
-      rapportId,
       rapporteurId: user.id,
+      rapportId,
     });
   }
 }

@@ -27,16 +27,16 @@ export class UnaffectedPropositionsFinder {
     const items = await this.db.tx.proposition.findMany({
       select: {
         id: true,
-        targetedGrade: true,
         number: true,
+        targetedGrade: true,
       } satisfies Prisma.PropositionSelect,
       where: {
-        issue: null,
-        sessionId: predicate.sessionId,
         id: { in: predicate.propositionIds as string[] | undefined },
+        issue: null,
         rapporteurIds: {
           none: { versionId: version.optionalId },
         },
+        sessionId: predicate.sessionId,
       },
     });
 

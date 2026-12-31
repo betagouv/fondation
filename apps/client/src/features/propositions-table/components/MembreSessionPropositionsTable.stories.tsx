@@ -12,9 +12,9 @@ import { makeSessionIssues } from '@/test-utils/factories/session-issues.factory
 import { MembreSessionPropositionsTable } from './MembreSessionPropositionsTable';
 
 const sessions: Record<string, SessionDataset> = {
+  empty: { propositions: [] },
   'with-rapports': { membreRapports: sessionMembreRapports, propositions: sessionPropositions },
   'without-rapport': { propositions: sessionPropositions },
-  empty: { propositions: [] },
 };
 
 function MembreSessionPropositionsTableStory(props: { formation: FormationEnum; sessionId: string }) {
@@ -36,14 +36,7 @@ function MembreSessionPropositionsTableStory(props: { formation: FormationEnum; 
 }
 
 const meta = {
-  args: { formation: FormationEnum.SIEGE, sessionId: 'with-rapports' },
-  argTypes: {
-    formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
-    sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
-  },
-  beforeEach: ({ msw }) => {
-    msw.use(...authHandlers, ...makeSessionHandlers(sessions));
-  },
+  title: 'Session/GDS/MembreSessionFilesTable',
   component: MembreSessionPropositionsTableStory,
   parameters: {
     layout: 'fullscreen',
@@ -51,7 +44,14 @@ const meta = {
       initialEntries: ['/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/with-rapports'],
     },
   },
-  title: 'Session/GDS/MembreSessionFilesTable',
+  argTypes: {
+    formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
+    sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
+  },
+  args: { formation: FormationEnum.SIEGE, sessionId: 'with-rapports' },
+  beforeEach: ({ msw }) => {
+    msw.use(...authHandlers, ...makeSessionHandlers(sessions));
+  },
 } satisfies Meta<typeof MembreSessionPropositionsTableStory>;
 
 export default meta;

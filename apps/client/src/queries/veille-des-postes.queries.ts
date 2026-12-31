@@ -185,10 +185,11 @@ export function usePremiersPresidentsCourDAppelQuery(props: PremiersPresidentsCo
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: veilleDesPostesKeys.premiersPresidentsCourDAppel(props),
     select: selectPremiersPresidentsCourDAppel,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 
@@ -225,10 +226,11 @@ export function useMagistratsCourDeCassationQuery(props: MagistratsCourDeCassati
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: veilleDesPostesKeys.magistratsCourDeCassation(props),
     select: selectMagistratsCourDeCassation,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 
@@ -277,10 +279,11 @@ export function usePresidentsTribunalJudiciaireQuery(props: PresidentsTribunalJu
       });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: veilleDesPostesKeys.presidentsTribunalJudiciaire(props),
     select: selectPresidentsTribunalJudiciaire,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 
@@ -481,12 +484,13 @@ export function useVivierQuery(props: Vivier) {
             });
       return data;
     },
-    // after queryFn, which TypeScript reads first to infer the type of lastPage
-    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
     queryKey: veilleDesPostesKeys.vivier(props),
     select: selectVivier,
     // the page and its table both read the vivier: without it the table would load the first page again
     staleTime: 1_000,
+
+    // after queryFn, which TypeScript reads first to infer the type of lastPage
+    getNextPageParam: (lastPage) => lastPage.nextPageIndex,
   });
 }
 

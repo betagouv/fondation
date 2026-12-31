@@ -27,15 +27,15 @@ function useCountdown(time = 5_000) {
     return () => clearInterval(interval);
   }, [time, setRemainingSeconds]);
 
-  return { remainingSeconds, isEnded };
+  return { isEnded, remainingSeconds };
 }
 
 function LolfiRedirectMagistratInner() {
   const { sessionId, propositionId } = useParams();
   const [searchParams] = useSearchParams();
   const { data, error } = useLolfiMagistratUrlQuery({
-    sessionId: sessionId!,
     propositionId: propositionId!,
+    sessionId: sessionId!,
   });
 
   const magistratName = useMemo(() => searchParams.get('name') ?? null, [searchParams]);
@@ -62,7 +62,7 @@ function LolfiRedirectMagistratInner() {
           <ButtonsGroup
             className="fr-mt-2v"
             inlineLayoutWhen="md and up"
-            buttons={[{ onClick: closeWindow, children: 'Revenir au contenu', priority: 'primary' }]}
+            buttons={[{ children: 'Revenir au contenu', onClick: closeWindow, priority: 'primary' }]}
           />
         </>
       ) : (

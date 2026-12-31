@@ -49,8 +49,8 @@ export function DocActionDetails(props: {
 
     const details =
       doc.type === 'ordreDuJour'
-        ? openOrdreDuJour({ sessionId, ordreDuJourId: doc.id })
-        : openProcesVerbal({ sessionId, procesVerbalId: doc.id });
+        ? openOrdreDuJour({ ordreDuJourId: doc.id, sessionId })
+        : openProcesVerbal({ procesVerbalId: doc.id, sessionId });
 
     return details
       .then(({ url }) => documentTab.settle(url))

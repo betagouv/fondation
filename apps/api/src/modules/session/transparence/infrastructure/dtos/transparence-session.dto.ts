@@ -16,14 +16,14 @@ const ImportSessionFromLodamXlsxDtoSchema = z.object({
     .mime(FILE_MIME_TYPES.xlsx)
     .max(5 * 1_024 * 1_024 /* 5MB */),
   form: z.object({
-    name: z.string().trim().nonempty(),
-    formation: z.enum(FormationEnum),
     date: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
-    observationClosingDate: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
     dueDate: z.iso
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
       .nullish(),
+    formation: z.enum(FormationEnum),
+    name: z.string().trim().nonempty(),
+    observationClosingDate: z.iso.date().transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd')),
     posteStartDate: z.iso
       .date()
       .transform((x) => DateOnly.fromString(x, 'yyyy-MM-dd'))
@@ -37,11 +37,11 @@ export class CreatedSessionDto extends createZodDto(z.object({ id: z.string() })
 
 export class UpdateSessionDto extends createZodDto(
   z.object({
-    name: z.string(),
     date: typedDateSchema,
-    observationsClosingDate: typedDateSchema,
-    dueDate: typedDateSchema.nullable(),
     dsjPresentationDate: typedDateSchema.nullable(),
+    dueDate: typedDateSchema.nullable(),
+    name: z.string(),
+    observationsClosingDate: typedDateSchema,
     posteStartDate: typedDateSchema.nullable(),
   }),
 ) {}
@@ -65,13 +65,14 @@ export class UploadPropositionAttachmentsDto extends createZodDto(
 
 export class DefineIssuePropositionDto extends createZodDto(
   z.object({
-    issue: z.enum(IssueProposition.enum).nullable(),
     comment: z.string().trim().nonempty().nullable(),
+    issue: z.enum(IssueProposition.enum).nullable(),
   }),
 ) {}
 
 export class DefineIssuePropositionsDto extends createZodDto(
   z.object({
+    issue: z.enum(IssueProposition.enum).nullable(),
     items: z
       .array(
         z.object({
@@ -80,22 +81,21 @@ export class DefineIssuePropositionsDto extends createZodDto(
         }),
       )
       .nonempty(),
-    issue: z.enum(IssueProposition.enum).nullable(),
   }),
 ) {}
 
 const ListSessionsFiltersSchema = z.object({
-  search: z
-    .string()
-    .trim()
-    .optional()
-    .transform((x) => (x?.length === 0 ? undefined : x)),
   formations: z
     .preprocess(
       (x) => (isDefined(x) ? ([] as unknown[]).concat(x) : x),
       z.array(z.enum(FormationEnum)).optional(),
     )
     .optional(),
+  search: z
+    .string()
+    .trim()
+    .optional()
+    .transform((x) => (x?.length === 0 ? undefined : x)),
 });
 
 export class ListGdsSessionsQueryDto extends createSortableDto(

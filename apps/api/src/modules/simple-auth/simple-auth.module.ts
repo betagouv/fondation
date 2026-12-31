@@ -22,6 +22,8 @@ import { SimpleAuthMiddleware } from './simple-auth.middleware';
 import { SimpleAuthService } from './simple-auth.service';
 
 @Module({
+  controllers: [SimpleAuthController, OpenIdAuthController],
+  exports: [SimpleAuthService],
   imports: [
     ActionLogWriterModule,
     NewsModule,
@@ -34,13 +36,12 @@ import { SimpleAuthService } from './simple-auth.service';
         return {
           clientId: config.proConnect.clientId,
           clientSecret: config.proConnect.clientSecret,
-          wellKnown: new URL('/api/v2/.well-known/openid-configuration', config.proConnect.domain).toString(),
           scopes: ['openid', 'given_name', 'usual_name', 'email'],
+          wellKnown: new URL('/api/v2/.well-known/openid-configuration', config.proConnect.domain).toString(),
         };
       },
     }),
   ],
-  controllers: [SimpleAuthController, OpenIdAuthController],
   providers: [
     AuthUserRepository,
     DetailsUserFromImpersonationQuery,
@@ -55,7 +56,6 @@ import { SimpleAuthService } from './simple-auth.service';
     PasswordHasher,
     SimpleAuthService,
   ],
-  exports: [SimpleAuthService],
 })
 export class SimpleAuthModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

@@ -57,13 +57,14 @@ import { ListSecretairesDeSeanceQuery } from './shared/infrastructure/queries/li
 import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalidate-docs.use-case';
 
 @Module({
-  imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembresModule],
   controllers: [
     DocsController,
     OrdresDuJourController,
     ProcesVerbauxController,
     NoticesDeRestitutionController,
   ],
+  exports: [DocsService],
+  imports: [SimpleAuthModule, forwardRef(() => TransparenceModule), MembresModule],
   providers: [
     OrdreDuJourFinder,
     OrdreDuJourRenderContextFinder,
@@ -113,6 +114,5 @@ import { InvalidateDocsUseCase } from './shared/infrastructure/use-cases/invalid
     PropositionsInProcesVerbalFinder,
     ActedPropositionsFinder,
   ],
-  exports: [DocsService],
 })
 export class DocsModule {}

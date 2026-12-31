@@ -44,7 +44,6 @@ export class FindSessionDocsQuery {
     const sessions = await this.sessions.internalFindSessions({ sessionIds: [query.sessionId] });
     const session = sessions.get(query.sessionId);
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { sessionId: query.sessionId },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
@@ -70,7 +69,6 @@ export class FindSessionDocsQuery {
         procesVerbalId: true,
         // an ordre du jour holds at most its validated version and the draft opened on top of it
         versions: {
-          take: 2,
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
@@ -89,8 +87,10 @@ export class FindSessionDocsQuery {
             validatedAt: true,
             validator: { select: { firstName: true, id: true, lastName: true } },
           },
+          take: 2,
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { sessionId: query.sessionId },
     });
 
     const ordreDuJourDocs = ordresDuJour.flatMap(({ author, versions, ...ordreDuJour }) => {
@@ -120,14 +120,12 @@ export class FindSessionDocsQuery {
     const procesVerbalReadiness = await this.ordresDuJour.findProcesVerbalReadiness(query);
 
     const procesVerbaux = await this.db.tx.procesVerbal.findMany({
-      where: { ordreDuJour: { is: { sessionId: query.sessionId } } },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
         id: true,
         // a procès-verbal holds at most its validated version and the draft opened on top of it
         versions: {
-          take: 2,
           orderBy: { version: 'desc' },
           select: {
             author: { select: { firstName: true, id: true, lastName: true } },
@@ -147,8 +145,10 @@ export class FindSessionDocsQuery {
             validatedAt: true,
             validator: { select: { firstName: true, id: true, lastName: true } },
           },
+          take: 2,
         },
       } satisfies Prisma.ProcesVerbalSelect,
+      where: { ordreDuJour: { is: { sessionId: query.sessionId } } },
     });
 
     const procesVerbalDocs = procesVerbaux.flatMap(({ author, versions, ...procesVerbal }) => {
@@ -177,27 +177,9 @@ export class FindSessionDocsQuery {
     const { typeDeSaisine } = session;
     const documents = [
       ...ordreDuJourDocs.map((doc) => ({
-        id: doc.id,
-        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
-        type: 'ordreDuJour' as const,
+        createdAt: doc.createdAt.toISOString(),
+        createdBy: writerOf(doc.creator),
         date: doc.seanceDate,
-        procesVerbalId: doc.procesVerbalId,
-        procesVerbalReadiness: procesVerbalReadiness.get(doc.id) ?? null,
-        noticesDeRestitution: doc.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
-          id: noticeDeRestitution.id,
-          date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
-          time: dateToTimeOnly(noticeDeRestitution.time),
-          presidentDeSeance: {
-            firstName: noticeDeRestitution.presidentDeSeanceFirstName,
-            lastName: noticeDeRestitution.presidentDeSeanceLastName,
-          },
-          status: noticeDeRestitutionStatusOf(noticeDeRestitution),
-          hasRestitution: noticeDeRestitution.hasRestitution,
-          otherOrdresDuJourCount: noticeDeRestitution._count.ordresDuJour - 1,
-        })),
-        restitution: doc.restitution,
-        outdated: doc.outdated,
-        status: doc.status,
         draftChangesBy: doc.draftChangesBy,
         draftUpdate: doc.draftChange
           ? {
@@ -207,10 +189,7 @@ export class FindSessionDocsQuery {
               origin: doc.draftChange.origin,
             }
           : null,
-        createdAt: doc.createdAt.toISOString(),
-        createdBy: writerOf(doc.creator),
-        validatedAt: doc.validatedAt?.toISOString() ?? null,
-        validatedBy: writerOf(doc.validator),
+        id: doc.id,
         name: docFileName({
           date: DateOnly.fromUtcDate(doc.seanceDate),
           formation: null,
@@ -222,14 +201,32 @@ export class FindSessionDocsQuery {
           type: 'ORDRE_DU_JOUR',
           typeDeSaisine,
         }),
+        noticesDeRestitution: doc.noticesDeRestitution.map(({ noticeDeRestitution }) => ({
+          date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
+          hasRestitution: noticeDeRestitution.hasRestitution,
+          id: noticeDeRestitution.id,
+          otherOrdresDuJourCount: noticeDeRestitution._count.ordresDuJour - 1,
+          presidentDeSeance: {
+            firstName: noticeDeRestitution.presidentDeSeanceFirstName,
+            lastName: noticeDeRestitution.presidentDeSeanceLastName,
+          },
+          status: noticeDeRestitutionStatusOf(noticeDeRestitution),
+          time: dateToTimeOnly(noticeDeRestitution.time),
+        })),
+        outdated: doc.outdated,
+        procesVerbalId: doc.procesVerbalId,
+        procesVerbalReadiness: procesVerbalReadiness.get(doc.id) ?? null,
+        restitution: doc.restitution,
+        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
+        status: doc.status,
+        type: 'ordreDuJour' as const,
+        validatedAt: doc.validatedAt?.toISOString() ?? null,
+        validatedBy: writerOf(doc.validator),
       })),
       ...procesVerbalDocs.map((doc) => ({
-        id: doc.id,
-        outdated: doc.outdated,
+        createdAt: doc.createdAt.toISOString(),
+        createdBy: writerOf(doc.creator),
         date: doc.seanceDate,
-        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
-        type: 'procesVerbal' as const,
-        status: doc.status,
         draftChangesBy: doc.draftChangesBy,
         draftUpdate: doc.draftChange
           ? {
@@ -239,10 +236,7 @@ export class FindSessionDocsQuery {
               origin: doc.draftChange.origin,
             }
           : null,
-        createdAt: doc.createdAt.toISOString(),
-        createdBy: writerOf(doc.creator),
-        validatedAt: doc.validatedAt?.toISOString() ?? null,
-        validatedBy: writerOf(doc.validator),
+        id: doc.id,
         name: docFileName({
           date: DateOnly.fromUtcDate(doc.seanceDate),
           formation: null,
@@ -251,6 +245,12 @@ export class FindSessionDocsQuery {
           type: 'PROCES_VERBAL',
           typeDeSaisine,
         }),
+        outdated: doc.outdated,
+        seanceDate: DateOnly.fromUtcDate(doc.seanceDate).toJson(),
+        status: doc.status,
+        type: 'procesVerbal' as const,
+        validatedAt: doc.validatedAt?.toISOString() ?? null,
+        validatedBy: writerOf(doc.validator),
       })),
     ];
 
@@ -302,24 +302,28 @@ export class FoundSessionDocsDto extends createZodDto(
     items: z.array(
       z.discriminatedUnion('type', [
         z.object({
-          type: z.enum(['ordreDuJour']),
+          /** tells apart the ordres du jour sharing a name, since the file name holds no time */
+          createdAt: z.iso.datetime(),
+          createdBy: writerSchema,
+          draftChangesBy: draftChangesBySchema,
+          draftUpdate: draftUpdateSchema,
           id: z.string(),
           name: z.string(),
-          seanceDate: dateOnlyJsonSchema,
+          noticesDeRestitution: z.array(
+            z.object({
+              date: dateOnlyJsonSchema,
+              hasRestitution: z.boolean(),
+              id: z.string(),
+              otherOrdresDuJourCount: z.number(),
+              presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
+              status: noticeDeRestitutionStatusSchema,
+              time: timeOnlySchema,
+            }),
+          ),
+          outdated: z.boolean(),
           procesVerbalId: z.string().nullable(),
           /** null once the ordre du jour has its procès-verbal */
           procesVerbalReadiness: procesVerbalReadinessSchema.nullable(),
-          noticesDeRestitution: z.array(
-            z.object({
-              id: z.string(),
-              date: dateOnlyJsonSchema,
-              time: timeOnlySchema,
-              presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
-              status: noticeDeRestitutionStatusSchema,
-              hasRestitution: z.boolean(),
-              otherOrdresDuJourCount: z.number(),
-            }),
-          ),
           /** null while the ordre du jour has never been validated */
           restitution: z
             .discriminatedUnion('status', [
@@ -330,29 +334,25 @@ export class FoundSessionDocsDto extends createZodDto(
               }),
             ])
             .nullable(),
-          outdated: z.boolean(),
+          seanceDate: dateOnlyJsonSchema,
           /** DRAFT while the ordre du jour has never been validated */
           status: z.enum(['DRAFT', 'VALIDATED']),
-          draftChangesBy: draftChangesBySchema,
-          draftUpdate: draftUpdateSchema,
-          /** tells apart the ordres du jour sharing a name, since the file name holds no time */
-          createdAt: z.iso.datetime(),
-          createdBy: writerSchema,
+          type: z.enum(['ordreDuJour']),
           validatedAt: z.iso.datetime().nullable(),
           validatedBy: writerSchema,
         }),
         z.object({
-          type: z.enum(['procesVerbal']),
-          id: z.string(),
-          name: z.string(),
-          seanceDate: dateOnlyJsonSchema,
-          outdated: z.boolean(),
-          /** DRAFT while the procès-verbal has never been validated */
-          status: z.enum(['DRAFT', 'VALIDATED']),
-          draftChangesBy: draftChangesBySchema,
-          draftUpdate: draftUpdateSchema,
           createdAt: z.iso.datetime(),
           createdBy: writerSchema,
+          draftChangesBy: draftChangesBySchema,
+          draftUpdate: draftUpdateSchema,
+          id: z.string(),
+          name: z.string(),
+          outdated: z.boolean(),
+          seanceDate: dateOnlyJsonSchema,
+          /** DRAFT while the procès-verbal has never been validated */
+          status: z.enum(['DRAFT', 'VALIDATED']),
+          type: z.enum(['procesVerbal']),
           validatedAt: z.iso.datetime().nullable(),
           validatedBy: writerSchema,
         }),

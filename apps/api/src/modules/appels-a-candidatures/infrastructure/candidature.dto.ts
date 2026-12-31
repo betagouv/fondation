@@ -29,66 +29,6 @@ const RELATED_MAGISTRATS_MAX = 20;
 // The body of "Envoyer une candidature" in the SFD field for field and in its order
 export class SendApplicationDto extends createZodDto(
   z.object({
-    callForApplications: z
-      .object({ id: identifier() })
-      .meta({ description: 'The call the application came in through: the same at each sending' }),
-    magistrat: z.object({ id: identifier() }).meta({
-      description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
-    }),
-    target: z.object({ id: text(100) }).meta({
-      description:
-        'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
-        'that court, or of one of its `target.positions`',
-    }),
-    status: z.enum(CANDIDATURE_STATUSES).meta({
-      description:
-        '- `SUBMITTED`: a deposit or a change\n' +
-        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
-        'is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it ' +
-        'before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn ' +
-        'once checked like a deposit. It ' +
-        'is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
-        'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
-    }),
-    submittedAt: z.iso.datetime({ offset: true }).meta({
-      description: 'When the magistrat first deposited it on the site, the same at each sending',
-    }),
-    changedAt: z.iso.datetime({ offset: true }).meta({
-      description:
-        'When, on the site, the change this sending carries was made, kept to the millisecond. The latest change ' +
-        'wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or ' +
-        'at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not ' +
-        'on when the sending comes in',
-    }),
-    magistratStatus: z.enum(CANDIDATURE_MAGISTRAT_STATUSES).meta({
-      description:
-        '- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n' +
-        '- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the ' +
-        'status route',
-    }),
-    contact: z
-      .object({ email: text(254).min(1), phone: text(30).min(1) })
-      .meta({ description: 'Typed at the deposit: they can differ from those Fondation knows' }),
-    spouse: z
-      .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH) })
-      .nullable()
-      .meta({ description: '`null` without a spouse' }),
-    relatedMagistrats: z
-      .array(
-        z.object({
-          lastName: text(TEXT_MAX_LENGTH),
-          firstName: text(TEXT_MAX_LENGTH),
-          relationship: text(TEXT_MAX_LENGTH).meta({ description: 'Free text' }),
-        }),
-      )
-      .max(RELATED_MAGISTRATS_MAX)
-      .meta({
-        description: `The magistrats related to the applicant, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
-      }),
-    priorProfession: z
-      .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH), endedOn: z.iso.date() })
-      .nullable()
-      .meta({ description: '`null` without a prior profession' }),
     attachment: z
       .object({
         id: identifier().meta({ description: 'The `attachmentId` the file was sent under' }),
@@ -109,6 +49,16 @@ export class SendApplicationDto extends createZodDto(
           'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
           '_Magistrat_: the site is trusted with it',
       }),
+    callForApplications: z
+      .object({ id: identifier() })
+      .meta({ description: 'The call the application came in through: the same at each sending' }),
+    changedAt: z.iso.datetime({ offset: true }).meta({
+      description:
+        'When, on the site, the change this sending carries was made, kept to the millisecond. The latest change ' +
+        'wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or ' +
+        'at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not ' +
+        'on when the sending comes in',
+    }),
     comment: text(CANDIDATURE_COMMENT_MAX_LENGTH)
       .nullish()
       .transform((comment) => comment || null)
@@ -118,6 +68,56 @@ export class SendApplicationDto extends createZodDto(
           'characters at most once trimmed. Left out, `null` or empty when there is none. Each version replaces the ' +
           'previous one',
       }),
+    contact: z
+      .object({ email: text(254).min(1), phone: text(30).min(1) })
+      .meta({ description: 'Typed at the deposit: they can differ from those Fondation knows' }),
+    magistrat: z.object({ id: identifier() }).meta({
+      description: 'Its identifier in Fondation: its name does not travel, Fondation knows it already',
+    }),
+    magistratStatus: z.enum(CANDIDATURE_MAGISTRAT_STATUSES).meta({
+      description:
+        '- `VERIFIED`: the last status known at the deposit is `ACTIVE` and less than 24 hours old\n' +
+        '- `UNVERIFIED`: the site recorded the deposit with an unverified status, after a failure or a 404 of the ' +
+        'status route',
+    }),
+    priorProfession: z
+      .object({ endedOn: z.iso.date(), profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH) })
+      .nullable()
+      .meta({ description: '`null` without a prior profession' }),
+    relatedMagistrats: z
+      .array(
+        z.object({
+          firstName: text(TEXT_MAX_LENGTH),
+          lastName: text(TEXT_MAX_LENGTH),
+          relationship: text(TEXT_MAX_LENGTH).meta({ description: 'Free text' }),
+        }),
+      )
+      .max(RELATED_MAGISTRATS_MAX)
+      .meta({
+        description: `The magistrats related to the applicant, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
+      }),
+    spouse: z
+      .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH) })
+      .nullable()
+      .meta({ description: '`null` without a spouse' }),
+    status: z.enum(CANDIDATURE_STATUSES).meta({
+      description:
+        '- `SUBMITTED`: a deposit or a change\n' +
+        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
+        'is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it ' +
+        'before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn ' +
+        'once checked like a deposit. It ' +
+        'is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
+        'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
+    }),
+    submittedAt: z.iso.datetime({ offset: true }).meta({
+      description: 'When the magistrat first deposited it on the site, the same at each sending',
+    }),
+    target: z.object({ id: text(100) }).meta({
+      description:
+        'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
+        'that court, or of one of its `target.positions`',
+    }),
   }),
 ) {}
 
@@ -181,10 +181,6 @@ export class SendAttachmentRefusedDto extends createZodDto(
 export class InvalidApplicationDto extends createZodDto(
   z.object({
     ...errorAnswerShape,
-    message: z.string().meta({
-      description:
-        '`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier',
-    }),
     errors: z
       .array(
         z.looseObject({
@@ -195,6 +191,10 @@ export class InvalidApplicationDto extends createZodDto(
       )
       .optional()
       .meta({ description: 'For the body only: each field that does not follow its schema' }),
+    message: z.string().meta({
+      description:
+        '`Validation failed` for the body, `Validation failed (uuid is expected)` for the identifier',
+    }),
   }),
 ) {}
 

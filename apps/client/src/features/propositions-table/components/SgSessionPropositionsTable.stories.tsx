@@ -42,6 +42,7 @@ const sessions: Record<string, SessionDataset> = {
       .map(({ id }) => id),
     propositions: sgSessionPropositions,
   },
+  empty: { propositions: [] },
   published: {
     affectationHistory: {
       lastPublished: {
@@ -55,7 +56,6 @@ const sessions: Record<string, SessionDataset> = {
     membres: sessionMembres,
     propositions: sgSessionPropositions,
   },
-  empty: { propositions: [] },
 };
 
 const bulkActionHandlers = [
@@ -109,11 +109,17 @@ function SgSessionPropositionsTableStory(props: {
 }
 
 const meta = {
-  args: { canManage: true, formation: FormationEnum.SIEGE, sessionId: 'draft' },
+  title: 'Session/GDS/SgSessionFilesTable',
+  component: SgSessionPropositionsTableStory,
+  parameters: {
+    layout: 'fullscreen',
+    router: { initialEntries: ['/secretariat-general/gds/session/draft'] },
+  },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
   },
+  args: { canManage: true, formation: FormationEnum.SIEGE, sessionId: 'draft' },
   beforeEach: ({ msw }) => {
     msw.use(
       ...bulkActionHandlers,
@@ -122,12 +128,6 @@ const meta = {
       ...makeSessionHandlers(sessions),
     );
   },
-  component: SgSessionPropositionsTableStory,
-  parameters: {
-    layout: 'fullscreen',
-    router: { initialEntries: ['/secretariat-general/gds/session/draft'] },
-  },
-  title: 'Session/GDS/SgSessionFilesTable',
 } satisfies Meta<typeof SgSessionPropositionsTableStory>;
 
 export default meta;

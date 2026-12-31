@@ -57,7 +57,6 @@ function DropdownStory(props: { disabled: boolean; list: List; multiple: boolean
 const meta = {
   title: 'Shared/Dropdown',
   component: DropdownStory,
-  render: (args) => <DropdownStory key={`${args.list}-${args.multiple}`} {...args} />,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
   argTypes: {
@@ -69,6 +68,7 @@ const meta = {
     multiple: false,
     withLabel: true,
   },
+  render: (args) => <DropdownStory key={`${args.list}-${args.multiple}`} {...args} />,
 } satisfies Meta<typeof DropdownStory>;
 
 export default meta;

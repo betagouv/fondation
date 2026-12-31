@@ -14,7 +14,7 @@ import { authKeys } from '@queries/auth.queries';
 import { SgComment } from './SgComment';
 
 const SG = { firstName: 'Anne', id: 'sg-1', lastName: 'Roy', role: 'SECRETARIAT_GENERAL' };
-const MEMBRE = { id: 'm-1', firstName: 'Jean', lastName: 'Petit', role: 'MEMBRE_COMMUN' };
+const MEMBRE = { firstName: 'Jean', id: 'm-1', lastName: 'Petit', role: 'MEMBRE_COMMUN' };
 
 function renderComment(options: {
   initialComment?: string | null;
@@ -61,7 +61,7 @@ describe('SgComment visibility', () => {
   });
 
   it('shows a read-only comment to a membre when one exists', () => {
-    renderComment({ user: MEMBRE, initialComment: 'Avis du SG' });
+    renderComment({ initialComment: 'Avis du SG', user: MEMBRE });
 
     expect(screen.getByText('Avis du SG')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -69,13 +69,13 @@ describe('SgComment visibility', () => {
   });
 
   it('renders nothing for a membre when there is no comment', () => {
-    renderComment({ user: MEMBRE, initialComment: null });
+    renderComment({ initialComment: null, user: MEMBRE });
 
     expect(screen.queryByText('Complément SG')).not.toBeInTheDocument();
   });
 
   it('renders nothing on an archived session, even for the SG', () => {
-    renderComment({ user: SG, isArchived: true });
+    renderComment({ isArchived: true, user: SG });
 
     expect(screen.queryByText('Complément SG')).not.toBeInTheDocument();
   });
@@ -133,15 +133,15 @@ describe('SgComment edition', () => {
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: { sessionId: 'session-1', propositionId: 'proposition-1' },
         body: { comment: 'Profil solide' },
+        path: { propositionId: 'proposition-1', sessionId: 'session-1' },
       }),
     );
   });
 
   it('keeps the Valider button disabled until the comment changes', async () => {
     const user = userEvent.setup();
-    renderComment({ user: SG, initialComment: 'Inchangé' });
+    renderComment({ initialComment: 'Inchangé', user: SG });
 
     await user.click(screen.getByRole('textbox'));
 

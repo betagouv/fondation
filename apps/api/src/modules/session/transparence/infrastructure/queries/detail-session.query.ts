@@ -31,33 +31,33 @@ export class DetailSessionQuery {
     });
 
     const session = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId, deletedAt: null },
       select: {
+        archivedAt: true,
+        date: true,
+        formation: true,
         id: true,
         name: true,
-        date: true,
         transparenceGds: {
           select: {
-            observationsClosingDate: true,
-            dueDate: true,
             dsjPresentationDate: true,
+            dueDate: true,
+            observationsClosingDate: true,
             posteStartDate: true,
           },
         },
-        formation: true,
         typeDeSaisine: true,
         validatedAt: true,
-        archivedAt: true,
 
         _count: { select: { attachments: true } },
 
         affectationVersions: {
-          where: { id: optionalVersion.optionalId },
           select: {
             _count: { select: { affectations: true } },
           },
+          where: { id: optionalVersion.optionalId },
         },
       } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: query.sessionId },
     });
 
     if (!session || !canReadSession(session, query)) throw new NotFoundException();
@@ -75,38 +75,43 @@ export class DetailSessionQuery {
     const secretariatDates = isSecretariat(query.role) ? session.transparenceGds : null;
 
     return {
-      id: session.id,
-      name: session.name,
-      label: sessionLabel({ date, name: session.name }),
+      date: date.toJson(),
+      dateRange: TYPED_DATE_RANGE,
+      dsjPresentationDate:
+        DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
+      dueDate: DateOnly.fromOptionalUtcDate(session.transparenceGds?.dueDate)?.toJson() ?? null,
       formation,
+      id: session.id,
+      isArchivable,
+      isArchived: !!session.archivedAt,
+      isDeletable,
       issues: IssueProposition.selectableIssues(formation),
+      isValidated: session.validatedAt !== null,
+      label: sessionLabel({ date, name: session.name }),
+      name: session.name,
       observationsClosingDate: DateOnly.fromUtcDate(
         assertIsDefined(
           session.transparenceGds?.observationsClosingDate,
           `${session.id} no observation closing date`,
         ),
       ).toJson(),
-      date: date.toJson(),
-      dateRange: TYPED_DATE_RANGE,
-      dueDate: DateOnly.fromOptionalUtcDate(session.transparenceGds?.dueDate)?.toJson() ?? null,
-      dsjPresentationDate:
-        DateOnly.fromOptionalUtcDate(secretariatDates?.dsjPresentationDate)?.toJson() ?? null,
       posteStartDate: DateOnly.fromOptionalUtcDate(secretariatDates?.posteStartDate)?.toJson() ?? null,
       typeDeSaisine: session.typeDeSaisine,
-      isValidated: session.validatedAt !== null,
-      isDeletable,
-      isArchived: !!session.archivedAt,
-      isArchivable,
     };
   }
 }
 
 export class DetailedSessionDto extends createZodDto(
   z.object({
-    id: z.string(),
-    name: z.string(),
-    label: z.string(),
+    date: dateOnlyJsonSchema,
+    dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
+    dsjPresentationDate: dateOnlyJsonSchema.nullable(),
+    dueDate: dateOnlyJsonSchema.nullable(),
     formation: z.enum(FormationEnum),
+    id: z.string(),
+    isArchivable: z.boolean(),
+    isArchived: z.boolean(),
+    isDeletable: z.boolean(),
     issues: z.array(
       z.object({
         commentRequired: z.boolean(),
@@ -114,16 +119,11 @@ export class DetailedSessionDto extends createZodDto(
         value: z.enum(IssueProposition.enum),
       }),
     ),
-    date: dateOnlyJsonSchema,
-    dateRange: z.object({ max: z.iso.date(), min: z.iso.date() }),
+    isValidated: z.boolean(),
+    label: z.string(),
+    name: z.string(),
     observationsClosingDate: dateOnlyJsonSchema,
-    dueDate: dateOnlyJsonSchema.nullable(),
-    dsjPresentationDate: dateOnlyJsonSchema.nullable(),
     posteStartDate: dateOnlyJsonSchema.nullable(),
     typeDeSaisine: z.enum(TypeDeSaisineEnum),
-    isValidated: z.boolean(),
-    isDeletable: z.boolean(),
-    isArchived: z.boolean(),
-    isArchivable: z.boolean(),
   }),
 ) {}

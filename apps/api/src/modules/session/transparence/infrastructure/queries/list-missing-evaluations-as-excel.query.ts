@@ -23,31 +23,31 @@ export class ListMissingEvaluationsAsExcelQuery {
       const version = await this.versions.last({ sessionId: query.sessionId });
 
       return this.db.tx.session.findUnique({
-        where: { id: query.sessionId, deletedAt: null },
         select: {
           date: true,
           formation: true,
           name: true,
           propositions: {
-            where: { missingEvaluation: true },
             orderBy: { number: 'asc' },
             select: {
+              currentPoste: true,
               detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+              grade: true,
+              missingEvaluationComment: true,
               name: true,
               number: true,
-              grade: true,
-              currentPoste: true,
               targetedGrade: true,
               targetedPoste: true,
-              missingEvaluationComment: true,
 
               rapporteurIds: {
-                where: { versionId: version.optionalId },
                 select: { user: { select: { firstName: true, lastName: true } } },
+                where: { versionId: version.optionalId },
               },
             },
+            where: { missingEvaluation: true },
           },
         } satisfies Prisma.SessionSelect,
+        where: { deletedAt: null, id: query.sessionId },
       });
     });
 

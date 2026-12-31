@@ -42,8 +42,8 @@ describe('PrioriteSelect', () => {
 
 describe('RapporteurSelect', () => {
   const RAPPORTEURS = [
-    { userId: 'b', firstName: 'Marie', lastName: 'Zola' },
-    { userId: 'a', firstName: 'Jean', lastName: 'Albert' },
+    { firstName: 'Marie', lastName: 'Zola', userId: 'b' },
+    { firstName: 'Jean', lastName: 'Albert', userId: 'a' },
   ];
 
   it('lists rapporteurs sorted by last name', async () => {

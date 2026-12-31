@@ -29,7 +29,7 @@ export const formTimeOnlyCodec = z.codec(
     encode(timeOnly, ctx) {
       const value = timeOnlyToString(timeOnly, 'HH:mm');
       if (!value) {
-        ctx.issues.push({ code: 'custom', input: timeOnly, continue: false, message: `heure invalide` });
+        ctx.issues.push({ code: 'custom', continue: false, input: timeOnly, message: `heure invalide` });
         return z.NEVER;
       }
 
@@ -40,7 +40,7 @@ export const formTimeOnlyCodec = z.codec(
       const [hours, minutes, seconds = 0] = str.split(':').map(Number);
       const value = timeOnlyToDate({ hours, minutes, seconds });
       if (!value) {
-        ctx.issues.push({ code: 'custom', input: str, continue: false, message: `heure invalide` });
+        ctx.issues.push({ code: 'custom', continue: false, input: str, message: `heure invalide` });
         return z.NEVER;
       }
 

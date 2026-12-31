@@ -26,7 +26,7 @@ export function adminUserRoleGroupOf(role: AdminUserRoleEnum): AdminUserRoleGrou
   return GROUP_OF_ROLE[role];
 }
 
-/** the order of the choice lists, which differs from the one of the enum */
+// oxlint-disable-next-line sort-keys -- the order of the choice lists, which differs from the one of the enum
 const ROLES_IN_SELECTION_ORDER = Object.values({
   PRESIDENT_PARQUET: 'PRESIDENT_PARQUET',
   PRESIDENT_SIEGE: 'PRESIDENT_SIEGE',

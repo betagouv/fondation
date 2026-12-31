@@ -15,11 +15,11 @@ const ISSUES = [
 
 function proposition(id: string, nomMagistrat: string, comment: string | null = null): SessionProposition {
   return {
-    id,
     content: {
       issue: comment ? { comment, value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' } : null,
       nomMagistrat,
     },
+    id,
   } as SessionProposition;
 }
 

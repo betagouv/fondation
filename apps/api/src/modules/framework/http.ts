@@ -121,7 +121,7 @@ class LoggingHttpService implements Required<HttpService> {
     data?: D,
     config?: AxiosRequestConfig<D>,
   ): Observable<AxiosResponse<T, D>> {
-    return this.request(this.toMultipart({ ...config, url, data, method: 'patch' }));
+    return this.request(this.toMultipart({ ...config, data, method: 'patch', url }));
   }
 
   postForm<T = any, D = any>(
@@ -129,7 +129,7 @@ class LoggingHttpService implements Required<HttpService> {
     data?: D,
     config?: AxiosRequestConfig<D>,
   ): Observable<AxiosResponse<T, D>> {
-    return this.request(this.toMultipart({ ...config, url, data, method: 'post' }));
+    return this.request(this.toMultipart({ ...config, data, method: 'post', url }));
   }
 
   putForm<T = any, D = any>(
@@ -137,7 +137,7 @@ class LoggingHttpService implements Required<HttpService> {
     data?: D,
     config?: AxiosRequestConfig<D>,
   ): Observable<AxiosResponse<T, D>> {
-    return this.request(this.toMultipart({ ...config, url, data, method: 'put' }));
+    return this.request(this.toMultipart({ ...config, data, method: 'put', url }));
   }
 
   request<T = any>(config: AxiosRequestConfig): Observable<AxiosResponse<T>> {
@@ -163,9 +163,9 @@ class LoggingHttpService implements Required<HttpService> {
 class HttpModule {
   static register(): DynamicModule {
     return {
-      module: HttpModule,
-      global: true,
       exports: [HttpService],
+      global: true,
+      module: HttpModule,
       providers: [
         { provide: INTERNAL_HTTP_SERVICE, useClass: HttpService },
         { provide: HttpService, useClass: LoggingHttpService },

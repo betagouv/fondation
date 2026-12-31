@@ -105,8 +105,8 @@ describe('ProcesVerbalEditionBlock', () => {
 
       expect(editConclusion).toHaveBeenCalledWith(
         expect.objectContaining({
-          path: { procesVerbalId: 'proces-verbal-1' },
           body: { html: '<p class="end-time">Fin de séance</p>', outdated: false },
+          path: { procesVerbalId: 'proces-verbal-1' },
         }),
       );
     });

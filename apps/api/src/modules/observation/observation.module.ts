@@ -29,7 +29,6 @@ import { PropositionPriorFollowUpsController } from './proposition-prior-follow-
 import { SessionObservationsController } from './session-observations.controller';
 
 @Module({
-  imports: [MagistratModule, forwardRef(() => TransparenceModule)],
   controllers: [
     FollowedUpObservationsController,
     ObservationBlocksController,
@@ -38,6 +37,7 @@ import { SessionObservationsController } from './session-observations.controller
     SessionObservationsController,
   ],
   exports: [ObservationService],
+  imports: [MagistratModule, forwardRef(() => TransparenceModule)],
   providers: [
     CountSessionObservationsQuery,
     FindPriorFollowUpsQuery,

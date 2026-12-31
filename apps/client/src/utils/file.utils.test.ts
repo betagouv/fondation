@@ -22,18 +22,18 @@ describe('formatFileSize', () => {
 describe('splitFileName', () => {
   it('splits the extension from the label', () => {
     expect(splitFileName('candidature-piece-jointe.pdf')).toEqual({
-      label: 'candidature-piece-jointe',
       extension: 'pdf',
+      label: 'candidature-piece-jointe',
     });
   });
 
   it('splits on the last dot', () => {
-    expect(splitFileName('rapport.final.pdf')).toEqual({ label: 'rapport.final', extension: 'pdf' });
+    expect(splitFileName('rapport.final.pdf')).toEqual({ extension: 'pdf', label: 'rapport.final' });
   });
 
   it('handles names without extension', () => {
-    expect(splitFileName('candidature')).toEqual({ label: 'candidature', extension: null });
-    expect(splitFileName('.gitignore')).toEqual({ label: '.gitignore', extension: null });
+    expect(splitFileName('candidature')).toEqual({ extension: null, label: 'candidature' });
+    expect(splitFileName('.gitignore')).toEqual({ extension: null, label: '.gitignore' });
   });
 });
 

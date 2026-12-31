@@ -64,8 +64,11 @@ function DetailsMembrePageStory(props: { response: (typeof RESPONSES)[number] })
 }
 
 const meta = {
-  args: { response: 200 },
+  title: 'Pages/Details/Membre',
+  component: DetailsMembrePageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { response: { control: 'inline-radio', options: RESPONSES } },
+  args: { response: 200 },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/membres/v1/:userId', () =>
@@ -97,9 +100,6 @@ const meta = {
       ),
     );
   },
-  component: DetailsMembrePageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Membre',
 } satisfies Meta<typeof DetailsMembrePageStory>;
 
 export default meta;

@@ -19,7 +19,6 @@ export function MissingEvaluationDoneButton(props: {
 
   const onClick = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la présence de l’évaluation' }),
       content: (
         <>
           <p>
@@ -33,6 +32,7 @@ export function MissingEvaluationDoneButton(props: {
           </p>
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la présence de l’évaluation' }),
     });
 
     if (!isConfirmed) return;

@@ -120,11 +120,14 @@ function AdminActionLogPageStory(props: { empty: boolean; loadFails: boolean }) 
 }
 
 const meta = {
-  args: { empty: false, loadFails: false },
+  title: 'Pages/ActionLog',
+  component: AdminActionLogPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     empty: { control: 'boolean', description: 'Aucune action sur la période.' },
     loadFails: { control: 'boolean', description: "L'API répond par une erreur." },
   },
+  args: { empty: false, loadFails: false },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/action-logs/v1/filters', () => HttpResponse.json<ListedActionLogFiltersDto>(FILTERS)),
@@ -140,9 +143,6 @@ const meta = {
       }),
     );
   },
-  component: AdminActionLogPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/ActionLog',
 } satisfies Meta<typeof AdminActionLogPageStory>;
 
 export default meta;

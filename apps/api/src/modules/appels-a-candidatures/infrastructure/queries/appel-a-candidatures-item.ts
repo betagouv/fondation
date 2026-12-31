@@ -244,6 +244,7 @@ export function appelDtoOf(command: {
       typeChangeDiscardsText: typeChangeDiscardsText({ isEdited: command.isDocumentEdited }),
     },
     documentMetadataRequired: documentMetadataRequired(appel),
+    guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(appel),
     guidelinesAdaptations: appel.guidelinesAdaptations,
     history: command.changes.map((change) => ({
       action: change.action,
@@ -269,7 +270,6 @@ export function appelDtoOf(command: {
     publicationRefusal: publicationRefusalOf(withDocumentStatus, command.today),
     published: published && { at: published.at.toISOString(), by: writerOf(published.author) },
     publishedOn: appel.publishedOn?.toJson() ?? null,
-    guidelinesAdaptationCheckRequired: guidelinesAdaptationCheckRequired(appel),
     status: appelACandidaturesStatusOf(appel.status),
     targetJuridictions: appel.targetJuridictions,
     targetJuridictionTypes: appel.targetJuridictionTypes.map(generalAppelHeadOf),

@@ -38,10 +38,10 @@ export class ListArchivedSessionsQuery {
     const requested = query.formations?.length ? { in: [...query.formations] } : undefined;
 
     const where: Prisma.SessionWhereInput = {
-      deletedAt: null,
       archivedAt: { not: null },
-      typeDeSaisine: query.typeDeSaisine,
+      deletedAt: null,
       formation: allowed ?? requested,
+      typeDeSaisine: query.typeDeSaisine,
       ...(!isSecretariat(query.role) && { affectationVersions: { some: { statut: 'PUBLIEE' } } }),
       ...(query.search && {
         name: { contains: query.search, mode: 'insensitive' },
@@ -58,18 +58,18 @@ export class ListArchivedSessionsQuery {
 
     const totalCount = await this.db.tx.session.count({ where });
     const sessions = await this.db.tx.session.findMany({
-      where,
       orderBy,
-      skip: (query.pagination.page - 1) * query.pagination.limit,
-      take: query.pagination.limit,
       select: {
+        archivedAt: true,
+        date: true,
+        formation: true,
         id: true,
         name: true,
-        formation: true,
-        date: true,
-        archivedAt: true,
         typeDeSaisine: true,
       } satisfies Prisma.SessionSelect,
+      skip: (query.pagination.page - 1) * query.pagination.limit,
+      take: query.pagination.limit,
+      where,
     });
 
     const items = sessions.map((s) => {
@@ -77,11 +77,11 @@ export class ListArchivedSessionsQuery {
       const proposingAuthority = typeDeSaisineProposingAuthority[typeDeSaisine];
 
       return {
+        archivedAt: s.archivedAt!.toISOString(),
+        date: DateOnly.fromUtcDate(s.date).toJson(),
+        formation: s.formation,
         id: s.id,
         name: s.name,
-        formation: s.formation,
-        date: DateOnly.fromUtcDate(s.date).toJson(),
-        archivedAt: s.archivedAt!.toISOString(),
         proposingAuthority: {
           id: proposingAuthority,
           label: ProposingAuthorityEnumLabels[proposingAuthority],
@@ -90,17 +90,17 @@ export class ListArchivedSessionsQuery {
       };
     });
 
-    return paginate({ items, totalCount, pagination: query.pagination });
+    return paginate({ items, pagination: query.pagination, totalCount });
   }
 }
 
 export class ListedArchivedSessionsDto extends createPaginatedZodDto(
   z.object({
+    archivedAt: z.iso.datetime(),
+    date: dateOnlyJsonSchema,
+    formation: z.enum(FormationEnum),
     id: z.string(),
     name: z.string(),
-    formation: z.enum(FormationEnum),
-    date: dateOnlyJsonSchema,
-    archivedAt: z.iso.datetime(),
     proposingAuthority: z.object({ id: z.enum(ProposingAuthorityEnum), label: z.string() }),
     typeDeSaisine: z.object({ id: z.enum(TypeDeSaisineEnum), label: z.string() }),
   }),

@@ -137,7 +137,6 @@ export const useInfiniteSessionPropositionsQuery = (options: {
   sorting: [] | [{ desc: boolean; id: NonNullable<ListPropositionsData['query']>['sortBy'] }] | undefined;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedPropositions | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (prev) => prev,
     queryFn: ({ pageParam }) => {
@@ -162,6 +161,8 @@ export const useInfiniteSessionPropositionsQuery = (options: {
     queryKey: sessionKeys.listSessionPropositions(options),
     select: selectSessionPropositions,
     staleTime: 30_000,
+
+    getNextPageParam: (lastPage: PaginatedPropositions | null) => lastPage?.nextPageIndex,
   });
 
 export const useSessionPropositionQuery = (options: {
@@ -233,8 +234,6 @@ export function useUpdateMembresDeportesMutation(propositionId: string) {
       });
       return data;
     },
-    // each save sends the whole list of the proposition, so a later one must not overtake an earlier one
-    scope: { id: `membres-deportes-${propositionId}` },
     onSuccess: ({ membresDeportes }, { sessionId }) => {
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -247,6 +246,8 @@ export function useUpdateMembresDeportesMutation(propositionId: string) {
         (old: SessionProposition | null | undefined) => (old ? { ...old, membresDeportes } : old),
       );
     },
+    // each save sends the whole list of the proposition, so a later one must not overtake an earlier one
+    scope: { id: `membres-deportes-${propositionId}` },
   });
 }
 
@@ -465,6 +466,15 @@ export const useAddPropositionAttachmentsMutation = () => {
         path: { propositionId: input.propositionId, sessionId: input.sessionId },
       });
     },
+    onSettled: (_data, error, { propositionId, sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
+        }),
+        // refused, most likely because the proposition was figée meanwhile: let the listing say it
+        error &&
+          queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
+      ]),
     onSuccess: (_data, { propositionId, sessionId, type }) =>
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -477,15 +487,6 @@ export const useAddPropositionAttachmentsMutation = () => {
             : item,
         ),
       ),
-    onSettled: (_data, error, { propositionId, sessionId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: sessionKeys.listPropositionAttachments({ propositionId, sessionId }),
-        }),
-        // refused, most likely because the proposition was figée meanwhile: let the listing say it
-        error &&
-          queryClient.invalidateQueries({ queryKey: sessionKeys.listSessionPropositions({ sessionId }) }),
-      ]),
   });
 };
 
@@ -643,7 +644,6 @@ export const useInfiniteGdsSessionsQuery = (options: {
   sorting: GdsSessionsSorting;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedSessionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -660,6 +660,8 @@ export const useInfiniteGdsSessionsQuery = (options: {
         .then(({ data = null }) => data),
     queryKey: sessionKeys.listGdsSessions(options),
     select: selectGdsSessions,
+
+    getNextPageParam: (lastPage: ListedSessionsDto | null) => lastPage?.nextPageIndex,
   });
 
 export function useDefineIssuePropositionMutation(input: { propositionId: string; sessionId: string }) {
@@ -671,21 +673,6 @@ export function useDefineIssuePropositionMutation(input: { propositionId: string
         path: { propositionId: input.propositionId, sessionId: input.sessionId },
       }),
     mutationKey: ['defineIssuePropositionMutation', input],
-    onSuccess: (_, { comment, issue }) =>
-      queryClient.setQueriesData(
-        { queryKey: sessionKeys.listSessionPropositions({ sessionId: input.sessionId }) },
-        mapCachedPropositions((item) =>
-          item.id === input.propositionId
-            ? {
-                ...item,
-                content: {
-                  ...item.content,
-                  issue: issue === null ? null : { comment, value: issue },
-                },
-              }
-            : item,
-        ),
-      ),
     onSettled: () =>
       queryClient.invalidateQueries({
         predicate: doesQueryKey.matchesAny(
@@ -701,6 +688,21 @@ export function useDefineIssuePropositionMutation(input: { propositionId: string
           observationKeys.allPriorFollowUps(),
         ),
       }),
+    onSuccess: (_, { comment, issue }) =>
+      queryClient.setQueriesData(
+        { queryKey: sessionKeys.listSessionPropositions({ sessionId: input.sessionId }) },
+        mapCachedPropositions((item) =>
+          item.id === input.propositionId
+            ? {
+                ...item,
+                content: {
+                  ...item.content,
+                  issue: issue === null ? null : { comment, value: issue },
+                },
+              }
+            : item,
+        ),
+      ),
   });
 }
 
@@ -875,6 +877,7 @@ export function useDeleteSessionMutation(input: { sessionId: string }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => $api.sessions.deleteSession({ path: { sessionId: input.sessionId } }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: sessionKeys.countUsersNewSessions() }),
     onSuccess: () =>
       queryClient.removeQueries({
         predicate: doesQueryKey.matchesAny(
@@ -888,6 +891,5 @@ export function useDeleteSessionMutation(input: { sessionId: string }) {
           sessionKeys.propositionsStatusCounts({ sessionId: input.sessionId }),
         ),
       }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: sessionKeys.countUsersNewSessions() }),
   });
 }

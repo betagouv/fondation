@@ -74,34 +74,34 @@ const followedUpObservationsQuery = (state: FollowedUpObservationsTableState) =>
 const SESSION_OBSERVATIONS_PAGE_SIZE = 50;
 
 export const observationKeys = {
+  /** the attachments an observation can link, from the other observations of its observant */
+  allObservationAttachments: () => ['observation', 'attachments'] as const,
+  allObservationDetails: () => ['observationDetails'] as const,
+  allObservations: () => ['observations'] as const,
+  /** a follow-up given in a session changes what the propositions of the later sessions show */
+  allPriorFollowUps: () => ['observations', 'priorFollowUps'] as const,
   /** the observations tracking table, across sessions: stale once any observation changes */
   followedUp: () => ['observations', 'followedUp'] as const,
   followedUpList: (filters: FollowedUpObservationsFilters) =>
     [...observationKeys.followedUp(), filters] as const,
   followedUpSessionYears: (formation: FormationEnum) =>
     [...observationKeys.followedUp(), 'sessionYears', formation] as const,
+  observationAttachments: (props?: { magistratId?: string }) =>
+    [...observationKeys.allObservationAttachments(), props?.magistratId] as const,
+  observationDetails: (props: { propositionId: string; sessionId: string; observationId: string }) =>
+    ['observationDetails', props] as const,
+  observations: (props?: { sessionId: string; propositionId: string | undefined }) =>
+    ['observations', props] as const,
+  priorFollowUps: (props: { propositionId: string; sessionId: string }) =>
+    [...observationKeys.allPriorFollowUps(), props] as const,
+  searchMagistrats: (props?: { search?: string }) => ['searchMagistrats', props?.search] as const,
   /** the list and the count of the observations tab, both stale once an observation of the session changes */
   session: (props: { sessionId: string }) => ['observations', 'session', props] as const,
   sessionCount: (props: { sessionId: string }) => [...observationKeys.session(props), 'count'] as const,
-  sessionObservedPropositions: (props: { magistratId: string; sessionId: string }) =>
-    [...observationKeys.session({ sessionId: props.sessionId }), 'observed', props.magistratId] as const,
   sessionList: (props: { filters: SessionObservationsFilters; sessionId: string }) =>
     [...observationKeys.session({ sessionId: props.sessionId }), 'list', props.filters] as const,
-  observations: (props?: { sessionId: string; propositionId: string | undefined }) =>
-    ['observations', props] as const,
-  allObservationDetails: () => ['observationDetails'] as const,
-  allObservations: () => ['observations'] as const,
-  /** a follow-up given in a session changes what the propositions of the later sessions show */
-  allPriorFollowUps: () => ['observations', 'priorFollowUps'] as const,
-  priorFollowUps: (props: { propositionId: string; sessionId: string }) =>
-    [...observationKeys.allPriorFollowUps(), props] as const,
-  observationDetails: (props: { propositionId: string; sessionId: string; observationId: string }) =>
-    ['observationDetails', props] as const,
-  searchMagistrats: (props?: { search?: string }) => ['searchMagistrats', props?.search] as const,
-  /** the attachments an observation can link, from the other observations of its observant */
-  allObservationAttachments: () => ['observation', 'attachments'] as const,
-  observationAttachments: (props?: { magistratId?: string }) =>
-    [...observationKeys.allObservationAttachments(), props?.magistratId] as const,
+  sessionObservedPropositions: (props: { magistratId: string; sessionId: string }) =>
+    [...observationKeys.session({ sessionId: props.sessionId }), 'observed', props.magistratId] as const,
 };
 
 export function useObservationDetailsQuery(props: {
@@ -111,13 +111,12 @@ export function useObservationDetailsQuery(props: {
 }) {
   return useQuery({
     enabled: !!props.sessionId && !!props.propositionId && !!props.observationId,
-    queryKey: observationKeys.observationDetails(props),
     queryFn: async () => {
       const { data } = await $api.observations.getObservationDetails({
         path: {
+          observationId: props.observationId,
           propositionId: props.propositionId,
           sessionId: props.sessionId,
-          observationId: props.observationId,
         },
       });
 
@@ -130,6 +129,7 @@ export function useObservationDetailsQuery(props: {
 
       return data ?? null;
     },
+    queryKey: observationKeys.observationDetails(props),
   });
 }
 
@@ -145,33 +145,33 @@ export const usePriorFollowUpsQuery = (props: { propositionId: string; sessionId
 export function useSearchMagistratsQuery(search: string) {
   return useQuery({
     enabled: search.length >= MAGISTRAT_SEARCH_MIN_LENGTH,
-    queryKey: observationKeys.searchMagistrats({ search }),
     queryFn: async () => {
       const { data } = await $api.magistrats.searchMagistrats({
         query: {
-          search,
           limit: 10,
+          search,
         },
         throwOnError: true,
       });
 
       return data.items;
     },
+    queryKey: observationKeys.searchMagistrats({ search }),
   });
 }
 
 export function useObservationsQuery(props: { sessionId: string; propositionId: string | undefined }) {
   return useQuery({
     enabled: !!props.propositionId,
-    queryKey: observationKeys.observations(props),
     queryFn: async (): Promise<ListObservationsResponseDto> => {
       const empty = { canManageAttachments: false, observations: [] };
       if (!props.propositionId) return empty;
       const { data } = await $api.observations.listObservations({
-        path: { sessionId: props.sessionId, propositionId: props.propositionId },
+        path: { propositionId: props.propositionId, sessionId: props.sessionId },
       });
       return data ?? empty;
     },
+    queryKey: observationKeys.observations(props),
   });
 }
 
@@ -206,7 +206,6 @@ export const useInfiniteSessionObservationsQuery = (props: {
   sessionId: string;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedSessionObservationsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
@@ -229,11 +228,12 @@ export const useInfiniteSessionObservationsQuery = (props: {
       items: data.pages.flatMap((page) => page?.items ?? []),
       totalCount: data.pages.at(-1)?.totalCount ?? 0,
     }),
+
+    getNextPageParam: (lastPage: ListedSessionObservationsDto | null) => lastPage?.nextPageIndex,
   });
 
 export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObservationsFilters) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedFollowedUpObservationsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
@@ -252,6 +252,8 @@ export const useInfiniteFollowedUpObservationsQuery = (filters: FollowedUpObserv
       items: data.pages.flatMap((page) => page?.items ?? []),
       totalCount: data.pages.at(-1)?.totalCount ?? 0,
     }),
+
+    getNextPageParam: (lastPage: ListedFollowedUpObservationsDto | null) => lastPage?.nextPageIndex,
   });
 
 /** without filters, every observation with a suite; without a formation, one sheet per formation */
@@ -306,7 +308,7 @@ export function useCreateObservationMutation() {
             files,
             form: multipartJson(form satisfies CreateObservationDto['form']),
           },
-          path: { sessionId: mutation.sessionId, propositionId: mutation.propositionId },
+          path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
         }),
       );
       return data ?? null;
@@ -316,7 +318,7 @@ export function useCreateObservationMutation() {
         // its attachments become linkable from the other observations of the observant
         queryClient.invalidateQueries({ queryKey: observationKeys.observationAttachments({ magistratId }) }),
         queryClient.invalidateQueries({
-          queryKey: observationKeys.observations({ sessionId, propositionId }),
+          queryKey: observationKeys.observations({ propositionId, sessionId }),
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
@@ -379,9 +381,9 @@ export function useDeleteObservationMutation() {
     }): Promise<void> => {
       await $api.observations.deleteObservation({
         path: {
+          observationId: mutation.observationId,
           propositionId: mutation.propositionId,
           sessionId: mutation.sessionId,
-          observationId: mutation.observationId,
         },
       });
     },
@@ -389,7 +391,7 @@ export function useDeleteObservationMutation() {
       Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
         queryClient.invalidateQueries({
-          queryKey: observationKeys.observations({ sessionId, propositionId }),
+          queryKey: observationKeys.observations({ propositionId, sessionId }),
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
@@ -411,10 +413,10 @@ export function useGetObservationAttachmentUrlMutation() {
     }): Promise<string> => {
       const { data } = await $api.observations.getObservationAttachmentUrl({
         path: {
+          fileId: params.fileId,
+          observationId: params.observationId,
           propositionId: params.propositionId,
           sessionId: params.sessionId,
-          observationId: params.observationId,
-          fileId: params.fileId,
         },
       });
       if (!data?.url) throw new Error('URL not found');
@@ -441,11 +443,11 @@ export function useUpdateObservationMutation() {
       const { files, propositionId, sessionId, observationId, ...form } = mutation;
       await withValidationError(() =>
         $api.observations.updateObservation({
-          path: { propositionId, sessionId, observationId },
           body: {
             files,
             form: multipartJson(form satisfies UpdateObservationDto['form']),
           },
+          path: { observationId, propositionId, sessionId },
         }),
       );
     },
@@ -456,13 +458,13 @@ export function useUpdateObservationMutation() {
         queryClient.invalidateQueries({ queryKey: observationKeys.observationAttachments({ magistratId }) }),
         queryClient.invalidateQueries({
           queryKey: observationKeys.observationDetails({
+            observationId,
             propositionId,
             sessionId,
-            observationId,
           }),
         }),
         queryClient.invalidateQueries({
-          queryKey: observationKeys.observations({ sessionId, propositionId }),
+          queryKey: observationKeys.observations({ propositionId, sessionId }),
         }),
         queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
         queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
@@ -509,13 +511,13 @@ export function useAttachObservationMembreCommentScreenshotsMutation() {
       files: File[];
     }): Promise<{ items: { id: string; name: string; url: string }[] }> => {
       const { data } = await $api.observations.attachMembreCommentScreenshots({
-        path: {
-          propositionId: params.propositionId,
-          sessionId: params.sessionId,
-          observationId: params.observationId,
-        },
         body: {
           files: params.files,
+        },
+        path: {
+          observationId: params.observationId,
+          propositionId: params.propositionId,
+          sessionId: params.sessionId,
         },
       });
       return data ?? { items: [] };
@@ -598,9 +600,22 @@ export function useFollowUpOnObservationMutation() {
 
       await $api.observations.followUpOnObservation({
         body: { comment: followUp === null ? null : comment, followUp },
-        path: { propositionId, sessionId, observationId },
+        path: { observationId, propositionId, sessionId },
       });
     },
+    onSettled: (_data, _error, { propositionId, sessionId, observationId }) =>
+      Promise.allSettled([
+        queryClient.invalidateQueries({
+          queryKey: observationKeys.observationDetails({
+            observationId,
+            propositionId,
+            sessionId,
+          }),
+        }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
+        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
+      ]),
     onSuccess: (_data, { propositionId, sessionId, observationId, followUp }) =>
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -615,19 +630,6 @@ export function useFollowUpOnObservationMutation() {
             : item,
         ),
       ),
-    onSettled: (_data, _error, { propositionId, sessionId, observationId }) =>
-      Promise.allSettled([
-        queryClient.invalidateQueries({
-          queryKey: observationKeys.observationDetails({
-            propositionId,
-            sessionId,
-            observationId,
-          }),
-        }),
-        queryClient.invalidateQueries({ queryKey: observationKeys.session({ sessionId }) }),
-        queryClient.invalidateQueries({ queryKey: observationKeys.followedUp() }),
-        queryClient.invalidateQueries({ queryKey: observationKeys.allPriorFollowUps() }),
-      ]),
   });
 }
 
@@ -663,20 +665,20 @@ export const useListObservationsAttachments = (query: {
 }) =>
   useQuery({
     enabled: !!query.magistratId,
-    queryKey: observationKeys.observationAttachments({
-      magistratId: query.magistratId ?? undefined,
-    }),
     queryFn: () =>
       $api.observations
         .listObservationsAttachments({
+          path: { sessionId: query.sessionId },
           priority: 'low',
           query: {
-            magistratId: query.magistratId ?? undefined,
             excludeObservationId: query.excludeObservationId ?? undefined,
+            magistratId: query.magistratId ?? undefined,
           },
-          path: { sessionId: query.sessionId },
         })
         .then(({ data = null }) => data),
+    queryKey: observationKeys.observationAttachments({
+      magistratId: query.magistratId ?? undefined,
+    }),
   });
 
 // the audition belongs to the observant: every observation they made in the session shows it
