@@ -34,9 +34,9 @@ export class SyntheseFilter implements NestInterceptor {
 
           if (err instanceof OnlyAuthorCanWriteSynthese) {
             this.logger.warn(`user ${err.userId} tried updating someone else's synthese`, {
-              userId: err.userId,
               authorId: err.authorId,
               propositionId: err.propositionId,
+              userId: err.userId,
             });
 
             return new ForbiddenException();

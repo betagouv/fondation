@@ -58,8 +58,6 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
     setValues,
     formState: { errors, isValid, dirtyFields },
   } = useForm({
-    mode: 'all',
-    resolver: zodResolver(MetadataSchema),
     defaultValues: {
       date: defaultDate,
       hasRenunciation: state.hasRenunciation,
@@ -69,6 +67,8 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
       secretaireDeSeanceId: state.secretaireDeSeanceId ?? '',
       time: defaultTime,
     },
+    mode: 'all',
+    resolver: zodResolver(MetadataSchema),
   });
 
   useEffect(() => {
@@ -117,7 +117,7 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
 
     setMetadata({
       absentMembreIds: values.membreIds,
-      date: { year, month, day },
+      date: { day, month, year },
       hasRenunciation: values.hasRenunciation,
       presidentDeSeanceId: values.presidentDeSeanceId,
       representantDsjId: values.representantDsjId,
@@ -171,8 +171,8 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
             disabled={isDisabled || isFetchingSecretairesDeSeance}
             label={<RequiredLabel>Secrétaire de séance</RequiredLabel>}
             nativeSelectProps={{
-              value: field.value,
               onChange: (e) => field.onChange(e.target.value),
+              value: field.value,
             }}
             state={errors.secretaireDeSeanceId ? 'error' : 'default'}
             stateRelatedMessage={errors.secretaireDeSeanceId?.message}
@@ -231,14 +231,14 @@ export function NoticeDeRestitutionMetadataStep(props: { className?: string }) {
         buttons={[
           {
             children: 'Annuler',
-            priority: 'secondary',
             onClick: () => navigate(ROUTE_PATHS.SG.GDS.NOTICES_DE_RESTITUTION_A_RESTITUER),
+            priority: 'secondary',
             type: 'button',
           },
           {
-            type: 'submit',
             children: 'Suivant',
             disabled: !isValid || isDisabled,
+            type: 'submit',
           },
         ]}
       />

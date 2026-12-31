@@ -77,7 +77,9 @@ function AdminFeedbacksPageStory(props: {
 }
 
 const meta = {
-  args: { loadFails: false, nextPageFails: false, status: 'NEW' },
+  title: 'Pages/Feedbacks',
+  component: AdminFeedbacksPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     loadFails: { control: 'boolean', description: "L'API répond par une erreur." },
     nextPageFails: {
@@ -86,6 +88,7 @@ const meta = {
     },
     status: { control: 'inline-radio', options: FEEDBACK_STATUSES },
   },
+  args: { loadFails: false, nextPageFails: false, status: 'NEW' },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/feedbacks/v1', ({ request }) => {
@@ -105,9 +108,6 @@ const meta = {
       }),
     );
   },
-  component: AdminFeedbacksPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Feedbacks',
 } satisfies Meta<typeof AdminFeedbacksPageStory>;
 
 export default meta;

@@ -39,8 +39,8 @@ export function ProcesVerbalBreadCrumb() {
         segments: [
           ...sessionRootOf(session),
           {
-            to: generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId }),
             label: session?.name ?? formatMessage({ defaultMessage: 'Session' }),
+            to: generatePath(ROUTE_PATHS.SG.GDS.SESSION_ID, { sessionId }),
           },
         ],
       }}

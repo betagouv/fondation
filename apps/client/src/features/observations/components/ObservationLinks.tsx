@@ -87,9 +87,9 @@ export function ObservationLinks(props: {
                 className="bg-none! text-sm leading-6 whitespace-normal text-(--text-action-high-blue-france)"
                 to={getObservationDetailsPath({
                   context: props.context ?? 'sg',
+                  observationId: obs.id,
                   propositionId: props.proposition.id,
                   sessionId: props.sessionId,
-                  observationId: obs.id,
                 })}
               >
                 <ObservantName magistrat={obs.magistrat}>

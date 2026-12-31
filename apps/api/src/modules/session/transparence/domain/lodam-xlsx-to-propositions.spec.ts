@@ -80,13 +80,14 @@ describe('lodamXlsxToPropositions', () => {
         file: Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
       });
 
-      expect(result).toEqual({ success: true, propositions: [] });
+      expect(result).toEqual({ propositions: [], success: true });
     });
   });
 
   describe('LODAM structure', () => {
     let index = 1;
     const lodamLine = (props: Partial<RawLodamLine>): RawLodamLine => ({
+      _eqav: 'E',
       biography: undefined,
       birthDate: undefined,
       careerInformation: undefined,
@@ -98,7 +99,6 @@ describe('lodamXlsxToPropositions', () => {
       propositionNumber: (index++).toString(10),
       rapporteurs: undefined,
       targetedPoste: 'TJ RENNES - II',
-      _eqav: 'E',
       ...props,
     });
 
@@ -113,13 +113,13 @@ describe('lodamXlsxToPropositions', () => {
       );
 
       expect(result).toEqual({
-        success: false,
         errors: [
           {
             lineNumber: 1,
             messages: ['Le numéro de proposition est inexploitable: "not a number"'],
           },
         ],
+        success: false,
       });
     });
 
@@ -134,13 +134,13 @@ describe('lodamXlsxToPropositions', () => {
       );
 
       expect(result).toEqual({
-        success: false,
         errors: expect.arrayContaining([
           {
             messages: expect.arrayContaining(['l.3 un dossier n°1 est déjà défini l.1']),
             propositionNumber: 1,
           },
         ]),
+        success: false,
       });
     });
 
@@ -148,13 +148,13 @@ describe('lodamXlsxToPropositions', () => {
       const result = await lodamToPropositions([lodamLine({ name: '' })], new Date('2025-12-05T00:00:00Z'));
 
       expect(result).toEqual({
-        success: false,
         errors: [
           {
             messages: expect.arrayContaining(['Magistrat est vide']),
             propositionNumber: 1,
           },
         ],
+        success: false,
       });
     });
 
@@ -165,13 +165,13 @@ describe('lodamXlsxToPropositions', () => {
       );
 
       expect(result).toEqual({
-        success: false,
         errors: [
           {
             messages: expect.arrayContaining(['Le poste cible est vide']),
             propositionNumber: 1,
           },
         ],
+        success: false,
       });
     });
 
@@ -234,13 +234,13 @@ describe('lodamXlsxToPropositions', () => {
       );
 
       expect(result).toEqual({
-        success: false,
         errors: [
           {
             messages: ['La date de naissance est inexploitable: "unknown"'],
             propositionNumber: 1,
           },
         ],
+        success: false,
       });
     });
 
@@ -331,8 +331,8 @@ describe('lodamXlsxToPropositions', () => {
       );
 
       expect(result).toEqual({
-        success: false,
         errors: [{ messages: ['Grade inconnu: "ZZ"'], propositionNumber: 1 }],
+        success: false,
       });
     });
   });

@@ -119,8 +119,8 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
       setState((s) => ({
         ...s,
         ...options,
-        step: 'ORDRE_DU_JOUR_COMMENTS',
         absentMembreIds: [...options.absentMembreIds],
+        step: 'ORDRE_DU_JOUR_COMMENTS',
       }));
 
       // the séance informations are enough to hold a notice: its draft exists from this step on
@@ -209,8 +209,6 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
 
       if (hasSomethingToLose) {
         const { isConfirmed } = await waitForConfirmation({
-          title: formatMessage({ defaultMessage: `Supprimer l'ancienne version` }),
-          i18n: { confirm: formatMessage({ defaultMessage: `Oui, écraser la notice` }) },
           content: (
             <>
               <p>
@@ -236,6 +234,8 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
               </p>
             </>
           ),
+          i18n: { confirm: formatMessage({ defaultMessage: `Oui, écraser la notice` }) },
+          title: formatMessage({ defaultMessage: `Supprimer l'ancienne version` }),
         });
 
         if (!isConfirmed) return;
@@ -246,8 +246,8 @@ export function NoticeDeRestitutionProvider(props: PropsWithChildren) {
         date: state.date,
         hasRenunciation: state.hasRenunciation,
         ordresDuJour: Object.entries(options.ordresDuJour).map(([id, comment]) => ({
-          id,
           comment: comment?.trim() || null,
+          id,
         })),
         presidentDeSeanceId: state.presidentDeSeanceId,
         representantDsjId: state.representantDsjId,

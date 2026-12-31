@@ -86,7 +86,6 @@ export function DocActionDelete(props: {
 
   const onDeleteDoc = useCallback(async () => {
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Confirmer la suppression de "{name}"' }, { name: doc.name }),
       content: (
         <>
           <p>
@@ -102,6 +101,7 @@ export function DocActionDelete(props: {
           ))}
         </>
       ),
+      title: formatMessage({ defaultMessage: 'Confirmer la suppression de "{name}"' }, { name: doc.name }),
     });
 
     if (!isConfirmed) {

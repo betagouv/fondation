@@ -68,8 +68,8 @@ export class ListMagistratObservationsQuery {
 }
 
 const MagistratObservationSchema = z.object({
-  id: z.string(),
   dateReception: dateOnlyJsonSchema,
+  id: z.string(),
   proposition: MagistratPropositionSchema,
 });
 

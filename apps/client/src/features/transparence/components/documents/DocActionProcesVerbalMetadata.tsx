@@ -12,8 +12,8 @@ export function DocActionProcesVerbalMetadata(props: {
 }) {
   const { formatMessage } = useIntl();
   const to = generatePath(ROUTE_PATHS.SG.GDS.PROCES_VERBAL_UPDATE, {
-    sessionId: props.sessionId,
     procesVerbalId: props.procesVerbal.id,
+    sessionId: props.sessionId,
   });
   const label = formatMessage(
     { defaultMessage: `Éditer les métadonnées de {name}` },

@@ -26,21 +26,21 @@ export class ListNoticesDeRestitutionRestitueQuery {
 
     const totalCount = await this.db.tx.noticeDeRestitution.count({ where });
     const items = await this.db.tx.noticeDeRestitution.findMany({
-      where,
       orderBy: { date: 'desc' },
-      take: query.pagination.limit,
       skip: (query.pagination.page - 1) * query.pagination.limit,
+      take: query.pagination.limit,
+      where,
 
       select: {
-        author: { select: { id: true, firstName: true, lastName: true } },
+        author: { select: { firstName: true, id: true, lastName: true } },
         createdAt: true,
         date: true,
-        editor: { select: { id: true, firstName: true, lastName: true } },
+        editor: { select: { firstName: true, id: true, lastName: true } },
         endTime: true,
         id: true,
         ordresDuJour: {
-          take: 1,
           select: { ordreDuJour: { select: { formation: true } } },
+          take: 1,
         },
         outdated: true,
         pdfId: true,
@@ -53,45 +53,45 @@ export class ListNoticesDeRestitutionRestitueQuery {
     });
 
     return paginate({
-      totalCount,
-      pagination: query.pagination,
       items: items.map((item) => ({
-        id: item.id,
-        time: dateToTimeOnly(item.time),
-        endTime: item.endTime ? dateToTimeOnly(item.endTime) : null,
-        date: DateOnly.fromUtcDate(item.date).toJson(),
-        outdated: item.outdated,
-        status: noticeDeRestitutionStatusOf(item),
         createdAt: item.createdAt.toISOString(),
         createdBy: writerOf(item.author),
-        updatedAt: item.updatedAt?.toISOString() ?? null,
-        updatedBy: writerOf(item.editor),
-        restitutionBy: writerOf(item.restitutionAuthor),
+        date: DateOnly.fromUtcDate(item.date).toJson(),
+        endTime: item.endTime ? dateToTimeOnly(item.endTime) : null,
         formation: assertIsDefined(item.ordresDuJour[0]).ordreDuJour.formation,
+        id: item.id,
+        outdated: item.outdated,
         presidentDeSeance: {
           firstName: item.presidentDeSeanceFirstName,
           lastName: item.presidentDeSeanceLastName,
         },
+        restitutionBy: writerOf(item.restitutionAuthor),
+        status: noticeDeRestitutionStatusOf(item),
+        time: dateToTimeOnly(item.time),
+        updatedAt: item.updatedAt?.toISOString() ?? null,
+        updatedBy: writerOf(item.editor),
       })),
+      pagination: query.pagination,
+      totalCount,
     });
   }
 }
 
 export class ListedNoticesDeRestitutionRestitueDto extends createPaginatedZodDto(
   z.object({
-    id: z.string(),
-    time: timeOnlySchema,
-    endTime: timeOnlySchema.nullable(),
-    date: dateOnlyJsonSchema,
-    outdated: z.boolean(),
-    /** DRAFT on a notice restituée means its pdf could not be rendered again after the restitution */
-    status: noticeDeRestitutionStatusSchema,
     createdAt: z.iso.datetime(),
     createdBy: writerSchema,
+    date: dateOnlyJsonSchema,
+    endTime: timeOnlySchema.nullable(),
+    formation: z.enum(FormationEnum),
+    id: z.string(),
+    outdated: z.boolean(),
+    presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
+    restitutionBy: writerSchema,
+    /** DRAFT on a notice restituée means its pdf could not be rendered again after the restitution */
+    status: noticeDeRestitutionStatusSchema,
+    time: timeOnlySchema,
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: writerSchema,
-    restitutionBy: writerSchema,
-    formation: z.enum(FormationEnum),
-    presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
   }),
 ) {}

@@ -23,7 +23,7 @@ describe('ProcesVerbalMembre', () => {
   `(
     `should prevent creating a membre with role $role when formation is $expectedFormation`,
     ({ role, expectedFormation }) => {
-      expect(() => ProcesVerbalMembre.from(makeMembre({ role, expectedFormation }))).toThrow(
+      expect(() => ProcesVerbalMembre.from(makeMembre({ expectedFormation, role }))).toThrow(
         InvalidMembreFormation,
       );
     },
@@ -38,7 +38,7 @@ describe('ProcesVerbalMembre', () => {
   `(
     `should allow creating a membre with role $role when formation is $expectedFormation`,
     ({ role, expectedFormation }) => {
-      expect(() => ProcesVerbalMembre.from(makeMembre({ role, expectedFormation }))).not.toThrow(
+      expect(() => ProcesVerbalMembre.from(makeMembre({ expectedFormation, role }))).not.toThrow(
         InvalidMembreFormation,
       );
     },

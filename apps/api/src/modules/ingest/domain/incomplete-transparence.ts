@@ -3,7 +3,7 @@ import { FormationEnum } from '../../shared/formation.enum';
 
 export type ReceivedDesignations = { candidatures: number; perFormation: Record<FormationEnum, number> };
 
-const FORMATION_LABELS: Record<FormationEnum, string> = { SIEGE: 'siège', PARQUET: 'parquet' };
+const FORMATION_LABELS: Record<FormationEnum, string> = { PARQUET: 'parquet', SIEGE: 'siège' };
 
 // Every transparence ever received came with its candidatures, the longest gap observed between a
 // publication and its import being a weekend. Past a week, an empty one is outside anything seen.

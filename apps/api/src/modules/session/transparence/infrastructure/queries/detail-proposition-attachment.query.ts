@@ -24,17 +24,17 @@ export class DetailPropositionAttachmentQuery {
   }): Promise<DetailedPropositionAttachmentDto> {
     await this.sessions.getVisible(query);
     const proposition = await this.db.tx.proposition.findUnique({
-      where: { id: query.propositionId, sessionId: query.sessionId },
       select: {
         attachments: {
-          where: { fileId: query.fileId },
           select: {
             file: {
               select: { id: true, name: true },
             },
           },
+          where: { fileId: query.fileId },
         },
       } satisfies Prisma.PropositionSelect,
+      where: { id: query.propositionId, sessionId: query.sessionId },
     });
 
     const attachment = proposition?.attachments[0]?.file;

@@ -14,9 +14,9 @@ export function formatFileSize(bytes: number): string {
 
 export function splitFileName(name: string): { label: string; extension: string | null } {
   const lastDot = name.lastIndexOf('.');
-  if (lastDot <= 0) return { label: name, extension: null };
+  if (lastDot <= 0) return { extension: null, label: name };
 
-  return { label: name.slice(0, lastDot), extension: name.slice(lastDot + 1) };
+  return { extension: name.slice(lastDot + 1), label: name.slice(0, lastDot) };
 }
 
 function decodedOrNull(value: string): string | null {

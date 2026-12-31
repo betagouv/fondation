@@ -31,7 +31,6 @@ export class ListPropositionsAsExcelQuery {
       });
 
       const txSession = await this.db.tx.session.findUnique({
-        where: { id: query.sessionId, deletedAt: null },
         select: {
           date: true,
           formation: true,
@@ -39,15 +38,15 @@ export class ListPropositionsAsExcelQuery {
           propositions: {
             orderBy: { number: 'asc' },
             select: {
+              currentPoste: true,
               detectedMagistrat: { select: { firstName: true, lastName: true, marriedName: true } },
+              grade: true,
               id: true,
               name: true,
               number: true,
-              currentPoste: true,
-              grade: true,
+              priorites: true,
               targetedGrade: true,
               targetedPoste: true,
-              priorites: true,
 
               issue: true,
               issueComment: true,
@@ -55,16 +54,17 @@ export class ListPropositionsAsExcelQuery {
               observantsAnnonces: true,
 
               rapporteurIds: {
-                where: { versionId: version.optionalId },
                 select: {
                   user: {
                     select: { firstName: true, lastName: true },
                   },
                 },
+                where: { versionId: version.optionalId },
               },
             },
           },
         } satisfies Prisma.SessionSelect,
+        where: { deletedAt: null, id: query.sessionId },
       });
       const txObservants = await this.observations.internalFindPropositionsObservants({
         propositionIds: new Set(txSession?.propositions.map(({ id }) => id)),

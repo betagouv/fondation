@@ -12,8 +12,8 @@ export type CourDeCassationChambre = (typeof COUR_DE_CASSATION_CHAMBRES)[number]
 const LABELS: Record<CourDeCassationChambre, string> = {
   COMMERCIALE: 'Chambre commerciale, financière et économique',
   CRIMINELLE: 'Chambre criminelle',
-  PREMIERE_CIVILE: 'Première chambre civile',
   DEUXIEME_CIVILE: 'Deuxième chambre civile',
+  PREMIERE_CIVILE: 'Première chambre civile',
   SOCIALE: 'Chambre sociale',
   TROISIEME_CIVILE: 'Troisième chambre civile',
 };

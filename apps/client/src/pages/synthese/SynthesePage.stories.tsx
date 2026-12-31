@@ -52,14 +52,14 @@ function SynthesePageStory(props: { view: StoryView }) {
 }
 
 const meta = {
-  args: { view: 'sg' },
+  title: 'Pages/Details/Synthese',
+  component: SynthesePageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { view: { control: 'inline-radio', options: STORY_VIEWS } },
+  args: { view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(...syntheseObservationsHandlers);
   },
-  component: SynthesePageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Synthese',
 } satisfies Meta<typeof SynthesePageStory>;
 
 export default meta;

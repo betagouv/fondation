@@ -89,7 +89,7 @@ describe('SearchableCheckboxList', () => {
   });
 
   it('names the list its clear button empties when two lists show at once', () => {
-    renderList({ checked: ['TJ  AUCH'], buttonsLabelSuffix: 'parmi les tribunaux judiciaires' });
+    renderList({ buttonsLabelSuffix: 'parmi les tribunaux judiciaires', checked: ['TJ  AUCH'] });
 
     expect(
       screen.getByRole('button', { name: 'Tout désélectionner parmi les tribunaux judiciaires' }),

@@ -43,12 +43,12 @@ export class SyntheseRepository {
   async find(query: { sessionId: string; propositionId: string }) {
     const sessionIsArchived = await this.isSessionArchived(query);
     const synthese = await this.db.tx.synthese.findUnique({
-      where: { propositionId: query.propositionId, proposition: { sessionId: query.sessionId } },
       select: {
         authorId: true,
         propositionId: true,
         readers: { select: { userId: true } },
       } satisfies Prisma.SyntheseSelect,
+      where: { proposition: { sessionId: query.sessionId }, propositionId: query.propositionId },
     });
     if (!synthese) throw new NotFoundException();
 
@@ -80,21 +80,21 @@ export class SyntheseRepository {
 
   private persistSyntheseCreated(message: SyntheseCreated) {
     return this.db.tx.proposition.update({
-      where: { id: message.propositionId, sessionId: message.sessionId },
       data: {
         synthese: { upsert: { create: { content: '' }, update: {} } },
       },
+      where: { id: message.propositionId, sessionId: message.sessionId },
     });
   }
 
   private persistAttachedFilesToSynthese(message: AttachedFilesToSynthese) {
     return this.db.tx.synthese.update({
-      where: { propositionId: message.id },
       data: {
         attachments: {
           createMany: { data: message.fileIds.map((fileId) => ({ fileId })) },
         },
       },
+      where: { propositionId: message.id },
     });
   }
 
@@ -102,8 +102,8 @@ export class SyntheseRepository {
     // a file attached elsewhere is not this synthèse's to delete
     const where = { fileId: { in: [...message.fileIds] }, syntheseId: message.id };
     const attachments = await this.db.tx.syntheseAttachment.findMany({
-      where,
       select: { file: { select: { id: true, path: true } } } satisfies Prisma.SyntheseAttachmentSelect,
+      where,
     });
 
     await this.db.tx.syntheseAttachment.deleteMany({ where });
@@ -123,12 +123,12 @@ export class SyntheseRepository {
 
   private persistIncludedFilesInSyntheseContent(message: IncludedFilesInSyntheseContent) {
     return this.db.tx.synthese.update({
-      where: { propositionId: message.id },
       data: {
         screenshots: {
           createMany: { data: message.fileIds.map((fileId) => ({ fileId })) },
         },
       },
+      where: { propositionId: message.id },
     });
   }
 
@@ -158,13 +158,15 @@ export class SyntheseRepository {
 
   private persistUpdatedSyntheseReaderList(message: UpdatedSyntheseReaderList) {
     return this.db.tx.synthese.update({
-      where: { propositionId: message.id },
       data: {
         readers: {
+          // first: Prisma runs these writes in the order they are written
           deleteMany: {},
+
           createMany: { data: message.readerIds.map((userId) => ({ userId })) },
         },
       },
+      where: { propositionId: message.id },
     });
   }
 }

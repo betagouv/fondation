@@ -16,8 +16,8 @@ export class DetailsNoticeDeRestitutionPdfDocumentQuery {
   /** handing out the stored pdf is a read: making one is validating, and only the author does that */
   async handle(query: { id: string }): Promise<DetailedNoticeDeRestitutionPdfDocumentDto> {
     const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id: query.id },
       select: { id: true, pdf: { select: { id: true } } } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: query.id },
     });
     if (!noticeDeRestitution?.pdf) throw new NotFoundException();
 

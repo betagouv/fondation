@@ -50,23 +50,7 @@ function AppHeaderStory(props: AppHeaderStoryProps) {
 }
 
 const meta = {
-  args: { hasUnreadNews: true, pouvoir: 'GDS', role: 'secretariat' },
-  argTypes: {
-    hasUnreadNews: { control: 'boolean' },
-    pouvoir: {
-      control: 'inline-radio',
-      if: { arg: 'role', neq: 'membre' },
-      options: Object.keys(SG_LOCATIONS),
-    },
-    role: { control: 'inline-radio', options: Object.keys(USERS) },
-  },
-  beforeEach: ({ args, msw }) => {
-    msw.use(
-      http.get('*/api/sessions/v2/new/count', () => HttpResponse.json({ count: 2 })),
-      introspectionHandler(storyUser(args)),
-      ...newsHandlers,
-    );
-  },
+  title: 'Layout/Header',
   component: AppHeaderStory,
   parameters: {
     docs: {
@@ -78,7 +62,23 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-  title: 'Layout/Header',
+  argTypes: {
+    hasUnreadNews: { control: 'boolean' },
+    pouvoir: {
+      control: 'inline-radio',
+      if: { arg: 'role', neq: 'membre' },
+      options: Object.keys(SG_LOCATIONS),
+    },
+    role: { control: 'inline-radio', options: Object.keys(USERS) },
+  },
+  args: { hasUnreadNews: true, pouvoir: 'GDS', role: 'secretariat' },
+  beforeEach: ({ args, msw }) => {
+    msw.use(
+      http.get('*/api/sessions/v2/new/count', () => HttpResponse.json({ count: 2 })),
+      introspectionHandler(storyUser(args)),
+      ...newsHandlers,
+    );
+  },
 } satisfies Meta<typeof AppHeaderStory>;
 
 export default meta;

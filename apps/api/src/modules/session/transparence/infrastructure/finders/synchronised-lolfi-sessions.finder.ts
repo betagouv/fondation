@@ -12,11 +12,11 @@ export class SynchronisedLolfiSessionsFinder {
   // An archived session counts as synchronised: it was removed on purpose, not lost
   async find(lolfiSessionIds: readonly number[]): Promise<Map<number, Set<FormationEnum>>> {
     const sessions = await this.db.tx.sessionTransparenceGds.findMany({
-      where: { lolfiSessionId: { in: [...lolfiSessionIds] } },
       select: {
         lolfiSessionId: true,
         session: { select: { formation: true } },
       } satisfies Prisma.SessionTransparenceGdsSelect,
+      where: { lolfiSessionId: { in: [...lolfiSessionIds] } },
     });
 
     const perLolfiSession = new Map<number, Set<FormationEnum>>();

@@ -12,6 +12,7 @@ import { Db } from './db';
 import { PrismaService } from './prisma.service';
 
 @Module({
+  exports: [PrismaService, Db],
   imports: [
     ClsModule.forRoot({
       global: true,
@@ -19,18 +20,17 @@ import { PrismaService } from './prisma.service';
       plugins: [
         new ClsPluginTransactional({
           adapter: new TransactionalAdapterPrismaWithAfterCommit({
-            prismaInjectionToken: PrismaService,
             defaultTxOptions: { maxWait: 5 * time.SECONDS, timeout: 20 * time.SECONDS },
+            prismaInjectionToken: PrismaService,
           }),
         }),
       ],
     }),
   ],
-  exports: [PrismaService, Db],
   providers: [
     {
-      provide: PG_POOL_TOKEN,
       inject: [API_CONFIG_TOKEN],
+      provide: PG_POOL_TOKEN,
       useFactory: (config: ApiConfig) => new Pool({ connectionString: config.databaseUrl }),
     },
     PrismaService,

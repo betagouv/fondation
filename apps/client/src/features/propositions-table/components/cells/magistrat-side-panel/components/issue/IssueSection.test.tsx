@@ -16,8 +16,8 @@ vi.mock('@/features/propositions-table/context/propositions-table.context', asyn
   return {
     usePropositionsTable: () => ({
       formation: 'SIEGE',
-      sessionId: 'session-1',
       issues: makeSessionIssues('SIEGE'),
+      sessionId: 'session-1',
     }),
   };
 });
@@ -33,7 +33,7 @@ vi.mock('@queries/sessions.queries', async (orig) => ({
   useDefineIssuePropositionMutation: () => ({ mutate: vi.fn(), reset: vi.fn() }),
 }));
 
-const ISSUE = { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: 'Avis favorable' } as const;
+const ISSUE = { comment: 'Avis favorable', value: 'AVIS_CONFORME_OU_FAVORABLE' } as const;
 
 function renderIssue(canUpdate: boolean) {
   return render(

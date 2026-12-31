@@ -32,7 +32,6 @@ export const ProcesVerbalConclusionBlock = {
   ): JSONContent[] {
     return [
       {
-        type: this.name,
         attrs: {
           edited: block.edited,
           generatedHtml: block.generatedHtml,
@@ -41,6 +40,7 @@ export const ProcesVerbalConclusionBlock = {
           procesVerbalId,
         },
         content: generateJSON(block.html, extensions).content ?? [],
+        type: this.name,
       },
     ];
   },
@@ -65,10 +65,10 @@ function ConclusionBlockView(props: ReactNodeViewProps) {
 }
 
 export const ProcesVerbalConclusionBlockNode = Node.create({
-  name: ProcesVerbalConclusionBlock.name,
-  group: 'block',
   content: 'block*',
+  group: 'block',
   isolating: true,
+  name: ProcesVerbalConclusionBlock.name,
   selectable: false,
 
   addAttributes: () => ({

@@ -70,17 +70,17 @@ export function ErrorPage() {
 
   if (isSg) {
     buttons.push({
-      priority: homePriority,
       children: formatMessage({ defaultMessage: 'Accueil' }),
       linkProps: { to: ROUTE_PATHS.SG.DASHBOARD },
+      priority: homePriority,
     });
   } else if (user?.role) {
     buttons.push({
-      priority: homePriority,
       children: formatMessage({ defaultMessage: 'Accueil' }),
       linkProps: {
         to: ROUTE_PATHS.TRANSPARENCES.DASHBOARD,
       },
+      priority: homePriority,
     });
   }
 
@@ -91,11 +91,11 @@ export function ErrorPage() {
   });
 
   buttons.push({
-    priority: 'secondary',
     children: formatMessage({ defaultMessage: 'Contactez-nous' }),
     linkProps: {
       href: `mailto:informatique.csm@justice.fr?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     },
+    priority: 'secondary',
   });
 
   return (

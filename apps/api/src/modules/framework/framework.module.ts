@@ -16,6 +16,16 @@ import { TchapModule } from './tchap';
 
 @Global()
 @Module({
+  exports: [
+    ClockModule,
+    ConfigModule,
+    DatabaseModule,
+    FilesModule,
+    HttpModule,
+    ObservabilityModule,
+    PdfModule,
+    TchapModule,
+  ],
   imports: [
     AppVersionModule,
     ClockModule,
@@ -30,16 +40,6 @@ import { TchapModule } from './tchap';
     SecurityHeadersModule,
     TchapModule,
     FaviconModule,
-  ],
-  exports: [
-    ClockModule,
-    ConfigModule,
-    DatabaseModule,
-    FilesModule,
-    HttpModule,
-    ObservabilityModule,
-    PdfModule,
-    TchapModule,
   ],
 })
 export class FrameworkModule {}

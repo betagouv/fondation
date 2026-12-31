@@ -103,32 +103,23 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
     const status = noticeDeRestitutionStatusOf(noticeDeRestitution);
 
     return {
-      id: noticeDeRestitution.id,
-      presidentDeSeanceId: noticeDeRestitution.presidentDeSeanceId,
-      secretaireDeSeanceId: noticeDeRestitution.secretaireDeSeanceId,
-      outdated: noticeDeRestitution.outdated,
-      status,
-      hasRestitution: noticeDeRestitution.hasRestitution,
+      absentMembreIds: noticeDeRestitution.membres.filter((m) => m.isAbsent).map((m) => m.membreId),
       canEdit: canEditNoticeDeRestitution(noticeDeRestitution),
       canValidate: canValidateDocument({ isValidated: status === 'VALIDATED' }),
+      date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
       // a notice has no version underneath: its draft is the notice itself, never opened by the application
       draft: draftTrace({ ...noticeDeRestitution, status, systemUpdatedAt: null, systemUpdates: [] }),
-      validation:
-        status === 'VALIDATED'
-          ? traceOf(noticeDeRestitution.validatedAt, noticeDeRestitution.validator)
-          : null,
-      restitution: noticeDeRestitution.hasRestitution ? restitutionTraceOf(noticeDeRestitution) : null,
-      isManuallyEdited: noticeDeRestitution.isManuallyEdited,
-      hasRenunciation: noticeDeRestitution.hasRenunciation,
-      date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
-      time: dateToTimeOnly(noticeDeRestitution.time),
       formation: assertIsDefined(noticeDeRestitution.ordresDuJour[0]).ordreDuJour.formation,
+      hasRenunciation: noticeDeRestitution.hasRenunciation,
+      hasRestitution: noticeDeRestitution.hasRestitution,
+      id: noticeDeRestitution.id,
+      isManuallyEdited: noticeDeRestitution.isManuallyEdited,
       ordresDuJour: noticeDeRestitution.ordresDuJour.map(({ ordreDuJourId, comment }) => ({
         comment,
         id: ordreDuJourId,
       })),
-      representantDsjId: noticeDeRestitution.representantDsjId?.toString() ?? null,
-      absentMembreIds: noticeDeRestitution.membres.filter((m) => m.isAbsent).map((m) => m.membreId),
+      outdated: noticeDeRestitution.outdated,
+      presidentDeSeanceId: noticeDeRestitution.presidentDeSeanceId,
       recordedMembreIds: noticeDeRestitution.membres.map(({ membreId }) => membreId),
       removedOrdresDuJour: noticeDeRestitution.removedOrdresDuJour.flatMap(
         ({ ordreDuJour, ordreDuJourId, remover, removedAt, takenBy }) => {
@@ -145,63 +136,72 @@ export class DetailsNoticeDeRestitutionMetadataQuery {
                 },
                 seanceDate: DateOnly.fromUtcDate(content.seanceDate).toJson(),
               },
+              removedAt: removedAt.toISOString(),
+              removedBy: writerOf(remover),
               takenBy: {
-                id: takenBy.id,
                 date: DateOnly.fromUtcDate(takenBy.date).toJson(),
-                time: dateToTimeOnly(takenBy.time),
+                id: takenBy.id,
                 presidentDeSeance: {
                   firstName: takenBy.presidentDeSeanceFirstName,
                   lastName: takenBy.presidentDeSeanceLastName,
                 },
+                time: dateToTimeOnly(takenBy.time),
               },
-              removedAt: removedAt.toISOString(),
-              removedBy: writerOf(remover),
             },
           ];
         },
       ),
+      representantDsjId: noticeDeRestitution.representantDsjId?.toString() ?? null,
+      restitution: noticeDeRestitution.hasRestitution ? restitutionTraceOf(noticeDeRestitution) : null,
+      secretaireDeSeanceId: noticeDeRestitution.secretaireDeSeanceId,
+      status,
+      time: dateToTimeOnly(noticeDeRestitution.time),
+      validation:
+        status === 'VALIDATED'
+          ? traceOf(noticeDeRestitution.validatedAt, noticeDeRestitution.validator)
+          : null,
     };
   }
 }
 
 export class DetailedNoticeDeRestitutionMetadataDto extends createZodDto(
   z.object({
-    id: z.string(),
-    time: timeOnlySchema,
-    date: dateOnlyJsonSchema,
-    outdated: z.boolean(),
-    status: noticeDeRestitutionStatusSchema,
-    hasRestitution: z.boolean(),
+    absentMembreIds: z.array(z.string()),
     canEdit: z.boolean(),
     canValidate: z.boolean(),
+    date: dateOnlyJsonSchema,
     draft: draftTraceSchema,
-    validation: traceSchema,
-    restitution: restitutionTraceSchema.nullable(),
-    isManuallyEdited: z.boolean(),
     formation: z.enum(FormationEnum),
-    ordresDuJour: z.array(z.object({ id: z.string(), comment: z.string() })),
-    presidentDeSeanceId: z.string().nullable(),
-    secretaireDeSeanceId: z.string().nullable(),
-    representantDsjId: z.string().nullable(),
     hasRenunciation: z.boolean(),
-    absentMembreIds: z.array(z.string()),
+    hasRestitution: z.boolean(),
+    id: z.string(),
+    isManuallyEdited: z.boolean(),
+    ordresDuJour: z.array(z.object({ comment: z.string(), id: z.string() })),
+    outdated: z.boolean(),
+    presidentDeSeanceId: z.string().nullable(),
     recordedMembreIds: z.array(z.string()),
     removedOrdresDuJour: z.array(
       z.object({
         ordreDuJour: z.object({
           id: z.string(),
+          presidentDeSeance: presidentDeSeanceSchema,
           seanceDate: dateOnlyJsonSchema,
-          presidentDeSeance: presidentDeSeanceSchema,
-        }),
-        takenBy: z.object({
-          id: z.string(),
-          date: dateOnlyJsonSchema,
-          time: timeOnlySchema,
-          presidentDeSeance: presidentDeSeanceSchema,
         }),
         removedAt: z.iso.datetime(),
         removedBy: writerSchema,
+        takenBy: z.object({
+          date: dateOnlyJsonSchema,
+          id: z.string(),
+          presidentDeSeance: presidentDeSeanceSchema,
+          time: timeOnlySchema,
+        }),
       }),
     ),
+    representantDsjId: z.string().nullable(),
+    restitution: restitutionTraceSchema.nullable(),
+    secretaireDeSeanceId: z.string().nullable(),
+    status: noticeDeRestitutionStatusSchema,
+    time: timeOnlySchema,
+    validation: traceSchema,
   }),
 ) {}

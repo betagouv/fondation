@@ -74,7 +74,6 @@ function useAppelsACandidaturesColumns(props: {
         ),
         header: formatMessage({ defaultMessage: "Type d'appel" }),
         id: 'type',
-        size: 140,
         meta: {
           filters: [
             {
@@ -91,6 +90,7 @@ function useAppelsACandidaturesColumns(props: {
             },
           ],
         },
+        size: 140,
       }),
       h.accessor('targetLabel', {
         cell: ({ row }) => <AppelTargetsCell appel={row.original} />,

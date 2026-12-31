@@ -123,11 +123,11 @@ export class ListActionLogsQuery {
         };
 
         return {
-          id: line.id,
-          at: line.at.toISOString(),
-          person: personOf(line.user),
-          impersonator: line.impersonator && personOf(line.impersonator),
           action: { id: line.action, label: loggedActionLabel(line.action) },
+          at: line.at.toISOString(),
+          id: line.id,
+          impersonator: line.impersonator && personOf(line.impersonator),
+          person: personOf(line.user),
           target: describeTarget(target, found),
         };
       }),

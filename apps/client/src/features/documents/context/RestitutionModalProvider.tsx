@@ -58,8 +58,8 @@ function RestitutionModal(props: {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: 'all',
     defaultValues: { endTime: defaultEndTime },
+    mode: 'all',
     resolver: zodResolver(
       z.object({
         endTime: formTimeOnlyCodec.refine(

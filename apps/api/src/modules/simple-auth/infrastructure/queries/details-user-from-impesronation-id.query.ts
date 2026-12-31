@@ -22,18 +22,18 @@ export class DetailsUserFromImpersonationQuery {
     authSessionId: string;
   }): Promise<{ id: string; isAdmin: boolean; role: string; impersonatorId: string } | null> {
     const found = await this.db.tx.authImpersonation.findFirst({
-      where: { id: impersonation.id },
       select: {
         expiresAt: true,
         impersonatedUser: { select: { deactivatedAt: true, id: true, isAdmin: true, role: true } },
         session: {
           select: {
-            sessionId: true,
             expiresAt: true,
+            sessionId: true,
             user: { select: { id: true, isAdmin: true } },
           },
         },
       } satisfies Prisma.AuthImpersonationSelect,
+      where: { id: impersonation.id },
     });
 
     if (!found) return null;
@@ -78,9 +78,9 @@ export class DetailsUserFromImpersonationQuery {
 
     return {
       id: found.impersonatedUser.id,
+      impersonatorId: found.session.user.id,
       isAdmin: found.impersonatedUser.isAdmin,
       role: found.impersonatedUser.role,
-      impersonatorId: found.session.user.id,
     };
   }
 }

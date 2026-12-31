@@ -2,17 +2,17 @@ import Alert from '@codegouvfr/react-dsfr/Alert';
 import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import Compass from '@codegouvfr/react-dsfr/picto/Compass';
-import React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { ErrorPageLayout } from '@/shared/ui/error-page';
 import { useLolfiMagistratUrlQuery } from '@queries/sessions.queries';
 
 function useCountdown(time = 5_000) {
-  const [remainingSeconds, setRemainingSeconds] = React.useState(time / 1_000);
-  const [isEnded, setIsEnded] = React.useState(false);
+  const [remainingSeconds, setRemainingSeconds] = useState(time / 1_000);
+  const [isEnded, setIsEnded] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
       setRemainingSeconds((s) => {
         const next = s - 1;
@@ -27,19 +27,19 @@ function useCountdown(time = 5_000) {
     return () => clearInterval(interval);
   }, [time, setRemainingSeconds]);
 
-  return { remainingSeconds, isEnded };
+  return { isEnded, remainingSeconds };
 }
 
 function LolfiRedirectMagistratInner() {
   const { sessionId, propositionId } = useParams();
   const [searchParams] = useSearchParams();
   const { data, error } = useLolfiMagistratUrlQuery({
-    sessionId: sessionId!,
     propositionId: propositionId!,
+    sessionId: sessionId!,
   });
 
-  const magistratName = React.useMemo(() => searchParams.get('name') ?? null, [searchParams]);
-  const closeWindow = React.useCallback(() => {
+  const magistratName = useMemo(() => searchParams.get('name') ?? null, [searchParams]);
+  const closeWindow = useCallback(() => {
     window.close();
   }, []);
 
@@ -62,7 +62,7 @@ function LolfiRedirectMagistratInner() {
           <ButtonsGroup
             className="fr-mt-2v"
             inlineLayoutWhen="md and up"
-            buttons={[{ onClick: closeWindow, children: 'Revenir au contenu', priority: 'primary' }]}
+            buttons={[{ children: 'Revenir au contenu', onClick: closeWindow, priority: 'primary' }]}
           />
         </>
       ) : (

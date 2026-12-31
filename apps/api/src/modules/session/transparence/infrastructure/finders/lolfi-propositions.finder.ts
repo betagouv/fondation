@@ -21,16 +21,16 @@ export class LolfiTransparencePropositionsFinder {
 
     for (const lolfiProposition of lolfiPropositions) {
       const proposition: LolfiTransparenceProposition = {
-        propositionNumber: NaN,
-        externalId: lolfiProposition.externalId,
-        name: lolfiProposition.magistrat.name,
         biography: lolfiProposition.magistrat.biography,
         birthDate: DateOnly.fromOptionalUtcDate(lolfiProposition.magistrat.birthDate),
         careerInformation: null,
         currentPoste: capitalize(lolfiProposition.magistrat.currentPoste ?? ''),
+        externalId: lolfiProposition.externalId,
         grade: assertIsDefined(lolfiProposition.magistrat.grade, 'Magistrat LOLFI has no grade'),
         lastPosteDate: DateOnly.fromOptionalUtcDate(lolfiProposition.lastPosteDate),
         lastRankingDate: DateOnly.fromOptionalUtcDate(lolfiProposition.lastRankingDate),
+        name: lolfiProposition.magistrat.name,
+        propositionNumber: NaN,
         rank: lolfiProposition.rank,
         targetedGrade: lolfiProposition.targetedGrade,
         targetedPoste: capitalize(
@@ -39,11 +39,11 @@ export class LolfiTransparencePropositionsFinder {
 
         priorites: lolfiProposition.priorites,
 
+        detectedJuridictionId: lolfiProposition.detectedJuridictionId,
         detectedMagistratId: lolfiProposition.magistrat.id,
-        sortableTargetedGrade: lolfiProposition.sortableTargetedGrade,
         detectedTargetedFonctionId: lolfiProposition.detectedTargetedFonctionId,
         detectedTargetedPosteId: lolfiProposition.detectedTargetedPosteId,
-        detectedJuridictionId: lolfiProposition.detectedJuridictionId,
+        sortableTargetedGrade: lolfiProposition.sortableTargetedGrade,
       };
 
       if (lolfiProposition.formation === 'PARQUET') {

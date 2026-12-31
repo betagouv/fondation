@@ -33,7 +33,7 @@ export class MembresController {
   @Get()
   @ApiPaginated()
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ type: PaginatedMembreListItemDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: PaginatedMembreListItemDto })
   listMembres(
     @QueryPagination()
     pagination: Pagination,
@@ -41,8 +41,8 @@ export class MembresController {
     @AuthedUser() user: { isAdmin: boolean },
   ): Promise<PaginatedMembreListItemDto> {
     return this.membres.listMembres({
-      pagination,
       formations: query.formations,
+      pagination,
       search: query.search,
       sortBy: query.sortBy,
       sortDirection: query.sortDirection,
@@ -53,7 +53,7 @@ export class MembresController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/:userId')
-  @ZodResponse({ type: DetailedMembreDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedMembreDto })
   detailsMembre(@Param('userId', ParseUUIDPipe) userId: string): Promise<DetailedMembreDto> {
     return this.membres.detailsMembre({ userId });
   }
@@ -66,7 +66,7 @@ export class MembresController {
     @Param('userId') userId: string,
     @Body() { juridictionIds }: ExcludeJuridictionsDto,
   ): Promise<void> {
-    return this.membres.excludeJuridictions({ userId, juridictionIds });
+    return this.membres.excludeJuridictions({ juridictionIds, userId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')

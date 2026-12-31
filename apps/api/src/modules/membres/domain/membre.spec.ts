@@ -8,8 +8,8 @@ describe('Membre', () => {
   it('should exclude a juridiction', () => {
     const membre = Membre.from({
       id: 'membre-id',
-      role: 'MEMBRE_COMMUN',
       juridictionIds: new Set([makeId('JuridictionId', 'TGI LYON')]),
+      role: 'MEMBRE_COMMUN',
     });
 
     membre.excludeJuridictions(['TGI LYON']);
@@ -17,16 +17,16 @@ describe('Membre', () => {
     const [message] = membre.messages;
     expect(message).toBeInstanceOf(ExcludedMembreJuridictions);
     expect(message).toMatchObject({
-      userId: 'membre-id',
       juridictionIds: ['TGI LYON'],
+      userId: 'membre-id',
     });
   });
 
   it('should allow a juridiction', () => {
     const membre = Membre.from({
       id: 'membre-id',
-      role: 'MEMBRE_COMMUN',
       juridictionIds: new Set(),
+      role: 'MEMBRE_COMMUN',
     });
 
     membre.excludeJuridictions([]);
@@ -34,16 +34,16 @@ describe('Membre', () => {
     const [message] = membre.messages;
     expect(message).toBeInstanceOf(ExcludedMembreJuridictions);
     expect(message).toMatchObject({
-      userId: 'membre-id',
       juridictionIds: [],
+      userId: 'membre-id',
     });
   });
 
   it('should throw, if a juridiction does not exist', () => {
     const membre = Membre.from({
       id: 'membre-id',
-      role: 'MEMBRE_COMMUN',
       juridictionIds: new Set(),
+      role: 'MEMBRE_COMMUN',
     });
 
     expect(() => membre.excludeJuridictions(['TGI LYON'])).toThrow(NotFoundException);

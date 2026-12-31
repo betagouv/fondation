@@ -152,16 +152,16 @@ export class S3Storage implements Storage {
         ({ command, key }) =>
           new Upload({
             client: this.s3.client,
-            queueSize,
             params: {
               ...command,
 
               Body: content,
-              Key: key(storable),
               ContentType: storable.mime,
+              Key: key(storable),
               // S3 metadata travels in HTTP headers, which only carry ASCII
               Metadata: { id: storable.id, name: encodeURIComponent(storable.name) },
             },
+            queueSize,
           }),
       )
       .done();

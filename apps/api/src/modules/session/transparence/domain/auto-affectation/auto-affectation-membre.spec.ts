@@ -13,9 +13,9 @@ describe('auto affectation membre', () => {
   it('should sort membres', () => {
     // oxfmt-ignore
     const membres = [
-      AutoAffectationMembre.from({ session, id: 'membre-1', excludedJuridictions: new Set(), affectationCountPerGrade: new Map([['G1', 1]]) }),
-      AutoAffectationMembre.from({ session, id: 'membre-2', excludedJuridictions: new Set(), affectationCountPerGrade: new Map([['G3', 1]]) }),
-      AutoAffectationMembre.from({ session, id: 'membre-3', excludedJuridictions: new Set(), affectationCountPerGrade: new Map() }),
+      AutoAffectationMembre.from({ affectationCountPerGrade: new Map([['G1', 1]]), excludedJuridictions: new Set(), id: 'membre-1', session }),
+      AutoAffectationMembre.from({ affectationCountPerGrade: new Map([['G3', 1]]), excludedJuridictions: new Set(), id: 'membre-2', session }),
+      AutoAffectationMembre.from({ affectationCountPerGrade: new Map(), excludedJuridictions: new Set(), id: 'membre-3', session }),
     ];
 
     const sortedMembreIds = membres
@@ -27,10 +27,10 @@ describe('auto affectation membre', () => {
 
   it('should prepare an affectable membre', () => {
     const membre = AutoAffectationMembre.from({
-      session,
-      id: 'membre-1',
-      excludedJuridictions: new Set(),
       affectationCountPerGrade: new Map([['G1', 1]]),
+      excludedJuridictions: new Set(),
+      id: 'membre-1',
+      session,
     });
 
     const affectableMembreBuilder = membre.prepare(4);
@@ -48,12 +48,12 @@ describe('auto affectation membre', () => {
       expect(
         membre.canReportOn(
           AutoAffectationProposition.from({
-            session,
-            number: 1,
+            currentJuridiction: 'CA  LYON',
             id: 'proposition-1',
+            number: 1,
+            session,
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  NANTES',
-            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(false);
@@ -65,13 +65,13 @@ describe('auto affectation membre', () => {
       expect(
         membre.canReportOn(
           AutoAffectationProposition.from({
-            session,
-            number: 1,
+            currentJuridiction: 'CA  LYON',
             id: 'proposition-1',
             membreDeporteIds: new Set(['membre-1']),
+            number: 1,
+            session,
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
-            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(false);
@@ -100,7 +100,7 @@ describe('auto affectation membre', () => {
 
       const propositions = ['CA  STRASBOURG', 'CA  NANTES'].map(
         // oxfmt-ignore
-        (targetedJuridiction, i) => AutoAffectationProposition.from({ number: i + 1, id: `proposition-${i + 1}`, targetedGrade: 'G2', currentJuridiction: 'CA  LYON', targetedJuridiction, session }),
+        (targetedJuridiction, i) => AutoAffectationProposition.from({ currentJuridiction: 'CA  LYON', id: `proposition-${i + 1}`, number: i + 1, session, targetedGrade: 'G2', targetedJuridiction }),
       );
 
       expect(membre.canReportOn(propositions)).toBe(false);
@@ -112,15 +112,15 @@ describe('auto affectation membre', () => {
       expect(
         membre.canReportOn(
           AutoAffectationProposition.from({
-            number: 1,
+            currentJuridiction: 'CA  LYON',
             id: 'proposition-1',
+            number: 1,
+            session: {
+              date: session.date,
+              formation: 'PARQUET',
+            },
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
-            currentJuridiction: 'CA  LYON',
-            session: {
-              formation: 'PARQUET',
-              date: session.date,
-            },
           }),
         ),
       ).toBe(false);
@@ -132,12 +132,12 @@ describe('auto affectation membre', () => {
       expect(
         membre.canReportOn(
           AutoAffectationProposition.from({
-            session,
-            number: 1,
+            currentJuridiction: 'CA  LYON',
             id: 'proposition-1',
+            number: 1,
+            session,
             targetedGrade: 'G2',
             targetedJuridiction: 'CA  STRASBOURG',
-            currentJuridiction: 'CA  LYON',
           }),
         ),
       ).toBe(true);
@@ -150,40 +150,40 @@ describe('auto affectation membre', () => {
 
       membre2.affect([
         AutoAffectationProposition.from({
-          number: 1,
+          currentJuridiction: 'CA  LYON',
           id: 'proposition-1',
+          number: 1,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  LYON',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
         AutoAffectationProposition.from({
-          number: 2,
+          currentJuridiction: 'CA  LYON',
           id: 'proposition-2',
+          number: 2,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  LYON',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
         AutoAffectationProposition.from({
-          number: 3,
+          currentJuridiction: 'CA  NANTES',
           id: 'proposition-3',
+          number: 3,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  NANTES',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
@@ -202,40 +202,40 @@ describe('auto affectation membre', () => {
 
       membre2.affect([
         AutoAffectationProposition.from({
-          number: 1,
+          currentJuridiction: 'CA  LYON',
           id: 'proposition-1',
+          number: 1,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
-          currentJuridiction: 'CA  LYON',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
         AutoAffectationProposition.from({
-          number: 2,
+          currentJuridiction: 'CA  LYON',
           id: 'proposition-2',
+          number: 2,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
-          currentJuridiction: 'CA  LYON',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
         AutoAffectationProposition.from({
-          number: 3,
+          currentJuridiction: 'CA  NANTES',
           id: 'proposition-3',
+          number: 3,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  NANTES',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
@@ -249,15 +249,15 @@ describe('auto affectation membre', () => {
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
         AutoAffectationProposition.from({
-          number: 3,
+          currentJuridiction: 'CA  NANTES',
           id: 'proposition-3',
+          number: 3,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  NANTES',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
@@ -271,29 +271,29 @@ describe('auto affectation membre', () => {
 
       membre2.affect([
         AutoAffectationProposition.from({
-          number: 1,
+          currentJuridiction: 'CA  LYON',
           id: 'proposition-1',
+          number: 1,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  RENNES',
-          currentJuridiction: 'CA  LYON',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 
       const exchanged = membre2.exchangeLastAffectationWith(membre1, [
         AutoAffectationProposition.from({
-          number: 3,
+          currentJuridiction: 'CA  NANTES',
           id: 'proposition-3',
+          number: 3,
+          session: {
+            date: session.date,
+            formation: 'SIEGE',
+          },
           targetedGrade: 'G2',
           targetedJuridiction: 'CA  STRASBOURG',
-          currentJuridiction: 'CA  NANTES',
-          session: {
-            formation: 'SIEGE',
-            date: session.date,
-          },
         }),
       ]);
 

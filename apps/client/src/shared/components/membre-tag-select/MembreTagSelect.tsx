@@ -55,8 +55,8 @@ export function MembreTagSelect(props: {
           cx('fr-tags-group--sm', 'fr-tags-group'),
           'flex gap-x-1 transition-opacity duration-150',
           {
-            'opacity-0': props.selected.length === 0,
             'fr-mt-2v opacity-100': props.selected.length > 0,
+            'opacity-0': props.selected.length === 0,
           },
         )}
       >

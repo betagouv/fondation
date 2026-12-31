@@ -23,8 +23,8 @@ const OUTPUT = __dirname + '/../../scripts/gen-group-role.sql';
 
 generatorHandler({
   onManifest: () => ({
-    version: '0.0.0',
     defaultOutput: OUTPUT,
+    version: '0.0.0',
   }),
 
   async onGenerate(h) {

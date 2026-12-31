@@ -28,7 +28,6 @@ export const ProcesVerbalIntroBlock = {
   map(procesVerbalId: string, block: JsonProcesVerbalIntroBlock, extensions: AnyExtension[]): JSONContent[] {
     return [
       {
-        type: this.name,
         attrs: {
           edited: block.edited,
           generatedHtml: block.generatedHtml,
@@ -37,6 +36,7 @@ export const ProcesVerbalIntroBlock = {
           procesVerbalId,
         },
         content: generateJSON(block.html, extensions).content ?? [],
+        type: this.name,
       },
     ];
   },
@@ -63,10 +63,10 @@ function IntroBlockView(props: ReactNodeViewProps) {
 }
 
 export const ProcesVerbalIntroBlockNode = Node.create({
-  name: ProcesVerbalIntroBlock.name,
-  group: 'block',
   content: 'block*',
+  group: 'block',
   isolating: true,
+  name: ProcesVerbalIntroBlock.name,
   selectable: false,
 
   addAttributes: () => ({

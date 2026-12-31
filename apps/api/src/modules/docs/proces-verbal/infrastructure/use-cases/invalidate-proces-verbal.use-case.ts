@@ -108,11 +108,11 @@ export class InvalidateProcesVerbalUseCase {
     if (propositions.length === 0) return [];
 
     const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
-      where: { propositionId: { in: propositions.map(({ propositionId }) => propositionId) } },
       select: {
         propositionId: true,
         version: { select: { procesVerbalId: true } },
       } satisfies Prisma.ProcesVerbalPropositionSelect,
+      where: { propositionId: { in: propositions.map(({ propositionId }) => propositionId) } },
     });
 
     // a procès-verbal holding a draft carries a proposition twice, and it is invalidated once
@@ -123,11 +123,11 @@ export class InvalidateProcesVerbalUseCase {
     }
 
     return [...propositionIdsPerProcesVerbal].map(([procesVerbalId, propositionIds]) => ({
-      type: 'IssuePropositionsUpdated',
       id: procesVerbalId,
       payload: {
         propositions: propositions.filter(({ propositionId }) => propositionIds.has(propositionId)),
       },
+      type: 'IssuePropositionsUpdated',
     }));
   }
 
@@ -135,11 +135,11 @@ export class InvalidateProcesVerbalUseCase {
     invalidation: Extract<DocInvalidation, { type: 'PropositionsDeportsUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
-      where: { propositionId: { in: [...query.invalidation.payload.propositionIds] } },
       select: {
         propositionId: true,
         version: { select: { procesVerbalId: true } },
       } satisfies Prisma.ProcesVerbalPropositionSelect,
+      where: { propositionId: { in: [...query.invalidation.payload.propositionIds] } },
     });
     if (procesVerbalPropositions.length === 0) return [];
 
@@ -159,7 +159,6 @@ export class InvalidateProcesVerbalUseCase {
       );
 
     return [...propositionIdsPerProcesVerbal].map(([procesVerbalId, propositionIds]) => ({
-      type: 'PropositionsDeportsUpdated',
       id: procesVerbalId,
       payload: {
         propositions: items
@@ -169,6 +168,7 @@ export class InvalidateProcesVerbalUseCase {
             propositionId: proposition.id,
           })),
       },
+      type: 'PropositionsDeportsUpdated',
     }));
   }
 
@@ -179,15 +179,15 @@ export class InvalidateProcesVerbalUseCase {
     const { change, userId } = query.invalidation.payload;
     const membre = [{ id: userId }];
     const procesVerbalPropositions = await this.db.tx.procesVerbalProposition.findMany({
-      where: {
-        OR: [{ membresDeportes: { array_contains: membre } }, { rapporteurs: { array_contains: membre } }],
-      },
       select: {
         propositionId: true,
         version: {
           select: { procesVerbal: { select: { id: true, ordreDuJour: { select: { sessionId: true } } } } },
         },
       } satisfies Prisma.ProcesVerbalPropositionSelect,
+      where: {
+        OR: [{ membresDeportes: { array_contains: membre } }, { rapporteurs: { array_contains: membre } }],
+      },
     });
 
     const procesVerbaux = new Map<string, { propositionIds: Set<string>; sessionId: string }>();
@@ -240,11 +240,9 @@ export class InvalidateProcesVerbalUseCase {
       ...drafts.map(({ procesVerbalId }) => procesVerbalId),
     ]);
     return [...procesVerbalIds].map((procesVerbalId) => ({
-      type: 'MembreRenamed',
       id: procesVerbalId,
       payload: {
         change,
-        userId,
         propositions: [...(procesVerbaux.get(procesVerbalId)?.propositionIds ?? [])].flatMap(
           (propositionId) => {
             const proposition = propositions.get(propositionId);
@@ -259,7 +257,9 @@ export class InvalidateProcesVerbalUseCase {
             ];
           },
         ),
+        userId,
       },
+      type: 'MembreRenamed',
     }));
   }
 
@@ -273,17 +273,17 @@ export class InvalidateProcesVerbalUseCase {
     const { ordreDuJourId, propositionId } = query.invalidation.payload;
 
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
-      where: { id: ordreDuJourId, procesVerbalId: { not: null } },
       select: {
         procesVerbalId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            status: true,
             propositions: { select: { htmlEdited: true }, where: { propositionId } },
+            status: true,
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { id: ordreDuJourId, procesVerbalId: { not: null } },
     });
 
     if (!ordreDuJour?.procesVerbalId) return [];
@@ -296,8 +296,8 @@ export class InvalidateProcesVerbalUseCase {
       procesVerbalId: ordreDuJour.procesVerbalId,
     });
     const procesVerbalProposition = await this.db.tx.procesVerbalProposition.findFirst({
-      where: { versionId: procesVerbalVersionId, propositionId },
       select: { htmlEdited: true } satisfies Prisma.ProcesVerbalPropositionSelect,
+      where: { propositionId, versionId: procesVerbalVersionId },
     });
 
     const procesVerbalHtml = procesVerbalProposition?.htmlEdited ?? null;
@@ -310,9 +310,9 @@ export class InvalidateProcesVerbalUseCase {
 
     return [
       {
-        type: 'OrdreDuJourPropositionBlockEdited',
         id: ordreDuJour.procesVerbalId,
         payload: { propositionId },
+        type: 'OrdreDuJourPropositionBlockEdited',
       },
     ];
   }
@@ -321,7 +321,6 @@ export class InvalidateProcesVerbalUseCase {
     invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourPropositionsUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findFirst({
-      where: { id: query.invalidation.payload.ordreDuJourId, procesVerbalId: { not: null } },
       select: {
         id: true,
         procesVerbalId: true,
@@ -331,6 +330,7 @@ export class InvalidateProcesVerbalUseCase {
           select: { propositions: { select: { propositionId: true } }, status: true },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { id: query.invalidation.payload.ordreDuJourId, procesVerbalId: { not: null } },
     });
     if (!ordreDuJour?.procesVerbalId) return [];
 
@@ -344,7 +344,6 @@ export class InvalidateProcesVerbalUseCase {
 
     return [
       {
-        type: 'OrdreDuJourPropositionsUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
           propositions: items
@@ -357,11 +356,12 @@ export class InvalidateProcesVerbalUseCase {
             )
             .map((proposition) => ({
               issue: proposition.issue,
-              propositionId: proposition.id,
               membresDeportes: namedMembresOf(proposition.membresDeportes),
+              propositionId: proposition.id,
               rapporteurs: namedMembresOf(proposition.rapporteurs),
             })),
         },
+        type: 'OrdreDuJourPropositionsUpdated',
       },
     ];
   }
@@ -370,21 +370,21 @@ export class InvalidateProcesVerbalUseCase {
     invalidation: Extract<DocInvalidation, { type: 'OrdreDuJourDateUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const ordreDuJour = await this.db.tx.ordreDuJour.findUnique({
+      select: { id: true, procesVerbalId: true, sessionId: true } satisfies Prisma.OrdreDuJourSelect,
       where: { id: query.invalidation.payload.ordreDuJourId },
-      select: { id: true, sessionId: true, procesVerbalId: true } satisfies Prisma.OrdreDuJourSelect,
     });
 
     if (!ordreDuJour?.procesVerbalId) return [];
 
     return [
       {
-        type: 'OrdreDuJourDateUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
           currentDate: query.invalidation.payload.currentDate,
           ordreDuJourId: ordreDuJour.id,
           previousDate: query.invalidation.payload.previousDate,
         },
+        type: 'OrdreDuJourDateUpdated',
       },
     ];
   }
@@ -393,8 +393,8 @@ export class InvalidateProcesVerbalUseCase {
     invalidation: Extract<DocInvalidation, { type: 'SessionDateUpdated' }>;
   }): Promise<InvalidateProcesVerbalCommand[]> {
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { sessionId: query.invalidation.payload.sessionId, procesVerbalId: { not: null } },
-      select: { id: true, sessionId: true, procesVerbalId: true } satisfies Prisma.OrdreDuJourSelect,
+      select: { id: true, procesVerbalId: true, sessionId: true } satisfies Prisma.OrdreDuJourSelect,
+      where: { procesVerbalId: { not: null }, sessionId: query.invalidation.payload.sessionId },
     });
 
     return ordresDuJour
@@ -402,13 +402,13 @@ export class InvalidateProcesVerbalUseCase {
         isDefined(ordreDuJour.procesVerbalId),
       )
       .map((ordreDuJour) => ({
-        type: 'SessionDateUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
-          sessionId: ordreDuJour.sessionId,
           currentDate: query.invalidation.payload.currentDate,
           previousDate: query.invalidation.payload.previousDate,
+          sessionId: ordreDuJour.sessionId,
         },
+        type: 'SessionDateUpdated',
       }));
   }
 
@@ -418,16 +418,16 @@ export class InvalidateProcesVerbalUseCase {
     const { invalidation } = query;
 
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { sessionId: invalidation.payload.sessionId, procesVerbalId: { not: null } },
       select: {
         id: true,
         procesVerbalId: true,
         sessionId: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
-          select: { status: true, propositions: { select: { propositionId: true } } },
+          select: { propositions: { select: { propositionId: true } }, status: true },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { procesVerbalId: { not: null }, sessionId: invalidation.payload.sessionId },
     });
 
     const ordresDuJourWithProcesVerbal = ordresDuJour.filter(
@@ -450,7 +450,6 @@ export class InvalidateProcesVerbalUseCase {
       });
 
       output.push({
-        type: 'PropositionsRapporteursUpdated',
         id: ordreDuJour.procesVerbalId,
         payload: {
           propositions: items.map((proposition) => ({
@@ -458,6 +457,7 @@ export class InvalidateProcesVerbalUseCase {
             rapporteurs: namedMembresOf(proposition.rapporteurs),
           })),
         },
+        type: 'PropositionsRapporteursUpdated',
       });
     }
 

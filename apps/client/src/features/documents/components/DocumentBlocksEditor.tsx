@@ -34,6 +34,8 @@ export function DocumentBlocksEditor(props: {
       });
       return pending;
     },
+
+    // after selector, which TypeScript reads first to infer the type of a and b
     equalityFn: (a, b) => a.others === b?.others && a.propositions === b?.propositions,
   });
 

@@ -66,29 +66,29 @@ export class ListApiClientsQuery {
         const client = ApiClientRepository.toDomain(stored);
 
         return {
-          id: client.id,
-          name,
           allowedIps: stored.allowedIps,
           authLimitPerMinute: client.authLimitPerMinute,
+          canEndSecretRotation: client.canEndSecretRotation(query.now),
+          canRevoke: client.canRevoke(),
+          canRotateSecret: client.canRotateSecret(query.now),
+          canUpdate: client.canUpdate(),
+          id: client.id,
+          lastTokenIssuedAt: lastTokenIssuedAt?.toISOString() ?? null,
+          name,
           scopes: stored.scopes.map(({ limitPerMinute, scope }) => ({
             limitPerMinute,
             scope: listedScope(scope),
           })),
           status: servedStatus(client.status(query.now)),
-          lastTokenIssuedAt: lastTokenIssuedAt?.toISOString() ?? null,
-          canEndSecretRotation: client.canEndSecretRotation(query.now),
-          canRevoke: client.canRevoke(),
-          canRotateSecret: client.canRotateSecret(query.now),
-          canUpdate: client.canUpdate(),
         };
       }),
+      limitPerMinute: LIMIT_PER_MINUTE,
       scopes: API_SCOPES.map((id) => ({
         id,
         ...SCOPE_LABELS[id],
         defaultLimitPerMinute: DEFAULT_LIMITS_PER_MINUTE[id],
         routes: this.scopeRoutes.of(id),
       })),
-      limitPerMinute: LIMIT_PER_MINUTE,
       secretRotationDays: ROTATION_DAYS,
     };
   }
@@ -103,10 +103,15 @@ export class ListedApiClientsDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
-        name: z.string(),
         allowedIps: z.array(z.object({ ip: z.string() })),
         authLimitPerMinute: z.number().int(),
+        canEndSecretRotation: z.boolean(),
+        canRevoke: z.boolean(),
+        canRotateSecret: z.boolean(),
+        canUpdate: z.boolean(),
+        id: z.string(),
+        lastTokenIssuedAt: z.iso.datetime().nullable(),
+        name: z.string(),
         scopes: z.array(z.object({ limitPerMinute: z.number(), scope: ListedScopeSchema })),
         status: z.discriminatedUnion('value', [
           z.object({ value: z.literal('ACTIVE') }),
@@ -116,32 +121,27 @@ export class ListedApiClientsDto extends createZodDto(
           }),
           z.object({ since: z.iso.datetime(), value: z.literal('REVOKED') }),
         ]),
-        lastTokenIssuedAt: z.iso.datetime().nullable(),
-        canEndSecretRotation: z.boolean(),
-        canRevoke: z.boolean(),
-        canRotateSecret: z.boolean(),
-        canUpdate: z.boolean(),
       }),
     ),
+    limitPerMinute: z
+      .object({ max: z.number().int(), min: z.number().int() })
+      .meta({ description: 'The bounds of a limit, for the authentication as for a scope' }),
     scopes: z
       .array(
         z.object({
-          id: z.enum(API_SCOPES),
-          label: z.string(),
-          shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
           defaultLimitPerMinute: z
             .number()
             .int()
             .meta({ description: 'The limit a client gets when the scope is opened to it' }),
+          id: z.enum(API_SCOPES),
+          label: z.string(),
           routes: z
             .array(z.object({ method: z.string(), path: z.string() }))
             .meta({ description: 'The routes the scope opens, sorted by path then method' }),
+          shortLabel: z.string().meta({ description: 'Names the scope where room is short, as in a table' }),
         }),
       )
       .meta({ description: 'The scopes a client may be given, each opening one or more routes' }),
-    limitPerMinute: z
-      .object({ min: z.number().int(), max: z.number().int() })
-      .meta({ description: 'The bounds of a limit, for the authentication as for a scope' }),
     secretRotationDays: z
       .object({ default: z.number().int(), max: z.number().int() })
       .meta({ description: 'How many days the replaced secret may stay valid after a rotation' }),

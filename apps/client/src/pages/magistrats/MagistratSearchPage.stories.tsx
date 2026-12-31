@@ -139,17 +139,17 @@ function MagistratSearchPageStory(props: { search: string; view: StoryView }) {
 }
 
 const meta = {
-  args: { search: '', view: 'sg' },
+  title: 'Pages/MagistratSearch',
+  component: MagistratSearchPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     search: { control: 'text', description: 'bernard finds two pages, zzz finds nothing' },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { search: '', view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(searchHandler);
   },
-  component: MagistratSearchPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/MagistratSearch',
 } satisfies Meta<typeof MagistratSearchPageStory>;
 
 export default meta;

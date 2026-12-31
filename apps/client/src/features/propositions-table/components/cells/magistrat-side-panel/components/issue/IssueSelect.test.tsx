@@ -8,9 +8,9 @@ import { makeSessionProposition } from '@/test-utils/factories/session-propositi
 import { IssueSelect } from './IssueSelect';
 
 const mocks = vi.hoisted(() => ({
-  waitForIssueComment: vi.fn(),
   mutate: vi.fn(),
   reset: vi.fn(),
+  waitForIssueComment: vi.fn(),
 }));
 
 vi.mock('@/features/propositions-table/context/propositions-table.context', async () => {
@@ -19,8 +19,8 @@ vi.mock('@/features/propositions-table/context/propositions-table.context', asyn
   return {
     usePropositionsTable: () => ({
       formation: 'SIEGE',
-      sessionId: 'session-1',
       issues: makeSessionIssues('SIEGE'),
+      sessionId: 'session-1',
     }),
   };
 });
@@ -53,7 +53,7 @@ describe('IssueSelect', () => {
 
   it('clears the active issue without opening the comment dialog', async () => {
     const user = userEvent.setup();
-    renderSelect({ content: { issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null } } });
+    renderSelect({ content: { issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' } } });
 
     await user.click(screen.getByRole('button', { name: "Ajouter l'issue CONFORME" }));
     await user.click(await screen.findByRole('option', { name: 'CONFORME' }));
@@ -101,7 +101,7 @@ describe('IssueSelect', () => {
   it('keeps the current comment when the new issue needs none', async () => {
     const user = userEvent.setup();
     renderSelect({
-      content: { issue: { value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE', comment: 'Déjà écrit' } },
+      content: { issue: { comment: 'Déjà écrit', value: 'AVIS_NON_CONFORME_OU_DEFAVORABLE' } },
     });
 
     await user.click(screen.getByRole('button', { name: "Ajouter l'issue NON CONFORME" }));
@@ -117,7 +117,7 @@ describe('IssueSelect', () => {
   it('prefills the dialog with the current comment when the new issue needs one', async () => {
     mocks.waitForIssueComment.mockResolvedValue({ type: 'comment', value: 'Corrigé' });
     const user = userEvent.setup();
-    renderSelect({ content: { issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: 'Déjà écrit' } } });
+    renderSelect({ content: { issue: { comment: 'Déjà écrit', value: 'AVIS_CONFORME_OU_FAVORABLE' } } });
 
     await user.click(screen.getByRole('button', { name: "Ajouter l'issue CONFORME" }));
     await user.click(await screen.findByRole('option', { name: 'NON CONFORME' }));

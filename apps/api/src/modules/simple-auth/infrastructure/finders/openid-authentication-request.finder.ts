@@ -22,7 +22,6 @@ export class OpenIdAuthenticationRequestFinder {
     provider: string;
   }> {
     const found = await this.db.tx.openIdRequest.findUnique({
-      where: { primaryKey: { provider: query.provider, id: query.state } },
       select: {
         challenge: true,
         createdAt: true,
@@ -31,6 +30,7 @@ export class OpenIdAuthenticationRequestFinder {
         nonce: true,
         provider: true,
       } satisfies Prisma.OpenIdRequestSelect,
+      where: { primaryKey: { id: query.state, provider: query.provider } },
     });
 
     if (!found) {
@@ -40,8 +40,8 @@ export class OpenIdAuthenticationRequestFinder {
 
     return {
       ...found,
-      id: makeId('OpenIdRequest', found.id),
       challenge: Buffer.from(found.challenge),
+      id: makeId('OpenIdRequest', found.id),
       nonce: Buffer.from(found.nonce),
     };
   }

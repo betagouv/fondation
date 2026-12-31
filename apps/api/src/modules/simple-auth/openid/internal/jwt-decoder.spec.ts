@@ -28,43 +28,43 @@ function signJwt(privateKey: KeyObject, kid: string, payload: Record<string, unk
 
 describe('JwtDecoder', () => {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const jwk: Jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'key-1', alg: 'RS256' } as Jwk;
+  const jwk: Jwk = { ...publicKey.export({ format: 'jwk' }), alg: 'RS256', kid: 'key-1' } as Jwk;
   const verifier = new JwtDecoder(
-    { clientId: AUDIENCE, keys: [jwk], issuer: ISSUER } as unknown as OpenIdConfig,
+    { clientId: AUDIENCE, issuer: ISSUER, keys: [jwk] } as unknown as OpenIdConfig,
     { state: { nonce: Buffer.from('nonce-abc') } } as unknown as OpenIdAuthenticationRequest,
   );
 
   const validPayload = {
-    iss: ISSUER,
     aud: AUDIENCE,
-    sub: 'user-123',
-    nonce: Buffer.from('nonce-abc').toString('base64url'),
     exp: Math.floor(NOW.getTime() / 1000) + 60,
+    iss: ISSUER,
+    nonce: Buffer.from('nonce-abc').toString('base64url'),
+    sub: 'user-123',
   };
 
   it('returns the payload of a valid token', () => {
     const token = signJwt(privateKey, 'key-1', validPayload);
 
-    expect(verifier.decode({ token, now: NOW })).toMatchObject({ sub: 'user-123' });
+    expect(verifier.decode({ now: NOW, token })).toMatchObject({ sub: 'user-123' });
   });
 
   it('rejects a token whose signature was tampered with', () => {
     const token = signJwt(privateKey, 'key-1', validPayload);
     const tampered = `${token.slice(0, -4)}aaaa`;
 
-    expect(() => verifier.decode({ token: tampered, now: NOW })).toThrow(JwtInvalidSignature);
+    expect(() => verifier.decode({ now: NOW, token: tampered })).toThrow(JwtInvalidSignature);
   });
 
   it('rejects an invalid token signature', () => {
     const other = generateKeyPairSync('rsa', { modulusLength: 2048 });
     const token = signJwt(other.privateKey, 'key-1', validPayload);
 
-    expect(() => verifier.decode({ token, now: NOW })).toThrow(JwtInvalidSignature);
+    expect(() => verifier.decode({ now: NOW, token })).toThrow(JwtInvalidSignature);
   });
 
   it('rejects an unknown key', () => {
     const token = signJwt(privateKey, 'unknown-key', validPayload);
-    expect(() => verifier.decode({ token, now: NOW })).toThrow(JwtUnknownKey);
+    expect(() => verifier.decode({ now: NOW, token })).toThrow(JwtUnknownKey);
   });
 
   it('rejects an expired token', () => {
@@ -73,28 +73,28 @@ describe('JwtDecoder', () => {
       exp: Math.floor(NOW.getTime() / 1000) - 1,
     });
 
-    expect(() => verifier.decode({ token, now: NOW })).toThrow(JwtExpired);
+    expect(() => verifier.decode({ now: NOW, token })).toThrow(JwtExpired);
   });
 
   it('accepts a token without audience nor nonce, as a userinfo', () => {
     const { aud: _aud, nonce: _nonce, ...userInfo } = validPayload;
     const token = signJwt(privateKey, 'key-1', userInfo);
 
-    expect(verifier.decode({ token, now: NOW })).toMatchObject({ sub: 'user-123' });
+    expect(verifier.decode({ now: NOW, token })).toMatchObject({ sub: 'user-123' });
   });
 
   describe('decodeIdToken', () => {
     it('returns the payload of a valid id token', () => {
       const token = signJwt(privateKey, 'key-1', validPayload);
 
-      expect(verifier.decodeIdToken({ token, now: NOW })).toMatchObject({ sub: 'user-123' });
+      expect(verifier.decodeIdToken({ now: NOW, token })).toMatchObject({ sub: 'user-123' });
     });
 
     it('rejects an id token without nonce', () => {
       const { nonce: _nonce, ...payload } = validPayload;
       const token = signJwt(privateKey, 'key-1', payload);
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtInvalidNonce);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtInvalidNonce);
     });
 
     it('rejects a nonce mismatch', () => {
@@ -103,20 +103,20 @@ describe('JwtDecoder', () => {
         nonce: Buffer.from('other-nonce').toString('base64url'),
       });
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtInvalidNonce);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtInvalidNonce);
     });
 
     it('rejects an id token without audience', () => {
       const { aud: _aud, ...payload } = validPayload;
       const token = signJwt(privateKey, 'key-1', payload);
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtUnexpectedAudience);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtUnexpectedAudience);
     });
 
     it('rejects an id token issued for another client', () => {
       const token = signJwt(privateKey, 'key-1', { ...validPayload, aud: 'other-client' });
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtUnexpectedAudience);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtUnexpectedAudience);
     });
 
     it('accepts several audiences when the authorized party is the client', () => {
@@ -126,7 +126,7 @@ describe('JwtDecoder', () => {
         azp: AUDIENCE,
       });
 
-      expect(verifier.decodeIdToken({ token, now: NOW })).toMatchObject({ sub: 'user-123' });
+      expect(verifier.decodeIdToken({ now: NOW, token })).toMatchObject({ sub: 'user-123' });
     });
 
     it('rejects several audiences when the authorized party is another client', () => {
@@ -136,13 +136,13 @@ describe('JwtDecoder', () => {
         azp: 'other-client',
       });
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtUnexpectedAudience);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtUnexpectedAudience);
     });
 
     it('rejects a single audience when the authorized party is another client', () => {
       const token = signJwt(privateKey, 'key-1', { ...validPayload, azp: 'other-client' });
 
-      expect(() => verifier.decodeIdToken({ token, now: NOW })).toThrow(JwtUnexpectedAudience);
+      expect(() => verifier.decodeIdToken({ now: NOW, token })).toThrow(JwtUnexpectedAudience);
     });
   });
 
@@ -152,7 +152,7 @@ describe('JwtDecoder', () => {
       email: 'email@domain.tld',
     });
 
-    const decoded = verifier.decode({ token, now: NOW, schema: z.object({ email: z.email() }) });
+    const decoded = verifier.decode({ now: NOW, schema: z.object({ email: z.email() }), token });
     expect(decoded.email).toBeDefined();
 
     const invalidToken = signJwt(privateKey, 'key-1', {
@@ -162,9 +162,9 @@ describe('JwtDecoder', () => {
 
     expect(() =>
       verifier.decode({
-        token: invalidToken,
         now: NOW,
         schema: z.object({ email: z.email() }),
+        token: invalidToken,
       }),
     ).toThrow(z.ZodError);
   });

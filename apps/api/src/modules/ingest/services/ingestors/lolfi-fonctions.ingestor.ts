@@ -38,19 +38,19 @@ export class LolfiFonctionsIngestor {
       }
 
       await self.flush({
-        items: accumulator,
         fileId: options.file.id,
+        items: accumulator,
         jobId: options.job.id,
         result: mappingResult,
       });
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'fonctions',
-      schema: RawFonctionSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawFonctionSchema,
+      tag: 'fonctions',
     });
 
     return { success: success && mappingResult.success };
@@ -73,23 +73,23 @@ export class LolfiFonctionsIngestor {
 const RawFonctionSchema = z.object({
   fonction: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty(),
-  tri: z.coerce.number().int().gte(-32_768).lte(32_767),
   lieufc: z
     .union([z.literal('0'), z.literal('1'), z.literal('2')], {
       error: (iss) => `0, 1 ou 2 attendu, ${JSON.stringify(iss.input)} reçu`,
     })
     .transform((x) => (x === '0' ? null : x === '1' ? 'SIEGE' : 'PARQUET')),
+  tri: z.coerce.number().int().gte(-32_768).lte(32_767),
 
-  fonction_m: z.string().trim().nonempty().nullable(),
-  fonction_mp: z.string().trim().nonempty().nullable(),
-  fonction_f: z.string().trim().nonempty().nullable(),
-  fonction_fp: z.string().trim().nonempty().nullable(),
   complement: z
     .string()
     .trim()
     .nonempty()
     .nullable()
     .transform((x) => x?.replace(/:codejur/, '{codejur}') ?? null),
+  fonction_f: z.string().trim().nonempty().nullable(),
+  fonction_fp: z.string().trim().nonempty().nullable(),
+  fonction_m: z.string().trim().nonempty().nullable(),
+  fonction_mp: z.string().trim().nonempty().nullable(),
 });
 
 type RawFonction = z.infer<typeof RawFonctionSchema>;

@@ -23,13 +23,13 @@ export class ActedPropositionsFinder {
     assertPgParams(query.propositionIds);
 
     const propositions = await this.db.tx.noticeDeRestitutionProposition.findMany({
+      distinct: ['propositionId'],
+      select: { propositionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
       where: {
         issue: { in: [...FINAL_DOC_ISSUES_PROPOSITION] },
         noticeDeRestitution: { hasRestitution: true },
         propositionId: { in: [...query.propositionIds] },
       },
-      select: { propositionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
-      distinct: ['propositionId'],
     });
 
     const restitueIds = new Set(

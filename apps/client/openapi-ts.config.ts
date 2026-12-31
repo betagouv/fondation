@@ -5,9 +5,6 @@ import { defineConfig } from '@hey-api/openapi-ts';
 export default defineConfig({
   input: 'http://localhost:3000/openapi/root.json',
   output: {
-    indexFile: false,
-    path: 'src/generated/api',
-    importFileExtension: '.ts',
     fileName: { suffix: null },
     header: [
       `/* oxlint-disable */`,
@@ -16,11 +13,17 @@ export default defineConfig({
       `// Licensed under the Apache License, Version 2.0`,
       '//',
     ],
+    importFileExtension: '.ts',
+    indexFile: false,
+    path: 'src/generated/api',
+  },
+  parser: {
+    pagination: { keywords: [] },
   },
   plugins: [
     {
-      name: '@hey-api/typescript',
       definitions: (name: string) => name.replace(/Output$/, ''),
+      name: '@hey-api/typescript',
     },
     {
       name: '@hey-api/client-fetch',
@@ -29,14 +32,11 @@ export default defineConfig({
     },
     {
       name: '@hey-api/sdk',
-      transformer: false,
       operations: {
-        strategy: 'byTags',
         containerName: { casing: 'camelCase' },
+        strategy: 'byTags',
       },
+      transformer: false,
     },
   ],
-  parser: {
-    pagination: { keywords: [] },
-  },
 });

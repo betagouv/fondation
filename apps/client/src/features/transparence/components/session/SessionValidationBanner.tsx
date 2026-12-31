@@ -16,7 +16,6 @@ export function SessionValidationBanner(props: { session: { id: string; isValida
     if (!user) return;
 
     const { isConfirmed } = await confirmation.waitForConfirmation({
-      title: formatMessage({ defaultMessage: 'Valider les données de la session\u00A0?' }),
       content: (
         <p>
           <FormattedMessage
@@ -31,6 +30,7 @@ export function SessionValidationBanner(props: { session: { id: string; isValida
         cancel: formatMessage({ defaultMessage: 'Annuler' }),
         confirm: formatMessage({ defaultMessage: 'Valider les données' }),
       },
+      title: formatMessage({ defaultMessage: 'Valider les données de la session\u00A0?' }),
     });
 
     if (!isConfirmed) return;

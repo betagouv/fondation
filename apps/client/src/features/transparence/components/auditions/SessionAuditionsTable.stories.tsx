@@ -111,7 +111,9 @@ function SessionAuditionsTableStory(props: {
 }
 
 const meta = {
-  args: { publicationStatus: 'UNPUBLISHED_CHANGES', sessionId: 'few', view: 'sg' },
+  title: 'Session/GDS/SessionAuditionsTable',
+  component: SessionAuditionsTableStory,
+  parameters: { layout: 'padded' },
   argTypes: {
     publicationStatus: {
       control: 'inline-radio',
@@ -120,12 +122,10 @@ const meta = {
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { publicationStatus: 'UNPUBLISHED_CHANGES', sessionId: 'few', view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...auditionsHandlers);
   },
-  component: SessionAuditionsTableStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionAuditionsTable',
 } satisfies Meta<typeof SessionAuditionsTableStory>;
 
 export default meta;

@@ -17,12 +17,12 @@ export const useFoundJuridictionsQuery = (
 ) =>
   useQuery({
     placeholderData: (prev) => prev,
-    queryKey: juridictionKeys.searchJuridiction(options),
     queryFn: () =>
       $api.juridictions
         .search({
-          query: { search: options.search, includeIds: options.includeIds?.join(',') },
+          query: { includeIds: options.includeIds?.join(','), search: options.search },
           throwOnError: true,
         })
         .then(({ data }) => data),
+    queryKey: juridictionKeys.searchJuridiction(options),
   });

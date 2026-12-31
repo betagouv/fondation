@@ -113,17 +113,17 @@ function SessionAttachmentsTabStory(props: { isArchived: boolean; sessionId: str
 }
 
 const meta = {
-  args: { isArchived: false, sessionId: 'few', view: 'sg' },
+  title: 'Session/GDS/SessionAttachmentsTable',
+  component: SessionAttachmentsTabStory,
+  parameters: { layout: 'padded' },
   argTypes: {
     sessionId: { control: 'inline-radio', options: Object.keys(sessions) },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { isArchived: false, sessionId: 'few', view: 'sg' },
   beforeEach: ({ msw }) => {
     msw.use(...attachmentsHandlers);
   },
-  component: SessionAttachmentsTabStory,
-  parameters: { layout: 'padded' },
-  title: 'Session/GDS/SessionAttachmentsTable',
 } satisfies Meta<typeof SessionAttachmentsTabStory>;
 
 export default meta;

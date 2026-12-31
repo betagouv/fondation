@@ -91,7 +91,9 @@ function ObservationDetailsPageStory(props: {
 }
 
 const meta = {
-  args: { followUp: OBSERVATION.followUp, isImpersonated: false, view: 'sg' },
+  title: 'Pages/Details/Observation',
+  component: ObservationDetailsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     followUp: {
       control: 'inline-radio',
@@ -105,6 +107,7 @@ const meta = {
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { followUp: OBSERVATION.followUp, isImpersonated: false, view: 'sg' },
   beforeEach: ({ args, msw }) => {
     const view = args.isImpersonated ? 'membre' : args.view;
     msw.use(
@@ -121,9 +124,6 @@ const meta = {
       ),
     );
   },
-  component: ObservationDetailsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Observation',
 } satisfies Meta<typeof ObservationDetailsPageStory>;
 
 export default meta;

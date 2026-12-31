@@ -23,7 +23,7 @@ export const DEFAULT_LIMITS_PER_MINUTE = {
  * The calls a minute an administrator may allow: at least one, a route being closed rather than set to 0, and well under
  * the 32-bit integers the limits are stored in
  */
-export const LIMIT_PER_MINUTE = { min: 1, max: 10_000 } as const;
+export const LIMIT_PER_MINUTE = { max: 10_000, min: 1 } as const;
 
 /**
  * How many calls of an IP may be refused (401, 403) in a minute, all routes together, before it is turned away

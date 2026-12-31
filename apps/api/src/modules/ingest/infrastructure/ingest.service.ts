@@ -49,8 +49,8 @@ export class IngestService {
       }
   > {
     const runningJob = await this.db.tx.ingestionJob.findFirst({
-      where: { status: 'RUNNING' },
       select: { id: true, startedAt: true } satisfies Prisma.IngestionJobSelect,
+      where: { status: 'RUNNING' },
     });
 
     if (runningJob) {
@@ -69,15 +69,15 @@ export class IngestService {
     const jobId = await this.db.withTransaction(() => this.prepareJob({ result, start }));
 
     if (!result.success) {
-      return { id: jobId, status: 'FAILED', errors: result.errors };
+      return { errors: result.errors, id: jobId, status: 'FAILED' };
     }
 
     try {
       const metadata = await this.jobs.runDetached(jobId);
       await this.db.tx.ingestionJob
         .update({
-          where: { id: jobId },
           data: { metadata: metadata.toJSON() },
+          where: { id: jobId },
         })
         .catch((error) => {
           this.logger.error(`Failed recording metadata for job #${jobId}`, error);
@@ -85,20 +85,20 @@ export class IngestService {
     } catch (e) {
       await this.db.tx.ingestionJob
         .update({
-          where: { id: jobId },
           data: {
             messages: { create: { text: describeErrorWithoutSecrets(e) } },
             status: 'FAILED',
           },
+          where: { id: jobId },
         })
         .catch((prismaError) => {
           this.logger.error(`Failed failing job #${jobId}`, prismaError);
         });
 
       return {
+        errors: [{ message: `Erreur technique`, type: 'Unknown' }],
         id: jobId,
         status: 'FAILED',
-        errors: [{ type: 'Unknown', message: `Erreur technique` }],
       };
     }
 
@@ -109,14 +109,14 @@ export class IngestService {
     const endedAt = this.clock.now();
 
     await this.db.tx.ingestionJob.update({
+      data: { endedAt, status: 'FAILED' },
       where: { id: jobId },
-      data: { status: 'FAILED', endedAt },
     });
 
     await this.db.tx.ingestionJobFile
       .updateMany({
+        data: { endedAt, status: 'FAILED' },
         where: { jobId, status: { notIn: ['FAILED', 'SUCCEEDED', 'CANCELED'] } },
-        data: { status: 'FAILED', endedAt },
       })
       .catch((error) => {
         this.logger.error(`Failed failing the files of job #${jobId}`, error);
@@ -134,18 +134,18 @@ export class IngestService {
   private async prepareJob(props: { start: Date; result: IngestedLolfiArchive }): Promise<number> {
     const now = this.clock.now();
     const job = await this.db.tx.ingestionJob.create({
-      select: { id: true } satisfies Prisma.IngestionJobSelect,
       data: props.result.success
         ? { status: 'IDLE' }
-        : { status: 'FAILED', startedAt: props.start, endedAt: now },
+        : { endedAt: now, startedAt: props.start, status: 'FAILED' },
+      select: { id: true } satisfies Prisma.IngestionJobSelect,
     });
 
     if (props.result.success) {
       await this.db.tx.ingestionJobFile.createMany({
         data: props.result.data.map((file) => ({
-          jobId: job.id,
           fileId: file.id,
           fileSha256: file.sha256,
+          jobId: job.id,
           status: 'IDLE',
         })),
       });
@@ -153,8 +153,8 @@ export class IngestService {
       for (const file of withLolfiFileRequirements(props.result.data)) {
         await this.db.tx.ingestionJobRequirement.createMany({
           data: file.requirements.map(({ requiredFileId }) => ({
-            jobId: job.id,
             jobFileId: file.id,
+            jobId: job.id,
             requiredFileId: requiredFileId,
           })),
         });
@@ -174,8 +174,8 @@ export class IngestService {
   async checkIngestionFreshness(): Promise<{ stale: boolean; lastSuccessAt: Date | null }> {
     const lastSucceededJob = await this.db.tx.ingestionJob.findFirst({
       orderBy: { endedAt: 'desc' },
-      where: { status: 'SUCCEEDED' },
       select: { endedAt: true } satisfies Prisma.IngestionJobSelect,
+      where: { status: 'SUCCEEDED' },
     });
 
     const lastSuccessAt = lastSucceededJob?.endedAt ?? null;

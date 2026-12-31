@@ -15,8 +15,14 @@ export class SearchJuridictionsQuery {
   }): Promise<ListedJuridictions> {
     const { items } = await this.db.withTransaction(async () => {
       const juridictions = await this.db.tx.juridiction.findMany({
-        take: 20,
         orderBy: [{ codejur: 'asc' }],
+        select: {
+          codejur: true,
+          libelle: true,
+          typeJur: true,
+          ville: true,
+        } satisfies Prisma.JuridictionSelect,
+        take: 20,
         where: {
           AND: [
             { codejur: { not: { startsWith: 'TI' } } },
@@ -35,24 +41,18 @@ export class SearchJuridictionsQuery {
             },
           ],
         },
-        select: {
-          codejur: true,
-          libelle: true,
-          typeJur: true,
-          ville: true,
-        } satisfies Prisma.JuridictionSelect,
       });
 
       if (query.includeIds) {
         const includedJuridictions = await this.db.tx.juridiction.findMany({
-          where: { codejur: { in: query.includeIds as string[] } },
+          orderBy: [{ codejur: 'asc' }],
           select: {
             codejur: true,
             libelle: true,
             typeJur: true,
             ville: true,
           } satisfies Prisma.JuridictionSelect,
-          orderBy: [{ codejur: 'asc' }],
+          where: { codejur: { in: query.includeIds as string[] } },
         });
 
         juridictions.unshift(...includedJuridictions);

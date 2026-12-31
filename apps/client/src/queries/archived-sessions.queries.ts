@@ -31,7 +31,6 @@ export const useInfiniteArchivedGdsSessionsQuery = (options: {
   sorting: ArchivedSessionsSorting;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedArchivedSessionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -49,4 +48,6 @@ export const useInfiniteArchivedGdsSessionsQuery = (options: {
         .then(({ data = null }) => data),
     queryKey: archivedSessionKeys.listArchivedGdsSessions(options),
     select: selectArchivedSessions,
+
+    getNextPageParam: (lastPage: ListedArchivedSessionsDto | null) => lastPage?.nextPageIndex,
   });

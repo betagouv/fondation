@@ -75,6 +75,7 @@ const PROPOSITION: DetailedPropositionDto = {
   id: RAPPORT.propositionId,
   isArchived: false,
   juridictionSheetRequired: false,
+  membresDeportes: [],
   memo: null,
   missingEvaluation: false,
   missingEvaluationComment: null,
@@ -82,9 +83,8 @@ const PROPOSITION: DetailedPropositionDto = {
   nonDeportableMembres: [],
   observations: [],
   priorites: ['ETOILE'],
-  membresDeportes: [],
-  rapporteurWarnings: [],
   rapporteurs: [{ firstName: 'Jean', id: STORY_USERS.membre.id, lastName: 'Petit' }],
+  rapporteurWarnings: [],
   synthese: null,
 };
 
@@ -130,7 +130,9 @@ function RapportOverviewPageStory(props: { isImpersonated: boolean; view: StoryV
 }
 
 const meta = {
-  args: { isImpersonated: false, view: 'membre' },
+  title: 'Pages/Details/Rapport',
+  component: RapportOverviewPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     isImpersonated: {
       control: 'boolean',
@@ -139,6 +141,7 @@ const meta = {
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: { isImpersonated: false, view: 'membre' },
   beforeEach: ({ args, msw }) => {
     msw.use(
       ...syntheseObservationsHandlers,
@@ -161,9 +164,6 @@ const meta = {
       ),
     );
   },
-  component: RapportOverviewPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Rapport',
 } satisfies Meta<typeof RapportOverviewPageStory>;
 
 export default meta;

@@ -13,12 +13,12 @@ export class JuridictionsController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get()
-  @ZodResponse({ type: ListedJuridictions, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedJuridictions })
   @UsePipes(ZodValidationPipe)
   search(@Query() query: SearchJuridictionQueryDto): Promise<ListedJuridictions> {
     return this.juridictions.search({
-      search: query.search,
       includeIds: query.includeIds,
+      search: query.search,
     });
   }
 }

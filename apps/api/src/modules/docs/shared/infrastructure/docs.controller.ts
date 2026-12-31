@@ -36,7 +36,7 @@ export class DocsController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/representants-dsj')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ type: FoundRepresentantsDsjDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: FoundRepresentantsDsjDto })
   searchRepresentantDsj(@Query() query: SearchRepresentantsDsjQueryDto): Promise<FoundRepresentantsDsjDto> {
     return this.docs.searchRepresentantsDsj({ search: query.search });
   }
@@ -52,7 +52,7 @@ export class DocsController {
     @AuthedUser() user: { id: string },
     @Body() { name }: CreateRepresentantDsjDto,
   ): Promise<CreatedRepresentantDsjDto> {
-    return this.docs.createRepresentantDsj({ name, authorId: user.id });
+    return this.docs.createRepresentantDsj({ authorId: user.id, name });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -65,7 +65,7 @@ export class DocsController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/docs')
-  @ZodResponse({ type: FoundSessionDocsDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: FoundSessionDocsDto })
   findSessionDocs(@Param('sessionId') sessionId: string): Promise<FoundSessionDocsDto> {
     return this.docs.findSessionDocs({ sessionId });
   }
@@ -73,8 +73,8 @@ export class DocsController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/readiness')
   @ZodResponse({
-    type: DocGenerationSessionReadinessDto,
     status: HttpStatus.OK,
+    type: DocGenerationSessionReadinessDto,
   })
   isSessionReadyForDocGeneration(
     @Param('sessionId') sessionId: string,
@@ -84,7 +84,7 @@ export class DocsController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/sessions/:sessionId/propositions')
-  @ZodResponse({ type: FoundOrdreDuJourPropositions, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: FoundOrdreDuJourPropositions })
   findOrdreDuJourPropositions(@Param('sessionId') sessionId: string): Promise<FoundOrdreDuJourPropositions> {
     return this.docs.findDocsPropositions({ sessionId });
   }

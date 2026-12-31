@@ -35,18 +35,18 @@ describe('TimeOnly', () => {
 
   describe('toScheduledDate', () => {
     it('should combine a date-only and a time-only into a local date', () => {
-      const date = toScheduledDate({ year: 2026, month: 9, day: 15 }, { hours: 14, minutes: 30, seconds: 0 });
+      const date = toScheduledDate({ day: 15, month: 9, year: 2026 }, { hours: 14, minutes: 30, seconds: 0 });
       expect(date).toEqual(new Date(2026, 8, 15, 14, 30, 0));
     });
 
     it('should return null when the pair is incomplete', () => {
-      expect(toScheduledDate({ year: 2026, month: 9, day: 15 }, null)).toBeNull();
+      expect(toScheduledDate({ day: 15, month: 9, year: 2026 }, null)).toBeNull();
       expect(toScheduledDate(null, { hours: 14, minutes: 30, seconds: 0 })).toBeNull();
     });
   });
 
   describe('isPastSchedule', () => {
-    const date = { year: 2026, month: 9, day: 15 };
+    const date = { day: 15, month: 9, year: 2026 };
     const time = { hours: 14, minutes: 30, seconds: 0 };
 
     it('should be true once the schedule has passed', () => {

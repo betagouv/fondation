@@ -221,11 +221,11 @@ export class GetObservationDetailsQuery {
 }
 
 const ObservationAttachmentSchema = z.object({
+  addedAt: z.iso.datetime(),
+  addedBy: writerSchema,
   id: z.string(),
   name: z.string(),
   size: z.number().int().nullable(),
-  addedAt: z.iso.datetime(),
-  addedBy: writerSchema,
 });
 
 const ScreenshotSchema = z.object({
@@ -236,47 +236,47 @@ const ScreenshotSchema = z.object({
 const MembreCommentSchema = z.discriminatedUnion('visibility', [
   privateContentSchema,
   z.object({
-    visibility: z.literal('VISIBLE'),
     comment: z.string(),
     screenshots: z.array(ScreenshotSchema.safeExtend({ url: z.url() })),
+    visibility: z.literal('VISIBLE'),
   }),
 ]);
 
 const RelatedPropositionSchema = z.object({
-  observationId: z.string(),
-  propositionId: z.string(),
-  number: z.number().nullable(),
   magistratName: z.string(),
-  proposedPoste: z.string().nullable(),
+  number: z.number().nullable(),
   observationDate: dateOnlyJsonSchema,
+  observationId: z.string(),
+  proposedPoste: z.string().nullable(),
+  propositionId: z.string(),
 });
 
 export class GetObservationDetailsResponseDto extends createZodDto(
   z.object({
-    id: z.string(),
+    attachments: z.array(ObservationAttachmentSchema),
+    canComment: z.boolean(),
     canEdit: z.boolean(),
     canManageAttachments: z.boolean().describe('renaming or detaching the attachments, not adding some'),
-    canComment: z.boolean(),
-    isArchived: z.boolean(),
-    receptionDate: dateOnlyJsonSchema,
-    observant: z.object({
-      id: z.string(),
-      name: z.string(),
-      biography: z.string().nullable(),
-      audition: auditionScheduleSchema.nullable(),
-      auditionScheduling: z.enum(['SCHEDULABLE', ...UNSCHEDULABLE_REASONS]),
-      externalUrl: z.url(),
-    }),
-    observedMagistrat: z.object({
-      name: z.string(),
-      proposedPoste: z.string().nullable(),
-      detectedMagistratId: z.string().nullable(),
-    }),
     description: z.string(),
     followUp: z.enum(ObservationFollowUp.enum).nullable(),
     followUpComment: z.string().nullable(),
-    attachments: z.array(ObservationAttachmentSchema),
-    relatedPropositions: z.array(RelatedPropositionSchema),
+    id: z.string(),
+    isArchived: z.boolean(),
     membreComment: MembreCommentSchema.nullable(),
+    observant: z.object({
+      audition: auditionScheduleSchema.nullable(),
+      auditionScheduling: z.enum(['SCHEDULABLE', ...UNSCHEDULABLE_REASONS]),
+      biography: z.string().nullable(),
+      externalUrl: z.url(),
+      id: z.string(),
+      name: z.string(),
+    }),
+    observedMagistrat: z.object({
+      detectedMagistratId: z.string().nullable(),
+      name: z.string(),
+      proposedPoste: z.string().nullable(),
+    }),
+    receptionDate: dateOnlyJsonSchema,
+    relatedPropositions: z.array(RelatedPropositionSchema),
   }),
 ) {}

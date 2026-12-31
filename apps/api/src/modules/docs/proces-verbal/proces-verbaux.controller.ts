@@ -64,7 +64,7 @@ export class ProcesVerbauxController {
   @HasRole('SECRETARIAT_GENERAL')
   @Post('/sessions/:sessionId/proces-verbaux')
   @UsePipes(ZodValidationPipe)
-  @ZodResponse({ type: CreatedProcesVerbalDto, status: HttpStatus.CREATED })
+  @ZodResponse({ status: HttpStatus.CREATED, type: CreatedProcesVerbalDto })
   @LogAction('DOCUMENT_CREATED', createdDocument('PROCES_VERBAL'))
   createProcesVerbal(
     @Param('sessionId') sessionId: string,
@@ -97,8 +97,8 @@ export class ProcesVerbauxController {
     @Query() query: ListOrdresDuJourForNewProcesVerbalQueryDto,
   ): Promise<FoundOrdresDuJourDto> {
     return this.procesVerbaux.listOrdresDuJourForNewProcesVerbal({
-      sessionId,
       ignoreProcesVerbalId: query.ignoreProcesVerbalId,
+      sessionId,
     });
   }
 
@@ -113,8 +113,8 @@ export class ProcesVerbauxController {
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/proces-verbaux/:procesVerbalId')
   @ZodResponse({
-    type: DetailedProcesVerbalMetadataDto,
     status: HttpStatus.OK,
+    type: DetailedProcesVerbalMetadataDto,
   })
   detailsProcesVerbal(
     @AuthedUser() authUser: { id: string },
@@ -155,7 +155,7 @@ export class ProcesVerbauxController {
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
   ): Promise<void> {
-    return this.procesVerbaux.validateProcesVerbal({ id: procesVerbalId, authorId: authUser.id });
+    return this.procesVerbaux.validateProcesVerbal({ authorId: authUser.id, id: procesVerbalId });
   }
 
   @HasRole('SECRETARIAT_GENERAL')
@@ -169,7 +169,7 @@ export class ProcesVerbauxController {
 
   @HasRole('SECRETARIAT_GENERAL')
   @Get('/proces-verbaux/:procesVerbalId/blocks')
-  @ZodResponse({ type: DetailedProcesVerbalDocumentDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: DetailedProcesVerbalDocumentDto })
   detailsProcesVerbalDocument(
     @AuthedUser() authUser: { id: string },
     @Param('procesVerbalId') procesVerbalId: string,
@@ -189,8 +189,8 @@ export class ProcesVerbauxController {
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalIntro({
       authorId: authUser.id,
-      id: procesVerbalId,
       html: body.html,
+      id: procesVerbalId,
       outdated: body.outdated,
     });
   }
@@ -218,8 +218,8 @@ export class ProcesVerbauxController {
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalConclusion({
       authorId: authUser.id,
-      id: procesVerbalId,
       html: body.html,
+      id: procesVerbalId,
       outdated: body.outdated,
     });
   }
@@ -242,7 +242,7 @@ export class ProcesVerbauxController {
   @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/title')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
+  @ApiParam({ enum: DOC_ISSUES_PROPOSITION, name: 'issue' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionTitle(
     @AuthedUser() authUser: { id: string },
@@ -263,7 +263,7 @@ export class ProcesVerbauxController {
   @Patch('/proces-verbaux/:procesVerbalId/blocks/:issue/intro')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(ZodValidationPipe)
-  @ApiParam({ name: 'issue', enum: DOC_ISSUES_PROPOSITION })
+  @ApiParam({ enum: DOC_ISSUES_PROPOSITION, name: 'issue' })
   @LogAction('DOCUMENT_CONTENT_UPDATED', PROCES_VERBAL_OF_ROUTE)
   editProcesVerbalSectionIntro(
     @AuthedUser() authUser: { id: string },
@@ -274,9 +274,9 @@ export class ProcesVerbauxController {
   ): Promise<void> {
     return this.procesVerbaux.editProcesVerbalSectionIntro({
       authorId: authUser.id,
-      issue,
       html: body.html,
       id: procesVerbalId,
+      issue,
     });
   }
 

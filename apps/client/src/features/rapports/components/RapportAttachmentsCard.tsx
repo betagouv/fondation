@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { rapportHtmlIds } from '@/features/rapports/constants/html-ids.constants';
@@ -7,7 +7,7 @@ import { AttachmentFormatsHint, Upload } from '@/shared/ui/upload';
 import { ATTACHMENT_FILE_TYPES } from '@/shared/ui/upload/file-types';
 
 export function RapportAttachmentsCard(props: {
-  children?: React.ReactNode;
+  children?: ReactNode;
   isPending?: boolean;
   isReadOnly?: boolean;
   onFilesAttached: (files: File[]) => void;

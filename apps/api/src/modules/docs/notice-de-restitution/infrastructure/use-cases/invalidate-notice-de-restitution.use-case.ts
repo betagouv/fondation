@@ -47,8 +47,8 @@ export class InvalidateNoticeDeRestitutionUseCase {
 
   private async noticeDeRestitutionIdsOfOrdreDuJour(ordreDuJourId: string): Promise<string[]> {
     const links = await this.db.tx.noticeDeRestitutionToOrdreDuJour.findMany({
-      where: { ordreDuJourId },
       select: { noticeDeRestitutionId: true } satisfies Prisma.NoticeDeRestitutionToOrdreDuJourSelect,
+      where: { ordreDuJourId },
     });
 
     return links.map(({ noticeDeRestitutionId }) => noticeDeRestitutionId);
@@ -56,9 +56,9 @@ export class InvalidateNoticeDeRestitutionUseCase {
 
   private async noticeDeRestitutionIdsOfPropositions(propositionIds: readonly string[]): Promise<string[]> {
     const rows = await this.db.tx.noticeDeRestitutionProposition.findMany({
-      where: { propositionId: { in: [...propositionIds] } },
       distinct: ['noticeDeRestitutionId'],
       select: { noticeDeRestitutionId: true } satisfies Prisma.NoticeDeRestitutionPropositionSelect,
+      where: { propositionId: { in: [...propositionIds] } },
     });
 
     return rows.map(({ noticeDeRestitutionId }) => noticeDeRestitutionId);

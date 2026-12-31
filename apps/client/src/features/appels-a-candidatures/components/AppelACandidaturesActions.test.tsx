@@ -28,6 +28,7 @@ const APPEL: AppelACandidatures = {
   deletionRefusal: null,
   document: null,
   documentMetadataRequired: false,
+  guidelinesAdaptationCheckRequired: false,
   guidelinesAdaptations: [],
   history: [],
   id: 'appel-1',
@@ -35,7 +36,6 @@ const APPEL: AppelACandidatures = {
   publicationRefusal: null,
   published: null,
   publishedOn: null,
-  guidelinesAdaptationCheckRequired: false,
   status: { id: 'UNPUBLISHED', label: 'Non publié' },
   targetJuridictions: [],
   targetJuridictionTypes: [
@@ -54,6 +54,7 @@ const SIGNED: AppelACandidatures = {
   canDelete: false,
   canPublish: true,
   deadline: { day: 15, month: 1, year: 2027 },
+  deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
   document: {
     editNeedsConfirmation: false,
     isGenerated: true,
@@ -62,7 +63,6 @@ const SIGNED: AppelACandidatures = {
     summary: "Document de l'appel signé",
     typeChangeDiscardsText: false,
   },
-  deletionRefusal: 'Seul un administrateur peut supprimer un appel dont le document est validé ou signé',
   publicationRefusal: null,
   publishedOn: { day: 1, month: 12, year: 2026 },
 };

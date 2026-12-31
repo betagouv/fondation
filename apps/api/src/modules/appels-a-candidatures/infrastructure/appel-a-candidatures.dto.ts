@@ -105,6 +105,7 @@ export const appelACandidaturesSchema = z.object({
     })
     .nullable(),
   documentMetadataRequired: z.boolean(),
+  guidelinesAdaptationCheckRequired: z.boolean(),
   guidelinesAdaptations: z.array(targetJuridictionSchema),
   history: z.array(
     z.object({
@@ -127,7 +128,6 @@ export const appelACandidaturesSchema = z.object({
   publicationRefusal: z.string().nullable(),
   published: lastChangeSchema.nullable(),
   publishedOn: dateOnlyJsonSchema.nullable(),
-  guidelinesAdaptationCheckRequired: z.boolean(),
   status: appelACandidaturesStatusSchema,
   targetJuridictions: z.array(targetJuridictionSchema),
   targetJuridictionTypes: z.array(targetJuridictionTypeSchema),

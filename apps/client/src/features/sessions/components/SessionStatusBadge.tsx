@@ -17,7 +17,7 @@ export function SessionStatusBadge(props: {
       );
     case 'RESTITUE':
       return (
-        <Badge noIcon as="span" small style={{ color: restitueTextColor, background: restitueBgColor }}>
+        <Badge noIcon as="span" small style={{ background: restitueBgColor, color: restitueTextColor }}>
           RESTITUÉE
         </Badge>
       );

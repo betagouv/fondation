@@ -32,6 +32,14 @@ const USAGES: (ComponentProps<typeof IconButton> & { title: string })[] = [
 ];
 
 const meta = {
+  title: 'Shared/IconButton',
+  component: IconButton,
+  parameters: {
+    controls: { include: ['disabled', 'iconId', 'label', 'small'] },
+    layout: 'padded',
+  },
+  tags: ['autodocs'],
+  argTypes: { iconId: { control: 'select', options: Object.values(ACTION_ICONS) } },
   args: {
     disabled: false,
     iconId: ACTION_ICONS.download,
@@ -39,14 +47,6 @@ const meta = {
     onClick: fn(),
     small: true,
   },
-  argTypes: { iconId: { control: 'select', options: Object.values(ACTION_ICONS) } },
-  component: IconButton,
-  parameters: {
-    controls: { include: ['disabled', 'iconId', 'label', 'small'] },
-    layout: 'padded',
-  },
-  tags: ['autodocs'],
-  title: 'Shared/IconButton',
 } satisfies Meta<typeof IconButton>;
 
 export default meta;

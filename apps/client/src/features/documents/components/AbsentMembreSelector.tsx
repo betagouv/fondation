@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useMemo } from 'react';
 import { useController, useWatch, type UseControllerProps } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -22,12 +22,12 @@ export function AbsentMembreSelector(
     formation: props.formation ?? undefined,
     includeIds: props.includeIds,
   });
-  const membres = React.useMemo(
+  const membres = useMemo(
     () => new Map((membresData?.items ?? []).map((membre) => [membre.id, membre])),
     [membresData],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const selectedIds = new Set(field.value);
     if (selectedIds.has(presidentDeSeanceId)) {
       selectedIds.delete(presidentDeSeanceId);

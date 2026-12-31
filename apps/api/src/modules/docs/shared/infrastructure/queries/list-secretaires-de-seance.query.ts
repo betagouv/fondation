@@ -46,12 +46,12 @@ export class ListedSecretairesDeSeanceDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
         firstName: z.string(),
-        lastName: z.string(),
-        titre: z.string().nullable(),
         fonctionAuCsm: z.enum(SECRETAIRE_GENERAL_FONCTIONS),
         gender: z.enum(GenderEnum),
+        id: z.string(),
+        lastName: z.string(),
+        titre: z.string().nullable(),
       }),
     ),
   }),

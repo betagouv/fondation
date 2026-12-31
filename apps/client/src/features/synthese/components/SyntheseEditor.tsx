@@ -12,7 +12,7 @@ export function SyntheseEditor(props: { content: Autosave<{ text: string }>; rea
 
   const uploadFiles: FilesUploader = useCallback(
     async (files: readonly File[]) => {
-      const data = await includeFiles({ sessionId, propositionId, files });
+      const data = await includeFiles({ files, propositionId, sessionId });
       return (data?.items ?? []).map(({ url, name, id }) => ({ id, name, url: new URL(url) }));
     },
     [sessionId, propositionId, includeFiles],

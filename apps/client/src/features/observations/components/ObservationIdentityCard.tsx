@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { BiographyList } from '@/shared/components/biography-list';
@@ -61,7 +61,7 @@ export function ObservationIdentityCard(props: {
   );
 }
 
-function InfoItem(props: { children: React.ReactNode; label: React.ReactNode }) {
+function InfoItem(props: { children: ReactNode; label: ReactNode }) {
   return (
     <>
       <dt className="p-0">{props.label}</dt>

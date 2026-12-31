@@ -85,26 +85,26 @@ function useMissingEvaluationsColumns() {
   return useMemo(
     () => [
       h.accessor('content.numeroDeProposition', {
-        id: 'propositionNumber',
         cell: propositionNumberCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
+        id: 'propositionNumber',
         size: 42,
       }),
 
       h.accessor('content.nomMagistrat', {
-        id: 'name',
         cell: magistratCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Magistrat' }),
+        id: 'name',
         size: 250,
       }),
 
       h.accessor('content.posteCible', {
-        id: 'targetedPoste',
         cell: posteCibleCell,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Poste cible' }),
+        id: 'targetedPoste',
         size: 240,
       }),
 
@@ -124,9 +124,9 @@ function useMissingEvaluationsColumns() {
       }),
 
       h.display({
-        id: 'status',
         cell: EvaluationStatusCell,
         header: formatMessage({ defaultMessage: 'Statut de l’évaluation' }),
+        id: 'status',
         size: 200,
       }),
     ],

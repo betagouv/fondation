@@ -87,11 +87,6 @@ export class LolfiMagistratsIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'magistrats',
-      schema: RawMagistratSchema,
-      job: options.job,
-      file: options.file,
       // An unchanged file is skipped without being read: the statuses of its last import still hold
       beforeSucceeding: async () => {
         if (!mappingResult.success || !presentExternalIds) return undefined;
@@ -101,6 +96,11 @@ export class LolfiMagistratsIngestor {
 
         return held;
       },
+      file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawMagistratSchema,
+      tag: 'magistrats',
     });
 
     return { success: success && mappingResult.success };
@@ -188,17 +188,16 @@ export class LolfiMagistratsIngestor {
 }
 
 const RawMagistratSchema = z.object({
-  id: z.coerce.number().int().gte(1),
   civilite: z.string(),
-  nom: z.string().trim().nonempty(),
-  prenom: z.string().trim().nonempty(),
-  nom_marital: z.string().trim().nonempty().nullable(),
-  nom_usage: z.string().trim().nonempty().nullable().catch(null),
-  sit_fam: z.string().trim().nonempty().nullable(),
-  email_pro: z.string().trim().nonempty().nullable(),
+  date_grade: RawLolfiDate.nullable(),
+  date_installation: RawLolfiDate.nullable(),
+  date_modification: RawLolfiDate.nullable(),
   date_naiss: RawLolfiDate.nullable(),
-  lieu_naiss: z.string().trim().nonempty().nullable(),
+  date_nomination: RawLolfiDate.nullable(),
+  date_posad_prev: RawLolfiDate.nullable(),
+  date_posad_prev2: RawLolfiDate.nullable(),
   dep_naiss: z.string().trim().nonempty().nullable(),
+  email_pro: z.string().trim().nonempty().nullable(),
   grade: z
     .string()
     .trim()
@@ -206,20 +205,21 @@ const RawMagistratSchema = z.object({
     .nullable()
     // both presidents have this unknown grade...
     .transform((x) => (x === 'G3cc' ? 'G3sup' : x)),
-  date_grade: RawLolfiDate.nullable(),
+  historique: z.string().trim().nonempty().nullable(),
+  id: z.coerce.number().int().gte(1),
+  lieu_naiss: z.string().trim().nonempty().nullable(),
+  nom: z.string().trim().nonempty(),
+  nom_marital: z.string().trim().nonempty().nullable(),
+  nom_usage: z.string().trim().nonempty().nullable().catch(null),
   num_emploi_cible: z.string().trim().nonempty().nullable(),
-  date_installation: RawLolfiDate.nullable(),
-  date_nomination: RawLolfiDate.nullable(),
+  posad: z.string().trim().nonempty().nullable(),
+  posad_prev: z.string().trim().nonempty().nullable(),
+  posad_prev2: z.string().trim().nonempty().nullable(),
+  prenom: z.string().trim().nonempty(),
+  sit_fam: z.string().trim().nonempty().nullable(),
   tableau: z
     .union([RawLolfiDate, z.coerce.number().int()])
     .transform((x) => (x instanceof Date ? x.getUTCFullYear() : x)),
-  historique: z.string().trim().nonempty().nullable(),
-  posad: z.string().trim().nonempty().nullable(),
-  posad_prev: z.string().trim().nonempty().nullable(),
-  date_posad_prev: RawLolfiDate.nullable(),
-  posad_prev2: z.string().trim().nonempty().nullable(),
-  date_posad_prev2: RawLolfiDate.nullable(),
-  date_modification: RawLolfiDate.nullable(),
 
   date_posad_prev_fin: z
     .string()

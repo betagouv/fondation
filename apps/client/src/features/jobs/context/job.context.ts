@@ -1,4 +1,4 @@
-import React from 'react';
+import { createContext, useContext } from 'react';
 
 type JobContextType = {
   selectedFileId: string | null;
@@ -6,10 +6,10 @@ type JobContextType = {
 };
 
 /** @internal */
-export const JobContext = React.createContext<JobContextType>(null as unknown as JobContextType);
+export const JobContext = createContext<JobContextType>(null as unknown as JobContextType);
 
 export function useSelectedJob(): JobContextType {
-  const ctx = React.useContext(JobContext);
+  const ctx = useContext(JobContext);
   if (!ctx) throw new Error('useJobContext must be used within a JobProvider');
 
   return ctx;

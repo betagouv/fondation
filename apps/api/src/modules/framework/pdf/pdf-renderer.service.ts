@@ -20,8 +20,8 @@ export class PdfRenderer {
   render(html: string): Promise<Buffer> {
     return Sentry.startSpan(
       {
-        name: `fr.csm.fondation:pdf:generation`,
         attributes: { payload_size: html.length, renderer: 'gotenberg' },
+        name: `fr.csm.fondation:pdf:generation`,
       },
       async (span) => {
         const start = performance.now();

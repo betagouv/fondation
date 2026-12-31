@@ -9,8 +9,8 @@ import { useFollowUpOnObservationMutation } from '@queries/observations.queries'
 import { ObservationFollowUpTag } from './ObservationFollowUpTag';
 
 const OPTIONS = Object.values(ObservationFollowUpEnum).map((value) => ({
-  value,
   label: <ObservationFollowUpTag followUp={value} />,
+  value,
 }));
 
 export function ObservationFollowUpSelector(props: {

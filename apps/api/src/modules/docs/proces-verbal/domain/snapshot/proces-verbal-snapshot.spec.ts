@@ -154,16 +154,16 @@ describe('ProcesVerbalSnapshot', () => {
   it('should detect the séance difference', () => {
     const { snapshot, update } = makeSnapshot({
       seance: ProcesVerbalSeance.from({
-        date: DateOnly.fromJson({ year: 2026, month: 6, day: 2 }),
-        startTime: { hours: 18, minutes: 0, seconds: 0 },
+        date: DateOnly.fromJson({ day: 2, month: 6, year: 2026 }),
         endTime: { hours: 18, minutes: 10, seconds: 0 },
+        startTime: { hours: 18, minutes: 0, seconds: 0 },
       }),
     });
 
     const updateSeance = ProcesVerbalSeance.from({
-      date: DateOnly.fromJson({ year: 2026, month: 7, day: 2 }),
-      startTime: { hours: 18, minutes: 0, seconds: 0 },
+      date: DateOnly.fromJson({ day: 2, month: 7, year: 2026 }),
       endTime: { hours: 18, minutes: 10, seconds: 0 },
+      startTime: { hours: 18, minutes: 0, seconds: 0 },
     });
 
     const { diff, next } = snapshot.update({
@@ -184,7 +184,7 @@ describe('ProcesVerbalSnapshot', () => {
 
     const updatedProposition = {
       ...proposition,
-      issue: { value: proposition.issue.value, comment: 'an updated comment' },
+      issue: { comment: 'an updated comment', value: proposition.issue.value },
     } satisfies PlainProcesVerbalSnapshotProposition;
 
     const { diff } = snapshot.update({
@@ -212,12 +212,12 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'SessionDateUpdated',
         payload: {
+          currentDate: { day: 1, month: 1, year: 2027 },
+          previousDate: { day: 2, month: 1, year: 2027 },
           sessionId: 'session-1',
-          currentDate: { year: 2027, month: 1, day: 1 },
-          previousDate: { year: 2027, month: 1, day: 2 },
         },
+        type: 'SessionDateUpdated',
       });
 
       expect(diff.intro).toBe('OUTDATED');
@@ -230,12 +230,12 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'SessionDateUpdated',
         payload: {
-          sessionId: 'session-1',
-          currentDate: { year: 2027, month: 1, day: 1 },
+          currentDate: { day: 1, month: 1, year: 2027 },
           previousDate: null,
+          sessionId: 'session-1',
         },
+        type: 'SessionDateUpdated',
       });
 
       expect(diff.intro).toBe('OUTDATED');
@@ -244,29 +244,29 @@ describe('ProcesVerbalSnapshot', () => {
     it('does nothing when the session date is unchanged', () => {
       const { snapshot } = makeSnapshot({
         ordreDuJour: {
-          id: 'ordreDuJour-1',
-          formation: 'SIEGE',
           date: new DateOnly(2026, 3, 1),
+          formation: 'SIEGE',
+          id: 'ordreDuJour-1',
           session: {
-            id: 'session-1',
             date: new DateOnly(2026, 2, 20),
+            id: 'session-1',
           },
         },
         seance: ProcesVerbalSeance.from({
-          date: DateOnly.fromJson({ year: 2026, month: 4, day: 10 }),
-          startTime: { hours: 18, minutes: 0, seconds: 0 },
+          date: DateOnly.fromJson({ day: 10, month: 4, year: 2026 }),
           endTime: { hours: 18, minutes: 10, seconds: 0 },
+          startTime: { hours: 18, minutes: 0, seconds: 0 },
         }),
       });
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'SessionDateUpdated',
         payload: {
+          currentDate: { day: 20, month: 2, year: 2026 },
+          previousDate: { day: 20, month: 2, year: 2026 },
           sessionId: 'session-1',
-          currentDate: { year: 2026, month: 2, day: 20 },
-          previousDate: { year: 2026, month: 2, day: 20 },
         },
+        type: 'SessionDateUpdated',
       });
 
       expect(diff.hasAny).toBe(false);
@@ -277,12 +277,12 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourDateUpdated',
         payload: {
-          currentDate: { year: 2027, month: 1, day: 1 },
+          currentDate: { day: 1, month: 1, year: 2027 },
           ordreDuJourId: 'ordreDuJour-1',
-          previousDate: { year: 2027, month: 1, day: 2 },
+          previousDate: { day: 2, month: 1, year: 2027 },
         },
+        type: 'OrdreDuJourDateUpdated',
       });
 
       expect(diff.intro).toBe('OUTDATED');
@@ -296,10 +296,10 @@ describe('ProcesVerbalSnapshot', () => {
             'proposition-1',
             ProcesVerbalSnapshotProposition.from({
               hasManuallyEditedHtml: true,
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
+              membresDeportes: [],
               note: { html: null, outdatedBy: null, status: 'GENERATED' },
               propositionId: 'proposition-1',
-              membresDeportes: [],
               rapporteurs: [helpers.JOHN_DOE],
             }),
           ],
@@ -308,29 +308,29 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
           propositions: [
             {
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
               propositionId: `proposition-1`,
               rapporteurs: [helpers.JOHN_DOE],
             },
             {
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
               propositionId: `proposition-2`,
               rapporteurs: [helpers.JOHN_DOE],
             },
           ],
         },
+        type: 'OrdreDuJourPropositionsUpdated',
       });
 
       const propositionToCreate = diff.propositions.find((x) => x.action === 'create');
       expect(propositionToCreate?.propositionId).toBe('proposition-2');
 
-      expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
+      expect(diff).toMatchObject({ conclusion: 'NOOP', hasAny: true, intro: 'NOOP' });
     });
 
     it('does nothing when the ordre du jour propositions are unchanged', () => {
@@ -338,7 +338,6 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
           propositions: [
             {
@@ -349,6 +348,7 @@ describe('ProcesVerbalSnapshot', () => {
             },
           ],
         },
+        type: 'OrdreDuJourPropositionsUpdated',
       });
 
       expect(diff.hasAny).toBe(false);
@@ -358,10 +358,10 @@ describe('ProcesVerbalSnapshot', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { comment: null, value: 'RETRAIT' }, propositionId: 'proposition-1' }],
         },
+        type: 'IssuePropositionsUpdated',
       });
 
       const propositionToUpdate = diff.propositions.find(
@@ -370,7 +370,7 @@ describe('ProcesVerbalSnapshot', () => {
       expect(propositionToUpdate?.issue).toBe('RETRAIT');
       expect(propositionToUpdate?.issueComment).toBeNull();
 
-      expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
+      expect(diff).toMatchObject({ conclusion: 'NOOP', hasAny: true, intro: 'NOOP' });
     });
 
     it('keeps the other propositions of the procès-verbal when a single issue changes', () => {
@@ -379,11 +379,11 @@ describe('ProcesVerbalSnapshot', () => {
           ['proposition-1', 'proposition-2'].map((propositionId) => [
             propositionId,
             ProcesVerbalSnapshotProposition.from({
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
-              propositionId,
               hasManuallyEditedHtml: false,
-              note: { html: null, outdatedBy: null, status: 'GENERATED' },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
+              note: { html: null, outdatedBy: null, status: 'GENERATED' },
+              propositionId,
               rapporteurs: [helpers.JOHN_DOE],
             }),
           ]),
@@ -392,10 +392,10 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { comment: null, value: 'RETRAIT' }, propositionId: 'proposition-1' }],
         },
+        type: 'IssuePropositionsUpdated',
       });
 
       expect(diff.propositions.map((proposition) => proposition.action)).toEqual(['update']);
@@ -407,12 +407,12 @@ describe('ProcesVerbalSnapshot', () => {
           [
             'proposition-1',
             ProcesVerbalSnapshotProposition.from({
-              propositionId: 'proposition-1',
               hasManuallyEditedHtml: true,
-              note: { html: null, outdatedBy: null, status: 'GENERATED' },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
+              note: { html: null, outdatedBy: null, status: 'GENERATED' },
+              propositionId: 'proposition-1',
               rapporteurs: [helpers.JOHN_DOE],
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
             }),
           ],
         ]),
@@ -420,10 +420,10 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'IssuePropositionsUpdated',
         payload: {
-          propositions: [{ issue: { value: 'RETRAIT', comment: null }, propositionId: 'proposition-1' }],
+          propositions: [{ issue: { comment: null, value: 'RETRAIT' }, propositionId: 'proposition-1' }],
         },
+        type: 'IssuePropositionsUpdated',
       });
 
       const propositionToOutdate = diff.propositions.find(
@@ -433,24 +433,24 @@ describe('ProcesVerbalSnapshot', () => {
       expect(propositionToOutdate?.issue).toBe('RETRAIT');
       expect(propositionToOutdate?.issueComment).toBeNull();
 
-      expect(diff).toMatchObject({ intro: 'NOOP', conclusion: 'NOOP', hasAny: true });
+      expect(diff).toMatchObject({ conclusion: 'NOOP', hasAny: true, intro: 'NOOP' });
     });
 
     it('should delete a proposition', () => {
       const { snapshot } = makeSnapshot();
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'OrdreDuJourPropositionsUpdated',
         payload: {
           propositions: [
             {
-              issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+              issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
               membresDeportes: [],
               propositionId: 'proposition-2',
               rapporteurs: [],
             },
           ],
         },
+        type: 'OrdreDuJourPropositionsUpdated',
       });
 
       expect(diff.propositions).toContainEqual({ action: 'delete', propositionId: 'proposition-1' });
@@ -462,13 +462,13 @@ describe('ProcesVerbalSnapshot', () => {
 
       const diff = snapshot.invalidate({
         id: 'or-1',
-        type: 'PropositionsDeportsUpdated',
         payload: {
           propositions: [
             { membresDeportes: [FORGET], propositionId: 'proposition-1' },
             { membresDeportes: [FORGET], propositionId: 'proposition-2' },
           ],
         },
+        type: 'PropositionsDeportsUpdated',
       });
 
       expect(diff.propositions).toEqual([
@@ -485,11 +485,11 @@ describe('ProcesVerbalSnapshot', () => {
 
 function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}) {
   const proposition = {
-    propositionId: 'proposition-1',
     hasManuallyEditedHtml: false,
-    note: { html: null, outdatedBy: null, status: 'GENERATED' },
-    issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+    issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
     membresDeportes: [],
+    note: { html: null, outdatedBy: null, status: 'GENERATED' },
+    propositionId: 'proposition-1',
     rapporteurs: [helpers.JOHN_DOE],
   } as const satisfies PlainProcesVerbalSnapshotProposition;
 

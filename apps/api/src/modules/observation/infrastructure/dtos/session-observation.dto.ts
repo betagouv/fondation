@@ -34,24 +34,24 @@ export class ListSessionObservationsQueryDto extends createSortableDto(
 ) {}
 
 export const ListedSessionObservationSchema = z.object({
-  id: z.string(),
   dateReception: dateOnlyJsonSchema,
   followUp: z.enum(ObservationFollowUp.enum).nullable(),
+  id: z.string(),
   observant: z.object({
+    currentPoste: z.string().nullable(),
     id: z.string(),
     name: z.string(),
-    currentPoste: z.string().nullable(),
   }),
   proposition: z.object({
     id: z.string(),
-    number: z.number().int().nullable(),
     magistrat: z.object({
+      currentPoste: z.string().nullable(),
+      grade: z.string().nullable(),
       // null until the proposed magistrat is detected in LOLFI
       id: z.string().nullable(),
       name: z.string(),
-      grade: z.string().nullable(),
-      currentPoste: z.string().nullable(),
     }),
+    number: z.number().int().nullable(),
     targeted: z.object({
       grade: z.string().nullable(),
       poste: z.string().nullable(),

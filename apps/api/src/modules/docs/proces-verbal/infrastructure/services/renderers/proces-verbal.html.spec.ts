@@ -136,8 +136,8 @@ describe('procesVerbalTemplate', () => {
 
     seance: ProcesVerbalSeance.from({
       date: DateOnly.fromJson({ day: 1, month: 7, year: 2026 }),
-      startTime: { hours: 18, minutes: 0, seconds: 0 },
       endTime: { hours: 18, minutes: 10, seconds: 0 },
+      startTime: { hours: 18, minutes: 0, seconds: 0 },
     }),
 
     secretaireDeSeance: ProcesVerbalSecretaireDeSeance.from({
@@ -149,13 +149,13 @@ describe('procesVerbalTemplate', () => {
       role: 'SECRETARIAT_GENERAL',
       titre: null,
     }),
-    session: { id: makeId('SessionId'), date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }) },
+    session: { date: DateOnly.fromJson({ day: 22, month: 6, year: 2026 }), id: makeId('SessionId') },
 
     userDefinedBlocks: {
+      conclusion: undefined,
+      intro: undefined,
       issues: {},
       propositions: {},
-      intro: undefined,
-      conclusion: undefined,
     },
   } as const satisfies ProcesVerbalRenderContext;
 
@@ -241,11 +241,11 @@ describe('procesVerbalTemplate', () => {
           ...baseContext.userDefinedBlocks,
           propositions: {
             [makeId('PropositionId', 'proposition-4')]: {
-              html: /* html */ `<p><strong>MME Marthe GAUTIER</strong>, a vu son paragraphe subir une modification</p>`,
-              isOutdated: false,
               editedAt: null,
               editedBy: null,
               fromOrdreDuJour: false,
+              html: /* html */ `<p><strong>MME Marthe GAUTIER</strong>, a vu son paragraphe subir une modification</p>`,
+              isOutdated: false,
             },
           },
         },
@@ -293,12 +293,12 @@ describe('procesVerbalTemplate', () => {
           ...baseContext.userDefinedBlocks,
           propositions: {
             [proposition.propositionId!]: {
-              // the editor gives the text back wrapped and spaced its own way
-              html: `<p>${proposed.html}</p>`,
-              isOutdated: false,
               editedAt: new Date('2026-09-21T08:18:00Z'),
               editedBy: null,
               fromOrdreDuJour: true,
+              // the editor gives the text back wrapped and spaced its own way
+              html: `<p>${proposed.html}</p>`,
+              isOutdated: false,
             },
           },
         },

@@ -44,8 +44,8 @@ export class InternalOpenIdService {
 
     const idToken = decoder.decodeIdToken({
       now,
-      token: tokens.id_token,
       schema: z.object({ email: z.string().optional() }),
+      token: tokens.id_token,
     });
 
     if (idToken.email) return { email: idToken.email };
@@ -53,8 +53,8 @@ export class InternalOpenIdService {
     const userInfoToken = await this.fetchUserInfo(tokens.access_token);
     const { sub, email } = decoder.decode({
       now,
-      token: userInfoToken,
       schema: z.object({ email: z.string(), sub: z.string() }),
+      token: userInfoToken,
     });
 
     if (sub !== idToken.sub) throw new UnauthorizedException();
@@ -68,9 +68,9 @@ export class InternalOpenIdService {
     try {
       const { data } = await lastValueFrom(
         this.http.request({
-          method: init.method,
-          headers: init.headers,
           data: init.body,
+          headers: init.headers,
+          method: init.method,
           url: init.url.toString(),
         }),
       );
@@ -93,7 +93,7 @@ export class InternalOpenIdService {
     try {
       const { data } = await lastValueFrom(
         this.http.get<string>(this.config.endpoints.userInfo.toString(), {
-          headers: { authorization: `Bearer ${accessToken}`, accept: 'application/jwt' },
+          headers: { accept: 'application/jwt', authorization: `Bearer ${accessToken}` },
           responseType: 'text',
         }),
       );
@@ -115,9 +115,9 @@ export class InternalOpenIdService {
 
 const OpenIdTokenSchema = z.object({
   access_token: z.string(),
+  expires_in: z.number().optional(),
   id_token: z.string(),
   token_type: z.string().optional(),
-  expires_in: z.number().optional(),
 });
 
 type TokenResponse = z.infer<typeof OpenIdTokenSchema>;

@@ -45,6 +45,7 @@ export function makeSessionProposition(overrides: PropositionOverrides = {}): Se
     id: 'proposition',
     isArchived: false,
     juridictionSheetRequired: false,
+    membresDeportes: [],
     memo: { value: null, visibility: 'VISIBLE' },
     missingEvaluation: false,
     missingEvaluationComment: null,
@@ -52,9 +53,8 @@ export function makeSessionProposition(overrides: PropositionOverrides = {}): Se
     nonDeportableMembres: [],
     observations: [],
     priorites: [],
-    membresDeportes: [],
-    rapporteurWarnings: [],
     rapporteurs: [],
+    rapporteurWarnings: [],
     synthese: null,
     ...rest,
   };

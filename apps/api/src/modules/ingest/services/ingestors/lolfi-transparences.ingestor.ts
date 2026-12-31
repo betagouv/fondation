@@ -76,11 +76,11 @@ export class LolfiTransparencesIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'transparences',
-      schema: RawNominationSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawNominationSchema,
+      tag: 'transparences',
     });
 
     return { success: success && mappingResult.success };
@@ -133,17 +133,17 @@ export class LolfiTransparencesIngestor {
 }
 
 const RawNominationSchema = z.object({
-  num_transparence: z.coerce.number().int().gt(0),
-  num_session: z.coerce.number().int().gt(0),
-  num_emploi_cible: z.coerce.number().int().gt(0),
-  type_mouvement: z.enum(['E', 'A']).transform((x) => (x === 'A' ? 'PROMOTION' : 'EQUIVALENT')),
-  ta: z.coerce.number().int().gt(1900).nullable(),
-  resultat: z.coerce.number().transform((x) => x == 1),
-  id: z.coerce.number().int().gt(0),
   affectation: z.coerce.number().int().gt(0),
   date_grade: RawLolfiDate.nullable(),
-  tri_poste: z.coerce.number().int().gt(0),
+  id: z.coerce.number().int().gt(0),
+  num_emploi_cible: z.coerce.number().int().gt(0),
+  num_session: z.coerce.number().int().gt(0),
+  num_transparence: z.coerce.number().int().gt(0),
   rang_cand: z.coerce.number().int().gt(0),
+  resultat: z.coerce.number().transform((x) => x == 1),
+  ta: z.coerce.number().int().gt(1900).nullable(),
+  tri_poste: z.coerce.number().int().gt(0),
+  type_mouvement: z.enum(['E', 'A']).transform((x) => (x === 'A' ? 'PROMOTION' : 'EQUIVALENT')),
 });
 
 type RawNomination = z.infer<typeof RawNominationSchema>;

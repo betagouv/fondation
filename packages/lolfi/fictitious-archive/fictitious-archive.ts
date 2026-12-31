@@ -145,8 +145,8 @@ export class FictitiousArchive {
 
     return {
       fonctions: referential.fonctions,
-      juridictionTypes: referential.juridictionTypes,
       juridictions: referential.juridictions,
+      juridictionTypes: referential.juridictionTypes,
       magistrats: [
         ...[...this.#watched].filter((magistrat) => !this.#watchedInSessions.has(magistrat)),
         ...this.#drawOtherMagistrats(),

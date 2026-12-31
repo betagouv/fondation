@@ -1,5 +1,5 @@
 export const GenderEnum = {
-  MALE: 'MALE',
   FEMALE: 'FEMALE',
+  MALE: 'MALE',
 } as const;
 export type GenderEnum = (typeof GenderEnum)[keyof typeof GenderEnum];

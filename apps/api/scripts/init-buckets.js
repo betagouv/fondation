@@ -7,13 +7,13 @@ main().catch((err) => {
 });
 async function main() {
   const s3 = new S3Client({
-    region: 'eu-west-2',
-    forcePathStyle: true,
-    endpoint: 'http://localhost:9000',
     credentials: {
       accessKeyId: 'fondation',
       secretAccessKey: 'fondation-secret',
     },
+    endpoint: 'http://localhost:9000',
+    forcePathStyle: true,
+    region: 'eu-west-2',
   });
 
   const BUCKETS = ['sandbox-csm-fondation-reports-context'];

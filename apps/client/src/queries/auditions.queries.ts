@@ -38,7 +38,6 @@ export const useInfiniteSessionAuditionsQuery = (props: {
   sessionId: string;
 }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: ListedSessionAuditionsDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: async ({ pageParam }) => {
@@ -61,6 +60,8 @@ export const useInfiniteSessionAuditionsQuery = (props: {
       items: data.pages.flatMap((page) => page?.items ?? []),
       totalCount: data.pages.at(-1)?.totalCount ?? 0,
     }),
+
+    getNextPageParam: (lastPage: ListedSessionAuditionsDto | null) => lastPage?.nextPageIndex,
   });
 
 export const useListSessionAuditionsAsExcelMutation = () =>

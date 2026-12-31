@@ -1,5 +1,5 @@
 function reportHeight() {
-  parent.postMessage({ type: 'CONTENT_HEIGHT', height: document.documentElement.scrollHeight }, '*');
+  parent.postMessage({ height: document.documentElement.scrollHeight, type: 'CONTENT_HEIGHT' }, '*');
 }
 
 function observeHeight() {

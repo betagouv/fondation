@@ -40,9 +40,9 @@ export class AutoAffectationMembre {
       (workload, [grade, count]) =>
         workload.add(
           AutoAffectationWorkload.fromMultiple({
-            sessionDate: props.session.date,
             count,
             grade,
+            sessionDate: props.session.date,
           }),
         ),
       AutoAffectationWorkload.zero(),

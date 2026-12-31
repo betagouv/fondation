@@ -5,11 +5,11 @@ const decided = { hasAnyRapporteur: true, hasIssue: true, isAffected: true };
 describe('ordreDuJourProgressOf', () => {
   it('should be ready for a procès-verbal with an ordre du jour whose propositions are all decided and affected', () => {
     expect(ordreDuJourProgressOf([decided, decided])).toEqual({
+      isReadyForProcesVerbal: true,
       propositionsCount: 2,
       propositionsWithoutIssue: 0,
       propositionsWithoutRapporteur: 0,
       propositionsWithUnpublishedRapporteur: 0,
-      isReadyForProcesVerbal: true,
     });
   });
 
@@ -27,19 +27,19 @@ describe('ordreDuJourProgressOf', () => {
         { hasAnyRapporteur: true, hasIssue: true, isAffected: false },
       ]),
     ).toMatchObject({
+      isReadyForProcesVerbal: false,
       propositionsWithoutRapporteur: 1,
       propositionsWithUnpublishedRapporteur: 1,
-      isReadyForProcesVerbal: false,
     });
   });
 
   it('should not be ready for a procès-verbal with an ordre du jour holding a proposition taken off its session', () => {
     expect(ordreDuJourProgressOf([decided, null])).toEqual({
+      isReadyForProcesVerbal: false,
       propositionsCount: 1,
       propositionsWithoutIssue: 0,
       propositionsWithoutRapporteur: 0,
       propositionsWithUnpublishedRapporteur: 0,
-      isReadyForProcesVerbal: false,
     });
   });
 });

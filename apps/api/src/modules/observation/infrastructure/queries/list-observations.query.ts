@@ -15,43 +15,43 @@ import { ObservationFollowUp } from '../../domain/observation-follow-up';
 import { ObservationFinder } from '../finders/observation.finder';
 
 const ObservationAttachmentSchema = z.object({
+  addedAt: z.iso.datetime(),
+  addedBy: writerSchema,
   id: z.string(),
   name: z.string(),
   size: z.number().int().nullable(),
-  addedAt: z.iso.datetime(),
-  addedBy: writerSchema,
 });
 
 const ObservationSchema = z.object({
-  id: z.string(),
+  attachments: z.array(ObservationAttachmentSchema),
   audition: auditionScheduleSchema.nullable(),
-  dateReception: z.string(),
-  description: z.string(),
-  followUp: z.enum(ObservationFollowUp.enum).nullable(),
-  observantObservationsCount: z.number().int(),
-  magistrat: z.object({
-    id: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
-    name: z.string(),
-    currentPoste: z.string().nullable(),
-  }),
+  createdAt: z.string(),
   createdBy: z
     .object({
-      id: z.string(),
       firstName: z.string(),
+      id: z.string(),
       lastName: z.string(),
     })
     .nullable(),
-  attachments: z.array(ObservationAttachmentSchema),
-  createdAt: z.string(),
+  dateReception: z.string(),
+  description: z.string(),
+  followUp: z.enum(ObservationFollowUp.enum).nullable(),
+  id: z.string(),
+  magistrat: z.object({
+    currentPoste: z.string().nullable(),
+    firstName: z.string(),
+    id: z.string(),
+    lastName: z.string(),
+    name: z.string(),
+  }),
+  observantObservationsCount: z.number().int(),
   relatedPropositions: z
     .array(
       z.object({
+        magistratName: z.string(),
+        number: z.number().nullable(),
         observationId: z.string(),
         propositionId: z.string(),
-        number: z.number().nullable(),
-        magistratName: z.string(),
       }),
     )
     .describe(

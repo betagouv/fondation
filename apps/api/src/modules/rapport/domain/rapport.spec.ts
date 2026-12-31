@@ -11,19 +11,19 @@ describe('Rapport', () => {
 
     const rapporteurId = randomUUID();
     rapport.attachFiles({
-      rapporteurId,
-      fileUsage: 'ATTACHMENT',
       files: [{ id: 'file-id' }],
+      fileUsage: 'ATTACHMENT',
+      rapporteurId,
     });
 
     const [filesAttached] = rapport.messages;
 
     expect(filesAttached).toBeInstanceOf(RapportFilesAttached);
     expect(filesAttached).toMatchObject({
+      files: [{ id: 'file-id' }],
       id: rapportId,
       rapporteurId,
       usage: 'ATTACHMENT',
-      files: [{ id: 'file-id' }],
     });
   });
 
@@ -33,9 +33,9 @@ describe('Rapport', () => {
     });
 
     rapport.attachFiles({
-      rapporteurId: randomUUID(),
-      fileUsage: 'ATTACHMENT',
       files: [],
+      fileUsage: 'ATTACHMENT',
+      rapporteurId: randomUUID(),
     });
     expect(rapport.messages).toHaveLength(0);
   });

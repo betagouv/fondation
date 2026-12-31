@@ -24,17 +24,12 @@ export class GetSyntheseAttachmentUrlQuery {
     user: { id: string; impersonation: Impersonation | undefined; role: RoleEnum };
   }): Promise<GeneratedSyntheseAttachmentPublicUrlDto> {
     const session = await this.db.tx.session.findUnique({
-      where: { id: query.sessionId, deletedAt: null },
       select: {
         propositions: {
-          where: { id: query.propositionId },
           select: {
             synthese: {
               select: {
-                authorId: true,
-                readers: { select: { userId: true } },
                 attachments: {
-                  where: { fileId: query.fileId },
                   select: {
                     file: {
                       select: {
@@ -43,12 +38,17 @@ export class GetSyntheseAttachmentUrlQuery {
                       },
                     },
                   },
+                  where: { fileId: query.fileId },
                 },
+                authorId: true,
+                readers: { select: { userId: true } },
               },
             },
           },
+          where: { id: query.propositionId },
         },
       } satisfies Prisma.SessionSelect,
+      where: { deletedAt: null, id: query.sessionId },
     });
 
     const synthese = session?.propositions[0]?.synthese;

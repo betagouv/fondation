@@ -21,8 +21,8 @@ export function MembreExclusionSelector({ formation, excludedMembreIdsRef }: Mem
 
   const { data: membresData } = useMembreListQuery({
     formations: ['COMMUN', formation],
-    search: debouncedSearch.trim() || undefined,
     pagination: { pageIndex: 0, pageSize: 100 },
+    search: debouncedSearch.trim() || undefined,
   });
 
   const membres = membresData?.items ?? [];
@@ -49,10 +49,10 @@ export function MembreExclusionSelector({ formation, excludedMembreIdsRef }: Mem
       <Input
         label="Exclusion de membre(s)"
         nativeInputProps={{
-          placeholder: 'Rechercher un membre...',
-          value: search,
           onChange: (e) => setSearch(e.target.value),
+          placeholder: 'Rechercher un membre...',
           type: 'text',
+          value: search,
         }}
       />
       {displayedMembres.length > 0 && (

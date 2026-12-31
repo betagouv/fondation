@@ -115,6 +115,12 @@
       }
     },
     {
+      "files": ["**/*.stories.tsx"],
+      "rules": {
+        "sort-keys": "off"
+      }
+    },
+    {
       "files": ["src/shared/enums/*.enum.ts"],
       "rules": {
         "typescript/no-redeclare": "off"

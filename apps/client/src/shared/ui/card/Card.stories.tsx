@@ -21,8 +21,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   args: {
-    title: 'Titre de la carte',
     description: 'Une description qui présente le contenu de la carte.',
     linkProps: { to: '#' },
+    title: 'Titre de la carte',
   },
 };

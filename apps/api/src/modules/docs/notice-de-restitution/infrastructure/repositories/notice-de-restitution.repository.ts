@@ -43,7 +43,6 @@ export class NoticeDeRestitutionRepository {
   @Transactional()
   async find(query: { id: string }): Promise<NoticeDeRestitution> {
     const found = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id: query.id },
       select: {
         date: true,
         hasRenunciation: true,
@@ -71,6 +70,7 @@ export class NoticeDeRestitutionRepository {
         secretaireDeSeanceId: true,
         time: true,
       } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: query.id },
     });
 
     if (!found || found.ordresDuJour.length === 0) throw new NotFoundException();
@@ -128,8 +128,8 @@ export class NoticeDeRestitutionRepository {
     message: NoticeDeRestitutionCreated | NoticeDeRestitutionUpdated,
   ) {
     const representantDsj = await this.db.tx.representantDsj.findUnique({
-      where: { id: BigInt(message.state.representantDsjId) },
       select: { id: true, name: true } satisfies Prisma.RepresentantDsjSelect,
+      where: { id: BigInt(message.state.representantDsjId) },
     });
 
     if (!representantDsj) {
@@ -138,33 +138,33 @@ export class NoticeDeRestitutionRepository {
     }
 
     const ordresDuJour = await this.db.tx.ordreDuJour.findMany({
-      where: { id: { in: message.state.ordresDuJour.map(({ id }) => id) } },
       select: {
+        formation: true,
         id: true,
         sessionId: true,
         sessionName: true,
-        formation: true,
         versions: {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
-            status: true,
             propositions: {
               select: { propositionId: true },
               where: { propositionId: { not: null } },
             },
+            status: true,
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { id: { in: message.state.ordresDuJour.map(({ id }) => id) } },
     });
 
     const propositions = await Promise.all(
       ordresDuJour.map(async ({ id: ordreDuJourId, sessionId, sessionName, formation, versions }) => {
         const { items } = await this.docsPropositionsFinder.find({
-          sessionId,
           formation,
           ids: (ordreDuJourContentOf(versions)?.propositions ?? []).map(
             ({ propositionId }) => propositionId as string,
           ),
+          sessionId,
         });
 
         return items
@@ -174,19 +174,19 @@ export class NoticeDeRestitutionRepository {
     ).then((result) => result.flat());
 
     const propositionsCreateMany = propositions.map((f) => ({
-      ordreDuJourId: f.ordreDuJourId,
-      propositionId: f.id,
-      sessionId: f.sessionId,
-      sessionName: f.sessionName,
-      number: f.number,
-      name: f.magistrat.name,
       grade: f.magistrat.poste.grade,
-      poste: f.magistrat.poste.label,
-      targetedPoste: f.targetPoste.label,
-      targetedGrade: f.targetPoste.grade,
       issue: f.issue.value,
       issueComment: f.issue.comment,
+      name: f.magistrat.name,
+      number: f.number,
+      ordreDuJourId: f.ordreDuJourId,
+      poste: f.magistrat.poste.label,
+      propositionId: f.id,
       rapporteurs: f.rapporteurs.map(({ fullTitledName }) => fullTitledName),
+      sessionId: f.sessionId,
+      sessionName: f.sessionName,
+      targetedGrade: f.targetPoste.grade,
+      targetedPoste: f.targetPoste.label,
     }));
 
     const data = {
@@ -219,8 +219,8 @@ export class NoticeDeRestitutionRepository {
     });
 
     const stale = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id: message.id },
       select: { pdf: { select: { id: true, path: true } } } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: message.id },
     });
 
     await this.db.tx.noticeDeRestitutionMembre.deleteMany({ where: { noticeDeRestitutionId: message.id } });
@@ -233,16 +233,12 @@ export class NoticeDeRestitutionRepository {
 
       create: {
         ...data,
-        membres: {
-          createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
-        },
-        propositions: { createMany: { data: propositionsCreateMany } },
-        html: null,
-        pdfId: null,
-        id: message.id,
         createdBy: message.authorId,
-        updatedAt: null,
-        updatedBy: null,
+        html: null,
+        id: message.id,
+        membres: {
+          createMany: { data: message.state.membres.map((m) => ({ isAbsent: m.isAbsent, membreId: m.id })) },
+        },
         ordresDuJour: {
           createMany: {
             data: message.state.ordresDuJour.map(({ comment, id }) => ({
@@ -251,17 +247,17 @@ export class NoticeDeRestitutionRepository {
             })),
           },
         },
+        pdfId: null,
+        propositions: { createMany: { data: propositionsCreateMany } },
+        updatedAt: null,
+        updatedBy: null,
       },
 
       update: {
         ...data,
         html: null,
-        pdfId: null,
-        propositions: { createMany: { data: propositionsCreateMany } },
-        updatedAt: this.clock.now(),
-        updatedBy: message.authorId,
         membres: {
-          createMany: { data: message.state.membres.map((m) => ({ membreId: m.id, isAbsent: m.isAbsent })) },
+          createMany: { data: message.state.membres.map((m) => ({ isAbsent: m.isAbsent, membreId: m.id })) },
         },
         ordresDuJour: {
           createMany: {
@@ -271,6 +267,10 @@ export class NoticeDeRestitutionRepository {
             })),
           },
         },
+        pdfId: null,
+        propositions: { createMany: { data: propositionsCreateMany } },
+        updatedAt: this.clock.now(),
+        updatedBy: message.authorId,
       },
     });
 
@@ -283,8 +283,8 @@ export class NoticeDeRestitutionRepository {
     });
 
     const file = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id: message.id },
       select: { pdf: { select: { id: true, path: true } } } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: message.id },
     });
 
     await this.db.tx.noticeDeRestitution.delete({
@@ -296,13 +296,13 @@ export class NoticeDeRestitutionRepository {
 
   private async persistNoticeDeRestitutionRestitue(message: NoticeDeRestitutionRestitue) {
     await this.db.tx.noticeDeRestitution.update({
-      where: { id: message.id },
       data: {
-        hasRestitution: true,
         endTime: timeOnlyToDate(message.endTime),
+        hasRestitution: true,
         restitutionAt: this.clock.now(),
         restitutionBy: message.restitutionAuthorId,
       },
+      where: { id: message.id },
     });
   }
 
@@ -310,15 +310,15 @@ export class NoticeDeRestitutionRepository {
     message: NoticeDeRestitutionRestitutionCancelled,
   ) {
     await this.db.tx.noticeDeRestitution.update({
-      where: { id: message.id },
       data: { endTime: null, hasRestitution: false, restitutionAt: null, restitutionBy: null },
+      where: { id: message.id },
     });
   }
 
   private async persistNoticeDeRestitutionContentChecked(message: NoticeDeRestitutionContentChecked) {
     await this.db.tx.noticeDeRestitution.update({
-      where: { id: message.id },
       data: { outdated: message.outdated },
+      where: { id: message.id },
     });
   }
 
@@ -332,23 +332,23 @@ export class NoticeDeRestitutionRepository {
 
     // a text edited by hand is kept as it reads: the removal notice tells its author what to take out
     await this.db.tx.noticeDeRestitution.updateMany({
-      where: { id: message.id, isManuallyEdited: false },
       data: { html: null },
+      where: { id: message.id, isManuallyEdited: false },
     });
 
     await this.db.tx.noticeDeRestitutionRemovedOrdreDuJour.upsert({
-      where: { noticeDeRestitutionId_ordreDuJourId: ordreDuJour },
       create: {
         ...ordreDuJour,
-        takenByNoticeDeRestitutionId: message.takenByNoticeDeRestitutionId,
         removedAt: this.clock.now(),
         removedBy: message.removerId,
+        takenByNoticeDeRestitutionId: message.takenByNoticeDeRestitutionId,
       },
       update: {
-        takenByNoticeDeRestitutionId: message.takenByNoticeDeRestitutionId,
         removedAt: this.clock.now(),
         removedBy: message.removerId,
+        takenByNoticeDeRestitutionId: message.takenByNoticeDeRestitutionId,
       },
+      where: { noticeDeRestitutionId_ordreDuJourId: ordreDuJour },
     });
   }
 

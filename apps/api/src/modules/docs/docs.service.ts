@@ -87,7 +87,7 @@ export class DocsService {
     authorId: string;
   }): Promise<{ id: string; name: string }> {
     const result = await this.db.tx.representantDsj.create({
-      data: { name: command.name, authorId: command.authorId },
+      data: { authorId: command.authorId, name: command.name },
     });
 
     return { id: String(result.id), name: result.name };

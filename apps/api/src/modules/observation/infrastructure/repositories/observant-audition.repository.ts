@@ -32,8 +32,8 @@ export class ObservantAuditionRepository {
       select: { magistratId: true } satisfies Prisma.ObservationSelect,
       where: {
         id: predicate.observationId,
-        sessionId: predicate.sessionId,
         propositionId: predicate.propositionId,
+        sessionId: predicate.sessionId,
       },
     });
     if (!observation) throw new NotFoundException();

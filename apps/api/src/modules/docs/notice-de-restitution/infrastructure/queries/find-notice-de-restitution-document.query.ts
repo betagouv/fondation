@@ -25,8 +25,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
   async handle(query: { id: string; forceNew?: boolean }): Promise<string> {
     if (!query.forceNew) {
       const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
-        where: { id: query.id },
         select: { html: true } satisfies Prisma.NoticeDeRestitutionSelect,
+        where: { id: query.id },
       });
 
       if (!noticeDeRestitution) throw new NotFoundException();
@@ -34,14 +34,12 @@ export class FindNoticeDeRestitutionDocumentQuery {
     }
 
     const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id: query.id },
       select: {
         date: true,
         hasRenunciation: true,
         id: true,
         ordresDuJour: {
           select: {
-            ordreDuJourId: true,
             comment: true,
             ordreDuJour: {
               select: {
@@ -60,6 +58,7 @@ export class FindNoticeDeRestitutionDocumentQuery {
                 },
               },
             },
+            ordreDuJourId: true,
           },
         },
 
@@ -84,6 +83,7 @@ export class FindNoticeDeRestitutionDocumentQuery {
         secretaireDeSeanceLastName: true,
         time: true,
       } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id: query.id },
     });
 
     if (!noticeDeRestitution) throw new NotFoundException();
@@ -121,23 +121,23 @@ export class FindNoticeDeRestitutionDocumentQuery {
               presidentDeSeanceOf(firstOrdreDuJour);
 
             return {
+              comments: group.map(({ comment }) => comment),
               presidentDeSeance: {
                 firstName: presidentDeSeanceFirstName,
                 lastName: presidentDeSeanceLastName,
               },
               propositions,
-              comments: group.map(({ comment }) => comment),
             };
           })
           .toArray();
 
         return {
-          ordresDuJour,
+          formation,
           id: sessionId,
           name: sessionName,
+          ordresDuJour,
           // TODO: change when other are available
           typeDeSaisine: TypeDeSaisineEnum.TRANSPARENCE_GDS,
-          formation,
         };
       })
       .toArray();
@@ -157,8 +157,8 @@ export class FindNoticeDeRestitutionDocumentQuery {
     });
 
     await this.db.tx.noticeDeRestitution.update({
-      where: { id: query.id },
       data: { html },
+      where: { id: query.id },
     });
 
     return html;

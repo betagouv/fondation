@@ -85,9 +85,9 @@ export class SessionObservationsController {
     @Query() query: ListObservationsAttachmentsQueryDto,
   ): Promise<ListedObservationsAttachmentsDto> {
     return this.observations.listObservationsAttachments({
-      sessionId,
-      magistratId: query.magistratId,
       excludeObservationId: query.excludeObservationId,
+      magistratId: query.magistratId,
+      sessionId,
     });
   }
 

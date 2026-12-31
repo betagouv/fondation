@@ -17,24 +17,24 @@ import { waitFor } from '../utils/wait-for.ts';
 test.describe('lolfi', { timeout: 60_000 }, () => {
   test('should import a session from lolfi', async ({ sessions, expect }) => {
     const session = await sessions.createOne({
-      name: 'Transparence annuelle',
-      createdAt: '22/04/2026',
       candidates: [
         {
           firstName: 'ETIENNE',
           lastName: 'TREVOUX',
           poste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            fonction: seed.fonctions.PR,
           },
           targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            fonction: seed.fonctions.PR,
           },
         },
       ],
+      createdAt: '22/04/2026',
+      name: 'Transparence annuelle',
     });
 
     expect(session).toEqual({
@@ -46,27 +46,27 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should define a PROFILE priorité', async ({ sessions, agent, expect }) => {
     const session = await sessions.createOne({
-      name: `Transparence annuelle (${crypto.randomUUID()})`,
-      createdAt: '22/04/2026',
       candidates: [
         {
-          id: crypto.randomInt(1_000, 9_999),
           firstName: 'ETIENNE',
+          id: crypto.randomInt(1_000, 9_999),
           lastName: 'TREVOUX',
           poste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            fonction: seed.fonctions.PR,
           },
           targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
             profile: 'profil assise',
             profileId: null,
-            fonction: seed.fonctions.PR,
           },
         },
       ],
+      createdAt: '22/04/2026',
+      name: `Transparence annuelle (${crypto.randomUUID()})`,
     });
 
     const sessionPropositions = await agent.sessions.listPropositions({
@@ -77,32 +77,29 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should update an existing session', async ({ sessions, agent, expect }) => {
     const initialSession: LolfiArchiveContent['sessions'][number] = {
-      id: crypto.randomInt(1_000, 900_000),
-      name: crypto.randomUUID(),
-      createdAt: '22/04/2026',
       candidates: [
         {
-          id: crypto.randomInt(1_000, 9_999),
           firstName: 'ETIENNE',
+          id: crypto.randomInt(1_000, 9_999),
           lastName: 'TREVOUX',
           poste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  LYON'],
-            fonction: seed.fonctions.PR,
           },
           targetPoste: {
+            fonction: seed.fonctions.PR,
             grade: 'G3',
             juridiction: seed.juridictions['CA  GRENOBLE'],
-            fonction: seed.fonctions.PR,
           },
         },
       ],
+      createdAt: '22/04/2026',
+      id: crypto.randomInt(1_000, 900_000),
+      name: crypto.randomUUID(),
     };
 
     const nextSession: LolfiArchiveContent['sessions'][number] = {
-      id: crypto.randomInt(1_000, 900_000),
-      name: crypto.randomUUID(),
-      createdAt: '23/04/2026',
       candidates: [
         {
           firstName: 'MICHEL',
@@ -117,6 +114,9 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
           },
         },
       ],
+      createdAt: '23/04/2026',
+      id: crypto.randomInt(1_000, 900_000),
+      name: crypto.randomUUID(),
     };
 
     const initial = await sessions.createOne(initialSession);
@@ -137,47 +137,47 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const name = crypto.randomUUID();
 
     const siegeCandidate = {
-      id: crypto.randomInt(1_000, 9_999),
       firstName: 'ETIENNE',
+      id: crypto.randomInt(1_000, 9_999),
       lastName: 'TREVOUX',
       poste: {
+        fonction: seed.fonctions.P,
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        fonction: seed.fonctions.P,
       },
       targetPoste: {
+        fonction: seed.fonctions.P,
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
-        fonction: seed.fonctions.P,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
     const parquetCandidate = {
-      id: crypto.randomInt(1_000, 9_999),
       firstName: 'MICHEL',
+      id: crypto.randomInt(1_000, 9_999),
       lastName: 'BERGER',
       poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        fonction: seed.fonctions.PR,
       },
       targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  MONTPELLIER'],
-        fonction: seed.fonctions.PR,
       },
     } as const satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
     const lateParquetCandidate = {
       ...parquetCandidate,
-      id: crypto.randomInt(1_000, 9_999),
       firstName: 'FRANCE',
+      id: crypto.randomInt(1_000, 9_999),
       lastName: 'GALL',
     };
 
     const findSession = async (formation: 'SIEGE' | 'PARQUET'): Promise<{ id: string } | undefined> => {
       const { data } = await agent.sessions.listSessionsOfTypeGardeDesSceaux({
-        query: { search: `${name} (${lolfiSessionId})`, formations: [formation] },
+        query: { formations: [formation], search: `${name} (${lolfiSessionId})` },
       });
 
       return data!.items[0];
@@ -185,10 +185,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
     // one lolfi session for both formations, which the session fixture does not handle
     await ingestUntilEnded(lolfi, {
+      candidates: [siegeCandidate, parquetCandidate],
+      createdAt: '22/04/2026',
       id: lolfiSessionId,
       name,
-      createdAt: '22/04/2026',
-      candidates: [siegeCandidate, parquetCandidate],
     });
 
     // the sessions are synchronised once the job succeeded
@@ -203,10 +203,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     await agent.sessions.deleteSession({ path: { sessionId: siege.id }, throwOnError: true });
 
     await ingestUntilEnded(lolfi, {
+      candidates: [siegeCandidate, parquetCandidate, lateParquetCandidate],
+      createdAt: '22/04/2026',
       id: lolfiSessionId,
       name,
-      createdAt: '22/04/2026',
-      candidates: [siegeCandidate, parquetCandidate, lateParquetCandidate],
     });
 
     await waitFor(async () => {
@@ -221,10 +221,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const job = await lolfi.ingest(
       [
         {
+          candidates: [trevoux()],
+          createdAt: publishedToday(),
           id: crypto.randomInt(1_000, 900_000),
           name: crypto.randomUUID(),
-          createdAt: publishedToday(),
-          candidates: [trevoux()],
         },
       ],
       { as: 'MACHINE' },
@@ -238,14 +238,14 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
       firstName: 'ETIENNE',
       lastName: 'TREVOUX',
       poste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  LYON'],
-        fonction: seed.fonctions.PR,
       },
       targetPoste: {
+        fonction: seed.fonctions.PR,
         grade: 'G3',
         juridiction: seed.juridictions['CA  GRENOBLE'],
-        fonction: seed.fonctions.PR,
       },
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 
@@ -253,10 +253,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
     const rejectedJob = await lolfi.ingest([
       {
+        candidates: [candidateWithoutLastName],
+        createdAt: '22/04/2026',
         id: crypto.randomInt(1_000, 900_000),
         name: crypto.randomUUID(),
-        createdAt: '22/04/2026',
-        candidates: [candidateWithoutLastName],
       },
     ]);
 
@@ -264,10 +264,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
     const nextJob = await lolfi.ingest([
       {
+        candidates: [candidate],
+        createdAt: '23/04/2026',
         id: crypto.randomInt(1_000, 900_000),
         name: crypto.randomUUID(),
-        createdAt: '23/04/2026',
-        candidates: [candidate],
       },
     ]);
 
@@ -276,36 +276,36 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should attach new files when the sessions file did not change', async ({ admin, expect, lolfi }) => {
     const poste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      fonction: seed.fonctions.PR,
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['poste'];
 
     const targetPoste = {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      fonction: seed.fonctions.PR,
     } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number]['targetPoste'];
 
     const etienne = {
-      id: crypto.randomInt(1_000, 9_999),
       firstName: 'ETIENNE',
+      id: crypto.randomInt(1_000, 9_999),
       lastName: 'TREVOUX',
       poste,
       targetPoste,
     };
     const michel = {
-      id: crypto.randomInt(10_000, 19_999),
       firstName: 'MICHEL',
+      id: crypto.randomInt(10_000, 19_999),
       lastName: 'BERGER',
       poste,
       targetPoste,
     };
 
     const unchangedSession = {
+      createdAt: '22/04/2026',
       id: crypto.randomInt(1_000, 900_000),
       name: crypto.randomUUID(),
-      createdAt: '22/04/2026',
     };
 
     const firstJob = await lolfi.ingest([{ ...unchangedSession, candidates: [etienne] }]);
@@ -335,17 +335,17 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should report a transparence received without a single proposition', async ({ admin, expect, lolfi }) => {
     const withoutProposition = {
+      candidates: [{ ...trevoux(), designated: false }],
+      createdAt: '04/09/2026',
       id: crypto.randomInt(1_000, 900_000),
       name: crypto.randomUUID(),
-      createdAt: '04/09/2026',
-      candidates: [{ ...trevoux(), designated: false }],
     };
 
     const nominal = {
+      candidates: [berger()],
+      createdAt: '04/09/2026',
       id: crypto.randomInt(1_000, 900_000),
       name: crypto.randomUUID(),
-      createdAt: '04/09/2026',
-      candidates: [berger()],
     };
 
     const job = await lolfi.ingest([withoutProposition, nominal]);
@@ -384,10 +384,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     { timeout: 90_000 },
     async ({ admin, expect, lolfi }) => {
       const broken = {
+        candidates: [{ ...trevoux(), designated: false }],
+        createdAt: '04/09/2026',
         id: crypto.randomInt(1_000, 900_000),
         name: crypto.randomUUID(),
-        createdAt: '04/09/2026',
-        candidates: [{ ...trevoux(), designated: false }],
       };
 
       const firstJob = await lolfi.ingest([broken]);
@@ -426,17 +426,17 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should report a transparence that never received its candidatures', async ({ admin, expect, lolfi }) => {
     const abandoned = {
+      candidates: [],
+      createdAt: '01/01/2026',
       id: crypto.randomInt(1_000, 900_000),
       name: crypto.randomUUID(),
-      createdAt: '01/01/2026',
-      candidates: [],
     };
 
     const justAnnounced = {
+      candidates: [],
+      createdAt: publishedToday(),
       id: crypto.randomInt(1_000, 900_000),
       name: crypto.randomUUID(),
-      createdAt: publishedToday(),
-      candidates: [],
     };
 
     const job = await lolfi.ingest([abandoned, justAnnounced]);
@@ -467,10 +467,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     async ({ admin, expect, lolfi, sql }) => {
       const candidate = trevoux();
       const complete = {
+        candidates: [candidate],
+        createdAt: '04/09/2026',
         id: crypto.randomInt(1_000, 900_000),
         name: crypto.randomUUID(),
-        createdAt: '04/09/2026',
-        candidates: [candidate],
       };
       // The session outlives the proposition, so both breakages read exactly the same:
       // only forgetting the repaired anomaly can explain a second alert
@@ -511,8 +511,8 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const staying = { ...trevoux(), lastName };
     const leaving = { ...berger(), lastName };
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [staying, leaving] });
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [staying] });
+    await ingestUntilEnded(lolfi, { candidates: [staying, leaving], createdAt: '22/04/2026' });
+    await ingestUntilEnded(lolfi, { candidates: [staying], createdAt: '22/04/2026' });
 
     expect(await statusesOf(admin, lastName)).toEqual([
       { firstName: 'ETIENNE', status: 'ACTIVE' },
@@ -525,8 +525,8 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const leaving = { ...trevoux(), lastName };
     const staying = { ...berger(), lastName };
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, staying] });
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [staying] });
+    await ingestUntilEnded(lolfi, { candidates: [leaving, staying], createdAt: '22/04/2026' });
+    await ingestUntilEnded(lolfi, { candidates: [staying], createdAt: '22/04/2026' });
 
     expect(await statusesOf(admin, lastName)).toEqual([
       { firstName: 'MICHEL', status: 'ACTIVE' },
@@ -539,10 +539,10 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const rejected = { ...trevoux(), lastName };
     const leaving = { ...berger(), lastName };
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [rejected, leaving] });
+    await ingestUntilEnded(lolfi, { candidates: [rejected, leaving], createdAt: '22/04/2026' });
     await ingestUntilEnded(lolfi, {
-      createdAt: '22/04/2026',
       candidates: [{ ...rejected, positionAdministrative: 'UNKNOWN' }],
+      createdAt: '22/04/2026',
     });
 
     expect(await statusesOf(admin, lastName)).toEqual([
@@ -554,11 +554,11 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
   test('should keep the statuses when the import fails', async ({ admin, expect, lolfi }) => {
     const lastName = randomLastName();
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [{ ...trevoux(), lastName }] });
+    await ingestUntilEnded(lolfi, { candidates: [{ ...trevoux(), lastName }], createdAt: '22/04/2026' });
     const failedJob = await lolfi.ingest([
       {
-        createdAt: '22/04/2026',
         candidates: [{ ...berger(), lastName: '' }],
+        createdAt: '22/04/2026',
       },
     ]);
     expect(failedJob.status).toBe('FAILED');
@@ -573,7 +573,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const job = await lolfi.send(
       await generateLolfiArchive({
         absentMagistratIds: [absent.id],
-        sessions: [{ createdAt: '22/04/2026', candidates: [absent, berger()] }],
+        sessions: [{ candidates: [absent, berger()], createdAt: '22/04/2026' }],
       }),
     );
     expect(job.status).toBe('SUCCEEDED');
@@ -593,14 +593,14 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const staying = { ...berger(), desiderataId: randomWishId() };
     const wishIds = [leaving.desiderataId, staying.desiderataId];
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, staying] });
+    await ingestUntilEnded(lolfi, { candidates: [leaving, staying], createdAt: '22/04/2026' });
     expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
 
     const withoutWish = { ...leaving, desiderataId: null };
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [withoutWish, staying] });
+    await ingestUntilEnded(lolfi, { candidates: [withoutWish, staying], createdAt: '22/04/2026' });
     expect(await absencesOf(sql, wishIds)).toEqual([todayInParis(), null]);
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [leaving, staying] });
+    await ingestUntilEnded(lolfi, { candidates: [leaving, staying], createdAt: '22/04/2026' });
     expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
   });
 
@@ -613,7 +613,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const rejected = { ...berger(), desiderataId: randomWishId() };
     const wishIds = [absent.desiderataId, rejected.desiderataId];
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [absent, rejected] });
+    await ingestUntilEnded(lolfi, { candidates: [absent, rejected], createdAt: '22/04/2026' });
     await sql`
       update data_administration_context.candidate_wish
       set absent_since = '2026-05-01'
@@ -626,7 +626,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const job = await lolfi.send(
       await generateLolfiArchive({
         absentMagistratIds: [unknown.id],
-        sessions: [{ createdAt: '22/04/2026', candidates: [withoutWish, unknown] }],
+        sessions: [{ candidates: [withoutWish, unknown], createdAt: '22/04/2026' }],
       }),
     );
     expect(job.status).toBe('SUCCEEDED');
@@ -637,9 +637,9 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
 
   test('should date no absence when the file holds no wish or a batch fails', async ({ expect, lolfi, sql }) => {
     const held = { ...trevoux(), desiderataId: randomWishId() };
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [held] });
+    await ingestUntilEnded(lolfi, { candidates: [held], createdAt: '22/04/2026' });
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [{ ...held, desiderataId: null }] });
+    await ingestUntilEnded(lolfi, { candidates: [{ ...held, desiderataId: null }], createdAt: '22/04/2026' });
     expect(await absencesOf(sql, [held.desiderataId])).toEqual([null]);
 
     // above the INT range: the insertion of the whole batch fails
@@ -647,7 +647,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const job = await lolfi.send(
       await generateLolfiArchive({
         absentMagistratIds: [outOfRange.id],
-        sessions: [{ createdAt: '22/04/2026', candidates: [outOfRange] }],
+        sessions: [{ candidates: [outOfRange], createdAt: '22/04/2026' }],
       }),
     );
     expect(job.status).toBe('FAILED');
@@ -659,7 +659,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     const missing = { ...berger(), desiderataId: randomWishId() };
     const wishIds = [returning.desiderataId, missing.desiderataId];
 
-    await ingestUntilEnded(lolfi, { createdAt: '22/04/2026', candidates: [returning, missing] });
+    await ingestUntilEnded(lolfi, { candidates: [returning, missing], createdAt: '22/04/2026' });
     await sql`
       update data_administration_context.candidate_wish
       set absent_since = '2026-05-01'
@@ -667,7 +667,7 @@ test.describe('lolfi', { timeout: 60_000 }, () => {
     `;
 
     const invalid = { ...berger(), desiderataId: 0 };
-    const job = await lolfi.ingest([{ createdAt: '22/04/2026', candidates: [returning, invalid] }]);
+    const job = await lolfi.ingest([{ candidates: [returning, invalid], createdAt: '22/04/2026' }]);
     expect(job.status).toBe('FAILED');
 
     expect(await absencesOf(sql, wishIds)).toEqual([null, null]);
@@ -740,36 +740,36 @@ function publishedToday(): string {
 
 function trevoux() {
   return {
-    id: crypto.randomInt(1_000, 9_999),
     firstName: 'ETIENNE',
+    id: crypto.randomInt(1_000, 9_999),
     lastName: 'TREVOUX',
     poste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  LYON'],
-      fonction: seed.fonctions.PR,
     },
     targetPoste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  GRENOBLE'],
-      fonction: seed.fonctions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 }
 
 function berger() {
   return {
-    id: crypto.randomInt(10_000, 19_999),
     firstName: 'MICHEL',
+    id: crypto.randomInt(10_000, 19_999),
     lastName: 'BERGER',
     poste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  REIMS'],
-      fonction: seed.fonctions.PR,
     },
     targetPoste: {
+      fonction: seed.fonctions.PR,
       grade: 'G3',
       juridiction: seed.juridictions['CA  AMIENS'],
-      fonction: seed.fonctions.PR,
     },
   } satisfies LolfiArchiveContent['sessions'][number]['candidates'][number];
 }

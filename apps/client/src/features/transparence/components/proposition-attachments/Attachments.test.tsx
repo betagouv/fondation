@@ -12,8 +12,8 @@ import { Attachments } from './Attachments';
 
 const mocks = vi.hoisted(() => ({
   attachments: [] as ListedPropositionAttachmentDto['items'],
-  canManage: true,
   cancelTab: vi.fn(),
+  canManage: true,
   createUrl: vi.fn(),
   downloadFile: vi.fn(),
   open: vi.fn(),

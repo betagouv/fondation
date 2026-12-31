@@ -77,11 +77,14 @@ function ProcesVerbalPreviewPageStory(props: {
 }
 
 const meta = {
-  args: { changedSinceValidation: false, lifecycle: 'neverValidated', mode: 'preview', outdated: false },
+  title: 'Pages/Documents/ProcesVerbal',
+  component: ProcesVerbalPreviewPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     lifecycle: { control: 'inline-radio', options: Object.keys(DOCUMENT_LIFECYCLES) },
     mode: { control: 'inline-radio', options: MODES },
   },
+  args: { changedSinceValidation: false, lifecycle: 'neverValidated', mode: 'preview', outdated: false },
   // the edit page waits for blocks fetched after it mounts: they cannot come from the seeded cache
   beforeEach: ({ msw }) => {
     msw.use(
@@ -97,9 +100,6 @@ const meta = {
       ),
     );
   },
-  component: ProcesVerbalPreviewPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Documents/ProcesVerbal',
 } satisfies Meta<typeof ProcesVerbalPreviewPageStory>;
 
 export default meta;

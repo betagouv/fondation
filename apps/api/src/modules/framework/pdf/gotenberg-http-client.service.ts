@@ -52,7 +52,7 @@ export class GotenbergHttpClient {
     const response = await this.wideEvent
       .timeCall('gotenberg', () =>
         firstValueFrom(
-          this.http.post<ArrayBuffer>(url, form, { timeout: request.timeout, responseType: 'arraybuffer' }),
+          this.http.post<ArrayBuffer>(url, form, { responseType: 'arraybuffer', timeout: request.timeout }),
         ),
       )
       .catch((error: unknown) => this.rethrow(url, error));

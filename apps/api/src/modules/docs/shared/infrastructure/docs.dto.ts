@@ -54,11 +54,11 @@ export class FoundDocsMembresDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
         firstName: z.string(),
-        lastName: z.string(),
-        gender: z.enum(GenderEnum),
         fonctionAuCsm: z.enum(PRESIDENCES).nullable(),
+        gender: z.enum(GenderEnum),
+        id: z.string(),
+        lastName: z.string(),
         titre: z.string().nullable(),
       }),
     ),

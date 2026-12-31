@@ -14,29 +14,29 @@ export class IngestLolfiArchiveDto extends createZodDto(
 
 export class IngestedLolfiArchiveDto extends createZodDto(
   z.object({
-    id: z.number().int().gte(0),
-    status: z.enum(['STARTED', 'FAILED']),
     errors: z
       .array(
         z.discriminatedUnion('type', [
           z.object({
-            type: z.enum(['LolfiHashError']),
-            message: z.string(),
-            expected: z.string().optional(),
             computed: z.string(),
+            expected: z.string().optional(),
             file: z.string(),
+            message: z.string(),
+            type: z.enum(['LolfiHashError']),
           }),
           z.object({
-            type: z.enum(['LolfiMissingFileError']),
             message: z.string(),
             missingFile: z.string(),
+            type: z.enum(['LolfiMissingFileError']),
           }),
           z.object({
-            type: z.enum(['Unknown']),
             message: z.string(),
+            type: z.enum(['Unknown']),
           }),
         ]),
       )
       .optional(),
+    id: z.number().int().gte(0),
+    status: z.enum(['STARTED', 'FAILED']),
   }),
 ) {}

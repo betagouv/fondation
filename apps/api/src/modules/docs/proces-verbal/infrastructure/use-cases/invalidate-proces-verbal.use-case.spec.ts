@@ -18,12 +18,12 @@ describe('InvalidateProcesVerbalUseCase', () => {
   const invalidateTheProcesVerbal = () =>
     run(() =>
       useCase.handle({
-        type: 'IssuePropositionsUpdated',
         payload: {
           propositions: [
             { comment: null, issue: 'AVIS_CONFORME_OU_FAVORABLE', propositionId: 'proposition-id' },
           ],
         },
+        type: 'IssuePropositionsUpdated',
       }),
     );
 

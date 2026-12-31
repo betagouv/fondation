@@ -64,8 +64,8 @@ export function useRowNavigation<Row>(props: {
   return {
     index,
     isLoadingNext,
-    next: moveToNext,
     neighbours,
+    next: moveToNext,
     previous: moveToPrevious,
   };
 }

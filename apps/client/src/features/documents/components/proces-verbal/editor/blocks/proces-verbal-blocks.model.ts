@@ -253,10 +253,10 @@ export class ProcesVerbalEditionBlock {
 
     return new ProcesVerbalEditionBlock({
       ...state,
-      key,
-      ordreDuJourHtml: (node.attrs.ordreDuJourHtml as string | null) ?? null,
       edited: Boolean(node.attrs.edited),
       generatedHtml: (node.attrs.generatedHtml as string | null) ?? null,
+      key,
+      ordreDuJourHtml: (node.attrs.ordreDuJourHtml as string | null) ?? null,
     });
   }
 
@@ -413,8 +413,8 @@ export class ProcesVerbalEditionBlockPersistor {
     switch (block.kind) {
       case 'intro':
         return $api.docs.editProcesVerbalIntro({
-          path: { procesVerbalId: this.procesVerbalId },
           body: { html: block.html, outdated: block.outdated },
+          path: { procesVerbalId: this.procesVerbalId },
         });
 
       case 'conclusion':
@@ -422,14 +422,14 @@ export class ProcesVerbalEditionBlockPersistor {
 
       case 'section-title':
         return $api.docs.editProcesVerbalSectionTitle({
-          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
           body: { text: block.text },
+          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
         });
 
       case 'section-intro':
         return $api.docs.editProcesVerbalSectionIntro({
-          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
           body: { html: block.html },
+          path: { issue: block.issue, procesVerbalId: this.procesVerbalId },
         });
 
       // the ordre du jour holds a proposition's sentence: the procès-verbal has none of its own to send
@@ -451,8 +451,8 @@ export class ProcesVerbalEditionBlockPersistor {
     const html = $doc.body.innerHTML;
 
     return $api.docs.editProcesVerbalConclusion({
-      path: { procesVerbalId: this.procesVerbalId },
       body: { html, outdated: block.outdated },
+      path: { procesVerbalId: this.procesVerbalId },
     });
   }
 }

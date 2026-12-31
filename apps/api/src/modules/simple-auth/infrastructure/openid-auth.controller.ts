@@ -17,10 +17,10 @@ import { OpenIdCallbackQueryDto, PreparedOpenIdRequestDto } from './dto/openid.d
 import { ListedOpenIdProvidersDto, ListOpenIdProvidersQuery } from './queries/list-openid-providers.query';
 
 const SESSION_COOKIE_OPTIONS: CookieOptions = {
-  signed: true,
   httpOnly: true,
-  secure: true,
   sameSite: 'strict',
+  secure: true,
+  signed: true,
 };
 
 @ApiTags('Auth')
@@ -61,7 +61,7 @@ export class OpenIdAuthController {
     const redirect = new URL('/login', this.config.frontendOriginUrl);
     try {
       const { code, state } = query;
-      const session = await this.auth.openId.login({ code, state, provider });
+      const session = await this.auth.openId.login({ code, provider, state });
       res.cookie('sessionId', session.id, { ...SESSION_COOKIE_OPTIONS, expires: session.expiresAt });
     } catch (error) {
       this.logger.error('Error while login with openid', error);

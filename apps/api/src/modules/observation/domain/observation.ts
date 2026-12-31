@@ -367,8 +367,8 @@ export class Observation {
     }
 
     const followUp = ObservationFollowUp.from({
-      followUp: command.followUp,
       comment: command.comment,
+      followUp: command.followUp,
     });
     this.#messages.push(new ObservationFollowedUp(this.id, followUp, command.userId));
   }

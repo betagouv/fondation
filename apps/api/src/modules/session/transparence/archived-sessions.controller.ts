@@ -19,17 +19,17 @@ export class ArchivedSessionsController {
   @HasRole('SECRETARIAT_GENERAL', 'MEMBRE_COMMUN', 'MEMBRE_DU_PARQUET', 'MEMBRE_DU_SIEGE')
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
-  @ZodResponse({ type: ListedArchivedSessionsDto, status: HttpStatus.OK })
+  @ZodResponse({ status: HttpStatus.OK, type: ListedArchivedSessionsDto })
   listArchivedSessions(
     @QueryPagination() pagination: Pagination,
     @Query() query: ListArchivedSessionsQueryDto,
     @AuthedUser() user: { role: RoleEnum },
   ): Promise<ListedArchivedSessionsDto> {
     return this.sessions.listArchivedSessions({
+      formations: query.formations,
       pagination,
       role: user.role,
       search: query.search || null,
-      formations: query.formations,
       sorting: { sortBy: query.sortBy, sortDesc: query.sortDesc },
       typeDeSaisine: 'TRANSPARENCE_GDS',
     });

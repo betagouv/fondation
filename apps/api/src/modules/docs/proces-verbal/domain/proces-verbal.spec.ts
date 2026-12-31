@@ -297,6 +297,7 @@ describe('ProcesVerbal', () => {
         procesVerbal.invalidate({
           id: procesVerbal.id,
           payload: {
+            change: 'NAME',
             propositions: [
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. le Bâtonnier FORGET' }],
@@ -304,7 +305,6 @@ describe('ProcesVerbal', () => {
                 rapporteurs: [helpers.JOHN_DOE],
               },
             ],
-            change: 'NAME',
             userId: 'membre-forget',
           },
           type: 'MembreRenamed',
@@ -424,6 +424,7 @@ describe('ProcesVerbal', () => {
         procesVerbal.invalidate({
           id: procesVerbal.id,
           payload: {
+            change: 'NAME',
             propositions: [
               {
                 membresDeportes: [{ id: 'membre-forget', name: 'M. Paul FORGET' }, other],
@@ -431,7 +432,6 @@ describe('ProcesVerbal', () => {
                 rapporteurs: [other],
               },
             ],
-            change: 'NAME',
             userId: 'membre-forget',
           },
           type: 'MembreRenamed',

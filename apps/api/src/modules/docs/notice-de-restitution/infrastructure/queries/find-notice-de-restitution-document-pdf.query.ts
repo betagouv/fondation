@@ -31,8 +31,8 @@ export class FindNoticeDeRestitutionDocumentPdfQuery {
     const { pdf } = await this.render(query);
 
     await this.db.tx.noticeDeRestitution.update({
-      where: { id: query.id },
       data: { pdfId: pdf.id },
+      where: { id: query.id },
     });
 
     if (previous) this.files.delete([previous]);
@@ -40,15 +40,15 @@ export class FindNoticeDeRestitutionDocumentPdfQuery {
 
   private async findNoticeDeRestitution(id: string) {
     const noticeDeRestitution = await this.db.tx.noticeDeRestitution.findUnique({
-      where: { id },
       select: {
         date: true,
-        pdf: { select: { id: true, name: true, path: true } },
         ordresDuJour: {
-          take: 1,
           select: { ordreDuJour: { select: { formation: true } } },
+          take: 1,
         },
+        pdf: { select: { id: true, name: true, path: true } },
       } satisfies Prisma.NoticeDeRestitutionSelect,
+      where: { id },
     });
 
     if (!noticeDeRestitution || !noticeDeRestitution.ordresDuJour.length) throw new NotFoundException();
@@ -69,11 +69,11 @@ export class FindNoticeDeRestitutionDocumentPdfQuery {
 
     const [pdfFileId] = await this.files.create([
       {
+        buffer,
+        meta: { id: fileId },
+        mimeType: FILE_MIME_TYPES.pdf,
         name,
         path,
-        buffer,
-        mimeType: FILE_MIME_TYPES.pdf,
-        meta: { id: fileId },
       },
     ]);
 

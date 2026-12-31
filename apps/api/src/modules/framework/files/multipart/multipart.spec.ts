@@ -18,8 +18,8 @@ describe('parseMultipartBody', () => {
       [
         file({
           fieldName: 'files',
-          type: FILE_MIME_TYPES.jpg,
           originalName: 'image.jpg',
+          type: FILE_MIME_TYPES.jpg,
         }),
       ],
       z.object({ files: z.array(z.file()) }),
@@ -46,7 +46,7 @@ describe('parseMultipartBody', () => {
   it('reads from its extension the format of an attachment sent without a type', async () => {
     const body = await parseMultipartBody(
       request(),
-      [file({ fieldName: 'files', type: '', originalName: 'note.docx' })],
+      [file({ fieldName: 'files', originalName: 'note.docx', type: '' })],
       z.object({ files: attachmentFiles() }),
       { deleteOnFail: false, destination: () => null, overrideFiles: false },
     );
@@ -57,7 +57,7 @@ describe('parseMultipartBody', () => {
   it('refuses an attachment in a format attachments do not accept', async () => {
     const parsing = parseMultipartBody(
       request(),
-      [file({ fieldName: 'files', type: FILE_MIME_TYPES.zip, originalName: 'archive.zip' })],
+      [file({ fieldName: 'files', originalName: 'archive.zip', type: FILE_MIME_TYPES.zip })],
       z.object({ files: attachmentFiles() }),
       { deleteOnFail: false, destination: () => null, overrideFiles: false },
     );
@@ -80,10 +80,10 @@ describe('parseMultipartBody', () => {
       request(),
       [
         file({
-          fieldName: 'form',
           buffer: JSON.stringify({ firstName: 'Martin', lastName: 'King' }),
-          type: FILE_MIME_TYPES.json,
+          fieldName: 'form',
           originalName: 'file.json',
+          type: FILE_MIME_TYPES.json,
         }),
       ],
       z.object({
@@ -105,13 +105,13 @@ describe('parseMultipartBody', () => {
       [
         file({
           fieldName: 'file',
-          type: FILE_MIME_TYPES.pdf,
           originalName: 'report.pdf',
+          type: FILE_MIME_TYPES.pdf,
         }),
       ],
       z.object({
-        fileId: z.string(),
         file: z.file().mime(FILE_MIME_TYPES.pdf),
+        fileId: z.string(),
       }),
       {
         deleteOnFail: false,
@@ -153,11 +153,11 @@ function file(options: {
 }): Express.Multer.File {
   return {
     destination: '',
+    encoding: 'utf-8',
     filename: '',
     path: '',
     size: 0,
     stream: null as unknown as Readable,
-    encoding: 'utf-8',
 
     buffer: options.buffer ? Buffer.from(options.buffer) : Buffer.from([]),
     fieldname: options.fieldName,

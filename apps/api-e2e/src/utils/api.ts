@@ -29,6 +29,7 @@ export async function startApi(
   env: Record<string, string> = {},
 ): Promise<[apiUrl: string, stop: () => Promise<void>]> {
   const server = spawn('pnpm', ['--filter', 'api', 'start:e2e'], {
+    detached: true,
     env: {
       ...process.env,
       APP_VERSION: 'e2e',
@@ -40,7 +41,6 @@ export async function startApi(
       ...env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
   });
 
   const signalGroup = (signal: NodeJS.Signals) => {

@@ -28,14 +28,14 @@ export function ApiOkDiscriminatedByType(
     ApiExtraModels(...dtos),
     ApiOkResponse({
       schema: {
-        type: 'object',
         discriminator: {
-          propertyName: '@type',
           mapping: Object.fromEntries(
             dtos.map((dto) => [dto.schema.shape['@type'].value, getSchemaPath(dto)]),
           ),
+          propertyName: '@type',
         },
         oneOf: dtos.map((dto) => ({ $ref: getSchemaPath(dto) })),
+        type: 'object',
       },
     }),
   );
@@ -53,13 +53,13 @@ export function openapi(app: INestApplication): void {
           .setOpenAPIVersion('3.1.0')
           .setDescription(`[raw JSON](/openapi/root.json), [public API](/openapi/public)`)
           .addCookieAuth('sessionId', {
+            in: 'cookie',
             name: 'sessionId',
             type: 'apiKey',
-            in: 'cookie',
           })
           .addBasicAuth({
-            type: 'http',
             scheme: 'basic',
+            type: 'http',
           })
           .addBearerAuth()
           .build(),

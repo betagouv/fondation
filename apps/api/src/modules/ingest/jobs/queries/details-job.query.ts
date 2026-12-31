@@ -12,23 +12,15 @@ export class DetailsJobQuery {
 
   async handle(query: { jobId: number }): Promise<DetailedJobDto> {
     const job = await this.db.tx.ingestionJob.findUnique({
-      where: { id: query.jobId },
       select: {
-        id: true,
         createdAt: true,
-        startedAt: true,
         endedAt: true,
-        status: true,
-        messages: { select: { severity: true, text: true }, orderBy: { id: 'asc' } },
         files: {
           select: {
-            fileId: true,
-            fileSha256: true,
-            status: true,
-            startedAt: true,
             endedAt: true,
             file: { select: { name: true } },
-            requirements: { select: { requiredFileId: true } },
+            fileId: true,
+            fileSha256: true,
             messages: {
               orderBy: { id: 'asc' },
               select: {
@@ -38,9 +30,17 @@ export class DetailsJobQuery {
                 text: true,
               },
             },
+            requirements: { select: { requiredFileId: true } },
+            startedAt: true,
+            status: true,
           },
         },
+        id: true,
+        messages: { orderBy: { id: 'asc' }, select: { severity: true, text: true } },
+        startedAt: true,
+        status: true,
       } satisfies Prisma.IngestionJobSelect,
+      where: { id: query.jobId },
     });
 
     if (!job) throw new NotFoundException();
@@ -48,36 +48,28 @@ export class DetailsJobQuery {
     return {
       ...job,
       createdAt: job.createdAt.toISOString() ?? null,
-      startedAt: job.startedAt?.toISOString() ?? null,
       endedAt: job.endedAt?.toISOString() ?? null,
       files: job.files.map(({ fileId, file: storedFile, ...file }) => ({
         ...file,
+        endedAt: file.endedAt?.toISOString() ?? null,
         id: fileId,
         name: storedFile.name,
         startedAt: file.startedAt?.toISOString() ?? null,
-        endedAt: file.endedAt?.toISOString() ?? null,
       })),
+      startedAt: job.startedAt?.toISOString() ?? null,
     };
   }
 }
 
 export class DetailedJobDto extends createZodDto(
   z.object({
-    id: z.number(),
     createdAt: z.iso.datetime(),
-    startedAt: z.iso.datetime().nullable(),
     endedAt: z.iso.datetime().nullable(),
-    status: z.enum(PrismaJobStatusEnum),
-    messages: z.array(z.object({ severity: z.enum(PrismaSeverityEnum), text: z.string() })),
     files: z.array(
       z.object({
-        id: z.string(),
-        name: z.string(),
-        fileSha256: z.string(),
-        status: z.enum(PrismaJobStatusEnum),
-        startedAt: z.iso.datetime().nullable(),
         endedAt: z.iso.datetime().nullable(),
-        requirements: z.array(z.object({ requiredFileId: z.string() })),
+        fileSha256: z.string(),
+        id: z.string(),
         messages: z.array(
           z.object({
             entityId: z.string().nullable(),
@@ -86,7 +78,15 @@ export class DetailedJobDto extends createZodDto(
             text: z.string(),
           }),
         ),
+        name: z.string(),
+        requirements: z.array(z.object({ requiredFileId: z.string() })),
+        startedAt: z.iso.datetime().nullable(),
+        status: z.enum(PrismaJobStatusEnum),
       }),
     ),
+    id: z.number(),
+    messages: z.array(z.object({ severity: z.enum(PrismaSeverityEnum), text: z.string() })),
+    startedAt: z.iso.datetime().nullable(),
+    status: z.enum(PrismaJobStatusEnum),
   }),
 ) {}

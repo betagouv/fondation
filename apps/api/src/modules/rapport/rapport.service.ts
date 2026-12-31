@@ -57,9 +57,9 @@ export class RapportService {
       rapporteurId: command.userId,
     });
     rapport.attachFiles({
-      rapporteurId: command.userId,
-      fileUsage: command.fileUsage ?? 'ATTACHMENT',
       files: command.files,
+      fileUsage: command.fileUsage ?? 'ATTACHMENT',
+      rapporteurId: command.userId,
     });
     await this.rapportRepository.persist(rapport);
   }
@@ -87,8 +87,8 @@ export class RapportService {
     userId: string;
   }): Promise<AttachedScreenshotsDto> {
     await this.attachFiles({
-      fileUsage: 'EMBEDDED_SCREENSHOT',
       files: command.files,
+      fileUsage: 'EMBEDDED_SCREENSHOT',
       impersonation: command.impersonation,
       rapportId: command.rapportId,
       userId: command.userId,
@@ -103,9 +103,9 @@ export class RapportService {
           if (!url) return undefined;
 
           return {
-            url,
             id: file.id,
             name: file.name,
+            url,
           };
         })
         .filter(isDefined),

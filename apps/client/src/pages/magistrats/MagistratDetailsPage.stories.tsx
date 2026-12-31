@@ -197,14 +197,9 @@ function MagistratDetailsPageStory(props: {
 }
 
 const meta = {
-  args: {
-    canManageMagistratEmails: true,
-    emailsLoadFails: false,
-    response: 200,
-    status: 'ACTIVE',
-    view: 'sg',
-    emails: 'attached',
-  },
+  title: 'Pages/Details/Magistrat',
+  component: MagistratDetailsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     canManageMagistratEmails: {
       control: 'boolean',
@@ -223,6 +218,14 @@ const meta = {
     response: { control: 'inline-radio', options: RESPONSES },
     status: { control: 'inline-radio', options: STATUSES },
     view: { control: 'inline-radio', options: STORY_VIEWS },
+  },
+  args: {
+    canManageMagistratEmails: true,
+    emails: 'attached',
+    emailsLoadFails: false,
+    response: 200,
+    status: 'ACTIVE',
+    view: 'sg',
   },
   beforeEach: ({ args, msw }) => {
     let emails: ListedMagistratEmailsDto['items'] = EMAILS[args.emails];
@@ -244,9 +247,6 @@ const meta = {
       }),
     );
   },
-  component: MagistratDetailsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/Magistrat',
 } satisfies Meta<typeof MagistratDetailsPageStory>;
 
 export default meta;

@@ -23,8 +23,7 @@ function SecretariatGeneralPageStory(props: { newSessionsCount: number }) {
 }
 
 const meta = {
-  args: { newSessionsCount: 2 },
-  argTypes: { newSessionsCount: { control: { min: 0, type: 'number' } } },
+  title: 'Pages/HomePage/SG',
   component: SecretariatGeneralPageStory,
   parameters: {
     docs: {
@@ -35,7 +34,8 @@ const meta = {
     },
     layout: 'fullscreen',
   },
-  title: 'Pages/HomePage/SG',
+  argTypes: { newSessionsCount: { control: { min: 0, type: 'number' } } },
+  args: { newSessionsCount: 2 },
 } satisfies Meta<typeof SecretariatGeneralPageStory>;
 
 export default meta;

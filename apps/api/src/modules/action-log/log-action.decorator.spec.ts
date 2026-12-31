@@ -66,11 +66,11 @@ function documentedJournal(listing: string): Map<string, string> {
 }
 
 function journalOf(actions: readonly LoggedAction[]): string {
-  if (actions.length === 0) return '—';
+  if (actions.length === 0) return '-';
 
   return LOGGED_ACTIONS.filter((action) => actions.includes(action))
     .map(loggedActionLabel)
-    .join(' ; ');
+    .join(' + ');
 }
 
 describe('LogAction', () => {

@@ -10,6 +10,7 @@ import { ScalingoJobRunner } from './runner/scalingo-job-runner';
 
 @Module({
   controllers: [JobsController],
+  exports: [JobRunner],
   providers: [
     ScalingoJobRunner,
     ChildProcessJobRunner,
@@ -18,6 +19,5 @@ import { ScalingoJobRunner } from './runner/scalingo-job-runner';
     ListJobsQuery,
     DetailsJobQuery,
   ],
-  exports: [JobRunner],
 })
 export class JobsModule {}

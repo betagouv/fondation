@@ -65,9 +65,9 @@ export class CreateSessionPage {
 
   private async fillFile(file: File): Promise<void> {
     return this.dialog.getByLabel('Extraction LODAM').setInputFiles({
-      name: file.name,
-      mimeType: file.type,
       buffer: Buffer.from(await file.arrayBuffer()),
+      mimeType: file.type,
+      name: file.name,
     });
   }
 

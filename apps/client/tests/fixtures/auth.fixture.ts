@@ -26,9 +26,9 @@ export class AuthHttpClient {
     const person = {
       email: (defaultUser?.email || `test_email+e2e-${crypto.randomUUID()}-e2e@justice.fr`).toLowerCase(),
       firstName: (defaultUser?.firstName || faker.person.firstName()).toLowerCase(),
+      gender: defaultUser?.gender ?? ('FEMALE' as const),
       lastName: (defaultUser?.lastName || faker.person.lastName()).toLowerCase(),
       password: defaultUser?.password || `Aa1-${faker.string.alphanumeric(20)}`,
-      gender: defaultUser?.gender ?? ('FEMALE' as const),
     };
 
     const response = await this.http.post('/api/auth/v2/register', {
@@ -36,6 +36,6 @@ export class AuthHttpClient {
     });
 
     const { id }: RegisteredUserDto = await response.json();
-    return { ...person, role: (role ?? 'MEMBRE_COMMUN') as Role, id };
+    return { ...person, id, role: (role ?? 'MEMBRE_COMMUN') as Role };
   }
 }

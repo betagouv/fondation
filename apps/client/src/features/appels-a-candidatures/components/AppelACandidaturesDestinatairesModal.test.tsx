@@ -32,7 +32,7 @@ function modalOf(isEdited: boolean, destinataires = DESTINATAIRES, onSaved = vi.
 
 function renderModal(isEdited: boolean, onSaved = vi.fn()) {
   render(modalOf(isEdited, DESTINATAIRES, onSaved));
-  return within(screen.getByRole('group', { name: PROCUREUR.name, hidden: true }));
+  return within(screen.getByRole('group', { hidden: true, name: PROCUREUR.name }));
 }
 
 describe('AppelACandidaturesDestinatairesModal', () => {
@@ -44,12 +44,12 @@ describe('AppelACandidaturesDestinatairesModal', () => {
       .mockResolvedValue({} as never);
     const onSaved = vi.fn();
     const prosecutor = renderModal(false, onSaved);
-    const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
+    const save = screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' });
     const user = userEvent.setup();
 
-    expect(prosecutor.getByRole('radio', { name: 'Monsieur', hidden: true })).toBeChecked();
+    expect(prosecutor.getByRole('radio', { hidden: true, name: 'Monsieur' })).toBeChecked();
     expect(save).toBeDisabled();
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
     expect(screen.getByText(PROCUREUR.civilities[0]!.line)).toBeInTheDocument();
     await user.click(save);
 
@@ -64,10 +64,10 @@ describe('AppelACandidaturesDestinatairesModal', () => {
       .spyOn($api.appelsACandidatures, 'changeAppelACandidaturesDocumentDestinataires')
       .mockResolvedValue({} as never);
     const { rerender } = render(modalOf(false));
-    const prosecutor = within(screen.getByRole('group', { name: PROCUREUR.name, hidden: true }));
+    const prosecutor = within(screen.getByRole('group', { hidden: true, name: PROCUREUR.name }));
     const user = userEvent.setup();
 
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
     rerender(
       modalOf(
         false,
@@ -76,7 +76,7 @@ describe('AppelACandidaturesDestinatairesModal', () => {
         ),
       ),
     );
-    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true }));
+    await user.click(screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' }));
 
     expect(change).toHaveBeenCalledWith(
       expect.objectContaining({ body: { destinataires: [{ civility: 'FEMALE', fonction: PROCUREUR.id }] } }),
@@ -88,10 +88,10 @@ describe('AppelACandidaturesDestinatairesModal', () => {
       new Promise(() => {}) as never,
     );
     const prosecutor = renderModal(false);
-    const save = screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true });
+    const save = screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' });
     const user = userEvent.setup();
 
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
     await user.click(save);
 
     expect(save).toBeDisabled();
@@ -104,10 +104,10 @@ describe('AppelACandidaturesDestinatairesModal', () => {
     const prosecutor = renderModal(false);
     const user = userEvent.setup();
 
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
-    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
+    await user.click(screen.getByRole('button', { hidden: true, name: 'Enregistrer les modifications' }));
     expect(await screen.findByText("L'enregistrement a échoué, réessayez")).toBeInTheDocument();
-    await user.click(prosecutor.getByRole('radio', { name: 'Monsieur', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Monsieur' }));
 
     expect(screen.queryByText("L'enregistrement a échoué, réessayez")).not.toBeInTheDocument();
   });
@@ -116,7 +116,7 @@ describe('AppelACandidaturesDestinatairesModal', () => {
     const prosecutor = renderModal(true);
     const user = userEvent.setup();
 
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
 
     expect(
       screen.getByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces civilités'),
@@ -135,7 +135,7 @@ describe('AppelACandidaturesDestinatairesModal', () => {
     const prosecutor = renderModal(false);
     const user = userEvent.setup();
 
-    await user.click(prosecutor.getByRole('radio', { name: 'Madame', hidden: true }));
+    await user.click(prosecutor.getByRole('radio', { hidden: true, name: 'Madame' }));
 
     expect(
       screen.queryByText('Le texte réécrit sera remplacé par un nouveau texte généré avec ces civilités'),

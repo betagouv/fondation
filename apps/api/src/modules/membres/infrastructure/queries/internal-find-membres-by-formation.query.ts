@@ -56,13 +56,13 @@ export class InternalFindMembresByFormationQuery {
 
 export class InternalMembreListDto extends createZodDto(
   z.object({
-    id: z.string(),
     firstName: z.string(),
-    lastName: z.string(),
-    gender: z.enum(GenderEnum),
-    role: z.enum(RoleEnum),
     fonctionAuCsm: z.enum(PrismaUserFonctionAuCsmEnum).nullable(),
-    titre: z.string().nullable(),
+    gender: z.enum(GenderEnum),
+    id: z.string(),
+    lastName: z.string(),
+    role: z.enum(RoleEnum),
     sort: z.number(),
+    titre: z.string().nullable(),
   }),
 ) {}

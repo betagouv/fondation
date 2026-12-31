@@ -27,10 +27,10 @@ vi.mock('@queries/sessions.queries', () => ({
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), success: vi.fn() }) }));
 
 const SESSION: DetailedSessionDto = {
-  date: { year: 2028, month: 3, day: 12 },
+  date: { day: 12, month: 3, year: 2028 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
-  dueDate: { year: 2028, month: 4, day: 1 },
+  dueDate: { day: 1, month: 4, year: 2028 },
   formation: 'SIEGE',
   id: 'session-1',
   isArchivable: true,
@@ -40,7 +40,7 @@ const SESSION: DetailedSessionDto = {
   isValidated: false,
   label: 'T 12/03/2028 (Transparence du 12 mars 2028)',
   name: 'Transparence du 12 mars 2028',
-  observationsClosingDate: { year: 2028, month: 2, day: 1 },
+  observationsClosingDate: { day: 1, month: 2, year: 2028 },
   posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };
@@ -105,7 +105,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
 
   it('should drop the DSJ presentation date once cleared', async () => {
     const user = userEvent.setup();
-    renderModal({ ...SESSION, dsjPresentationDate: { year: 2028, month: 3, day: 20 } });
+    renderModal({ ...SESSION, dsjPresentationDate: { day: 20, month: 3, year: 2028 } });
 
     const input = screen.getByLabelText('Date de présentation DSJ');
     expect(input).toHaveValue('2028-03-20');
@@ -146,7 +146,7 @@ describe('TableauDeBordEditTransparenceModal', () => {
     'should refuse « %s » typed halfway instead of clearing it',
     async (label) => {
       const user = userEvent.setup();
-      const date = { year: 2028, month: 4, day: 1 };
+      const date = { day: 1, month: 4, year: 2028 };
       renderModal({ ...SESSION, dsjPresentationDate: date, dueDate: date, posteStartDate: date });
 
       const input = screen.getByLabelText(label);

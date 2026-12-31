@@ -91,12 +91,23 @@ function MembreHomePageStory(props: {
 }
 
 const meta = {
-  args: { formation: 'SIEGE', moment: 'day', response: 'sessions' },
+  title: 'Pages/HomePage/Membre',
+  component: MembreHomePageStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Accueil du membre. Il est salué d\'un "Bonjour" de 6 h à 18 h et d\'un "Bonsoir" sinon. S\'il est du siège, il choisit le pouvoir de proposition : le CSM montre la veille des postes avec le nombre de postes par statut. Le CSM ne propose aucun magistrat du parquet. Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport et "Vos dossiers" ouvre la session sur ses seuls dossiers. L\'interrupteur ne garde que ces sessions et disparaît quand aucune session n\'est en cours.',
+      },
+    },
+    layout: 'fullscreen',
+  },
   argTypes: {
     formation: { control: 'inline-radio', options: FORMATIONS },
     moment: { control: 'inline-radio', name: 'time of day', options: Object.keys(MOMENTS) },
     response: { control: 'inline-radio', name: 'API response', options: Object.keys(RESPONSES) },
   },
+  args: { formation: 'SIEGE', moment: 'day', response: 'sessions' },
   beforeEach: ({ msw }) => {
     msw.use(
       http.get('*/api/membres/v1/:userId/sessions/transparence/garde-des-sceaux', async () => {
@@ -116,17 +127,6 @@ const meta = {
       ...storyStatusCountsHandlers(),
     );
   },
-  component: MembreHomePageStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Accueil du membre. Il est salué d\'un "Bonjour" de 6 h à 18 h et d\'un "Bonsoir" sinon. S\'il est du siège, il choisit le pouvoir de proposition : le CSM montre la veille des postes avec le nombre de postes par statut. Le CSM ne propose aucun magistrat du parquet. Il voit les sessions en cours de sa formation. Sur une session où il est rapporteur, la carte compte ses dossiers par état de rapport et "Vos dossiers" ouvre la session sur ses seuls dossiers. L\'interrupteur ne garde que ces sessions et disparaît quand aucune session n\'est en cours.',
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Pages/HomePage/Membre',
 } satisfies Meta<typeof MembreHomePageStory>;
 
 export default meta;

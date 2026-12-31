@@ -298,8 +298,8 @@ export class ListPropositionsQuery {
 
       return {
         ...audition,
-        canUpdate: propositionsPolicies.canUpdateProposition(x, query.user),
         canScheduleAudition: propositionsPolicies.canScheduleAudition(x, { isArchived }),
+        canUpdate: propositionsPolicies.canUpdateProposition(x, query.user),
         comment: x.comment,
         commentLastChange: changeOfComment
           ? propositionsPolicies.sgCommentChangeSeenBy(changeOfComment, query.user)
@@ -343,6 +343,7 @@ export class ListPropositionsQuery {
         id: x.id,
         isArchived,
         juridictionSheetRequired: propositionsPolicies.juridictionSheetRequired(x, query.user),
+        membresDeportes: membresDeportes.get(x.id) ?? [],
         memo: ListPropositionsQuery.memoOf(
           propositionsPolicies.membreMemoVisibility(
             { rapporteurIds: x.rapporteurs.map(({ user }) => user.id) },
@@ -372,13 +373,12 @@ export class ListPropositionsQuery {
           magistrat: obs.magistrat,
         })),
         priorites: x.priorites,
-        membresDeportes: membresDeportes.get(x.id) ?? [],
-        rapporteurWarnings: rapporteurWarnings(affectability),
         rapporteurs: x.rapporteurs.map(({ user: { id, firstName, lastName } }) => ({
           firstName,
           id,
           lastName,
         })),
+        rapporteurWarnings: rapporteurWarnings(affectability),
         synthese: x.synthese
           ? {
               canRead: canReadSynthese(
@@ -451,74 +451,74 @@ type PropositionsWhere = {
 const JuridictionSchema = z.object({ id: z.string(), label: z.string().nullable() });
 
 const PropositionContentSchema = z.object({
-  // open api generator does not support z.literal (json schema const)
-  version: z.number().min(2).max(2).meta({ example: 2, description: 'always 2' }),
-  nomMagistrat: z.string(),
-  numeroDeProposition: z.number().nullable(),
-  dateEchéance: dateOnlyJsonSchema.nullable(),
-  grade: z.enum(GradeEnum).nullable(),
-  posteActuel: z.string().nullable(),
-  posteCible: z.string().nullable(),
-  gradeCible: z.enum(GradeEnum),
-  rang: z.string().nullable(),
   dateDeNaissance: dateOnlyJsonSchema.nullable(),
-  historique: z.string().nullable(),
-  observantsAnnonces: z.array(z.string()).nullable(),
+  dateEchéance: dateOnlyJsonSchema.nullable(),
   datePassageAuGrade: dateOnlyJsonSchema.nullable(),
   datePriseDeFonctionPosteActuel: dateOnlyJsonSchema.nullable(),
+  detectedMagistratId: z.string().nullable(),
+  grade: z.enum(GradeEnum).nullable(),
+  gradeCible: z.enum(GradeEnum),
+  historique: z.string().nullable(),
   informationCarrière: z.string().nullable(),
+  issue: z
+    .object({
+      comment: z.string().nullable(),
+      value: z.enum(IssueProposition.enum),
+    })
+    .nullable(),
   juridictions: z.object({
     current: JuridictionSchema.nullable(),
     targeted: JuridictionSchema.nullable(),
   }),
-  detectedMagistratId: z.string().nullable(),
-  issue: z
-    .object({
-      value: z.enum(IssueProposition.enum),
-      comment: z.string().nullable(),
-    })
-    .nullable(),
+  nomMagistrat: z.string(),
+  numeroDeProposition: z.number().nullable(),
+  observantsAnnonces: z.array(z.string()).nullable(),
+  posteActuel: z.string().nullable(),
+  posteCible: z.string().nullable(),
+  rang: z.string().nullable(),
+  // open api generator does not support z.literal (json schema const)
+  version: z.number().min(2).max(2).meta({ description: 'always 2', example: 2 }),
 
   lockedReason: z.enum(PropositionLockEnum).nullable(),
   status: z.object({
-    value: z.enum(SESSION_PROPOSITION_STATUSES),
     dates: z.array(dateOnlyJsonSchema),
+    value: z.enum(SESSION_PROPOSITION_STATUSES),
   }),
 });
 
 const RawListedPropositions = z.array(
   z.object({
-    id: z.uuid(),
-    priorites: z.array(z.enum(PrismaPrioriteEnum)),
-    comment: z.string().nullable(),
+    alertHidden: z.boolean(),
     biography: z.string().nullable(),
     birthDate: z.date().nullable(),
+    comment: z.string().nullable(),
     currentPoste: z.string().nullable(),
-    grade: z.enum(GradeEnum),
-    lastPosteDate: z.date().nullable(),
-    lastRankingDate: z.date().nullable(),
-    name: z.string(),
-    number: z.number().int().gt(0),
-    observantsAnnonces: z.array(z.string()),
-    rank: z.string().nullable(),
-    targetedPoste: z.string().nullable(),
-    targetedGrade: z.enum(GradeEnum).nullable(),
-    dueDate: z.date().nullable(),
-    issue: z.enum(IssueProposition.enum).nullable(),
-    issueComment: z.string().nullable(),
-    alertHidden: z.boolean(),
-    missingEvaluation: z.boolean(),
-    missingEvaluationComment: z.string().nullable(),
     detectedJuridictionId: z.string().nullable(),
     detectedJuridictionType: z.string().nullable(),
-    detectedTargetedFonctionId: z.string().nullable(),
-    detectedMagistratId: z.string().nullable(),
     detectedMagistrat: z
       .object({ firstName: z.string(), lastName: z.string(), marriedName: z.string().nullable() })
       .nullable(),
+    detectedMagistratId: z.string().nullable(),
+    detectedTargetedFonctionId: z.string().nullable(),
+    dueDate: z.date().nullable(),
+    grade: z.enum(GradeEnum),
     hasAttachment: z.boolean(),
     hasJuridictionSheet: z.boolean(),
+    id: z.uuid(),
+    issue: z.enum(IssueProposition.enum).nullable(),
+    issueComment: z.string().nullable(),
+    lastPosteDate: z.date().nullable(),
+    lastRankingDate: z.date().nullable(),
+    missingEvaluation: z.boolean(),
+    missingEvaluationComment: z.string().nullable(),
+    name: z.string(),
+    number: z.number().int().gt(0),
+    observantsAnnonces: z.array(z.string()),
+    priorites: z.array(z.enum(PrismaPrioriteEnum)),
     queryRank: z.number().nullable(),
+    rank: z.string().nullable(),
+    targetedGrade: z.enum(GradeEnum).nullable(),
+    targetedPoste: z.string().nullable(),
 
     membreMemo: z.string().nullable(),
 
@@ -526,8 +526,8 @@ const RawListedPropositions = z.array(
       .array(
         z.object({
           user: z.object({
-            id: z.uuid(),
             firstName: z.string(),
+            id: z.uuid(),
             lastName: z.string(),
           }),
         }),
@@ -549,30 +549,27 @@ const RawListedPropositions = z.array(
 
 const MemoSchema = z.discriminatedUnion('visibility', [
   privateContentSchema,
-  z.object({ visibility: z.literal('VISIBLE'), value: z.string().nullable() }),
+  z.object({ value: z.string().nullable(), visibility: z.literal('VISIBLE') }),
 ]);
 
 const PropositionAffectationItemSchema = z.object({
-  id: z.string(),
-  isArchived: z.boolean(),
-  priorites: z.array(z.enum(PrioriteEnum)),
-  content: PropositionContentSchema,
-  comment: z.string().nullable(),
-  commentLastChange: lastChangeSchema.nullable(),
+  auditionDate: dateOnlyJsonSchema.nullable(),
+  auditionRequired: z.boolean(),
+  auditionRequirement: z.enum(AUDITION_REQUIREMENTS).nullable(),
+  auditionTime: timeOnlySchema.nullable(),
   canScheduleAudition: z.boolean(),
   canUpdate: z.boolean().meta({
     description:
       'updating the membres déportés, defining the issue, affecting rapporteurs and priorités, updating the missing evaluation or the attachments, hiding the juridiction sheet alert',
   }),
-  auditionDate: dateOnlyJsonSchema.nullable(),
-  auditionRequired: z.boolean(),
-  auditionRequirement: z.enum(AUDITION_REQUIREMENTS).nullable(),
-  auditionTime: timeOnlySchema.nullable(),
+  comment: z.string().nullable(),
+  commentLastChange: lastChangeSchema.nullable(),
+  content: PropositionContentSchema,
   excludedJuridictionConflicts: z
     .array(
       z.object({
         juridiction: JuridictionSchema,
-        membre: z.object({ id: z.string(), firstName: z.string(), lastName: z.string() }),
+        membre: z.object({ firstName: z.string(), id: z.string(), lastName: z.string() }),
       }),
     )
     .meta({
@@ -580,56 +577,59 @@ const PropositionAffectationItemSchema = z.object({
         'the membres of the session formation, deactivated ones included, who excluded the current or the targeted juridiction; empty outside the secretariat',
     }),
   expectedRapporteursCount: z.number().nullable(),
+  hasAttachment: z.boolean(),
+  id: z.string(),
+  isArchived: z.boolean(),
+  juridictionSheetRequired: z.boolean().meta({
+    description:
+      'the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden',
+  }),
+  membresDeportes: MembreDeporteSchema.array().meta({ description: 'in protocol order' }),
+  memo: MemoSchema.nullable().meta({
+    description: 'null when the user keeps no personal notes on this file',
+  }),
   missingEvaluation: z.boolean(),
   missingEvaluationComment: z.string().nullable(),
   nonAffectableMembres: z.array(z.object({ id: z.string(), reason: z.enum(NON_AFFECTABLE_REASONS) })),
   nonDeportableMembres: z
     .array(z.object({ id: z.string(), reason: z.enum(NON_DEPORTABLE_REASONS) }))
     .meta({ description: 'empty when the user cannot update the membres déportés on this file' }),
-  rapporteurWarnings: z.array(z.object({ id: z.string(), reason: z.enum(RAPPORTEUR_WARNING_REASONS) })).meta({
-    description: 'the rapporteurs in place who keep the file despite a warning, for the secretariat only',
-  }),
-  rapporteurs: z.array(
-    z.object({
-      id: z.string(),
-      firstName: z.string(),
-      lastName: z.string(),
-    }),
-  ),
-  membresDeportes: MembreDeporteSchema.array().meta({ description: 'in protocol order' }),
   observations: z.array(
     z.object({
-      id: z.string(),
       audition: auditionScheduleSchema.nullable(),
       date: dateOnlyJsonSchema,
       followUp: z.enum(ObservationFollowUp.enum).nullable(),
       hasDescription: z.boolean(),
       hasUserComment: z.boolean(),
+      id: z.string(),
       magistrat: z.object({
         id: z.string(),
         name: z.string(),
       }),
     }),
   ),
-  memo: MemoSchema.nullable().meta({
-    description: 'null when the user keeps no personal notes on this file',
+  priorites: z.array(z.enum(PrioriteEnum)),
+  rapporteurs: z.array(
+    z.object({
+      firstName: z.string(),
+      id: z.string(),
+      lastName: z.string(),
+    }),
+  ),
+  rapporteurWarnings: z.array(z.object({ id: z.string(), reason: z.enum(RAPPORTEUR_WARNING_REASONS) })).meta({
+    description: 'the rapporteurs in place who keep the file despite a warning, for the secretariat only',
   }),
   synthese: z
     .object({
-      id: z.string(),
       canRead: z.boolean(),
       canWrite: z.boolean(),
+      id: z.string(),
       visibility: z
         .enum(PERSONAL_CONTENT_VISIBILITIES)
         .nullable()
         .meta({ description: 'null when the synthèse is not shared with the user' }),
     })
     .nullable(),
-  hasAttachment: z.boolean(),
-  juridictionSheetRequired: z.boolean().meta({
-    description:
-      'the secretariat is asked for a juridiction sheet: the targeted poste requires one, none is attached and the alert is not hidden',
-  }),
 });
 
 export type PropositionAffectationItem = z.infer<typeof PropositionAffectationItemSchema>;

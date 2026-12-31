@@ -1,5 +1,5 @@
 import Select from '@codegouvfr/react-dsfr/Select';
-import React from 'react';
+import { useCallback, useEffect, useMemo, type ChangeEvent } from 'react';
 import { useController, type UseControllerProps } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -23,7 +23,7 @@ export function PresidentDeSeanceSelector(
     includeIds: props.includeIds,
   });
 
-  const [presidentsDeSeance, nonPresidentsDeSeance] = React.useMemo(
+  const [presidentsDeSeance, nonPresidentsDeSeance] = useMemo(
     () =>
       (membresData?.items ?? [])
         .toSorted((a, b) => a.lastName.localeCompare(b.lastName))
@@ -41,15 +41,15 @@ export function PresidentDeSeanceSelector(
     [membresData],
   );
 
-  const onChange = React.useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const onChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => {
       const value = e.currentTarget.value;
       field.onChange(value || null);
     },
     [field],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (presidentsDeSeance.length > 0 && !fieldState.isDirty && !field.value) {
       const president = presidentsDeSeance.find((c) =>
         props.formation === 'PARQUET'

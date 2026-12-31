@@ -33,14 +33,14 @@ import { ObservationExistingAttachments } from './ObservationExistingAttachments
 import { ObservationLinkableAttachments } from './ObservationLinkableAttachments';
 
 const observationFormSchema = z.object({
-  magistratId: z.string().min(1, 'Champ obligatoire'),
   dateReception: z.string().min(1, 'Champ obligatoire'),
   description: z.string().optional(),
   files: z.array(z.instanceof(File)).optional(),
-  linkedAttachments: z
-    .array(z.object({ observationId: z.string(), fileId: z.string(), name: z.string() }))
-    .optional(),
   keptFileIds: z.array(z.string()).optional(),
+  linkedAttachments: z
+    .array(z.object({ fileId: z.string(), name: z.string(), observationId: z.string() }))
+    .optional(),
+  magistratId: z.string().min(1, 'Champ obligatoire'),
 });
 
 type FormSchema = z.infer<typeof observationFormSchema>;
@@ -78,16 +78,16 @@ export function ObservationForm({
     watch,
     formState: { errors, isDirty, isValid },
   } = useForm<FormSchema>({
-    resolver: zodResolver(observationFormSchema),
     defaultValues: {
-      magistratId: observation?.magistrat.id ?? '',
       dateReception: observation?.dateReception?.split('T')[0] ?? '',
       description: observation?.description,
       files: [],
-      linkedAttachments: [],
       keptFileIds: observation?.attachments.map(({ id }) => id) ?? [],
+      linkedAttachments: [],
+      magistratId: observation?.magistrat.id ?? '',
     },
     mode: 'onChange',
+    resolver: zodResolver(observationFormSchema),
   });
 
   const [selectedMagistrat, setSelectedMagistrat] = useState<Observant | null>(null);
@@ -99,9 +99,9 @@ export function ObservationForm({
   const { data: listed } = useObservationsQuery({ propositionId, sessionId });
 
   const { data: observationsAttachments } = useListObservationsAttachments({
-    sessionId,
     excludeObservationId: observation?.id,
     magistratId: selectedMagistrat?.id,
+    sessionId,
   });
   const observedPropositions = useObservedPropositionsQuery({
     magistratId: target.kind === 'propositions' ? selectedMagistrat?.id : undefined,

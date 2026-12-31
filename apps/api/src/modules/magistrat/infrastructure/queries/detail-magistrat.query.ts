@@ -19,25 +19,25 @@ export class DetailMagistratQuery {
   async handle(query: { magistratId: string }): Promise<DetailedMagistratDto> {
     return this.db.withTransaction(async () => {
       const magistrat = await this.db.tx.magistrat.findUnique({
-        where: { id: query.magistratId },
         select: {
-          id: true,
-          civilite: true,
-          firstName: true,
-          lastName: true,
-          usedName: true,
-          marriedName: true,
           birthDate: true,
-          grade: true,
-          gradeDate: true,
-          nominationDate: true,
-          installationDate: true,
-          professionalEmail: true,
           careerHistory: true,
+          civilite: true,
           currentPosteId: true,
           externalId: true,
+          firstName: true,
+          grade: true,
+          gradeDate: true,
+          id: true,
+          installationDate: true,
+          lastName: true,
+          marriedName: true,
+          nominationDate: true,
+          professionalEmail: true,
           status: true,
+          usedName: true,
         } satisfies Prisma.MagistratSelect,
+        where: { id: query.magistratId },
       });
 
       if (!magistrat) throw new NotFoundException();
@@ -45,26 +45,26 @@ export class DetailMagistratQuery {
       const currentPoste = await this.currentPoste(magistrat.currentPosteId);
 
       return {
-        id: magistrat.id,
-        name: magistratTitledFullName({ ...magistrat, civility: magistrat.civilite }),
-        firstName: magistrat.firstName,
-        lastName: magistrat.lastName,
-        usedName: magistrat.usedName,
-        marriedName: magistrat.marriedName,
         birthDate: magistrat.birthDate ? DateOnly.fromUtcDate(magistrat.birthDate).toJson() : null,
+        careerHistory: magistrat.careerHistory,
+        currentPoste,
+        externalUrl: buildMagistratLolfiUrl(magistrat.externalId),
+        firstName: magistrat.firstName,
         grade: magistrat.grade,
         gradeDate: magistrat.gradeDate ? DateOnly.fromUtcDate(magistrat.gradeDate).toJson() : null,
-        nominationDate: magistrat.nominationDate
-          ? DateOnly.fromUtcDate(magistrat.nominationDate).toJson()
-          : null,
+        id: magistrat.id,
         installationDate: magistrat.installationDate
           ? DateOnly.fromUtcDate(magistrat.installationDate).toJson()
           : null,
+        lastName: magistrat.lastName,
+        marriedName: magistrat.marriedName,
+        name: magistratTitledFullName({ ...magistrat, civility: magistrat.civilite }),
+        nominationDate: magistrat.nominationDate
+          ? DateOnly.fromUtcDate(magistrat.nominationDate).toJson()
+          : null,
         professionalEmail: magistrat.professionalEmail,
-        currentPoste,
-        careerHistory: magistrat.careerHistory,
-        externalUrl: buildMagistratLolfiUrl(magistrat.externalId),
         status: magistrat.status,
+        usedName: magistrat.usedName,
       };
     });
   }
@@ -74,50 +74,50 @@ export class DetailMagistratQuery {
     if (!Number.isFinite(posteId)) return null;
 
     const poste = await this.db.tx.poste.findUnique({
-      where: { id: posteId },
       select: {
-        id: true,
-        gradeId: true,
         fonction: { select: { id: true, label: true } },
+        gradeId: true,
+        id: true,
         juridiction: { select: { codejur: true, libelle: true } },
       } satisfies Prisma.PosteSelect,
+      where: { id: posteId },
     });
 
     if (!poste) return null;
 
     return {
-      id: poste.id,
-      grade: isGrade(poste.gradeId) ? poste.gradeId : null,
       fonction: poste.fonction,
+      grade: isGrade(poste.gradeId) ? poste.gradeId : null,
+      id: poste.id,
       juridiction: { id: poste.juridiction.codejur, label: poste.juridiction.libelle },
     };
   }
 }
 
 export const PosteSchema = z.object({
-  id: z.number().int(),
-  grade: z.enum(GradeEnum).nullable(),
   fonction: z.object({ id: z.string(), label: z.string() }).nullable(),
+  grade: z.enum(GradeEnum).nullable(),
+  id: z.number().int(),
   juridiction: z.object({ id: z.string(), label: z.string().nullable() }),
 });
 
 export class DetailedMagistratDto extends createZodDto(
   z.object({
-    id: z.string(),
-    name: z.string(),
-    firstName: z.string(),
-    lastName: z.string(),
-    usedName: z.string().nullable(),
-    marriedName: z.string().nullable(),
     birthDate: dateOnlyJsonSchema.nullable(),
+    careerHistory: z.string().nullable(),
+    currentPoste: PosteSchema.nullable(),
+    externalUrl: z.url(),
+    firstName: z.string(),
     grade: z.string().nullable(),
     gradeDate: dateOnlyJsonSchema.nullable(),
-    nominationDate: dateOnlyJsonSchema.nullable(),
+    id: z.string(),
     installationDate: dateOnlyJsonSchema.nullable(),
+    lastName: z.string(),
+    marriedName: z.string().nullable(),
+    name: z.string(),
+    nominationDate: dateOnlyJsonSchema.nullable(),
     professionalEmail: z.string().nullable(),
-    currentPoste: PosteSchema.nullable(),
-    careerHistory: z.string().nullable(),
-    externalUrl: z.url(),
     status: z.enum(PrismaMagistratStatusEnum),
+    usedName: z.string().nullable(),
   }),
 ) {}

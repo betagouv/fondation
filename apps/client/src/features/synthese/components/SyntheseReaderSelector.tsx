@@ -109,7 +109,7 @@ function SyntheseReaderModal(props: { onClose: () => void; onClosed: () => void;
 
   const onConfirm = useCallback(() => {
     updateSyntheseReaders(
-      { sessionId, propositionId, readerIds: state.readers },
+      { propositionId, readerIds: state.readers, sessionId },
       { onSuccess: props.onClose },
     );
   }, [propositionId, props, sessionId, state, updateSyntheseReaders]);

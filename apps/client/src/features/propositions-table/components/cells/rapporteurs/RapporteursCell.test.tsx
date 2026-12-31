@@ -23,8 +23,8 @@ function renderCell(
 
   const proposition = makeSessionProposition({
     excludedJuridictionConflicts: excludingMembres.map((membre) => ({ juridiction: LYON, membre })),
-    rapporteurWarnings: magistratExcludingRapporteurIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
     rapporteurs: [CAMILLE, PAUL],
+    rapporteurWarnings: magistratExcludingRapporteurIds.map((id) => ({ id, reason: 'EXCLUDED_MAGISTRAT' })),
   });
 
   return render(

@@ -1,5 +1,5 @@
 import { useCurrentEditor } from '@tiptap/react';
-import React from 'react';
+import { useCallback, useRef, type ChangeEvent } from 'react';
 import { useIntl } from 'react-intl';
 
 import { type EditorFeatures, IMAGE_MIME_TYPES, VIDEO_MIME_TYPES } from '../extensions/constant';
@@ -9,15 +9,15 @@ import { EditorButton } from './EditorButton';
 export function ImageUploadButton(props: { features: EditorFeatures }) {
   const { formatMessage } = useIntl();
   const { editor } = useCurrentEditor();
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const withVideos = props.features === 'page';
 
-  const handleClick = React.useCallback(() => {
+  const handleClick = useCallback(() => {
     fileInputRef.current?.click();
   }, [fileInputRef]);
 
-  const handleFileChange = React.useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
       editor?.commands.uploadFiles({ files: e.target.files });
 
       if (fileInputRef.current) fileInputRef.current.value = '';

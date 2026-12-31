@@ -19,8 +19,8 @@ import { ObservationFollowUp } from './observation-follow-up';
 describe('Observation', () => {
   it('should follow-up on an observation', () => {
     const observation = Observation.from({
-      id: 'obs-1',
       dateReception: new Date(),
+      id: 'obs-1',
       magistratId: 'magistrat-1',
       propositionId: 'proposition-1',
       sessionId: 'session-1',
@@ -37,8 +37,8 @@ describe('Observation', () => {
       new ObservationFollowedUp(
         'obs-1',
         ObservationFollowUp.from({
-          followUp: 'INTERESTING',
           comment: 'this is a comment',
+          followUp: 'INTERESTING',
         }),
         'user-id',
       ),
@@ -47,8 +47,8 @@ describe('Observation', () => {
 
   it('should remove observation follow-up', () => {
     const observation = Observation.from({
-      id: 'obs-1',
       dateReception: new Date(),
+      id: 'obs-1',
       magistratId: 'magistrat-1',
       propositionId: 'proposition-1',
       sessionId: 'session-1',

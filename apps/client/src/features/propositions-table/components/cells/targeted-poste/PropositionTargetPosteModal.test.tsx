@@ -15,7 +15,7 @@ const success = vi.fn();
 let hideAlertError: Error | null = null;
 
 vi.mock('@queries/sessions.queries', () => ({
-  useAddPropositionAttachmentsMutation: () => ({ mutateAsync: addAttachment, isPending: false }),
+  useAddPropositionAttachmentsMutation: () => ({ isPending: false, mutateAsync: addAttachment }),
   usePropositionsAlertMutation: () => ({
     error: hideAlertError,
     isPending: false,

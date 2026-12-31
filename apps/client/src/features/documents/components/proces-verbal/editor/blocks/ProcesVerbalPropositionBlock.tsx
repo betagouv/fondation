@@ -37,7 +37,6 @@ export const ProcesVerbalPropositionBlock = {
   ): JSONContent[] {
     return [
       {
-        type: this.name,
         attrs: {
           edited: block.edited,
           editedAt: block.editedAt,
@@ -56,6 +55,7 @@ export const ProcesVerbalPropositionBlock = {
           propositionId: block.propositionId,
         },
         content: generateJSON(block.html, extensions).content,
+        type: this.name,
       },
     ];
   },
@@ -145,12 +145,6 @@ function PropositionBlockView(props: ReactNodeViewProps) {
 }
 
 export const ProcesVerbalPropositionBlockNode = Node.create({
-  name: ProcesVerbalPropositionBlock.name,
-  content: 'block*',
-  marks: 'bold italic',
-  isolating: true,
-  selectable: false,
-  draggable: false,
   addAttributes: () => ({
     edited: { default: false, rendered: false },
     editedAt: { default: null, rendered: false },
@@ -168,21 +162,27 @@ export const ProcesVerbalPropositionBlockNode = Node.create({
     procesVerbalId: { default: null, rendered: false },
     propositionId: { default: null },
   }),
+  content: 'block*',
+  draggable: false,
+  isolating: true,
+  marks: 'bold italic',
+  name: ProcesVerbalPropositionBlock.name,
   parseHTML: () => [{ tag: 'fon-block-proposition' }],
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
     ['fon-block-proposition', mergeAttributes(HTMLAttributes), 0],
+  selectable: false,
 
-  addNodeView: () => ReactNodeViewRenderer(PropositionBlockView, { selectedOnTextSelection: true, as: 'li' }),
+  addNodeView: () => ReactNodeViewRenderer(PropositionBlockView, { as: 'li', selectedOnTextSelection: true }),
 });
 
 /** a valid `propositionBlock+` parent: undo and redo stay valid for the schema */
 export const ProcesVerbalPropositionListNode = Node.create({
-  name: 'propositionListBlock',
-  group: 'block',
   content: 'propositionBlock+',
+  group: 'block',
+  name: 'propositionListBlock',
   parseHTML: () => [{ tag: 'ol[data-block-type="proposition-list"]' }],
   renderHTML: ({ HTMLAttributes }) =>
     // oxfmt-ignore
-    ['ol', mergeAttributes(HTMLAttributes, { 'data-block-type': 'proposition-list', class: 'doc-block__proposition-list' }), 0],
+    ['ol', mergeAttributes(HTMLAttributes, { class: 'doc-block__proposition-list', 'data-block-type': 'proposition-list' }), 0],
 });

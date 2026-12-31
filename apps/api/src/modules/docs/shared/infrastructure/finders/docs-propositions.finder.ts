@@ -63,18 +63,18 @@ export class DocsPropositionsFinder {
     });
 
     return {
-      items: found.items.map(({ id, magistrat, number, rapporteurs }) => ({
-        id,
-        magistrat: { name: magistrat.fullName },
-        number,
-        rapporteurs: rapporteurs.map((rapporteur) => ({ id: rapporteur.id })),
-      })),
       ineligible: [
         ...found.items.flatMap(({ id }) =>
           actedPropositions.has(id) ? [{ id, reason: 'RESTITUE' as const }] : [],
         ),
         ...found.unidentifiedIds.map((id) => ({ id, reason: 'UNIDENTIFIED' as const })),
       ],
+      items: found.items.map(({ id, magistrat, number, rapporteurs }) => ({
+        id,
+        magistrat: { name: magistrat.fullName },
+        number,
+        rapporteurs: rapporteurs.map((rapporteur) => ({ id: rapporteur.id })),
+      })),
     };
   }
 
@@ -106,7 +106,6 @@ export class DocsPropositionsFinder {
     ordreDuJourIds: Set<string>;
   }): Promise<FoundDocsPropositions> {
     const ordreDuJourList = await this.db.tx.ordreDuJour.findMany({
-      where: { id: { in: [...query.ordreDuJourIds] } },
       select: {
         id: true,
         sessionId: true,
@@ -114,13 +113,14 @@ export class DocsPropositionsFinder {
           ...ORDRE_DU_JOUR_CONTENT_VERSIONS,
           select: {
             propositions: {
-              where: { propositionId: { not: null } },
               select: { propositionId: true },
+              where: { propositionId: { not: null } },
             },
             status: true,
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { id: { in: [...query.ordreDuJourIds] } },
     });
 
     const bySessionId = Map.groupBy(ordreDuJourList, (x) => x.sessionId);
@@ -147,44 +147,44 @@ export class FoundDocsPropositions extends createZodDto(
     items: z.array(
       z.object({
         id: z.string(),
+        /** in protocol order */
+        membresDeportes: z.array(z.object({ fullTitledName: z.string(), id: z.string() })),
         number: z.number(),
         rapporteurs: z.array(
           z.object({
-            id: z.string(),
-            gender: z.enum(GenderEnum),
             firstName: z.string(),
-            lastName: z.string(),
             fullTitledName: z.string(),
+            gender: z.enum(GenderEnum),
+            id: z.string(),
+            lastName: z.string(),
           }),
         ),
-        /** in protocol order */
-        membresDeportes: z.array(z.object({ id: z.string(), fullTitledName: z.string() })),
 
         issue: z
           .object({
-            value: z.enum(DOC_ISSUES_PROPOSITION),
-            label: z.string(),
             comment: z.string().nullable(),
+            label: z.string(),
+            value: z.enum(DOC_ISSUES_PROPOSITION),
           })
           .nullable(),
 
         magistrat: z.object({
-          id: z.string(),
           externalId: z.number().int().gt(0),
+          id: z.string(),
           name: z.string(),
           poste: z.object({
-            grade: z.enum(GradeEnum),
-            label: z.string(),
             fonctionId: z.string().nullable(),
+            grade: z.enum(GradeEnum),
             juridictionId: z.string().nullable(),
+            label: z.string(),
           }),
         }),
 
         targetPoste: z.object({
-          grade: z.enum(GradeEnum),
-          label: z.string(),
           fonctionId: z.string().nullable(),
+          grade: z.enum(GradeEnum),
           juridictionId: z.string().nullable(),
+          label: z.string(),
         }),
       }),
     ),
@@ -196,19 +196,19 @@ export const ORDRE_DU_JOUR_INELIGIBILITY_REASONS = ['RESTITUE', 'UNIDENTIFIED'] 
 /** what the ordre du jour propositions selection shows, not what the documents print */
 export class FoundOrdreDuJourPropositions extends createZodDto(
   z.object({
-    items: z.array(
-      z.object({
-        id: z.string(),
-        number: z.number(),
-        magistrat: z.object({ name: z.string() }),
-        /** the published rapporteurs: the ordre du jour prints none without a publication */
-        rapporteurs: z.array(z.object({ id: z.string() })),
-      }),
-    ),
     ineligible: z.array(
       z.object({
         id: z.uuid(),
         reason: z.enum(ORDRE_DU_JOUR_INELIGIBILITY_REASONS),
+      }),
+    ),
+    items: z.array(
+      z.object({
+        id: z.string(),
+        magistrat: z.object({ name: z.string() }),
+        number: z.number(),
+        /** the published rapporteurs: the ordre du jour prints none without a publication */
+        rapporteurs: z.array(z.object({ id: z.string() })),
       }),
     ),
   }),

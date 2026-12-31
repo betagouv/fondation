@@ -27,11 +27,11 @@ export const procesVerbalReadinessSchema = z.discriminatedUnion('status', [
   z.object({ status: z.enum(['READY']) }),
   z.object({ status: z.enum(['NEVER_PUBLISHED']) }),
   z.object({
-    status: z.enum(['INCOMPLETE']),
     /** all at zero when the procès-verbal rule fails on something these counts do not see */
     propositionsWithoutIssue: z.number().int(),
     propositionsWithoutRapporteur: z.number().int(),
     propositionsWithUnpublishedRapporteur: z.number().int(),
+    status: z.enum(['INCOMPLETE']),
   }),
 ]);
 
@@ -266,51 +266,51 @@ export class OrdreDuJourFinder {
         presidentDeSeanceId: item.published.presidentDeSeanceId,
 
         presidentDeSeance: {
+          firstName: item.published.presidentDeSeanceFirstName,
           id: item.published.presidentDeSeanceId,
           lastName: item.published.presidentDeSeanceLastName,
-          firstName: item.published.presidentDeSeanceFirstName,
         },
 
-        date: DateOnly.fromUtcDate(item.published.date).toJson(),
-        session: {
-          id: item.sessionId,
-          name: item.sessionName,
-          typeDeSaisine: sessions.get(item.sessionId)!.typeDeSaisine,
-          date: sessions.get(item.sessionId)!.date.toJson(),
-          comment: comments.get(item.sessionId) ?? null,
-        },
-        formation: item.formation,
-        seanceDate: DateOnly.fromUtcDate(item.published.seanceDate).toJson(),
         createdAt: item.published.createdAt.toISOString(),
         createdBy: writerOf(item.published.author),
-        validatedAt: item.published.validatedAt?.toISOString() ?? null,
-        validatedBy: writerOf(item.published.validator),
-        procesVerbalId: item.procesVerbalId,
+        date: DateOnly.fromUtcDate(item.published.date).toJson(),
         draftNoticesDeRestitution: item.draftNoticesDeRestitution.map((noticeDeRestitution) => ({
-          id: noticeDeRestitution.id,
           date: DateOnly.fromUtcDate(noticeDeRestitution.date).toJson(),
-          startTime: dateToTimeOnly(noticeDeRestitution.time),
+          id: noticeDeRestitution.id,
           presidentDeSeance: {
             firstName: noticeDeRestitution.presidentDeSeanceFirstName,
             lastName: noticeDeRestitution.presidentDeSeanceLastName,
           },
+          startTime: dateToTimeOnly(noticeDeRestitution.time),
         })),
+        formation: item.formation,
         noticeDeRestitution: item.validatedNoticeDeRestitution
           ? {
-              id: item.validatedNoticeDeRestitution.id,
-              date: DateOnly.fromUtcDate(item.validatedNoticeDeRestitution.date).toJson(),
-              startTime: dateToTimeOnly(item.validatedNoticeDeRestitution.time),
-              endTime: item.validatedNoticeDeRestitution.endTime
-                ? dateToTimeOnly(item.validatedNoticeDeRestitution.endTime)
-                : null,
-              secretaireDeSeanceId: item.validatedNoticeDeRestitution.secretaireDeSeanceId,
-              representantDsjId: item.validatedNoticeDeRestitution.representantDsjId?.toString() ?? null,
               absentMembres: item.validatedNoticeDeRestitution.membres.flatMap((m) =>
                 m.isAbsent ? [m.membreId] : [],
               ),
+              date: DateOnly.fromUtcDate(item.validatedNoticeDeRestitution.date).toJson(),
+              endTime: item.validatedNoticeDeRestitution.endTime
+                ? dateToTimeOnly(item.validatedNoticeDeRestitution.endTime)
+                : null,
               hasRenunciation: item.validatedNoticeDeRestitution.hasRenunciation,
+              id: item.validatedNoticeDeRestitution.id,
+              representantDsjId: item.validatedNoticeDeRestitution.representantDsjId?.toString() ?? null,
+              secretaireDeSeanceId: item.validatedNoticeDeRestitution.secretaireDeSeanceId,
+              startTime: dateToTimeOnly(item.validatedNoticeDeRestitution.time),
             }
           : null,
+        procesVerbalId: item.procesVerbalId,
+        seanceDate: DateOnly.fromUtcDate(item.published.seanceDate).toJson(),
+        session: {
+          comment: comments.get(item.sessionId) ?? null,
+          date: sessions.get(item.sessionId)!.date.toJson(),
+          id: item.sessionId,
+          name: item.sessionName,
+          typeDeSaisine: sessions.get(item.sessionId)!.typeDeSaisine,
+        },
+        validatedAt: item.published.validatedAt?.toISOString() ?? null,
+        validatedBy: writerOf(item.published.validator),
       })),
     };
   }
@@ -320,49 +320,49 @@ export class FoundOrdresDuJourDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        id: z.string(),
-        date: dateOnlyJsonSchema,
-        seanceDate: dateOnlyJsonSchema,
-        formation: z.enum(FormationEnum),
-        presidentDeSeance: z.object({
-          id: z.string().nullable(),
-          firstName: z.string(),
-          lastName: z.string(),
-        }),
         createdAt: z.iso.datetime(),
         createdBy: writerSchema,
-        validatedAt: z.iso.datetime().nullable(),
-        validatedBy: writerSchema,
-        procesVerbalId: z.string().nullable(),
-        session: z.object({
-          id: z.string(),
-          name: z.string(),
-          typeDeSaisine: z.enum(TypeDeSaisineEnum),
-          date: dateOnlyJsonSchema,
-          /** the default comment of its session in a notice */
-          comment: z.string().nullable(),
-        }),
+        date: dateOnlyJsonSchema,
         draftNoticesDeRestitution: z.array(
           z.object({
-            id: z.string(),
             date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
+            id: z.string(),
             presidentDeSeance: z.object({ firstName: z.string(), lastName: z.string() }),
+            startTime: timeOnlySchema,
           }),
         ),
+        formation: z.enum(FormationEnum),
+        id: z.string(),
         /** the validated notice, the only one that holds the ordre du jour for good */
         noticeDeRestitution: z
           .object({
-            id: z.string(),
+            absentMembres: z.array(z.string()),
             date: dateOnlyJsonSchema,
-            startTime: timeOnlySchema,
             endTime: timeOnlySchema.nullable(),
             hasRenunciation: z.boolean(),
-            secretaireDeSeanceId: z.string().nullable(),
+            id: z.string(),
             representantDsjId: z.string().nullable(),
-            absentMembres: z.array(z.string()),
+            secretaireDeSeanceId: z.string().nullable(),
+            startTime: timeOnlySchema,
           })
           .nullable(),
+        presidentDeSeance: z.object({
+          firstName: z.string(),
+          id: z.string().nullable(),
+          lastName: z.string(),
+        }),
+        procesVerbalId: z.string().nullable(),
+        seanceDate: dateOnlyJsonSchema,
+        session: z.object({
+          /** the default comment of its session in a notice */
+          comment: z.string().nullable(),
+          date: dateOnlyJsonSchema,
+          id: z.string(),
+          name: z.string(),
+          typeDeSaisine: z.enum(TypeDeSaisineEnum),
+        }),
+        validatedAt: z.iso.datetime().nullable(),
+        validatedBy: writerSchema,
       }),
     ),
   }),

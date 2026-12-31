@@ -110,7 +110,6 @@ function selectMembres(data: InfiniteData<PaginatedMembreListItemDto | null>) {
 
 export const useInfiniteMembresQuery = (options: { filters: MembresFilters; sorting: MembresSorting }) =>
   useInfiniteQuery({
-    getNextPageParam: (lastPage: PaginatedMembreListItemDto | null) => lastPage?.nextPageIndex,
     initialPageParam: 1,
     placeholderData: (previous) => previous,
     queryFn: ({ pageParam }) =>
@@ -129,6 +128,8 @@ export const useInfiniteMembresQuery = (options: { filters: MembresFilters; sort
         .then(({ data = null }) => data),
     queryKey: membreKeys.infiniteListMembres(options),
     select: selectMembres,
+
+    getNextPageParam: (lastPage: PaginatedMembreListItemDto | null) => lastPage?.nextPageIndex,
   });
 
 export const useDetailedMembre = (options: { userId: string | undefined }) =>
@@ -291,6 +292,13 @@ export function useUpdatePropositionAuditionDateMutation() {
         path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+        }),
+      ]),
     onSuccess: (_, { sessionId, propositionId, auditionDate, auditionTime }) => {
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -316,13 +324,6 @@ export function useUpdatePropositionAuditionDateMutation() {
         (old: DetailedSyntheseDto | undefined) => (old ? { ...old, auditionDate, auditionTime } : old),
       );
     },
-    onSettled: (_data, _error, { propositionId, sessionId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
-        queryClient.invalidateQueries({
-          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
-        }),
-      ]),
   });
 }
 
@@ -336,6 +337,16 @@ export function useUpdatePropositionAuditionRequestMutation() {
         path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
+    onSettled: (_data, _error, { propositionId, sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
+        }),
+      ]),
     onSuccess: (_, { propositionId, requested, sessionId }) =>
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -352,16 +363,6 @@ export function useUpdatePropositionAuditionRequestMutation() {
             : proposition,
         ),
       ),
-    onSettled: (_data, _error, { propositionId, sessionId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: auditionKeys.all() }),
-        queryClient.invalidateQueries({
-          queryKey: sessionKeys.detailSessionProposition({ propositionId, sessionId }),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: syntheseKeys.detailsSynthese({ propositionId, sessionId }),
-        }),
-      ]),
   });
 }
 
@@ -377,6 +378,15 @@ export function useUpdatePropositionMissingEvaluationMutation() {
         path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
+    onSettled: (_data, _error, { sessionId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.listSessionPropositions({ sessionId }),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
+        }),
+      ]),
     onSuccess: (_, { sessionId, propositionId, missingEvaluation }) => {
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -396,15 +406,6 @@ export function useUpdatePropositionMissingEvaluationMutation() {
         (old: DetailedSyntheseDto | undefined) => (old ? { ...old, missingEvaluation } : old),
       );
     },
-    onSettled: (_data, _error, { sessionId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: sessionKeys.listSessionPropositions({ sessionId }),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
-        }),
-      ]),
   });
 }
 
@@ -420,6 +421,10 @@ export function useUpdatePropositionMissingEvaluationCommentMutation() {
         path: { propositionId: mutation.propositionId, sessionId: mutation.sessionId },
       });
     },
+    onSettled: (_data, _error, { sessionId }) =>
+      queryClient.invalidateQueries({
+        queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
+      }),
     onSuccess: (_, { sessionId, propositionId, comment }) =>
       queryClient.setQueriesData(
         { queryKey: sessionKeys.listSessionPropositions({ sessionId }) },
@@ -429,10 +434,6 @@ export function useUpdatePropositionMissingEvaluationCommentMutation() {
             : proposition,
         ),
       ),
-    onSettled: (_data, _error, { sessionId }) =>
-      queryClient.invalidateQueries({
-        queryKey: sessionKeys.propositionsStatusCounts({ sessionId }),
-      }),
   });
 }
 

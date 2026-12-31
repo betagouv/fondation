@@ -153,7 +153,12 @@ function FollowedUpObservationsPageStory(props: {
 }
 
 const meta = {
-  args: { dataset: 'blocs', loadFails: false, nextPageFails: false },
+  title: 'Pages/Observations/FollowedUpObservationsPage',
+  component: FollowedUpObservationsPageStory,
+  parameters: {
+    layout: 'fullscreen',
+    router: { initialEntries: [ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE] },
+  },
   argTypes: {
     dataset: { control: 'inline-radio', options: Object.keys(datasets) },
     loadFails: { control: 'boolean', description: 'La liste répond par une erreur.' },
@@ -162,6 +167,7 @@ const meta = {
       description: 'La première page arrive, la suivante répond par une erreur.',
     },
   },
+  args: { dataset: 'blocs', loadFails: false, nextPageFails: false },
   beforeEach: ({ args, msw }) => {
     const items = datasets[args.dataset] ?? [];
     msw.use(
@@ -189,12 +195,6 @@ const meta = {
       ),
     );
   },
-  component: FollowedUpObservationsPageStory,
-  parameters: {
-    layout: 'fullscreen',
-    router: { initialEntries: [ROUTE_PATHS.SG.GDS.FOLLOWED_UP_OBSERVATIONS_SIEGE] },
-  },
-  title: 'Pages/Observations/FollowedUpObservationsPage',
 } satisfies Meta<typeof FollowedUpObservationsPageStory>;
 
 export default meta;

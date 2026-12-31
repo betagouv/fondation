@@ -55,11 +55,11 @@ export class IsSessionReadyForDocGenerationQuery {
     const session = await this.transparences.internalGetSession({ sessionId: query.sessionId });
     if (session.isArchived) {
       return {
-        ordreDuJourBlocker: 'ARCHIVED',
         canCreateOrdreDuJour: false,
         canCreateProcesVerbal: false,
-        ordreDuJourWarning: null,
         isReady: false,
+        ordreDuJourBlocker: 'ARCHIVED',
+        ordreDuJourWarning: null,
         procesVerbalBlocker: null,
       };
     }
@@ -102,16 +102,16 @@ export class IsSessionReadyForDocGenerationQuery {
       }));
 
     return {
-      ordreDuJourBlocker,
       canCreateOrdreDuJour: ordreDuJourBlocker === null,
       canCreateProcesVerbal,
+      isReady: ordreDuJourBlocker === null || canCreateProcesVerbal,
+      ordreDuJourBlocker,
       ordreDuJourWarning: ordreDuJourWarningOf(
         await this.transparences.internalFindAffectationsPublicationStatus({
           draftVersionId: lastVersion.map((version) => (version.status === 'BROUILLON' ? version.id : null)),
           publishedVersionId: publishedVersion.optionalId ?? null,
         }),
       ),
-      isReady: ordreDuJourBlocker === null || canCreateProcesVerbal,
       procesVerbalBlocker: canCreateProcesVerbal
         ? null
         : publishedVersion.isNone()
@@ -129,7 +129,6 @@ export class IsSessionReadyForDocGenerationQuery {
     sessionId: string;
   }): Promise<ProcesVerbalBlocker> {
     const found = await this.db.tx.ordreDuJour.findMany({
-      where: { sessionId: query.sessionId },
       select: {
         id: true,
         procesVerbalId: true,
@@ -144,6 +143,7 @@ export class IsSessionReadyForDocGenerationQuery {
           },
         },
       } satisfies Prisma.OrdreDuJourSelect,
+      where: { sessionId: query.sessionId },
     });
 
     const ordresDuJour = found
@@ -231,26 +231,26 @@ function ordreDuJourWarningOf(status: PublicationStatus): (typeof ORDRE_DU_JOUR_
 
 export class DocGenerationSessionReadinessDto extends createZodDto(
   z.object({
-    isReady: z.boolean(),
     canCreateOrdreDuJour: z.boolean(),
     canCreateProcesVerbal: z.boolean(),
+    isReady: z.boolean(),
     ordreDuJourBlocker: z.enum(ORDRE_DU_JOUR_BLOCKERS).nullable(),
     /** the ordre du jour does not wait for a publication, yet it prints the published rapporteurs only */
     ordreDuJourWarning: z.enum(ORDRE_DU_JOUR_WARNINGS).nullable(),
     procesVerbalBlocker: z
       .object({
-        reason: z.enum(PROCES_VERBAL_BLOCKERS),
         ordresDuJour: z.array(
           z.object({
             ordreDuJourId: z.string(),
             presidentDeSeanceInitials: z.string(),
             propositionsCount: z.number().int(),
-            seanceDate: dateOnlyJsonSchema,
             propositionsWithoutIssue: z.number().int(),
             propositionsWithoutRapporteur: z.number().int(),
             propositionsWithUnpublishedRapporteur: z.number().int(),
+            seanceDate: dateOnlyJsonSchema,
           }),
         ),
+        reason: z.enum(PROCES_VERBAL_BLOCKERS),
       })
       .nullable(),
   }),

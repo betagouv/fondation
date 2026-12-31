@@ -32,14 +32,14 @@ export class OpenIdAuthenticationRequest {
     url.search =
       '?' +
       new URLSearchParams({
-        state: this.id,
-        nonce: this.state.nonce.toString('base64url'),
-        response_type: OpenIdAuthenticationRequest.RESPONSE_TYPE,
         client_id: this.config.clientId,
-        redirect_uri: this.config.urls.redirect.toString(),
-        scope: this.config.scopes.join(' '),
         code_challenge: this.state.challenge.toHashString(),
         code_challenge_method: this.state.challenge.method,
+        nonce: this.state.nonce.toString('base64url'),
+        redirect_uri: this.config.urls.redirect.toString(),
+        response_type: OpenIdAuthenticationRequest.RESPONSE_TYPE,
+        scope: this.config.scopes.join(' '),
+        state: this.id,
       }).toString();
 
     if (this.config.claims) url.searchParams.set('claims', this.config.claims.toString());
@@ -51,19 +51,19 @@ export class OpenIdAuthenticationRequest {
   tokenRequest(code: string) {
     const url = new URL(this.config.endpoints.token);
     const body = new URLSearchParams({
-      code,
-      grant_type: 'authorization_code',
       client_id: this.config.clientId,
       client_secret: this.config.clientSecret,
+      code,
       code_verifier: this.state.challenge.toString(),
+      grant_type: 'authorization_code',
       redirect_uri: this.config.urls.redirect.toString(),
     });
 
     return {
-      url,
-      method: 'post',
       body: body.toString(),
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      method: 'post',
+      url,
     };
   }
 
@@ -71,8 +71,8 @@ export class OpenIdAuthenticationRequest {
     const expiresAt = new Date(props.now.getTime() + this.REQUEST_DURATION);
     const state: OpenIdRequestState = {
       challenge: OpenIdPkceChallenge.create(),
-      expiresAt,
       createdAt: props.now,
+      expiresAt,
       nonce: randomBytes(32),
     };
 

@@ -1,17 +1,17 @@
 import './IndeterminateCheckbox.css';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
-import React from 'react';
+import { useEffect, useRef, type ChangeEventHandler, type PropsWithChildren } from 'react';
 
 export function IndeterminateCheckbox(
-  props: React.PropsWithChildren<{
+  props: PropsWithChildren<{
     checked: boolean;
     indeterminate: boolean;
     small: boolean;
-    onChange: React.ChangeEventHandler<HTMLInputElement>;
+    onChange: ChangeEventHandler<HTMLInputElement>;
   }>,
 ) {
-  const checkboxRef = React.useRef<HTMLInputElement | null>(null);
-  React.useEffect(() => {
+  const checkboxRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
     if (checkboxRef.current) {
       checkboxRef.current.indeterminate = props.checked && props.indeterminate;
     }

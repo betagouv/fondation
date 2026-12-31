@@ -242,7 +242,7 @@ test.describe('unrecognised magistrat emails', () => {
 
     const identified = await magistrats.identifyMagistrat({ body: { email }, client: site.http });
     const after = await agent.magistrats.listMagistratEmails({ path: { magistratId }, throwOnError: true });
-    expect({ attached: attached.data.items, after: after.data.items, identified: identified.data }).toEqual({
+    expect({ after: after.data.items, attached: attached.data.items, identified: identified.data }).toEqual({
       after: [expect.objectContaining({ source: 'LOLFI' })],
       attached: [
         expect.objectContaining({ source: 'LOLFI' }),

@@ -55,8 +55,8 @@ export class IncludedFilesInSyntheseContentDto extends createZodDto(
       z.object({
         id: z.string(),
         name: z.string(),
-        url: z.url(),
         type: z.string(),
+        url: z.url(),
       }),
     ),
   }),

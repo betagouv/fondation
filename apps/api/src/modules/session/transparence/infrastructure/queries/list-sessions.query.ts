@@ -29,8 +29,8 @@ export class ListSessionsQuery {
     pagination: Pagination;
   }): Promise<ListedSessionsDto> {
     const where: Prisma.SessionWhereInput = {
-      deletedAt: null,
       archivedAt: null,
+      deletedAt: null,
       typeDeSaisine: query.typeDeSaisine,
       ...(query.formations?.length && {
         formation: { in: [...query.formations] },
@@ -52,20 +52,20 @@ export class ListSessionsQuery {
     const [totalCount, sessions, restitueIds] = await this.db.withTransaction(async () => {
       const txCount = await this.db.tx.session.count({ where });
       const txSessions = await this.db.tx.session.findMany({
-        where,
         orderBy,
-        skip: (query.pagination.page - 1) * query.pagination.limit,
-        take: query.pagination.limit,
         select: {
+          date: true,
+          formation: true,
           id: true,
           name: true,
-          formation: true,
-          date: true,
           typeDeSaisine: true,
           validatedAt: true,
 
           transparenceGds: { select: { dueDate: true } },
         } satisfies Prisma.SessionSelect,
+        skip: (query.pagination.page - 1) * query.pagination.limit,
+        take: query.pagination.limit,
+        where,
       });
 
       const txRestitueIds = await this.sessionsRestitueesFinder.sessionRestitueeIds({
@@ -76,16 +76,16 @@ export class ListSessionsQuery {
     });
 
     const items = sessions.map((s) => ({
-      id: s.id,
-      name: s.name,
-      formation: s.formation,
       date: DateOnly.fromUtcDate(s.date).toJson(),
       dueDate: DateOnly.fromOptionalUtcDate(s.transparenceGds?.dueDate)?.toJson() ?? null,
-      typeDeSaisine: s.typeDeSaisine,
+      formation: s.formation,
+      id: s.id,
+      name: s.name,
       status: ListSessionsQuery.computeStatus(s, restitueIds),
+      typeDeSaisine: s.typeDeSaisine,
     }));
 
-    return paginate({ items, totalCount, pagination: query.pagination });
+    return paginate({ items, pagination: query.pagination, totalCount });
   }
 
   private static computeStatus(
@@ -100,12 +100,12 @@ export class ListSessionsQuery {
 
 export class ListedSessionsDto extends createPaginatedZodDto(
   z.object({
-    id: z.string(),
-    name: z.string(),
-    formation: z.enum(FormationEnum),
     date: dateOnlyJsonSchema,
     dueDate: dateOnlyJsonSchema.nullable(),
-    typeDeSaisine: z.enum(TypeDeSaisineEnum),
+    formation: z.enum(FormationEnum),
+    id: z.string(),
+    name: z.string(),
     status: z.enum(SESSION_STATUSES),
+    typeDeSaisine: z.enum(TypeDeSaisineEnum),
   }),
 ) {}

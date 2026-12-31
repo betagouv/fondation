@@ -587,21 +587,9 @@ function MagistratSidePanelStory(controls: SidePanelArgs) {
 }
 
 const meta = {
-  args: {
-    audition: 'missing',
-    hasAttachments: true,
-    hasMembresDeportes: true,
-    hasObservantsAnnonces: false,
-    hasObservations: true,
-    isImpersonated: false,
-    issue: NONE,
-    lockedReason: NONE,
-    missingEvaluation: false,
-    priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
-    priorFollowUps: ['REFERENCE', 'ALERT'],
-    synthese: 'readable',
-    view: 'sg',
-  },
+  title: 'Features/MagistratSidePanel',
+  component: MagistratSidePanelStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     audition: {
       control: 'inline-radio',
@@ -648,6 +636,21 @@ const meta = {
     },
     view: { control: 'inline-radio', options: STORY_VIEWS },
   },
+  args: {
+    audition: 'missing',
+    hasAttachments: true,
+    hasMembresDeportes: true,
+    hasObservantsAnnonces: false,
+    hasObservations: true,
+    isImpersonated: false,
+    issue: NONE,
+    lockedReason: NONE,
+    missingEvaluation: false,
+    priorFollowUpComment: 'Absences répétées aux audiences de mise en état',
+    priorFollowUps: ['REFERENCE', 'ALERT'],
+    synthese: 'readable',
+    view: 'sg',
+  },
   beforeEach: ({ args, msw }) => {
     msw.use(
       ...handlers,
@@ -673,7 +676,6 @@ const meta = {
       ),
     );
   },
-  component: MagistratSidePanelStory,
   decorators: [
     (Story) => (
       <>
@@ -683,8 +685,6 @@ const meta = {
       </>
     ),
   ],
-  parameters: { layout: 'fullscreen' },
-  title: 'Features/MagistratSidePanel',
 } satisfies Meta<typeof MagistratSidePanelStory>;
 
 export default meta;

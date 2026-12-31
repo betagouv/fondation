@@ -26,7 +26,7 @@ export function tree(files: readonly JobFile[]): Tree[] {
 
     const children = (adjacency.get(id) ?? []).map(build).filter((x): x is Tree => !!x);
     const size = children.reduce((sum, c) => sum + c.size, 1);
-    return { ...file, size, children };
+    return { ...file, children, size };
   };
 
   return files

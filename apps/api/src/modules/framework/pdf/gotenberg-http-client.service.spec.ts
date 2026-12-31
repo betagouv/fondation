@@ -46,7 +46,7 @@ describe('GotenbergHttpClient', () => {
 
       const client = new GotenbergHttpClient(http, new URL('http://gotenberg.dev'), wideEvent);
 
-      await client.htmlToPdf({ printBackground: false, 'index.html': '<html></html>' });
+      await client.htmlToPdf({ 'index.html': '<html></html>', printBackground: false });
 
       const [_, formData] = http.post.mock.lastCall! as [unknown, FormData | undefined];
       expect(formData?.get('printBackground')).toBe('false');
@@ -69,8 +69,8 @@ describe('GotenbergHttpClient', () => {
         throwError(
           () =>
             new AxiosError('Request failed with status code 409', 'ERR_BAD_REQUEST', undefined, undefined, {
-              status: 409,
               data: Buffer.from('waiting for expression timed out'),
+              status: 409,
             } as any),
         ),
       );

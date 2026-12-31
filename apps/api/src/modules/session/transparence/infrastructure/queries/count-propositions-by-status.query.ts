@@ -34,11 +34,11 @@ export class CountPropositionsByStatusQuery {
 
 export class PropositionsStatusCountDto extends createZodDto(
   z.object({
-    unaffected: z.number(),
     inProgress: z.number(),
-    withIssue: z.number(),
-    total: z.number(),
     missingEvaluation: z.number(),
     missingEvaluationWithComment: z.number(),
+    total: z.number(),
+    unaffected: z.number(),
+    withIssue: z.number(),
   }),
 ) {}

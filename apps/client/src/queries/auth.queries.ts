@@ -38,8 +38,8 @@ function introspectSession(): Promise<SessionUser | null> {
       data
         ? {
             canListDeactivatedMembres: data.canListDeactivatedMembres,
-            canManageMagistratEmails: data.canManageMagistratEmails,
             canManageApiClients: data.canManageApiClients,
+            canManageMagistratEmails: data.canManageMagistratEmails,
             canManageTechnicalAccounts: data.canManageTechnicalAccounts,
             civility: `${data.gender === 'FEMALE' ? 'Madame' : 'Monsieur'} ${data.lastName.toUpperCase()}`,
             displayedRole: data.displayedRole,

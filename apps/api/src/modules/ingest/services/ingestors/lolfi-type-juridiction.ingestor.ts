@@ -45,8 +45,8 @@ export class LolfiTypeJuridictionIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      job: options.job,
       file: options.file,
+      job: options.job,
       mapper,
       schema: TypeJuridictionSchema,
       tag: 'type_juridiction',
@@ -73,9 +73,9 @@ export class LolfiTypeJuridictionIngestor {
 }
 
 const TypeJuridictionSchema = z.object({
-  type_jur: z.string().trim().nonempty(),
   libelle: z.string().trim().nonempty(),
   tri: z.coerce.number().int().gte(0),
+  type_jur: z.string().trim().nonempty(),
 });
 
 type TypeJuridiction = z.infer<typeof TypeJuridictionSchema>;

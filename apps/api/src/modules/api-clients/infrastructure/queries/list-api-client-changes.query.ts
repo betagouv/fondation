@@ -22,7 +22,6 @@ export class ListApiClientChangesQuery {
 
   async handle(query: { clientId: string }): Promise<ListedApiClientChangesDto> {
     const changes = await this.db.tx.apiClientChange.findMany({
-      where: { clientId: query.clientId },
       orderBy: { changedAt: 'desc' },
       select: {
         author: { select: { firstName: true, id: true, lastName: true } },
@@ -30,6 +29,7 @@ export class ListApiClientChangesQuery {
         changedAt: true,
         previousSecretValidUntil: true,
       } satisfies Prisma.ApiClientChangeSelect,
+      where: { clientId: query.clientId },
     });
 
     return {

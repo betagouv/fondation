@@ -38,8 +38,8 @@ export class LolfiJuridictionIngestor {
 
         if (accumulator.length >= 300) {
           await self.flush({
-            items: accumulator,
             fileId: options.file.id,
+            items: accumulator,
             jobId: options.job.id,
             result: mappingResult,
           });
@@ -48,8 +48,8 @@ export class LolfiJuridictionIngestor {
 
       if (accumulator.length) {
         await self.flush({
-          items: accumulator,
           fileId: options.file.id,
+          items: accumulator,
           jobId: options.job.id,
           result: mappingResult,
         });
@@ -57,11 +57,11 @@ export class LolfiJuridictionIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'juridictions',
-      schema: RawJuridictionSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawJuridictionSchema,
+      tag: 'juridictions',
     });
 
     return { success: success && mappingResult.success };
@@ -99,17 +99,17 @@ export class LolfiJuridictionIngestor {
 }
 
 const RawJuridictionSchema = z.object({
-  codejur: z.string().trim().nonempty(),
-  type_jur: z.string().trim().nonempty(),
   adr1: z.string().trim().nonempty().nullable(),
   adr2: z.string().trim().nonempty().nullable(),
   arrondissement: z.string().trim().nonempty().nullable(),
+  codejur: z.string().trim().nonempty(),
   codepos: z.string().trim().nonempty().nullable(),
   date_suppression: RawLolfiDate,
   libelle: z.string().trim().nonempty().nullable(),
   ressort: z.string().trim().nonempty().nullable(),
-  ville_jur: z.string().trim().nonempty().nullable(),
+  type_jur: z.string().trim().nonempty(),
   ville: z.string().trim().nonempty().nullable(),
+  ville_jur: z.string().trim().nonempty().nullable(),
 });
 
 type RawJuridiction = z.infer<typeof RawJuridictionSchema>;

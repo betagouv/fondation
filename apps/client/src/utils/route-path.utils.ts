@@ -16,8 +16,8 @@ export const ROUTE_PATHS = {
     LIST_JOBS: '/admin/ingestions',
     ROOT: '/admin',
     SURVEYS: '/admin/avis',
-    USERS: '/admin/utilisateurs',
     USER_DETAIL: '/admin/utilisateurs/:userId',
+    USERS: '/admin/utilisateurs',
   },
   HELP: '/aide',
   LOGIN: '/login',
@@ -40,7 +40,6 @@ export const ROUTE_PATHS = {
       ROOT: '/secretariat-general/csm',
       SELECTION_PROCESS: '/secretariat-general/csm/processus-de-selection',
       VEILLE_DES_POSTES: '/secretariat-general/csm/veille-des-postes',
-      VEILLE_DES_POSTES_COURS_D_APPEL: '/secretariat-general/csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cours-d-appel/:juridictionId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION: '/secretariat-general/csm/veille-des-postes/cour-de-cassation',
@@ -52,10 +51,11 @@ export const ROUTE_PATHS = {
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:fonction/postes-profiles/:posteProfileId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER:
         '/secretariat-general/csm/veille-des-postes/cour-de-cassation/:fonction/vivier',
-      VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
-        '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
+      VEILLE_DES_POSTES_COURS_D_APPEL: '/secretariat-general/csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:
         '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires/:juridictionId/vivier',
+      VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
+        '/secretariat-general/csm/veille-des-postes/tribunaux-judiciaires',
     },
     DASHBOARD: '/secretariat-general',
     GDS: {
@@ -109,8 +109,6 @@ export const ROUTE_PATHS = {
     ARCHIVED_SESSIONS: '/transparences/archives/sessions',
     CSM: {
       VEILLE_DES_POSTES: '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes',
-      VEILLE_DES_POSTES_COURS_D_APPEL:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_COUR_D_APPEL_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel/:juridictionId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION:
@@ -123,16 +121,18 @@ export const ROUTE_PATHS = {
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:fonction/postes-profiles/:posteProfileId/vivier',
       VEILLE_DES_POSTES_COUR_DE_CASSATION_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cour-de-cassation/:fonction/vivier',
-      VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
-        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
+      VEILLE_DES_POSTES_COURS_D_APPEL:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/cours-d-appel',
       VEILLE_DES_POSTES_TRIBUNAL_JUDICIAIRE_VIVIER:
         '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires/:juridictionId/vivier',
+      VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES:
+        '/transparences/pouvoir-de-proposition-du-csm/veille-des-postes/tribunaux-judiciaires',
     },
     DASHBOARD: '/transparences',
-    DETAILS_RAPPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',
     DETAIL_SESSION_GDS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId`,
     DETAIL_SESSION_GDS_ATTACHMENTS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/pieces-jointes`,
     DETAIL_SESSION_GDS_AUDITIONS: `/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/auditions`,
+    DETAILS_RAPPORTS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/rapports/:id',
     MAGISTRAT_DETAILS: '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/magistrats/:magistratId',
     OBSERVATION_DETAILS:
       '/transparences/pouvoir-de-proposition-du-garde-des-sceaux/sessions/:sessionId/dossiers/:propositionId/observations/:observationId',

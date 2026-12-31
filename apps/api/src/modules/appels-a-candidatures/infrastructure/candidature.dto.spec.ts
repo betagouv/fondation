@@ -4,18 +4,18 @@ import { SendApplicationDto } from './candidature.dto';
 const UNVERSIONED_ID = '00000000-0000-0000-0000-000000000001';
 
 const DEPOSIT = {
+  attachment: null,
   callForApplications: { id: '0b3c5a3e-4f0e-4c4b-9d6e-2a1f7c8d9e10' },
+  changedAt: '2026-12-05T18:42:00+01:00',
+  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
   magistrat: { id: '6f1d2c3b-4a5e-4f60-8b7a-1c2d3e4f5a6b' },
-  target: { id: 'TJ  LYON' },
+  magistratStatus: 'VERIFIED',
+  priorProfession: null,
+  relatedMagistrats: [],
+  spouse: null,
   status: 'SUBMITTED',
   submittedAt: '2026-12-03T10:15:00+01:00',
-  changedAt: '2026-12-05T18:42:00+01:00',
-  magistratStatus: 'VERIFIED',
-  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-  spouse: null,
-  relatedMagistrats: [],
-  priorProfession: null,
-  attachment: null,
+  target: { id: 'TJ  LYON' },
 };
 
 describe('SendApplicationDto', () => {

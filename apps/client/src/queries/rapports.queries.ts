@@ -9,8 +9,8 @@ import { autosaveMutationOptions } from './autosave-mutation';
 import { membreKeys } from './membres.queries';
 
 export const rapportKeys = {
-  rapportById: (props: { rapportId: string }) => ['rapport', props.rapportId],
   myRapport: (props: { propositionId: string }) => ['rapport', 'mine', props.propositionId],
+  rapportById: (props: { rapportId: string }) => ['rapport', props.rapportId],
 };
 
 export const useMyRapportQuery = (props: {
@@ -46,7 +46,6 @@ export const useGenerateRapportAttachmentUrlMutation = () =>
 
 export const useRapportQuery = (rapportId: string) =>
   useQuery({
-    queryKey: rapportKeys.rapportById({ rapportId }),
     queryFn: async () => {
       const { data: rapport } = await $api.rapports.detailRapport({
         path: { rapportId },
@@ -59,6 +58,7 @@ export const useRapportQuery = (rapportId: string) =>
         comment: rapport.comment ? withScreenshotUrls(rapport.comment, rapport.screenshots) : null,
       };
     },
+    queryKey: rapportKeys.rapportById({ rapportId }),
   });
 
 export type RapportSave = TextSave & Pick<UpdateRapportDto, 'status'>;
@@ -91,7 +91,7 @@ export function useUpdateRapportMutation(rapportId: string) {
 
     mutationFn: async ({ status, text }: RapportSave): Promise<void> => {
       const body: UpdateRapportDto = { comment: text, status };
-      await $api.rapports.updateRapport({ path: { rapportId }, body });
+      await $api.rapports.updateRapport({ body, path: { rapportId } });
     },
 
     // a status that failed shows the former one again, unless a later status replaced it meanwhile.
@@ -128,8 +128,8 @@ export function useAttachRapportFilesMutation() {
     }) => {
       const { files, rapportId, usage } = mutation;
       await $api.rapports.attachFiles({
-        path: { rapportId },
         body: { files: files as File[] },
+        path: { rapportId },
         query: { usage },
       });
     },
@@ -143,8 +143,8 @@ export function useAttachScreenshotMutation() {
   return useMutation({
     mutationFn: async (mutation: { rapportId: string; files: readonly File[] }) => {
       const { data } = await $api.rapports.attachScreenshots({
-        path: { rapportId: mutation.rapportId },
         body: { files: mutation.files as File[] },
+        path: { rapportId: mutation.rapportId },
       });
 
       return data ?? null;

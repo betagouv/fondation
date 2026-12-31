@@ -21,23 +21,23 @@ let searchFailed = false;
 let linkableAttachments: { observationId: string; fileId: string; name: string }[] = [];
 
 vi.mock('@queries/observations.queries', () => ({
-  useCreateObservationMutation: () => ({ mutate: createObservation, reset: vi.fn(), error: null }),
-  useCreateObservationsMutation: () => ({ mutate: vi.fn(), reset: vi.fn(), error: null }),
-  useUpdateObservationMutation: () => ({ mutate: updateObservation, reset: vi.fn(), error: updateError }),
+  useCreateObservationMutation: () => ({ error: null, mutate: createObservation, reset: vi.fn() }),
+  useCreateObservationsMutation: () => ({ error: null, mutate: vi.fn(), reset: vi.fn() }),
+  useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
+  useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
+  useObservedPropositionsQuery: () => ({ data: undefined }),
   useSearchMagistratsQuery: () => ({
     data: searchFailed ? undefined : searchResults,
     isError: searchFailed,
     isLoading: false,
   }),
-  useListObservationsAttachments: () => ({ data: { items: linkableAttachments } }),
-  useObservationsQuery: () => ({ data: { canManageAttachments, observations: [] } }),
-  useObservedPropositionsQuery: () => ({ data: undefined }),
+  useUpdateObservationMutation: () => ({ error: updateError, mutate: updateObservation, reset: vi.fn() }),
 }));
 let canManageAttachments = true;
 let updateError: Error | null = null;
 
-const PV = { observationId: 'other-observation', fileId: 'file-a', name: 'pv.pdf' };
-const NOTE = { observationId: 'other-observation', fileId: 'file-b', name: 'note.pdf' };
+const PV = { fileId: 'file-a', name: 'pv.pdf', observationId: 'other-observation' };
+const NOTE = { fileId: 'file-b', name: 'note.pdf', observationId: 'other-observation' };
 
 const MARTIN: FoundMagistrat = {
   currentPoste: {
@@ -163,7 +163,7 @@ describe('ObservationForm linkable attachments', () => {
 
     expect(updateObservation).toHaveBeenCalledWith(
       expect.objectContaining({
-        linkedObservationsAttachments: [{ observationId: NOTE.observationId, fileId: NOTE.fileId }],
+        linkedObservationsAttachments: [{ fileId: NOTE.fileId, observationId: NOTE.observationId }],
       }),
       expect.anything(),
     );
@@ -318,7 +318,7 @@ describe('ObservationForm', () => {
     await user.click(screen.getByRole('button', { name: 'Envoyer' }));
 
     expect(updateObservation).toHaveBeenCalledWith(
-      expect.objectContaining({ observationId: 'observation-1', detachFileIds: ['file-1'] }),
+      expect.objectContaining({ detachFileIds: ['file-1'], observationId: 'observation-1' }),
       expect.anything(),
     );
   });

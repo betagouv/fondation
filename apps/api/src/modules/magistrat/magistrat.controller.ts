@@ -126,8 +126,8 @@ export class MagistratController {
   @Get('/:magistratId/phone-numbers')
   @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({
-    type: ListedMagistratPhoneNumbersDto,
     status: HttpStatus.OK,
+    type: ListedMagistratPhoneNumbersDto,
   })
   listMagistratPhoneNumbers(
     @Param('magistratId', ParseUUIDPipe) magistratId: string,

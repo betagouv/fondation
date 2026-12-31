@@ -29,8 +29,8 @@ export class MembreRepository {
 
     return Membre.from({
       id: user.id,
-      role: prismaRoleEnumToRoleEnum(user.role),
       juridictionIds: new Set(),
+      role: prismaRoleEnumToRoleEnum(user.role),
     });
   }
 
@@ -47,8 +47,8 @@ export class MembreRepository {
 
     return Membre.from({
       id: membre.id,
-      role: membre.role,
       juridictionIds: new Set(juridictions.map(({ codejur }) => makeId('JuridictionId', codejur))),
+      role: membre.role,
     });
   }
 
@@ -84,19 +84,19 @@ export class MembreRepository {
 
   private persistExcludedMembreJuridictions(message: ExcludedMembreJuridictions) {
     return this.db.tx.user.update({
-      where: { id: message.userId },
       data: {
         excludedJuridictionIds: {
           deleteMany: {},
 
           createMany: {
-            skipDuplicates: true,
             data: message.juridictionIds.map((juridictionId) => ({
               juridictionId,
             })),
+            skipDuplicates: true,
           },
         },
       },
+      where: { id: message.userId },
     });
   }
 

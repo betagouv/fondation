@@ -32,11 +32,11 @@ const SESSION: DetailedSessionDto = {
 // as the API decides them: deletable without any attachment nor affectation, archivable once validated
 // and every proposition restituée
 const STATUSES = {
-  newDraft: { isDeletable: true },
-  assignedDraft: {},
-  validated: { isValidated: true },
   archivable: { isArchivable: true, isValidated: true },
   archived: { isArchived: true, isValidated: true },
+  assignedDraft: {},
+  newDraft: { isDeletable: true },
+  validated: { isValidated: true },
 } satisfies Record<string, Partial<DetailedSessionDto>>;
 type Status = keyof typeof STATUSES;
 
@@ -68,18 +68,18 @@ function TableauDeBordResumeStory(props: {
 }
 
 const meta = {
-  args: { formation: 'SIEGE', hasDsjPresentationDate: false, status: 'newDraft' },
+  title: 'Session/GDS/SessionHeader',
+  component: TableauDeBordResumeStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     formation: { control: 'inline-radio', options: Object.values(FormationEnum) },
     hasDsjPresentationDate: { control: 'boolean' },
     status: { control: 'inline-radio', options: Object.keys(STATUSES) },
   },
+  args: { formation: 'SIEGE', hasDsjPresentationDate: false, status: 'newDraft' },
   beforeEach: ({ msw }) => {
     msw.use(...sgAuthHandlers, ...sessionHandlers);
   },
-  component: TableauDeBordResumeStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Session/GDS/SessionHeader',
 } satisfies Meta<typeof TableauDeBordResumeStory>;
 
 export default meta;

@@ -22,8 +22,8 @@ export class FindProcesVerbalDocumentQuery {
 
     if (!query.forceNew) {
       const version = await this.db.tx.procesVerbalVersion.findUnique({
-        where: { id: versionId },
         select: { html: true } satisfies Prisma.ProcesVerbalVersionSelect,
+        where: { id: versionId },
       });
 
       if (version?.html) return version.html;

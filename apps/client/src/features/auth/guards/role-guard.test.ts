@@ -32,8 +32,8 @@ describe('isAuthorized', () => {
 
 const membre = {
   canListDeactivatedMembres: false,
-  canManageMagistratEmails: false,
   canManageApiClients: false,
+  canManageMagistratEmails: false,
   canManageTechnicalAccounts: false,
   civility: 'Madame LOVELACE',
   displayedRole: { group: 'MEMBRE' as const, id: 'MEMBRE_SIEGE' as const, label: 'Membre du siège' },

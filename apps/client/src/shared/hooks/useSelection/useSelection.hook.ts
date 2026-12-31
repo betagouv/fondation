@@ -1,4 +1,4 @@
-import React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 type Falsy = '' | false | undefined | 0;
 export function useSelection<T, Key extends string>(props: {
@@ -6,12 +6,12 @@ export function useSelection<T, Key extends string>(props: {
   defaultSelection?: readonly Key[];
   toString: (item: T) => Key | Falsy;
 }) {
-  const [isDirty, setDirty] = React.useState(false);
-  const [selection, setSelection] = React.useState(new Set(props.defaultSelection));
+  const [isDirty, setDirty] = useState(false);
+  const [selection, setSelection] = useState(new Set(props.defaultSelection));
   // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const selectItem = React.useCallback((item: T) => props.toString(item), []);
+  const selectItem = useCallback((item: T) => props.toString(item), []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isDirty && props.defaultSelection?.length !== selection.size) {
       setSelection(new Set(props.defaultSelection));
     }
@@ -27,9 +27,9 @@ export function useSelection<T, Key extends string>(props: {
     setSelection(init);
   }, [isDirty, selection, props.items, props.defaultSelection, selectItem]);
 
-  const list = React.useCallback(() => Array.from(selection?.values() ?? []), [selection]);
+  const list = useCallback(() => Array.from(selection?.values() ?? []), [selection]);
 
-  const has = React.useCallback(
+  const has = useCallback(
     (item: T) => {
       const key = selectItem(item);
 
@@ -39,7 +39,7 @@ export function useSelection<T, Key extends string>(props: {
     [selectItem, selection],
   );
 
-  const toggle = React.useCallback(
+  const toggle = useCallback(
     (key: Key, select?: boolean) => {
       if (typeof select === 'boolean') {
         setSelection((s) => {
@@ -66,17 +66,17 @@ export function useSelection<T, Key extends string>(props: {
     [setSelection],
   );
 
-  const apiProps = React.useMemo(
+  const apiProps = useMemo(
     () => ({
-      size: selection?.size ?? 0,
       hasAll: (selection?.size ?? 0) > 0 && (props.items?.length ?? 0) === selection?.size,
-      hasSome: (selection?.size ?? 0) > 0,
       hasNone: (selection?.size ?? 0) === 0,
+      hasSome: (selection?.size ?? 0) > 0,
+      size: selection?.size ?? 0,
     }),
     [props.items, selection],
   );
 
-  const toggleAll = React.useCallback(() => {
+  const toggleAll = useCallback(() => {
     if (apiProps.hasAll) setSelection(new Set());
     else {
       setSelection(() => {
@@ -92,5 +92,5 @@ export function useSelection<T, Key extends string>(props: {
     setDirty(true);
   }, [props.items, selectItem, setSelection, apiProps]);
 
-  return { ...apiProps, toggle, has, list, toggleAll };
+  return { ...apiProps, has, list, toggle, toggleAll };
 }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { RowData, Table } from '@tanstack/react-table';
-import React from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { DropdownFilter } from '../DropdownFilter';
 
@@ -14,7 +14,7 @@ export function DataTableAsyncListFilter<Data extends RowData>(props: {
 
   const { data } = useQuery(props.filter.query);
 
-  const options = React.useMemo(
+  const options = useMemo(
     () =>
       ([] as { id: string; label: string }[])
         .concat(props.filter.emptyValue ? [props.filter.emptyValue] : [], data ?? [])
@@ -22,7 +22,7 @@ export function DataTableAsyncListFilter<Data extends RowData>(props: {
     [props.filter, data],
   );
 
-  const onSelectionChange = React.useCallback(
+  const onSelectionChange = useCallback(
     (selection: string[]) => {
       props.table.setColumnFilters((filters) =>
         props.filter.multiple !== false

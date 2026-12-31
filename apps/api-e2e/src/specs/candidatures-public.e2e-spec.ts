@@ -194,21 +194,21 @@ test.describe('public candidatures routes', () => {
 
     const { response } = await applications.sendApplication({
       body: {
+        attachment: null,
         callForApplications: { id: appelId },
+        changedAt: '2026-12-05T18:42:00.123+01:00',
+        contact: { email: ' prenom.nom@exemple.fr ', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: 'TJ  GRASSE' },
+        magistratStatus: 'VERIFIED',
+        priorProfession: { endedOn: '2012-08-31', profession: 'Avocat', workplace: 'Paris' },
+        relatedMagistrats: [
+          { firstName: 'Claire', lastName: 'Martin', relationship: 'Sœur' },
+          { firstName: 'Paul', lastName: 'Durand', relationship: 'Beau-frère' },
+        ],
+        spouse: { profession: 'Avocate', workplace: 'Lyon' },
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-05T18:42:00.123+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: ' prenom.nom@exemple.fr ', phone: '06 12 34 56 78' },
-        spouse: { profession: 'Avocate', workplace: 'Lyon' },
-        relatedMagistrats: [
-          { lastName: 'Martin', firstName: 'Claire', relationship: 'Sœur' },
-          { lastName: 'Durand', firstName: 'Paul', relationship: 'Beau-frère' },
-        ],
-        priorProfession: { profession: 'Avocat', workplace: 'Paris', endedOn: '2012-08-31' },
-        attachment: null,
+        target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
       path: { applicationId: candidatureId },
@@ -273,18 +273,18 @@ test.describe('public candidatures routes', () => {
 
     await applications.sendApplication({
       body: {
+        attachment: null,
         callForApplications: { id: appelId },
+        changedAt: '2026-12-03T10:15:00+01:00',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: 'CA  LYON' },
+        magistratStatus: 'VERIFIED',
+        priorProfession: null,
+        relatedMagistrats: [],
+        spouse: null,
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-03T10:15:00+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-        spouse: null,
-        relatedMagistrats: [],
-        priorProfession: null,
-        attachment: null,
+        target: { id: 'CA  LYON' },
       },
       client: site.http,
       path: { applicationId: candidatureId },
@@ -318,18 +318,18 @@ test.describe('public candidatures routes', () => {
 
     await applications.sendApplication({
       body: {
+        attachment: null,
         callForApplications: { id: appelId },
+        changedAt: '2026-12-03T10:15:00+01:00',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: posteId },
+        magistratStatus: 'VERIFIED',
+        priorProfession: null,
+        relatedMagistrats: [],
+        spouse: null,
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-03T10:15:00+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-        spouse: null,
-        relatedMagistrats: [],
-        priorProfession: null,
-        attachment: null,
+        target: { id: posteId },
       },
       client: site.http,
       path: { applicationId: candidatureId },
@@ -374,21 +374,21 @@ test.describe('public candidatures routes', () => {
         throwOnError: true,
       });
     const deposit: SendApplicationDto = {
+      attachment: null,
       callForApplications: { id: appelId },
+      changedAt: '2026-12-03T10:15:00+01:00',
+      contact: { email: 'depot@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [
+        { firstName: 'Claire', lastName: 'Martin', relationship: 'Sœur' },
+        { firstName: 'Paul', lastName: 'Durand', relationship: 'Beau-frère' },
+      ],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2026-12-03T10:15:00+01:00',
-      changedAt: '2026-12-03T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'depot@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [
-        { lastName: 'Martin', firstName: 'Claire', relationship: 'Sœur' },
-        { lastName: 'Durand', firstName: 'Paul', relationship: 'Beau-frère' },
-      ],
-      priorProfession: null,
-      attachment: null,
+      target: { id: 'TJ  GRASSE' },
     };
 
     await send(deposit);
@@ -396,7 +396,7 @@ test.describe('public candidatures routes', () => {
       ...deposit,
       changedAt: '2026-12-05T18:42:00.124+01:00',
       contact: { email: 'modification@exemple.fr', phone: '06 12 34 56 78' },
-      relatedMagistrats: [{ lastName: 'Bernard', firstName: 'Léa', relationship: 'Cousine' }],
+      relatedMagistrats: [{ firstName: 'Léa', lastName: 'Bernard', relationship: 'Cousine' }],
     });
     await send({
       ...deposit,
@@ -435,18 +435,18 @@ test.describe('public candidatures routes', () => {
     const attachmentId = crypto.randomUUID();
     const candidatureIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
     const deposit: SendApplicationDto = {
+      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
       callForApplications: { id: appelId },
+      changedAt: '2026-12-03T10:15:00+01:00',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2026-12-03T10:15:00+01:00',
-      changedAt: '2026-12-03T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [],
-      priorProfession: null,
-      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+      target: { id: 'TJ  GRASSE' },
     };
 
     await sendAttachment({
@@ -502,18 +502,18 @@ test.describe('public candidatures routes', () => {
 
     const { error, response } = await applications.sendApplication({
       body: {
+        attachment: { id: crypto.randomUUID(), name: 'Curriculum vitae.pdf' },
         callForApplications: { id: appelId },
+        changedAt: '2026-12-03T10:15:00+01:00',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: 'TJ  GRASSE' },
+        magistratStatus: 'VERIFIED',
+        priorProfession: null,
+        relatedMagistrats: [],
+        spouse: null,
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-03T10:15:00+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-        spouse: null,
-        relatedMagistrats: [],
-        priorProfession: null,
-        attachment: { id: crypto.randomUUID(), name: 'Curriculum vitae.pdf' },
+        target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
       path: { applicationId: candidatureId },
@@ -550,23 +550,23 @@ test.describe('public candidatures routes', () => {
         throwOnError: true,
       });
     const deposit: SendApplicationDto = {
+      attachment: null,
       callForApplications: { id: appelId },
+      changedAt: '2020-01-10T10:15:00+01:00',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2020-01-10T10:15:00+01:00',
-      changedAt: '2020-01-10T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [],
-      priorProfession: null,
-      attachment: null,
+      target: { id: 'TJ  GRASSE' },
     };
     const withdrawnAt = new Date();
 
     await send(deposit);
-    await send({ ...deposit, status: 'WITHDRAWN', changedAt: withdrawnAt.toISOString() });
+    await send({ ...deposit, changedAt: withdrawnAt.toISOString(), status: 'WITHDRAWN' });
 
     const stored = await sql`
       select changed_at, status from nominations_context.candidature where id = ${candidatureId}
@@ -593,22 +593,22 @@ test.describe('public candidatures routes', () => {
     const send = (body: SendApplicationDto) =>
       applications.sendApplication({ body, client: site.http, path: { applicationId: candidatureId } });
     const deposit: SendApplicationDto = {
+      attachment: null,
       callForApplications: { id: appelId },
+      changedAt: '2026-12-03T10:15:00+01:00',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: nominated.id },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2026-12-03T10:15:00+01:00',
-      changedAt: '2026-12-03T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [],
-      priorProfession: null,
-      attachment: null,
+      target: { id: 'TJ  GRASSE' },
     };
 
     await send(deposit);
-    const { error, response } = await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T09:00:00+01:00' });
+    const { error, response } = await send({ ...deposit, changedAt: '2026-12-06T09:00:00+01:00', status: 'WITHDRAWN' });
 
     const stored = await sql`select status from nominations_context.candidature where id = ${candidatureId}`;
     expect({ error, status: response?.status, stored }).toEqual({
@@ -642,22 +642,22 @@ test.describe('public candidatures routes', () => {
         throwOnError: true,
       });
     const deposit: SendApplicationDto = {
+      attachment: null,
       callForApplications: { id: appelId },
+      changedAt: '2026-12-06T10:15:00+01:00',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: nominated.id },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2026-12-06T10:15:00+01:00',
-      changedAt: '2026-12-06T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [],
-      priorProfession: null,
-      attachment: null,
+      target: { id: 'TJ  GRASSE' },
     };
 
     await send(deposit);
-    await send({ ...deposit, status: 'WITHDRAWN', changedAt: '2026-12-06T18:00:00+01:00' });
+    await send({ ...deposit, changedAt: '2026-12-06T18:00:00+01:00', status: 'WITHDRAWN' });
 
     const stored = await sql`select status from nominations_context.candidature where id = ${candidatureId}`;
     expect(stored).toEqual([{ status: 'WITHDRAWN' }]);
@@ -688,18 +688,18 @@ test.describe('public candidatures routes', () => {
         throwOnError: true,
       });
     const deposit: SendApplicationDto = {
+      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
       callForApplications: { id: appelId },
+      changedAt: '2026-12-03T10:15:00+01:00',
+      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
       magistrat: { id: magistratId },
-      target: { id: 'TJ  GRASSE' },
+      magistratStatus: 'VERIFIED',
+      priorProfession: null,
+      relatedMagistrats: [],
+      spouse: null,
       status: 'SUBMITTED',
       submittedAt: '2026-12-03T10:15:00+01:00',
-      changedAt: '2026-12-03T10:15:00+01:00',
-      magistratStatus: 'VERIFIED',
-      contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-      spouse: null,
-      relatedMagistrats: [],
-      priorProfession: null,
-      attachment: { id: attachmentId, name: 'Curriculum vitae.pdf' },
+      target: { id: 'TJ  GRASSE' },
     };
 
     await sendAttachment({
@@ -712,9 +712,9 @@ test.describe('public candidatures routes', () => {
     await send(deposit);
     const { response } = await send({
       ...deposit,
-      status: 'WITHDRAWN',
-      changedAt: '2026-12-04T09:00:00+01:00',
       attachment: { id: crypto.randomUUID(), name: 'Lettre de motivation.pdf' },
+      changedAt: '2026-12-04T09:00:00+01:00',
+      status: 'WITHDRAWN',
     });
 
     const stored = await sql`
@@ -753,18 +753,18 @@ test.describe('purge of the unused files', () => {
     }
     await applications.sendApplication({
       body: {
+        attachment: { id: cited, name: 'Curriculum vitae.pdf' },
         callForApplications: { id: appelId },
+        changedAt: '2026-12-03T10:15:00+01:00',
+        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
         magistrat: { id: magistratId },
-        target: { id: 'TJ  GRASSE' },
+        magistratStatus: 'VERIFIED',
+        priorProfession: null,
+        relatedMagistrats: [],
+        spouse: null,
         status: 'SUBMITTED',
         submittedAt: '2026-12-03T10:15:00+01:00',
-        changedAt: '2026-12-03T10:15:00+01:00',
-        magistratStatus: 'VERIFIED',
-        contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-        spouse: null,
-        relatedMagistrats: [],
-        priorProfession: null,
-        attachment: { id: cited, name: 'Curriculum vitae.pdf' },
+        target: { id: 'TJ  GRASSE' },
       },
       client: site.http,
       path: { applicationId: crypto.randomUUID() },

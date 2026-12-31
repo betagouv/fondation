@@ -7,7 +7,7 @@ export class Clock {
   }
 }
 
-@Module({ providers: [Clock], exports: [Clock] })
+@Module({ exports: [Clock], providers: [Clock] })
 export class ClockModule implements OnApplicationBootstrap {
   onApplicationBootstrap() {
     if (process.env.TZ !== 'Etc/UTC' || this.timeZoneName !== 'UTC') {

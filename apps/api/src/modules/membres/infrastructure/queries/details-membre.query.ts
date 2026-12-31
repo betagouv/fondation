@@ -29,20 +29,9 @@ export class DetailsMembreQuery {
     const excludedMagistrats = await this.db.tx.$queryRawTyped(listExcludedMagistratsRawQuery(query.userId));
 
     return {
-      id: user.id,
       email: user.email,
-      formation: membreFormationOf(user.role),
-      firstName: user.firstName,
-      lastName: user.lastName,
-      gender: user.gender,
-      titre: user.titre ?? null,
-      titreDeDeport: user.titreDeDeport ?? null,
       excludedJuridictions: ExcludedJuridictionsSchema.parse(user.excludedJuridictions),
       excludedMagistrats: excludedMagistrats.map((magistrat) => ({
-        id: magistrat.id,
-        name: magistratFullName(magistrat),
-        status: magistrat.status,
-        grade: magistrat.grade,
         currentPoste: magistrat.juridictionId
           ? {
               fonction: magistrat.fonctionId
@@ -51,8 +40,19 @@ export class DetailsMembreQuery {
               juridiction: { id: magistrat.juridictionId, label: magistrat.juridictionLabel },
             }
           : null,
+        grade: magistrat.grade,
+        id: magistrat.id,
+        name: magistratFullName(magistrat),
+        status: magistrat.status,
       })),
+      firstName: user.firstName,
+      formation: membreFormationOf(user.role),
+      gender: user.gender,
+      id: user.id,
+      lastName: user.lastName,
       stats: MembreStatsSchema.parse(user.stats ?? []),
+      titre: user.titre ?? null,
+      titreDeDeport: user.titreDeDeport ?? null,
     };
   }
 }
@@ -60,30 +60,30 @@ export class DetailsMembreQuery {
 const MembreStatsSchema = z.array(
   z.object({
     count: z.number().int().gte(0),
-    year: z.number().int().gte(1900),
     targetedGrade: z.enum(GradeEnum),
+    year: z.number().int().gte(1900),
   }),
 );
 
 export class DetailedMembreDto extends createZodDto(
   z.object({
-    id: z.string(),
     email: z.string(),
     firstName: z.string(),
-    lastName: z.string(),
     formation: MembreFormationSchema,
     gender: z.string(),
+    id: z.string(),
+    lastName: z.string(),
     titre: z.string().nullable(),
     titreDeDeport: z.string().nullable(),
 
     excludedJuridictions: ExcludedJuridictionsSchema,
     excludedMagistrats: z.array(
       z.object({
+        currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
+        grade: z.string().nullable(),
         id: z.string(),
         name: z.string(),
         status: z.enum(PrismaMagistratStatusEnum),
-        grade: z.string().nullable(),
-        currentPoste: PosteSchema.pick({ fonction: true, juridiction: true }).nullable(),
       }),
     ),
 

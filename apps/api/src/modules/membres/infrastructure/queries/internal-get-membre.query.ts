@@ -20,7 +20,6 @@ export class InternalGetMembreQuery {
   @Transactional()
   async handle(query: { id: string }): Promise<InternalMembreDto> {
     const membre = await this.db.tx.user.findUnique({
-      where: { id: query.id, role: { in: MEMBRE_ROLES } },
       select: {
         firstName: true,
         fonctionAuCsm: true,
@@ -31,27 +30,28 @@ export class InternalGetMembreQuery {
         sort: true,
         titre: true,
       } satisfies Prisma.UserSelect,
+      where: { id: query.id, role: { in: MEMBRE_ROLES } },
     });
 
     if (!membre || !isMembre(membre)) throw new NotFoundException();
 
     return {
       ...membre,
-      role: prismaRoleEnumToRoleEnum(membre.role),
       gender: prismaGenderEnumToGenderEnum(membre.gender),
+      role: prismaRoleEnumToRoleEnum(membre.role),
     };
   }
 }
 
 export class InternalMembreDto extends createZodDto(
   z.object({
-    id: z.string(),
     firstName: z.string(),
-    lastName: z.string(),
-    gender: z.enum(GenderEnum),
-    role: z.enum(RoleEnum),
-    titre: z.string().nullable(),
     fonctionAuCsm: z.enum(PrismaUserFonctionAuCsmEnum).nullable(),
+    gender: z.enum(GenderEnum),
+    id: z.string(),
+    lastName: z.string(),
+    role: z.enum(RoleEnum),
     sort: z.number(),
+    titre: z.string().nullable(),
   }),
 ) {}

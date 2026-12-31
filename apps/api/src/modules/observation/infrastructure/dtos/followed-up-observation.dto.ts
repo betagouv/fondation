@@ -82,23 +82,23 @@ export class ListedFollowedUpObservationSessionYearsDto extends createZodDto(
 
 export class ListedFollowedUpObservationsDto extends createPaginatedZodDto(
   z.object({
-    observation: ListedSessionObservationSchema,
-    session: z.object({
-      id: z.string(),
-      name: z.string(),
-      status: z.enum(SESSION_STATUSES),
-      date: dateOnlyJsonSchema,
-    }),
-    // shared by every observation of the bloc d'observations
-    tracking: ObservationBlockTrackingSchema,
     // in a session published after the bloc
     laterPropositions: z.array(
       z.object({
         id: z.string(),
         number: z.number().int().nullable(),
-        session: z.object({ id: z.string(), name: z.string(), date: dateOnlyJsonSchema }),
+        session: z.object({ date: dateOnlyJsonSchema, id: z.string(), name: z.string() }),
         targeted: z.object({ grade: z.string().nullable(), poste: z.string().nullable() }),
       }),
     ),
+    observation: ListedSessionObservationSchema,
+    session: z.object({
+      date: dateOnlyJsonSchema,
+      id: z.string(),
+      name: z.string(),
+      status: z.enum(SESSION_STATUSES),
+    }),
+    // shared by every observation of the bloc d'observations
+    tracking: ObservationBlockTrackingSchema,
   }),
 ) {}

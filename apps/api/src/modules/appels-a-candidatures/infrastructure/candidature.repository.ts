@@ -47,9 +47,9 @@ export class CandidatureRepository {
     } = stored;
     return Candidature.from({
       ...props,
-      magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
       // both or none: the CHECK of the table holds it
       attachment: stored.attachmentId ? { id: stored.attachmentId, name: stored.attachmentName! } : null,
+      magistratNominatedOn: DateOnly.fromOptionalUtcDate(stored.magistrat.nominationDate),
       // a juridiction or a poste (never both nor none) and a poste with what it was: the CHECKs of the table hold it
       target: juridictionId
         ? { id: juridictionId, type: 'JURIDICTION' }

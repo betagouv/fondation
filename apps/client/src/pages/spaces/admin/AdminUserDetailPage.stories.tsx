@@ -104,11 +104,14 @@ function AdminUserDetailPageStory(props: { account: Account; status: Status }) {
 }
 
 const meta = {
-  args: { account: 'secretariat', status: 'ACTIVE' },
+  title: 'Pages/Details/AdminUser',
+  component: AdminUserDetailPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: {
     account: { control: 'inline-radio', options: ACCOUNTS },
     status: { control: 'inline-radio', options: STATUSES },
   },
+  args: { account: 'secretariat', status: 'ACTIVE' },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/administration/v1/fonctions-au-csm-attribuees', () =>
@@ -144,6 +147,7 @@ const meta = {
           canReactivate: args.status === 'DEACTIVATED',
           canResetPassword: args.status === 'ACTIVE',
           deactivatedAt: args.status === 'DEACTIVATED' ? '2026-10-21T12:32:00.000Z' : null,
+          status: args.status,
           statusChanges:
             args.status === 'DEACTIVATED'
               ? [
@@ -157,14 +161,10 @@ const meta = {
                   { changedAt: '2026-10-14T16:05:00.000Z', changedBy: AUTHOR, status: 'DEACTIVATED' },
                   { changedAt: '2026-09-01T08:00:00.000Z', changedBy: null, status: 'ACTIVE' },
                 ],
-          status: args.status,
         });
       }),
     );
   },
-  component: AdminUserDetailPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/Details/AdminUser',
 } satisfies Meta<typeof AdminUserDetailPageStory>;
 
 export default meta;

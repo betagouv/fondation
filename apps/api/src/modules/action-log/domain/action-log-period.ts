@@ -6,9 +6,9 @@ export type ActionLogPeriod = (typeof ACTION_LOG_PERIODS)[number];
 export const DEFAULT_ACTION_LOG_PERIOD: ActionLogPeriod = 'LAST_7_DAYS';
 
 const LABELS = {
-  LAST_30_DAYS: '30 derniers jours',
   LAST_3_MONTHS: '3 derniers mois',
   LAST_7_DAYS: '7 derniers jours',
+  LAST_30_DAYS: '30 derniers jours',
   LAST_YEAR: '1 an',
 } satisfies Record<ActionLogPeriod, string>;
 

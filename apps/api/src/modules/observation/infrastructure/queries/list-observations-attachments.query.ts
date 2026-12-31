@@ -68,9 +68,9 @@ export class ListedObservationsAttachmentsDto extends createZodDto(
   z.object({
     items: z.array(
       z.object({
-        observationId: z.string(),
         fileId: z.string(),
         name: z.string(),
+        observationId: z.string(),
       }),
     ),
   }),

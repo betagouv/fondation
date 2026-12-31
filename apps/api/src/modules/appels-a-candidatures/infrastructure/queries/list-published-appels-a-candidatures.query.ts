@@ -96,9 +96,9 @@ export class ListPublishedAppelsACandidaturesQuery {
             id: document.id,
             name: document.name,
             type: document.type,
-            url: `/api/public/v1/calls-for-applications/${appel.id}/documents/${document.id}`,
             // a file never changes: a replaced one comes back under a new id
             updatedAt: document.createdAt.toISOString(),
+            url: `/api/public/v1/calls-for-applications/${appel.id}/documents/${document.id}`,
           })),
           id: appel.id,
           period: appelACandidaturesPeriodOf(periodOf(appel, today)),
@@ -142,10 +142,10 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
                 }),
                 name: z.string(),
                 type: z.object({ id: z.enum(PUBLISHED_DOCUMENT_TYPES), label: z.string() }),
-                url: z.string().meta({ description: 'the route that downloads it' }),
                 updatedAt: z.iso.datetime().meta({
                   description: 'changes when the file changes: the site downloads it again only then',
                 }),
+                url: z.string().meta({ description: 'the route that downloads it' }),
               }),
             )
             .meta({

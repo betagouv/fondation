@@ -22,7 +22,6 @@ export class DetailAffectationHistoryQuery {
   @Transactional()
   async handle(query: { sessionId: string }): Promise<DetailedAffectationHistoryDto> {
     const published = await this.db.tx.affectationVersion.findFirst({
-      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
       orderBy: { version: 'desc' },
       select: {
         datePublication: true,
@@ -30,10 +29,10 @@ export class DetailAffectationHistoryQuery {
         user: { select: PERSON_SELECT },
         version: true,
       } satisfies Prisma.AffectationVersionSelect,
+      where: { sessionId: query.sessionId, statut: 'PUBLIEE' },
     });
 
     const pending = await this.db.tx.affectationVersion.findFirst({
-      where: { sessionId: query.sessionId, statut: 'BROUILLON' },
       orderBy: { version: 'desc' },
       select: {
         author: { select: PERSON_SELECT },
@@ -41,6 +40,7 @@ export class DetailAffectationHistoryQuery {
         id: true,
         version: true,
       } satisfies Prisma.AffectationVersionSelect,
+      where: { sessionId: query.sessionId, statut: 'BROUILLON' },
     });
 
     const status = await this.versions.publicationStatus({

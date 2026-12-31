@@ -114,8 +114,8 @@ const CHANGES: ListedApiClientChangesDto['items'] = [
   {
     change: { id: 'UPDATED', label: 'Modification des IP, des accès ou des limites' },
     changedAt: '2026-11-23T08:30:00.000Z',
-    previousSecretValidUntil: null,
     changedBy: { id: 'b6f0c2a4-1d3e-4f5a-9b7c-8d2e1f0a3c55', name: 'Alice ADMIN' },
+    previousSecretValidUntil: null,
   },
   {
     change: { id: 'CREATED', label: 'Création' },
@@ -140,15 +140,18 @@ function AdminApiClientsPageStory(props: { empty: boolean }) {
 }
 
 const meta = {
-  args: { empty: false },
+  title: 'Pages/ApiClients',
+  component: AdminApiClientsPageStory,
+  parameters: { layout: 'fullscreen' },
   argTypes: { empty: { control: 'boolean', description: "Aucun client n'est encore créé." } },
+  args: { empty: false },
   beforeEach: ({ args, msw }) => {
     msw.use(
       http.get('*/api/administration/v1/api-clients', () =>
         HttpResponse.json<ListedApiClientsDto>({
           items: args.empty ? [] : CLIENTS,
+          limitPerMinute: { max: 10_000, min: 1 },
           scopes: SCOPES,
-          limitPerMinute: { min: 1, max: 10_000 },
           secretRotationDays: { default: 7, max: 30 },
         }),
       ),
@@ -184,9 +187,6 @@ const meta = {
       ),
     );
   },
-  component: AdminApiClientsPageStory,
-  parameters: { layout: 'fullscreen' },
-  title: 'Pages/ApiClients',
 } satisfies Meta<typeof AdminApiClientsPageStory>;
 
 export default meta;

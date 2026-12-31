@@ -95,7 +95,7 @@ export function makeSnapshot(props: Partial<PlainProcesVerbalSnapshot> = {}): Pl
         'proposition-1',
         ProcesVerbalSnapshotProposition.from({
           hasManuallyEditedHtml: false,
-          issue: { value: 'AVIS_CONFORME_OU_FAVORABLE', comment: null },
+          issue: { comment: null, value: 'AVIS_CONFORME_OU_FAVORABLE' },
           membresDeportes: [],
           note: { html: null, outdatedBy: null, status: 'GENERATED' },
           propositionId: 'proposition-1',

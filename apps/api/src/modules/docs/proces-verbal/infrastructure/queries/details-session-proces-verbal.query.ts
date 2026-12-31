@@ -24,11 +24,11 @@ export class DetailsSessionProcesVerbalQuery {
 
     const version = await this.db.withTransaction(() =>
       this.db.tx.procesVerbalVersion.findUnique({
-        where: { id: publishedVersionId, procesVerbal: { ordreDuJour: { sessionId: query.sessionId } } },
         select: {
           pdf: { select: { id: true } },
           procesVerbalId: true,
         } satisfies Prisma.ProcesVerbalVersionSelect,
+        where: { id: publishedVersionId, procesVerbal: { ordreDuJour: { sessionId: query.sessionId } } },
       }),
     );
 

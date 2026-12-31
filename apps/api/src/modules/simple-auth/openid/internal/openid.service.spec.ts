@@ -27,26 +27,26 @@ function signJwt(privateKey: KeyObject, payload: Record<string, unknown>): strin
 
 describe('OpenIdService', () => {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const jwk: Jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'key-1', alg: 'RS256' } as Jwk;
+  const jwk: Jwk = { ...publicKey.export({ format: 'jwk' }), alg: 'RS256', kid: 'key-1' } as Jwk;
 
   const openIdConfig = {
-    issuer: ISSUER,
-    id: 'test-openid',
-    urls: {
-      redirect: new URL('https://api.test/api/openid/callback/test-openid'),
-      postLogout: new URL('https://api.test/api/openid/callback/test-openid'),
-    },
-    endpoints: {
-      token: new URL('/api/v2/token', ISSUER),
-      userInfo: new URL('/api/v2/userinfo', ISSUER),
-      authorization: new URL('/api/v2/authorize', ISSUER),
-    },
-    keys: [jwk],
     acr: 'eidas1',
-    scopes: ['openid', 'email'],
+    claims: null,
     clientId: 'client-id',
     clientSecret: 'client-secret',
-    claims: null,
+    endpoints: {
+      authorization: new URL('/api/v2/authorize', ISSUER),
+      token: new URL('/api/v2/token', ISSUER),
+      userInfo: new URL('/api/v2/userinfo', ISSUER),
+    },
+    id: 'test-openid',
+    issuer: ISSUER,
+    keys: [jwk],
+    scopes: ['openid', 'email'],
+    urls: {
+      postLogout: new URL('https://api.test/api/openid/callback/test-openid'),
+      redirect: new URL('https://api.test/api/openid/callback/test-openid'),
+    },
     wellKnown: new URL('/api/v2/.well-known/openid-configuration', ISSUER).toString(),
   } satisfies OpenIdConfig;
   const clock = { now: () => NOW } as Clock;
@@ -80,16 +80,16 @@ describe('OpenIdService', () => {
     it('exchanges the code, verifies the tokens and returns the email', async () => {
       const httpRequest = vi.fn();
       const get = vi.fn();
-      const service = makeService({ request: httpRequest, get });
+      const service = makeService({ get, request: httpRequest });
       const request = service.request();
 
       const nonce = request.state.nonce.toString('base64url');
-      const idToken = signJwt(privateKey, { iss: ISSUER, aud: 'client-id', sub: 'user-1', nonce });
+      const idToken = signJwt(privateKey, { aud: 'client-id', iss: ISSUER, nonce, sub: 'user-1' });
       const userinfo = signJwt(privateKey, {
-        iss: ISSUER,
         aud: 'client-id',
-        sub: 'user-1',
         email: 'agent@justice.gouv.fr',
+        iss: ISSUER,
+        sub: 'user-1',
       });
 
       httpRequest.mockReturnValue(of({ data: { access_token: 'at', id_token: idToken } }));
@@ -98,11 +98,11 @@ describe('OpenIdService', () => {
       const result = await service.authenticate({
         code: 'the-code',
         request: {
-          id: request.id,
-          nonce: request.state.nonce,
           challenge: request.state.challenge.toBuffer(),
           createdAt: request.state.createdAt,
           expiresAt: request.state.expiresAt,
+          id: request.id,
+          nonce: request.state.nonce,
         },
       });
 

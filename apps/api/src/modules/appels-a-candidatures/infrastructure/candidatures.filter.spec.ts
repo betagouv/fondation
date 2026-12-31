@@ -22,18 +22,18 @@ import { FileTooLarge, UnsupportedFormat } from '../domain/candidature-attachmen
 const CANDIDATURE_ID = '0b9a4c2e-6f1d-4e7a-9c3b-2d8e5f1a7b6c';
 
 const SENT = {
+  attachment: null,
   callForApplications: { id: '5e2d8c1a-3b7f-4a9e-8d6c-1f4b2a9e7c3d' },
+  changedAt: '2026-12-03T10:15:00+01:00',
+  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
   magistrat: { id: '9c4e1b7a-2d8f-4e3a-b6c1-7a5d2e9f4b8c' },
-  target: { id: 'TJ  GRASSE' },
+  magistratStatus: 'VERIFIED',
+  priorProfession: null,
+  relatedMagistrats: [],
+  spouse: null,
   status: 'SUBMITTED',
   submittedAt: '2026-12-03T10:15:00+01:00',
-  changedAt: '2026-12-03T10:15:00+01:00',
-  magistratStatus: 'VERIFIED',
-  contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
-  spouse: null,
-  relatedMagistrats: [],
-  priorProfession: null,
-  attachment: null,
+  target: { id: 'TJ  GRASSE' },
 };
 
 const receiveAttachment = vi.fn();

@@ -20,11 +20,11 @@ export class JobsController {
   @UsePipes(ZodValidationPipe)
   @ApiPaginated()
   @ApiQuery({
-    name: 'statuses',
-    required: false,
-    isArray: true,
     enum: PrismaJobStatusEnum,
     enumName: 'JobStatusEnum',
+    isArray: true,
+    name: 'statuses',
+    required: false,
   })
   @ZodResponse({ status: HttpStatus.OK, type: PaginatedJobsDto })
   listJobs(

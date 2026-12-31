@@ -8,15 +8,15 @@ import { frFormat } from '@/i18n/formats';
 import { ObservationsList } from './ObservationsList';
 
 const mocks = vi.hoisted(() => ({
-  useObservationsQuery: vi.fn(),
   onAdd: vi.fn(),
   onEdit: vi.fn(),
   onRequestDelete: vi.fn(),
+  useObservationsQuery: vi.fn(),
 }));
 
 vi.mock('@queries/observations.queries', () => ({
+  useGetObservationAttachmentUrlMutation: () => ({ isPending: false, mutate: vi.fn() }),
   useObservationsQuery: mocks.useObservationsQuery,
-  useGetObservationAttachmentUrlMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 function renderList() {

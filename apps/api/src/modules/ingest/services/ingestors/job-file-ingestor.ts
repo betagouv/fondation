@@ -44,20 +44,20 @@ export class JobFileIngestor {
       if (file.sha256 === file.lastSha256) {
         this.logger.log(`${file.name} sha256 did not change. Skipping`);
 
-        return this.succeedJobFile({ file, startedAt, jobId: job.id });
+        return this.succeedJobFile({ file, jobId: job.id, startedAt });
       }
 
       await this.db.tx.ingestionJobFile.update({
-        where: { primaryKey: { jobId: job.id, fileId: file.id } },
-        data: { status: 'RUNNING', startedAt },
+        data: { startedAt, status: 'RUNNING' },
+        where: { primaryKey: { fileId: file.id, jobId: job.id } },
       });
 
       const fileContent$ = await this.files.getFile({ fileId: file.id });
       if (!fileContent$) {
         return this.failJobFile({
+          errors: [{ error: `Impossible de récupérer le fichier "${file.name}"` }],
           file,
           jobId: job.id,
-          errors: [{ error: `Impossible de récupérer le fichier "${file.name}"` }],
         });
       }
 
@@ -80,11 +80,11 @@ export class JobFileIngestor {
 
             if (!parseResult.success) {
               const num = item.attributes['num'];
-              result.fail({ num: Number(num), error: parseResult.error });
+              result.fail({ error: parseResult.error, num: Number(num) });
             } else {
               yield {
-                success: result.success,
                 data: parseResult.data,
+                success: result.success,
               };
             }
           }
@@ -96,23 +96,23 @@ export class JobFileIngestor {
         const toReadAgain = await options.beforeSucceeding?.();
         if (!toReadAgain) return this.succeedJobFile({ file, jobId: job.id });
 
-        await this.failJobFile({ file, jobId: job.id, errors: [{ error: toReadAgain }] });
+        await this.failJobFile({ errors: [{ error: toReadAgain }], file, jobId: job.id });
         return { success: true };
       } else {
         return this.failJobFile({
-          file,
-          jobId: job.id,
           errors: result.errors.map((error) => ({
             entityNumber: error.num,
             error: z.prettifyError(error.error),
           })),
+          file,
+          jobId: job.id,
         });
       }
     } catch (e) {
       return this.failJobFile({
+        errors: [{ error: `Erreur technique : ${describeErrorWithoutSecrets(e)}` }],
         file,
         jobId: job.id,
-        errors: [{ error: `Erreur technique : ${describeErrorWithoutSecrets(e)}` }],
       });
     } finally {
       const duration = start! ? (performance.now() - start).toFixed(2) : null;
@@ -129,12 +129,12 @@ export class JobFileIngestor {
     return this.db.tx.ingestionJobFile
       .update({
         data: {
-          status: 'SUCCEEDED',
           endedAt: this.clock.now(),
           startedAt: context.startedAt,
+          status: 'SUCCEEDED',
         },
         where: {
-          primaryKey: { jobId: context.jobId, fileId: context.file.id },
+          primaryKey: { fileId: context.file.id, jobId: context.jobId },
         },
       })
       .then(
@@ -155,9 +155,6 @@ export class JobFileIngestor {
     this.logger.error(`${context.file.name} failed`);
     await this.db.tx.ingestionJobFile
       .update({
-        where: {
-          primaryKey: { jobId: context.jobId, fileId: context.file.id },
-        },
         data: {
           endedAt: this.clock.now(),
           messages: {
@@ -169,6 +166,9 @@ export class JobFileIngestor {
             },
           },
           status: 'FAILED',
+        },
+        where: {
+          primaryKey: { fileId: context.file.id, jobId: context.jobId },
         },
       })
       .catch((error) => {

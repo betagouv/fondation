@@ -17,7 +17,7 @@ vi.mock('@queries/sessions.queries', () => ({
     isPending: false,
     mutate: (_: undefined, options: { onSuccess: () => void }) => options.onSuccess(),
   }),
-  useDeleteSessionMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeleteSessionMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
 vi.mock('@/shared/ui/toast', () => ({ useToasts: () => ({ error: vi.fn(), success: successToast }) }));
@@ -29,7 +29,7 @@ function CurrentPath() {
 }
 
 const NEW_SESSION: DetailedSessionDto = {
-  date: { year: 2028, month: 3, day: 12 },
+  date: { day: 12, month: 3, year: 2028 },
   dateRange: { max: '2100-12-31', min: '2000-01-01' },
   dsjPresentationDate: null,
   dueDate: null,
@@ -42,7 +42,7 @@ const NEW_SESSION: DetailedSessionDto = {
   isValidated: false,
   label: 'T 12/03/2028 (Transparence du 12 mars 2028)',
   name: 'Transparence du 12 mars 2028',
-  observationsClosingDate: { year: 2028, month: 2, day: 1 },
+  observationsClosingDate: { day: 1, month: 2, year: 2028 },
   posteStartDate: null,
   typeDeSaisine: 'TRANSPARENCE_GDS',
 };

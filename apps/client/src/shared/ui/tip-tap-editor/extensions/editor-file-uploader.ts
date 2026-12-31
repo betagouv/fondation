@@ -48,7 +48,7 @@ export function makeEditorFilesUploader(uploader: FilesUploader) {
         for (const { id: fileId, name, url } of uploadedFiles) {
           const file = files.find((f) => f.name === name);
           const content = {
-            attrs: { src: url.toString(), [dataFileIdKey]: fileId, [dataFileNameKey]: name },
+            attrs: { [dataFileIdKey]: fileId, [dataFileNameKey]: name, src: url.toString() },
             type: file && isVideo(file) ? 'video' : 'image',
           };
 

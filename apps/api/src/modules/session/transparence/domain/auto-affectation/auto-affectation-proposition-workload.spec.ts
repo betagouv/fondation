@@ -71,9 +71,9 @@ describe(`auto affectation workload`, () => {
 
   it('should init from multiple', () => {
     const workload = AutoAffectationWorkload.fromMultiple({
-      sessionDate: startOf2026,
       count: 3,
       grade: 'G1',
+      sessionDate: startOf2026,
     });
 
     expect(workload.toNumber()).toBe(3);
@@ -81,12 +81,12 @@ describe(`auto affectation workload`, () => {
 
   it('should add between workloads', () => {
     const workload = AutoAffectationWorkload.from({
-      sessionDate: startOf2026,
       grade: 'G1',
+      sessionDate: startOf2026,
     }).add(
       AutoAffectationWorkload.from({
-        sessionDate: startOf2026,
         grade: 'G1',
+        sessionDate: startOf2026,
       }),
     );
 
@@ -95,12 +95,12 @@ describe(`auto affectation workload`, () => {
 
   it('should sub between workloads', () => {
     const workload = AutoAffectationWorkload.from({
-      sessionDate: startOf2026,
       grade: 'G1',
+      sessionDate: startOf2026,
     }).sub(
       AutoAffectationWorkload.from({
-        sessionDate: startOf2026,
         grade: 'G1',
+        sessionDate: startOf2026,
       }),
     );
 

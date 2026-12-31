@@ -6,10 +6,10 @@ import { DOC_ISSUES_PROPOSITION } from '../../shared/domain/doc-issue-propositio
 import { PROCES_VERBAL_NOTE_OUTDATED_BY } from './proces-verbal-types';
 
 const AbstractDocBlock = z.object({
-  weight: z.number().int().gte(0),
   edited: z.boolean(),
-  outdated: z.boolean(),
   generatedHtml: z.string().optional(),
+  outdated: z.boolean(),
+  weight: z.number().int().gte(0),
 });
 
 const AbstractHtmlBlock = z.object({ ...AbstractDocBlock.shape, html: z.string() });
@@ -21,8 +21,8 @@ const BlockIntroSchema = z.object({
 
 const BlockSectionTitleSchema = z.object({
   ...AbstractDocBlock.shape,
-  kind: z.literal('section-title'),
   issue: z.enum(DOC_ISSUES_PROPOSITION),
+  kind: z.literal('section-title'),
   text: z.string(),
 });
 
@@ -47,20 +47,20 @@ export type ProcesVerbalPropositionNote = z.infer<typeof ProcesVerbalProposition
 
 const BlockPropositionSchema = z.object({
   ...AbstractHtmlBlock.shape,
-  kind: z.literal('proposition'),
-  propositionId: z.string().nullable(),
-  /** the sentence the ordre du jour carries today, offered when the two documents part ways */
-  ordreDuJourHtml: z.string().nullable(),
-  /** the one place its sentence is written */
-  ordreDuJourId: z.string().nullable(),
-  ordreDuJourEditedAt: z.iso.datetime().nullable(),
-  ordreDuJourEditedBy: writerSchema,
   editedAt: z.iso.datetime().nullable(),
   editedBy: writerSchema,
   /** the text comes from the ordre du jour, so the procès-verbal is not the one to credit for it */
   fromOrdreDuJour: z.boolean(),
+  kind: z.literal('proposition'),
   name: z.string(),
   note: ProcesVerbalPropositionNoteSchema,
+  ordreDuJourEditedAt: z.iso.datetime().nullable(),
+  ordreDuJourEditedBy: writerSchema,
+  /** the sentence the ordre du jour carries today, offered when the two documents part ways */
+  ordreDuJourHtml: z.string().nullable(),
+  /** the one place its sentence is written */
+  ordreDuJourId: z.string().nullable(),
+  propositionId: z.string().nullable(),
 });
 
 const BlockConclusionSchema = z.object({

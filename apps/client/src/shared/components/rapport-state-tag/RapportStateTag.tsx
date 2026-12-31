@@ -6,13 +6,13 @@ import { useIntl } from 'react-intl';
 import { type RapportStatusEnum, RapportStatusEnumMessages } from '@/shared/enums/rapport-status.enum';
 
 const statesSpec: Record<RapportStatusEnum, { backgroundColor: string; color?: string }> = {
-  NOUVEAU: {
-    backgroundColor: colors.decisions.background.actionLow.redMarianne.default,
-    color: colors.decisions.text.actionHigh.redMarianne.default,
-  },
   EN_COURS: {
     backgroundColor: colors.decisions.background.contrast.blueFrance.default,
     color: colors.decisions.text.actionHigh.blueFrance.default,
+  },
+  NOUVEAU: {
+    backgroundColor: colors.decisions.background.actionLow.redMarianne.default,
+    color: colors.decisions.text.actionHigh.redMarianne.default,
   },
   PRET_A_SOUTENIR: {
     backgroundColor: colors.decisions.background.contrast.greenEmeraude.default,

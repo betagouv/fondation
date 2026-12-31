@@ -166,7 +166,7 @@ export class LolfiFilesIngestor {
       if (!sent) continue;
 
       await this.anomalies
-        .recordAlert({ lolfiSessionId: transparence.id, reason, alertedAt: now })
+        .recordAlert({ alertedAt: now, lolfiSessionId: transparence.id, reason })
         .catch((error) => {
           this.logger.error(`Failed recording the alert of transparence ${transparence.id}`, error);
         });
@@ -182,11 +182,11 @@ export class LolfiFilesIngestor {
   private async succeedJob(jobId: number): Promise<void> {
     await this.db.tx.ingestionJob
       .update({
-        where: { id: jobId, status: 'RUNNING' },
         data: {
-          status: 'SUCCEEDED',
           endedAt: this.clock.now(),
+          status: 'SUCCEEDED',
         },
+        where: { id: jobId, status: 'RUNNING' },
       })
       .catch((error) => {
         this.logger.error(`Failed succeeding job #${jobId}`, error);
@@ -196,8 +196,8 @@ export class LolfiFilesIngestor {
   private async failJob(jobId: number, error?: unknown): Promise<void> {
     await this.db.tx.ingestionJob
       .update({
+        data: { endedAt: this.clock.now(), status: 'FAILED' },
         where: { id: jobId, status: 'RUNNING' },
-        data: { status: 'FAILED', endedAt: this.clock.now() },
       })
       .catch((updateError) => {
         this.logger.error(`Failed failing job #${jobId}`, updateError);
@@ -216,8 +216,8 @@ export class LolfiFilesIngestor {
     const [lastSucceededJob, currentJob] = await this.db
       .withTransaction(async () => {
         const runningJob = await this.db.tx.ingestionJob.findFirst({
-          where: { status: 'RUNNING' },
           select: { id: true } satisfies Prisma.IngestionJobSelect,
+          where: { status: 'RUNNING' },
         });
 
         if (isDefined(runningJob)) {
@@ -228,33 +228,33 @@ export class LolfiFilesIngestor {
 
         const lastSucceededJob = await this.db.tx.ingestionJob.findFirst({
           orderBy: { endedAt: 'desc' },
-          where: { status: 'SUCCEEDED' },
           select: {
             files: {
+              select: {
+                file: { select: { id: true, name: true } },
+                fileSha256: true,
+              },
               // A file a succeeded job could not take as read is read again, even unchanged
               where: { status: 'SUCCEEDED' },
-              select: {
-                fileSha256: true,
-                file: { select: { id: true, name: true } },
-              },
             },
           } satisfies Prisma.IngestionJobSelect,
+          where: { status: 'SUCCEEDED' },
         });
 
         const currentJob = await this.db.tx.ingestionJob.update({
-          where: { id: jobId, status: 'IDLE' },
-          data: { status: 'RUNNING', startedAt: this.clock.now() },
+          data: { startedAt: this.clock.now(), status: 'RUNNING' },
           select: {
-            id: true,
             files: {
-              where: { status: 'IDLE' },
               select: {
+                file: { select: { id: true, name: true } },
                 fileSha256: true,
                 requirements: { select: { requiredFileId: true } },
-                file: { select: { id: true, name: true } },
               },
+              where: { status: 'IDLE' },
             },
+            id: true,
           } satisfies Prisma.IngestionJobSelect,
+          where: { id: jobId, status: 'IDLE' },
         });
 
         return [lastSucceededJob, currentJob] as const;
@@ -276,13 +276,13 @@ export class LolfiFilesIngestor {
     this.logger.debug(files.map(({ file }) => `- ${file.name}`).join('\n'));
 
     const job: LolfiJob = {
-      id: currentJob.id,
       files: files.map(({ file, fileSha256 }) => ({
         id: file.id,
+        lastSha256: lastHashByName.get(file.name),
         name: file.name,
         sha256: fileSha256,
-        lastSha256: lastHashByName.get(file.name),
       })),
+      id: currentJob.id,
     };
 
     const result: { success: boolean } = {
@@ -356,7 +356,7 @@ export class LolfiFilesIngestor {
   private async cancel(jobId: number) {
     try {
       await this.db.tx.ingestionJob.updateMany({
-        data: { status: 'CANCELED', endedAt: this.clock.now() },
+        data: { endedAt: this.clock.now(), status: 'CANCELED' },
         where: {
           id: jobId,
           status: { notIn: ['FAILED', 'SUCCEEDED', 'CANCELED'] },
@@ -364,8 +364,8 @@ export class LolfiFilesIngestor {
       });
 
       await this.db.tx.ingestionJobFile.updateMany({
-        where: { status: 'IDLE', jobId },
         data: { status: 'CANCELED' },
+        where: { jobId, status: 'IDLE' },
       });
     } catch (e) {
       this.logger.error(`Failed to write job as canceled`, e);

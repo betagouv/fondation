@@ -187,6 +187,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-11-25T10:00:00.000Z', ME, [
           changed(ADDED, 'le président de chambre aux postes cibles'),
@@ -198,7 +199,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 5, month: 1, year: 2027 },
-      guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
       targetLabel: 'Premier président, Président de la chambre sociale, Conseiller et Conseiller (profilé)',
       targetPostes: [
@@ -245,6 +245,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
+      guidelinesAdaptationCheckRequired: false,
       guidelinesAdaptations: [JURIDICTIONS['TJ  AUCH']],
       history: [
         updated('2026-11-26T09:00:00.000Z', ME, [
@@ -274,7 +275,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 2, month: 1, year: 2027 },
-      guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
       targetJuridictions: [
         JURIDICTIONS['CA  AGEN'],
@@ -301,12 +301,12 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: null,
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [created('2026-11-20T09:30:00.000Z', ME)],
       id: 'appel-draft',
       publicationRefusal: null,
       published: null,
       publishedOn: null,
-      guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
     }),
     appel({
@@ -328,6 +328,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
         typeChangeDiscardsText: false,
       },
       documentMetadataRequired: true,
+      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-11-10T14:00:00.000Z', PAUL, [
           changed(CHANGED, "le type d'appel de Spécifique en Général"),
@@ -344,7 +345,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: null,
       publishedOn: { day: 1, month: 12, year: 2026 },
-      guidelinesAdaptationCheckRequired: false,
       status: UNPUBLISHED,
     }),
     appel({
@@ -359,12 +359,12 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [created('2026-11-02T08:30:00.000Z', HELENE)],
       id: 'appel-published',
       publicationRefusal: null,
       published: { at: '2026-11-12T09:30:00.000Z', by: ME },
       publishedOn: { day: 15, month: 11, year: 2026 },
-      guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
     }),
   ],
@@ -381,6 +381,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-10-10T09:00:00.000Z', null, [changed(REMOVED, 'le commentaire')]),
         created('2026-10-02T14:00:00.000Z', null),
@@ -390,7 +391,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: { at: '2026-10-08T09:30:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 10, year: 2026 },
-      guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
     }),
     appel({
@@ -405,6 +405,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [
         updated('2026-09-03T10:00:00.000Z', PAUL, [
           changed(REMOVED, 'le tribunal judiciaire de Créteil des juridictions cibles'),
@@ -416,7 +417,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: { at: '2026-09-01T09:30:00.000Z', by: PAUL },
       publishedOn: { day: 10, month: 9, year: 2026 },
-      guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
       targetJuridictions: [JURIDICTIONS['TJ  PARIS']],
       targetLabel: JURIDICTIONS['TJ  PARIS'].label,
@@ -435,6 +435,7 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       deletionRefusal: 'Seul un administrateur peut supprimer un appel publié',
       document: null,
       documentMetadataRequired: false,
+      guidelinesAdaptationCheckRequired: false,
       history: [
         // a change journaled before the values were: no date and no detail
         updated('2026-06-10T10:00:00.000Z', HELENE, [changed(CHANGED, 'la date limite')]),
@@ -445,7 +446,6 @@ const APPELS: Record<'ONGOING' | 'PAST', ListedAppel[]> = {
       publicationRefusal: null,
       published: { at: '2026-06-05T09:30:00.000Z', by: HELENE },
       publishedOn: { day: 15, month: 6, year: 2026 },
-      guidelinesAdaptationCheckRequired: false,
       status: PUBLISHED,
       targetLabel: 'Conseiller référendaire',
       targetPostes: [
@@ -645,19 +645,19 @@ const FORM: FoundAppelACandidaturesFormDto = {
   ],
   types: [
     {
-      type: { id: 'GENERAL', label: 'Général' },
       scope: "Vise la présidence de toutes les cours d'appel, de tous les tribunaux judiciaires ou des deux",
       targetPick: 'JURIDICTION_TYPES',
+      type: { id: 'GENERAL', label: 'Général' },
     },
     {
-      type: { id: 'SPECIFIC', label: 'Spécifique' },
       scope: 'Vise la présidence des juridictions choisies',
       targetPick: 'JURIDICTIONS',
+      type: { id: 'SPECIFIC', label: 'Spécifique' },
     },
     {
-      type: { id: 'CCASS', label: 'Cour de cassation' },
       scope: 'Vise les postes de la Cour de cassation choisis',
       targetPick: 'POSTES',
+      type: { id: 'CCASS', label: 'Cour de cassation' },
     },
   ],
 };
@@ -713,16 +713,16 @@ function saveFailure(args: { deadlineRefused: boolean; saveFails: boolean }) {
 }
 
 const meta = {
-  args: {
-    deadlineRefused: false,
-    deleteFails: false,
-    empty: false,
-    formLoadFails: false,
-    loadFails: false,
-    nextPageFails: false,
-    period: 'ONGOING',
-    saveFails: false,
-    withdrawalFails: false,
+  title: 'Session/CSM/AppelsACandidatures/AppelsACandidaturesTable',
+  component: AppelsACandidaturesTableStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom juridiction ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. \"Ne plus proposer\" retire un poste de la liste et le message sous le champ permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
+      },
+    },
+    layout: 'fullscreen',
   },
   argTypes: {
     deadlineRefused: {
@@ -747,6 +747,17 @@ const meta = {
       control: 'boolean',
       description: '"Ne plus proposer" un poste profilé répond par une erreur.',
     },
+  },
+  args: {
+    deadlineRefused: false,
+    deleteFails: false,
+    empty: false,
+    formLoadFails: false,
+    loadFails: false,
+    nextPageFails: false,
+    period: 'ONGOING',
+    saveFails: false,
+    withdrawalFails: false,
   },
   beforeEach: ({ args, msw }) => {
     msw.use(
@@ -795,17 +806,6 @@ const meta = {
       ),
     );
   },
-  component: AppelsACandidaturesTableStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Les appels à candidatures en cours ou passés, du dernier créé au plus ancien. Le type d'appel ouvre la fiche. Chaque ligne ouvre la modification, la suppression ou l'historique. La cible montre dix juridictions par leur nom juridiction ou cinq postes dans l'ordre protocolaire, puis le nombre des autres dont la bulle donne la liste. Les pastilles LDG et Profilé marquent les juridictions adaptées et les postes profilés. Une bulle signale un commentaire. À côté du statut une icône donne l'état du document de l'appel. Sous le statut d'un appel publié s'affichent la date et l'auteur de sa publication. Seul un administrateur modifie un appel publié. Un appel publié ou dont le document est validé ou signé garde sa suppression grisée avec la raison. Dans le formulaire d'un appel de la Cour de cassation, l'intitulé d'un poste profilé retrouve un poste d'un appel précédent ou en crée un. \"Ne plus proposer\" retire un poste de la liste et le message sous le champ permet d'annuler. La story ne filtre ni ne trie puisque l'API s'en charge.",
-      },
-    },
-    layout: 'fullscreen',
-  },
-  title: 'Session/CSM/AppelsACandidatures/AppelsACandidaturesTable',
 } satisfies Meta<typeof AppelsACandidaturesTableStory>;
 
 export default meta;

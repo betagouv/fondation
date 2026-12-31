@@ -97,7 +97,17 @@ function InteractiveList(props: StoryArgs) {
 }
 
 const meta = {
-  args: { state: 'chosen', withAdaptationTags: false, withJuridictionCodes: false },
+  title: 'Shared/SearchableCheckboxList',
+  component: SearchableCheckboxListStory,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Une recherche au-dessus d'une liste de cases à cocher qui défile dans son cadre. Toute la ligne d'un choix le coche, sauf ce qui se trouve en bout de ligne. La barre du bas compte la sélection, l'affiche seule ou la vide. L'écran garde la recherche et la sélection. Il filtre les choix lui-même ou les demande à l'API.",
+      },
+    },
+    layout: 'padded',
+  },
   argTypes: {
     state: {
       control: 'inline-radio',
@@ -115,17 +125,7 @@ const meta = {
       description: "Le code de chaque juridiction sous son nom, comme les juridictions exclues d'un membre.",
     },
   },
-  component: SearchableCheckboxListStory,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Une recherche au-dessus d'une liste de cases à cocher qui défile dans son cadre. Toute la ligne d'un choix le coche, sauf ce qui se trouve en bout de ligne. La barre du bas compte la sélection, l'affiche seule ou la vide. L'écran garde la recherche et la sélection. Il filtre les choix lui-même ou les demande à l'API.",
-      },
-    },
-    layout: 'padded',
-  },
-  title: 'Shared/SearchableCheckboxList',
+  args: { state: 'chosen', withAdaptationTags: false, withJuridictionCodes: false },
 } satisfies Meta<typeof SearchableCheckboxListStory>;
 
 export default meta;

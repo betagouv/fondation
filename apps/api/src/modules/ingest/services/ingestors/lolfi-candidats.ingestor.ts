@@ -76,11 +76,11 @@ export class LolfiCandidatsIngestor {
     }
 
     const { success } = await this.ingestor.ingest({
-      mapper,
-      tag: 'candidats',
-      schema: RawCandidateSchema,
-      job: options.job,
       file: options.file,
+      job: options.job,
+      mapper,
+      schema: RawCandidateSchema,
+      tag: 'candidats',
     });
 
     return { success: success && mappingResult.success };
@@ -132,21 +132,21 @@ export class LolfiCandidatsIngestor {
 }
 
 const RawCandidateSchema = z.object({
-  id: z.coerce.number().int().gt(0),
-  num_candidat: z.coerce.number().int().gt(0),
-  demande_conjointe: z.union([z.literal('0'), z.literal('1')]).transform((x) => x === '1'),
-  nom_ville_conjoint: z.string().trim().nonempty().nullable(),
-  observation: z.string().trim().nonempty().nullable(),
-  date_modification: RawLolfiDate,
   adr1: z.string().trim().nonempty().nullable(),
   adr2: z.string().trim().nonempty().nullable(),
+  article_l111: z.string().trim().nonempty().nullable(),
   codepos: z.string().trim().nonempty().nullable(),
-  ville: z.string().trim().nonempty().nullable(),
-  tel_perso: z.string().trim().nonempty().nullable(),
+  date_modification: RawLolfiDate,
+  demande_conjointe: z.union([z.literal('0'), z.literal('1')]).transform((x) => x === '1'),
+  id: z.coerce.number().int().gt(0),
   mandat: z.string().trim().nonempty().nullable(),
   mandat_conjoint: z.string().trim().nonempty().nullable(),
+  nom_ville_conjoint: z.string().trim().nonempty().nullable(),
+  num_candidat: z.coerce.number().int().gt(0),
+  observation: z.string().trim().nonempty().nullable(),
   prof_conjoint: z.string().trim().nonempty().nullable(),
-  article_l111: z.string().trim().nonempty().nullable(),
+  tel_perso: z.string().trim().nonempty().nullable(),
+  ville: z.string().trim().nonempty().nullable(),
 });
 
 type RawCandidate = z.infer<typeof RawCandidateSchema>;

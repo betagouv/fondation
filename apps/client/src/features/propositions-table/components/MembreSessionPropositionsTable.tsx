@@ -39,10 +39,10 @@ function useMembreSessionPropositionsColumns() {
   return useMemo(
     () => [
       h.accessor('content.numeroDeProposition', {
-        id: 'propositionNumber',
         cell: ({ cell }) => cell.getValue(),
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'N°' }),
+        id: 'propositionNumber',
         size: 42,
         sortDescFirst: true,
       }),
@@ -56,51 +56,51 @@ function useMembreSessionPropositionsColumns() {
       }),
 
       h.accessor('content.nomMagistrat', {
-        id: 'name',
         cell: ({ row }) => <SidePanelTrigger proposition={row.original} />,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Magistrat' }),
+        id: 'name',
         size: 250,
       }),
 
       h.accessor('content.posteCible', {
-        id: 'targetedGrade',
         cell: ({ row }) => <PropositionTargetPosteCell proposition={row.original} />,
         enableSorting: true,
         header: formatMessage({ defaultMessage: 'Poste cible' }),
+        id: 'targetedGrade',
         size: 240,
         sortDescFirst: true,
       }),
 
       h.accessor('content.observantsAnnonces', {
-        id: 'observants',
         cell: ({ row }) => <ObservantsCell proposition={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Observant(s)' }),
+        id: 'observants',
         size: 170,
       }),
 
       h.accessor('priorites', {
-        id: 'priorites',
         cell: ({ row }) => <PrioriteBadgeList priorites={row.original.priorites} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Priorité(s)' }),
+        id: 'priorites',
         meta: { filters: filters.priorites },
         size: 110,
       }),
 
       h.display({
-        id: 'state',
         cell: ({ row }) => <MembreRapportStateCell propositionId={row.original.id} />,
         header: formatMessage({ defaultMessage: 'Statut' }),
+        id: 'state',
         size: 120,
       }),
 
       h.accessor('content.issue', {
-        id: 'issue',
         cell: ({ row }) => <IssueProposition proposition={row.original} />,
         enableSorting: false,
         header: formatMessage({ defaultMessage: 'Issue' }),
+        id: 'issue',
         meta: { filters: filters.issues },
         size: 80,
       }),
