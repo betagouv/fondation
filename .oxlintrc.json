@@ -9,6 +9,11 @@
     "no-array-constructor": "error",
     "no-unused-expressions": "error",
     "no-unused-vars": "error",
+    "sort-keys": [
+      "error",
+      "asc",
+      { "allowLineSeparatedGroups": true, "caseSensitive": false, "natural": true }
+    ],
     "typescript/ban-ts-comment": "error",
     "typescript/no-duplicate-enum-values": "error",
     "typescript/no-empty-object-type": "error",

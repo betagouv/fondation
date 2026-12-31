@@ -1,38 +1,44 @@
 # Standards de code
 
-La forme du code et les points que les outils ne vérifient pas. Une revue applique chaque règle et répond à chaque question pour le diff qu'elle lit, en citant le fichier et la ligne. Les conventions de conception vivent dans [CLAUDE.md](CLAUDE.md) et dans les `CLAUDE.md` de chaque application.
+La forme du code et les points à vérifier en revue. Une revue applique ces règles au diff qu'elle lit et cite le fichier et la ligne. Les conventions de conception vivent dans [CLAUDE.md](CLAUDE.md) et dans le `CLAUDE.md` de chaque application.
 
 ## Style
 
-- Privilégier un style orienté objet plutôt que fonctionnel lorsque c'est cohérent (un composant React reste toujours une fonction)
-- Exploiter les capacités offertes par les frameworks plutôt que d'essayer de les contourner
-- Éviter les commentaires au profit d'un code lisible qui reprend le vocabulaire métier. Un commentaire ne garde que ce que le code ne peut pas dire : un piège, une décision métier, une contrainte extérieure
-- Trier par ordre alphabétique les propriétés d'un objet, les clés d'un type et les attributs JSX. Exceptions : les dates calendaires (jour, mois, année), un ordre qui reflète l'interface, les DTO du back-end et les blocs existants qu'on ne touche pas
-- Un secret de test, de story ou de seed est visiblement factice (`'secret-de-test'`) : une valeur réaliste déclenche GitGuardian après le push
+- Préférer un style orienté objet quand c'est cohérent. Un composant React reste une fonction
+- Utiliser ce que les frameworks proposent au lieu de les contourner
+- Préférer un code lisible aux commentaires. Un commentaire dit seulement ce que le code ne peut pas dire : un piège, une décision métier ou une contrainte extérieure
+- Trier par ordre alphabétique les propriétés des objets, les clés des types et les attributs JSX. Oxlint vérifie les objets avec `sort-keys` et les corrige avec `oxlint --fix`. Le reste se vérifie en revue
+  - L'ordre d'une documentation officielle passe avant l'alphabet
+    - Une story commence par `title`, `component`, `parameters`, `tags`, `argTypes` et `args`. Oxlint ne trie pas les stories
+    - `queryFn` précède `getNextPageParam` car TypeScript les lit dans cet ordre
+    - `deleteMany` précède `createMany` car Prisma les exécute dans l'ordre où ils sont écrits
+  - Une ligne vide sépare deux groupes triés chacun de leur côté
+  - Un ordre qui a un effet, comme celui d'une liste affichée, porte `// oxlint-disable-next-line sort-keys -- la raison`
+- Donner aux secrets de test, de story ou de seed une valeur visiblement factice comme `'secret-de-test'`. Une valeur réaliste déclenche GitGuardian
 
 ## TypeScript
 
-1. Privilégier `type` plutôt que `interface`, sauf :
-   - si le type contient des fonctions
-   - si l'on souhaite utiliser l'effacement spécifique des interfaces
-   - si l'on souhaite que cette interface soit implémentée par des sous-classes (à éviter)
+1. Préférer `type` à `interface` sauf dans trois cas :
+   - le type contient des fonctions
+   - on a besoin de l'effacement propre aux interfaces
+   - des sous-classes implémentent l'interface (à éviter)
 2. Préférer la composition à l'héritage
-3. Ne pas créer d'interfaces trop tôt et, plus généralement, éviter les abstractions prématurées
-4. Nommer les choses telles qu'elles sont plutôt que d'essayer de les généraliser (voir le point 3)
-5. Préférer des types forts en entrée et des types plus souples en sortie : `readonly [string, ...string[]]` en entrée mais `string[]` en sortie
+3. Éviter les abstractions prématurées, interfaces comprises
+4. Nommer les choses telles qu'elles sont, sans les généraliser (voir le point 3)
+5. Préférer des types stricts en entrée et plus souples en sortie : `readonly [string, ...string[]]` en entrée et `string[]` en sortie
 6. Ne pas proposer d'emblée une solution générique
-7. S'appuyer sur des socles solides pour le nommage : [Zod](https://zod.dev), [RxJS](https://rxjs.dev)
+7. S'inspirer des noms de [Zod](https://zod.dev) et de [RxJS](https://rxjs.dev)
 8. Exploiter les API standards ESNext
-9. Ne pas hésiter à muter des objets pour améliorer la performance mais garder ces mutations localisées
+9. Muter un objet est permis pour la performance si la mutation reste locale
 10. Utiliser les unions discriminées
-11. Privilégier des enums dynamiques (sous forme de chaînes) plutôt que les enums natives :
+11. Préférer une liste de chaînes aux enums natives :
 
 ```ts
 const COLORS = ['RED', 'BLUE', 'GREEN'] as const;
 export type Color = (typeof COLORS)[number];
 ```
 
-12. Utiliser des type guards et enrichir les types lorsque c'est cohérent :
+12. Utiliser des type guards et enrichir les types quand c'est cohérent :
 
 ```ts
 function withRequirements<T>(files: readonly T[]): (T & { requirements: string[] })[] {
@@ -46,35 +52,38 @@ function withDefinedUser<T extends { user: { id: string } | undefined }>(
 }
 ```
 
-13. Nommer les types directement : pas de `Parameters<typeof fn>[0]` ni de `ReturnType<typeof fn>` quand un type nommé existe et peut être importé
-14. Quand 0 est une valeur légitime, tester avec `Number.isFinite` plutôt qu'avec une garde qui écarte les valeurs falsy
+13. Importer le type nommé quand il existe au lieu d'écrire `Parameters<typeof fn>[0]` ou `ReturnType<typeof fn>`
+14. Tester avec `Number.isFinite` quand 0 est une valeur valide. Une garde sur les valeurs falsy l'écarte
 
 ## Points de revue
 
-Ce que les revues ont relevé plusieurs fois.
+Les défauts relevés plusieurs fois en revue. Une revue répond à chaque question.
 
 ### La mutation refuse-t-elle ce que la query interdit ?
 
-Chaque capacité servie au client (`canX`, `xRequired`, un statut) est revérifiée par la mutation correspondante, avec la même règle du domaine : un client qui masque un bouton n'empêche pas l'appel. Voir [l'ADR](docs/adr/2026-10-19-regles-metier-servies-comme-capacites.md).
+La mutation revérifie chaque capacité servie au client (`canX`, `xRequired` ou un statut) avec la même règle du domaine. Masquer un bouton n'empêche pas l'appel. Voir [l'ADR](docs/adr/2026-10-19-regles-metier-servies-comme-capacites.md).
 
-Défaut type : un menu affiché sur une proposition verrouillée, dont l'action finit en 409, ou un membre grisé dans une liste que l'API accepte pourtant d'affecter.
+Défauts types :
+
+- une proposition verrouillée affiche un menu dont l'action finit en 409
+- l'API accepte d'affecter un membre grisé dans la liste
 
 ### Cette règle de gestion existe-t-elle déjà ailleurs ?
 
-Une règle (un tri, une garde, une condition d'affichage) n'est écrite qu'une fois, côté domaine. Chercher son vocabulaire dans le code avant d'en accepter une nouvelle : deux implémentations finissent par diverger.
+Un tri, une garde ou une condition d'affichage s'écrit une seule fois, dans le domaine. Chercher son vocabulaire dans le code avant d'en ajouter une. Deux implémentations finissent par diverger.
 
-Défaut type : l'ordre protocolaire trié en SQL et en TypeScript, avec des résultats différents sur les accents.
+Défaut type : l'ordre protocolaire trié en SQL et en TypeScript donne deux résultats différents sur les accents.
 
 ### Chaque nouvelle lecture en base passe-t-elle dans un e2e ?
 
-Un finder ou une query ajoutée est exercée par au moins un scénario de [apps/api-e2e](apps/api-e2e) : les tests unitaires du domaine reçoivent des données déjà préparées et ne voient pas une jointure fausse.
+Au moins un scénario de [apps/api-e2e](apps/api-e2e) exerce chaque finder ou query ajouté. Les tests unitaires du domaine reçoivent des données déjà préparées et ne voient pas une jointure fausse.
 
 ### Les textes disent-ils ce que fait le code ?
 
-Commentaires, messages de commit, libellés et toasts décrivent un comportement qui existe dans le diff, pas un comportement prévu ou supposé.
+Les commentaires, les messages de commit, les libellés et les toasts décrivent un comportement présent dans le diff, jamais un comportement prévu ou supposé.
 
-Défaut type : une modale qui promet une « lecture seule » que l'API n'applique pas.
+Défaut type : une modale promet une "lecture seule" que l'API n'applique pas.
 
 ### Une donnée personnelle part-elle vers Sentry ?
 
-Adresse électronique, adresse IP, nom : rien de tout cela dans les messages, les tags ou le contexte envoyés à Sentry. On y met des identifiants techniques.
+Les messages, les tags et le contexte envoyés à Sentry ne contiennent ni nom ni adresse électronique ni adresse IP. On y met des identifiants techniques.
