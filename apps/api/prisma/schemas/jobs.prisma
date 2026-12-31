@@ -20,10 +20,10 @@ enum PrismaSeverityEnum {
 model IngestionJob {
   id        Int                 @id @default(autoincrement()) @db.Integer
   createdAt DateTime            @default(now()) @map("created_at")
-  startedAt DateTime?           @map("started_at")
   endedAt   DateTime?           @map("ended_at")
-  status    PrismaJobStatusEnum @default(IDLE)
   metadata  Json?               @db.JsonB
+  startedAt DateTime?           @map("started_at")
+  status    PrismaJobStatusEnum @default(IDLE)
 
   files    IngestionJobFile[]
   messages IngestionJobMessage[]
@@ -47,28 +47,26 @@ model IngestionJobMessage {
 
 model LolfiTransparenceAnomaly {
   lolfiSessionId Int      @id @map("lolfi_session_id") @db.Integer
-  reason         String
   alertedAt      DateTime @map("alerted_at")
+  reason         String
 
   @@map("lolfi_transparence_anomaly")
   @@schema("jobs")
 }
 
 model IngestionJobFile {
-  jobId      Int    @map("job_id") @db.Integer
-  fileId     String @map("file_id") @db.Uuid
-  fileSha256 String @map("file_sha256")
+  endedAt    DateTime?           @map("ended_at")
+  fileId     String              @map("file_id") @db.Uuid
+  fileSha256 String              @map("file_sha256")
+  jobId      Int                 @map("job_id") @db.Integer
+  startedAt  DateTime?           @map("started_at")
+  status     PrismaJobStatusEnum @default(IDLE)
 
-  status    PrismaJobStatusEnum @default(IDLE)
-  startedAt DateTime?           @map("started_at")
-  endedAt   DateTime?           @map("ended_at")
-
-  job  IngestionJob @relation(fields: [jobId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  file File         @relation(fields: [fileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-
-  requirements IngestionJobRequirement[] @relation("jobWithDependency")
+  file         File                      @relation(fields: [fileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   isRequiredBy IngestionJobRequirement[] @relation("dependencyOfJob")
+  job          IngestionJob              @relation(fields: [jobId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   messages     IngestionJobFileMessage[]
+  requirements IngestionJobRequirement[] @relation("jobWithDependency")
 
   @@id([jobId, fileId], name: "primaryKey")
   @@map("ingestion_job_file")
@@ -76,8 +74,8 @@ model IngestionJobFile {
 }
 
 model IngestionJobRequirement {
-  jobId          Int    @map("job_id") @db.Integer
   jobFileId      String @map("job_file_id") @db.Uuid
+  jobId          Int    @map("job_id") @db.Integer
   requiredFileId String @map("required_file_id") @db.Uuid
 
   job      IngestionJobFile @relation(fields: [jobId, jobFileId], references: [jobId, fileId], name: "jobWithDependency")
@@ -89,12 +87,11 @@ model IngestionJobRequirement {
 }
 
 model IngestionJobFileMessage {
-  id     Int    @id @default(autoincrement()) @db.Integer
-  jobId  Int    @map("job_id") @db.Integer
-  fileId String @map("file_id") @db.Uuid
-
+  id           Int                @id @default(autoincrement()) @db.Integer
   entityId     String?            @map("entity_id")
   entityNumber Int?               @map("entity_number")
+  fileId       String             @map("file_id") @db.Uuid
+  jobId        Int                @map("job_id") @db.Integer
   severity     PrismaSeverityEnum @default(ERROR)
   text         String
 

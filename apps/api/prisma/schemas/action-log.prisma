@@ -1,12 +1,12 @@
 /// One successful action of a person, read by the administrators: neither the values entered nor a proof (see the ADR
 /// of the action log). Lines older than a year are purged every night
 model ActionLog {
+  id             String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   action         PrismaLoggedActionEnum
   /// For a continuous edit, the time of its last save of the day
   at             DateTime                   @db.Timestamp(6)
   /// Only for the continuous edits: one line per person, impersonator, action, target and day in Paris
   groupKey       String?                    @unique @map("group_key") @db.VarChar
-  id             String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The administrator who acted while logged in as `userId`
   impersonatorId String?                    @map("impersonator_id") @db.Uuid
   /// No foreign key on the target, its session and its proposition: the line outlives them

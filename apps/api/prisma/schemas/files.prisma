@@ -1,22 +1,22 @@
 model File {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bucket      String   @db.VarChar
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  createdById String?  @map("created_by_id") @db.Uuid
   name        String   @db.VarChar
   path        String[] @db.VarChar
-  bucket      String   @db.VarChar
   sizeInBytes Int?     @map("size_in_bytes") @db.Integer
-  createdById String?  @map("created_by_id") @db.Uuid
 
-  attachedToCandidatures              CandidatureAttachment[]
+  appelACandidaturesDocumentPdf       AppelACandidaturesDocument?
   attachedToAppelsACandidatures       AppelACandidaturesAttachment[]
-  attachedToPropositions              PropositionAttachment[]
+  attachedToCandidatures              CandidatureAttachment[]
   attachedToObservationMembreComments ObservationMembreCommentScreenshot[]
   attachedToObservations              ObservationAttachment[]
-  attachedToVacancesPoste             VacancePosteAttachment[]
+  attachedToPropositions              PropositionAttachment[]
   attachedToRapports                  RapportFile[]
   attachedToSessions                  SessionAttachment[]
   attachedToSyntheses                 SyntheseAttachment[]
-  appelACandidaturesDocumentPdf       AppelACandidaturesDocument?
+  attachedToVacancesPoste             VacancePosteAttachment[]
   createdBy                           User?                                @relation("file_creator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   filePublicUrls                      FilePublicUrl[]
   includedInHelpPagesContent          HelpPageScreenshot[]
@@ -32,10 +32,10 @@ model File {
 
 model FilePublicUrl {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  url       String
-  expiresAt DateTime
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  expiresAt DateTime
   fileId    String   @map("file_id") @db.Uuid
+  url       String
 
   file File @relation(fields: [fileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 

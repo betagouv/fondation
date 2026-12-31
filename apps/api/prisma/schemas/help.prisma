@@ -1,6 +1,6 @@
 model HelpPage {
-  content     String
   page        PrismaHelpPageEnum @id
+  content     String
   updatedAt   DateTime           @updatedAt @map("updated_at")
   updatedById String?            @map("updated_by_id") @db.Uuid
 

@@ -1,14 +1,14 @@
 model Rapport {
   id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  state         PrismaRapportStateEnum @default(NOUVEAU)
   comment       String?
   createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamp(6)
-  propositionId String                 @map("proposition_id") @db.Uuid
-  rapporteurId  String                 @map("rapporteur_id") @db.Uuid
-  version       Int                    @default(1)
-  sessionId     String                 @map("session_id") @db.Uuid
   formation     PrismaFormationEnum
   isDeleted     Boolean                @default(false) @map("is_deleted")
+  propositionId String                 @map("proposition_id") @db.Uuid
+  rapporteurId  String                 @map("rapporteur_id") @db.Uuid
+  sessionId     String                 @map("session_id") @db.Uuid
+  state         PrismaRapportStateEnum @default(NOUVEAU)
+  version       Int                    @default(1)
 
   files       RapportFile[]
   proposition Proposition   @relation(fields: [propositionId], references: [id], onDelete: Cascade, onUpdate: NoAction)

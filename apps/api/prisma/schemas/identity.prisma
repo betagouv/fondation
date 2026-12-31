@@ -1,12 +1,12 @@
 model AuthSession {
+  sessionId     String    @id @default(dbgenerated("gen_random_uuid()")) @map("session_id") @db.Uuid
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   expiresAt     DateTime  @map("expires_at") @db.Timestamp(6)
-  sessionId     String    @id @default(dbgenerated("gen_random_uuid()")) @map("session_id") @db.Uuid
-  userId        String    @map("user_id") @db.Uuid
   invalidatedAt DateTime? @map("invalidated_at") @db.Timestamp(6)
+  userId        String    @map("user_id") @db.Uuid
 
-  user           User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
   impersonations AuthImpersonation[]
+  user           User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "sessions_user_id_users_id_fk")
 
   @@map("sessions")
   @@schema("identity_and_access_context")
@@ -16,32 +16,30 @@ model AuthImpersonation {
   id                 String   @id @db.Uuid
   createdAt          DateTime @map("created_at")
   expiresAt          DateTime @map("expires_at")
-  sessionId          String   @db.Uuid
   impersonatedUserId String   @map("impersonated_user_id") @db.Uuid
+  sessionId          String   @db.Uuid
 
-  session          AuthSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade, onUpdate: NoAction)
   impersonatedUser User        @relation(fields: [impersonatedUserId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session          AuthSession @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("impersonation")
   @@schema("identity_and_access_context")
 }
 
 model User {
-  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  firstName String           @map("first_name") @db.VarChar
-  lastName  String           @map("last_name") @db.VarChar
-  role      PrismaRoleEnum
-  email     String           @unique(map: "users_email_unique") @db.VarChar
-  password  String
-  gender    PrismaGenderEnum
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
-  sort      Int              @default(1000) @db.SmallInt
-
-  deactivatedAt DateTime? @map("deactivated_at") @db.Timestamp(6)
-  isAdmin       Boolean   @default(false) @map("is_admin")
-  isTechnical   Boolean   @default(false) @map("is_technical")
-
+  id            String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime                     @default(now()) @map("created_at") @db.Timestamp(6)
+  deactivatedAt DateTime?                    @map("deactivated_at") @db.Timestamp(6)
+  email         String                       @unique(map: "users_email_unique") @db.VarChar
+  firstName     String                       @map("first_name") @db.VarChar
   fonctionAuCsm PrismaUserFonctionAuCsmEnum? @map("fonction_au_csm")
+  gender        PrismaGenderEnum
+  isAdmin       Boolean                      @default(false) @map("is_admin")
+  isTechnical   Boolean                      @default(false) @map("is_technical")
+  lastName      String                       @map("last_name") @db.VarChar
+  password      String
+  role          PrismaRoleEnum
+  sort          Int                          @default(1000) @db.SmallInt
   titre         String?
   titreDeDeport String?                      @map("titre_de_deport")
 
@@ -50,6 +48,7 @@ model User {
   adminRightChanges                         AdminRightChange[]                      @relation("admin_right_change_user")
   apiClientChanges                          ApiClientChange[]                       @relation("api_client_change_author")
   archiverOfSessions                        Session[]                               @relation("session_archive_author")
+  attachedMagistratEmails                   AttachedMagistratEmail[]
   authImpersonations                        AuthImpersonation[]
   authorOfAdminRightChanges                 AdminRightChange[]                      @relation("admin_right_change_author")
   authorOfAffectationVersions               AffectationVersion[]                    @relation("affectation_version_author")
@@ -58,30 +57,27 @@ model User {
   authorOfDeportChanges                     MembreDeporteChange[]                   @relation("membre_deporte_change_author")
   authorOfFeedbacks                         Feedback[]                              @relation("feedback_author")
   authorOfFeedbackStatusChanges             FeedbackStatusChange[]                  @relation("feedback_status_change_author")
-  authorOfMagistratPhoneNumbers             MagistratPhoneNumber[]
   authorOfJuridictionComments               JuridictionComment[]
-  authorOfPosteComments                     PosteComment[]
-  authorOfVacancesPoste                     VacancePoste[]
-  authorOfPropositionAuditionVersions       PropositionAuditionVersion[]            @relation("proposition_audition_version_author")
-  authorOfPropositionCommentVersions        PropositionCommentVersion[]             @relation("proposition_comment_version_author")
+  authorOfMagistratPhoneNumbers             MagistratPhoneNumber[]
   authorOfNoticesDeRestitution              NoticeDeRestitution[]                   @relation("notice_de_restitution_author")
   authorOfObservantAuditionVersions         ObservantAuditionVersion[]              @relation("observant_audition_version_author")
   authorOfOrdreDuJourVersions               OrdreDuJourVersion[]                    @relation("ordre_du_jour_version_author")
+  authorOfPosteComments                     PosteComment[]
   authorOfProcesVerbalVersions              ProcesVerbalVersion[]                   @relation("proces_verbal_version_author")
   authorOfProcesVerbaux                     ProcesVerbal[]                          @relation("proces_verbaux_author")
+  authorOfPropositionAuditionVersions       PropositionAuditionVersion[]            @relation("proposition_audition_version_author")
+  authorOfPropositionCommentVersions        PropositionCommentVersion[]             @relation("proposition_comment_version_author")
   authorOfRepresentantsDsj                  RepresentantDsj[]
   authorOfSessionCommentVersions            SessionCommentVersion[]                 @relation("session_comment_version_author")
   authorOfSyntheses                         Synthese[]
   authorOfTechnicalAccountChanges           TechnicalAccountChange[]                @relation("technical_account_change_author")
   authorOfUserStatusChanges                 UserStatusChange[]                      @relation("user_status_change_author")
-  deportChanges                             MembreDeporteChange[]                   @relation("membre_deporte_change")
-  deports                                   MembreDeporte[]                         @relation("membre_deporte")
-  presidentDeSeanceOfNoticesDeRestitution   NoticeDeRestitution[]                   @relation("notice_de_restitution_president_de_seance")
-  presidentDeSeanceOfOrdreDuJourVersions    OrdreDuJourVersion[]
-  presidentDeSeanceOfProcesVerbaux          ProcesVerbalVersion[]                   @relation("proces_verbal_version_president_de_seance")
+  authorOfVacancesPoste                     VacancePoste[]
   createdObservations                       Observation[]                           @relation("user_to_observation")
   creatorOfFiles                            File[]                                  @relation("file_creator")
   deletorOfSessions                         Session[]                               @relation("session_deletion_author")
+  deportChanges                             MembreDeporteChange[]                   @relation("membre_deporte_change")
+  deports                                   MembreDeporte[]                         @relation("membre_deporte")
   editorOfHelpPages                         HelpPage[]
   editorOfNoticesDeRestitution              NoticeDeRestitution[]                   @relation("notice_de_restitution_editor")
   editorOfOrdreDuJourBlocks                 OrdreDuJourProposition[]                @relation("ordre_du_jour_block_editor")
@@ -91,18 +87,20 @@ model User {
   editorOfProcesVerbalVersions              ProcesVerbalVersion[]                   @relation("proces_verbal_version_editor")
   excludedJuridictionIds                    ExcludedJuridiction[]
   excludedMagistrats                        ExcludedMagistrat[]
-  attachedMagistratEmails                   AttachedMagistratEmail[]
   followedUpObservations                    Observation[]                           @relation("user_to_observation_follow_up")
   impersonatedInFeedbacks                   Feedback[]                              @relation("feedback_impersonated")
   impersonatorOfAuditionPublications        AuditionPublication[]                   @relation("audition_publication_impersonator")
+  impersonatorOfObservantAuditionVersions   ObservantAuditionVersion[]              @relation("observant_audition_version_impersonator")
   impersonatorOfPropositionAuditionVersions PropositionAuditionVersion[]            @relation("proposition_audition_version_impersonator")
   impersonatorOfPropositionCommentVersions  PropositionCommentVersion[]             @relation("proposition_comment_version_impersonator")
-  impersonatorOfObservantAuditionVersions   ObservantAuditionVersion[]              @relation("observant_audition_version_impersonator")
   impersonatorOfSessionCommentVersions      SessionCommentVersion[]                 @relation("session_comment_version_impersonator")
   memos                                     MembreMemo[]
   newsReading                               NewsReading?
   observationMembreComments                 ObservationMembreComment[]
   ordresDuJourAuthor                        OrdreDuJour[]                           @relation("ordre_du_jour_author")
+  presidentDeSeanceOfNoticesDeRestitution   NoticeDeRestitution[]                   @relation("notice_de_restitution_president_de_seance")
+  presidentDeSeanceOfOrdreDuJourVersions    OrdreDuJourVersion[]
+  presidentDeSeanceOfProcesVerbaux          ProcesVerbalVersion[]                   @relation("proces_verbal_version_president_de_seance")
   publishedVersions                         AffectationVersion[]                    @relation("affectation_version_publisher")
   publisherOfAuditionPublications           AuditionPublication[]                   @relation("audition_publication_publisher")
   rapporteurOnPropositionIds                PropositionToRapporteur[]
@@ -128,12 +126,12 @@ model User {
 }
 
 model OpenIdRequest {
-  id        String   @db.Uuid
-  provider  String
-  nonce     Bytes    @db.ByteA
   challenge Bytes    @db.ByteA
   createdAt DateTime @default(now()) @map("created_at")
   expiresAt DateTime @map("expires_at")
+  id        String   @db.Uuid
+  nonce     Bytes    @db.ByteA
+  provider  String
 
   @@id([provider, id], name: "primaryKey")
   @@map("openid_request")
@@ -172,8 +170,8 @@ enum PrismaUserFonctionAuCsmEnum {
 }
 
 model ExcludedJuridiction {
-  userId        String @map("user_id") @db.Uuid
   juridictionId String @map("juridiction_id")
+  userId        String @map("user_id") @db.Uuid
 
   juridiction Juridiction @relation(fields: [juridictionId], references: [codejur], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_juridiction_id_juridictions_codejur_fk")
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "excluded_juridictions_user_id_users_id_fk")
@@ -184,8 +182,8 @@ model ExcludedJuridiction {
 }
 
 model ExcludedMagistrat {
-  userId      String @map("user_id") @db.Uuid
   magistratId String @map("magistrat_id") @db.Uuid
+  userId      String @map("user_id") @db.Uuid
 
   magistrat Magistrat @relation(fields: [magistratId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -197,8 +195,8 @@ model ExcludedMagistrat {
 
 // an address the website of the CSM could not identify until an administrator attaches it or sets it aside
 model UnrecognisedMagistratEmail {
-  email         String   @unique
   id            String   @id @db.Uuid
+  email         String   @unique
   lastAttemptAt DateTime @map("last_attempt_at") @db.Timestamp(3)
 
   @@map("unrecognised_magistrat_email")
@@ -207,10 +205,10 @@ model UnrecognisedMagistratEmail {
 
 // an address an administrator attached to a magistrat that the identification reads before the one of LOLFI
 model AttachedMagistratEmail {
+  id          String   @id @db.Uuid
   attachedAt  DateTime @map("attached_at") @db.Timestamp(3)
   authorId    String?  @map("author_id") @db.Uuid
   email       String   @unique
-  id          String   @id @db.Uuid
   magistratId String   @map("magistrat_id") @db.Uuid
 
   author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
@@ -221,13 +219,13 @@ model AttachedMagistratEmail {
 }
 
 model UserStatusChange {
-  userId    String               @map("user_id") @db.Uuid
   changedAt DateTime             @map("changed_at") @db.Timestamp(6)
-  status    PrismaUserStatusEnum
   changedBy String?              @map("changed_by") @db.Uuid
+  status    PrismaUserStatusEnum
+  userId    String               @map("user_id") @db.Uuid
 
-  user   User  @relation("user_status_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("user_status_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("user_status_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("user_status_changes")
@@ -235,13 +233,13 @@ model UserStatusChange {
 }
 
 model AdminRightChange {
-  userId    String                     @map("user_id") @db.Uuid
-  changedAt DateTime                   @map("changed_at") @db.Timestamp(6)
   change    PrismaAdminRightChangeEnum
+  changedAt DateTime                   @map("changed_at") @db.Timestamp(6)
   changedBy String?                    @map("changed_by") @db.Uuid
+  userId    String                     @map("user_id") @db.Uuid
 
-  user   User  @relation("admin_right_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("admin_right_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("admin_right_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("admin_right_changes")
@@ -249,13 +247,13 @@ model AdminRightChange {
 }
 
 model TechnicalAccountChange {
-  userId      String   @map("user_id") @db.Uuid
   changedAt   DateTime @map("changed_at") @db.Timestamp(6)
-  isTechnical Boolean  @map("is_technical")
   changedBy   String?  @map("changed_by") @db.Uuid
+  isTechnical Boolean  @map("is_technical")
+  userId      String   @map("user_id") @db.Uuid
 
-  user   User  @relation("technical_account_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   author User? @relation("technical_account_change_author", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  user   User  @relation("technical_account_change_user", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([userId, changedAt], name: "primaryKey")
   @@map("technical_account_changes")
@@ -265,9 +263,9 @@ model TechnicalAccountChange {
 /// No index: a row lives 16 minutes at most, and bcrypt caps how many logins the API checks per second
 model LoginAttempt {
   id             String   @id @db.Uuid
+  attemptedAt    DateTime @map("attempted_at") @db.Timestamp(6)
   email          String   @db.VarChar
   ip             String   @db.VarChar
-  attemptedAt    DateTime @map("attempted_at") @db.Timestamp(6)
   /// The known browser it comes from: its failures then count for this browser, not for the address
   knownBrowserId String?  @map("known_browser_id") @db.Uuid
 
