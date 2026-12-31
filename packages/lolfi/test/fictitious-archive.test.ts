@@ -532,7 +532,7 @@ describe('fictitious archive', () => {
     }
   });
 
-  it('should only differ by the magistrats who left in the archive of the next import', async () => {
+  it('should only differ by the magistrats who left and the withdrawn wishes in the archive of the next import', async () => {
     const filesOf = async (departures: boolean) => {
       faker.seed(FICTITIOUS_ARCHIVE_SEED);
       const archive = new FictitiousArchive(faker);
@@ -552,8 +552,19 @@ describe('fictitious archive', () => {
       [...files.get('MAGISTRATS.xml')!.matchAll(/<id>(\d+)<\/id>/g)].map((m) => m[1]);
 
     for (const [name, buffer] of first) {
-      if (name !== 'MAGISTRATS.xml') assert.strictEqual(next.get(name), buffer, name);
+      if (!['DESIDERATA.xml', 'MAGISTRATS.xml'].includes(name))
+        assert.strictEqual(next.get(name), buffer, name);
     }
+    const wishes = (files: Map<string, string>) =>
+      new Set(
+        files
+          .get('DESIDERATA.xml')!
+          .matchAll(/<num_desiderata>(\d+)</g)
+          .map((m) => m[1]),
+      );
+    assert.strictEqual(wishes(first).size, candidates.length);
+    assert.strictEqual(wishes(first).size - wishes(next).size, 6);
+    assert.ok(wishes(first).isSupersetOf(wishes(next)));
     assert.strictEqual(ids(first).length - ids(next).length, 444);
     assert.ok(new Set(ids(first)).isSupersetOf(new Set(ids(next))));
   });

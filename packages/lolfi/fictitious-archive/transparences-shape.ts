@@ -37,6 +37,7 @@ export type FictitiousTransparence = {
 export const FIRST_SYNCHRONISED_PUBLICATION = '01/06/2026';
 
 /* Shaped on the transparences held by production on 2026-11-06: their counts under neutral names, none of their people.
+   The last one is made up, for a transparence still open to the observations.
    propositionFonctions lists the most frequent fonctions, the other propositions being drawn */
 export const FICTITIOUS_TRANSPARENCES: readonly FictitiousTransparence[] = [
   {
@@ -351,5 +352,28 @@ export const FICTITIOUS_TRANSPARENCES: readonly FictitiousTransparence[] = [
     propositionsWithoutCareerDates: 1,
     propositionsWithoutEmail: 0,
     propositionsWithProfile: 0,
+  },
+  {
+    candidatures: 124,
+    createdAt: '11/12/2026',
+    label: 'Transparence de décembre',
+    magistrats: 98,
+    postes: 36,
+    postesWithoutProposition: 2,
+    postesWithSeveralPropositions: 4,
+    propositionFonctions: { C: 4, J: 5, S: 5, SP: 2, VP: 5, VPR: 4 },
+    propositionGrades: {
+      G1: { equivalent: 12, promotion: 0 },
+      G2: { equivalent: 12, promotion: 7 },
+      G3: { equivalent: 2, promotion: 7 },
+    },
+    propositionsInPlace: 4,
+    propositionsOverseas: 3,
+    propositionsPerFormation: { PARQUET: 16, SIEGE: 24 },
+    propositionsWithoutAssignment: 1,
+    propositionsWithoutBiography: 1,
+    propositionsWithoutCareerDates: 3,
+    propositionsWithoutEmail: 1,
+    propositionsWithProfile: 4,
   },
 ];

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
 import { test } from '../fixtures.ts';
-import { strongPassword } from '../fixtures/auth.fixture.ts';
 import { makeStepsFixtures } from '../steps.ts';
 import { cookieHeader } from '../utils/cookies.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 
 test.describe('Simple Auth E2E', () => {
   test.describe('Given a registered user', () => {

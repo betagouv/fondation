@@ -7,7 +7,6 @@ import type { LolfiArchiveContent } from 'lolfi';
 import type { Sql } from 'postgres';
 
 import { test } from '../fixtures.ts';
-import { strongPassword } from '../fixtures/auth.fixture.ts';
 import * as api from '../generated/api/sdk.ts';
 import type { ImportSessionFromLodamXlsxDto, PaginatedPropositions } from '../generated/api/types.ts';
 import { isoDate } from '../utils/date.ts';
@@ -15,6 +14,7 @@ import { makeFile } from '../utils/files.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
 import * as seed from '../utils/seed.ts';
 import { sheetsOf } from '../utils/spreadsheet.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 
 const LODAM_FILE_PATH = fileURLToPath(new URL('../../assets/lodam/lodam_transparence.xlsx', import.meta.url));
 

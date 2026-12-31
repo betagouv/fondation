@@ -113,10 +113,12 @@ const OTHER_MAGISTRATS_LEGACY_GRADES: readonly LolfiLegacyGrade[] = [
 const INTEGRATED = 'IEC';
 /* 444 inactive magistrats in production: 441 candidate to nothing, 2 candidates and a single one proposed */
 const LEAVERS_AMONG_OTHER_MAGISTRATS = 441;
+const WISHES_WITHDRAWN = { notProposed: 5, proposed: 1 };
 
 const FIRST_SESSION_ID = 15_901;
 const FIRST_MAGISTRAT_ID = 9_000_001;
 const FIRST_TRANSPARENCE_ID = 8_000_001;
+const FIRST_WISH_ID = 7_000_001;
 const GRADES_FROM_THE_HIGHEST: readonly LolfiGradeEnum[] = ['G3sup', 'G3', 'G2', 'G1'];
 
 export class FictitiousArchive {
@@ -127,6 +129,7 @@ export class FictitiousArchive {
   readonly #watchedInSessions = new Set<FictitiousMagistrat>();
   #nextMagistratId = FIRST_MAGISTRAT_ID;
   #nextTransparenceId = FIRST_TRANSPARENCE_ID;
+  #nextWishId = FIRST_WISH_ID;
 
   constructor(faker: Faker) {
     this.#random = new Random(faker);
@@ -235,6 +238,22 @@ export class FictitiousArchive {
     return {
       ...content,
       absentMagistratIds: [proposed, ...notProposed, ...others].map((magistrat) => magistrat.id!),
+      sessions: [...content.sessions.slice(0, -1), this.#withWithdrawnWishes(content.sessions.at(-1)!)],
+    };
+  }
+
+  /* A withdrawn wish leaves DESIDERATA.xml alone: LOLFI keeps the candidature in the transparence */
+  #withWithdrawnWishes(session: LolfiArchiveContent['sessions'][number]) {
+    const withdrawn = new Set([
+      ...session.candidates.filter((c) => c.designated).slice(0, WISHES_WITHDRAWN.proposed),
+      ...session.candidates.filter((c) => !c.designated).slice(0, WISHES_WITHDRAWN.notProposed),
+    ]);
+
+    return {
+      ...session,
+      candidates: session.candidates.map((candidate) =>
+        withdrawn.has(candidate) ? { ...candidate, desiderataId: null } : candidate,
+      ),
     };
   }
 
@@ -549,6 +568,7 @@ export class FictitiousArchive {
     return postings.flatMap((posting) =>
       this.#random.shuffle(candidatesOf.get(posting)!).map(({ designated, magistrat }, index) => ({
         ...magistrat,
+        desiderataId: this.#nextWishId++,
         designated,
         posteSort: posteSorts.get(posting),
         rank: index + 1,

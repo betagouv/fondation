@@ -1,11 +1,12 @@
 import type { LolfiArchiveContent } from 'lolfi';
 
 import { test } from '../fixtures.ts';
-import { type AuthUser, strongPassword } from '../fixtures/auth.fixture.ts';
+import type { AuthUser } from '../fixtures/auth.fixture.ts';
 import { makeFile } from '../utils/files.ts';
 import { observationForm } from '../utils/observation.ts';
 import { attachmentForm } from '../utils/proposition-attachment.ts';
 import * as seed from '../utils/seed.ts';
+import { strongPassword } from '../utils/strong-password.ts';
 
 const CANDIDATE: LolfiArchiveContent['sessions'][number]['candidates'][number] = {
   firstName: 'SIMONE',
