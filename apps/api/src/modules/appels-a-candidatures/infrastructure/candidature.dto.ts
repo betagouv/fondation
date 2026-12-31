@@ -27,8 +27,11 @@ const identifier = () => z.guid();
 const RELATED_MAGISTRATS_MAX = 20;
 
 // The body of "Envoyer une candidature" in the SFD field for field and in its order
-export class SendApplicationDto extends createZodDto(
+export class SendCandidatureDto extends createZodDto(
   z.object({
+    appelACandidatures: z
+      .object({ id: identifier() })
+      .meta({ description: 'The appel the candidature came in through: the same at each sending' }),
     attachment: z
       .object({
         id: identifier().meta({ description: 'The `attachmentId` the file was sent under' }),
@@ -45,18 +48,15 @@ export class SendApplicationDto extends createZodDto(
       .meta({
         description:
           'The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its ' +
-          'name comes with the application, not with the file: the last version of the application gives it. ' +
-          'Several applications can cite the same file. Fondation does not check that the file was sent for this ' +
+          'name comes with the candidature, not with the file: the last version of the candidature gives it. ' +
+          'Several candidatures can cite the same file. Fondation does not check that the file was sent for this ' +
           '_Magistrat_: the site is trusted with it',
       }),
-    callForApplications: z
-      .object({ id: identifier() })
-      .meta({ description: 'The call the application came in through: the same at each sending' }),
     changedAt: z.iso.datetime({ offset: true }).meta({
       description:
         'When, on the site, the change this sending carries was made, kept to the millisecond. The latest change ' +
-        'wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or ' +
-        'at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not ' +
+        'wins, whatever the order the sendings come in: a sending changed before the candidature Fondation has, or ' +
+        'at the same millisecond, is ignored (204). Fondation judges the deadline of the appel on it (in Paris), not ' +
         'on when the sending comes in',
     }),
     comment: text(CANDIDATURE_COMMENT_MAX_LENGTH)
@@ -94,7 +94,7 @@ export class SendApplicationDto extends createZodDto(
       )
       .max(RELATED_MAGISTRATS_MAX)
       .meta({
-        description: `The magistrats related to the applicant, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
+        description: `The magistrats related to the candidate, ${RELATED_MAGISTRATS_MAX} at most: empty without any`,
       }),
     spouse: z
       .object({ profession: text(TEXT_MAX_LENGTH), workplace: text(TEXT_MAX_LENGTH) })
@@ -103,11 +103,11 @@ export class SendApplicationDto extends createZodDto(
     status: z.enum(CANDIDATURE_STATUSES).meta({
       description:
         '- `SUBMITTED`: a deposit or a change\n' +
-        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it ' +
-        'is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it ' +
-        'before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn ' +
+        '- `WITHDRAWN`: a withdrawal, taken even after the deadline of the appel. Of a candidature Fondation has, it ' +
+        'is taken whatever became of the appel or the poste since, unless the nomination of the _Magistrat_ closed it ' +
+        'before the day of the withdrawal (`CANDIDATURE_CLOSED`); of one it does not have, it is stored as withdrawn ' +
         'once checked like a deposit. It ' +
-        'is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), ' +
+        'is final: a later deposit or change is refused (`CANDIDATURE_WITHDRAWN`), ' +
         'a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date',
     }),
     submittedAt: z.iso.datetime({ offset: true }).meta({
@@ -115,50 +115,50 @@ export class SendApplicationDto extends createZodDto(
     }),
     target: z.object({ id: text(100) }).meta({
       description:
-        'The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of ' +
-        'that court, or of one of its `target.positions`',
+        'The poste, the same at each sending: the `id` of one of the `target.juridictions` of the appel, for the head of ' +
+        'that juridiction, or of one of its `target.postes`',
     }),
   }),
 ) {}
 
-export class SendApplicationRefusedDto extends createZodDto(
+export class SendCandidatureRefusedDto extends createZodDto(
   z.object({
     ...errorAnswerShape,
     error: z
       .enum([
-        'APPLICATION_MISMATCH',
-        'UNKNOWN_CALL',
+        'CANDIDATURE_MISMATCH',
+        'UNKNOWN_APPEL',
         'UNKNOWN_MAGISTRAT',
         'UNKNOWN_TARGET',
         'DEADLINE_PASSED',
-        'APPLICATION_WITHDRAWN',
-        'APPLICATION_CLOSED',
+        'CANDIDATURE_WITHDRAWN',
+        'CANDIDATURE_CLOSED',
         'MISSING_ATTACHMENT',
       ])
       .meta({
         description:
-          '- `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the ' +
-          'application Fondation has: these never change\n' +
-          '- `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication ' +
+          '- `CANDIDATURE_MISMATCH` (400): a later sending names another appel, poste or _Magistrat_ than the ' +
+          'candidature Fondation has: these never change\n' +
+          '- `UNKNOWN_APPEL` (404): the appel is not in the list of the published appels, deleted or its publication ' +
           'put off since the site read it\n' +
           '- `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier\n' +
-          '- `UNKNOWN_TARGET` (409): the call no longer targets this post\n' +
-          '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in ' +
+          '- `UNKNOWN_TARGET` (409): the appel no longer targets this poste\n' +
+          '- `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the appel (`changedAt`, in ' +
           'Paris). Never for a withdrawal\n' +
-          '- `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, ' +
+          '- `CANDIDATURE_WITHDRAWN` (409): a deposit or a change of a withdrawn candidature: a withdrawal is final, ' +
           'a new deposit takes a new identifier\n' +
-          '- `APPLICATION_CLOSED` (409): a withdrawal of an application closed by the nomination of the ' +
+          '- `CANDIDATURE_CLOSED` (409): a withdrawal of a candidature closed by the nomination of the ' +
           '_Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has ' +
-          '(`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the post: ' +
+          '(`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the poste: ' +
           'a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination ' +
           'or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an ' +
-          'application Fondation does not have. A sending with another `submittedAt` replaces the stored one, ' +
+          'candidature Fondation does not have. A sending with another `submittedAt` replaces the stored one, ' +
           'like any correction from the site: the closure is then judged on that new day\n' +
           '- `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted ' +
-          'it since, no application citing it 7 days after its reception (proposed): send the file, then the ' +
-          'application again. Checked last, once the other refusals are ruled out, and never for an ' +
+          'it since, no candidature citing it 7 days after its reception (proposed): send the file, then the ' +
+          'candidature again. Checked last, once the other refusals are ruled out, and never for an ' +
           'ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored ' +
-          'with the file the application already had, if any',
+          'with the file the candidature already had, if any',
       }),
   }),
 ) {}
@@ -178,7 +178,7 @@ export class SendAttachmentRefusedDto extends createZodDto(
 ) {}
 
 // What Nest answers before the candidature reaches Fondation's rules: never an `error`
-export class InvalidApplicationDto extends createZodDto(
+export class InvalidCandidatureDto extends createZodDto(
   z.object({
     ...errorAnswerShape,
     errors: z

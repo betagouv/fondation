@@ -16,13 +16,13 @@ import { CLIENT_SELECT, ApiClientRepository } from '../api-client.repository';
 import { ApiScopeRoutes } from '../api-scope-routes';
 
 const SCOPE_LABELS = {
-  'applications:write': {
-    label: 'Envoyer les candidatures déposées sur le site',
-    shortLabel: 'Candidatures',
-  },
-  'calls-for-applications:read': {
+  'appels-a-candidatures:read': {
     label: 'Lire les appels à candidatures publiés et leurs documents',
     shortLabel: 'Appels à candidatures',
+  },
+  'candidatures:write': {
+    label: 'Envoyer les candidatures déposées sur le site',
+    shortLabel: 'Candidatures',
   },
   'magistrats:identification': {
     label: 'Identifier un magistrat par son adresse professionnelle',

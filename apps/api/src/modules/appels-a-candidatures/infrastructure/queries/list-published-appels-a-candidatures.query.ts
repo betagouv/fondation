@@ -7,6 +7,7 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { DateOnly } from '../../../../utils/date-only';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
+import { COUR_DE_CASSATION_FONCTIONS } from '../../../shared/cour-de-cassation-fonction.enum';
 import {
   HEADED_BY_CSM_JURIDICTION_TYPE_IDS,
   isOpenJuridictionHeadedByCsm,
@@ -18,17 +19,11 @@ import {
   isVisibleToCandidates,
   periodOf,
 } from '../../domain/appel-a-candidatures-period';
+import { HEAD_FONCTIONS } from '../../domain/appel-a-candidatures-postes';
+import { COUR_DE_CASSATION_CHAMBRES } from '../../domain/cour-de-cassation-chambre';
 import { PUBLISHED_DOCUMENT_TYPES, publishedDocumentsOf } from '../../domain/published-documents';
 import { targetedPostesOf } from '../../domain/targeted-postes';
 import { appelACandidaturesTypeSchema } from '../appel-a-candidatures.dto';
-import {
-  PUBLIC_CHAMBERS,
-  PUBLIC_FUNCTIONS,
-  PUBLIC_POSITIONS,
-  publicChamberOf,
-  publicFunctionOf,
-  publicPositionOf,
-} from '../public-contract';
 
 import { APPEL_SELECT, appelOf } from './appel-a-candidatures-item';
 
@@ -46,7 +41,7 @@ export class ListPublishedAppelsACandidaturesQuery {
 
   /** read whole: a few dozen appels a year, and the site needs them all to see one leave the list */
   @Transactional()
-  async handle(): Promise<ListedPublishedCallsForApplicationsDto> {
+  async handle(): Promise<ListedPublishedAppelsACandidaturesDto> {
     const now = this.clock.now();
     const today = DateOnly.fromInstantInParis(now);
     const rows = await this.db.tx.appelACandidatures.findMany({
@@ -85,7 +80,7 @@ export class ListPublishedAppelsACandidaturesQuery {
 
     return {
       items: appels.map((appel) => {
-        const postes = targetedPostesOf(
+        const { juridictions, postes } = targetedPostesOf(
           { ...appel, targetJuridictions: appel.juridictions },
           openJuridictions,
         );
@@ -98,27 +93,12 @@ export class ListPublishedAppelsACandidaturesQuery {
             type: document.type,
             // a file never changes: a replaced one comes back under a new id
             updatedAt: document.createdAt.toISOString(),
-            url: `/api/public/v1/calls-for-applications/${appel.id}/documents/${document.id}`,
+            url: `/api/public/v1/appels-a-candidatures/${appel.id}/documents/${document.id}`,
           })),
           id: appel.id,
           period: appelACandidaturesPeriodOf(periodOf(appel, today)),
           publishedOn: dayOf(appel.publishedOn!.toDate()),
-          target: {
-            courts: postes.juridictions.map(({ adaptsLignesDirectricesDeGestion, fonction, ...court }) => ({
-              ...court,
-              adaptsGuidelines: adaptsLignesDirectricesDeGestion,
-              function: publicFunctionOf(fonction),
-            })),
-            label: targetLabelOf(appel),
-            positions: postes.postes.map(
-              ({ adaptsLignesDirectricesDeGestion, chambre, fonction, ...poste }) => ({
-                ...poste,
-                adaptsGuidelines: adaptsLignesDirectricesDeGestion,
-                chamber: chambre && publicChamberOf(chambre),
-                position: publicPositionOf(fonction),
-              }),
-            ),
-          },
+          target: { juridictions, label: targetLabelOf(appel), postes },
           type: appelACandidaturesTypeOf(appel.type),
           // every appel is journaled from its creation
           updatedAt: updatedAt!.toISOString(),
@@ -128,7 +108,7 @@ export class ListPublishedAppelsACandidaturesQuery {
   }
 }
 
-export class ListedPublishedCallsForApplicationsDto extends createZodDto(
+export class ListedPublishedAppelsACandidaturesDto extends createZodDto(
   z.object({
     items: z
       .array(
@@ -154,8 +134,8 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
             )
             .meta({
               description:
-                'the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation ' +
-                'lists them. Fondation never gives an unsigned version of the call, and once the call is published it ' +
+                'the appel itself (`APPEL`), the version its signataire signed, then its annexes in the order Fondation ' +
+                'lists them. Fondation never gives an unsigned version of the appel, and once the appel is published it ' +
                 'replaces its signed version but never removes it. Every document is a PDF. A ' +
                 'renamed document keeps its `id` and its `updatedAt`, under its new `name`',
             }),
@@ -166,69 +146,68 @@ export class ListedPublishedCallsForApplicationsDto extends createZodDto(
               '- `PAST`: after it\n\n' +
               'It turns `PAST` the day after the deadline without `updatedAt` moving: the site reads it on each call',
           }),
-          publishedOn: z.iso.date().meta({ description: 'the day the call opened (in Paris)' }),
+          publishedOn: z.iso.date().meta({ description: 'the day the appel opened (in Paris)' }),
           target: z.object({
-            // the name of the contract with the CSM website
-            courts: z
+            juridictions: z
               .array(
                 z.object({
-                  adaptsGuidelines: z.boolean().meta({
+                  adaptsLignesDirectricesDeGestion: z.boolean().meta({
                     description:
-                      'whether the call waives, for this court, the time on the current post the management guidelines ask',
+                      'whether the appel waives, for this juridiction, the time on the current poste the lignes directrices de gestion ask',
                   }),
-                  function: z
-                    .object({ id: z.enum(PUBLIC_FUNCTIONS), label: z.string() })
-                    .meta({ description: 'the head of the court, the post a candidate applies to' }),
+                  fonction: z
+                    .object({ id: z.enum(HEAD_FONCTIONS), label: z.string() })
+                    .meta({ description: 'the head of the juridiction, the poste a candidate applies to' }),
                   id: z.string(),
                   label: z.string(),
                 }),
               )
               .meta({
                 description:
-                  'the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours ' +
+                  'the juridictions whose head the appel targets: every open juridiction of the types a `GENERAL` appel picks (cours ' +
                   "d'appel, tribunaux judiciaires or both), " +
-                  'the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in ' +
+                  'the juridictions picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the juridictions in ' +
                   'LOLFI',
               }),
-            label: z.string().meta({ description: 'what the call targets, ready to show' }),
-            positions: z
+            label: z.string().meta({ description: 'what the appel targets, ready to show' }),
+            postes: z
               .array(
                 z.object({
-                  adaptsGuidelines: z.boolean().meta({
+                  adaptsLignesDirectricesDeGestion: z.boolean().meta({
                     description:
-                      'whether the call waives for this post the time on the current post the management guidelines ask',
+                      'whether the appel waives for this poste the time on the current poste the lignes directrices de gestion ask',
                   }),
-                  chamber: z
-                    .object({ id: z.enum(PUBLIC_CHAMBERS), label: z.string() })
+                  chambre: z
+                    .object({ id: z.enum(COUR_DE_CASSATION_CHAMBRES), label: z.string() })
                     .nullable()
                     .meta({
-                      description: 'the chamber a chamber president heads (null for another position)',
+                      description: 'the chambre a président de chambre heads (null for another fonction)',
                     }),
+                  fonction: z.object({ id: z.enum(COUR_DE_CASSATION_FONCTIONS), label: z.string() }),
                   id: z.uuid().meta({
                     description:
-                      'the post a candidate applies to: it keeps its `id` while its position, its chamber and its ' +
+                      'the poste a candidate applies to: it keeps its `id` while its fonction, its chambre and its ' +
                       'profiling stay the same',
                   }),
                   label: z
                     .string()
-                    .meta({ description: 'the post as the candidates read it and ready to show' }),
-                  position: z.object({ id: z.enum(PUBLIC_POSITIONS), label: z.string() }),
+                    .meta({ description: 'the poste as the candidates read it and ready to show' }),
                   precision: z.string().nullable().meta({
                     description:
-                      'the duties of a profiled post as its document prints them (null for another post)',
+                      'the duties of a profiled poste as its document prints them (null for another poste)',
                   }),
                 }),
               )
               .meta({
                 description:
-                  'the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may ' +
-                  'have several posts: one per chamber for a chamber president or a profiled post beside the others',
+                  'the postes of the Cour de cassation a `CCASS` appel targets (none for another appel). A fonction may ' +
+                  'have several postes: one per chambre for a président de chambre or a profiled poste beside the others',
               }),
           }),
           type: appelACandidaturesTypeSchema,
           updatedAt: z.iso.datetime().meta({
             description:
-              'changes on each change of the call, its documents included, but not when its `period` turns `PAST`. ' +
+              'changes on each change of the appel, its documents included, but not when its `period` turns `PAST`. ' +
               'It also changes when Fondation changes an attachment it keeps for itself, which the list does not give',
           }),
         }),

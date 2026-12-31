@@ -22,8 +22,8 @@ import { FileTooLarge, UnsupportedFormat } from '../domain/candidature-attachmen
 const CANDIDATURE_ID = '0b9a4c2e-6f1d-4e7a-9c3b-2d8e5f1a7b6c';
 
 const SENT = {
+  appelACandidatures: { id: '5e2d8c1a-3b7f-4a9e-8d6c-1f4b2a9e7c3d' },
   attachment: null,
-  callForApplications: { id: '5e2d8c1a-3b7f-4a9e-8d6c-1f4b2a9e7c3d' },
   changedAt: '2026-12-03T10:15:00+01:00',
   contact: { email: 'prenom.nom@exemple.fr', phone: '06 12 34 56 78' },
   magistrat: { id: '9c4e1b7a-2d8f-4e3a-b6c1-7a5d2e9f4b8c' },
@@ -73,7 +73,7 @@ describe('CandidaturesFilter', () => {
 
   async function send(candidatureId: string) {
     vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
-    const response = await fetch(`${await app.getUrl()}/api/public/v1/applications/${candidatureId}`, {
+    const response = await fetch(`${await app.getUrl()}/api/public/v1/candidatures/${candidatureId}`, {
       body: JSON.stringify(SENT),
       headers: { 'Content-Type': 'application/json' },
       method: 'PUT',
@@ -85,13 +85,13 @@ describe('CandidaturesFilter', () => {
   }
 
   it.each([
-    { error: 'APPLICATION_MISMATCH', Refusal: CandidatureMismatch, status: 400 },
-    { error: 'UNKNOWN_CALL', Refusal: UnknownAppel, status: 404 },
+    { error: 'CANDIDATURE_MISMATCH', Refusal: CandidatureMismatch, status: 400 },
+    { error: 'UNKNOWN_APPEL', Refusal: UnknownAppel, status: 404 },
     { error: 'UNKNOWN_MAGISTRAT', Refusal: UnknownMagistrat, status: 404 },
     { error: 'UNKNOWN_TARGET', Refusal: UnknownTarget, status: 409 },
     { error: 'DEADLINE_PASSED', Refusal: DeadlinePassed, status: 409 },
-    { error: 'APPLICATION_WITHDRAWN', Refusal: CandidatureWithdrawn, status: 409 },
-    { error: 'APPLICATION_CLOSED', Refusal: CandidatureClosed, status: 409 },
+    { error: 'CANDIDATURE_WITHDRAWN', Refusal: CandidatureWithdrawn, status: 409 },
+    { error: 'CANDIDATURE_CLOSED', Refusal: CandidatureClosed, status: 409 },
     { error: 'MISSING_ATTACHMENT', Refusal: MissingAttachment, status: 409 },
   ])('should answer $Refusal.name with $status and $error', async ({ error, Refusal, status }) => {
     sendCandidature.mockRejectedValueOnce(new Refusal());
@@ -99,7 +99,7 @@ describe('CandidaturesFilter', () => {
     expect(await send(CANDIDATURE_ID)).toEqual({
       body: {
         error,
-        path: `/api/public/v1/applications/${CANDIDATURE_ID}`,
+        path: `/api/public/v1/candidatures/${CANDIDATURE_ID}`,
         statusCode: status,
         timestamp: expect.any(String),
       },
@@ -111,7 +111,7 @@ describe('CandidaturesFilter', () => {
     expect(await send('not-a-uuid')).toEqual({
       body: {
         message: 'Validation failed (uuid is expected)',
-        path: '/api/public/v1/applications/not-a-uuid',
+        path: '/api/public/v1/candidatures/not-a-uuid',
         statusCode: 400,
         timestamp: expect.any(String),
       },

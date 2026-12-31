@@ -51,7 +51,7 @@ export class ApiScopeRoutes {
   }
 }
 
-/** `/api/public/v1/` and `applications/:applicationId` make `/api/public/v1/applications/{applicationId}` */
+/** `/api/public/v1/` and `candidatures/:candidatureId` make `/api/public/v1/candidatures/{candidatureId}` */
 function openApiPath(prefix: string, path: string): string {
   return `/${prefix}/${path}`
     .replaceAll(/\/+/g, '/')

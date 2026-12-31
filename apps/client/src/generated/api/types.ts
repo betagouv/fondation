@@ -176,7 +176,7 @@ export type ListedApiClientsDto = {
          * The limit a client gets when the scope is opened to it
          */
         defaultLimitPerMinute: number;
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
+        id: 'magistrats:identification' | 'magistrats:status' | 'appels-a-candidatures:read' | 'candidatures:write';
         label: string;
         /**
          * The routes the scope opens, sorted by path then method
@@ -205,7 +205,7 @@ export type CreateApiClientDto = {
     }>;
     name: string;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
+        id: 'magistrats:identification' | 'magistrats:status' | 'appels-a-candidatures:read' | 'candidatures:write';
     }>;
 };
 
@@ -247,7 +247,7 @@ export type UpdateApiClientDto = {
     }>;
     authLimitPerMinute: number;
     scopes: Array<{
-        id: 'magistrats:identification' | 'magistrats:status' | 'calls-for-applications:read' | 'applications:write';
+        id: 'magistrats:identification' | 'magistrats:status' | 'appels-a-candidatures:read' | 'candidatures:write';
         limitPerMinute: number;
     }>;
 };
@@ -3919,7 +3919,7 @@ export type ChangeAppelACandidaturesDocumentDestinatairesDto = {
     }>;
 };
 
-export type ListedPublishedCallsForApplicationsDto = {
+export type ListedPublishedAppelsACandidaturesDto = {
     /**
      * the latest publication first
      */
@@ -3929,7 +3929,7 @@ export type ListedPublishedCallsForApplicationsDto = {
          */
         deadline: string | null;
         /**
-         * the call itself (`CALL`), the version its signatory signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the call, and once the call is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
+         * the appel itself (`APPEL`), the version its signataire signed, then its annexes in the order Fondation lists them. Fondation never gives an unsigned version of the appel, and once the appel is published it replaces its signed version but never removes it. Every document is a PDF. A renamed document keeps its `id` and its `updatedAt`, under its new `name`
          */
         documents: Array<{
             /**
@@ -3938,7 +3938,7 @@ export type ListedPublishedCallsForApplicationsDto = {
             id: string;
             name: string;
             type: {
-                id: 'CALL' | 'ANNEX';
+                id: 'APPEL' | 'ANNEX';
                 label: string;
             };
             /**
@@ -3962,61 +3962,61 @@ export type ListedPublishedCallsForApplicationsDto = {
             label: string;
         };
         /**
-         * the day the call opened (in Paris)
+         * the day the appel opened (in Paris)
          */
         publishedOn: string;
         target: {
             /**
-             * the courts whose head the call targets: every open court of the types a `GENERAL` call picks (cours d'appel, tribunaux judiciaires or both), the courts picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the courts in LOLFI
+             * the juridictions whose head the appel targets: every open juridiction of the types a `GENERAL` appel picks (cours d'appel, tribunaux judiciaires or both), the juridictions picked for a `SPECIFIC` one, none for a `CCASS` one. Their ids are the codes of the juridictions in LOLFI
              */
-            courts: Array<{
+            juridictions: Array<{
                 /**
-                 * whether the call waives, for this court, the time on the current post the management guidelines ask
+                 * whether the appel waives, for this juridiction, the time on the current poste the lignes directrices de gestion ask
                  */
-                adaptsGuidelines: boolean;
+                adaptsLignesDirectricesDeGestion: boolean;
                 /**
-                 * the head of the court, the post a candidate applies to
+                 * the head of the juridiction, the poste a candidate applies to
                  */
-                function: {
-                    id: 'FIRST_PRESIDENT' | 'PRESIDENT';
+                fonction: {
+                    id: 'PREMIER_PRESIDENT' | 'PRESIDENT';
                     label: string;
                 };
                 id: string;
                 label: string;
             }>;
             /**
-             * what the call targets, ready to show
+             * what the appel targets, ready to show
              */
             label: string;
             /**
-             * the posts of the Cour de cassation a `CCASS` call targets (none for another call). A position may have several posts: one per chamber for a chamber president or a profiled post beside the others
+             * the postes of the Cour de cassation a `CCASS` appel targets (none for another appel). A fonction may have several postes: one per chambre for a président de chambre or a profiled poste beside the others
              */
-            positions: Array<{
+            postes: Array<{
                 /**
-                 * whether the call waives for this post the time on the current post the management guidelines ask
+                 * whether the appel waives for this poste the time on the current poste the lignes directrices de gestion ask
                  */
-                adaptsGuidelines: boolean;
+                adaptsLignesDirectricesDeGestion: boolean;
                 /**
-                 * the chamber a chamber president heads (null for another position)
+                 * the chambre a président de chambre heads (null for another fonction)
                  */
-                chamber: {
-                    id: 'FIRST_CIVIL' | 'SECOND_CIVIL' | 'THIRD_CIVIL' | 'COMMERCIAL' | 'SOCIAL' | 'CRIMINAL';
+                chambre: {
+                    id: 'PREMIERE_CIVILE' | 'DEUXIEME_CIVILE' | 'TROISIEME_CIVILE' | 'COMMERCIALE' | 'SOCIALE' | 'CRIMINELLE';
                     label: string;
                 } | null;
-                /**
-                 * the post a candidate applies to: it keeps its `id` while its position, its chamber and its profiling stay the same
-                 */
-                id: string;
-                /**
-                 * the post as the candidates read it and ready to show
-                 */
-                label: string;
-                position: {
-                    id: 'FIRST_PRESIDENT' | 'CHAMBER_PRESIDENT' | 'COUNSELLOR' | 'REFERENDARY_COUNSELLOR' | 'AUDITOR_SECOND_GRADE' | 'AUDITOR_FIRST_GRADE';
+                fonction: {
+                    id: 'PREMIER_PRESIDENT' | 'PRESIDENT_DE_CHAMBRE' | 'CONSEILLER' | 'CONSEILLER_REFERENDAIRE' | 'AUDITEUR_SECOND_GRADE' | 'AUDITEUR_PREMIER_GRADE';
                     label: string;
                 };
                 /**
-                 * the duties of a profiled post as its document prints them (null for another post)
+                 * the poste a candidate applies to: it keeps its `id` while its fonction, its chambre and its profiling stay the same
+                 */
+                id: string;
+                /**
+                 * the poste as the candidates read it and ready to show
+                 */
+                label: string;
+                /**
+                 * the duties of a profiled poste as its document prints them (null for another poste)
                  */
                 precision: string | null;
             }>;
@@ -4026,13 +4026,13 @@ export type ListedPublishedCallsForApplicationsDto = {
             label: string;
         };
         /**
-         * changes on each change of the call, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
+         * changes on each change of the appel, its documents included, but not when its `period` turns `PAST`. It also changes when Fondation changes an attachment it keeps for itself, which the list does not give
          */
         updatedAt: string;
     }>;
 };
 
-export type InvalidApplicationDto = {
+export type InvalidCandidatureDto = {
     /**
      * The path of the request, with its query string
      */
@@ -4060,9 +4060,15 @@ export type InvalidApplicationDto = {
     message: string;
 };
 
-export type SendApplicationDto = {
+export type SendCandidatureDto = {
     /**
-     * The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the application, not with the file: the last version of the application gives it. Several applications can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it
+     * The appel the candidature came in through: the same at each sending
+     */
+    appelACandidatures: {
+        id: string;
+    };
+    /**
+     * The file sent before with `PUT /api/public/v1/attachments/{attachmentId}`, `null` without any. Its name comes with the candidature, not with the file: the last version of the candidature gives it. Several candidatures can cite the same file. Fondation does not check that the file was sent for this _Magistrat_: the site is trusted with it
      */
     attachment: {
         /**
@@ -4075,13 +4081,7 @@ export type SendApplicationDto = {
         name: string;
     } | null;
     /**
-     * The call the application came in through: the same at each sending
-     */
-    callForApplications: {
-        id: string;
-    };
-    /**
-     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the application Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the call on it (in Paris), not on when the sending comes in
+     * When, on the site, the change this sending carries was made, kept to the millisecond. The latest change wins, whatever the order the sendings come in: a sending changed before the candidature Fondation has, or at the same millisecond, is ignored (204). Fondation judges the deadline of the appel on it (in Paris), not on when the sending comes in
      */
     changedAt: string;
     /**
@@ -4115,7 +4115,7 @@ export type SendApplicationDto = {
         workplace: string;
     } | null;
     /**
-     * The magistrats related to the applicant, 20 at most: empty without any
+     * The magistrats related to the candidate, 20 at most: empty without any
      */
     relatedMagistrats: Array<{
         firstName: string;
@@ -4134,7 +4134,7 @@ export type SendApplicationDto = {
     } | null;
     /**
      * - `SUBMITTED`: a deposit or a change
-     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the call. Of an application Fondation has, it is taken whatever became of the call or the post since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`APPLICATION_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`APPLICATION_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
+     * - `WITHDRAWN`: a withdrawal, taken even after the deadline of the appel. Of a candidature Fondation has, it is taken whatever became of the appel or the poste since, unless the nomination of the _Magistrat_ closed it before the day of the withdrawal (`CANDIDATURE_CLOSED`); of one it does not have, it is stored as withdrawn once checked like a deposit. It is final: a later deposit or change is refused (`CANDIDATURE_WITHDRAWN`), a new deposit takes a new identifier, and a later withdrawal is ignored (204), the first one keeping its date
      */
     status: 'SUBMITTED' | 'WITHDRAWN';
     /**
@@ -4142,14 +4142,14 @@ export type SendApplicationDto = {
      */
     submittedAt: string;
     /**
-     * The post, the same at each sending: the `id` of one of the `target.courts` of the call, for the head of that court, or of one of its `target.positions`
+     * The poste, the same at each sending: the `id` of one of the `target.juridictions` of the appel, for the head of that juridiction, or of one of its `target.postes`
      */
     target: {
         id: string;
     };
 };
 
-export type SendApplicationRefusedDto = {
+export type SendCandidatureRefusedDto = {
     /**
      * The path of the request, with its query string
      */
@@ -4163,16 +4163,16 @@ export type SendApplicationRefusedDto = {
      */
     timestamp: string;
     /**
-     * - `APPLICATION_MISMATCH` (400): a later sending names another call, post or _Magistrat_ than the application Fondation has: these never change
-     * - `UNKNOWN_CALL` (404): the call is not in the list of the published calls, deleted or its publication put off since the site read it
+     * - `CANDIDATURE_MISMATCH` (400): a later sending names another appel, poste or _Magistrat_ than the candidature Fondation has: these never change
+     * - `UNKNOWN_APPEL` (404): the appel is not in the list of the published appels, deleted or its publication put off since the site read it
      * - `UNKNOWN_MAGISTRAT` (404): no _Magistrat_ has this identifier
-     * - `UNKNOWN_TARGET` (409): the call no longer targets this post
-     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the call (`changedAt`, in Paris). Never for a withdrawal
-     * - `APPLICATION_WITHDRAWN` (409): a deposit or a change of a withdrawn application: a withdrawal is final, a new deposit takes a new identifier
-     * - `APPLICATION_CLOSED` (409): a withdrawal of an application closed by the nomination of the _Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has (`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the post: a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an application Fondation does not have. A sending with another `submittedAt` replaces the stored one, like any correction from the site: the closure is then judged on that new day
-     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no application citing it 7 days after its reception (proposed): send the file, then the application again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the application already had, if any
+     * - `UNKNOWN_TARGET` (409): the appel no longer targets this poste
+     * - `DEADLINE_PASSED` (409): a deposit or a change made after the deadline of the appel (`changedAt`, in Paris). Never for a withdrawal
+     * - `CANDIDATURE_WITHDRAWN` (409): a deposit or a change of a withdrawn candidature: a withdrawal is final, a new deposit takes a new identifier
+     * - `CANDIDATURE_CLOSED` (409): a withdrawal of a candidature closed by the nomination of the _Magistrat_, which the last LOLFI extraction dates after the day of the deposit Fondation has (`submittedAt`, in Paris) and before the day of the withdrawal (`changedAt`, in Paris), whatever the poste: a withdrawal made before or on the day of the nomination is taken, even once LOLFI knows the nomination or sent after it. Never for a deposit or a change, taken as before, nor for the withdrawal of an candidature Fondation does not have. A sending with another `submittedAt` replaces the stored one, like any correction from the site: the closure is then judged on that new day
+     * - `MISSING_ATTACHMENT` (409): Fondation has not received the file a deposit or a change cites, or deleted it since, no candidature citing it 7 days after its reception (proposed): send the file, then the candidature again. Checked last, once the other refusals are ruled out, and never for an ignored sending. Never for a withdrawal either: citing a file Fondation has not received, it is stored with the file the candidature already had, if any
      */
-    error: 'APPLICATION_MISMATCH' | 'UNKNOWN_CALL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'APPLICATION_WITHDRAWN' | 'APPLICATION_CLOSED' | 'MISSING_ATTACHMENT';
+    error: 'CANDIDATURE_MISMATCH' | 'UNKNOWN_APPEL' | 'UNKNOWN_MAGISTRAT' | 'UNKNOWN_TARGET' | 'DEADLINE_PASSED' | 'CANDIDATURE_WITHDRAWN' | 'CANDIDATURE_CLOSED' | 'MISSING_ATTACHMENT';
 };
 
 export type SendAttachmentRefusedDto = {
@@ -8448,14 +8448,14 @@ export type ValidateAppelACandidaturesDocumentResponses = {
 
 export type ValidateAppelACandidaturesDocumentResponse = ValidateAppelACandidaturesDocumentResponses[keyof ValidateAppelACandidaturesDocumentResponses];
 
-export type ListPublishedCallsForApplicationsData = {
+export type ListPublishedAppelsACandidaturesData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/public/v1/calls-for-applications';
+    url: '/api/public/v1/appels-a-candidatures';
 };
 
-export type ListPublishedCallsForApplicationsErrors = {
+export type ListPublishedAppelsACandidaturesErrors = {
     /**
      * Missing, unknown or expired token, or revoked client: ask for a new token
      */
@@ -8470,23 +8470,23 @@ export type ListPublishedCallsForApplicationsErrors = {
     429: unknown;
 };
 
-export type ListPublishedCallsForApplicationsResponses = {
-    200: ListedPublishedCallsForApplicationsDto;
+export type ListPublishedAppelsACandidaturesResponses = {
+    200: ListedPublishedAppelsACandidaturesDto;
 };
 
-export type ListPublishedCallsForApplicationsResponse = ListPublishedCallsForApplicationsResponses[keyof ListPublishedCallsForApplicationsResponses];
+export type ListPublishedAppelsACandidaturesResponse = ListPublishedAppelsACandidaturesResponses[keyof ListPublishedAppelsACandidaturesResponses];
 
-export type FindPublishedCallForApplicationsDocumentData = {
+export type FindPublishedAppelACandidaturesDocumentData = {
     body?: never;
     path: {
-        callId: string;
+        appelId: string;
         documentId: string;
     };
     query?: never;
-    url: '/api/public/v1/calls-for-applications/{callId}/documents/{documentId}';
+    url: '/api/public/v1/appels-a-candidatures/{appelId}/documents/{documentId}';
 };
 
-export type FindPublishedCallForApplicationsDocumentErrors = {
+export type FindPublishedAppelACandidaturesDocumentErrors = {
     /**
      * Missing, unknown or expired token, or revoked client: ask for a new token
      */
@@ -8496,7 +8496,7 @@ export type FindPublishedCallForApplicationsDocumentErrors = {
      */
     403: unknown;
     /**
-     * The call is not published, or the list no longer gives this document for it
+     * The appel is not published, or the list no longer gives this document for it
      */
     404: unknown;
     /**
@@ -8513,31 +8513,31 @@ export type FindPublishedCallForApplicationsDocumentErrors = {
     '5XX': unknown;
 };
 
-export type FindPublishedCallForApplicationsDocumentResponses = {
+export type FindPublishedAppelACandidaturesDocumentResponses = {
     /**
-     * The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `calls-for-applications:read` allows
+     * The file the `url` of a document of the list leads to, under its `name`: a PDF of 50 MiB at most. These calls count, with those of the list, within the calls a minute the scope `appels-a-candidatures:read` allows
      */
     200: Blob | File;
 };
 
-export type FindPublishedCallForApplicationsDocumentResponse = FindPublishedCallForApplicationsDocumentResponses[keyof FindPublishedCallForApplicationsDocumentResponses];
+export type FindPublishedAppelACandidaturesDocumentResponse = FindPublishedAppelACandidaturesDocumentResponses[keyof FindPublishedAppelACandidaturesDocumentResponses];
 
-export type SendApplicationData = {
-    body: SendApplicationDto;
+export type SendCandidatureData = {
+    body: SendCandidatureDto;
     path: {
-        applicationId: string;
+        candidatureId: string;
     };
     query?: never;
-    url: '/api/public/v1/applications/{applicationId}';
+    url: '/api/public/v1/candidatures/{candidatureId}';
 };
 
-export type SendApplicationErrors = {
+export type SendCandidatureErrors = {
     /**
      * Two forms, told apart by `error`:
-     * - `{ error: "APPLICATION_MISMATCH" }`: the sending changes the call, the post or the _Magistrat_ of the application
+     * - `{ error: "CANDIDATURE_MISMATCH" }`: the sending changes the appel, the poste or the _Magistrat_ of the candidature
      * - `{ message }`, without `error`: the identifier is not a UUID, or the body does not follow its schema (then with `errors`)
      */
-    400: SendApplicationRefusedDto | InvalidApplicationDto;
+    400: SendCandidatureRefusedDto | InvalidCandidatureDto;
     /**
      * Missing, unknown or expired token, or revoked client: ask for a new token
      */
@@ -8547,33 +8547,33 @@ export type SendApplicationErrors = {
      */
     403: unknown;
     /**
-     * The call or the _Magistrat_ is unknown
+     * The appel or the _Magistrat_ is unknown
      */
-    404: SendApplicationRefusedDto;
+    404: SendCandidatureRefusedDto;
     /**
-     * The call no longer takes this application, the application is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in
+     * The appel no longer takes this candidature, the candidature is withdrawn or closed by the nomination of the _Magistrat_, or the file it cites has not come in
      */
-    409: SendApplicationRefusedDto;
+    409: SendCandidatureRefusedDto;
     /**
      * Too many calls within the minute
      */
     429: unknown;
 };
 
-export type SendApplicationError = SendApplicationErrors[keyof SendApplicationErrors];
+export type SendCandidatureError = SendCandidatureErrors[keyof SendCandidatureErrors];
 
-export type SendApplicationResponses = {
+export type SendCandidatureResponses = {
     /**
-     * Stored, or ignored when Fondation already has a change of this application made at the same millisecond or later (see `changedAt`), or when it withdraws an application already withdrawn: nothing to do either way
+     * Stored, or ignored when Fondation already has a change of this candidature made at the same millisecond or later (see `changedAt`), or when it withdraws a candidature already withdrawn: nothing to do either way
      */
     204: void;
 };
 
-export type SendApplicationResponse = SendApplicationResponses[keyof SendApplicationResponses];
+export type SendCandidatureResponse = SendCandidatureResponses[keyof SendCandidatureResponses];
 
 export type SendAttachmentData = {
     /**
-     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the application that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no application cites 7 days after its reception, after which an application citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again
+     * The content of the file, 104857600 bytes (100 MiB) at most, with or without a `Content-Length`. Fondation reads no `Content-Disposition`: the name of the file comes with the candidature that cites it (`attachment.name`). Nor does it check which _Magistrat_ sends it. Proposed, to be agreed: Fondation answers within 120 seconds, which the site waits before it sends the file again; and it deletes a file no candidature cites 7 days after its reception, after which a candidature citing it is refused (`MISSING_ATTACHMENT`) until the file is sent again
      */
     body: Blob | File;
     path: {
@@ -8587,7 +8587,7 @@ export type SendAttachmentErrors = {
     /**
      * The identifier is not a UUID
      */
-    400: InvalidApplicationDto;
+    400: InvalidCandidatureDto;
     /**
      * Missing, unknown or expired token, or revoked client: ask for a new token
      */

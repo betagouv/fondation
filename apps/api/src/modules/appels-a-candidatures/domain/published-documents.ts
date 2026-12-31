@@ -1,11 +1,11 @@
 import type { AppelACandidaturesAttachmentType } from './appel-a-candidatures-attachments';
 
-export const PUBLISHED_DOCUMENT_TYPES = ['CALL', 'ANNEX'] as const;
+export const PUBLISHED_DOCUMENT_TYPES = ['APPEL', 'ANNEX'] as const;
 export type PublishedDocumentType = (typeof PUBLISHED_DOCUMENT_TYPES)[number];
 
 const PUBLISHED_DOCUMENT_TYPE_LABELS: Record<PublishedDocumentType, string> = {
   ANNEX: 'Annexe',
-  CALL: 'Appel à candidatures',
+  APPEL: 'Appel à candidatures',
 };
 
 function publishedDocumentTypeOf(id: PublishedDocumentType) {
@@ -13,7 +13,7 @@ function publishedDocumentTypeOf(id: PublishedDocumentType) {
 }
 
 const PUBLISHED_ATTACHMENT_TYPES: Partial<Record<AppelACandidaturesAttachmentType, PublishedDocumentType>> = {
-  SIGNED_DOCUMENT: 'CALL',
+  SIGNED_DOCUMENT: 'APPEL',
   TEMPLATE_ANNEX: 'ANNEX',
 };
 

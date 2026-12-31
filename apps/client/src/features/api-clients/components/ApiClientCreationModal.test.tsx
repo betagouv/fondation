@@ -17,10 +17,10 @@ const SCOPES: ListedApiClientsDto['scopes'] = [
   },
   {
     defaultLimitPerMinute: 60,
-    id: 'applications:write',
+    id: 'candidatures:write',
     label: 'Envoyer les candidatures déposées sur le site',
     routes: [
-      { method: 'PUT', path: '/api/public/v1/applications/{applicationId}' },
+      { method: 'PUT', path: '/api/public/v1/candidatures/{candidatureId}' },
       { method: 'PUT', path: '/api/public/v1/attachments/{attachmentId}' },
     ],
     shortLabel: 'Candidatures',
@@ -47,7 +47,7 @@ describe('ApiClientCreationModal', () => {
     const candidatures = screen.getByRole('checkbox', { name: /^Envoyer les candidatures/ });
     expect(candidatures).toHaveAccessibleName(/60 appels par minute par défaut/);
     expect(candidatures).toHaveAccessibleDescription(
-      /PUT \/api\/public\/v1\/applications\/\{applicationId\}/,
+      /PUT \/api\/public\/v1\/candidatures\/\{candidatureId\}/,
     );
     expect(candidatures).toHaveAccessibleDescription(/PUT \/api\/public\/v1\/attachments\/\{attachmentId\}/);
   });

@@ -21,14 +21,14 @@ est remis à Akabia, qui code le site sans lire notre code.
 
 ## Décision
 
-- **Identifiant choisi par le client** : `PUT /api/public/v1/applications/:applicationId`, un UUID
+- **Identifiant choisi par le client** : `PUT /api/public/v1/candidatures/:candidatureId`, un UUID
   tiré par le site. Le site n'a aucun identifiant de Fondation à garder, et un renvoi après une
   réponse perdue ne crée pas de doublon.
 - **PUT idempotent** : le corps porte la ressource entière. Le même envoi répété répond 204 sans
   rien changer.
 - **Le `changedAt` le plus récent gagne** : un envoi dont le `changedAt` (à la milliseconde) ne
   dépasse pas celui qu'on a reçoit 204 sans effet. À `changedAt` égal, le premier reçu fait foi.
-  `fondation.application.outcome` (`STORED` ou `IGNORED`) dit dans l'évènement de requête ce qui
+  `fondation.candidature.outcome` (`STORED` ou `IGNORED`) dit dans l'évènement de requête ce qui
   s'est passé. Une ressource se retire par un statut (`WITHDRAWN`), jamais par un `DELETE`.
 - **Verrou sur le parent en tête de transaction** : `lockAppelACandidaturesRawQuery` prend la
   ligne de l'appel `FOR UPDATE` avant de lire la candidature. Deux envois rapprochés de la même
@@ -40,10 +40,10 @@ est remis à Akabia, qui code le site sans lire notre code.
   (`create`) et `CandidatureReplaced` (`update` des seules colonnes modifiables). Une ligne
   apparue entre la lecture et l'écriture, ce que le verrou ne couvre pas quand le même identifiant
   arrive sous deux appels différents, fait échouer l'insertion au lieu d'écraser une candidature
-  d'un autre appel sans passer par `APPLICATION_MISMATCH`.
+  d'un autre appel sans passer par `CANDIDATURE_MISMATCH`.
 - **Erreurs `{ error: CODE }` par un intercepteur de domaine** : le domaine lève ses propres
   erreurs ; `CandidaturesFilter` les traduit en statut HTTP et en code, pris dans le `z.enum` de
-  `SendApplicationRefusedDto`, avec l'erreur du domaine en `cause` pour l'évènement de requête. Un
+  `SendCandidatureRefusedDto`, avec l'erreur du domaine en `cause` pour l'évènement de requête. Un
   client API teste un code, là où l'interface du Secrétariat général affiche un
   `{ validationError }` en français.
 - **Descriptions du contrat par `.meta({ description })`** : la compilation efface la JSDoc, qui
