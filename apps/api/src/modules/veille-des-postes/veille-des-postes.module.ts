@@ -4,6 +4,7 @@ import { AppelsACandidaturesModule } from '../appels-a-candidatures/appels-a-can
 import { TransparenceModule } from '../session/transparence/transparence.module';
 
 import { CommentedPosteFinder } from './infrastructure/finders/commented-poste.finder';
+import { DeclaredVacanceFinder } from './infrastructure/finders/declared-vacance.finder';
 import { HeldPosteFinder } from './infrastructure/finders/held-poste.finder';
 import { MagistratPropositionsFinder } from './infrastructure/finders/magistrat-propositions.finder';
 import { FindPosteCommentQuery } from './infrastructure/queries/find-poste-comment.query';
@@ -24,6 +25,7 @@ import { VeilleDesPostesService } from './veille-des-postes.service';
   imports: [AppelsACandidaturesModule, forwardRef(() => TransparenceModule)],
   providers: [
     CommentedPosteFinder,
+    DeclaredVacanceFinder,
     FindPosteCommentQuery,
     FindVacancePosteQuery,
     HeldPosteFinder,

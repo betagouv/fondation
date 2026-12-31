@@ -133,6 +133,19 @@ const DECLARED_DETACHMENT = {
     startDate: { day: 1, month: 3, year: 2027 },
   },
 } satisfies { attachmentCount: number; status: DetailedPosteStatus; vacance: StoryVacance };
+const DECLARED_BEFORE_DEPARTURE = {
+  attachmentCount: 1,
+  status: {
+    ...STATUSES[2],
+    detail: 'Depuis le 01/09/2026',
+    hint: null,
+    reason: reasonOf('MUTATION'),
+  },
+  vacance: { reason: 'MUTATION', reasonDetail: null, startDate: { day: 1, month: 9, year: 2026 } },
+} satisfies { attachmentCount: number; status: DetailedPosteStatus; vacance: StoryVacance };
+
+/** a magistrat LOLFI no longer places at the head of their juridiction: known only by the vacance declared before */
+export const STORY_FORMER_MAGISTRAT: StoryRow = { alerts: [], status: DECLARED_BEFORE_DEPARTURE.status };
 
 const LONG_COMMENT = Array.from(
   { length: 6 },
@@ -216,13 +229,18 @@ export function storyStatusCountsHandlers(): ReturnType<typeof http.get>[] {
 }
 
 const JURIDICTION_COMMENT_PATH = '*/api/veille-des-postes/v1/juridictions/:juridictionId/commentaire';
-const MAGISTRAT_COMMENT_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/commentaire';
-const VACANCE_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/vacance';
+const MAGISTRAT_COMMENT_PATH =
+  '*/api/veille-des-postes/v1/magistrats/:magistratId/postes/:posteId/commentaire';
+const VACANCE_PATH = '*/api/veille-des-postes/v1/magistrats/:magistratId/postes/:posteId/vacance';
 const ATTACHMENT_PATH = `${VACANCE_PATH}/pieces-jointes/:fileId`;
 
 function reasonOf(id: VacanceReason): VacancePoste['reason'] {
   const { label } = REASONS.find((reason) => reason.id === id)!;
   return { id, label };
+}
+
+function magistratKeyOf(params: Record<string, unknown>): string {
+  return `${String(params.magistratId)} ${String(params.posteId)}`;
 }
 
 /** a membre gets the reason of a vacance without its detail */
@@ -241,7 +259,7 @@ export function vacancePosteHandlers(
   rows: readonly (StoryRow & {
     commentPreview?: CommentPreview | null;
     juridiction?: { id: string };
-    magistrat: { commentPreview?: CommentPreview | null; id: string } | null;
+    magistrat: { commentPreview?: CommentPreview | null; id: string; posteId: number } | null;
   })[],
   /** the API gives a membre neither the authors nor the dates of the changes nor the vacance beyond its status */
   options = { asSecretariat: true },
@@ -258,15 +276,23 @@ export function vacancePosteHandlers(
         ? [[`juridiction ${juridiction.id}`, written(fullTextOf(commentPreview))] as const]
         : []),
       ...(magistrat?.commentPreview
-        ? [[`magistrat ${magistrat.id}`, written(fullTextOf(magistrat.commentPreview))] as const]
+        ? [
+            [
+              `magistrat ${magistratKeyOf({ magistratId: magistrat.id, posteId: magistrat.posteId })}`,
+              written(fullTextOf(magistrat.commentPreview)),
+            ] as const,
+          ]
         : []),
     ]),
   );
   const vacances = new Map<string, VacancePoste>(
     rows.flatMap((row) => {
-      const declared = [DECLARED_DETACHMENT, DECLARED_NOMINATION, DECLARED_RETIREMENT].find(
-        ({ status }) => status === row.status,
-      );
+      const declared = [
+        DECLARED_BEFORE_DEPARTURE,
+        DECLARED_DETACHMENT,
+        DECLARED_NOMINATION,
+        DECLARED_RETIREMENT,
+      ].find(({ status }) => status === row.status);
       if (!row.magistrat || !declared) return [];
       const vacance: VacancePoste = {
         ...declared.vacance,
@@ -281,11 +307,15 @@ export function vacancePosteHandlers(
         updatedAt: '2026-11-10T09:30:00.000Z',
         updatedBy: writer,
       };
-      return [[row.magistrat.id, vacance] as const];
+      const { id: magistratId, posteId } = row.magistrat;
+      return [[magistratKeyOf({ magistratId, posteId }), vacance] as const];
     }),
   );
-  const found = (magistratId: string): FoundVacancePosteDto => {
-    const row = rows.find(({ magistrat }) => magistrat?.id === magistratId);
+  const found = (key: string): FoundVacancePosteDto => {
+    const row = rows.find(
+      ({ magistrat }) =>
+        magistrat && magistratKeyOf({ magistratId: magistrat.id, posteId: magistrat.posteId }) === key,
+    );
     return {
       alerts: row?.alerts ?? [],
       detailMaxLength: 300,
@@ -295,7 +325,13 @@ export function vacancePosteHandlers(
       status: row
         ? storyStatusFor(row.status, options)
         : { ...STATUSES[0], detail: null, hint: null, reason: null },
-      vacance: options.asSecretariat ? (vacances.get(magistratId) ?? null) : null,
+      vacance: options.asSecretariat ? (vacances.get(key) ?? null) : null,
+      withdrawalEffect:
+        row?.status === DECLARED_BEFORE_DEPARTURE.status
+          ? row.juridiction
+            ? 'JURIDICTION_VACATED'
+            : 'MAGISTRAT_REMOVED'
+          : 'STATUS_RECOMPUTED',
     };
   };
 
@@ -306,7 +342,7 @@ export function vacancePosteHandlers(
         path: JURIDICTION_COMMENT_PATH,
       },
       {
-        key: (params: Record<string, unknown>) => `magistrat ${String(params.magistratId)}`,
+        key: (params: Record<string, unknown>) => `magistrat ${magistratKeyOf(params)}`,
         path: MAGISTRAT_COMMENT_PATH,
       },
     ].flatMap(({ key, path }) => [
@@ -324,7 +360,7 @@ export function vacancePosteHandlers(
         return new HttpResponse(null, { status: 204 });
       }),
     ]),
-    http.get(VACANCE_PATH, ({ params }) => HttpResponse.json(found(String(params.magistratId)))),
+    http.get(VACANCE_PATH, ({ params }) => HttpResponse.json(found(magistratKeyOf(params)))),
     http.put(VACANCE_PATH, async ({ params, request }) => {
       const body = await request.formData();
       const form = JSON.parse(await (body.get('form') as Blob).text()) as {
@@ -333,7 +369,7 @@ export function vacancePosteHandlers(
         startDate: string;
       };
       const [year, month, day] = form.startDate.split('-').map(Number);
-      const magistratId = String(params.magistratId);
+      const key = magistratKeyOf(params);
       const added = body.getAll('files').map((file) => ({
         addedAt: new Date().toISOString(),
         addedBy: writer,
@@ -341,8 +377,8 @@ export function vacancePosteHandlers(
         name: (file as File).name,
         size: (file as File).size,
       }));
-      vacances.set(magistratId, {
-        attachments: [...added, ...(vacances.get(magistratId)?.attachments ?? [])],
+      vacances.set(key, {
+        attachments: [...added, ...(vacances.get(key)?.attachments ?? [])],
         reason: reasonOf(form.reason),
         reasonDetail: REASONS.find(({ id }) => id === form.reason)!.detailRequired
           ? (form.reasonDetail ?? null)
@@ -354,7 +390,7 @@ export function vacancePosteHandlers(
       return new HttpResponse(null, { status: 204 });
     }),
     http.delete(VACANCE_PATH, ({ params }) => {
-      vacances.delete(String(params.magistratId));
+      vacances.delete(magistratKeyOf(params));
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(ATTACHMENT_PATH, ({ params }) =>
@@ -362,7 +398,7 @@ export function vacancePosteHandlers(
     ),
     http.patch(ATTACHMENT_PATH, async ({ params, request }) => {
       const { name } = (await request.json()) as { name: string };
-      const vacance = vacances.get(String(params.magistratId));
+      const vacance = vacances.get(magistratKeyOf(params));
       if (vacance) {
         vacance.attachments = vacance.attachments.map((attachment) =>
           attachment.id === params.fileId
@@ -373,7 +409,7 @@ export function vacancePosteHandlers(
       return new HttpResponse(null, { status: 204 });
     }),
     http.delete(ATTACHMENT_PATH, ({ params }) => {
-      const vacance = vacances.get(String(params.magistratId));
+      const vacance = vacances.get(magistratKeyOf(params));
       if (vacance) vacance.attachments = vacance.attachments.filter(({ id }) => id !== params.fileId);
       return new HttpResponse(null, { status: 204 });
     }),

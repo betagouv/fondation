@@ -16,6 +16,8 @@ export class MagistratPropositionsFinder {
 
   /** the earliest proposition each magistrat is still awaiting */
   async byMagistrats(query: { magistratIds: readonly string[] }): Promise<Map<string, MagistratProposition>> {
+    if (query.magistratIds.length === 0) return new Map();
+
     const propositions = await this.sessions.internalFindMagistratsPropositions(query);
     const proposed = [...propositions.values()].flat();
     const propositionIds = new Set(proposed.map(({ id }) => id));

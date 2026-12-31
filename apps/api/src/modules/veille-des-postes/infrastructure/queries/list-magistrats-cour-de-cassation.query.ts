@@ -30,9 +30,11 @@ import { type AlertDeadline, alertRulesOf, alertsOf, type PosteAlert } from '../
 import { commentPreviewOf } from '../../domain/poste-comment';
 import { type PosteStatus, posteStatusOf } from '../../domain/poste-status';
 import { sortedByUrgency } from '../../domain/poste-urgency';
+import { courDeCassationVacancesOf } from '../../domain/vacance-poste';
 import { readsVacanceDetails, type VeilleDesPostesReader } from '../../domain/veille-des-postes-reader';
 import { commentPreviewSchema } from '../comment-preview';
 import type { ListMagistratsCourDeCassationDto } from '../dtos/veille-des-postes.dto';
+import { DeclaredVacanceFinder } from '../finders/declared-vacance.finder';
 import { MagistratPropositionsFinder } from '../finders/magistrat-propositions.finder';
 import {
   alertJson,
@@ -49,6 +51,7 @@ export class ListMagistratsCourDeCassationQuery {
     private readonly appelsACandidatures: AppelsACandidaturesService,
     private readonly clock: Clock,
     private readonly db: Db,
+    private readonly declaredVacances: DeclaredVacanceFinder,
     private readonly propositions: MagistratPropositionsFinder,
   ) {}
 
@@ -66,6 +69,7 @@ export class ListMagistratsCourDeCassationQuery {
     const withDetails = readsVacanceDetails(query.reader);
     const { fonctionIds, gradeIds, ranks } = rankedLolfiPostes();
     const search = query.search?.trim() ? toMagistratFullTextQuery(query.search) : null;
+    const vacances = courDeCassationVacancesOf(await this.declaredVacances.all());
     const magistrats = await this.db.tx.$queryRawTyped(
       listMagistratsCourDeCassationRawQuery(
         COUR_DE_CASSATION_ID,
@@ -73,13 +77,15 @@ export class ListMagistratsCourDeCassationQuery {
         // an empty grade stands for any grade: TypedSQL types the list without null
         gradeIds.map((gradeId) => gradeId ?? ''),
         ranks,
+        vacances.map(({ magistratId }) => magistratId),
+        vacances.map(({ posteId }) => posteId),
         search,
         query.sorting.sortBy ?? null,
         query.sorting.sortDesc,
       ),
     );
     const propositions = await this.propositions.byMagistrats({
-      magistratIds: magistrats.map(({ id }) => id),
+      magistratIds: magistrats.flatMap(({ id, isHeld }) => (isHeld ? [id] : [])),
     });
     const today = DateOnly.fromInstantInParis(this.clock.now());
 
@@ -96,16 +102,19 @@ export class ListMagistratsCourDeCassationQuery {
               startDate: vacanceStartDate,
             }
           : null;
-      const alerts = alertsOf(
-        {
-          birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
-          civility: civilityOf(magistrat.civility),
-          installationDate,
-          proposition: propositions.get(magistrat.id) ?? null,
-        },
-        alertRulesOf(fonction),
-        today,
-      );
+      const held = magistrat.isHeld ?? false;
+      const alerts = held
+        ? alertsOf(
+            {
+              birthDate: DateOnly.fromOptionalUtcDate(magistrat.birthDate),
+              civility: civilityOf(magistrat.civility),
+              installationDate,
+              proposition: propositions.get(magistrat.id) ?? null,
+            },
+            alertRulesOf(fonction),
+            today,
+          )
+        : [];
       return {
         alerts,
         fonction,
@@ -114,6 +123,7 @@ export class ListMagistratsCourDeCassationQuery {
           commentPreview: commentPreviewOf(magistrat.comment),
           id: magistrat.id,
           name: magistratFullName(magistrat),
+          posteId: magistrat.posteId,
           title: magistratCourDeCassationTitle({
             civility: civilityOf(magistrat.civility),
             fonction,
@@ -121,7 +131,7 @@ export class ListMagistratsCourDeCassationQuery {
           }),
         },
         service,
-        status: posteStatusOf({ alertCount: alerts.length, held: true, vacance }, today),
+        status: posteStatusOf({ alertCount: alerts.length, held, vacance }, today),
         vacanceStartDate,
       };
     });
@@ -174,6 +184,7 @@ export class ListedMagistratsCourDeCassationDto extends createPaginatedZodDto(
       commentPreview: commentPreviewSchema.nullable(),
       id: z.string(),
       name: z.string(),
+      posteId: z.number().int(),
       title: z.string(),
     }),
     service: z.object({ id: z.enum(SERVICE_TYPES), label: z.string() }),

@@ -5,9 +5,14 @@ import { Prisma } from '../../../../generated/prisma/client';
 import { assertNever } from '../../../../utils/assert-never';
 import { Clock } from '../../../framework/clock';
 import { Db } from '../../../framework/database';
-import { PosteComment, PosteCommentErased, PosteCommentWritten } from '../../domain/poste-comment';
-import { hasLapsed } from '../../domain/vacance-poste';
+import {
+  hasCommentLapsed,
+  PosteComment,
+  PosteCommentErased,
+  PosteCommentWritten,
+} from '../../domain/poste-comment';
 import { CommentedPosteFinder } from '../finders/commented-poste.finder';
+import { DeclaredVacanceFinder } from '../finders/declared-vacance.finder';
 
 @Injectable()
 export class PosteCommentRepository {
@@ -15,19 +20,43 @@ export class PosteCommentRepository {
     private readonly clock: Clock,
     private readonly commentedPostes: CommentedPosteFinder,
     private readonly db: Db,
+    private readonly declaredVacances: DeclaredVacanceFinder,
   ) {}
 
+  /**
+   * every comment that has lapsed: only once a whole import succeeded, since a failed one may have moved magistrats
+   * by mistake
+   */
   @Transactional(Propagation.Mandatory)
   async deleteLapsed(): Promise<number> {
+    return this.deleteLapsedAmong({});
+  }
+
+  /** the comment on one magistrat, which the withdrawal of their vacance may have made lapse */
+  @Transactional(Propagation.Mandatory)
+  async deleteLapsedOfMagistrat({
+    magistratId,
+    posteId,
+  }: {
+    magistratId: string;
+    posteId: number;
+  }): Promise<void> {
+    await this.deleteLapsedAmong({ magistratId, posteId });
+  }
+
+  private async deleteLapsedAmong(where: Prisma.PosteCommentWhereInput): Promise<number> {
     const comments = await this.db.tx.posteComment.findMany({
       select: {
         magistrat: { select: { currentPosteId: true, status: true } },
         magistratId: true,
         posteId: true,
       } satisfies Prisma.PosteCommentSelect,
+      where,
     });
+    if (comments.length === 0) return 0;
 
-    const lapsed = comments.filter((comment) => hasLapsed(comment, comment.magistrat));
+    const vacances = await this.declaredVacances.all();
+    const lapsed = comments.filter((comment) => hasCommentLapsed(comment, vacances));
     if (lapsed.length === 0) return 0;
 
     await this.db.tx.posteComment.deleteMany({
@@ -42,9 +71,8 @@ export class PosteCommentRepository {
     return PosteComment.of(await this.commentedPostes.ofJuridiction(query));
   }
 
-  /** the comment of the poste the magistrat holds today */
   @Transactional(Propagation.Mandatory)
-  async findOfMagistrat(query: { magistratId: string }): Promise<PosteComment> {
+  async findOfMagistrat(query: { magistratId: string; posteId: number }): Promise<PosteComment> {
     return PosteComment.of(await this.commentedPostes.ofMagistrat(query));
   }
 

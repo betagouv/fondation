@@ -1,6 +1,6 @@
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { type MouseEvent, type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 
@@ -21,6 +21,7 @@ import {
   useDataTableSearch,
   useDataTableUrlState,
 } from '@/shared/ui/data-table';
+import { onceModalsClosed } from '@/shared/ui/modal';
 import { SearchInput } from '@/shared/ui/search-input';
 import { formatDateOnly } from '@/utils/date-only.util';
 import { knownValues } from '@/utils/known-values.utils';
@@ -53,11 +54,16 @@ const COLUMNS_BESIDE_SIDE_PANEL = { status: false };
 
 const h = createColumnHelper<MagistratCourDeCassation>();
 
+/** several magistrats share a poste of the Cour de cassation */
+function rowIdOf({ magistrat }: MagistratCourDeCassation): string {
+  return `${magistrat.id} ${magistrat.posteId}`;
+}
+
 function editedPosteOf(row: MagistratCourDeCassation): EditedPoste {
   return {
     alerts: row.alerts,
-    commented: { magistratId: row.magistrat.id },
-    id: row.magistrat.id,
+    commented: { magistratId: row.magistrat.id, posteId: row.magistrat.posteId },
+    id: rowIdOf(row),
     installationDate: row.installationDate,
     juridictionLabel: null,
     magistrat: row.magistrat,
@@ -66,12 +72,13 @@ function editedPosteOf(row: MagistratCourDeCassation): EditedPoste {
 }
 
 function useMagistratsCourDeCassationColumns(props: {
-  onMagistratOpened: (event: MouseEvent, magistratId: string) => void;
   onPosteOpened: (row: MagistratCourDeCassation) => void;
+  /** a link of a row leaves the page: the row comes back into view on return */
+  onRowLinkClick: (event: MouseEvent, rowId: string) => void;
   statusAndAlertCounts: StatusAndAlertCounts;
 }) {
   const { formatMessage } = useIntl();
-  const { onMagistratOpened, onPosteOpened, statusAndAlertCounts } = props;
+  const { onPosteOpened, onRowLinkClick, statusAndAlertCounts } = props;
 
   return useMemo(
     () => [
@@ -80,10 +87,11 @@ function useMagistratsCourDeCassationColumns(props: {
           <div className="flex flex-col items-start gap-1 leading-6">
             <MagistratLink
               commentPreview={getValue().commentPreview}
-              hasLeftPoste={row.original.status.id === 'VACANT'}
+              isVacant={row.original.status.id === 'VACANT'}
               magistrat={getValue()}
-              onClick={onMagistratOpened}
+              onClick={onRowLinkClick}
               onCommentOpened={() => onPosteOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
             {row.original.service.id === 'EXTRAORDINARY' && (
               <span className="text-xs leading-6">{row.original.service.label}</span>
@@ -121,7 +129,7 @@ function useMagistratsCourDeCassationColumns(props: {
         sortDescFirst: false,
       }),
     ],
-    [formatMessage, onMagistratOpened, onPosteOpened, statusAndAlertCounts],
+    [formatMessage, onPosteOpened, onRowLinkClick, statusAndAlertCounts],
   );
 }
 
@@ -218,18 +226,27 @@ export function MagistratsCourDeCassationTable(props: {
     onEndReached: fetchMore,
     totalCount: magistrats?.totalCount ?? 0,
   });
+  const { discard } = editing;
+  const tableRef = useRef<HTMLDivElement>(null);
+  // their row and its button leave with them: the tab above the table takes the focus, without scrolling back to it
+  const closeOnMagistratGone = useCallback(() => {
+    discard();
+    onceModalsClosed(() =>
+      tableRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true }),
+    );
+  }, [discard]);
   // the row of the side panel or the one left for a magistrat's page
   const highlightedRowId = editing.edited?.id ?? revealedRowId;
   const table = useReactTable({
     columns: useMagistratsCourDeCassationColumns({
-      onMagistratOpened: remember,
       onPosteOpened: editing.open,
+      onRowLinkClick: remember,
       statusAndAlertCounts,
     }),
     data: items,
     enableSortingRemoval: false,
     getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.magistrat.id,
+    getRowId: rowIdOf,
     manualFiltering: true,
     manualSorting: true,
     onColumnFiltersChange,
@@ -263,6 +280,7 @@ export function MagistratsCourDeCassationTable(props: {
         )}
       <div
         className={clsx('w-full transition-[width] duration-300 ease-out', editing.edited && 'md:w-[52%]')}
+        ref={tableRef}
       >
         {props.fonctionHeader(
           // only the current tab beside the side panel, like the tabs of the page
@@ -299,6 +317,7 @@ export function MagistratsCourDeCassationTable(props: {
         isLeaveBlocked={editing.isLeaveBlocked}
         onClose={editing.close}
         onLeaveBlockedChange={editing.setLeaveBlocked}
+        onMagistratGone={closeOnMagistratGone}
         onNext={editing.next}
         onPrevious={editing.previous}
       />

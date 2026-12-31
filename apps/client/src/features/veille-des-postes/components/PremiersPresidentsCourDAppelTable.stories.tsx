@@ -10,11 +10,12 @@ import type { ListedPremiersPresidentsCourDAppelDto } from '@api/types';
 
 import { PremiersPresidentsCourDAppelTable } from './PremiersPresidentsCourDAppelTable';
 import {
-  storyStatusFor,
-  vacancePosteHandlers,
+  STORY_FORMER_MAGISTRAT,
   storyCommentPreviewOf,
   storyCounts,
   storyMagistratOf,
+  storyStatusFor,
+  vacancePosteHandlers,
 } from './veille-des-postes.story-fixtures';
 
 type CourDAppel = ListedPremiersPresidentsCourDAppelDto['items'][number];
@@ -70,6 +71,8 @@ const LAST_NAMES = [
 ];
 const FIRST_NAMES = ['Claire', 'Karim', 'Hélène', 'Mamadou', 'Pierre', 'Léa', 'Sophie'];
 
+/** one of the rows without installation date */
+const FORMER_MAGISTRAT_JURIDICTION = 4;
 const VACANT_JURIDICTION = 9;
 
 const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
@@ -83,7 +86,9 @@ const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
         magistrat: null,
       }
     : {
-        ...storyMagistratOf(index, { held: true, movesAfterSevenYears: true }),
+        ...(index === FORMER_MAGISTRAT_JURIDICTION
+          ? STORY_FORMER_MAGISTRAT
+          : storyMagistratOf(index, { held: true, movesAfterSevenYears: true })),
         candidatureCount: index % 4,
         commentPreview: storyCommentPreviewOf(index),
         installationDate:
@@ -94,6 +99,7 @@ const COURS_D_APPEL: CourDAppel[] = JURIDICTIONS.map((label, index) =>
         magistrat: {
           id: `magistrat-${index}`,
           name: `${LAST_NAMES[index % LAST_NAMES.length]} ${FIRST_NAMES[index % FIRST_NAMES.length]}`,
+          posteId: index,
           title: `Premier président de la ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
         },
       },
@@ -164,7 +170,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une ligne par cour d\'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d\'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans magistrat est "Vacant". La recherche porte sur le ressort et sur le magistrat. Le filtre "Alerte / statut" donne le nombre de cours de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
+          'Une ligne par cour d\'appel, par ordre alphabétique du ressort, avec son premier président. Le tribunal supérieur d\'appel de Saint-Pierre-et-Miquelon a aussi sa ligne avec son président. Une juridiction sans magistrat est "Vacant". Si une vacance était déclarée avant le départ du magistrat, il reste affiché en gris avec "N\'occupe plus le poste". La recherche porte sur le ressort et sur le magistrat. Le filtre "Alerte / statut" donne le nombre de cours de chaque valeur. La story ne filtre pas, c\'est l\'API qui le fait. En défilant, l\'en-tête se colle en haut et le compteur des lignes vues apparaît à côté du titre, par pages de 20. La colonne "Candidatures" donne le nombre de candidatures en cours pour la juridiction et, s\'il y en a, mène à leur liste.',
       },
     },
     layout: 'fullscreen',

@@ -6,13 +6,14 @@ import { Clock } from '../../../framework/clock';
 import { transactionalTest } from '../../../framework/database/transactional-test';
 
 import { CommentedPosteFinder } from './commented-poste.finder';
-import type { HeldPoste, HeldPosteFinder } from './held-poste.finder';
+import type { HeldPoste, HeldPosteFinder, LeftPoste } from './held-poste.finder';
 
 const HELD: HeldPoste = {
   birthDate: null,
   civility: null,
   installationDate: null,
   juridictionId: 'TJ  GRASSE',
+  magistratTenure: 'CURRENT',
   posteId: 7,
   watched: 'PRESIDENT_TRIBUNAL_JUDICIAIRE',
 };
@@ -20,7 +21,7 @@ const HELD: HeldPoste = {
 describe('CommentedPosteFinder', () => {
   let heldPostes: MockProxy<HeldPosteFinder>;
   let ofJuridiction: (juridictionId: string) => Promise<unknown>;
-  let ofMagistrat: (magistratId: string) => Promise<unknown>;
+  let ofMagistrat: () => Promise<unknown>;
   let prisma: {
     $transaction: (fn: (client: object) => Promise<unknown>) => Promise<unknown>;
     juridiction: MockProxy<JuridictionDelegate>;
@@ -33,7 +34,7 @@ describe('CommentedPosteFinder', () => {
     const finder = new CommentedPosteFinder(new Clock(), db, heldPostes);
 
     ofJuridiction = (juridictionId) => inTransaction(() => finder.ofJuridiction({ juridictionId }));
-    ofMagistrat = (magistratId) => inTransaction(() => finder.ofMagistrat({ magistratId }));
+    ofMagistrat = () => inTransaction(() => finder.ofMagistrat({ magistratId: 'magistrat', posteId: 7 }));
   });
 
   it('does not find a juridiction that no table lists', async () => {
@@ -63,15 +64,18 @@ describe('CommentedPosteFinder', () => {
     await expect(ofJuridiction('TJ  GRASSE')).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
   });
 
-  it('gives a magistrat of the Cour de cassation a comment of their own', async () => {
-    heldPostes.byMagistrat.mockResolvedValue({ ...HELD, juridictionId: 'CC  PARIS', watched: 'CONSEILLER' });
+  it.each<[string, HeldPoste | LeftPoste]>([
+    ['a magistrat', { ...HELD, juridictionId: 'CC  PARIS', watched: 'CONSEILLER' }],
+    ['a former magistrat', { juridictionId: 'CC  PARIS', magistratTenure: 'FORMER', watched: 'CONSEILLER' }],
+  ])('gives %s of the Cour de cassation a comment of their own', async (_, poste) => {
+    heldPostes.byMagistrat.mockResolvedValue(poste);
 
-    await expect(ofMagistrat('magistrat')).resolves.toEqual({ magistratId: 'magistrat', posteId: 7 });
+    await expect(ofMagistrat()).resolves.toEqual({ magistratId: 'magistrat', posteId: 7 });
   });
 
   it('gives the head of a juridiction the comment of their juridiction', async () => {
     heldPostes.byMagistrat.mockResolvedValue(HELD);
 
-    await expect(ofMagistrat('magistrat')).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
+    await expect(ofMagistrat()).resolves.toEqual({ juridictionId: 'TJ  GRASSE' });
   });
 });

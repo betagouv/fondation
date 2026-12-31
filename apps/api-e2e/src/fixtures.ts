@@ -130,6 +130,15 @@ export const test = base
     'magistratId',
     async ({ knownMagistrats }) => (await knownMagistrats({ firstName: 'ETIENNE', lastName: 'TREVOUX' }))[0].id,
   )
+  /** the poste LOLFI gives a magistrat today for those a table may not list, such as one of several presidents */
+  .extend('heldPosteOf', ({ sql }) => async (magistratId: string) => {
+    const [magistrat] = await sql<{ posteId: number }[]>`
+      select current_poste_id::int as "posteId"
+      from data_administration_context.magistrat
+      where id = ${magistratId}
+    `;
+    return { magistratId, posteId: magistrat!.posteId };
+  })
   .extend('sendCandidature', async ({ apiClients }) => {
     const site = await apiClients.authenticated({ scopes: ['candidatures:write'] });
 

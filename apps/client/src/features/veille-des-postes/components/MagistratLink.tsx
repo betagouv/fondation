@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { MouseEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
@@ -10,11 +11,14 @@ import { PosteCommentPreview } from './PosteCommentPreview';
 
 export function MagistratLink(props: {
   commentPreview: CommentPreview | null;
-  /** LOLFI keeps them on a vacant poste until it names a new one */
-  hasLeftPoste?: boolean;
+  /** the date of their declared vacance is past, or it is kept since they left their poste */
+  isVacant?: boolean;
+  /** where one magistrat can have two rows: the vacance they left on their former juridiction and their new juridiction */
+  juridictionLabel?: string;
   magistrat: { id: string; name: string };
-  onClick: (event: MouseEvent, magistratId: string) => void;
+  onClick: (event: MouseEvent, rowId: string) => void;
   onCommentOpened: () => void;
+  rowId: string;
 }) {
   const { formatMessage } = useIntl();
   const { id, name } = props.magistrat;
@@ -26,8 +30,11 @@ export function MagistratLink(props: {
     <div className="flex flex-col items-start">
       <div className="leading-6">
         <Link
-          className="fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone"
-          onClick={(event) => props.onClick(event, id)}
+          className={clsx(
+            'fr-link fr-link--sm fr-icon-account-circle-fill fr-link--icon-left box-decoration-clone',
+            props.isVacant && 'text-(--text-mention-grey)!',
+          )}
+          onClick={(event) => props.onClick(event, props.rowId)}
           to={getMagistratDetailsPath({ context: magistratContext, magistratId: id })}
         >
           {name}
@@ -36,10 +43,17 @@ export function MagistratLink(props: {
           className="fr-ml-1v"
           commentPreview={props.commentPreview}
           onOpen={props.onCommentOpened}
-          openLabel={formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })}
+          openLabel={
+            props.juridictionLabel
+              ? formatMessage(
+                  { defaultMessage: 'Lire le commentaire du poste de {name}, {juridiction}' },
+                  { juridiction: props.juridictionLabel, name },
+                )
+              : formatMessage({ defaultMessage: 'Lire le commentaire du poste de {name}' }, { name })
+          }
         />
       </div>
-      {props.hasLeftPoste && (
+      {props.isVacant && (
         <span className="text-xs leading-5 text-(--text-mention-grey)">
           <FormattedMessage defaultMessage="N'occupe plus le poste" />
         </span>

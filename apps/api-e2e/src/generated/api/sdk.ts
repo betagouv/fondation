@@ -1330,17 +1330,17 @@ export class veilleDesPostes {
     }
     
     public static withdrawVacancePoste<ThrowOnError extends boolean = false>(options: Options<WithdrawVacancePosteData, ThrowOnError>): RequestResult<WithdrawVacancePosteResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<WithdrawVacancePosteResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance', ...options });
+        return (options.client ?? client).delete<WithdrawVacancePosteResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance', ...options });
     }
     
     public static findVacancePoste<ThrowOnError extends boolean = false>(options: Options<FindVacancePosteData, ThrowOnError>): RequestResult<FindVacancePosteResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindVacancePosteResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance', ...options });
+        return (options.client ?? client).get<FindVacancePosteResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance', ...options });
     }
     
     public static declareVacancePoste<ThrowOnError extends boolean = false>(options: Options<DeclareVacancePosteData, ThrowOnError>): RequestResult<DeclareVacancePosteResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<DeclareVacancePosteResponses, unknown, ThrowOnError>({
             ...formDataBodySerializer,
-            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance',
+            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance',
             ...options,
             headers: {
                 'Content-Type': null,
@@ -1381,12 +1381,12 @@ export class veilleDesPostes {
     }
     
     public static findPosteComment<ThrowOnError extends boolean = false>(options: Options<FindPosteCommentData, ThrowOnError>): RequestResult<FindPosteCommentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<FindPosteCommentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire', ...options });
+        return (options.client ?? client).get<FindPosteCommentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/commentaire', ...options });
     }
     
     public static writePosteComment<ThrowOnError extends boolean = false>(options: Options<WritePosteCommentData, ThrowOnError>): RequestResult<WritePosteCommentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).put<WritePosteCommentResponses, unknown, ThrowOnError>({
-            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire',
+            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/commentaire',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -1396,16 +1396,16 @@ export class veilleDesPostes {
     }
     
     public static removeVacancePosteAttachment<ThrowOnError extends boolean = false>(options: Options<RemoveVacancePosteAttachmentData, ThrowOnError>): RequestResult<RemoveVacancePosteAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RemoveVacancePosteAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}', ...options });
+        return (options.client ?? client).delete<RemoveVacancePosteAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}', ...options });
     }
     
     public static openVacancePosteAttachment<ThrowOnError extends boolean = false>(options: Options<OpenVacancePosteAttachmentData, ThrowOnError>): RequestResult<OpenVacancePosteAttachmentResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<OpenVacancePosteAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}', ...options });
+        return (options.client ?? client).get<OpenVacancePosteAttachmentResponses, unknown, ThrowOnError>({ url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}', ...options });
     }
     
     public static renameVacancePosteAttachment<ThrowOnError extends boolean = false>(options: Options<RenameVacancePosteAttachmentData, ThrowOnError>): RequestResult<RenameVacancePosteAttachmentResponses, unknown, ThrowOnError> {
         return (options.client ?? client).patch<RenameVacancePosteAttachmentResponses, unknown, ThrowOnError>({
-            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}',
+            url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

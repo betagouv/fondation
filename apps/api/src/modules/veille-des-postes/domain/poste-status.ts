@@ -30,8 +30,9 @@ type Status = {
 };
 
 /**
- * a poste without magistrat is vacant. A vacance declared on its magistrat makes it vacant from its start date
- * and likely to be until then. Otherwise an alert makes it likely to become vacant
+ * a poste without magistrat is vacant, with the reason and the date of the vacance its former magistrat left. A
+ * vacance declared on its magistrat makes it vacant from its start date and likely to be until then. Otherwise an
+ * alert makes it likely to become vacant
  */
 export function posteStatusOf(
   poste: {
@@ -41,25 +42,21 @@ export function posteStatusOf(
   },
   today: DateOnly,
 ): Status {
-  if (!poste.held) return { detail: null, hint: null, id: 'VACANT', label: LABELS.VACANT, reason: null };
-
-  const { vacance } = poste;
+  const { alertCount, held, vacance } = poste;
   if (vacance) {
-    const reason = statusReasonOf(vacance.reason);
-    const date = frenchDate(vacance.startDate);
-    // the detail of "other" can be long: the tables show it on hover
-    const hint = isDetailRequired(vacance.reason) ? vacance.reasonDetail : null;
-    return vacance.startDate.toDate().getTime() <= today.toDate().getTime()
-      ? { detail: `Depuis le ${date}`, hint, id: 'VACANT', label: LABELS.VACANT, reason }
-      : {
-          detail: `À compter du ${date}`,
-          hint,
-          id: 'MAY_BECOME_VACANT',
-          label: LABELS.MAY_BECOME_VACANT,
-          reason,
-        };
+    const hasStarted = vacance.startDate.toDate().getTime() <= today.toDate().getTime();
+    const id = held && !hasStarted ? 'MAY_BECOME_VACANT' : 'VACANT';
+    return {
+      detail: `${hasStarted ? 'Depuis le' : 'À compter du'} ${frenchDate(vacance.startDate)}`,
+      // the detail of "other" can be long: the tables show it on hover
+      hint: isDetailRequired(vacance.reason) ? vacance.reasonDetail : null,
+      id,
+      label: LABELS[id],
+      reason: statusReasonOf(vacance.reason),
+    };
   }
 
-  const id = poste.alertCount > 0 ? 'MAY_BECOME_VACANT' : 'OCCUPIED';
+  const heldStatus = alertCount > 0 ? 'MAY_BECOME_VACANT' : 'OCCUPIED';
+  const id = held ? heldStatus : 'VACANT';
   return { detail: null, hint: null, id, label: LABELS[id], reason: null };
 }

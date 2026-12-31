@@ -31,7 +31,7 @@ function notFound(): unknown {
 }
 
 function renderSection(
-  poste: CommentedPoste = { magistratId: 'magistrat' },
+  poste: CommentedPoste = { magistratId: 'magistrat', posteId: 1 },
   page: string = ROUTE_PATHS.SG.CSM.VEILLE_DES_POSTES,
 ) {
   const client = new QueryClient({
@@ -56,7 +56,7 @@ function renderSection(
 describe('PosteCommentSection', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('frees the side panel once the comment is gone even with a change typed', async () => {
+  it('keeps what is typed and the focus once the poste is gone but frees the side panel', async () => {
     const find = vi.spyOn($api.veilleDesPostes, 'findPosteComment').mockResolvedValue(found(null));
     const { client, onDirtyChange } = renderSection();
     const user = userEvent.setup();
@@ -68,7 +68,19 @@ describe('PosteCommentSection', () => {
     await client.invalidateQueries();
 
     await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
-    expect(screen.queryByRole('textbox', { name: 'Commentaire' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Commentaire' })).toHaveValue('Souhaite partir');
+    expect(screen.getByRole('textbox', { name: 'Commentaire' })).toHaveFocus();
+
+    await user.click(document.body);
+    expect(screen.queryByText(/Cliquez sur Valider pour sauvegarder/)).not.toBeInTheDocument();
+  });
+
+  it('shows nothing when the poste is already gone at the first reading', async () => {
+    vi.spyOn($api.veilleDesPostes, 'findPosteComment').mockRejectedValue(notFound());
+    renderSection();
+
+    await waitFor(() => expect(screen.queryByRole('heading')).not.toBeInTheDocument());
+    expect(screen.queryByText("Le commentaire n'a pas pu être chargé")).not.toBeInTheDocument();
   });
 
   it('reads and writes the comment of a juridiction on the path of its juridiction', async () => {

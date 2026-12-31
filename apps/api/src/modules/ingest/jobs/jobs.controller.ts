@@ -1,9 +1,10 @@
-import { Controller, Get, HttpStatus, Param, ParseIntPipe, Query, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, Query, UsePipes } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { ZodResponse, ZodValidationPipe } from 'nestjs-zod';
 
 import { PrismaJobStatusEnum } from '../../../generated/prisma/enums';
 import { ApiPaginated, Pagination, QueryPagination } from '../../framework/pagination';
+import { ParseInt32Pipe } from '../../framework/pipes';
 import { HasRole } from '../../simple-auth';
 
 import { ListJobsQueryDto } from './jobs.dto';
@@ -37,7 +38,7 @@ export class JobsController {
   @Get('/:jobId')
   @HasRole('ADMIN')
   @ZodResponse({ status: HttpStatus.OK, type: DetailedJobDto })
-  detailsJob(@Param('jobId', ParseIntPipe) jobId: number): Promise<DetailedJobDto> {
+  detailsJob(@Param('jobId', ParseInt32Pipe) jobId: number): Promise<DetailedJobDto> {
     return this.jobs.detailsJob({ jobId });
   }
 }

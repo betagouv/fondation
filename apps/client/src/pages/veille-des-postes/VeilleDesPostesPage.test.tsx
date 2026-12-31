@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frFormat } from '@/i18n/formats';
@@ -41,7 +41,7 @@ const ROW = {
   candidatureCount: 2,
   commentPreview: null,
   installationDate: null,
-  magistrat: { id: 'magistrat', name: 'CARON Hélène', title: 'Première présidente' },
+  magistrat: { id: 'magistrat', name: 'CARON Hélène', posteId: 1, title: 'Première présidente' },
   status: { detail: null, hint: null, id: 'OCCUPIED' as const, label: 'Occupé', reason: null },
 };
 
@@ -55,7 +55,10 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        juridiction: { id: index === 0 ? 'CA-LYON' : `CA-${index}`, label: "Cour d'appel de Lyon" },
+        juridiction:
+          index === 0
+            ? { id: 'CA-LYON', label: "Cour d'appel de Lyon" }
+            : { id: `CA-${index}`, label: "Cour d'appel de Dijon" },
       })),
     } satisfies ListedPremiersPresidentsCourDAppelDto,
   } as never);
@@ -67,20 +70,25 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
       ...PAGE,
       items: rows.map((row, index) => ({
         ...row,
-        juridiction: { id: index === 0 ? 'TJ-LYON' : `TJ-${index}`, label: 'Tribunal judiciaire de Lyon' },
+        juridiction:
+          index === 0
+            ? { id: 'TJ-LYON', label: 'Tribunal judiciaire de Lyon' }
+            : { id: `TJ-${index}`, label: 'Tribunal judiciaire de Dijon' },
         ressort: { id: 'CA-LYON', label: 'Lyon' },
       })),
       ressorts: [],
     } satisfies ListedPresidentsTribunalJudiciaireDto,
   } as never);
 
+  // the row left for a magistrat's page is kept in the history of the browser
+  window.history.replaceState(null, '', path);
   render(
     <IntlProvider defaultLocale="fr" formats={frFormat} locale="fr">
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <NuqsTestingAdapter>
           <ToastProvider>
             <ConfirmModalProvider>
-              <MemoryRouter initialEntries={[path]}>
+              <BrowserRouter>
                 <Routes>
                   <Route element={<VeilleDesPostesPage />} path={PATHS.VEILLE_DES_POSTES}>
                     <Route element={<CoursDAppelTab />} path={PATHS.VEILLE_DES_POSTES_COURS_D_APPEL} />
@@ -89,8 +97,9 @@ function renderPage(path: string, rows: Row[] = [ROW]) {
                       path={PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES}
                     />
                   </Route>
+                  <Route element={null} path="*" />
                 </Routes>
-              </MemoryRouter>
+              </BrowserRouter>
             </ConfirmModalProvider>
           </ToastProvider>
         </NuqsTestingAdapter>
@@ -125,8 +134,8 @@ describe('VeilleDesPostesPage', () => {
   });
 
   it.each([
-    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel de Lyon"],
-    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire de Lyon'],
+    [PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, "Cour d'appel"],
+    [PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES, 'Tribunal judiciaire'],
   ])('names the poste in the buttons of its row from %s', async (path, juridiction) => {
     const commented = { commentPreview: { isCut: true, text: 'Souhaite partir…' } };
     renderPage(path, [
@@ -135,10 +144,81 @@ describe('VeilleDesPostesPage', () => {
     ]);
 
     expect(
-      await screen.findByRole('button', { name: 'Lire le commentaire du poste de CARON Hélène' }),
+      await screen.findByRole('button', {
+        name: `Lire le commentaire du poste de CARON Hélène, ${juridiction} de Lyon`,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${juridiction}` }),
+      screen.getByRole('button', { name: `Lire le commentaire de la juridiction ${juridiction} de Dijon` }),
     ).toBeInTheDocument();
   });
+
+  it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
+    'greys out only the magistrat who left their poste from %s',
+    async (path) => {
+      renderPage(path, [
+        { ...ROW, status: { ...ROW.status, id: 'VACANT', label: 'Vacant' } },
+        { ...ROW, magistrat: { ...ROW.magistrat, id: 'in-post', name: 'PETIT Paul' } },
+      ]);
+
+      const greyed = 'text-(--text-mention-grey)!';
+      expect(await screen.findByRole('link', { name: 'CARON Hélène' })).toHaveClass(greyed);
+      expect(screen.getByRole('link', { name: 'PETIT Paul' })).not.toHaveClass(greyed);
+      expect(screen.getByText("N'occupe plus le poste").closest('[role="row"], tr')).toHaveTextContent(
+        'CARON Hélène',
+      );
+    },
+  );
+
+  describe('with the same magistrat on two juridictions', () => {
+    const commented = { ...ROW, commentPreview: { isCut: true, text: 'Souhaite partir…' } };
+    const rows = [
+      commented,
+      { ...commented, magistrat: { ...ROW.magistrat, posteId: 2, title: 'Présidente' } },
+    ];
+
+    it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
+      'opens the poste of the row clicked from %s',
+      async (path) => {
+        const findVacancePoste = vi
+          .spyOn($api.veilleDesPostes, 'findVacancePoste')
+          .mockReturnValue(new Promise(() => {}) as never);
+        renderPage(path, rows);
+
+        fireEvent.click(
+          await screen.findByRole('button', {
+            name: /^Lire le commentaire du poste de CARON Hélène, .* de Dijon$/,
+          }),
+        );
+
+        expect(await screen.findByText('Présidente')).toBeInTheDocument();
+        expect(highlightedRows()).toEqual(['2']);
+        expect(findVacancePoste).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ path: { magistratId: 'magistrat', posteId: 2 } }),
+        );
+      },
+    );
+
+    it.each([PATHS.VEILLE_DES_POSTES_COURS_D_APPEL, PATHS.VEILLE_DES_POSTES_TRIBUNAUX_JUDICIAIRES])(
+      'highlights on return only the row left from %s',
+      async (path) => {
+        renderPage(path, rows);
+
+        const links = await screen.findAllByRole('link', { name: 'CARON Hélène' });
+        fireEvent.click(links[1]!);
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        act(() => window.history.back());
+
+        await screen.findByRole('table');
+        expect(highlightedRows()).toEqual(['2']);
+      },
+    );
+  });
 });
+
+function highlightedRows() {
+  return screen
+    .getAllByRole('row')
+    .filter((row) => row.classList.contains('bg-(--background-alt-blue-france)'))
+    .map((row) => row.getAttribute('aria-rowindex'));
+}

@@ -114,8 +114,11 @@ export function isSameVivierPoste(poste: VivierPoste, other: VivierPoste): boole
 export const VIVIER_DEFAULT_SORTING: VivierSorting = [{ desc: true, id: 'submittedOn' }];
 export const VIVIER_PAGE_SIZE = 20;
 
-export type CommentedPoste = { juridictionId: string } | { magistratId: string };
 export type VacancePoste = NonNullable<FoundVacancePosteDto['vacance']>;
+/** a vacance is declared on a magistrat and one poste: a juridiction has a poste per grade */
+export type MagistratPoste = { magistratId: string; posteId: number };
+/** the magistrats of the Cour de cassation share their fonctions: each one is commented on their own */
+export type CommentedPoste = { juridictionId: string } | MagistratPoste;
 export type VacanceReason = FoundVacancePosteDto['reasons'][number]['id'];
 
 const veilleDesPostesKeys = {
@@ -127,7 +130,8 @@ const veilleDesPostesKeys = {
     ['veilleDesPostes', 'premiersPresidentsCourDAppel', props] as const,
   presidentsTribunalJudiciaire: (props: PresidentsTribunalJudiciaireList) =>
     ['veilleDesPostes', 'presidentsTribunalJudiciaire', props] as const,
-  vacancePoste: (magistratId: string) => ['veilleDesPostes', 'vacancePoste', magistratId] as const,
+  vacancePoste: ({ magistratId, posteId }: MagistratPoste) =>
+    ['veilleDesPostes', 'vacancePoste', magistratId, posteId] as const,
   vivier: (props: Vivier) => ['veilleDesPostes', 'vivier', props] as const,
 };
 
@@ -287,10 +291,6 @@ export function usePresidentsTribunalJudiciaireQuery(props: PresidentsTribunalJu
   });
 }
 
-function vacancePanelOf({ magistratId }: { magistratId: string }) {
-  return veilleDesPostesKeys.vacancePoste(magistratId);
-}
-
 /** the mutation waits for the part of the panel it changed: the tables follow in the background as they are long to reload */
 function useInvalidatingVeilleDesPostes<Variables>(panelKeyOf: (variables: Variables) => readonly unknown[]) {
   const queryClient = useQueryClient();
@@ -305,16 +305,17 @@ function useInvalidatingVeilleDesPostes<Variables>(panelKeyOf: (variables: Varia
 }
 
 export function useDeclareVacancePosteMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.vacancePoste);
   return useMutation({
     mutationFn: async ({
       files,
       magistratId,
+      posteId,
       ...form
-    }: DeclareVacancePosteDto['form'] & { files: File[]; magistratId: string }) => {
+    }: DeclareVacancePosteDto['form'] & MagistratPoste & { files: File[] }) => {
       await $api.veilleDesPostes.declareVacancePoste({
         body: { files, form: multipartJson(form satisfies DeclareVacancePosteDto['form']) },
-        path: { magistratId },
+        path: { magistratId, posteId },
         throwOnError: true,
       });
     },
@@ -324,23 +325,20 @@ export function useDeclareVacancePosteMutation() {
 
 export function useOpenVacancePosteAttachmentMutation() {
   return useMutation({
-    mutationFn: async (path: { fileId: string; magistratId: string }): Promise<string> => {
+    mutationFn: async (path: MagistratPoste & { fileId: string }): Promise<string> => {
       const { data } = await $api.veilleDesPostes.openVacancePosteAttachment({ path, throwOnError: true });
       return data.url;
     },
   });
 }
 
-function vacancePosteQuery(magistratId: string) {
+function vacancePosteQuery(poste: MagistratPoste) {
   return {
     queryFn: async () => {
-      const { data } = await $api.veilleDesPostes.findVacancePoste({
-        path: { magistratId },
-        throwOnError: true,
-      });
+      const { data } = await $api.veilleDesPostes.findVacancePoste({ path: poste, throwOnError: true });
       return data;
     },
-    queryKey: veilleDesPostesKeys.vacancePoste(magistratId),
+    queryKey: veilleDesPostesKeys.vacancePoste(poste),
   };
 }
 
@@ -361,26 +359,26 @@ export function usePosteCommentQuery(poste: CommentedPoste) {
   return useQuery(posteCommentQuery(poste));
 }
 
-export function useVacancePosteQuery(magistratId: string) {
-  return useQuery(vacancePosteQuery(magistratId));
+export function useVacancePosteQuery(poste: MagistratPoste) {
+  return useQuery(vacancePosteQuery(poste));
 }
 
 /** the postes the side panel can move to: read ahead to show them at once */
 export function usePrefetchedPostePanels(
-  postes: readonly { commented: CommentedPoste; magistratId: string | null }[],
+  postes: readonly { commented: CommentedPoste; vacance: MagistratPoste | null }[],
 ) {
   useQueries({
-    queries: postes.flatMap(({ commented, magistratId }) => [
+    queries: postes.flatMap(({ commented, vacance }) => [
       posteCommentQuery(commented),
-      ...(magistratId ? [vacancePosteQuery(magistratId)] : []),
+      ...(vacance ? [vacancePosteQuery(vacance)] : []),
     ]),
   });
 }
 
 export function useRemoveVacancePosteAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.vacancePoste);
   return useMutation({
-    mutationFn: async (path: { fileId: string; magistratId: string }) => {
+    mutationFn: async (path: MagistratPoste & { fileId: string }) => {
       await $api.veilleDesPostes.removeVacancePosteAttachment({ path, throwOnError: true });
     },
     onSettled,
@@ -388,9 +386,9 @@ export function useRemoveVacancePosteAttachmentMutation() {
 }
 
 export function useRenameVacancePosteAttachmentMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.vacancePoste);
   return useMutation({
-    mutationFn: async ({ name, ...path }: { fileId: string; magistratId: string; name: string }) => {
+    mutationFn: async ({ name, ...path }: MagistratPoste & { fileId: string; name: string }) => {
       await $api.veilleDesPostes.renameVacancePosteAttachment({
         body: { name },
         path,
@@ -401,13 +399,25 @@ export function useRenameVacancePosteAttachmentMutation() {
   });
 }
 
-export function useWithdrawVacancePosteMutation() {
-  const onSettled = useInvalidatingVeilleDesPostes(vacancePanelOf);
+/**
+ * unlike those given to mutate, these are called before the vacance is read again and even once the panel moved to
+ * another poste
+ */
+export function useWithdrawVacancePosteMutation({
+  onError,
+  onSuccess,
+}: {
+  onError: () => void;
+  onSuccess: () => void;
+}) {
+  const onSettled = useInvalidatingVeilleDesPostes(veilleDesPostesKeys.vacancePoste);
   return useMutation({
-    mutationFn: async (path: { magistratId: string }) => {
+    mutationFn: async (path: MagistratPoste) => {
       await $api.veilleDesPostes.withdrawVacancePoste({ path, throwOnError: true });
     },
+    onError,
     onSettled,
+    onSuccess,
   });
 }
 

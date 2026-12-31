@@ -53,9 +53,9 @@ const COLUMNS_BESIDE_SIDE_PANEL = { candidatures: false, installationDate: false
 
 const h = createColumnHelper<PremierPresidentCourDAppel>();
 
-/** a magistrat holds one poste only, and a juridiction without one is listed once */
+/** a juridiction is listed once whoever heads it */
 function rowIdOf(premierPresident: PremierPresidentCourDAppel): string {
-  return premierPresident.magistrat?.id ?? premierPresident.juridiction.id;
+  return premierPresident.juridiction.id;
 }
 
 function editedPosteOf(row: PremierPresidentCourDAppel): EditedPoste {
@@ -109,10 +109,12 @@ function usePremiersPresidentsCourDAppelColumns(props: {
           return (
             <MagistratLink
               commentPreview={row.original.commentPreview}
-              hasLeftPoste={row.original.status.id === 'VACANT'}
+              isVacant={row.original.status.id === 'VACANT'}
+              juridictionLabel={row.original.juridiction.label}
               magistrat={magistrat}
               onClick={onRowLinkClick}
               onCommentOpened={() => onPosteOpened(row.original)}
+              rowId={rowIdOf(row.original)}
             />
           );
         },

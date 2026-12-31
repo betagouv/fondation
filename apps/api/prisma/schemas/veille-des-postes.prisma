@@ -12,8 +12,8 @@ model JuridictionComment {
   @@schema("appels_a_candidatures_context")
 }
 
-// a free comment on a magistrat of the Cour de cassation, where magistrats share a poste: it lapses like their
-// declared vacance once LOLFI moves the magistrat
+// a free comment on a magistrat of the Cour de cassation, where magistrats share a poste. Once LOLFI moves the
+// magistrat, it stays with the vacance declared on them, if any, and goes with it
 model PosteComment {
   authorId    String?  @map("author_id") @db.Uuid
   comment     String
@@ -30,8 +30,9 @@ model PosteComment {
   @@schema("appels_a_candidatures_context")
 }
 
-// a vacance declared by an agent: it lapses once LOLFI moves the magistrat and a new magistrat starts from the
-// computed status
+// a vacance declared by an agent. Once LOLFI moves its magistrat, the one of the head of a juridiction or of the premier
+// président of the Cour de cassation stays until another magistrat replaces them, the one of any other magistrat of
+// the Cour de cassation until an agent withdraws it. A new magistrat starts from the computed status
 model VacancePoste {
   authorId     String?                      @map("author_id") @db.Uuid
   magistratId  String                       @map("magistrat_id") @db.Uuid

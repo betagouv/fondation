@@ -1,10 +1,14 @@
+import { DateOnly } from '../../../utils/date-only';
+
 import {
   commentPreviewOf,
+  hasCommentLapsed,
   PosteComment,
   PosteCommentErased,
   PosteCommentWritten,
   showsCommentIcon,
 } from './poste-comment';
+import type { DeclaredVacance } from './vacance-poste';
 
 describe('commentPreviewOf', () => {
   it('cuts a long comment for the tooltip', () => {
@@ -36,6 +40,50 @@ describe('commentPreviewOf', () => {
 
   it('leaves no preview without an icon to show it', () => {
     expect(commentPreviewOf('...')).toBeNull();
+  });
+});
+
+describe('hasCommentLapsed', () => {
+  const ofConseiller: DeclaredVacance = {
+    activeHeadIds: ['premier président'],
+    juridictionId: 'CC  PARIS',
+    magistratId: 'conseiller',
+    posteId: 7,
+    startDate: new DateOnly(2027, 3, 1),
+    watched: 'CONSEILLER',
+  };
+  const commentOn = (magistrat: { currentPosteId: string | null; status: string }) => ({
+    magistrat,
+    magistratId: 'conseiller',
+    posteId: 7,
+  });
+  const moved = { currentPosteId: '8', status: 'ACTIVE' };
+
+  it.each([
+    [{ currentPosteId: '7', status: 'INACTIVE' }, true],
+    [moved, true],
+    [{ currentPosteId: '7', status: 'ACTIVE' }, false],
+    [{ currentPosteId: '007', status: 'ACTIVE' }, false],
+    [{ currentPosteId: ' 7', status: 'ACTIVE' }, false],
+    [{ currentPosteId: null, status: 'ACTIVE' }, true],
+    [{ currentPosteId: '', status: 'ACTIVE' }, true],
+  ])(
+    'goes without a declared vacance once the magistrat %j has left the poste 7: %s',
+    (magistrat, lapsed) => {
+      expect(hasCommentLapsed(commentOn(magistrat), [])).toBe(lapsed);
+    },
+  );
+
+  it('stays with the declared vacance of a magistrat who left', () => {
+    expect(hasCommentLapsed(commentOn(moved), [ofConseiller])).toBe(false);
+  });
+
+  it.each<[string, DeclaredVacance]>([
+    ['has lapsed', { ...ofConseiller, watched: null }],
+    ['is on another poste', { ...ofConseiller, posteId: 8 }],
+    ['is on another magistrat', { ...ofConseiller, magistratId: 'another' }],
+  ])('goes with a magistrat who left when the declared vacance %s', (_, vacance) => {
+    expect(hasCommentLapsed(commentOn(moved), [vacance])).toBe(true);
   });
 });
 

@@ -6,6 +6,11 @@ import {
 
 export const COUR_DE_CASSATION_ID = 'CC  PARIS';
 
+const PREMIER_PRESIDENT_FONCTION_ID = 'PP';
+
+/** the premier président holds their poste alone, unlike the other magistrats of the Cour de cassation */
+export const COUR_DE_CASSATION_HEAD = { fonctionId: PREMIER_PRESIDENT_FONCTION_ID, juridictionTypeId: 'CC' };
+
 export const SERVICE_TYPES = ['EXTRAORDINARY', 'ORDINARY'] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
@@ -20,7 +25,7 @@ const LOLFI_POSTES: Record<CourDeCassationFonction, { fonctionIds: string[]; gra
   AUDITEUR_SECOND_GRADE: { fonctionIds: ['ACC'], gradeIds: ['G2', 'I'] },
   CONSEILLER: { fonctionIds: ['C', CONSEILLER_EN_SERVICE_EXTRAORDINAIRE], gradeIds: null },
   CONSEILLER_REFERENDAIRE: { fonctionIds: ['CR'], gradeIds: null },
-  PREMIER_PRESIDENT: { fonctionIds: ['PP'], gradeIds: null },
+  PREMIER_PRESIDENT: { fonctionIds: [PREMIER_PRESIDENT_FONCTION_ID], gradeIds: null },
   PRESIDENT_DE_CHAMBRE: { fonctionIds: ['PC'], gradeIds: null },
 };
 

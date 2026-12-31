@@ -2894,6 +2894,7 @@ export type ListedPremiersPresidentsCourDAppelDto = {
         magistrat: {
             id: string;
             name: string;
+            posteId: number;
             title: string;
         } | null;
         status: {
@@ -2951,6 +2952,7 @@ export type ListedMagistratsCourDeCassationDto = {
             } | null;
             id: string;
             name: string;
+            posteId: number;
             title: string;
         };
         service: {
@@ -3033,6 +3035,7 @@ export type ListedPresidentsTribunalJudiciaireDto = {
         magistrat: {
             id: string;
             name: string;
+            posteId: number;
             title: string;
         } | null;
         ressort: {
@@ -3223,6 +3226,7 @@ export type FoundVacancePosteDto = {
             name: string;
         } | null;
     } | null;
+    withdrawalEffect: 'STATUS_RECOMPUTED' | 'JURIDICTION_VACATED' | 'MAGISTRAT_REMOVED';
 };
 
 export type OpenedVacancePosteAttachmentDto = {
@@ -7750,9 +7754,10 @@ export type WithdrawVacancePosteData = {
     body?: never;
     path: {
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance';
 };
 
 export type WithdrawVacancePosteResponses = {
@@ -7765,9 +7770,10 @@ export type FindVacancePosteData = {
     body?: never;
     path: {
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance';
 };
 
 export type FindVacancePosteResponses = {
@@ -7780,9 +7786,10 @@ export type DeclareVacancePosteData = {
     body: DeclareVacancePosteDto;
     path: {
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance';
 };
 
 export type DeclareVacancePosteResponses = {
@@ -7921,9 +7928,10 @@ export type FindPosteCommentData = {
     body?: never;
     path: {
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/commentaire';
 };
 
 export type FindPosteCommentResponses = {
@@ -7936,9 +7944,10 @@ export type WritePosteCommentData = {
     body: WritePosteCommentDto;
     path: {
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/commentaire';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/commentaire';
 };
 
 export type WritePosteCommentResponses = {
@@ -7952,9 +7961,10 @@ export type RemoveVacancePosteAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type RemoveVacancePosteAttachmentResponses = {
@@ -7968,9 +7978,10 @@ export type OpenVacancePosteAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type OpenVacancePosteAttachmentResponses = {
@@ -7984,9 +7995,10 @@ export type RenameVacancePosteAttachmentData = {
     path: {
         fileId: string;
         magistratId: string;
+        posteId: number;
     };
     query?: never;
-    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/vacance/pieces-jointes/{fileId}';
+    url: '/api/veille-des-postes/v1/magistrats/{magistratId}/postes/{posteId}/vacance/pieces-jointes/{fileId}';
 };
 
 export type RenameVacancePosteAttachmentResponses = {

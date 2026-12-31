@@ -75,6 +75,7 @@ export class VeilleDesPostesService {
     authorId: string;
     files: readonly { id: string }[];
     magistratId: string;
+    posteId: number;
     reason: VacanceReason;
     reasonDetail: string | null;
     startDate: DateOnly;
@@ -93,6 +94,7 @@ export class VeilleDesPostesService {
 
   findPosteComment(query: {
     magistratId: string;
+    posteId: number;
     reader: VeilleDesPostesReader;
   }): Promise<FoundPosteCommentDto> {
     return this.findPosteCommentQuery.handle(query);
@@ -100,6 +102,7 @@ export class VeilleDesPostesService {
 
   findVacancePoste(query: {
     magistratId: string;
+    posteId: number;
     reader: VeilleDesPostesReader;
   }): Promise<FoundVacancePosteDto> {
     return this.findVacancePosteQuery.handle(query);
@@ -169,12 +172,17 @@ export class VeilleDesPostesService {
   openVacancePosteAttachment(query: {
     fileId: string;
     magistratId: string;
+    posteId: number;
   }): Promise<OpenedVacancePosteAttachmentDto> {
     return this.openVacancePosteAttachmentQuery.handle(query);
   }
 
   @Transactional()
-  async removeVacancePosteAttachment(command: { fileId: string; magistratId: string }): Promise<void> {
+  async removeVacancePosteAttachment(command: {
+    fileId: string;
+    magistratId: string;
+    posteId: number;
+  }): Promise<void> {
     const vacance = await this.vacances.find(command);
     vacance.removeAttachment(command.fileId);
     await this.vacances.persist(vacance);
@@ -185,6 +193,7 @@ export class VeilleDesPostesService {
     fileId: string;
     magistratId: string;
     name: string;
+    posteId: number;
   }): Promise<void> {
     const vacance = await this.vacances.find(command);
     vacance.renameAttachment(command.fileId, command.name);
@@ -192,10 +201,12 @@ export class VeilleDesPostesService {
   }
 
   @Transactional()
-  async withdrawVacancePoste(command: { magistratId: string }): Promise<void> {
+  async withdrawVacancePoste(command: { magistratId: string; posteId: number }): Promise<void> {
     const vacance = await this.vacances.find(command);
     vacance.withdraw();
     await this.vacances.persist(vacance);
+    // the comment on a former magistrat of the Cour de cassation was kept for as long as their vacance
+    await this.comments.deleteLapsedOfMagistrat(command);
   }
 
   @Transactional()
@@ -214,6 +225,7 @@ export class VeilleDesPostesService {
     authorId: string;
     comment: string;
     magistratId: string;
+    posteId: number;
   }): Promise<void> {
     const comment = await this.comments.findOfMagistrat(command);
     comment.write(command);

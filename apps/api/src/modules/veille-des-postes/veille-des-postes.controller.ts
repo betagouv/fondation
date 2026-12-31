@@ -33,6 +33,7 @@ import {
   UseMultipartBody,
 } from '../framework/files';
 import { ApiPaginated, Pagination, QueryPagination } from '../framework/pagination';
+import { ParseInt32Pipe } from '../framework/pipes';
 import {
   COUR_DE_CASSATION_FONCTIONS,
   type CourDeCassationFonction,
@@ -132,7 +133,7 @@ export class VeilleDesPostesController {
     });
   }
 
-  @Put('/magistrats/:magistratId/vacance')
+  @Put('/magistrats/:magistratId/postes/:posteId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @UseMultipartBody({
     destination: ({ id, mimetype, request }) =>
@@ -144,12 +145,14 @@ export class VeilleDesPostesController {
   async declareVacancePoste(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
     @Body() { files, form }: Multipart<typeof DeclareVacancePosteDto>,
   ): Promise<void> {
     await this.veilleDesPostes.declareVacancePoste({
       authorId,
       files: files ?? [],
       magistratId,
+      posteId,
       reason: form.reason,
       reasonDetail: form.reasonDetail ?? null,
       startDate: DateOnly.fromString(form.startDate, 'yyyy-MM-dd'),
@@ -250,64 +253,72 @@ export class VeilleDesPostesController {
     return this.veilleDesPostes.findJuridictionComment({ juridictionId, reader });
   }
 
-  @Get('/magistrats/:magistratId/commentaire')
+  @Get('/magistrats/:magistratId/postes/:posteId/commentaire')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundPosteCommentDto })
   findPosteComment(
     @AuthedUser() reader: VeilleDesPostesReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
   ): Promise<FoundPosteCommentDto> {
-    return this.veilleDesPostes.findPosteComment({ magistratId, reader });
+    return this.veilleDesPostes.findPosteComment({ magistratId, posteId, reader });
   }
 
-  @Get('/magistrats/:magistratId/vacance')
+  @Get('/magistrats/:magistratId/postes/:posteId/vacance')
   @HasRole(...CSM_READER_ROLES)
   @ZodResponse({ status: HttpStatus.OK, type: FoundVacancePosteDto })
   findVacancePoste(
     @AuthedUser() reader: VeilleDesPostesReader,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
   ): Promise<FoundVacancePosteDto> {
-    return this.veilleDesPostes.findVacancePoste({ magistratId, reader });
+    return this.veilleDesPostes.findVacancePoste({ magistratId, posteId, reader });
   }
 
   /** @warning this is a mutation: it signs a URL */
-  @Get('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
+  @Get('/magistrats/:magistratId/postes/:posteId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @ZodResponse({ status: HttpStatus.OK, type: OpenedVacancePosteAttachmentDto })
   openVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
   ): Promise<OpenedVacancePosteAttachmentDto> {
-    return this.veilleDesPostes.openVacancePosteAttachment({ fileId, magistratId });
+    return this.veilleDesPostes.openVacancePosteAttachment({ fileId, magistratId, posteId });
   }
 
-  @Delete('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
+  @Delete('/magistrats/:magistratId/postes/:posteId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
   ): Promise<void> {
-    await this.veilleDesPostes.removeVacancePosteAttachment({ fileId, magistratId });
+    await this.veilleDesPostes.removeVacancePosteAttachment({ fileId, magistratId, posteId });
   }
 
-  @Patch('/magistrats/:magistratId/vacance/pieces-jointes/:fileId')
+  @Patch('/magistrats/:magistratId/postes/:posteId/vacance/pieces-jointes/:fileId')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async renameVacancePosteAttachment(
     @Param('fileId', ParseUUIDPipe) fileId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
     @Body() { name }: RenameAttachmentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.renameVacancePosteAttachment({ fileId, magistratId, name });
+    await this.veilleDesPostes.renameVacancePosteAttachment({ fileId, magistratId, name, posteId });
   }
 
-  @Delete('/magistrats/:magistratId/vacance')
+  @Delete('/magistrats/:magistratId/postes/:posteId/vacance')
   @HasRole('SECRETARIAT_GENERAL')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async withdrawVacancePoste(@Param('magistratId', ParseUUIDPipe) magistratId: string): Promise<void> {
-    await this.veilleDesPostes.withdrawVacancePoste({ magistratId });
+  async withdrawVacancePoste(
+    @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
+  ): Promise<void> {
+    await this.veilleDesPostes.withdrawVacancePoste({ magistratId, posteId });
   }
 
   @Put('/juridictions/:juridictionId/commentaire')
@@ -322,15 +333,16 @@ export class VeilleDesPostesController {
     await this.veilleDesPostes.writeJuridictionComment({ authorId, comment, juridictionId });
   }
 
-  @Put('/magistrats/:magistratId/commentaire')
+  @Put('/magistrats/:magistratId/postes/:posteId/commentaire')
   @HasRole('SECRETARIAT_GENERAL')
   @UsePipes(ZodValidationPipe)
   @HttpCode(HttpStatus.NO_CONTENT)
   async writePosteComment(
     @AuthedUserId() authorId: string,
     @Param('magistratId', ParseUUIDPipe) magistratId: string,
+    @Param('posteId', ParseInt32Pipe) posteId: number,
     @Body() { comment }: WritePosteCommentDto,
   ): Promise<void> {
-    await this.veilleDesPostes.writePosteComment({ authorId, comment, magistratId });
+    await this.veilleDesPostes.writePosteComment({ authorId, comment, magistratId, posteId });
   }
 }

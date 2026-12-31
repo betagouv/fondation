@@ -1,3 +1,7 @@
+import { currentPosteIdOf } from '../../shared/current-poste';
+
+import { type DeclaredVacance, hasLapsed } from './vacance-poste';
+
 /** the most a tooltip shows: the side panel gives the whole comment */
 const PREVIEW_LENGTH = 300;
 const PREVIEW_LINES = 6;
@@ -40,6 +44,37 @@ function firstCharactersOf(text: string): string {
  * vacant. The magistrats of the Cour de cassation share their postes: each one is commented on their own
  */
 export type CommentedPoste = { juridictionId: string } | { magistratId: string; posteId: number };
+
+function hasLeftPoste(poste: {
+  magistrat: { currentPosteId: string | null; status: string };
+  posteId: number;
+}): boolean {
+  const { currentPosteId, status } = poste.magistrat;
+  return status !== 'ACTIVE' || currentPosteIdOf(currentPosteId) !== poste.posteId;
+}
+
+/**
+ * the comment on a magistrat of the Cour de cassation goes when they leave the poste, unless a vacance declared on
+ * them is kept: it then goes with the vacance
+ */
+export function hasCommentLapsed(
+  comment: {
+    magistrat: { currentPosteId: string | null; status: string };
+    magistratId: string;
+    posteId: number;
+  },
+  vacances: readonly DeclaredVacance[],
+): boolean {
+  return (
+    hasLeftPoste(comment) &&
+    !vacances.some(
+      (vacance) =>
+        vacance.magistratId === comment.magistratId &&
+        vacance.posteId === comment.posteId &&
+        !hasLapsed(vacance),
+    )
+  );
+}
 
 export class PosteCommentErased {
   constructor(readonly poste: CommentedPoste) {}

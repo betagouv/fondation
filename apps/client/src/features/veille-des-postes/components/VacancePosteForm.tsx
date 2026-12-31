@@ -10,6 +10,7 @@ import { useToasts } from '@/shared/ui/toast';
 import { dateOnlyToIso, isInDateRange } from '@/utils/date-only.util';
 import type { FoundVacancePosteDto } from '@api/types';
 import {
+  type MagistratPoste,
   useDeclareVacancePosteMutation,
   type VacancePoste,
   type VacanceReason,
@@ -55,9 +56,11 @@ function declarationOf(vacance: VacancePoste | null): Declaration {
  * missing. The saves go one after the other and send each file once
  */
 export function VacancePosteForm(props: {
-  magistratId: string;
+  /** the API no longer finds the poste of the magistrat */
+  isGone: boolean;
   /** true while leaving would lose what is not saved */
   onIncompleteChange: (incomplete: boolean) => void;
+  poste: MagistratPoste;
   rules: Rules;
   vacance: VacancePoste | null;
 }) {
@@ -79,8 +82,9 @@ export function VacancePosteForm(props: {
   const sending = useRef<Promise<void> | null>(null);
   const isQueued = useRef(false);
 
-  // leaving would lose what is not saved: a message naming what is missing, files waiting or a failed save
-  const isIncomplete = hasFailed || shownMissingField !== null || waitingFiles.length > 0;
+  // leaving would lose what is not saved: a message naming what is missing, files waiting or a failed save. Nothing
+  // holds it back on a poste that is gone: no save can succeed any more
+  const isIncomplete = !props.isGone && (hasFailed || shownMissingField !== null || waitingFiles.length > 0);
   const { onIncompleteChange } = props;
   useEffect(() => {
     onIncompleteChange(isIncomplete);
@@ -102,7 +106,7 @@ export function VacancePosteForm(props: {
     if (isSameDeclaration(sent, saved.current, props.rules) && files.length === 0) return;
 
     try {
-      await declare.mutateAsync({ ...sent, files, magistratId: props.magistratId, reason: sent.reason });
+      await declare.mutateAsync({ ...sent, ...props.poste, files, reason: sent.reason });
       setHasFailed(false);
     } catch {
       isQueued.current = false;
@@ -273,7 +277,7 @@ export function VacancePosteForm(props: {
           <VacancePosteAttachments
             attachments={props.vacance.attachments}
             labelledBy="vacance-poste-attachments-title"
-            magistratId={props.magistratId}
+            poste={props.poste}
           />
         )}
         {waitingFiles.length > 0 && (
