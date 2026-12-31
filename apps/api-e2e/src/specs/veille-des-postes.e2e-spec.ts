@@ -1436,7 +1436,16 @@ test.describe('Veille des postes E2E', () => {
       submittedAt: '2026-12-05T10:00:00+01:00',
     };
     await sendCandidature(ofAlice);
-    await sendCandidature({ ...ofAlice, changedAt: '2026-12-06T10:00:00+01:00' });
+    await sendCandidature({
+      ...ofAlice,
+      changedAt: '2026-12-06T10:00:00+01:00',
+      comment: 'Disponible dès le 1er octobre',
+    });
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: 'Dossier à compléter' },
+      path: { appelId, candidatureId: ofAlice.candidatureId },
+      throwOnError: true,
+    });
     // deposited first: the default order would list Alice before Emile
     await sendCandidature({
       ...toulon,
@@ -1468,6 +1477,8 @@ test.describe('Veille des postes E2E', () => {
     expect(sheet!.rows).toEqual([
       {
         'Appel à candidatures': 'Appel à candidatures spécifique\nDu 06/01/2020 au 15/01/2100',
+        'Commentaire du magistrat': '',
+        'Commentaire du secrétariat général': '',
         'Date de candidature': '03/12/2026',
         Identifiant: emile.externalId,
         Magistrat: 'ZOLA Emile',
@@ -1477,6 +1488,8 @@ test.describe('Veille des postes E2E', () => {
       },
       {
         'Appel à candidatures': 'Appel à candidatures spécifique\nDu 06/01/2020 au 15/01/2100',
+        'Commentaire du magistrat': 'Disponible dès le 1er octobre',
+        'Commentaire du secrétariat général': 'Dossier à compléter',
         'Date de candidature': '05/12/2026',
         Identifiant: alice.externalId,
         Magistrat: 'ZOLA Alice',

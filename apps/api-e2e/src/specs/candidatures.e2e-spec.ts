@@ -987,7 +987,17 @@ test.describe('Candidatures E2E', () => {
       target: { id: 'CA  LYON' },
     };
     await sendCandidature({ ...lyon, candidatureId: changed });
-    await sendCandidature({ ...lyon, candidatureId: changed, changedAt: '2026-12-05T18:42:00+01:00' });
+    await sendCandidature({
+      ...lyon,
+      candidatureId: changed,
+      changedAt: '2026-12-05T18:42:00+01:00',
+      comment: 'Disponible dès le 1er octobre',
+    });
+    await agent.appelsACandidatures.writeCandidatureSgComment({
+      body: { comment: 'Dossier à compléter' },
+      path: { appelId, candidatureId: changed },
+      throwOnError: true,
+    });
     const grasse = { ...appel, target: { id: 'TJ  GRASSE' } };
     const abelInGrasse = { ...grasse, magistrat: { id: abel.id }, submittedAt: '2026-12-04T09:00:00+01:00' };
     await sendCandidature({ ...abelInGrasse, candidatureId: withdrawn });
@@ -1023,6 +1033,8 @@ test.describe('Candidatures E2E', () => {
         name: 'Premiers présidents',
         rows: [
           {
+            'Commentaire du magistrat': 'Disponible dès le 1er octobre',
+            'Commentaire du secrétariat général': 'Dossier à compléter',
             'Date de candidature': '03/12/2026',
             Identifiant: zola.externalId,
             Magistrat: 'ZOLA Emile',
@@ -1040,6 +1052,8 @@ test.describe('Candidatures E2E', () => {
         name: 'Présidents',
         rows: [
           {
+            'Commentaire du magistrat': '',
+            'Commentaire du secrétariat général': '',
             'Date de candidature': '04/12/2026',
             Identifiant: abel.externalId,
             Magistrat: 'ABEL Anne',
@@ -1050,6 +1064,8 @@ test.describe('Candidatures E2E', () => {
             'Statut du magistrat': 'Statut vérifié',
           },
           {
+            'Commentaire du magistrat': '',
+            'Commentaire du secrétariat général': '',
             'Date de candidature': '03/12/2026',
             Identifiant: martin.externalId,
             Magistrat: 'MARTIN Claire',
@@ -1072,6 +1088,8 @@ test.describe('Candidatures E2E', () => {
       'Statut',
       'Retirée ou close le',
       'Statut du magistrat',
+      'Commentaire du secrétariat général',
+      'Commentaire du magistrat',
     ]);
   });
 

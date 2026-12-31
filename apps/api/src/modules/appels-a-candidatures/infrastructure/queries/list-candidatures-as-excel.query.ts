@@ -39,10 +39,12 @@ type ExportedCandidature = {
   id: string;
   lolfiId: string;
   magistrat: { firstName: string; lastName: string };
+  magistratComment: string | null;
   magistratStatus: string;
   modifiedOn: DateOnly | null;
   name: string;
   posteId: string;
+  sgComment: string | null;
   status: string;
   submittedAt: Date;
   withdrawnOn: DateOnly | null;
@@ -66,6 +68,7 @@ export class ListCandidaturesAsExcelQuery {
           candidatures: {
             select: {
               changedAt: true,
+              comment: true,
               fonction: true,
               id: true,
               juridictionId: true,
@@ -75,6 +78,7 @@ export class ListCandidaturesAsExcelQuery {
               postePrecision: true,
               posteProfiled: true,
               replacedAt: true,
+              sgComment: { select: { comment: true } },
               status: true,
               submittedAt: true,
               targetPosteId: true,
@@ -151,10 +155,12 @@ export class ListCandidaturesAsExcelQuery {
           id: candidature.id,
           lolfiId: candidature.magistrat.externalId,
           magistrat: candidature.magistrat,
+          magistratComment: candidature.comment,
           magistratStatus: magistratStatusOf(candidature.magistratStatus).label,
           modifiedOn,
           name: magistratFullName(candidature.magistrat),
           posteId,
+          sgComment: candidature.sgComment?.comment ?? null,
           status: listedStatusOf(status.id).label,
           submittedAt: candidature.submittedAt,
           withdrawnOn,
@@ -203,6 +209,18 @@ export class ListCandidaturesAsExcelQuery {
             type: 'text',
             valueOf: ({ candidature }) => candidature.magistratStatus,
             width: 20,
+          },
+          {
+            label: 'Commentaire du secrétariat général',
+            type: 'longText',
+            valueOf: ({ candidature }) => candidature.sgComment,
+            width: 60,
+          },
+          {
+            label: 'Commentaire du magistrat',
+            type: 'longText',
+            valueOf: ({ candidature }) => candidature.magistratComment,
+            width: 60,
           },
         ],
         count: { one: 'candidature', other: 'candidatures' },

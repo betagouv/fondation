@@ -17,8 +17,10 @@ type Row = {
   currentPoste: string | null;
   lolfiId: string;
   magistrat: string;
+  magistratComment: string | null;
   magistratStatus: string;
   modifiedOn: DateOnly | null;
+  sgComment: string | null;
   submittedOn: DateOnly;
 };
 
@@ -81,6 +83,18 @@ export class ListVivierAsExcelQuery {
             },
             { label: 'Modifiée le', type: 'date', valueOf: ({ modifiedOn }) => modifiedOn, width: 14 },
             { label: 'Appel à candidatures', type: 'longText', valueOf: ({ appel }) => appel, width: 36 },
+            {
+              label: 'Commentaire du secrétariat général',
+              type: 'longText',
+              valueOf: ({ sgComment }) => sgComment,
+              width: 60,
+            },
+            {
+              label: 'Commentaire du magistrat',
+              type: 'longText',
+              valueOf: ({ magistratComment }) => magistratComment,
+              width: 60,
+            },
           ],
           count: { one: 'candidature', other: 'candidatures' },
           emptyText: filters.length
@@ -96,8 +110,10 @@ export class ListVivierAsExcelQuery {
             ),
             lolfiId: candidature.magistrat.externalId,
             magistrat: magistratFullName(candidature.magistrat),
+            magistratComment: candidature.comment,
             magistratStatus: magistratStatusOf(candidature.magistratStatus).label,
             modifiedOn: candidatureStateOf(candidature, candidature.magistratNominatedOn, today).modifiedOn,
+            sgComment: candidature.sgComment?.comment ?? null,
             submittedOn: DateOnly.fromInstantInParis(candidature.submittedAt),
           })),
           title: { context: poste.label, subject: 'Candidatures en cours' },
