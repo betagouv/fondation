@@ -3,11 +3,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-decorator='^@(Injectable|Controller|Catch)\('
-member='^[[:space:]]+((static|readonly|async|get|set)[[:space:]]+)*#[[:alnum:]_]+'
+decorator='^@(Injectable|Controller|Catch|Module|Command|SubCommand)\('
+member='^[[:space:]]+((static|readonly|async|accessor|get|set)[[:space:]]+)*\*?#[[:alnum:]_]+'
 
 files=$(grep -rlE --include='*.ts' --exclude-dir=generated "$decorator" src)
-violations=$(printf '%s\n' "$files" | xargs grep -nE "$member" /dev/null || true)
+# grep exits with 1 when nothing matches, and with 2 on a real error, which must fail the check
+# shellcheck disable=SC2086
+violations=$(grep -nE "$member" $files) || [ $? -eq 1 ]
 
 if [ -n "$violations" ]; then
   count=$(printf '%s\n' "$violations" | wc -l | tr -d ' ')
@@ -18,4 +20,4 @@ if [ -n "$violations" ]; then
   exit 1
 fi
 
-echo 'OK: Nest classes use the private keyword.'
+echo 'OK: Nest classes use private.'
