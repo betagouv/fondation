@@ -14,7 +14,7 @@ import { ApiClientRepository } from './api-client.repository';
 @Injectable()
 export class ApiClientPurge implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(ApiClientPurge.name);
-  #timer: NodeJS.Timeout | undefined;
+  private timer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly clock: Clock,
@@ -22,7 +22,7 @@ export class ApiClientPurge implements OnApplicationBootstrap, OnApplicationShut
   ) {}
 
   onApplicationBootstrap(): void {
-    this.#timer = setInterval(() => {
+    this.timer = setInterval(() => {
       const window = new RateWindow(this.clock.now());
 
       this.repository
@@ -32,6 +32,6 @@ export class ApiClientPurge implements OnApplicationBootstrap, OnApplicationShut
   }
 
   onApplicationShutdown(): void {
-    clearInterval(this.#timer);
+    clearInterval(this.timer);
   }
 }

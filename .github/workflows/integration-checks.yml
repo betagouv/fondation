@@ -83,6 +83,9 @@ jobs:
       - name: Check Tailwind colors
         run: pnpm --filter client lint:colors
 
+      - name: Check private members of Nest classes
+        run: pnpm --filter api lint:private
+
       - name: Format
         run: pnpm format:check
 

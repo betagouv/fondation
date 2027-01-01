@@ -11,7 +11,7 @@ export type ApiRoute = { method: string; path: string };
 /** The routes each scope opens, read once on the handlers that carry `@HasApiScope` */
 @Injectable()
 export class ApiScopeRoutes {
-  #byScope: Map<ApiScope, ApiRoute[]> | undefined;
+  private byScope: Map<ApiScope, ApiRoute[]> | undefined;
 
   constructor(
     private readonly discovery: DiscoveryService,
@@ -19,9 +19,9 @@ export class ApiScopeRoutes {
   ) {}
 
   of(scope: ApiScope): ApiRoute[] {
-    this.#byScope ??= this.discover();
+    this.byScope ??= this.discover();
 
-    return this.#byScope.get(scope) ?? [];
+    return this.byScope.get(scope) ?? [];
   }
 
   private discover(): Map<ApiScope, ApiRoute[]> {

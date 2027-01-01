@@ -9,7 +9,7 @@ import { LoginAttemptRepository } from './repositories/login-attempt.repository'
 @Injectable()
 export class LoginAttemptPurge implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(LoginAttemptPurge.name);
-  #timer: NodeJS.Timeout | undefined;
+  private timer: NodeJS.Timeout | undefined;
 
   constructor(
     private readonly clock: Clock,
@@ -17,12 +17,12 @@ export class LoginAttemptPurge implements OnApplicationBootstrap, OnApplicationS
   ) {}
 
   onApplicationBootstrap(): void {
-    this.#timer = setInterval(() => {
+    this.timer = setInterval(() => {
       this.repository.purge(this.clock.now()).catch((error: unknown) => this.logger.error(error));
     }, time.MINUTES).unref();
   }
 
   onApplicationShutdown(): void {
-    clearInterval(this.#timer);
+    clearInterval(this.timer);
   }
 }
