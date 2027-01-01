@@ -20,6 +20,7 @@
     "start:debug": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json -w --preserveWatchOutput & dotenvx run -- node --inspect --watch dist/main.js)",
     "lint": "oxlint --fix",
     "lint:check": "oxlint",
+    "lint:private": "bash scripts/check-nest-private-members.sh",
     "types:check": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
