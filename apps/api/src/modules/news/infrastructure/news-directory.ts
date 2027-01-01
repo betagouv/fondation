@@ -19,13 +19,13 @@ export class NewsDirectory implements OnModuleInit {
   // the same depth from src and from dist
   static readonly PATH = join(__dirname, '..', '..', '..', '..', 'news');
 
-  #news: ReadonlyMap<string, News> = new Map();
+  private loadedNews: ReadonlyMap<string, News> = new Map();
 
   constructor(@Inject(NEWS_PATH) private readonly path: string) {}
 
   /** keyed by the file name without its extension, such as FON-891 */
   get news(): ReadonlyMap<string, News> {
-    return this.#news;
+    return this.loadedNews;
   }
 
   /** @param file the name a loaded news gives its screenshot, never one taken from a request */
@@ -34,7 +34,7 @@ export class NewsDirectory implements OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
-    this.#news = await NewsDirectory.read(this.path);
+    this.loadedNews = await NewsDirectory.read(this.path);
   }
 
   /** @throws InvalidNewsFiles listing every faulty file at once */
